@@ -1,6 +1,6 @@
 """Tenant API Key Rotation - Round 28 Feature 2"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class APIKeyRotation:
 class TenantAPIKeyRotation:
     """Manages tenant api key rotation."""
     def __init__(self) -> None:
-        self._store: Dict[str, APIKeyRotation] = {}
+        self._store = ScaffoldSharedDict("tenant-api-key-rotation", APIKeyRotation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, tenant_id: str = "", old_key_hash: str = "", new_key_hash: str = "", status: str = "", grace_period_hours: int = 0) -> APIKeyRotation:
         item = APIKeyRotation(tenant_id=tenant_id, old_key_hash=old_key_hash, new_key_hash=new_key_hash, status=status, grace_period_hours=grace_period_hours)

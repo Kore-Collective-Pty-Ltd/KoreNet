@@ -1,0 +1,211 @@
+# Singapore Gulf Bank B.S.C. (SGBDBHB2) — beneficiary-bank edge scaffold
+#
+# Cluster:   aks-korenet-banks-westeurope  (rg-korenet-banks-westeurope)
+# Purpose:   terminate nothing yet — this namespace exists so that when SGB
+#            issues a connection sheet, the channel lands in an already
+#            hardened, already fail-closed home. It also hosts inbound
+#            statement/status collection once credentials exist.
+#
+# Every bank-issued value arrives from Key Vault through the CSI driver.
+# Nothing in this file contains a credential, a host name or a fingerprint.
+# The channel stays closed until SGBD_BH_H2H_ENABLED is set and the secrets
+# below exist.
+#
+# Coordinates on file (IBAN BH61SGBD20301000018559, beneficiary APA Canada
+# Tech Limited) are COUNTERPARTY-SUPPLIED via the Mascon Holdings letter —
+# the account is UNVERIFIED and the ledger pull below is configured off it.
+#
+# Transmission is NOT performed by anything here. It runs only through
+# RB-BANK-PAYOUT-GENERIC-001 on the runbook executor.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: bank-sgbdbhb2
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: sgbdbhb2
+    korenet.cloud/bank-country: bh
+    korenet.cloud/channel: swift-fin
+---
+# Inbound is never required: the bank does not call us, we observe and (once
+# credentialed) collect. Egress is restricted to DNS and TLS control-plane
+# traffic only — no bank-channel port is opened until SGB issues its
+# connection sheet naming host, port and pin. The instance metadata endpoint
+# is excluded so a compromised pod cannot mint tokens from IMDS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sgbd-bh-default-deny-ingress
+  namespace: bank-sgbdbhb2
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sgbd-bh-egress
+  namespace: bank-sgbdbhb2
+spec:
+  podSelector:
+    matchLabels:
+      korenet.cloud/channel: swift-fin
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443 # Key Vault, Entra, control plane only — no bank channel
+    # Bank-channel egress is added here ONLY when SGB issues a connection
+    # sheet. Add the narrowest rule: a /32 ipBlock for the named host and the
+    # single documented port.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sgbd-bh-rail
+  namespace: bank-sgbdbhb2
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+---
+# Operational contract. Bank-issued transport values live in Key Vault, not
+# here; this records only the shape of the channel and its current readiness.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sgbd-bh-network-contract
+  namespace: bank-sgbdbhb2
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+data:
+  bankName: "Singapore Gulf Bank B.S.C."
+  # BIC from the counterparty-supplied Mascon Holdings letter (also present in
+  # the ISO 9362 directory index) — MUST be re-verified against a bank-issued
+  # connection sheet before any channel opens.
+  bic: SGBDBHB2
+  country: BH
+  accountCurrency: USD
+  channel: SWIFT_FIN
+  channelsSupported: SWIFT_FIN,ISO20022_H2H
+  supportedRails: SWIFT_MT103,SWIFT_GPI
+  outboundMessageFormat: pacs.008.001.08
+  swiftEquivalent: MT103
+  inboundStatementFormats: camt.053,MT940
+  inboundStatusFormats: pacs.002,MT910,camt.054
+  transmissionPath: runbook-executor
+  transmissionRunbookId: RB-BANK-PAYOUT-GENERIC-001
+  hostKeyPinRequired: "true"
+  anonymousAuthPermitted: "false"
+  channelState: AWAITING_BANK_ISSUED_CREDENTIALS
+  # No ledgerAccounts entry: the beneficiary account IBAN is recorded in the
+  # beneficiary config, but the account is UNVERIFIED — do not start a ledger
+  # pull against an account SGB has not confirmed to us directly.
+  ledgerAccounts: "{}"
+---
+# Values-free Key Vault references. Secrets materialise only while a pod
+# mounts this volume; nothing is written to the cluster ahead of that.
+# Secret names reserved for the SGB channel once issued — names are exact and
+# must match tools/load_bank_credentials.py (bank key: sgbd_bh).
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: sgbd-bh-swift
+  namespace: bank-sgbdbhb2
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: SGBD-BH-H2H-HOST
+          objectAlias: SGBD_BH_H2H_HOST
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-PORT
+          objectAlias: SGBD_BH_H2H_PORT
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-USERNAME
+          objectAlias: SGBD_BH_H2H_USERNAME
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-PASSWORD
+          objectAlias: SGBD_BH_H2H_PASSWORD
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-HOST-KEY-SHA256
+          objectAlias: SGBD_BH_H2H_HOST_KEY_SHA256
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-OUTBOUND-DIR
+          objectAlias: SGBD_BH_H2H_OUTBOUND_DIR
+          objectType: secret
+        - |
+          objectName: SGBD-BH-H2H-INBOUND-DIR
+          objectAlias: SGBD_BH_H2H_INBOUND_DIR
+          objectType: secret
+        - |
+          objectName: SGBD-BH-BENEFICIARY-IBAN
+          objectAlias: SGBD_BH_BENEFICIARY_IBAN
+          objectType: secret
+        - |
+          objectName: SGBD-BH-BENEFICIARY-NAME
+          objectAlias: SGBD_BH_BENEFICIARY_NAME
+          objectType: secret
+        - |
+          objectName: SGBD-BH-BIC
+          objectAlias: SGBD_BH_BIC
+          objectType: secret
+  secretObjects:
+    - secretName: sgbd-bh-swift
+      type: Opaque
+      data:
+        - objectName: SGBD_BH_H2H_HOST
+          key: SGBD_BH_H2H_HOST
+        - objectName: SGBD_BH_H2H_PORT
+          key: SGBD_BH_H2H_PORT
+        - objectName: SGBD_BH_H2H_USERNAME
+          key: SGBD_BH_H2H_USERNAME
+        - objectName: SGBD_BH_H2H_PASSWORD
+          key: SGBD_BH_H2H_PASSWORD
+        - objectName: SGBD_BH_H2H_HOST_KEY_SHA256
+          key: SGBD_BH_H2H_HOST_KEY_SHA256
+        - objectName: SGBD_BH_H2H_OUTBOUND_DIR
+          key: SGBD_BH_H2H_OUTBOUND_DIR
+        - objectName: SGBD_BH_H2H_INBOUND_DIR
+          key: SGBD_BH_H2H_INBOUND_DIR
+        - objectName: SGBD_BH_BENEFICIARY_IBAN
+          key: SGBD_BH_BENEFICIARY_IBAN
+        - objectName: SGBD_BH_BENEFICIARY_NAME
+          key: SGBD_BH_BENEFICIARY_NAME
+        - objectName: SGBD_BH_BIC
+          key: SGBD_BH_BIC

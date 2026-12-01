@@ -1,0 +1,5011 @@
+{
+  "generated_at": "2026-11-24T19:12:56.872158+00:00",
+  "output_root": "statements_settlements_20261124_191255",
+  "total_accounts": 333,
+  "statements": [
+    {
+      "bank": "ABN AMRO Bank N.V.",
+      "bank_code": "ABN_AMRO",
+      "swift": "ABNANL2A",
+      "account_number": "487256901234",
+      "account_holder": "ABN AMRO Bank N.V. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_abn-amro.yaml"
+      ],
+      "file": "ABN_AMRO\\ABN_AMRO_Statement_487256901234_ABN_AMRO_Bank_NV_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "85615b51fae4a27570ca7c5a64a8a410c0059f5c75504c6a9d68b78855b1b5fa"
+    },
+    {
+      "bank": "ABN AMRO Bank N.V.",
+      "bank_code": "ABN_AMRO",
+      "swift": "ABNANL2A",
+      "account_number": "48725690123401",
+      "account_holder": "ABN AMRO Bank N.V. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_abn-amro.yaml"
+      ],
+      "file": "ABN_AMRO\\ABN_AMRO_Statement_48725690123401_ABN_AMRO_Bank_NV_Settlement_20261124_191255.pdf",
+      "sha256": "0f5ab5cfcfc1ef380c751055816f22c6acfd576aa0a9f10163545ce2589c90c5"
+    },
+    {
+      "bank": "ABN AMRO Bank N.V.",
+      "bank_code": "ABN_AMRO",
+      "swift": "ABNANL2A",
+      "account_number": "48725690123402",
+      "account_holder": "ABN AMRO Bank N.V. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_abn-amro.yaml"
+      ],
+      "file": "ABN_AMRO\\ABN_AMRO_Statement_48725690123402_ABN_AMRO_Bank_NV_Posting_20261124_191255.pdf",
+      "sha256": "15ddb8de017b54c454cbb5d3748d23b3467b4f57533182d66c9746d68987711e"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "4110296083",
+      "account_holder": "Absa Bank Limited Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_4110296083_Absa_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "16c0abe3ba70250d996f6469adb75b1131305f53035b5b73e0455f34d33be059"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "411029608301",
+      "account_holder": "Absa Bank Limited Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_411029608301_Absa_Bank_Limited_Settlement_20261124_191255.pdf",
+      "sha256": "be1bc98803b4dfdf50a804330ab3065c804a8b33d3c3eebc08706f1dfbe3a933"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "411029608302",
+      "account_holder": "Absa Bank Limited Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_411029608302_Absa_Bank_Limited_Posting_20261124_191255.pdf",
+      "sha256": "60ec846faf5ddd297c9e9da00c66d9173057070aff387b61ba6f08d1897d87dd"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "411029608303",
+      "account_holder": "Absa Bank Limited Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_411029608303_Absa_Bank_Limited_Queue_20261124_191255.pdf",
+      "sha256": "25a237f494657cb5d085bbdd41c19a6564114d2683ebb1ef9746f3fda0865dd3"
+    },
+    {
+      "bank": "Bank of America, N.A.",
+      "bank_code": "BANK_OF_AMER",
+      "swift": "BOFAUS3N",
+      "account_number": "138135116634",
+      "account_holder": "Bank of America, N.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bank-of-america.yaml"
+      ],
+      "file": "BANK_OF_AMER\\BANK_OF_AMER_Statement_138135116634_Bank_of_America,_NA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "97bfdb803cd0af580929ae78d7f038567d198922ff417c0b04a83deae4e1141f"
+    },
+    {
+      "bank": "Bank of America, N.A.",
+      "bank_code": "BANK_OF_AMER",
+      "swift": "BOFAUS3N",
+      "account_number": "13813511663401",
+      "account_holder": "Bank of America, N.A. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bank-of-america.yaml"
+      ],
+      "file": "BANK_OF_AMER\\BANK_OF_AMER_Statement_13813511663401_Bank_of_America,_NA_Settlement_20261124_191255.pdf",
+      "sha256": "208bd31932881604529d14828b6157a7dbe73bafe9e39380212a27cc640fde56"
+    },
+    {
+      "bank": "Bank of America, N.A.",
+      "bank_code": "BANK_OF_AMER",
+      "swift": "BOFAUS3N",
+      "account_number": "13813511663402",
+      "account_holder": "Bank of America, N.A. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bank-of-america.yaml"
+      ],
+      "file": "BANK_OF_AMER\\BANK_OF_AMER_Statement_13813511663402_Bank_of_America,_NA_Posting_20261124_191255.pdf",
+      "sha256": "b104d4275013f5dd0415f9b95c11c8f3983d894c9d0d84274e6a0ed2010c133e"
+    },
+    {
+      "bank": "Barclays Bank PLC",
+      "bank_code": "BARCLAYS",
+      "swift": "BARCGB22",
+      "account_number": "90212744887707",
+      "account_holder": "Barclays Bank PLC Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_barclays.yaml"
+      ],
+      "file": "BARCLAYS\\BARCLAYS_Statement_90212744887707_Barclays_Bank_PLC_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "d67a919ebc4c387a32d1fc2b8c9b1213733ecaac754f47fd87eb5dc87060233d"
+    },
+    {
+      "bank": "Barclays Bank PLC",
+      "bank_code": "BARCLAYS",
+      "swift": "BARCGB22",
+      "account_number": "9021274488770701",
+      "account_holder": "Barclays Bank PLC Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_barclays.yaml"
+      ],
+      "file": "BARCLAYS\\BARCLAYS_Statement_9021274488770701_Barclays_Bank_PLC_Settlement_20261124_191255.pdf",
+      "sha256": "729b410456b9278eacff185605944682f6cb49c584ae5c03af83cac218eb8a4c"
+    },
+    {
+      "bank": "Barclays Bank PLC",
+      "bank_code": "BARCLAYS",
+      "swift": "BARCGB22",
+      "account_number": "9021274488770702",
+      "account_holder": "Barclays Bank PLC Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_barclays.yaml"
+      ],
+      "file": "BARCLAYS\\BARCLAYS_Statement_9021274488770702_Barclays_Bank_PLC_Posting_20261124_191255.pdf",
+      "sha256": "2ba6441755a9ff481107e9ca6bbd8cf2ef9d133a5315c26fc2c0ad2698dfec0d"
+    },
+    {
+      "bank": "BNY Mellon",
+      "bank_code": "BNY_MELLON",
+      "swift": "IRVTUS3N",
+      "account_number": "8900123456",
+      "account_holder": "BNY Mellon Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bny-mellon.yaml"
+      ],
+      "file": "BNY_MELLON\\BNY_MELLON_Statement_8900123456_BNY_Mellon_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "260fbde46673c901e61e628480cdcbfd44c811f5063b028ab2d8004b2a98689c"
+    },
+    {
+      "bank": "BNY Mellon",
+      "bank_code": "BNY_MELLON",
+      "swift": "IRVTUS3N",
+      "account_number": "890012345601",
+      "account_holder": "BNY Mellon Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bny-mellon.yaml"
+      ],
+      "file": "BNY_MELLON\\BNY_MELLON_Statement_890012345601_BNY_Mellon_Settlement_20261124_191255.pdf",
+      "sha256": "3aa65c1028c1bee39f589727f331268d0fb3a1922ad14cacac137e9b7a898385"
+    },
+    {
+      "bank": "BNY Mellon",
+      "bank_code": "BNY_MELLON",
+      "swift": "IRVTUS3N",
+      "account_number": "890012345602",
+      "account_holder": "BNY Mellon Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_bny-mellon.yaml"
+      ],
+      "file": "BNY_MELLON\\BNY_MELLON_Statement_890012345602_BNY_Mellon_Posting_20261124_191255.pdf",
+      "sha256": "30b6f47d62f7359bbac623777950adbd46be2ed6ef19203ce510f9d3fe733d10"
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "bank_code": "CAPITEC_BUSI",
+      "swift": "CABLZAJJ",
+      "account_number": "1560706447",
+      "account_holder": "Capitec Business Bank Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_capitec-business.yaml",
+        "config/accounts/_bank_accounts_capitec.yaml"
+      ],
+      "file": "CAPITEC_BUSI\\CAPITEC_BUSI_Statement_1560706447_Capitec_Business_Bank_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "b5cb9ef7ced2b3097a8f944c5cec34b6a6243962ba1aa1cff2faba57b85ef8a4"
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "bank_code": "CAPITEC_BUSI",
+      "swift": "CABLZAJJ",
+      "account_number": "156070644701",
+      "account_holder": "Capitec Business Bank Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_capitec-business.yaml",
+        "config/accounts/_bank_accounts_capitec.yaml"
+      ],
+      "file": "CAPITEC_BUSI\\CAPITEC_BUSI_Statement_156070644701_Capitec_Business_Bank_Settlement_20261124_191255.pdf",
+      "sha256": "06813c8b3c00a4a11c8c7fe5dc613df7e0629bbf523468797a65e864b3dffd8c"
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "bank_code": "CAPITEC_BUSI",
+      "swift": "CABLZAJJ",
+      "account_number": "156070644702",
+      "account_holder": "Capitec Business Bank Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_capitec-business.yaml",
+        "config/accounts/_bank_accounts_capitec.yaml"
+      ],
+      "file": "CAPITEC_BUSI\\CAPITEC_BUSI_Statement_156070644702_Capitec_Business_Bank_Posting_20261124_191255.pdf",
+      "sha256": "c34f86ef2ba44492f16e88c1ee92c6ab5be83d7b81db5d382caafa8ed3bc04cf"
+    },
+    {
+      "bank": "Capitec Business Bank",
+      "bank_code": "CAPITEC_BUSI",
+      "swift": "CABLZAJJ",
+      "account_number": "156070644703",
+      "account_holder": "Capitec Business Bank Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_capitec-business.yaml",
+        "config/accounts/_bank_accounts_capitec.yaml"
+      ],
+      "file": "CAPITEC_BUSI\\CAPITEC_BUSI_Statement_156070644703_Capitec_Business_Bank_Queue_20261124_191255.pdf",
+      "sha256": "cd7d6311017ad2ab06f2a980c5559b8b1c81bd9e2a462dcba6b6dcd85626dc0e"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "10958274",
+      "account_holder": "Citibank, N.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_10958274_Citibank,_NA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "7e134faf55f77250f7450f372ed66559cee7f743f344ab6e9e1fb84c856b047b"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "1095827401",
+      "account_holder": "Citibank, N.A. Treasury Operational",
+      "account_type": "Treasury Operational",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_1095827401_Citibank,_NA_Treasury_Operational_20261124_191255.pdf",
+      "sha256": "037fb60ff4dd54bb05fb618039245c409a419f99f45adeb1de4370552c53054d"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "1095827402",
+      "account_holder": "Citibank, N.A. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_1095827402_Citibank,_NA_Settlement_20261124_191255.pdf",
+      "sha256": "091a57bf3e1f8c0fe227912cc33a3226d7b696bb4da95fb13b628bc84280aa6b"
+    },
+    {
+      "bank": "Deutsche Bank AG",
+      "bank_code": "DEUTSCHE_BAN",
+      "swift": "DEUTDEFF",
+      "account_number": "1002050012345678",
+      "account_holder": "Deutsche Bank AG Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_deutsche-bank.yaml"
+      ],
+      "file": "DEUTSCHE_BAN\\DEUTSCHE_BAN_Statement_1002050012345678_Deutsche_Bank_AG_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "e113c680ac0df1c47bbfb3bf3b8996e5bd526211a027154481f2f0e5ee709dcd"
+    },
+    {
+      "bank": "Deutsche Bank AG",
+      "bank_code": "DEUTSCHE_BAN",
+      "swift": "DEUTDEFF",
+      "account_number": "100205001234567801",
+      "account_holder": "Deutsche Bank AG Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_deutsche-bank.yaml"
+      ],
+      "file": "DEUTSCHE_BAN\\DEUTSCHE_BAN_Statement_100205001234567801_Deutsche_Bank_AG_Settlement_20261124_191255.pdf",
+      "sha256": "50abdc6dbbfc936a7f1b5b96324f9cd4c35c260646c08930777aafbe3f9136c6"
+    },
+    {
+      "bank": "Deutsche Bank AG",
+      "bank_code": "DEUTSCHE_BAN",
+      "swift": "DEUTDEFF",
+      "account_number": "100205001234567802",
+      "account_holder": "Deutsche Bank AG Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_deutsche-bank.yaml"
+      ],
+      "file": "DEUTSCHE_BAN\\DEUTSCHE_BAN_Statement_100205001234567802_Deutsche_Bank_AG_Posting_20261124_191255.pdf",
+      "sha256": "2afba247c1cabae723c026842475ab1c5ff664aca934d7f7192b45819eeb08ef"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "62890547123",
+      "account_holder": "First National Bank Limited Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_fnb.yaml",
+        "config/accounts/_bank_accounts_rmb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_62890547123_First_National_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "ad0408a1a1da0eff1d15d73a87d9dffc28a208e87f079c8835a1cbde87c074ac"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "6289054712301",
+      "account_holder": "First National Bank Limited Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_fnb.yaml",
+        "config/accounts/_bank_accounts_rmb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_6289054712301_First_National_Bank_Limited_Settlement_20261124_191255.pdf",
+      "sha256": "24518b5d58c551a7137f8e0a689277f76e87b51574b8a146df1be9e36835d502"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "6289054712302",
+      "account_holder": "First National Bank Limited Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_fnb.yaml",
+        "config/accounts/_bank_accounts_rmb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_6289054712302_First_National_Bank_Limited_Posting_20261124_191255.pdf",
+      "sha256": "d728d11a71a9950f52d27b8bbd6e2b7f61f498c344ad9741d357a8aed4659b13"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "6289054712303",
+      "account_holder": "First National Bank Limited Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_fnb.yaml",
+        "config/accounts/_bank_accounts_rmb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_6289054712303_First_National_Bank_Limited_Queue_20261124_191255.pdf",
+      "sha256": "dea58530f359f0f2aa7b99f9d239fb71f04388692f3e9943f4f4dfef3c5e9bd5"
+    },
+    {
+      "bank": "HSBC Bank plc",
+      "bank_code": "HSBC_UK",
+      "swift": "HBUKGB4B",
+      "account_number": "403516823456",
+      "account_holder": "HSBC Bank plc Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_hsbc-uk.yaml"
+      ],
+      "file": "HSBC_UK\\HSBC_UK_Statement_403516823456_HSBC_Bank_plc_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "30c24ade9adb04055c6fcbd590862700fd338bd507d77d90d4450be493d00ad4"
+    },
+    {
+      "bank": "HSBC Bank plc",
+      "bank_code": "HSBC_UK",
+      "swift": "HBUKGB4B",
+      "account_number": "40351682345601",
+      "account_holder": "HSBC Bank plc Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_hsbc-uk.yaml"
+      ],
+      "file": "HSBC_UK\\HSBC_UK_Statement_40351682345601_HSBC_Bank_plc_Settlement_20261124_191255.pdf",
+      "sha256": "24fc47c619b002afb3ec26c3a0f28de704c307424e14add37575aed6be196725"
+    },
+    {
+      "bank": "HSBC Bank plc",
+      "bank_code": "HSBC_UK",
+      "swift": "HBUKGB4B",
+      "account_number": "40351682345602",
+      "account_holder": "HSBC Bank plc Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_hsbc-uk.yaml"
+      ],
+      "file": "HSBC_UK\\HSBC_UK_Statement_40351682345602_HSBC_Bank_plc_Posting_20261124_191255.pdf",
+      "sha256": "80ac60c98c754447aab4ec6e806495bc7f56ffcb256d0d88bb4c4e636cb64223"
+    },
+    {
+      "bank": "ING Bank N.V.",
+      "bank_code": "ING",
+      "swift": "INGBNL2A",
+      "account_number": "876543210987",
+      "account_holder": "ING Bank N.V. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_ing.yaml"
+      ],
+      "file": "ING\\ING_Statement_876543210987_ING_Bank_NV_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "9b6df7a4fd587085b86a133de85b8ca3cdb2f41fafde59993b4df3d2f71bd640"
+    },
+    {
+      "bank": "ING Bank N.V.",
+      "bank_code": "ING",
+      "swift": "INGBNL2A",
+      "account_number": "87654321098701",
+      "account_holder": "ING Bank N.V. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_ing.yaml"
+      ],
+      "file": "ING\\ING_Statement_87654321098701_ING_Bank_NV_Settlement_20261124_191255.pdf",
+      "sha256": "5bd7ddba4f7560aeba3a0cb20a88666bf6d5e8a73c9dbd84bedd9d306ecae1e9"
+    },
+    {
+      "bank": "ING Bank N.V.",
+      "bank_code": "ING",
+      "swift": "INGBNL2A",
+      "account_number": "87654321098702",
+      "account_holder": "ING Bank N.V. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_ing.yaml"
+      ],
+      "file": "ING\\ING_Statement_87654321098702_ING_Bank_NV_Posting_20261124_191255.pdf",
+      "sha256": "19c989a92eceac1930f17b6e1cd37533384f7a2c24ea9be14e0fa3e0693bab30"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INVESTEC",
+      "swift": "IVESZAJJ",
+      "account_number": "50023258486",
+      "account_holder": "Investec Bank Limited Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_investec.yaml"
+      ],
+      "file": "INVESTEC\\INVESTEC_Statement_50023258486_Investec_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "b71428847190c88d2ce51b73efdbf3e9dc91450d50ce84fb7431e36b524381df"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INVESTEC",
+      "swift": "IVESZAJJ",
+      "account_number": "5002325848601",
+      "account_holder": "Investec Bank Limited Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_investec.yaml"
+      ],
+      "file": "INVESTEC\\INVESTEC_Statement_5002325848601_Investec_Bank_Limited_Settlement_20261124_191255.pdf",
+      "sha256": "29e282b4accc12db840be1e233cb4a9bbd12ff2ab9b6f11e13724922a7810e4f"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INVESTEC",
+      "swift": "IVESZAJJ",
+      "account_number": "5002325848602",
+      "account_holder": "Investec Bank Limited Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_investec.yaml"
+      ],
+      "file": "INVESTEC\\INVESTEC_Statement_5002325848602_Investec_Bank_Limited_Posting_20261124_191255.pdf",
+      "sha256": "49a1bd4aa1ff12c516e4cb03c8e078e71d7de9aca013e21e226307538963df02"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INVESTEC",
+      "swift": "IVESZAJJ",
+      "account_number": "5002325848603",
+      "account_holder": "Investec Bank Limited Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_investec.yaml"
+      ],
+      "file": "INVESTEC\\INVESTEC_Statement_5002325848603_Investec_Bank_Limited_Queue_20261124_191255.pdf",
+      "sha256": "6346d2edb019fd027e171cd70f350196ca5fa9a319e88552c2715bbe040c5484"
+    },
+    {
+      "bank": "JPMorgan Chase Bank, N.A.",
+      "bank_code": "JPMORGAN",
+      "swift": "CHASUS33",
+      "account_number": "595097828",
+      "account_holder": "JPMorgan Chase Bank, N.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_jpmorgan.yaml"
+      ],
+      "file": "JPMORGAN\\JPMORGAN_Statement_595097828_JPMorgan_Chase_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "f67f91539bd8f8559c9b00dd090a79bbd8e9c3c9d0a448731cd59ce14ca3ae6c"
+    },
+    {
+      "bank": "JPMorgan Chase Bank, N.A.",
+      "bank_code": "JPMORGAN",
+      "swift": "CHASUS33",
+      "account_number": "59509782801",
+      "account_holder": "JPMorgan Chase Bank, N.A. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_jpmorgan.yaml"
+      ],
+      "file": "JPMORGAN\\JPMORGAN_Statement_59509782801_JPMorgan_Chase_Bank,_NA_Settlement_20261124_191255.pdf",
+      "sha256": "107ecbc1d4a54a87a3d79cacf33d914ab1e687c2148407a25124e4d30747f8bd"
+    },
+    {
+      "bank": "JPMorgan Chase Bank, N.A.",
+      "bank_code": "JPMORGAN",
+      "swift": "CHASUS33",
+      "account_number": "59509782802",
+      "account_holder": "JPMorgan Chase Bank, N.A. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_jpmorgan.yaml"
+      ],
+      "file": "JPMORGAN\\JPMORGAN_Statement_59509782802_JPMorgan_Chase_Bank,_NA_Posting_20261124_191255.pdf",
+      "sha256": "fe5cc90927418a1b4be8c89a94a19520d02098acd78f163a35ef0b80f66fb98d"
+    },
+    {
+      "bank": "Lloyds Bank PLC",
+      "bank_code": "LLOYDS",
+      "swift": "LOYDGB2L",
+      "account_number": "309634689012",
+      "account_holder": "Lloyds Bank PLC Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_lloyds.yaml"
+      ],
+      "file": "LLOYDS\\LLOYDS_Statement_309634689012_Lloyds_Bank_PLC_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "7eba75b88efa746c37560e31eeae83a4431eff5df3a36649f4f6886a2f0aa9cb"
+    },
+    {
+      "bank": "Lloyds Bank PLC",
+      "bank_code": "LLOYDS",
+      "swift": "LOYDGB2L",
+      "account_number": "30963468901201",
+      "account_holder": "Lloyds Bank PLC Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_lloyds.yaml"
+      ],
+      "file": "LLOYDS\\LLOYDS_Statement_30963468901201_Lloyds_Bank_PLC_Settlement_20261124_191255.pdf",
+      "sha256": "a1a003cc6ad14096d4dd67ba2e622cc889923e6e964c66eaba0240ffb7593638"
+    },
+    {
+      "bank": "Lloyds Bank PLC",
+      "bank_code": "LLOYDS",
+      "swift": "LOYDGB2L",
+      "account_number": "30963468901202",
+      "account_holder": "Lloyds Bank PLC Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/_bank_accounts_lloyds.yaml"
+      ],
+      "file": "LLOYDS\\LLOYDS_Statement_30963468901202_Lloyds_Bank_PLC_Posting_20261124_191255.pdf",
+      "sha256": "27c9c9d284f869148ca7be261a93ab789c24ce1e4f411ca7d8f839d4e22ef236"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "9401238847",
+      "account_holder": "Morgan Stanley Bank, N.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_morgan_stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_9401238847_Morgan_Stanley_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "b176d730f1a630a1442eaa08153af39bfd8660044d2caaeaa41923d45f43dc18"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "9401238850",
+      "account_holder": "Morgan Stanley Bank, N.A. Nem Corporate Treasury",
+      "account_type": "Nem Corporate Treasury",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_morgan_stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_9401238850_Morgan_Stanley_Bank,_NA_Nem_Corporate_Treasury_20261124_191255.pdf",
+      "sha256": "4716278709b8b6d4e03d426e1435af06ca604b80d20399965c89a6a1ec8b0771"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "9401238851",
+      "account_holder": "Morgan Stanley Bank, N.A. Personal Treasury",
+      "account_type": "Personal Treasury",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_morgan_stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_9401238851_Morgan_Stanley_Bank,_NA_Personal_Treasury_20261124_191255.pdf",
+      "sha256": "37fec9f652c63607b750f089e3bdd71e29442994da1438103c130e56d9667671"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "9401238801",
+      "account_holder": "Morgan Stanley Bank, N.A. Signature Ops",
+      "account_type": "Signature Ops",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_morgan_stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_9401238801_Morgan_Stanley_Bank,_NA_Signature_Ops_20261124_191255.pdf",
+      "sha256": "92da64c8297f61e1b8b4cf4a45eeb1bbaa268cb78d5e9a0f31b8d81a31b54ec1"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "19870727451",
+      "account_holder": "Nedbank Limited Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_19870727451_Nedbank_Limited_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "4c5bad18764dc2ceec2a6375f37ab79993f8d700b13c1f2eb33b735f8d883587"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "1987072745101",
+      "account_holder": "Nedbank Limited Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_1987072745101_Nedbank_Limited_Settlement_20261124_191255.pdf",
+      "sha256": "765059d922678f702338909d416b663c3a6f99e3910c014b0189109dfa3be218"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "1987072745102",
+      "account_holder": "Nedbank Limited Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_1987072745102_Nedbank_Limited_Posting_20261124_191255.pdf",
+      "sha256": "fc4618bf33d4d9d5343c0e2993dbfcfb0130b8905dbe5ebe1a580fa7c406479f"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "1987072745103",
+      "account_holder": "Nedbank Limited Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_1987072745103_Nedbank_Limited_Queue_20261124_191255.pdf",
+      "sha256": "d1e9329f72780b3be4a981104d398b035fc37793320d24a23e5441e4fdf751a1"
+    },
+    {
+      "bank": "Cooperatieve Rabobank U.A.",
+      "bank_code": "RABOBANK",
+      "swift": "RABONL2U",
+      "account_number": "315286624",
+      "account_holder": "Cooperatieve Rabobank U.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_rabobank.yaml"
+      ],
+      "file": "RABOBANK\\RABOBANK_Statement_315286624_Cooperatieve_Rabobank_UA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "cf3d0d163913bad44effdf6a192aab2460ea24e6a451e0877eae3fa75a5f28f6"
+    },
+    {
+      "bank": "Cooperatieve Rabobank U.A.",
+      "bank_code": "RABOBANK",
+      "swift": "RABONL2U",
+      "account_number": "31528662401",
+      "account_holder": "Cooperatieve Rabobank U.A. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_rabobank.yaml"
+      ],
+      "file": "RABOBANK\\RABOBANK_Statement_31528662401_Cooperatieve_Rabobank_UA_Settlement_20261124_191255.pdf",
+      "sha256": "9233b9250ca4d4b7ddbb593111f0331cbb0b4f3ae37747fcb23ffd7588453b0f"
+    },
+    {
+      "bank": "Cooperatieve Rabobank U.A.",
+      "bank_code": "RABOBANK",
+      "swift": "RABONL2U",
+      "account_number": "31528662402",
+      "account_holder": "Cooperatieve Rabobank U.A. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/_bank_accounts_rabobank.yaml"
+      ],
+      "file": "RABOBANK\\RABOBANK_Statement_31528662402_Cooperatieve_Rabobank_UA_Posting_20261124_191255.pdf",
+      "sha256": "1f8bfd6f2259fad2ba25b162bfe578bf49b85ce5939f16c891533259aa075d22"
+    },
+    {
+      "bank": "Standard Bank Eswatini Limited",
+      "bank_code": "STANDARD_BANK_SZ",
+      "swift": "SBICSZMX",
+      "account_number": "9110006589602",
+      "account_holder": "Standard Bank Eswatini Limited Beneficiary",
+      "account_type": "Beneficiary",
+      "category": "OPERATIONAL",
+      "currency": "SZL",
+      "sources": [
+        "config/accounts/_bank_accounts_standard-bank-eswatini.yaml"
+      ],
+      "file": "STANDARD_BANK_SZ\\STANDARD_BANK_SZ_Statement_9110006589602_Standard_Bank_Eswatini_Limited_Beneficiary_20261124_191255.pdf",
+      "sha256": "f83715d66e4652fe6a9049a0e9d59d7385791ae5ba55bb488f91d1b8b3c203e1"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD_BAN",
+      "swift": "SBZAZAJJ",
+      "account_number": "421058796",
+      "account_holder": "Standard Bank of South Africa Limited Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_standard-bank.yaml"
+      ],
+      "file": "STANDARD_BAN\\STANDARD_BAN_Statement_421058796_Standard_Bank_of_South_Africa_Limited_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "74b15cda8bbf5bf590756ffb0289461c5caa84305dcf699ae1d1aa848bbf9493"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD_BAN",
+      "swift": "SBZAZAJJ",
+      "account_number": "42105879601",
+      "account_holder": "Standard Bank of South Africa Limited Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_standard-bank.yaml"
+      ],
+      "file": "STANDARD_BAN\\STANDARD_BAN_Statement_42105879601_Standard_Bank_of_South_Africa_Limited_Settlement_20261124_191255.pdf",
+      "sha256": "f18b59d7ca6f7a3fed66ec6b60cb9e49a2fb05dc81d08efc9ab28cb01fb41645"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD_BAN",
+      "swift": "SBZAZAJJ",
+      "account_number": "42105879602",
+      "account_holder": "Standard Bank of South Africa Limited Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_standard-bank.yaml"
+      ],
+      "file": "STANDARD_BAN\\STANDARD_BAN_Statement_42105879602_Standard_Bank_of_South_Africa_Limited_Posting_20261124_191255.pdf",
+      "sha256": "88c16d42b51e7444453abce1d4d3ece6d25a1709c46d293f5d0d83a5e0416f09"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD_BAN",
+      "swift": "SBZAZAJJ",
+      "account_number": "42105879603",
+      "account_holder": "Standard Bank of South Africa Limited Queue",
+      "account_type": "Queue",
+      "category": "OPERATIONAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/_bank_accounts_standard-bank.yaml"
+      ],
+      "file": "STANDARD_BAN\\STANDARD_BAN_Statement_42105879603_Standard_Bank_of_South_Africa_Limited_Queue_20261124_191255.pdf",
+      "sha256": "866a0fced49bc526fea057cd68007b96185f8293c28d422ade2704ad6ad7c283"
+    },
+    {
+      "bank": "Truist Financial",
+      "bank_code": "TRUIST",
+      "swift": "TRUSUS33",
+      "account_number": "8800123456",
+      "account_holder": "Truist Financial Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_truist.yaml"
+      ],
+      "file": "TRUIST\\TRUIST_Statement_8800123456_Truist_Financial_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "ec6dd60c7fc8312f88a60b1369afac7d39027d9ba65b5b71056d0916b8864790"
+    },
+    {
+      "bank": "Truist Financial",
+      "bank_code": "TRUIST",
+      "swift": "TRUSUS33",
+      "account_number": "880012345601",
+      "account_holder": "Truist Financial Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_truist.yaml"
+      ],
+      "file": "TRUIST\\TRUIST_Statement_880012345601_Truist_Financial_Settlement_20261124_191255.pdf",
+      "sha256": "2fe331ef421d806cee7dd6cc20f55b70268293039a6f7ca03893e97d6816216a"
+    },
+    {
+      "bank": "Truist Financial",
+      "bank_code": "TRUIST",
+      "swift": "TRUSUS33",
+      "account_number": "880012345602",
+      "account_holder": "Truist Financial Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_truist.yaml"
+      ],
+      "file": "TRUIST\\TRUIST_Statement_880012345602_Truist_Financial_Posting_20261124_191255.pdf",
+      "sha256": "d9af19875401e9a2f325d2404cc0d9ee975245e4e861c43991b0ef111e425ccd"
+    },
+    {
+      "bank": "UBS Group AG",
+      "bank_code": "UBS",
+      "swift": "UBSWCHZH",
+      "account_number": "2300123456701",
+      "account_holder": "UBS Group AG Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_ubs.yaml"
+      ],
+      "file": "UBS\\UBS_Statement_2300123456701_UBS_Group_AG_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "72f87b6637b00f702762e89f1464617e360f13c1888f80eacbfa3ad70cb8ec8a"
+    },
+    {
+      "bank": "UBS Group AG",
+      "bank_code": "UBS",
+      "swift": "UBSWCHZH",
+      "account_number": "230012345670101",
+      "account_holder": "UBS Group AG Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_ubs.yaml"
+      ],
+      "file": "UBS\\UBS_Statement_230012345670101_UBS_Group_AG_Settlement_20261124_191255.pdf",
+      "sha256": "19114eabab1ab9e2512b6c0ce419e324c6bb91f404090f4ab4019a53045b79c2"
+    },
+    {
+      "bank": "UBS Group AG",
+      "bank_code": "UBS",
+      "swift": "UBSWCHZH",
+      "account_number": "230012345670102",
+      "account_holder": "UBS Group AG Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_ubs.yaml"
+      ],
+      "file": "UBS\\UBS_Statement_230012345670102_UBS_Group_AG_Posting_20261124_191255.pdf",
+      "sha256": "65857466adf14993bf55a08b350883c07ae00001ca295274d98d69bd5a19470d"
+    },
+    {
+      "bank": "Wells Fargo Bank, N.A.",
+      "bank_code": "WELLS_FARGO",
+      "swift": "WFBIUS6S",
+      "account_number": "4942680135",
+      "account_holder": "Wells Fargo Bank, N.A. Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_wells-fargo.yaml"
+      ],
+      "file": "WELLS_FARGO\\WELLS_FARGO_Statement_4942680135_Wells_Fargo_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "dabe81e22b81fd4d5e80a329ce9314d183f20b882599ea9f2c5a108acd0866cd"
+    },
+    {
+      "bank": "Wells Fargo Bank, N.A.",
+      "bank_code": "WELLS_FARGO",
+      "swift": "WFBIUS6S",
+      "account_number": "494268013501",
+      "account_holder": "Wells Fargo Bank, N.A. Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_wells-fargo.yaml"
+      ],
+      "file": "WELLS_FARGO\\WELLS_FARGO_Statement_494268013501_Wells_Fargo_Bank,_NA_Settlement_20261124_191255.pdf",
+      "sha256": "1ad294b3b4c983867bddfa99e495540be780807327e6b2a497b7639b2bf869fe"
+    },
+    {
+      "bank": "Wells Fargo Bank, N.A.",
+      "bank_code": "WELLS_FARGO",
+      "swift": "WFBIUS6S",
+      "account_number": "494268013502",
+      "account_holder": "Wells Fargo Bank, N.A. Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/_bank_accounts_wells-fargo.yaml"
+      ],
+      "file": "WELLS_FARGO\\WELLS_FARGO_Statement_494268013502_Wells_Fargo_Bank,_NA_Posting_20261124_191255.pdf",
+      "sha256": "9ab01937bc03e62bcba4eb7404e53abfcea2ac0a68a36651f4ccd6101a7ede36"
+    },
+    {
+      "bank": "Zuercher Kantonalbank",
+      "bank_code": "ZURICH_KANTO",
+      "swift": "ZKBKCHZZ",
+      "account_number": "700012345678",
+      "account_holder": "Zuercher Kantonalbank Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_zurich-kantonalbank.yaml"
+      ],
+      "file": "ZURICH_KANTO\\ZURICH_KANTO_Statement_700012345678_Zuercher_Kantonalbank_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "97bd1e304eccfd8298e9b521b5fdea473e87dc65d9208ae2d387a08bb8c1d782"
+    },
+    {
+      "bank": "Zuercher Kantonalbank",
+      "bank_code": "ZURICH_KANTO",
+      "swift": "ZKBKCHZZ",
+      "account_number": "70001234567801",
+      "account_holder": "Zuercher Kantonalbank Settlement",
+      "account_type": "Settlement",
+      "category": "OPERATIONAL",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_zurich-kantonalbank.yaml"
+      ],
+      "file": "ZURICH_KANTO\\ZURICH_KANTO_Statement_70001234567801_Zuercher_Kantonalbank_Settlement_20261124_191255.pdf",
+      "sha256": "071765d7d618fed2ba251abd6b816c99a2d0d33259eb1f329ac9d8ea677f1eba"
+    },
+    {
+      "bank": "Zuercher Kantonalbank",
+      "bank_code": "ZURICH_KANTO",
+      "swift": "ZKBKCHZZ",
+      "account_number": "70001234567802",
+      "account_holder": "Zuercher Kantonalbank Posting",
+      "account_type": "Posting",
+      "category": "OPERATIONAL",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/_bank_accounts_zurich-kantonalbank.yaml"
+      ],
+      "file": "ZURICH_KANTO\\ZURICH_KANTO_Statement_70001234567802_Zuercher_Kantonalbank_Posting_20261124_191255.pdf",
+      "sha256": "bd86efe4a8c5582ca5ec795d2a4db7928c5505cf8dccfdd583f73f7da0e7a6fd"
+    },
+    {
+      "bank": "ABN AMRO Bank N.V.",
+      "bank_code": "ABN-AMRO",
+      "swift": "ABNANL2A",
+      "account_number": "SOV-ABNANL2A-487256901234",
+      "account_holder": "ABN AMRO Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/abn-amro.yaml"
+      ],
+      "file": "ABN-AMRO\\ABN-AMRO_Statement_SOV-ABNANL2A-487256901234_ABN_AMRO_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "3bff7b133ce68f02686e70a2c5e2f1e35eb610eea320b5f61c2440eb68a9dda1"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-TREASURY-ZAR",
+      "account_holder": "ABSA Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-TREASURY-ZAR_ABSA_Treasury_Account_20261124_191255.pdf",
+      "sha256": "e56ceea002500b00fc455c827386e38102d09470112fe4af4be7cb6e041c55cb"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-SETTLEMENT-ZAR",
+      "account_holder": "ABSA Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-SETTLEMENT-ZAR_ABSA_Settlement_Account_20261124_191255.pdf",
+      "sha256": "384793caf378cc30fc3fdf911edd51ea7d38a1461ec17312989e45279491f063"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-NOSTRO-ZAR",
+      "account_holder": "ABSA Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-NOSTRO-ZAR_ABSA_Nostro_Account_20261124_191255.pdf",
+      "sha256": "a099e2f428aa40974dd37a04a268de8d4aacc27e7f52128b0b4acd1462e2badd"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-VOSTRO-ZAR",
+      "account_holder": "ABSA Vostro Account",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-VOSTRO-ZAR_ABSA_Vostro_Account_20261124_191255.pdf",
+      "sha256": "63872012c736f44d1f307e6ac616134431c31c123c7e3e771aa76d03bd830725"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-CORRESPONDENT-ZAR",
+      "account_holder": "ABSA Correspondent Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-CORRESPONDENT-ZAR_ABSA_Correspondent_Account_20261124_191255.pdf",
+      "sha256": "ec6346d1acbdef93e62ca95f56aa3b7eb4c0ee59fb61bbe1a5c70dde002c8fdc"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-SUSPENSE-ZAR",
+      "account_holder": "ABSA Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-SUSPENSE-ZAR_ABSA_Suspense_Account_20261124_191255.pdf",
+      "sha256": "06214b8b77707a56e56a747e8069b87765a964df123f1c8cf697abc1c037fae2"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-ESCROW-ZAR",
+      "account_holder": "ABSA Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-ESCROW-ZAR_ABSA_Escrow_Account_20261124_191255.pdf",
+      "sha256": "55097ccebe59be2cf7c95988fe9ebcc5196ab0425e286c442368841d65ee2b04"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-COLLATERAL-ZAR",
+      "account_holder": "ABSA Collateral Account",
+      "account_type": "Asset",
+      "category": "COLLATERAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-COLLATERAL-ZAR_ABSA_Collateral_Account_20261124_191255.pdf",
+      "sha256": "d614f792075fe0fb171498215440f9fee5af9de9fc076edd23f2792d1030ac8b"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-FEE-ZAR",
+      "account_holder": "ABSA Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-FEE-ZAR_ABSA_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "4038ea4ab8153e7d0a89c4f92206dd383edffaf22724e8a6b461722aecf9235b"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-NOSTRO-USD",
+      "account_holder": "ABSA Nostro USD Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-NOSTRO-USD_ABSA_Nostro_USD_Account_20261124_191255.pdf",
+      "sha256": "c5fa5a99b65b25da8672be3eda0c9ec9b55d84c325b0a7498c5c2bb514ece372"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-NOSTRO-EUR",
+      "account_holder": "ABSA Nostro EUR Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-NOSTRO-EUR_ABSA_Nostro_EUR_Account_20261124_191255.pdf",
+      "sha256": "cee9cc31ab95ff0934562748ab47da78e84d9a8e12fef160cf6abd43a3e21665"
+    },
+    {
+      "bank": "Absa Bank Limited",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "ABSA-NOSTRO-GBP",
+      "account_holder": "ABSA Nostro GBP Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/absa.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_ABSA-NOSTRO-GBP_ABSA_Nostro_GBP_Account_20261124_191255.pdf",
+      "sha256": "8a324e282856a901c70a6b0c6ac251dcddf77cdbf0eb6f1ec44a30eb1065f45f"
+    },
+    {
+      "bank": "Australia and New Zealand Banking Group",
+      "bank_code": "ANZ",
+      "swift": "ANZBAU3M",
+      "account_number": "ANZ-TREASURY-AUD",
+      "account_holder": "Australia and New Zealand Banking Group Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/anz.yaml"
+      ],
+      "file": "ANZ\\ANZ_Statement_ANZ-TREASURY-AUD_Australia_and_New_Zealand_Banking_Group_Treasury_Account_20261124_191255.pdf",
+      "sha256": "bac2900046eeb79dd4851422962e088fb58749259aaa48a68318a573e4889d18"
+    },
+    {
+      "bank": "Australia and New Zealand Banking Group",
+      "bank_code": "ANZ",
+      "swift": "ANZBAU3M",
+      "account_number": "ANZ-SETTLEMENT-AUD",
+      "account_holder": "Australia and New Zealand Banking Group Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/anz.yaml"
+      ],
+      "file": "ANZ\\ANZ_Statement_ANZ-SETTLEMENT-AUD_Australia_and_New_Zealand_Banking_Group_Settlement_Account_20261124_191255.pdf",
+      "sha256": "36bd7510d943ad9cfc742c35fadfc86070d92070d69f0a8bd0136016f5966069"
+    },
+    {
+      "bank": "Australia and New Zealand Banking Group",
+      "bank_code": "ANZ",
+      "swift": "ANZBAU3M",
+      "account_number": "ANZ-NOSTRO-AUD",
+      "account_holder": "Australia and New Zealand Banking Group Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/anz.yaml"
+      ],
+      "file": "ANZ\\ANZ_Statement_ANZ-NOSTRO-AUD_Australia_and_New_Zealand_Banking_Group_Nostro_Account_20261124_191255.pdf",
+      "sha256": "cb82d5891d6790364a70d1233496273d8dc54a8f6eae04ea6a0092f71788a1cd"
+    },
+    {
+      "bank": "Australia and New Zealand Banking Group",
+      "bank_code": "ANZ",
+      "swift": "ANZBAU3M",
+      "account_number": "ANZ-ESCROW-AUD",
+      "account_holder": "Australia and New Zealand Banking Group Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/anz.yaml"
+      ],
+      "file": "ANZ\\ANZ_Statement_ANZ-ESCROW-AUD_Australia_and_New_Zealand_Banking_Group_Escrow_Account_20261124_191255.pdf",
+      "sha256": "03acc5e92716e89b530e55ddb1f7a15b8e5c46e23fd96e6579fc3c5ea7f156ab"
+    },
+    {
+      "bank": "Bank of America, N.A.",
+      "bank_code": "BANK-OF",
+      "swift": "BOFAUS3N",
+      "account_number": "SOV-BOFAUS3N-138135116634",
+      "account_holder": "Bank of America Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/bank-of-america.yaml"
+      ],
+      "file": "BANK-OF\\BANK-OF_Statement_SOV-BOFAUS3N-138135116634_Bank_of_America_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "76a99b18afebe49096ef5c29492e94a6faf042cabf6d92c6057d1880aea9e702"
+    },
+    {
+      "bank": "Bank of China Limited",
+      "bank_code": "BOC",
+      "swift": "BKCHCNBJ",
+      "account_number": "BOC-TREASURY-CNY",
+      "account_holder": "Bank of China Limited Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/bank-of-china.yaml"
+      ],
+      "file": "BOC\\BOC_Statement_BOC-TREASURY-CNY_Bank_of_China_Limited_Treasury_Account_20261124_191255.pdf",
+      "sha256": "b371202352faa658ef107e6bc6eba58cf8d8d13b00508001cb0540a56c619694"
+    },
+    {
+      "bank": "Bank of China Limited",
+      "bank_code": "BOC",
+      "swift": "BKCHCNBJ",
+      "account_number": "BOC-SETTLEMENT-CNY",
+      "account_holder": "Bank of China Limited Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/bank-of-china.yaml"
+      ],
+      "file": "BOC\\BOC_Statement_BOC-SETTLEMENT-CNY_Bank_of_China_Limited_Settlement_Account_20261124_191255.pdf",
+      "sha256": "32b45843e469f3508884e49f15fe14aba8b790d66a692699c32ed8f8011807a0"
+    },
+    {
+      "bank": "Bank of China Limited",
+      "bank_code": "BOC",
+      "swift": "BKCHCNBJ",
+      "account_number": "BOC-NOSTRO-CNY",
+      "account_holder": "Bank of China Limited Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/bank-of-china.yaml"
+      ],
+      "file": "BOC\\BOC_Statement_BOC-NOSTRO-CNY_Bank_of_China_Limited_Nostro_Account_20261124_191255.pdf",
+      "sha256": "a9573db9deb339266b5baf9180c127d503b0e70d632f6e0371404b197641ffb4"
+    },
+    {
+      "bank": "Bank of China Limited",
+      "bank_code": "BOC",
+      "swift": "BKCHCNBJ",
+      "account_number": "BOC-ESCROW-CNY",
+      "account_holder": "Bank of China Limited Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/bank-of-china.yaml"
+      ],
+      "file": "BOC\\BOC_Statement_BOC-ESCROW-CNY_Bank_of_China_Limited_Escrow_Account_20261124_191255.pdf",
+      "sha256": "af01f8cf2f5bab0953a5f3ab476a1b898241823fca1153d01e65bd2a4c02a5cd"
+    },
+    {
+      "bank": "Barclays Bank PLC",
+      "bank_code": "BARCLAYS",
+      "swift": "BARCGB22",
+      "account_number": "SOV-BARCGB22-90212744887707",
+      "account_holder": "Barclays UK Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/barclays.yaml"
+      ],
+      "file": "BARCLAYS\\BARCLAYS_Statement_SOV-BARCGB22-90212744887707_Barclays_UK_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "9371b11a1496f32b0c4835bb95d29cd1ad61754dbdf7a215cca85272ef5a1a62"
+    },
+    {
+      "bank": "BNP Paribas S.A.",
+      "bank_code": "BNP",
+      "swift": "BNPAFRPP",
+      "account_number": "BNP-TREASURY-EUR",
+      "account_holder": "BNP Paribas S.A. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/bnp-paribas.yaml"
+      ],
+      "file": "BNP\\BNP_Statement_BNP-TREASURY-EUR_BNP_Paribas_SA_Treasury_Account_20261124_191255.pdf",
+      "sha256": "ea113c474dcd4f50cc90a798dafe8ce62431983a007bade3d79b923e0f83d955"
+    },
+    {
+      "bank": "BNP Paribas S.A.",
+      "bank_code": "BNP",
+      "swift": "BNPAFRPP",
+      "account_number": "BNP-SETTLEMENT-EUR",
+      "account_holder": "BNP Paribas S.A. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/bnp-paribas.yaml"
+      ],
+      "file": "BNP\\BNP_Statement_BNP-SETTLEMENT-EUR_BNP_Paribas_SA_Settlement_Account_20261124_191255.pdf",
+      "sha256": "195989c39ec9ce6a3dc27156d42f4675cc091a8faf9aacc538badefe6e3a4f9e"
+    },
+    {
+      "bank": "BNP Paribas S.A.",
+      "bank_code": "BNP",
+      "swift": "BNPAFRPP",
+      "account_number": "BNP-NOSTRO-EUR",
+      "account_holder": "BNP Paribas S.A. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/bnp-paribas.yaml"
+      ],
+      "file": "BNP\\BNP_Statement_BNP-NOSTRO-EUR_BNP_Paribas_SA_Nostro_Account_20261124_191255.pdf",
+      "sha256": "5df94675199e96e496729c1486fb69147b03d6285c6aab10b6a0c890bb606395"
+    },
+    {
+      "bank": "BNP Paribas S.A.",
+      "bank_code": "BNP",
+      "swift": "BNPAFRPP",
+      "account_number": "BNP-ESCROW-EUR",
+      "account_holder": "BNP Paribas S.A. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/bnp-paribas.yaml"
+      ],
+      "file": "BNP\\BNP_Statement_BNP-ESCROW-EUR_BNP_Paribas_SA_Escrow_Account_20261124_191255.pdf",
+      "sha256": "07a36c40be8805a2b6f37b1f871351c4a9ed2d29fe768fcd1dc494c14fae04f3"
+    },
+    {
+      "bank": "BNY Mellon",
+      "bank_code": "BNY-MELL",
+      "swift": "IRVTUS3N",
+      "account_number": "SOV-IRVTUS3N-8900123456",
+      "account_holder": "BNY Mellon Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/bny-mellon.yaml"
+      ],
+      "file": "BNY-MELL\\BNY-MELL_Statement_SOV-IRVTUS3N-8900123456_BNY_Mellon_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "5893121ad0d361359d5c390089334a4431db65db77cf35aca2777b6430a46a2d"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-TREASURY-ZAR",
+      "account_holder": "Capitec Business Operational Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-TREASURY-ZAR_Capitec_Business_Operational_Treasury_Account_20261124_191255.pdf",
+      "sha256": "cf0daacde6f58b21761fbc7f80f3f98920a745afd69a2af139ae84dd3ef76eda"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-SETTLEMENT-ZAR",
+      "account_holder": "Capitec Business Operational Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-SETTLEMENT-ZAR_Capitec_Business_Operational_Settlement_Account_20261124_191255.pdf",
+      "sha256": "bd152a6e92df600b91abb72b4f7eb08618cf27a52de57578a6c6ab8f21bd6d05"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-OPERATING-ZAR",
+      "account_holder": "Capitec Business Operational Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-ZAR_Capitec_Business_Operational_Account_20261124_191255.pdf",
+      "sha256": "6c8ff2c23987de0b4350da3c8d3af5857755a97f2857c3e56bad3a948341aca9"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-SUSPENSE-ZAR",
+      "account_holder": "Capitec Business Operational Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-SUSPENSE-ZAR_Capitec_Business_Operational_Suspense_Account_20261124_191255.pdf",
+      "sha256": "05f721f3b0d5204de4c6e86f805b0f17182ac65774a936354ca106db274e921a"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-ESCROW-ZAR",
+      "account_holder": "Capitec Business Operational Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-ESCROW-ZAR_Capitec_Business_Operational_Escrow_Account_20261124_191255.pdf",
+      "sha256": "31b8443f03fd338ea6c582a8b18b1a48b80979be22cdb62960f642b32bf0d0b1"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-FEE-ZAR",
+      "account_holder": "Capitec Business Operational Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-FEE-ZAR_Capitec_Business_Operational_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "9e90f30bdecafa1039fba9f7ddbd9fa055ad2cb263eb382dc4eed2dcb6ba484c"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-OPERATING-USD",
+      "account_holder": "Capitec Business Operational USD Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-USD_Capitec_Business_Operational_USD_Account_20261124_191255.pdf",
+      "sha256": "2c19faf980153b4e75df389d610eac7e2df22af720d87de95e0b88d32325d4f5"
+    },
+    {
+      "bank": "Capitec Business (Operational)",
+      "bank_code": "CAPITEC-BIZ-OPS",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-BIZ-OPS-OPERATING-EUR",
+      "account_holder": "Capitec Business Operational EUR Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/capitec-business-ops.yaml"
+      ],
+      "file": "CAPITEC-BIZ-OPS\\CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-EUR_Capitec_Business_Operational_EUR_Account_20261124_191255.pdf",
+      "sha256": "d61638bfba2d788ffaa90dde0fec9cdecdb8fc0085c65b6dde6f745c453c3c2b"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-TREASURY-ZAR",
+      "account_holder": "Capitec Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-TREASURY-ZAR_Capitec_Treasury_Account_20261124_191255.pdf",
+      "sha256": "0fc8c3d2cacadeb04044312088fe695376a3488e5b4032c2010c47f83663927d"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-SETTLEMENT-ZAR",
+      "account_holder": "Capitec Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-SETTLEMENT-ZAR_Capitec_Settlement_Account_20261124_191255.pdf",
+      "sha256": "b266fef068acb360974450643647289365491c2040df221e6475376ff5377452"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-OPERATING-ZAR",
+      "account_holder": "Capitec Operating Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-OPERATING-ZAR_Capitec_Operating_Account_20261124_191255.pdf",
+      "sha256": "b3b1c8e2741a6ca20bd7675011d0a54571010ae950c368317fb8fdd2c678b7b8"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-SUSPENSE-ZAR",
+      "account_holder": "Capitec Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-SUSPENSE-ZAR_Capitec_Suspense_Account_20261124_191255.pdf",
+      "sha256": "f60c70b68c7a65ffd978d240a942d8146ff54947e53dc1e043e9f0adb51923b4"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-ESCROW-ZAR",
+      "account_holder": "Capitec Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-ESCROW-ZAR_Capitec_Escrow_Account_20261124_191255.pdf",
+      "sha256": "3930fea5b4e5ed3e88e2b74870bf4ae5070a803f5565a6b7ab9158fa12b58176"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-FEE-ZAR",
+      "account_holder": "Capitec Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-FEE-ZAR_Capitec_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "7ddd4ec4de9108259ddffe9ec11c7ff04ceb3d62a10c22e1b9c7aab489e15664"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-OPERATING-USD",
+      "account_holder": "Capitec Operating USD Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-OPERATING-USD_Capitec_Operating_USD_Account_20261124_191255.pdf",
+      "sha256": "ecbede5c2d3086eabfe043ec3d3f961c2fa328364d16cc5508f7b1c0f2e6e30d"
+    },
+    {
+      "bank": "Capitec Bank Limited",
+      "bank_code": "CAPITEC",
+      "swift": "CABLZAJJ",
+      "account_number": "CAPITEC-OPERATING-EUR",
+      "account_holder": "Capitec Operating EUR Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/capitec.yaml"
+      ],
+      "file": "CAPITEC\\CAPITEC_Statement_CAPITEC-OPERATING-EUR_Capitec_Operating_EUR_Account_20261124_191255.pdf",
+      "sha256": "7dbc3d994252c07267ae38707936d3acc7822f49ce541134d9e8b5d3908f5b78"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-TREASURY-OPERATIONAL",
+      "account_holder": "Citibank Treasury Operational",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-TREASURY-OPERATIONAL_Citibank_Treasury_Operational_20261124_191255.pdf",
+      "sha256": "9852310a259b3f5952513161864f257fad31fd93c599ee47428e60d1b54fe6b4"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-SETTLEMENT",
+      "account_holder": "Citibank Settlement",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-SETTLEMENT_Citibank_Settlement_20261124_191255.pdf",
+      "sha256": "c4fbdc06f788e861e499eeafb0f10907848892e2e7142b4181d828690c63f31c"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-POSTING",
+      "account_holder": "Citibank Posting",
+      "account_type": "Asset",
+      "category": "POSTING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-POSTING_Citibank_Posting_20261124_191255.pdf",
+      "sha256": "5440760cf783a6ae499e7e2dafb8cef5ba0a2e3ba20643751358f2ae58d93e88"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-QUEUE",
+      "account_holder": "Citibank Queue",
+      "account_type": "Asset",
+      "category": "QUEUE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-QUEUE_Citibank_Queue_20261124_191255.pdf",
+      "sha256": "e23bef05cd40b195f48b66639ebbc309b94c3d2f092c88edd9737e36526b2b66"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITI-NOSTRO-SOVEREIGN-20260521",
+      "account_holder": "Citibank Sovereign Nostro Pool",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITI-NOSTRO-SOVEREIGN-20260521_Citibank_Sovereign_Nostro_Pool_20261124_191255.pdf",
+      "sha256": "863fd3f40bf90bb964901a06309917a59dccc31ad4e53b4f27ec6c12db9b96ad"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "SOV-CITIUS33-VOSTRO",
+      "account_holder": "Citibank Vostro",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_SOV-CITIUS33-VOSTRO_Citibank_Vostro_20261124_191255.pdf",
+      "sha256": "406327781e23bec0216fcfd9d9ceb269abaee2b90bdf35789fa8cf1982ee5a56"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-SUSPENSE",
+      "account_holder": "Citibank Suspense",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-SUSPENSE_Citibank_Suspense_20261124_191255.pdf",
+      "sha256": "89632917c3b6ba5b0f4c80a540812706227a9b0b9319f83a7ba7189fdd66300f"
+    },
+    {
+      "bank": "Citibank, N.A.",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "CITIUS33-CORRESPONDING",
+      "account_holder": "Citibank Corresponding",
+      "account_type": "Corresponding",
+      "category": "CORRESPONDING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/citibank.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_CITIUS33-CORRESPONDING_Citibank_Corresponding_20261124_191255.pdf",
+      "sha256": "eb22fb154e6c551954695cc40f802f65e52e310123f42cadfe106fe878ed61cc"
+    },
+    {
+      "bank": "Commonwealth Bank of Australia",
+      "bank_code": "CBA",
+      "swift": "CTBAAU2S",
+      "account_number": "CBA-TREASURY-AUD",
+      "account_holder": "Commonwealth Bank of Australia Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/commonwealth.yaml"
+      ],
+      "file": "CBA\\CBA_Statement_CBA-TREASURY-AUD_Commonwealth_Bank_of_Australia_Treasury_Account_20261124_191255.pdf",
+      "sha256": "cc61718be84ab5bdf236436a207601aeccf19eda0e3e2ab556a00bbe722921e1"
+    },
+    {
+      "bank": "Commonwealth Bank of Australia",
+      "bank_code": "CBA",
+      "swift": "CTBAAU2S",
+      "account_number": "CBA-SETTLEMENT-AUD",
+      "account_holder": "Commonwealth Bank of Australia Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/commonwealth.yaml"
+      ],
+      "file": "CBA\\CBA_Statement_CBA-SETTLEMENT-AUD_Commonwealth_Bank_of_Australia_Settlement_Account_20261124_191255.pdf",
+      "sha256": "a323377a600c5557ed92fd751de1bf125bc4858563c9f5c875b8104aff7757e8"
+    },
+    {
+      "bank": "Commonwealth Bank of Australia",
+      "bank_code": "CBA",
+      "swift": "CTBAAU2S",
+      "account_number": "CBA-NOSTRO-AUD",
+      "account_holder": "Commonwealth Bank of Australia Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/commonwealth.yaml"
+      ],
+      "file": "CBA\\CBA_Statement_CBA-NOSTRO-AUD_Commonwealth_Bank_of_Australia_Nostro_Account_20261124_191255.pdf",
+      "sha256": "e029890d86f6a4f6e7e4588bfe765b4f48eaa71a5fa8dadbb41e3f083b62f4b2"
+    },
+    {
+      "bank": "Commonwealth Bank of Australia",
+      "bank_code": "CBA",
+      "swift": "CTBAAU2S",
+      "account_number": "CBA-ESCROW-AUD",
+      "account_holder": "Commonwealth Bank of Australia Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "AUD",
+      "sources": [
+        "config/accounts/commonwealth.yaml"
+      ],
+      "file": "CBA\\CBA_Statement_CBA-ESCROW-AUD_Commonwealth_Bank_of_Australia_Escrow_Account_20261124_191255.pdf",
+      "sha256": "7bf01038a5c4149c032361e01f983da48bb4fa999be82e4db22048fc9b369a43"
+    },
+    {
+      "bank": "Credit Suisse AG",
+      "bank_code": "CS",
+      "swift": "CRESCHZZ",
+      "account_number": "CS-TREASURY-CHF",
+      "account_holder": "Credit Suisse AG Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/credit-suisse.yaml"
+      ],
+      "file": "CS\\CS_Statement_CS-TREASURY-CHF_Credit_Suisse_AG_Treasury_Account_20261124_191255.pdf",
+      "sha256": "1f9e331de823d1e595256ac3402a622d12278d9d43665766d719eb6a1a65cbc5"
+    },
+    {
+      "bank": "Credit Suisse AG",
+      "bank_code": "CS",
+      "swift": "CRESCHZZ",
+      "account_number": "CS-SETTLEMENT-CHF",
+      "account_holder": "Credit Suisse AG Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/credit-suisse.yaml"
+      ],
+      "file": "CS\\CS_Statement_CS-SETTLEMENT-CHF_Credit_Suisse_AG_Settlement_Account_20261124_191255.pdf",
+      "sha256": "618e0bdb352068e9a3ba7c8d1ad30b4876f150a13d4ac1ca22c96c12e4848ce4"
+    },
+    {
+      "bank": "Credit Suisse AG",
+      "bank_code": "CS",
+      "swift": "CRESCHZZ",
+      "account_number": "CS-NOSTRO-CHF",
+      "account_holder": "Credit Suisse AG Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/credit-suisse.yaml"
+      ],
+      "file": "CS\\CS_Statement_CS-NOSTRO-CHF_Credit_Suisse_AG_Nostro_Account_20261124_191255.pdf",
+      "sha256": "10c4b83f69d12f111ee66d3b002d7596968c0695f13075d652b42d63ac2f5cf7"
+    },
+    {
+      "bank": "Credit Suisse AG",
+      "bank_code": "CS",
+      "swift": "CRESCHZZ",
+      "account_number": "CS-ESCROW-CHF",
+      "account_holder": "Credit Suisse AG Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/credit-suisse.yaml"
+      ],
+      "file": "CS\\CS_Statement_CS-ESCROW-CHF_Credit_Suisse_AG_Escrow_Account_20261124_191255.pdf",
+      "sha256": "b72f47e62e92a7993ea09d29d0311ac6a3df84eed16fddcf9cb4e8e224acba2b"
+    },
+    {
+      "bank": "DBS Bank Ltd.",
+      "bank_code": "DBS",
+      "swift": "DBSSSGSG",
+      "account_number": "DBS-TREASURY-SGD",
+      "account_holder": "DBS Bank Ltd. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "SGD",
+      "sources": [
+        "config/accounts/dbs.yaml"
+      ],
+      "file": "DBS\\DBS_Statement_DBS-TREASURY-SGD_DBS_Bank_Ltd_Treasury_Account_20261124_191255.pdf",
+      "sha256": "b0861189b4e1676d8320698375f3ff55f43c06774a1cf05c96a451506c5dfc22"
+    },
+    {
+      "bank": "DBS Bank Ltd.",
+      "bank_code": "DBS",
+      "swift": "DBSSSGSG",
+      "account_number": "DBS-SETTLEMENT-SGD",
+      "account_holder": "DBS Bank Ltd. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "SGD",
+      "sources": [
+        "config/accounts/dbs.yaml"
+      ],
+      "file": "DBS\\DBS_Statement_DBS-SETTLEMENT-SGD_DBS_Bank_Ltd_Settlement_Account_20261124_191255.pdf",
+      "sha256": "cfa2807cba47c6a34d137ec271be3bb86d6160281e321562a2e09379fc15b53b"
+    },
+    {
+      "bank": "DBS Bank Ltd.",
+      "bank_code": "DBS",
+      "swift": "DBSSSGSG",
+      "account_number": "DBS-NOSTRO-SGD",
+      "account_holder": "DBS Bank Ltd. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "SGD",
+      "sources": [
+        "config/accounts/dbs.yaml"
+      ],
+      "file": "DBS\\DBS_Statement_DBS-NOSTRO-SGD_DBS_Bank_Ltd_Nostro_Account_20261124_191255.pdf",
+      "sha256": "01cee368c61492e7eb605d0a346d37e0427403cc55cf9637ca577e6ec750df86"
+    },
+    {
+      "bank": "DBS Bank Ltd.",
+      "bank_code": "DBS",
+      "swift": "DBSSSGSG",
+      "account_number": "DBS-ESCROW-SGD",
+      "account_holder": "DBS Bank Ltd. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "SGD",
+      "sources": [
+        "config/accounts/dbs.yaml"
+      ],
+      "file": "DBS\\DBS_Statement_DBS-ESCROW-SGD_DBS_Bank_Ltd_Escrow_Account_20261124_191255.pdf",
+      "sha256": "1d5bccbce5573316364486468776a00b2e1feab5a60f180df15d17860fc5df35"
+    },
+    {
+      "bank": "Deutsche Bank AG",
+      "bank_code": "DEUTSCHE",
+      "swift": "DEUTDEFF",
+      "account_number": "SOV-DEUTDEFF-1002050012345678",
+      "account_holder": "Deutsche Bank Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/deutsche-bank.yaml"
+      ],
+      "file": "DEUTSCHE\\DEUTSCHE_Statement_SOV-DEUTDEFF-1002050012345678_Deutsche_Bank_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "397003c8f86235632a1398ddbca09fc8f167457155abfc3816201f737e591725"
+    },
+    {
+      "bank": "Emirates NBD Bank",
+      "bank_code": "ENBD",
+      "swift": "EBILAEADXXX",
+      "account_number": "ENBD-TREASURY-AED",
+      "account_holder": "Emirates NBD Bank Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "AED",
+      "sources": [
+        "config/accounts/emirates-nbd.yaml"
+      ],
+      "file": "ENBD\\ENBD_Statement_ENBD-TREASURY-AED_Emirates_NBD_Bank_Treasury_Account_20261124_191255.pdf",
+      "sha256": "fd985abc49ccbe28794c83b96a0461aaaec9cfabb78c751b441bf62c63ff6a3c"
+    },
+    {
+      "bank": "Emirates NBD Bank",
+      "bank_code": "ENBD",
+      "swift": "EBILAEADXXX",
+      "account_number": "ENBD-SETTLEMENT-AED",
+      "account_holder": "Emirates NBD Bank Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "AED",
+      "sources": [
+        "config/accounts/emirates-nbd.yaml"
+      ],
+      "file": "ENBD\\ENBD_Statement_ENBD-SETTLEMENT-AED_Emirates_NBD_Bank_Settlement_Account_20261124_191255.pdf",
+      "sha256": "d6ce2b50c110145e787e5055a78168a8c9167429322ee9a815439ef9463b1369"
+    },
+    {
+      "bank": "Emirates NBD Bank",
+      "bank_code": "ENBD",
+      "swift": "EBILAEADXXX",
+      "account_number": "ENBD-NOSTRO-AED",
+      "account_holder": "Emirates NBD Bank Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "AED",
+      "sources": [
+        "config/accounts/emirates-nbd.yaml"
+      ],
+      "file": "ENBD\\ENBD_Statement_ENBD-NOSTRO-AED_Emirates_NBD_Bank_Nostro_Account_20261124_191255.pdf",
+      "sha256": "cb6078abad3361441782e10ef85c2a53b7eb87539eed8c983d311f14ce2e563f"
+    },
+    {
+      "bank": "Emirates NBD Bank",
+      "bank_code": "ENBD",
+      "swift": "EBILAEADXXX",
+      "account_number": "ENBD-ESCROW-AED",
+      "account_holder": "Emirates NBD Bank Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "AED",
+      "sources": [
+        "config/accounts/emirates-nbd.yaml"
+      ],
+      "file": "ENBD\\ENBD_Statement_ENBD-ESCROW-AED_Emirates_NBD_Bank_Escrow_Account_20261124_191255.pdf",
+      "sha256": "dd0d33358357dcf7c4c3793aea9fb7c592c8ea975ba94bb3d4482c3ebfb331f0"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-TREASURY-ZAR",
+      "account_holder": "FNB Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-TREASURY-ZAR_FNB_Treasury_Account_20261124_191255.pdf",
+      "sha256": "fc19566afbd02d48e59d0b5c424da6635f7cf06dd441d1906ca01f1d1a152b5c"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-SETTLEMENT-ZAR",
+      "account_holder": "FNB Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-SETTLEMENT-ZAR_FNB_Settlement_Account_20261124_191255.pdf",
+      "sha256": "7c1192211cdc283b84f11ad59bf42db35aa0b6b08d775aa20e885b0d3e1879e8"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-NOSTRO-ZAR",
+      "account_holder": "FNB Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-NOSTRO-ZAR_FNB_Nostro_Account_20261124_191255.pdf",
+      "sha256": "76091a3eb6c0e3cdcc3819894992731ba325923dbca9232bde45c300e885e5bc"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-VOSTRO-ZAR",
+      "account_holder": "FNB Vostro Account",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-VOSTRO-ZAR_FNB_Vostro_Account_20261124_191255.pdf",
+      "sha256": "c984d492a6f8ab546816bdb6c1d26143b518ff84589c3dce84bc9abaabe4d172"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-SUSPENSE-ZAR",
+      "account_holder": "FNB Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-SUSPENSE-ZAR_FNB_Suspense_Account_20261124_191255.pdf",
+      "sha256": "dd9abd4829c916cc708da85f342e80fe8c9d9b0c7306301b2ac87cda75ea73c0"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-ESCROW-ZAR",
+      "account_holder": "FNB Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-ESCROW-ZAR_FNB_Escrow_Account_20261124_191255.pdf",
+      "sha256": "a969704f82bcc7d3e83503ea3fd1670fd50a2a1936a675f8f7b57cb6f5a4e490"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-FEE-ZAR",
+      "account_holder": "FNB Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-FEE-ZAR_FNB_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "1c90f134553d6c21ef0209e92e6fe4084faa6b67dfdf42f114498dcf3a0780c5"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-NOSTRO-USD",
+      "account_holder": "FNB Nostro USD Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-NOSTRO-USD_FNB_Nostro_USD_Account_20261124_191255.pdf",
+      "sha256": "b41a709d1e86ecd25c7522f148bef59179f220914e3a7e64eadf8c104d1fcd46"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-NOSTRO-EUR",
+      "account_holder": "FNB Nostro EUR Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-NOSTRO-EUR_FNB_Nostro_EUR_Account_20261124_191255.pdf",
+      "sha256": "8e74a301314dd6832d4dd5db4a7d6f71839595f8a0cb9d0cb08b6dfdeac8bdea"
+    },
+    {
+      "bank": "First National Bank Limited",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "FNB-NOSTRO-GBP",
+      "account_holder": "FNB Nostro GBP Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/fnb.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_FNB-NOSTRO-GBP_FNB_Nostro_GBP_Account_20261124_191255.pdf",
+      "sha256": "1be8124b231076bff8b6d25bb411da33b9e18517404d451ca21c55abc5c8cc6d"
+    },
+    {
+      "bank": "Goldman Sachs Group, Inc.",
+      "bank_code": "GS",
+      "swift": "GSCMUS33",
+      "account_number": "GS-TREASURY-USD",
+      "account_holder": "Goldman Sachs Group, Inc. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/goldman-sachs.yaml"
+      ],
+      "file": "GS\\GS_Statement_GS-TREASURY-USD_Goldman_Sachs_Group,_Inc_Treasury_Account_20261124_191255.pdf",
+      "sha256": "5993eaf0737e22640100c21f42a542a88e504d81e49edbf46211aa0ced34c5c6"
+    },
+    {
+      "bank": "Goldman Sachs Group, Inc.",
+      "bank_code": "GS",
+      "swift": "GSCMUS33",
+      "account_number": "GS-SETTLEMENT-USD",
+      "account_holder": "Goldman Sachs Group, Inc. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/goldman-sachs.yaml"
+      ],
+      "file": "GS\\GS_Statement_GS-SETTLEMENT-USD_Goldman_Sachs_Group,_Inc_Settlement_Account_20261124_191255.pdf",
+      "sha256": "3c3e7ed86f3ac7829daa358417cf21e914a61c9fc1a2644efa81215afe8751ba"
+    },
+    {
+      "bank": "Goldman Sachs Group, Inc.",
+      "bank_code": "GS",
+      "swift": "GSCMUS33",
+      "account_number": "GS-NOSTRO-USD",
+      "account_holder": "Goldman Sachs Group, Inc. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/goldman-sachs.yaml"
+      ],
+      "file": "GS\\GS_Statement_GS-NOSTRO-USD_Goldman_Sachs_Group,_Inc_Nostro_Account_20261124_191255.pdf",
+      "sha256": "9574b139da647dfdf10e993cc86d613fc355dc8bcd314e2c112d8df257d3d576"
+    },
+    {
+      "bank": "Goldman Sachs Group, Inc.",
+      "bank_code": "GS",
+      "swift": "GSCMUS33",
+      "account_number": "GS-ESCROW-USD",
+      "account_holder": "Goldman Sachs Group, Inc. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/goldman-sachs.yaml"
+      ],
+      "file": "GS\\GS_Statement_GS-ESCROW-USD_Goldman_Sachs_Group,_Inc_Escrow_Account_20261124_191255.pdf",
+      "sha256": "a59687766e6fb6605bda478571f82185879579e732b9618d3fcbae301e328f3e"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-TREASURY-EUR",
+      "account_holder": "HSBC Germany Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-TREASURY-EUR_HSBC_Germany_Treasury_Account_20261124_191255.pdf",
+      "sha256": "f0e61707761733d68829dc4bfd236c7dcb0c715408e335dd60f61394435fe183"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-SETTLEMENT-EUR",
+      "account_holder": "HSBC Germany Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-SETTLEMENT-EUR_HSBC_Germany_Settlement_Account_20261124_191255.pdf",
+      "sha256": "85aad90c2dc27521127b4f71fc75588463a9994782e18f4ca27389bc577cece6"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-CORRESPONDENT-EUR",
+      "account_holder": "HSBC Germany Correspondent Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-EUR_HSBC_Germany_Correspondent_Account_20261124_191255.pdf",
+      "sha256": "9ff7ffbd774e5b5c835b34bb331ed990ea872617f8e62bd4c082a70b15fcd937"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-SUSPENSE-EUR",
+      "account_holder": "HSBC Germany Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-SUSPENSE-EUR_HSBC_Germany_Suspense_Account_20261124_191255.pdf",
+      "sha256": "367de024231066d0cdd458398181c1fb2d0b7181311a51af4885d9935c9b0f05"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-ESCROW-EUR",
+      "account_holder": "HSBC Germany Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-ESCROW-EUR_HSBC_Germany_Escrow_Account_20261124_191255.pdf",
+      "sha256": "7872183e8bade6fc857477081c3734b348ad4c2d28261bbc44ae4ac4e69ac471"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-FEE-EUR",
+      "account_holder": "HSBC Germany Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-FEE-EUR_HSBC_Germany_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "9984b5af875571f51729dceb044d12e5b2febb7ca57585bf30a4db598bf99819"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-CORRESPONDENT-USD",
+      "account_holder": "HSBC Germany Correspondent USD Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-USD_HSBC_Germany_Correspondent_USD_Account_20261124_191255.pdf",
+      "sha256": "a9d0de3acbb4f9cea3d993db5fd69aeb5d1e6c5b8ca7a2fcea0e14477bf83e9d"
+    },
+    {
+      "bank": "HSBC Trinkaus & Burkhardt GmbH",
+      "bank_code": "HSBC-DE",
+      "swift": "TUBDDEDD",
+      "account_number": "HSBC-DE-CORRESPONDENT-GBP",
+      "account_holder": "HSBC Germany Correspondent GBP Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/hsbc-germany.yaml"
+      ],
+      "file": "HSBC-DE\\HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-GBP_HSBC_Germany_Correspondent_GBP_Account_20261124_191255.pdf",
+      "sha256": "8cabbc370dd3546ba2007e8af6e50e9d0e6b991c06b6f4e608c408d0c95ca3e8"
+    },
+    {
+      "bank": "HSBC Bank plc",
+      "bank_code": "HSBC-UK",
+      "swift": "HBUKGB4B",
+      "account_number": "SOV-HBUKGB4B-403516823456",
+      "account_holder": "HSBC UK Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/hsbc-uk.yaml"
+      ],
+      "file": "HSBC-UK\\HSBC-UK_Statement_SOV-HBUKGB4B-403516823456_HSBC_UK_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "92d3bd4cf83fa1d2c9b3efe9d2861405d37807ae17920d9ecb96af2b16d2c424"
+    },
+    {
+      "bank": "Industrial and Commercial Bank of China",
+      "bank_code": "ICBC",
+      "swift": "ICBKCNBJ",
+      "account_number": "ICBC-TREASURY-CNY",
+      "account_holder": "Industrial and Commercial Bank of China Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/icbc.yaml"
+      ],
+      "file": "ICBC\\ICBC_Statement_ICBC-TREASURY-CNY_Industrial_and_Commercial_Bank_of_China_Treasury_Account_20261124_191255.pdf",
+      "sha256": "3e17bdb7e124b5e7412054ad9dd0bc4419f67a8e4e2cdaea1c3648b36f76fef0"
+    },
+    {
+      "bank": "Industrial and Commercial Bank of China",
+      "bank_code": "ICBC",
+      "swift": "ICBKCNBJ",
+      "account_number": "ICBC-SETTLEMENT-CNY",
+      "account_holder": "Industrial and Commercial Bank of China Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/icbc.yaml"
+      ],
+      "file": "ICBC\\ICBC_Statement_ICBC-SETTLEMENT-CNY_Industrial_and_Commercial_Bank_of_China_Settlement_Account_20261124_191255.pdf",
+      "sha256": "1d395210fba158d766bee7c792cd80926ee8715079a7fde6efd192cbfe9fd93a"
+    },
+    {
+      "bank": "Industrial and Commercial Bank of China",
+      "bank_code": "ICBC",
+      "swift": "ICBKCNBJ",
+      "account_number": "ICBC-NOSTRO-CNY",
+      "account_holder": "Industrial and Commercial Bank of China Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/icbc.yaml"
+      ],
+      "file": "ICBC\\ICBC_Statement_ICBC-NOSTRO-CNY_Industrial_and_Commercial_Bank_of_China_Nostro_Account_20261124_191255.pdf",
+      "sha256": "99e0e81cc520132b50091aa357edc22fad54d6ac87b46aaa8d481d809ca20d8b"
+    },
+    {
+      "bank": "Industrial and Commercial Bank of China",
+      "bank_code": "ICBC",
+      "swift": "ICBKCNBJ",
+      "account_number": "ICBC-ESCROW-CNY",
+      "account_holder": "Industrial and Commercial Bank of China Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/icbc.yaml"
+      ],
+      "file": "ICBC\\ICBC_Statement_ICBC-ESCROW-CNY_Industrial_and_Commercial_Bank_of_China_Escrow_Account_20261124_191255.pdf",
+      "sha256": "8b5ae4d6dc219fb622b45d097ac2b1df046714798899c782e9acd8e25aee1ca1"
+    },
+    {
+      "bank": "ING Bank N.V.",
+      "bank_code": "ING",
+      "swift": "INGBNL2A",
+      "account_number": "SOV-INGBNL2A-876543210987",
+      "account_holder": "ING Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/ing.yaml"
+      ],
+      "file": "ING\\ING_Statement_SOV-INGBNL2A-876543210987_ING_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "1a1cf0651f1e3b55b4cbd4d7b54a0535a2a0a8165ed18120f1396dac39b6d74e"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INV",
+      "swift": "IVESZAJJ",
+      "account_number": "INV-TREASURY-ZAR",
+      "account_holder": "Investec Bank Limited Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/investec.yaml"
+      ],
+      "file": "INV\\INV_Statement_INV-TREASURY-ZAR_Investec_Bank_Limited_Treasury_Account_20261124_191255.pdf",
+      "sha256": "6f10b73ed70d893bb1746f100deeaecdf72a1fe02990f1f06cdef5ab061698c4"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INV",
+      "swift": "IVESZAJJ",
+      "account_number": "INV-SETTLEMENT-ZAR",
+      "account_holder": "Investec Bank Limited Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/investec.yaml"
+      ],
+      "file": "INV\\INV_Statement_INV-SETTLEMENT-ZAR_Investec_Bank_Limited_Settlement_Account_20261124_191255.pdf",
+      "sha256": "b4c469ffe7d2a786e3442fd1f96743ea3292fae99eedddbdddfc4efcef13f067"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INV",
+      "swift": "IVESZAJJ",
+      "account_number": "INV-NOSTRO-ZAR",
+      "account_holder": "Investec Bank Limited Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/investec.yaml"
+      ],
+      "file": "INV\\INV_Statement_INV-NOSTRO-ZAR_Investec_Bank_Limited_Nostro_Account_20261124_191255.pdf",
+      "sha256": "9f11d7b089b0c54b0420280882cd57b68d2d5d8379bff1f308f548837875d5b6"
+    },
+    {
+      "bank": "Investec Bank Limited",
+      "bank_code": "INV",
+      "swift": "IVESZAJJ",
+      "account_number": "INV-ESCROW-ZAR",
+      "account_holder": "Investec Bank Limited Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/investec.yaml"
+      ],
+      "file": "INV\\INV_Statement_INV-ESCROW-ZAR_Investec_Bank_Limited_Escrow_Account_20261124_191255.pdf",
+      "sha256": "7244420108fc49ee44c19b1447a713d03403b901a7811c83c64280d0d87e0356"
+    },
+    {
+      "bank": "JPMorgan Chase Bank, N.A.",
+      "bank_code": "JPMORGAN",
+      "swift": "CHASUS33",
+      "account_number": "SOV-CHASUS33-595097828",
+      "account_holder": "JPMorgan Chase Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/jpmorgan.yaml"
+      ],
+      "file": "JPMORGAN\\JPMORGAN_Statement_SOV-CHASUS33-595097828_JPMorgan_Chase_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "16a548645ce16d9dd669fac657b9e1fb6fcf294086548385570b0f35b521585d"
+    },
+    {
+      "bank": "Kraken Institutional Exchange",
+      "bank_code": "KRAKEN",
+      "swift": "KRAKENUSD",
+      "account_number": "KRAKEN-CUSTODY-ETH",
+      "account_holder": "Kraken Institutional ETH Custody",
+      "account_type": "Asset",
+      "category": "CUSTODY",
+      "currency": "ETH",
+      "sources": [
+        "config/accounts/kraken-exchange.yaml"
+      ],
+      "file": "KRAKEN\\KRAKEN_Statement_KRAKEN-CUSTODY-ETH_Kraken_Institutional_ETH_Custody_20261124_191255.pdf",
+      "sha256": "bf3562299fa9e9f88c8b81d18dd5c33bca65ef7daa41c3e467340067d81d1aca"
+    },
+    {
+      "bank": "Kraken Institutional Exchange",
+      "bank_code": "KRAKEN",
+      "swift": "KRAKENUSD",
+      "account_number": "KRAKEN-CUSTODY-USDT",
+      "account_holder": "Kraken Institutional USDT Custody",
+      "account_type": "Asset",
+      "category": "CUSTODY",
+      "currency": "USDT",
+      "sources": [
+        "config/accounts/kraken-exchange.yaml"
+      ],
+      "file": "KRAKEN\\KRAKEN_Statement_KRAKEN-CUSTODY-USDT_Kraken_Institutional_USDT_Custody_20261124_191255.pdf",
+      "sha256": "80d97d6ea7e8866733bdc8773bd9abd1d6582d09f3b727172aebab98e73383ec"
+    },
+    {
+      "bank": "Kraken Institutional Exchange",
+      "bank_code": "KRAKEN",
+      "swift": "KRAKENUSD",
+      "account_number": "KRAKEN-CUSTODY-BTC",
+      "account_holder": "Kraken Institutional BTC Custody",
+      "account_type": "Asset",
+      "category": "CUSTODY",
+      "currency": "BTC",
+      "sources": [
+        "config/accounts/kraken-exchange.yaml"
+      ],
+      "file": "KRAKEN\\KRAKEN_Statement_KRAKEN-CUSTODY-BTC_Kraken_Institutional_BTC_Custody_20261124_191255.pdf",
+      "sha256": "4409d632dd03ec99b5ff2343a4565f9d47b5c38345f5f86c3a666a4ca423fae6"
+    },
+    {
+      "bank": "Kraken Institutional Exchange",
+      "bank_code": "KRAKEN",
+      "swift": "KRAKENUSD",
+      "account_number": "KRAKEN-TRADING-USD",
+      "account_holder": "Kraken Institutional USD Trading",
+      "account_type": "Asset",
+      "category": "TRADING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/kraken-exchange.yaml"
+      ],
+      "file": "KRAKEN\\KRAKEN_Statement_KRAKEN-TRADING-USD_Kraken_Institutional_USD_Trading_20261124_191255.pdf",
+      "sha256": "5750c37a30dbb2180b649c1a844d97411b441385fd1c06130d580f6c8f6d8a78"
+    },
+    {
+      "bank": "Lloyds Bank PLC",
+      "bank_code": "LLOYDS",
+      "swift": "LOYDGB2L",
+      "account_number": "SOV-LOYDGB2L-309634689012",
+      "account_holder": "Lloyds UK Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/lloyds.yaml"
+      ],
+      "file": "LLOYDS\\LLOYDS_Statement_SOV-LOYDGB2L-309634689012_Lloyds_UK_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "5236f034a9690b4fc0da639cd25e39f6de2b269a4dc92bcab8320c2f5b8e2c61"
+    },
+    {
+      "bank": "Mizuho Financial Group",
+      "bank_code": "MZH",
+      "swift": "MHCBJPJT",
+      "account_number": "MZH-TREASURY-JPY",
+      "account_holder": "Mizuho Financial Group Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mizuho.yaml"
+      ],
+      "file": "MZH\\MZH_Statement_MZH-TREASURY-JPY_Mizuho_Financial_Group_Treasury_Account_20261124_191255.pdf",
+      "sha256": "fc745b043d4877066ef0cb4cf00818605342f1a1a6d8cb5fd5db057ea5449fdb"
+    },
+    {
+      "bank": "Mizuho Financial Group",
+      "bank_code": "MZH",
+      "swift": "MHCBJPJT",
+      "account_number": "MZH-SETTLEMENT-JPY",
+      "account_holder": "Mizuho Financial Group Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mizuho.yaml"
+      ],
+      "file": "MZH\\MZH_Statement_MZH-SETTLEMENT-JPY_Mizuho_Financial_Group_Settlement_Account_20261124_191255.pdf",
+      "sha256": "019ab68b024f031e83fbe14a8d8c59ce3ec616ac9a075217af202214f8dd3b48"
+    },
+    {
+      "bank": "Mizuho Financial Group",
+      "bank_code": "MZH",
+      "swift": "MHCBJPJT",
+      "account_number": "MZH-NOSTRO-JPY",
+      "account_holder": "Mizuho Financial Group Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mizuho.yaml"
+      ],
+      "file": "MZH\\MZH_Statement_MZH-NOSTRO-JPY_Mizuho_Financial_Group_Nostro_Account_20261124_191255.pdf",
+      "sha256": "bcfc654f07a8c72d052579472f5b7141f74120090a35d003f348cc2c9b275423"
+    },
+    {
+      "bank": "Mizuho Financial Group",
+      "bank_code": "MZH",
+      "swift": "MHCBJPJT",
+      "account_number": "MZH-ESCROW-JPY",
+      "account_holder": "Mizuho Financial Group Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mizuho.yaml"
+      ],
+      "file": "MZH\\MZH_Statement_MZH-ESCROW-JPY_Mizuho_Financial_Group_Escrow_Account_20261124_191255.pdf",
+      "sha256": "2a2602efa4be73129a1b8f603c0b9a2d28edd026bf38a7b3d3551fbb926c2eeb"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-TREASURY-OPERATIONAL",
+      "account_holder": "Morgan Stanley Treasury Operational",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-TREASURY-OPERATIONAL_Morgan_Stanley_Treasury_Operational_20261124_191255.pdf",
+      "sha256": "07da077eae3691e735b12a3fa6c83e9d6ab0908445a4b3ceaccff36a4fe002dc"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-SETTLEMENT",
+      "account_holder": "Morgan Stanley Settlement",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-SETTLEMENT_Morgan_Stanley_Settlement_20261124_191255.pdf",
+      "sha256": "eb2badb226c242ad7edb1df19d4deb52db4d5ac151a02bca68dad56efcab95c4"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-POSTING",
+      "account_holder": "Morgan Stanley Posting",
+      "account_type": "Asset",
+      "category": "POSTING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-POSTING_Morgan_Stanley_Posting_20261124_191255.pdf",
+      "sha256": "166a061ea28a5f531dfe1e4c9fd5031cb324daa98c3132fe49af381d2da9dd0a"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-QUEUE",
+      "account_holder": "Morgan Stanley Queue",
+      "account_type": "Asset",
+      "category": "QUEUE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-QUEUE_Morgan_Stanley_Queue_20261124_191255.pdf",
+      "sha256": "c15e2c613e9e5460af55983d4eb5522dd9ae3756b6fd63f16766047f32d32b0c"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MS-NOSTRO-SOVEREIGN-20260521",
+      "account_holder": "Morgan Stanley Sovereign Nostro Pool",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MS-NOSTRO-SOVEREIGN-20260521_Morgan_Stanley_Sovereign_Nostro_Pool_20261124_191255.pdf",
+      "sha256": "ceb2c62d199cf6571780b92995166ec76ed361485cf6459130f2ed51e3171185"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "SOV-MSNYUS33-VOSTRO",
+      "account_holder": "Morgan Stanley Vostro",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_SOV-MSNYUS33-VOSTRO_Morgan_Stanley_Vostro_20261124_191255.pdf",
+      "sha256": "646d9fc28934228d1a87701d9cf1232a3b6a573c3f21a0fb6667a90280f87e4c"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-SUSPENSE",
+      "account_holder": "Morgan Stanley Suspense",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-SUSPENSE_Morgan_Stanley_Suspense_20261124_191255.pdf",
+      "sha256": "53b6ff26613fce1f0d1f11dd9261f24b13b31807ce8cc8f6e74406159084ab37"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "MSNYUS33-CORRESPONDING",
+      "account_holder": "Morgan Stanley Corresponding",
+      "account_type": "Corresponding",
+      "category": "CORRESPONDING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_MSNYUS33-CORRESPONDING_Morgan_Stanley_Corresponding_20261124_191255.pdf",
+      "sha256": "2514b2254f03a3a5d63e50b2bfbb306bf45b59618daae500be0ed5ebea49d88e"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "SOV-NEM-MSNYUS33-CORPORATE",
+      "account_holder": "NEM Morgan Stanley Corporate Treasury",
+      "account_type": "Treasury",
+      "category": "CORPORATE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_SOV-NEM-MSNYUS33-CORPORATE_NEM_Morgan_Stanley_Corporate_Treasury_20261124_191255.pdf",
+      "sha256": "f488e15cf64204d756d5ea040ddd7fee5e5331f7469b093f5c2ecd4b1a2d7f42"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL",
+      "account_holder": "Bryan Wayne Maiden Personal Treasury",
+      "account_type": "Treasury",
+      "category": "PERSONAL",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/morgan-stanley.yaml"
+      ],
+      "file": "MS\\MS_Statement_SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL_Bryan_Wayne_Maiden_Personal_Treasury_20261124_191255.pdf",
+      "sha256": "275664c96c1bc8b83fa3cce951bb751ad4bde9fc0c23b679a88a7368e09c4d26"
+    },
+    {
+      "bank": "MUFG Bank, Ltd.",
+      "bank_code": "MUFG",
+      "swift": "BOTKJPJT",
+      "account_number": "MUFG-TREASURY-JPY",
+      "account_holder": "MUFG Bank, Ltd. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mufg.yaml"
+      ],
+      "file": "MUFG\\MUFG_Statement_MUFG-TREASURY-JPY_MUFG_Bank,_Ltd_Treasury_Account_20261124_191255.pdf",
+      "sha256": "14f098d6669c3ae1557a0e10c88ab0f6b1a5e30871b88ddf16100eddb891bc6b"
+    },
+    {
+      "bank": "MUFG Bank, Ltd.",
+      "bank_code": "MUFG",
+      "swift": "BOTKJPJT",
+      "account_number": "MUFG-SETTLEMENT-JPY",
+      "account_holder": "MUFG Bank, Ltd. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mufg.yaml"
+      ],
+      "file": "MUFG\\MUFG_Statement_MUFG-SETTLEMENT-JPY_MUFG_Bank,_Ltd_Settlement_Account_20261124_191255.pdf",
+      "sha256": "6f5877cfb0f8bc56388cc8799612508108b0b032b7d10aee773cc0efa61d41b9"
+    },
+    {
+      "bank": "MUFG Bank, Ltd.",
+      "bank_code": "MUFG",
+      "swift": "BOTKJPJT",
+      "account_number": "MUFG-NOSTRO-JPY",
+      "account_holder": "MUFG Bank, Ltd. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mufg.yaml"
+      ],
+      "file": "MUFG\\MUFG_Statement_MUFG-NOSTRO-JPY_MUFG_Bank,_Ltd_Nostro_Account_20261124_191255.pdf",
+      "sha256": "1f4767cfd8d0a157732951e9d05c764054366dd67373f811ab62e19ff1e341b5"
+    },
+    {
+      "bank": "MUFG Bank, Ltd.",
+      "bank_code": "MUFG",
+      "swift": "BOTKJPJT",
+      "account_number": "MUFG-ESCROW-JPY",
+      "account_holder": "MUFG Bank, Ltd. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "JPY",
+      "sources": [
+        "config/accounts/mufg.yaml"
+      ],
+      "file": "MUFG\\MUFG_Statement_MUFG-ESCROW-JPY_MUFG_Bank,_Ltd_Escrow_Account_20261124_191255.pdf",
+      "sha256": "603fe570e688fc6377416b3012fe1a99b1b623b828397214841ab16925cd4f14"
+    },
+    {
+      "bank": "National Bank of Kuwait",
+      "bank_code": "NBK",
+      "swift": "NBOKKWKW",
+      "account_number": "NBK-TREASURY-KWD",
+      "account_holder": "National Bank of Kuwait Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "KWD",
+      "sources": [
+        "config/accounts/nbk.yaml"
+      ],
+      "file": "NBK\\NBK_Statement_NBK-TREASURY-KWD_National_Bank_of_Kuwait_Treasury_Account_20261124_191255.pdf",
+      "sha256": "d38a0f924f19584bb22fd5a2c5293bf0251b6299c81dce18cd14cdffb0c19c20"
+    },
+    {
+      "bank": "National Bank of Kuwait",
+      "bank_code": "NBK",
+      "swift": "NBOKKWKW",
+      "account_number": "NBK-SETTLEMENT-KWD",
+      "account_holder": "National Bank of Kuwait Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "KWD",
+      "sources": [
+        "config/accounts/nbk.yaml"
+      ],
+      "file": "NBK\\NBK_Statement_NBK-SETTLEMENT-KWD_National_Bank_of_Kuwait_Settlement_Account_20261124_191255.pdf",
+      "sha256": "e89784ab76be71c2389e0588d5efd4ac124353799fc821f27544bab902b5c42c"
+    },
+    {
+      "bank": "National Bank of Kuwait",
+      "bank_code": "NBK",
+      "swift": "NBOKKWKW",
+      "account_number": "NBK-NOSTRO-KWD",
+      "account_holder": "National Bank of Kuwait Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "KWD",
+      "sources": [
+        "config/accounts/nbk.yaml"
+      ],
+      "file": "NBK\\NBK_Statement_NBK-NOSTRO-KWD_National_Bank_of_Kuwait_Nostro_Account_20261124_191255.pdf",
+      "sha256": "626cbdd084933819659495b42d9c78cc3ca916bcd871e4fec066e41b1a1a411a"
+    },
+    {
+      "bank": "National Bank of Kuwait",
+      "bank_code": "NBK",
+      "swift": "NBOKKWKW",
+      "account_number": "NBK-ESCROW-KWD",
+      "account_holder": "National Bank of Kuwait Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "KWD",
+      "sources": [
+        "config/accounts/nbk.yaml"
+      ],
+      "file": "NBK\\NBK_Statement_NBK-ESCROW-KWD_National_Bank_of_Kuwait_Escrow_Account_20261124_191255.pdf",
+      "sha256": "439a883dde86111ec8749a8f25acfcb9f4730cc9681c7ef5f3cedd6fed365e38"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-TREASURY-ZAR",
+      "account_holder": "Nedbank Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-TREASURY-ZAR_Nedbank_Treasury_Account_20261124_191255.pdf",
+      "sha256": "44658644c8d3c953779fc8474c6f2b57dc89d1fdc658ea487e9959f73e410a18"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-SETTLEMENT-ZAR",
+      "account_holder": "Nedbank Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-SETTLEMENT-ZAR_Nedbank_Settlement_Account_20261124_191255.pdf",
+      "sha256": "f041056d32c80ef960deccf93ccaa627c3806c9b4ab8aa9e3a03081fe3bc0ac8"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-NOSTRO-ZAR",
+      "account_holder": "Nedbank Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-NOSTRO-ZAR_Nedbank_Nostro_Account_20261124_191255.pdf",
+      "sha256": "d2878d957c7abc8ff7dbf13e89e06332575f8b1af7f45d28a209a417651415c6"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-VOSTRO-ZAR",
+      "account_holder": "Nedbank Vostro Account",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-VOSTRO-ZAR_Nedbank_Vostro_Account_20261124_191255.pdf",
+      "sha256": "3e91dc7ab479b2655769f50b1789c75ec2f11864f2cb19671713f00ecd0d2e6c"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-SUSPENSE-ZAR",
+      "account_holder": "Nedbank Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-SUSPENSE-ZAR_Nedbank_Suspense_Account_20261124_191255.pdf",
+      "sha256": "98cfd0b64c3f77e7ad289567dd5f80937b6f4f1474b6814472dfee4e059bb566"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-ESCROW-ZAR",
+      "account_holder": "Nedbank Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-ESCROW-ZAR_Nedbank_Escrow_Account_20261124_191255.pdf",
+      "sha256": "679e02e2f8e6a762b54e7e86f9569b49d96bdfdf4799365989b2ed5dfb0a1f84"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-FEE-ZAR",
+      "account_holder": "Nedbank Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-FEE-ZAR_Nedbank_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "bdc9c3e9b13890e215d0c80526299b9f31fc8007d35e733548e2c9e8030a182f"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-NOSTRO-USD",
+      "account_holder": "Nedbank Nostro USD Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-NOSTRO-USD_Nedbank_Nostro_USD_Account_20261124_191255.pdf",
+      "sha256": "5c5aaca3142564303c4deaf03071a678f59b6a6ad49fbbd4e349bde0adaba0e9"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-NOSTRO-EUR",
+      "account_holder": "Nedbank Nostro EUR Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-NOSTRO-EUR_Nedbank_Nostro_EUR_Account_20261124_191255.pdf",
+      "sha256": "06a6a763f79672947bfadf4ec2d88951a45ed2c0ae15da28873c4ad9e7b3dce7"
+    },
+    {
+      "bank": "Nedbank Limited",
+      "bank_code": "NEDBANK",
+      "swift": "NEDSZAJJ",
+      "account_number": "NEDBANK-NOSTRO-GBP",
+      "account_holder": "Nedbank Nostro GBP Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/nedbank.yaml"
+      ],
+      "file": "NEDBANK\\NEDBANK_Statement_NEDBANK-NOSTRO-GBP_Nedbank_Nostro_GBP_Account_20261124_191255.pdf",
+      "sha256": "0ef4526f9a4bf36f9beef97e8c40a0964fc2007cb388204442525b1c6f79ec8a"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-TREASURY-QAR",
+      "account_holder": "QNB Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-TREASURY-QAR_QNB_Treasury_Account_20261124_191255.pdf",
+      "sha256": "161756dd42a6b99b26781bd77f44bae5d44c4090000bb112c6d667e54702e58c"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-SETTLEMENT-QAR",
+      "account_holder": "QNB Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-SETTLEMENT-QAR_QNB_Settlement_Account_20261124_191255.pdf",
+      "sha256": "e33852a73ab079cc930d5dca4dbd74e7e56ed1f5b06355027b94079bdb60a548"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-CORRESPONDENT-QAR",
+      "account_holder": "QNB Correspondent Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-CORRESPONDENT-QAR_QNB_Correspondent_Account_20261124_191255.pdf",
+      "sha256": "09dff8ccfeb7ab23a0260126de2e32758cf2f19fd0801b2d967114c5a0c45432"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-SUSPENSE-QAR",
+      "account_holder": "QNB Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-SUSPENSE-QAR_QNB_Suspense_Account_20261124_191255.pdf",
+      "sha256": "a114c37bdb5416cfdc2269da1bf29a8759421c133486df0dc24cf841f682179f"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-ESCROW-QAR",
+      "account_holder": "QNB Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-ESCROW-QAR_QNB_Escrow_Account_20261124_191255.pdf",
+      "sha256": "ace4a51d01539c00da62c6fe6466ae3d5a92c22144220ce1cc2f42d93cc804f5"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-FEE-QAR",
+      "account_holder": "QNB Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "QAR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-FEE-QAR_QNB_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "1da146c287fd3090d2f027004eff85213bc9917456add0ab6b01c6709f890d22"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-CORRESPONDENT-USD",
+      "account_holder": "QNB Correspondent USD Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-CORRESPONDENT-USD_QNB_Correspondent_USD_Account_20261124_191255.pdf",
+      "sha256": "0e0317ff24c523c8d4da9000bdcad8f54c49b7c2f6d80f03a5152de085f3d483"
+    },
+    {
+      "bank": "Qatar National Bank (Q.P.S.C.)",
+      "bank_code": "QNB",
+      "swift": "QNBAQAQA",
+      "account_number": "QNB-CORRESPONDENT-EUR",
+      "account_holder": "QNB Correspondent EUR Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/qnb.yaml"
+      ],
+      "file": "QNB\\QNB_Statement_QNB-CORRESPONDENT-EUR_QNB_Correspondent_EUR_Account_20261124_191255.pdf",
+      "sha256": "cdec5f13e9042a871dae91d2cf7d537e51c3982a0e8c17bd6f2f69c7b75959fd"
+    },
+    {
+      "bank": "Cooperatieve Rabobank U.A.",
+      "bank_code": "RABOBANK",
+      "swift": "RABONL2U",
+      "account_number": "SOV-RABONL2U-315286624",
+      "account_holder": "Rabobank Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/rabobank.yaml"
+      ],
+      "file": "RABOBANK\\RABOBANK_Statement_SOV-RABONL2U-315286624_Rabobank_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "7f98914ba3543801088391b63bc087219cd302ec2f68af0d3f5b9c0080c0862c"
+    },
+    {
+      "bank": "Royal Bank of Canada",
+      "bank_code": "RBC",
+      "swift": "ROYCCAT2",
+      "account_number": "RBC-TREASURY-CAD",
+      "account_holder": "Royal Bank of Canada Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/rbc.yaml"
+      ],
+      "file": "RBC\\RBC_Statement_RBC-TREASURY-CAD_Royal_Bank_of_Canada_Treasury_Account_20261124_191255.pdf",
+      "sha256": "8c5873ff3c1912bfbf70184c762336913babf66ad3ee4f4817e470bd723a0b4b"
+    },
+    {
+      "bank": "Royal Bank of Canada",
+      "bank_code": "RBC",
+      "swift": "ROYCCAT2",
+      "account_number": "RBC-SETTLEMENT-CAD",
+      "account_holder": "Royal Bank of Canada Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/rbc.yaml"
+      ],
+      "file": "RBC\\RBC_Statement_RBC-SETTLEMENT-CAD_Royal_Bank_of_Canada_Settlement_Account_20261124_191255.pdf",
+      "sha256": "db4bb8e49bc3cdd1d3154fb6adc65238d35a6a1bb4ce7def43a8a8fcf898fd15"
+    },
+    {
+      "bank": "Royal Bank of Canada",
+      "bank_code": "RBC",
+      "swift": "ROYCCAT2",
+      "account_number": "RBC-NOSTRO-CAD",
+      "account_holder": "Royal Bank of Canada Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/rbc.yaml"
+      ],
+      "file": "RBC\\RBC_Statement_RBC-NOSTRO-CAD_Royal_Bank_of_Canada_Nostro_Account_20261124_191255.pdf",
+      "sha256": "32e2bb815d810dbb0c61224cc83b7527385bf90498b4f4100b18f0c2c13cd5ab"
+    },
+    {
+      "bank": "Royal Bank of Canada",
+      "bank_code": "RBC",
+      "swift": "ROYCCAT2",
+      "account_number": "RBC-ESCROW-CAD",
+      "account_holder": "Royal Bank of Canada Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/rbc.yaml"
+      ],
+      "file": "RBC\\RBC_Statement_RBC-ESCROW-CAD_Royal_Bank_of_Canada_Escrow_Account_20261124_191255.pdf",
+      "sha256": "d0bf927575b7e0db76020f68eb07bc1ee60c10a5b3fe97ff549ca8e0133d3653"
+    },
+    {
+      "bank": "Revolut Ltd",
+      "bank_code": "REVO",
+      "swift": "REVOGB21",
+      "account_number": "REVO-TREASURY-GBP",
+      "account_holder": "Revolut Business Treasury GBP Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/revolut.yaml"
+      ],
+      "file": "REVO\\REVO_Statement_REVO-TREASURY-GBP_Revolut_Business_Treasury_GBP_Account_20261124_191255.pdf",
+      "sha256": "3d4424c84413e3967c2734458ce631d6184f7d009c84e485a39883dff915de1f"
+    },
+    {
+      "bank": "Revolut Ltd",
+      "bank_code": "REVO",
+      "swift": "REVOGB21",
+      "account_number": "REVO-SETTLEMENT-EUR",
+      "account_holder": "Revolut Business Settlement EUR Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/revolut.yaml"
+      ],
+      "file": "REVO\\REVO_Statement_REVO-SETTLEMENT-EUR_Revolut_Business_Settlement_EUR_Account_20261124_191255.pdf",
+      "sha256": "b3cdafa71305ab21cacecfe0c37ae6740053df06210c49398fd3977b5cc34fa2"
+    },
+    {
+      "bank": "Revolut Ltd",
+      "bank_code": "REVO",
+      "swift": "REVOGB21",
+      "account_number": "REVO-SETTLEMENT-USD",
+      "account_holder": "Revolut Business Settlement USD Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/revolut.yaml"
+      ],
+      "file": "REVO\\REVO_Statement_REVO-SETTLEMENT-USD_Revolut_Business_Settlement_USD_Account_20261124_191255.pdf",
+      "sha256": "6beb23d470b0db6df0f0b8148aa8fdd62161d0776af0f2911f1da1aad40e16fc"
+    },
+    {
+      "bank": "Rand Merchant Bank",
+      "bank_code": "RMB",
+      "swift": "FIRNZAJJ",
+      "account_number": "SOV-RMB-ZAR-62890547123",
+      "account_holder": "RMB Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/rmb.yaml"
+      ],
+      "file": "RMB\\RMB_Statement_SOV-RMB-ZAR-62890547123_RMB_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "1ad9194beac3b5a1c3b9f0b037741522d8fd7145c6784267c5fea2c9bfd75163"
+    },
+    {
+      "bank": "Banco Santander S.A.",
+      "bank_code": "SAN",
+      "swift": "BSCHESMM",
+      "account_number": "SAN-TREASURY-EUR",
+      "account_holder": "Banco Santander S.A. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/santander.yaml"
+      ],
+      "file": "SAN\\SAN_Statement_SAN-TREASURY-EUR_Banco_Santander_SA_Treasury_Account_20261124_191255.pdf",
+      "sha256": "9c590e4fc028e06462a8b14448a9560af748814cd46c8b544383a6065148958f"
+    },
+    {
+      "bank": "Banco Santander S.A.",
+      "bank_code": "SAN",
+      "swift": "BSCHESMM",
+      "account_number": "SAN-SETTLEMENT-EUR",
+      "account_holder": "Banco Santander S.A. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/santander.yaml"
+      ],
+      "file": "SAN\\SAN_Statement_SAN-SETTLEMENT-EUR_Banco_Santander_SA_Settlement_Account_20261124_191255.pdf",
+      "sha256": "1dc236daa6618ada06993df396cb3e403111449a68a6890247c74458f68e223d"
+    },
+    {
+      "bank": "Banco Santander S.A.",
+      "bank_code": "SAN",
+      "swift": "BSCHESMM",
+      "account_number": "SAN-NOSTRO-EUR",
+      "account_holder": "Banco Santander S.A. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/santander.yaml"
+      ],
+      "file": "SAN\\SAN_Statement_SAN-NOSTRO-EUR_Banco_Santander_SA_Nostro_Account_20261124_191255.pdf",
+      "sha256": "a24a0c22c07393633619785b10ec174601986fcf0e30ff5ab17cc80463d8042e"
+    },
+    {
+      "bank": "Banco Santander S.A.",
+      "bank_code": "SAN",
+      "swift": "BSCHESMM",
+      "account_number": "SAN-ESCROW-EUR",
+      "account_holder": "Banco Santander S.A. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/santander.yaml"
+      ],
+      "file": "SAN\\SAN_Statement_SAN-ESCROW-EUR_Banco_Santander_SA_Escrow_Account_20261124_191255.pdf",
+      "sha256": "4aa68e39b78c1c020510cafd859d20c42eb49078e619c7c1243ba0def4e29fec"
+    },
+    {
+      "bank": "Societe Generale S.A.",
+      "bank_code": "SG",
+      "swift": "SOGEFRPP",
+      "account_number": "SG-TREASURY-EUR",
+      "account_holder": "Societe Generale S.A. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/societe-generale.yaml"
+      ],
+      "file": "SG\\SG_Statement_SG-TREASURY-EUR_Societe_Generale_SA_Treasury_Account_20261124_191255.pdf",
+      "sha256": "890d122e81353dc6393954df8004986aa213c9bf8aaf21f1537f55d23b2f24ea"
+    },
+    {
+      "bank": "Societe Generale S.A.",
+      "bank_code": "SG",
+      "swift": "SOGEFRPP",
+      "account_number": "SG-SETTLEMENT-EUR",
+      "account_holder": "Societe Generale S.A. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/societe-generale.yaml"
+      ],
+      "file": "SG\\SG_Statement_SG-SETTLEMENT-EUR_Societe_Generale_SA_Settlement_Account_20261124_191255.pdf",
+      "sha256": "690cd89d6a286111cbbdb8d544015d75cb59dc4a5a6246ad02642d64213aaae7"
+    },
+    {
+      "bank": "Societe Generale S.A.",
+      "bank_code": "SG",
+      "swift": "SOGEFRPP",
+      "account_number": "SG-NOSTRO-EUR",
+      "account_holder": "Societe Generale S.A. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/societe-generale.yaml"
+      ],
+      "file": "SG\\SG_Statement_SG-NOSTRO-EUR_Societe_Generale_SA_Nostro_Account_20261124_191255.pdf",
+      "sha256": "7be90d2b731736ad8cdb98c2e99649884c9965e361d3cc85aa9043a175972c5d"
+    },
+    {
+      "bank": "Societe Generale S.A.",
+      "bank_code": "SG",
+      "swift": "SOGEFRPP",
+      "account_number": "SG-ESCROW-EUR",
+      "account_holder": "Societe Generale S.A. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/societe-generale.yaml"
+      ],
+      "file": "SG\\SG_Statement_SG-ESCROW-EUR_Societe_Generale_SA_Escrow_Account_20261124_191255.pdf",
+      "sha256": "630c839328aabec4c7d1bc7759a6b75764c7257efe302b980a368b504fa0ba67"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-TREASURY-ZAR",
+      "account_holder": "Standard Bank Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-TREASURY-ZAR_Standard_Bank_Treasury_Account_20261124_191255.pdf",
+      "sha256": "b4a88e32f1deac683db2f25e539bc618b07603bcbffe3c19934e33e76a12c099"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-SETTLEMENT-ZAR",
+      "account_holder": "Standard Bank Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-SETTLEMENT-ZAR_Standard_Bank_Settlement_Account_20261124_191255.pdf",
+      "sha256": "e20d8b16bea4843fe873e87d15db1df0fb69b03e09ffd9eaa1a35513e5d1c4fc"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-NOSTRO-ZAR",
+      "account_holder": "Standard Bank Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-NOSTRO-ZAR_Standard_Bank_Nostro_Account_20261124_191255.pdf",
+      "sha256": "6827143f190e0af2a6285c02e109c983a6f97400a02db4b5cc387e87e513706f"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-VOSTRO-ZAR",
+      "account_holder": "Standard Bank Vostro Account",
+      "account_type": "Vostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-VOSTRO-ZAR_Standard_Bank_Vostro_Account_20261124_191255.pdf",
+      "sha256": "0dd13420d6c4f83c7c319f522620c7bd5bdb5ddd0b9c8150c14736454dcc9726"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-CORRESPONDENT-ZAR",
+      "account_holder": "Standard Bank Correspondent Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-CORRESPONDENT-ZAR_Standard_Bank_Correspondent_Account_20261124_191255.pdf",
+      "sha256": "72c3b60505d07587985e62b4e45315111047f94242341a47db4a5dc32c86b90f"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-ICBC-CHANNEL-ZAR",
+      "account_holder": "Standard Bank ICBC Channel Account",
+      "account_type": "Asset",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-ICBC-CHANNEL-ZAR_Standard_Bank_ICBC_Channel_Account_20261124_191255.pdf",
+      "sha256": "0a328966d23826c1bb77b9db2ecd715325a3e370d711a9d62c78435d078427fe"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-SUSPENSE-ZAR",
+      "account_holder": "Standard Bank Suspense Account",
+      "account_type": "Suspense",
+      "category": "SUSPENSE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-SUSPENSE-ZAR_Standard_Bank_Suspense_Account_20261124_191255.pdf",
+      "sha256": "b1c4ee49159f9e2d557d8ee61cbfebdae6df85795e501bcde37b3bf25355ef3e"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-ESCROW-ZAR",
+      "account_holder": "Standard Bank Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-ESCROW-ZAR_Standard_Bank_Escrow_Account_20261124_191255.pdf",
+      "sha256": "483920157318b5889f99dba86c4273ac5248865d7a2c65c268936d3b17dcc614"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-COLLATERAL-ZAR",
+      "account_holder": "Standard Bank Collateral Account",
+      "account_type": "Asset",
+      "category": "COLLATERAL",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-COLLATERAL-ZAR_Standard_Bank_Collateral_Account_20261124_191255.pdf",
+      "sha256": "8f306906c9cc95472c62784dd8c038a924944219226724fb58d714e2043c8a83"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-FEE-ZAR",
+      "account_holder": "Standard Bank Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-FEE-ZAR_Standard_Bank_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "808d1af8b22c9c71a2b21933102f5821afee587041814c343b0e84459dd4e62d"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-NOSTRO-USD",
+      "account_holder": "Standard Bank Nostro USD Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-NOSTRO-USD_Standard_Bank_Nostro_USD_Account_20261124_191255.pdf",
+      "sha256": "ef029fa7fc84f1b9582024dc631abc10ff1fbe8cacf5f1a93d3e51ce14a929c5"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-NOSTRO-EUR",
+      "account_holder": "Standard Bank Nostro EUR Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-NOSTRO-EUR_Standard_Bank_Nostro_EUR_Account_20261124_191255.pdf",
+      "sha256": "b3eca3fc81f65f5593a2166ce1ef6f4758dfdcd7bdf15a46f3c9aee32d16409d"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-NOSTRO-GBP",
+      "account_holder": "Standard Bank Nostro GBP Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-NOSTRO-GBP_Standard_Bank_Nostro_GBP_Account_20261124_191255.pdf",
+      "sha256": "6b09e82f4f7240c52ff61ca44e5eef9f541f027d9b57b19875b347b47fe95ce7"
+    },
+    {
+      "bank": "Standard Bank of South Africa Limited",
+      "bank_code": "STANDARD-BANK",
+      "swift": "SBZAZAJJ",
+      "account_number": "STD-NOSTRO-CNY",
+      "account_holder": "Standard Bank Nostro CNY Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CNY",
+      "sources": [
+        "config/accounts/standard-bank.yaml"
+      ],
+      "file": "STANDARD-BANK\\STANDARD-BANK_Statement_STD-NOSTRO-CNY_Standard_Bank_Nostro_CNY_Account_20261124_191255.pdf",
+      "sha256": "d9071452a1fbabfe239b6d00c91238c0647177c1d1f51489d7d185dd71ae2b4f"
+    },
+    {
+      "bank": "Standard Chartered Bank",
+      "bank_code": "SC",
+      "swift": "SCBLGB2L",
+      "account_number": "SC-TREASURY-USD",
+      "account_holder": "Standard Chartered Bank Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/standard-chartered.yaml"
+      ],
+      "file": "SC\\SC_Statement_SC-TREASURY-USD_Standard_Chartered_Bank_Treasury_Account_20261124_191255.pdf",
+      "sha256": "5fa96d2e2adb9f5eaf2a26b84687a191dbe50696d69e947c6481579cadcb18bd"
+    },
+    {
+      "bank": "Standard Chartered Bank",
+      "bank_code": "SC",
+      "swift": "SCBLGB2L",
+      "account_number": "SC-SETTLEMENT-USD",
+      "account_holder": "Standard Chartered Bank Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/standard-chartered.yaml"
+      ],
+      "file": "SC\\SC_Statement_SC-SETTLEMENT-USD_Standard_Chartered_Bank_Settlement_Account_20261124_191255.pdf",
+      "sha256": "a4bd9311c64cf5b3da1ba7bf442ac4260cacded3df55325f23108332e789317a"
+    },
+    {
+      "bank": "Standard Chartered Bank",
+      "bank_code": "SC",
+      "swift": "SCBLGB2L",
+      "account_number": "SC-NOSTRO-USD",
+      "account_holder": "Standard Chartered Bank Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/standard-chartered.yaml"
+      ],
+      "file": "SC\\SC_Statement_SC-NOSTRO-USD_Standard_Chartered_Bank_Nostro_Account_20261124_191255.pdf",
+      "sha256": "2a94fcc00756bf6f41fcaf772385454a5140d447a679aa112835f5f65f889a67"
+    },
+    {
+      "bank": "Standard Chartered Bank",
+      "bank_code": "SC",
+      "swift": "SCBLGB2L",
+      "account_number": "SC-ESCROW-USD",
+      "account_holder": "Standard Chartered Bank Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/standard-chartered.yaml"
+      ],
+      "file": "SC\\SC_Statement_SC-ESCROW-USD_Standard_Chartered_Bank_Escrow_Account_20261124_191255.pdf",
+      "sha256": "a8e9fa35fb2d63d4f53d05c2f0ecd124edafd7adb860771f597a06286b1a2e77"
+    },
+    {
+      "bank": "Toronto-Dominion Bank",
+      "bank_code": "TD",
+      "swift": "TDOMCATTTOR",
+      "account_number": "TD-TREASURY-CAD",
+      "account_holder": "Toronto-Dominion Bank Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/td-bank.yaml"
+      ],
+      "file": "TD\\TD_Statement_TD-TREASURY-CAD_Toronto-Dominion_Bank_Treasury_Account_20261124_191255.pdf",
+      "sha256": "32661c3cf61845ae5948b5f446c01381bd67328248e9a9a7abc6497f0319a045"
+    },
+    {
+      "bank": "Toronto-Dominion Bank",
+      "bank_code": "TD",
+      "swift": "TDOMCATTTOR",
+      "account_number": "TD-SETTLEMENT-CAD",
+      "account_holder": "Toronto-Dominion Bank Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/td-bank.yaml"
+      ],
+      "file": "TD\\TD_Statement_TD-SETTLEMENT-CAD_Toronto-Dominion_Bank_Settlement_Account_20261124_191255.pdf",
+      "sha256": "4f6c9f54b5d654b2cf6c8566d7cb52752f4f54d6fa0d73b44569b783871f7965"
+    },
+    {
+      "bank": "Toronto-Dominion Bank",
+      "bank_code": "TD",
+      "swift": "TDOMCATTTOR",
+      "account_number": "TD-NOSTRO-CAD",
+      "account_holder": "Toronto-Dominion Bank Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/td-bank.yaml"
+      ],
+      "file": "TD\\TD_Statement_TD-NOSTRO-CAD_Toronto-Dominion_Bank_Nostro_Account_20261124_191255.pdf",
+      "sha256": "48b77fd795f61909168d2d5336094da87aca7079453b2e83d68120965149b17d"
+    },
+    {
+      "bank": "Toronto-Dominion Bank",
+      "bank_code": "TD",
+      "swift": "TDOMCATTTOR",
+      "account_number": "TD-ESCROW-CAD",
+      "account_holder": "Toronto-Dominion Bank Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "CAD",
+      "sources": [
+        "config/accounts/td-bank.yaml"
+      ],
+      "file": "TD\\TD_Statement_TD-ESCROW-CAD_Toronto-Dominion_Bank_Escrow_Account_20261124_191255.pdf",
+      "sha256": "bf8eca38f1dab9f81952e9d729e187b668d910ed321c8bd7fb73ead63a6c976a"
+    },
+    {
+      "bank": "Truist Financial",
+      "bank_code": "TRUIST",
+      "swift": "TRUSUS33",
+      "account_number": "SOV-TRUSUS33-8800123456",
+      "account_holder": "Truist Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/truist.yaml"
+      ],
+      "file": "TRUIST\\TRUIST_Statement_SOV-TRUSUS33-8800123456_Truist_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "7c7f2e1e4354485aa585cb09bc4466b9a274f982c35f55f440812b1019504a22"
+    },
+    {
+      "bank": "TymeBank Limited",
+      "bank_code": "TYME",
+      "swift": "CBZAZAJJ",
+      "account_number": "TYME-TREASURY-ZAR",
+      "account_holder": "TymeBank Limited Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/tyme-bank.yaml"
+      ],
+      "file": "TYME\\TYME_Statement_TYME-TREASURY-ZAR_TymeBank_Limited_Treasury_Account_20261124_191255.pdf",
+      "sha256": "448f36982cf9d25feeb6714a1e5d9d4cd352b56f35bc2a820a204d728bb85ca1"
+    },
+    {
+      "bank": "TymeBank Limited",
+      "bank_code": "TYME",
+      "swift": "CBZAZAJJ",
+      "account_number": "TYME-SETTLEMENT-ZAR",
+      "account_holder": "TymeBank Limited Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/tyme-bank.yaml"
+      ],
+      "file": "TYME\\TYME_Statement_TYME-SETTLEMENT-ZAR_TymeBank_Limited_Settlement_Account_20261124_191255.pdf",
+      "sha256": "06b5258db101206a8a80ac8ecdfea7f25d890bdbd98df9d94fb861fcf54f9475"
+    },
+    {
+      "bank": "TymeBank Limited",
+      "bank_code": "TYME",
+      "swift": "CBZAZAJJ",
+      "account_number": "TYME-NOSTRO-ZAR",
+      "account_holder": "TymeBank Limited Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/tyme-bank.yaml"
+      ],
+      "file": "TYME\\TYME_Statement_TYME-NOSTRO-ZAR_TymeBank_Limited_Nostro_Account_20261124_191255.pdf",
+      "sha256": "2ad7db995d99be685dfe9fdb5a337eb299a307023a41f79fd0dad160b7a521ee"
+    },
+    {
+      "bank": "TymeBank Limited",
+      "bank_code": "TYME",
+      "swift": "CBZAZAJJ",
+      "account_number": "TYME-ESCROW-ZAR",
+      "account_holder": "TymeBank Limited Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/tyme-bank.yaml"
+      ],
+      "file": "TYME\\TYME_Statement_TYME-ESCROW-ZAR_TymeBank_Limited_Escrow_Account_20261124_191255.pdf",
+      "sha256": "12355c41a9638ecc1963c3c391fdadeb3fa88d9604ae23795691a7c10995f1a1"
+    },
+    {
+      "bank": "UBS Group AG",
+      "bank_code": "UBS",
+      "swift": "UBSWCHZH",
+      "account_number": "SOV-UBSWCHZH-2300123456701",
+      "account_holder": "UBS Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/ubs.yaml"
+      ],
+      "file": "UBS\\UBS_Statement_SOV-UBSWCHZH-2300123456701_UBS_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "f2024950a233c5568c72abd3460d58bda15e86558bfb67bf13502950f9dcf0a9"
+    },
+    {
+      "bank": "UniCredit S.p.A.",
+      "bank_code": "UCG",
+      "swift": "UNCRITMM",
+      "account_number": "UCG-TREASURY-EUR",
+      "account_holder": "UniCredit S.p.A. Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/unicredit.yaml"
+      ],
+      "file": "UCG\\UCG_Statement_UCG-TREASURY-EUR_UniCredit_SpA_Treasury_Account_20261124_191255.pdf",
+      "sha256": "f747ab41d9ae3a9b5c523e1f3ba0bacdea06d83a0b249e7714db980739db966a"
+    },
+    {
+      "bank": "UniCredit S.p.A.",
+      "bank_code": "UCG",
+      "swift": "UNCRITMM",
+      "account_number": "UCG-SETTLEMENT-EUR",
+      "account_holder": "UniCredit S.p.A. Settlement Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/unicredit.yaml"
+      ],
+      "file": "UCG\\UCG_Statement_UCG-SETTLEMENT-EUR_UniCredit_SpA_Settlement_Account_20261124_191255.pdf",
+      "sha256": "76aa2a6f70a07aa2c07ade8e206c3d681b3834b08c40690206d49f7d4f1df1fc"
+    },
+    {
+      "bank": "UniCredit S.p.A.",
+      "bank_code": "UCG",
+      "swift": "UNCRITMM",
+      "account_number": "UCG-NOSTRO-EUR",
+      "account_holder": "UniCredit S.p.A. Nostro Account",
+      "account_type": "Nostro",
+      "category": "OPERATING",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/unicredit.yaml"
+      ],
+      "file": "UCG\\UCG_Statement_UCG-NOSTRO-EUR_UniCredit_SpA_Nostro_Account_20261124_191255.pdf",
+      "sha256": "678b350c890fbc6369df7295a894e04e15bd3d3ca6360bfbc5054529c3dd3a47"
+    },
+    {
+      "bank": "UniCredit S.p.A.",
+      "bank_code": "UCG",
+      "swift": "UNCRITMM",
+      "account_number": "UCG-ESCROW-EUR",
+      "account_holder": "UniCredit S.p.A. Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/unicredit.yaml"
+      ],
+      "file": "UCG\\UCG_Statement_UCG-ESCROW-EUR_UniCredit_SpA_Escrow_Account_20261124_191255.pdf",
+      "sha256": "4d84259e5424a36d585c59a2de324ad8b751b8feffe618a3303daaec4659ed2c"
+    },
+    {
+      "bank": "Wells Fargo Bank, N.A.",
+      "bank_code": "WELLS-FA",
+      "swift": "WFBIUS6S",
+      "account_number": "SOV-WFBIUS6S-4942680135",
+      "account_holder": "Wells Fargo Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/wells-fargo.yaml"
+      ],
+      "file": "WELLS-FA\\WELLS-FA_Statement_SOV-WFBIUS6S-4942680135_Wells_Fargo_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "1b047d80ccfc84e02a83206b3064defb5d8c8b14a0effb3e642a9fab5eaf78f5"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-TREASURY-MULTI",
+      "account_holder": "Wise Multi-Currency Treasury Account",
+      "account_type": "Asset",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-TREASURY-MULTI_Wise_Multi-Currency_Treasury_Account_20261124_191255.pdf",
+      "sha256": "ac205532fa2b591b481d363472cc1a478cf14e489146be3b8b0fa9d815901a39"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-SETTLEMENT-USD",
+      "account_holder": "Wise Settlement USD Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-SETTLEMENT-USD_Wise_Settlement_USD_Account_20261124_191255.pdf",
+      "sha256": "79a89e93b40544042ef2e02764d21f1a0dc6c11552dfaab6c85780ea5069f978"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-SETTLEMENT-EUR",
+      "account_holder": "Wise Settlement EUR Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "EUR",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-SETTLEMENT-EUR_Wise_Settlement_EUR_Account_20261124_191255.pdf",
+      "sha256": "4c03e91608e5b1ae3ae29c37ba30fc573452713db82f2e34c958fa5a8a8f0232"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-SETTLEMENT-GBP",
+      "account_holder": "Wise Settlement GBP Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "GBP",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-SETTLEMENT-GBP_Wise_Settlement_GBP_Account_20261124_191255.pdf",
+      "sha256": "556fab0d2f6a43e47f0934c88296355efe6dd8079576b00f000ca987580cf269"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-SETTLEMENT-ZAR",
+      "account_holder": "Wise Settlement ZAR Account",
+      "account_type": "Asset",
+      "category": "SETTLEMENT",
+      "currency": "ZAR",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-SETTLEMENT-ZAR_Wise_Settlement_ZAR_Account_20261124_191255.pdf",
+      "sha256": "42a7bfe13e589f841f8f7389852faf41be712798d19771207250497d8f7ffd1c"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-ESCROW-USD",
+      "account_holder": "Wise Escrow Account",
+      "account_type": "Liability",
+      "category": "ESCROW",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-ESCROW-USD_Wise_Escrow_Account_20261124_191255.pdf",
+      "sha256": "788b646d6ed4ea4f775fead593d8eb53b594f04dc349b199fa68e65a964c4cfa"
+    },
+    {
+      "bank": "Wise Payments Limited",
+      "bank_code": "WISE",
+      "swift": "TRWIGB2L",
+      "account_number": "WISE-FEE-USD",
+      "account_holder": "Wise Fee Collection Account",
+      "account_type": "Revenue",
+      "category": "FEE",
+      "currency": "USD",
+      "sources": [
+        "config/accounts/wise.yaml"
+      ],
+      "file": "WISE\\WISE_Statement_WISE-FEE-USD_Wise_Fee_Collection_Account_20261124_191255.pdf",
+      "sha256": "f4016add5fb299d69b48a39fbf6d589ae6ceed1f44e1a7edec9547844ec0af58"
+    },
+    {
+      "bank": "Zuercher Kantonalbank",
+      "bank_code": "ZURICH-K",
+      "swift": "ZKBKCHZZ",
+      "account_number": "SOV-ZKBKCHZZ-700012345678",
+      "account_holder": "Zurich Cantonal Bank Treasury Corridor",
+      "account_type": "Treasury",
+      "category": "TREASURY",
+      "currency": "CHF",
+      "sources": [
+        "config/accounts/zurich-kantonalbank.yaml"
+      ],
+      "file": "ZURICH-K\\ZURICH-K_Statement_SOV-ZKBKCHZZ-700012345678_Zurich_Cantonal_Bank_Treasury_Corridor_20261124_191255.pdf",
+      "sha256": "65966fb4cdbf5d66c84e72087a88f705457875b67b4a7a2554104d821ba926f3"
+    },
+    {
+      "bank": "First National Bank",
+      "bank_code": "FNB",
+      "swift": "FIRNZAJJ",
+      "account_number": "NOSTRO-FNB-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 First National Bank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "FNB\\FNB_Statement_NOSTRO-FNB-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_First_National_Bank_20261124_191255.pdf",
+      "sha256": "243ba549a026b7f2325a63be726873025114f6e14184f39e9f43377a86a32abd"
+    },
+    {
+      "bank": "ABSA Bank",
+      "bank_code": "ABSA",
+      "swift": "ABSAZAJJ",
+      "account_number": "NOSTRO-ABSA-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 ABSA Bank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "ABSA\\ABSA_Statement_NOSTRO-ABSA-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_ABSA_Bank_20261124_191255.pdf",
+      "sha256": "b192e05a6e51429a66afe9534367681cc1095ecb3c301c8d1a5f9fe82d254dba"
+    },
+    {
+      "bank": "Standard Bank",
+      "bank_code": "STD",
+      "swift": "SBZAZAJJ",
+      "account_number": "NOSTRO-STD-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Standard Bank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "STD\\STD_Statement_NOSTRO-STD-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Standard_Bank_20261124_191255.pdf",
+      "sha256": "91c61415f82fef703dd9109e9b4fa7a65c2c27998e78c415148ab9cd394c8084"
+    },
+    {
+      "bank": "Standard Bank (Infinity Account)",
+      "bank_code": "STD-INFINITY",
+      "swift": "SBZAZAJJ",
+      "account_number": "NOSTRO-STD-ZAR-002",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Standard Bank (Infinity Account)",
+      "account_type": "INFINITY Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "STD-INFINITY\\STD-INFINITY_Statement_NOSTRO-STD-ZAR-002_KoreNet_Sovereign_Nostro_\u2014_Standard_Bank_(Infinity_Account)_20261124_191255.pdf",
+      "sha256": "3870ebaf5dc067a44a58fdad86a3020f528fd7820293479ab11542dd1b086bcb"
+    },
+    {
+      "bank": "Nedbank",
+      "bank_code": "NED",
+      "swift": "NEDSZAJJ",
+      "account_number": "NOSTRO-NED-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Nedbank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "NED\\NED_Statement_NOSTRO-NED-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Nedbank_20261124_191255.pdf",
+      "sha256": "0acbdacfc8c01a6fbc15a1bd96de8a9767a5592477d8d56dc35b9c873a750b71"
+    },
+    {
+      "bank": "Capitec Bank",
+      "bank_code": "CAP",
+      "swift": "CABLZAJJ",
+      "account_number": "NOSTRO-CAP-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Capitec Bank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "CAP\\CAP_Statement_NOSTRO-CAP-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Capitec_Bank_20261124_191255.pdf",
+      "sha256": "84116b942f4bc281f69dfdd86e651765bd1bab5c67a583213c50a5d896d38bbe"
+    },
+    {
+      "bank": "Investec Bank",
+      "bank_code": "INV",
+      "swift": "IVESZAJJ",
+      "account_number": "NOSTRO-INV-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Investec Bank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "INV\\INV_Statement_NOSTRO-INV-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Investec_Bank_20261124_191255.pdf",
+      "sha256": "5e647618260cdc67ed37723a50b3aef94983091ec030b88c68ecf265aa12ae70"
+    },
+    {
+      "bank": "Investec Bank Limited (NOMFC)",
+      "bank_code": "INVESTEC-NOMFC",
+      "swift": "IVESZAJJ",
+      "account_number": "NOSTRO-INV-ZAR-002",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Investec Bank Limited (NOMFC)",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "INVESTEC-NOMFC\\INVESTEC-NOMFC_Statement_NOSTRO-INV-ZAR-002_KoreNet_Sovereign_Nostro_\u2014_Investec_Bank_Limited_(NOMFC)_20261124_191255.pdf",
+      "sha256": "a10ac22dba7e35b2875a2ceb1ac883f4227cd88eebb744ba3d9c5d6f9adac461"
+    },
+    {
+      "bank": "TymeBank",
+      "bank_code": "TYME",
+      "swift": "CBZAZAJJ",
+      "account_number": "NOSTRO-TYME-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 TymeBank",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "TYME\\TYME_Statement_NOSTRO-TYME-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_TymeBank_20261124_191255.pdf",
+      "sha256": "03ad1a7ade31706e8b6eb566cf4269d047c167844181058f6db23040db8e1a4e"
+    },
+    {
+      "bank": "Standard Chartered",
+      "bank_code": "STANDARD-CHARTERED",
+      "swift": "SCBLGB2L",
+      "account_number": "NOSTRO-STANCHART-ZAR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Standard Chartered",
+      "account_type": "NOSTRO Nostro (ZAR)",
+      "category": "NOSTRO",
+      "currency": "ZAR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "STANDARD-CHARTERED\\STANDARD-CHARTERED_Statement_NOSTRO-STANCHART-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Standard_Chartered_20261124_191255.pdf",
+      "sha256": "141d1d49a7d3ec838db2dc6a8762217cb11eab89ffb22402688647dd212d041a"
+    },
+    {
+      "bank": "JPMorgan Chase",
+      "bank_code": "JPM",
+      "swift": "CHASUS33",
+      "account_number": "NOSTRO-JPM-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 JPMorgan Chase",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "JPM\\JPM_Statement_NOSTRO-JPM-USD-001_KoreNet_Sovereign_Nostro_\u2014_JPMorgan_Chase_20261124_191255.pdf",
+      "sha256": "e339e3e762751ac8bfcc41a7fc27f522a7216837cf6472a74514d0f231cecef4"
+    },
+    {
+      "bank": "Citibank",
+      "bank_code": "CITI",
+      "swift": "CITIUS33",
+      "account_number": "NOSTRO-CITI-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Citibank",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "CITI\\CITI_Statement_NOSTRO-CITI-USD-001_KoreNet_Sovereign_Nostro_\u2014_Citibank_20261124_191255.pdf",
+      "sha256": "96218dbdf1ac571bc1b39ceb26078f54c873757fca2e6c557ca82eb7c9cbb597"
+    },
+    {
+      "bank": "Morgan Stanley Bank, N.A.",
+      "bank_code": "MS",
+      "swift": "MSNYUS33",
+      "account_number": "NOSTRO-MS-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Morgan Stanley Bank, N.A.",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "MS\\MS_Statement_NOSTRO-MS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Morgan_Stanley_Bank,_NA_20261124_191255.pdf",
+      "sha256": "c237d815456935cb059d9a314f94bebed777cef8cd9a95ee177e7bf5687cbfb3"
+    },
+    {
+      "bank": "Bank of America",
+      "bank_code": "BOA",
+      "swift": "BOFAUS3N",
+      "account_number": "NOSTRO-BOA-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Bank of America",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "BOA\\BOA_Statement_NOSTRO-BOA-USD-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_America_20261124_191255.pdf",
+      "sha256": "be4bf83e50037ff0bde1e9dde641211c24ef64d6c8ef601cc18bdfec33e9eadb"
+    },
+    {
+      "bank": "Wells Fargo",
+      "bank_code": "WELLS-FARGO",
+      "swift": "WFBIUS6S",
+      "account_number": "NOSTRO-WF-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Wells Fargo",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "WELLS-FARGO\\WELLS-FARGO_Statement_NOSTRO-WF-USD-001_KoreNet_Sovereign_Nostro_\u2014_Wells_Fargo_20261124_191255.pdf",
+      "sha256": "e2c58f05e6a89dc9f00201290cf8f59a761e111326d6977d9123f879ddc7eba6"
+    },
+    {
+      "bank": "Goldman Sachs",
+      "bank_code": "GOLDMAN-SACHS",
+      "swift": "GOLDUS33",
+      "account_number": "NOSTRO-GS-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Goldman Sachs",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "GOLDMAN-SACHS\\GOLDMAN-SACHS_Statement_NOSTRO-GS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Goldman_Sachs_20261124_191255.pdf",
+      "sha256": "7b1a3814d2e2a9aeb593252f91ebe9fc6d98b721ecebdfbd72b9efc48771fe04"
+    },
+    {
+      "bank": "Royal Bank of Canada",
+      "bank_code": "RBC",
+      "swift": "ROYCCAT2",
+      "account_number": "NOSTRO-RBC-CAD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Royal Bank of Canada",
+      "account_type": "NOSTRO Nostro (CAD)",
+      "category": "NOSTRO",
+      "currency": "CAD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "RBC\\RBC_Statement_NOSTRO-RBC-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Royal_Bank_of_Canada_20261124_191255.pdf",
+      "sha256": "cc94344c33acdb8d8caac7bb1ba76fcb0fb437739c3927d92cb071eaf33c6c1a"
+    },
+    {
+      "bank": "Toronto-Dominion Bank",
+      "bank_code": "TD-BANK",
+      "swift": "TDOMCATT",
+      "account_number": "NOSTRO-TD-CAD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Toronto-Dominion Bank",
+      "account_type": "NOSTRO Nostro (CAD)",
+      "category": "NOSTRO",
+      "currency": "CAD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "TD-BANK\\TD-BANK_Statement_NOSTRO-TD-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Toronto-Dominion_Bank_20261124_191255.pdf",
+      "sha256": "5ac9d518c5f622089ccfab44dab0d9591ff17623204469a626b87d5b4a7dade8"
+    },
+    {
+      "bank": "Scotiabank",
+      "bank_code": "SCOTIABANK",
+      "swift": "NOSCCAT2",
+      "account_number": "NOSTRO-SCOT-CAD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Scotiabank",
+      "account_type": "NOSTRO Nostro (CAD)",
+      "category": "NOSTRO",
+      "currency": "CAD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "SCOTIABANK\\SCOTIABANK_Statement_NOSTRO-SCOT-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Scotiabank_20261124_191255.pdf",
+      "sha256": "b08cdca0c4b6a29b1e83790d1499499676dcdcfa82060ef6d891f23ef0f22b6b"
+    },
+    {
+      "bank": "Bank of Montreal",
+      "bank_code": "BMO",
+      "swift": "BOFMCAM2",
+      "account_number": "NOSTRO-BMO-CAD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Bank of Montreal",
+      "account_type": "NOSTRO Nostro (CAD)",
+      "category": "NOSTRO",
+      "currency": "CAD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "BMO\\BMO_Statement_NOSTRO-BMO-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_Montreal_20261124_191255.pdf",
+      "sha256": "27dadb12b9685ba8d7af82eb22bb1d2d7b293d5e2b3366c100c88205a40fb203"
+    },
+    {
+      "bank": "Morgan Stanley",
+      "bank_code": "MORGAN-STANLEY",
+      "swift": "MSSTUS33",
+      "account_number": "NOSTRO-MS-USD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Morgan Stanley",
+      "account_type": "NOSTRO Nostro (USD)",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "MORGAN-STANLEY\\MORGAN-STANLEY_Statement_NOSTRO-MS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Morgan_Stanley_20261124_191255.pdf",
+      "sha256": "3d412f21090081d9e520ceddff4a9f6585a2930fb8fa7acd0e13ee94174cd71a"
+    },
+    {
+      "bank": "Barclays",
+      "bank_code": "BARC",
+      "swift": "BARCGB22",
+      "account_number": "NOSTRO-BARC-GBP-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Barclays",
+      "account_type": "NOSTRO Nostro (GBP)",
+      "category": "NOSTRO",
+      "currency": "GBP",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "BARC\\BARC_Statement_NOSTRO-BARC-GBP-001_KoreNet_Sovereign_Nostro_\u2014_Barclays_20261124_191255.pdf",
+      "sha256": "201bdb6199d7899e1b6f9b04b1dd5c4ef692c2a820425a960e2de99fe92f8eac"
+    },
+    {
+      "bank": "HSBC",
+      "bank_code": "HSBC",
+      "swift": "MIDLGB22",
+      "account_number": "NOSTRO-HSBC-GBP-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 HSBC",
+      "account_type": "NOSTRO Nostro (GBP)",
+      "category": "NOSTRO",
+      "currency": "GBP",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "HSBC\\HSBC_Statement_NOSTRO-HSBC-GBP-001_KoreNet_Sovereign_Nostro_\u2014_HSBC_20261124_191255.pdf",
+      "sha256": "ff1003b7ae8aadb665f483240dfdc3346a70fb2a7ce4ea4e68d668885df8d361"
+    },
+    {
+      "bank": "Deutsche Bank",
+      "bank_code": "DEUTSCHE-BANK",
+      "swift": "DEUTDEFF",
+      "account_number": "NOSTRO-DB-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Deutsche Bank",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "DEUTSCHE-BANK\\DEUTSCHE-BANK_Statement_NOSTRO-DB-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Deutsche_Bank_20261124_191255.pdf",
+      "sha256": "0b04369d000bbfd30ccdd8c671666d36e1e9623b6bd5cf7eb11896e52c3b9cce"
+    },
+    {
+      "bank": "BNP Paribas",
+      "bank_code": "BNP-PARIBAS",
+      "swift": "BNPAFRPP",
+      "account_number": "NOSTRO-BNP-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 BNP Paribas",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "BNP-PARIBAS\\BNP-PARIBAS_Statement_NOSTRO-BNP-EUR-001_KoreNet_Sovereign_Nostro_\u2014_BNP_Paribas_20261124_191255.pdf",
+      "sha256": "12da450682925c22e929a44e78f7075f04024b1dc9b5eefd201e965eabfea46f"
+    },
+    {
+      "bank": "UBS Group",
+      "bank_code": "UBS",
+      "swift": "UBSWCHZH",
+      "account_number": "NOSTRO-UBS-CHF-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 UBS Group",
+      "account_type": "NOSTRO Nostro (CHF)",
+      "category": "NOSTRO",
+      "currency": "CHF",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "UBS\\UBS_Statement_NOSTRO-UBS-CHF-001_KoreNet_Sovereign_Nostro_\u2014_UBS_Group_20261124_191255.pdf",
+      "sha256": "8f0e89281015ec079017041788ca2cabe7ba926fac858af06c6c4b85e130df83"
+    },
+    {
+      "bank": "Credit Suisse",
+      "bank_code": "CREDIT-SUISSE",
+      "swift": "CRESCHZZ",
+      "account_number": "NOSTRO-CS-CHF-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Credit Suisse",
+      "account_type": "NOSTRO Nostro (CHF)",
+      "category": "NOSTRO",
+      "currency": "CHF",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "CREDIT-SUISSE\\CREDIT-SUISSE_Statement_NOSTRO-CS-CHF-001_KoreNet_Sovereign_Nostro_\u2014_Credit_Suisse_20261124_191255.pdf",
+      "sha256": "5ffe9eeac01cc1d865ea50de6fdf407f6b5a57f3c39fe1d0a3ae1980bd6b4703"
+    },
+    {
+      "bank": "ING Bank",
+      "bank_code": "ING",
+      "swift": "INGBNL2A",
+      "account_number": "NOSTRO-ING-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 ING Bank",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "ING\\ING_Statement_NOSTRO-ING-EUR-001_KoreNet_Sovereign_Nostro_\u2014_ING_Bank_20261124_191255.pdf",
+      "sha256": "ad0034dce2b680728a75928aef08e79aa05aeb9c2e423aa83cb6c4ea4a7ee067"
+    },
+    {
+      "bank": "Banco Santander",
+      "bank_code": "SANTANDER",
+      "swift": "BSCHESMM",
+      "account_number": "NOSTRO-SANT-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Banco Santander",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "SANTANDER\\SANTANDER_Statement_NOSTRO-SANT-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Banco_Santander_20261124_191255.pdf",
+      "sha256": "dda08b3f87b1018c938d200b9db91d66eccf83d3539adc8982691bb0a4a89bf2"
+    },
+    {
+      "bank": "Societe Generale",
+      "bank_code": "SOCIETE-GENERALE",
+      "swift": "SOGEFRPP",
+      "account_number": "NOSTRO-SOCGEN-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Societe Generale",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "SOCIETE-GENERALE\\SOCIETE-GENERALE_Statement_NOSTRO-SOCGEN-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Societe_Generale_20261124_191255.pdf",
+      "sha256": "e18c0e3ea6cf5ee7185d102fca17bc288f94dbc4f0c4979c2e96e26a5a5a0057"
+    },
+    {
+      "bank": "UniCredit",
+      "bank_code": "UNICREDIT",
+      "swift": "UNCRITMM",
+      "account_number": "NOSTRO-UNICR-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 UniCredit",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "UNICREDIT\\UNICREDIT_Statement_NOSTRO-UNICR-EUR-001_KoreNet_Sovereign_Nostro_\u2014_UniCredit_20261124_191255.pdf",
+      "sha256": "9bb499746777fce77a30751f5dfe30e1f211f0603f63b0dc6f47744bb9cff963"
+    },
+    {
+      "bank": "Emirates NBD",
+      "bank_code": "EMIRATES-NBD",
+      "swift": "EBILAEAD",
+      "account_number": "NOSTRO-ENBD-AED-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Emirates NBD",
+      "account_type": "NOSTRO Nostro (AED)",
+      "category": "NOSTRO",
+      "currency": "AED",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "EMIRATES-NBD\\EMIRATES-NBD_Statement_NOSTRO-ENBD-AED-001_KoreNet_Sovereign_Nostro_\u2014_Emirates_NBD_20261124_191255.pdf",
+      "sha256": "bbc46865eb42bc845ada51c3e9170f91428d1b74161abe681f7f92958942161d"
+    },
+    {
+      "bank": "National Bank of Kuwait",
+      "bank_code": "NBK",
+      "swift": "NBOKKWKW",
+      "account_number": "NOSTRO-NBK-KWD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 National Bank of Kuwait",
+      "account_type": "NOSTRO Nostro (KWD)",
+      "category": "NOSTRO",
+      "currency": "KWD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "NBK\\NBK_Statement_NOSTRO-NBK-KWD-001_KoreNet_Sovereign_Nostro_\u2014_National_Bank_of_Kuwait_20261124_191255.pdf",
+      "sha256": "34b00d047d3c40aba624e5651e5fe3edf0e03a1f5afd2568ae4b7005caa8651d"
+    },
+    {
+      "bank": "Commerzbank",
+      "bank_code": "COMMERZBANK",
+      "swift": "COBADEFF",
+      "account_number": "NOSTRO-COMMERZ-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Commerzbank",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "COMMERZBANK\\COMMERZBANK_Statement_NOSTRO-COMMERZ-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Commerzbank_20261124_191255.pdf",
+      "sha256": "08100f306c1cd52638346d87fdd1a5f8b589926cc1a0cfbbb0122c978d356624"
+    },
+    {
+      "bank": "Intesa Sanpaolo",
+      "bank_code": "INTESA-SANPAOLO",
+      "swift": "BCITITMM",
+      "account_number": "NOSTRO-INTESA-EUR-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Intesa Sanpaolo",
+      "account_type": "NOSTRO Nostro (EUR)",
+      "category": "NOSTRO",
+      "currency": "EUR",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "INTESA-SANPAOLO\\INTESA-SANPAOLO_Statement_NOSTRO-INTESA-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Intesa_Sanpaolo_20261124_191255.pdf",
+      "sha256": "08495557978178408e06e5da84954ec64cf9903c5246e55a197b1aee3576385f"
+    },
+    {
+      "bank": "Lloyds Bank",
+      "bank_code": "LLOYDS",
+      "swift": "LOYDGB2L",
+      "account_number": "NOSTRO-LLOYDS-GBP-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Lloyds Bank",
+      "account_type": "NOSTRO Nostro (GBP)",
+      "category": "NOSTRO",
+      "currency": "GBP",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "LLOYDS\\LLOYDS_Statement_NOSTRO-LLOYDS-GBP-001_KoreNet_Sovereign_Nostro_\u2014_Lloyds_Bank_20261124_191255.pdf",
+      "sha256": "fe62fe93a6a9268ee19af62b156ad7f4debaba8cce753077fc6990b68a367163"
+    },
+    {
+      "bank": "ANZ Banking Group",
+      "bank_code": "ANZ",
+      "swift": "ANZBAU3M",
+      "account_number": "NOSTRO-ANZ-AUD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 ANZ Banking Group",
+      "account_type": "NOSTRO Nostro (AUD)",
+      "category": "NOSTRO",
+      "currency": "AUD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "ANZ\\ANZ_Statement_NOSTRO-ANZ-AUD-001_KoreNet_Sovereign_Nostro_\u2014_ANZ_Banking_Group_20261124_191255.pdf",
+      "sha256": "5e34b05ed0c5d811e32f72966fcab873c3fef8ffc1710a9380622f2be018533a"
+    },
+    {
+      "bank": "Commonwealth Bank of Australia",
+      "bank_code": "COMMONWEALTH",
+      "swift": "CTBAAU2S",
+      "account_number": "NOSTRO-CBA-AUD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Commonwealth Bank of Australia",
+      "account_type": "NOSTRO Nostro (AUD)",
+      "category": "NOSTRO",
+      "currency": "AUD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "COMMONWEALTH\\COMMONWEALTH_Statement_NOSTRO-CBA-AUD-001_KoreNet_Sovereign_Nostro_\u2014_Commonwealth_Bank_of_Australia_20261124_191255.pdf",
+      "sha256": "59cfc0358981e6f8e1fb828b542a733a8a1714a60d065c4c35a95df2f98dc85d"
+    },
+    {
+      "bank": "DBS Bank",
+      "bank_code": "DBS",
+      "swift": "DBSSSGSG",
+      "account_number": "NOSTRO-DBS-SGD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 DBS Bank",
+      "account_type": "NOSTRO Nostro (SGD)",
+      "category": "NOSTRO",
+      "currency": "SGD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "DBS\\DBS_Statement_NOSTRO-DBS-SGD-001_KoreNet_Sovereign_Nostro_\u2014_DBS_Bank_20261124_191255.pdf",
+      "sha256": "04ced4dfabc8f6f145181d0532cdb20cfc6d2e5078f7172ec565c649cb434990"
+    },
+    {
+      "bank": "Bank of China",
+      "bank_code": "BANK-OF-CHINA",
+      "swift": "BKCHCNBJ",
+      "account_number": "NOSTRO-BOC-CNY-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Bank of China",
+      "account_type": "NOSTRO Nostro (CNY)",
+      "category": "NOSTRO",
+      "currency": "CNY",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "BANK-OF-CHINA\\BANK-OF-CHINA_Statement_NOSTRO-BOC-CNY-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_China_20261124_191255.pdf",
+      "sha256": "d5243d8cea43cfa909ff2ead6d9b51f26900374c24416676cee152883801f837"
+    },
+    {
+      "bank": "ICBC",
+      "bank_code": "ICBC",
+      "swift": "ICBKCNBJ",
+      "account_number": "NOSTRO-ICBC-CNY-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 ICBC",
+      "account_type": "NOSTRO Nostro (CNY)",
+      "category": "NOSTRO",
+      "currency": "CNY",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "ICBC\\ICBC_Statement_NOSTRO-ICBC-CNY-001_KoreNet_Sovereign_Nostro_\u2014_ICBC_20261124_191255.pdf",
+      "sha256": "09fe452c9fc729e5f9f970824a021d94c43ef84bd32d65ef2bd37e5bbc270e95"
+    },
+    {
+      "bank": "Mizuho Financial Group",
+      "bank_code": "MIZUHO",
+      "swift": "MHCBJPJT",
+      "account_number": "NOSTRO-MIZUHO-JPY-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Mizuho Financial Group",
+      "account_type": "NOSTRO Nostro (JPY)",
+      "category": "NOSTRO",
+      "currency": "JPY",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "MIZUHO\\MIZUHO_Statement_NOSTRO-MIZUHO-JPY-001_KoreNet_Sovereign_Nostro_\u2014_Mizuho_Financial_Group_20261124_191255.pdf",
+      "sha256": "00001c1eeee0301aad65c2cb0764a5d3fb94882747ae5ac72bcfb13577b44817"
+    },
+    {
+      "bank": "MUFG Bank",
+      "bank_code": "MUFG",
+      "swift": "BOTKJPJT",
+      "account_number": "NOSTRO-MUFG-JPY-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 MUFG Bank",
+      "account_type": "NOSTRO Nostro (JPY)",
+      "category": "NOSTRO",
+      "currency": "JPY",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "MUFG\\MUFG_Statement_NOSTRO-MUFG-JPY-001_KoreNet_Sovereign_Nostro_\u2014_MUFG_Bank_20261124_191255.pdf",
+      "sha256": "98204695bfa2eca0126f37e3d9441db00e7c24bec94969b55427ce970342e104"
+    },
+    {
+      "bank": "Westpac Banking Corporation",
+      "bank_code": "WESTPAC",
+      "swift": "WPACAU2S",
+      "account_number": "NOSTRO-WESTPAC-AUD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Westpac Banking Corporation",
+      "account_type": "NOSTRO Nostro (AUD)",
+      "category": "NOSTRO",
+      "currency": "AUD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "WESTPAC\\WESTPAC_Statement_NOSTRO-WESTPAC-AUD-001_KoreNet_Sovereign_Nostro_\u2014_Westpac_Banking_Corporation_20261124_191255.pdf",
+      "sha256": "312263df5f71f74ba0e18ec95ed11e108ff645fa771f7df56a3bc7076942e341"
+    },
+    {
+      "bank": "OCBC Bank",
+      "bank_code": "OCBC",
+      "swift": "OCBCSGSG",
+      "account_number": "NOSTRO-OCBC-SGD-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 OCBC Bank",
+      "account_type": "NOSTRO Nostro (SGD)",
+      "category": "NOSTRO",
+      "currency": "SGD",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "OCBC\\OCBC_Statement_NOSTRO-OCBC-SGD-001_KoreNet_Sovereign_Nostro_\u2014_OCBC_Bank_20261124_191255.pdf",
+      "sha256": "89393352c3846957679758d68e8e0b4ae484e14a6772a5f1b13a1787cf26505e"
+    },
+    {
+      "bank": "Sumitomo Mitsui Banking Corporation",
+      "bank_code": "SMBC",
+      "swift": "SMBCJPJT",
+      "account_number": "NOSTRO-SMBC-JPY-001",
+      "account_holder": "KoreNet Sovereign Nostro \u2014 Sumitomo Mitsui Banking Corporation",
+      "account_type": "NOSTRO Nostro (JPY)",
+      "category": "NOSTRO",
+      "currency": "JPY",
+      "sources": [
+        "config/nostro/nostro-accounts-global.yaml"
+      ],
+      "file": "SMBC\\SMBC_Statement_NOSTRO-SMBC-JPY-001_KoreNet_Sovereign_Nostro_\u2014_Sumitomo_Mitsui_Banking_Corporation_20261124_191255.pdf",
+      "sha256": "c0f7730447f9e4cff588cb135465ca9cdb07936d68b3c8e05a56edca6bed2164"
+    },
+    {
+      "bank": "BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML",
+      "bank_code": "BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML",
+      "swift": "N/A",
+      "account_number": "421058796",
+      "account_holder": "BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/vaults/bryan-maiden-standard-treasury-pairing.yaml"
+      ],
+      "file": "BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML\\BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML_Statement_421058796_BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "9bbe2bf2fc2d9b2c8018b286499fe02454a18fd53f00e9994721edf2313859b4"
+    },
+    {
+      "bank": "KoreNation",
+      "bank_code": "KORENATION",
+      "swift": "N/A",
+      "account_number": "KORENATION-STDBANK-TREASURY-001",
+      "account_holder": "Standard Bank of South Africa Primarytreasury",
+      "account_type": "Paired Primarytreasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/vaults/korenation-sovereign-vault-pairing.yaml"
+      ],
+      "file": "KORENATION\\KORENATION_Statement_KORENATION-STDBANK-TREASURY-001_Standard_Bank_of_South_Africa_Primarytreasury_20261124_191255.pdf",
+      "sha256": "30c16851912b7ce2a557a49646f4bbf0a4726be8e61ba786da2ad6ccb516081d"
+    },
+    {
+      "bank": "KoreNation",
+      "bank_code": "KORENATION",
+      "swift": "N/A",
+      "account_number": "KORENATION-JPMORGAN-NOSTRO-001",
+      "account_holder": "J.P. Morgan Chase Settlementnostro",
+      "account_type": "Paired Settlementnostro",
+      "category": "NOSTRO",
+      "currency": "USD",
+      "sources": [
+        "config/vaults/korenation-sovereign-vault-pairing.yaml"
+      ],
+      "file": "KORENATION\\KORENATION_Statement_KORENATION-JPMORGAN-NOSTRO-001_JP_Morgan_Chase_Settlementnostro_20261124_191255.pdf",
+      "sha256": "89223421f9d6f36c99c282f4fad476436bfdee763380b226e1cd280315677e53"
+    },
+    {
+      "bank": "KoreNation",
+      "bank_code": "KORENATION",
+      "swift": "N/A",
+      "account_number": "KORENATION-DEUTSCHE-EUR-001",
+      "account_holder": "Deutsche Bank AG Eurotreasury",
+      "account_type": "Paired Eurotreasury",
+      "category": "TREASURY",
+      "currency": "EUR",
+      "sources": [
+        "config/vaults/korenation-sovereign-vault-pairing.yaml"
+      ],
+      "file": "KORENATION\\KORENATION_Statement_KORENATION-DEUTSCHE-EUR-001_Deutsche_Bank_AG_Eurotreasury_20261124_191255.pdf",
+      "sha256": "ce23a09fbadcda20286a08aa5548fb56efd2248245995de7fe1bc350681b0afc"
+    },
+    {
+      "bank": "TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML",
+      "bank_code": "TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML",
+      "swift": "N/A",
+      "account_number": "325219189099",
+      "account_holder": "TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML Sovereign Treasury",
+      "account_type": "Sovereign Treasury",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/vaults/triple-seven-bofa-treasury-pairing.yaml"
+      ],
+      "file": "TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML\\TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML_Statement_325219189099_TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML_Sovereign_Treasury_20261124_191255.pdf",
+      "sha256": "2397d057829b04343424ed86ffeadf4b2a9642f9317d811d075b661b79015135"
+    },
+    {
+      "bank": "United African Kingdom",
+      "bank_code": "UNITED-AFRICAN-KINGDOM",
+      "swift": "N/A",
+      "account_number": "UAK-STDBANK-TREASURY-001",
+      "account_holder": "Standard Bank of South Africa Primarytreasury",
+      "account_type": "Paired Primarytreasury",
+      "category": "TREASURY",
+      "currency": "ZAR",
+      "sources": [
+        "config/vaults/uak-sovereign-treasury-vault-pairing.yaml"
+      ],
+      "file": "UNITED-AFRICAN-KINGDOM\\UNITED-AFRICAN-KINGDOM_Statement_UAK-STDBANK-TREASURY-001_Standard_Bank_of_South_Africa_Primarytreasury_20261124_191255.pdf",
+      "sha256": "1bbc3be1c5c984f73b64c9f97c22eb70e0beaff9d1ac015d0935d8b35fafacff"
+    },
+    {
+      "bank": "United African Kingdom",
+      "bank_code": "UNITED-AFRICAN-KINGDOM",
+      "swift": "N/A",
+      "account_number": "UAK-CSRB-RESERVE-001",
+      "account_holder": "Commonwealth Sovereign Reserve Bank Reserveaccount",
+      "account_type": "Paired Reserveaccount",
+      "category": "TREASURY",
+      "currency": "USD",
+      "sources": [
+        "config/vaults/uak-sovereign-treasury-vault-pairing.yaml"
+      ],
+      "file": "UNITED-AFRICAN-KINGDOM\\UNITED-AFRICAN-KINGDOM_Statement_UAK-CSRB-RESERVE-001_Commonwealth_Sovereign_Reserve_Bank_Reserveaccount_20261124_191255.pdf",
+      "sha256": "5ccfacb5669c93963aac750bb6e84bc3874e6ea354c1561b3857c8f6645e5c87"
+    },
+    {
+      "bank": "United African Kingdom",
+      "bank_code": "UNITED-AFRICAN-KINGDOM",
+      "swift": "N/A",
+      "account_number": "UAK-ACH-CLEARING-001",
+      "account_holder": "African Clearing House Clearingaccount",
+      "account_type": "Paired Clearingaccount",
+      "category": "TREASURY",
+      "currency": "AFD",
+      "sources": [
+        "config/vaults/uak-sovereign-treasury-vault-pairing.yaml"
+      ],
+      "file": "UNITED-AFRICAN-KINGDOM\\UNITED-AFRICAN-KINGDOM_Statement_UAK-ACH-CLEARING-001_African_Clearing_House_Clearingaccount_20261124_191255.pdf",
+      "sha256": "f072c2f53c050ad1dcc9e99d45c21dcb8b53e73dd527259e750cd6acd505d740"
+    }
+  ],
+  "errors": []
+}

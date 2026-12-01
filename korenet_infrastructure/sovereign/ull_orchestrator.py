@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """ULL Orchestrator + Ledger Sync/Merge/Integrate/Unify Perpetual Orchestrator — v7.7.7.
 
 Universal Liquidity Ledger (ULL) orchestrator for cross-tier routing, broadcast,
@@ -101,7 +106,7 @@ class LedgerMergeEvent:
     conflicts_resolved: int = 0
     new_entries: int = 0
     merged_entries: int = 0
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     timestamp: str = field(default_factory=_utcnow)
     seal_hash: str = ""
 

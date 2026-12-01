@@ -1,0 +1,184 @@
+acquisition-bond|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+blockchain-monitor|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+configmap-governance|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+credit-reconciler|
+credit-settlement|
+frontend-server|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+gbcc|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+grandmaster|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+itt-dashboard|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+jpm-primeval-source|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+kore-jpm-simulator-multiverse|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+korecard|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+korenet|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-admin|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-afri-commodity-nexus|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-afri-token|
+korenet-akskoreneet-alie|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-apikoremesh|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-approvals|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-azureeventgrid-integration|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-balkc-ledger|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-banks|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bankserv-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-benjii-allocation|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-benjii-commandcenter|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-binance|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bitcoinservice|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-blockchainswiftbridge|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bonds|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bridge-bsc-polygon|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bridge-deployment|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bridge-eth-btc|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bridge-tron-eth|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-bullion-backed-carbon|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-carbon-credits|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-cardcorrespondence|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-cardprocessor|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-cardtokenvault|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-cases|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-certifications|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-chain-deployment|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-channel-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-clearing-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-community-projects-tax|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-compliance-policy|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-compliance-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-corridor-management|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-deploy-job|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-devinai-integration|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-diamond-certification|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-digitalbridge|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-emirates-islamic-bank|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-energy-credits|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-ethereum-node|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+korenet-akskoreneet-fiatbridge|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-flashmint|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-form-43-101|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-frontliners|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-fux-token|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-fx|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-gfv-tokens|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-glcontrol-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-global-restriction|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+korenet-akskoreneet-globalmesh|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-globalmesh-dashboard|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-globalpassport|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-gold-tourism|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-governance-audit|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-governance-dashboard|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-grafana-dashboard|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-green-bonds|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-help-token|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-hummingbird|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-iot-rfid-tracking|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-itt|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-jurist|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-kcsa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-keymanagement|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-kip|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-kore-orch|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-kore-reconcile|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korecardgateway|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koredex|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koredoctor|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koreexchange|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korefleet|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koreguard|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koreid|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korenet-api|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korenet-api-client|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koreone-card-issuance|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koreops|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korepay|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korepayx|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korerouter|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koresettlement|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koresshdelivery|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-koretunnel|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korevalues|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korevault-credit|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korevault-ledger|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korevaultdao|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-korevirtualcardmanager|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-kraken|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-ledger-core|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-ledger-layers|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-migration-runner|
+korenet-akskoreneet-morrison|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-nft|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-node-management|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-nomfc-community|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-nostro-management|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-nvidiaaifoundry|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-okx|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-omnibridge|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-omnifinal-mx|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-onekore|InvalidOperationException: Azure Service Bus authentication is required. Configure a managed name
+korenet-akskoreneet-payblockx|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-payment-diagnostics|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-paymentreconciliation|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-payments|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-payments-sa|
+korenet-akskoreneet-paystack|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-physical-storage-network|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-playbook-service|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-quantum-handshake|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-quest|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-rails|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-reconciliation-cron|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-rememberme|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-revolut|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-risk-engine|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-rrr|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-sa-payment-visibility|
+korenet-akskoreneet-sahara|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-satellite-feed|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-security|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-security-enforcement|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-sentinel-enforce|InvalidOperationException: A connection string named 'ReadinessDb', 'DefaultConnection', 'FabricD
+korenet-akskoreneet-sentinel-persona|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-settlement-authority|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-settlement-clearing|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-shadow-balancing|
+korenet-akskoreneet-signalr-integration|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-skr-issuance|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-smartcity|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-smartcontract|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-sniffsniff|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-sovereignbridge|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-spot-commodity-exchange|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-stablecoin|
+korenet-akskoreneet-sustainable-gold|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-teams-approval-integration|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-threat-defense|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-toggle-management|
+korenet-akskoreneet-token-launch|
+korenet-akskoreneet-tokenization|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-treasury-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-ucc|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-ufg|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-unified-account-view|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-unify|
+korenet-akskoreneet-usa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-uv|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-validation-gate|
+korenet-akskoreneet-vip-portal|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-visibility-engine-sa|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-akskoreneet-workflow-job|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+korenet-data|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+ledger-dashboard|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+module-registry|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+omegaomega-korenet-portal|
+onboarding-portal|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+orchestration|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+rail-maturity-scoring|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+rails-provisioning|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+regulatory-gateway|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+reporting-platform|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+sentinel-chat|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+sentinel-live-monitor|InvalidOperationException: [PRODUCTION ENFORCEMENT] FabricDb must use Azure Database for PostgreS
+sentinelcli|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+sre-monitoring|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+tenant-identity|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur
+tenant-provisioning|InvalidOperationException: SQL Server connection string 'SqlServerConnection' not found. Configur

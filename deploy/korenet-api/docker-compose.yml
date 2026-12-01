@@ -34,7 +34,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - KORENET_PG_CONNECTION_STRING=postgresql://korenet:korenet-dev@postgres:5432/korenet_fabric
+      - KORENET_PG_CONNECTION_STRING=${KORENET_PG_CONNECTION_STRING:?set KORENET_PG_CONNECTION_STRING}
       # KORENET_REDIS_URL is intentionally unset for local dev (in-process broadcast).
       # For multi-worker testing, point to Azure Cache for Redis:
       #   KORENET_REDIS_URL=rediss://:ACCESS_KEY@HOST:6380/0

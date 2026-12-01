@@ -13,7 +13,12 @@ import logging
 from datetime import datetime
 from typing import List, Dict, Optional
 from azure.servicebus import ServiceBusClient, ServiceBusReceiveMode
-import requests
+
+try:
+    import korenet_observability as kobs
+except ImportError:  # local/dev layout: module lives in ../common
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "common"))
+    import korenet_observability as kobs
 
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 SERVICEBUS_CONNECTION_STRING = os.getenv("SERVICEBUS_CONNECTION_STRING")
@@ -24,8 +29,10 @@ HOLD_TIMEOUT_SECONDS = int(os.getenv("HOLD_TIMEOUT_SECONDS", "600"))
 PRE_FUNDED_MINIMUM_ZAR = float(os.getenv("PRE_FUNDED_MINIMUM_ZAR", "500000"))
 CURRENCIES = os.getenv("CURRENCIES", "ZAR,USD,EUR").split(",")
 
-NOSTRO_API_URL = "https://sentinelapi.korenet.cloud/api/v1"
-API_TOKEN = os.getenv("NOSTRO_API_TOKEN", os.getenv("API_TOKEN"))
+NOSTRO_API_URL = os.getenv(
+    "NOSTRO_API_URL",
+    "http://korenet-akskoreneet-nostro-management.korenet.svc.cluster.local",
+)
 
 logging.basicConfig(
     level=getattr(logging, LOG_LEVEL.upper(), logging.INFO),
@@ -36,14 +43,7 @@ logger = logging.getLogger("fx-monitor")
 
 class FXMonitorService:
     def __init__(self):
-        self.session = requests.Session()
-        if API_TOKEN:
-            self.session.headers.update(
-                {
-                    "Authorization": f"Bearer {API_TOKEN}",
-                    "Content-Type": "application/json",
-                }
-            )
+        self.correlation_id = kobs.new_correlation_id()
         self.released_count = 0
         self.servicebus_client: Optional[ServiceBusClient] = None
         self.messages: List[Dict] = []
@@ -53,8 +53,13 @@ class FXMonitorService:
         try:
             if not SERVICEBUS_CONNECTION_STRING:
                 logger.error("SERVICEBUS_CONNECTION_STRING not configured")
+                kobs.report_error(
+                    "fx.monitor.servicebus_unconfigured",
+                    RuntimeError("SERVICEBUS_CONNECTION_STRING missing"),
+                    correlation_id=self.correlation_id,
+                )
                 return None
-            
+
             self.servicebus_client = ServiceBusClient.from_connection_string(
                 conn_str=SERVICEBUS_CONNECTION_STRING,
             )
@@ -62,6 +67,10 @@ class FXMonitorService:
             return self.servicebus_client
         except Exception as e:
             logger.error(f"Failed to connect to ServiceBus: {e}")
+            kobs.report_error(
+                "fx.monitor.servicebus_connect_failed", e,
+                correlation_id=self.correlation_id, queue=QUEUE_NAME,
+            )
             return None
 
     def receive_messages(self) -> List[Dict]:
@@ -89,23 +98,24 @@ class FXMonitorService:
         return messages
 
     def check_pre_funded_balance(self) -> float:
-        """Check pre-funded ZAR balance"""
-        try:
-            response = self.session.get(
-                f"{NOSTRO_API_URL}/nostro/balance",
-                params={"currency": "ZAR"},
-                timeout=10,
-            )
-            if response.status_code == 200:
-                balance = response.json().get("balance", 0)
-                logger.info(f"Current ZAR balance: {balance:,.2f}")
-                return float(balance)
-            else:
-                logger.warning(f"Balance check returned status {response.status_code}")
-                return 0
-        except Exception as e:
-            logger.error(f"Failed to check balance: {e}")
-            return 0
+        """Check pre-funded ZAR balance across nostro positions.
+
+        Raises DependencyError on upstream failure — the caller fails
+        closed rather than releasing against an unknown balance.
+        """
+        data = kobs.api_request(
+            "GET", NOSTRO_API_URL, "/api/v1/nostro/positions",
+            correlation_id=self.correlation_id, timeout=30,
+        )
+        positions = (data.get("data") or {}).get("positions") \
+            or data.get("positions") or []
+        balance = sum(
+            float(p.get("balance") or 0)
+            for p in positions
+            if (p.get("currency") or "").upper() == "ZAR"
+        )
+        logger.info(f"Current ZAR nostro balance: {balance:,.2f}")
+        return balance
 
     def should_auto_release(self, transaction: Dict) -> tuple[bool, str]:
         """Determine if transaction should be auto-released"""
@@ -140,43 +150,98 @@ class FXMonitorService:
             return False, str(e)
 
     def release_transaction(self, transaction: Dict) -> bool:
-        """Release transaction to settlement queue"""
-        try:
-            txn_id = transaction.get("txn_id")
+        """Release transaction to settlement queue (gated financial action).
 
-            response = self.session.post(
-                f"{NOSTRO_API_URL}/nostro/release",
-                json={
+        In propose mode the release is emitted as an approval proposal to
+        EventBus + Teams and no state change is made. In armed mode the
+        call executes and emits an audit event.
+        """
+        txn_id = transaction.get("txn_id")
+        permitted, reason = kobs.gated_execution_permitted("fx_auto_release")
+        if not permitted:
+            logger.info(f"fx_auto_release gated for {txn_id}: {reason}")
+            kobs.propose_gated_action(
+                "fx_auto_release",
+                {
                     "txn_id": txn_id,
+                    "amount": transaction.get("amount"),
+                    "currency": transaction.get("currency"),
+                    "reason": reason,
+                },
+                correlation_id=self.correlation_id,
+            )
+            return False
+        try:
+            kobs.api_request(
+                "POST", NOSTRO_API_URL, "/api/v1/swift/release/initiate",
+                correlation_id=self.correlation_id,
+                json_body={
+                    "transferId": txn_id,
+                    "uetr": transaction.get("uetr"),
+                    "rail": "SWIFT",
                     "release_reason": "auto_release",
                     "currency": transaction.get("currency"),
                     "amount": transaction.get("amount"),
+                    "correlationId": self.correlation_id,
                 },
                 timeout=30,
             )
-
-            if response.status_code in [200, 201]:
-                logger.info(f"Released transaction {txn_id}")
-                self.released_count += 1
-                return True
-            else:
-                logger.error(f"Failed to release {txn_id}: HTTP {response.status_code}")
-                return False
-
+            logger.info(f"Released transaction {txn_id}")
+            self.released_count += 1
+            kobs.emit_event(
+                "fx.release.executed",
+                {"txn_id": txn_id, "amount": transaction.get("amount"),
+                 "currency": transaction.get("currency")},
+                correlation_id=self.correlation_id,
+            )
+            return True
+        except kobs.DependencyError as e:
+            logger.error(f"Failed to release {txn_id}: {e}")
+            kobs.emit_event(
+                "fx.release.failed",
+                {"txn_id": txn_id, "error": str(e)},
+                correlation_id=self.correlation_id,
+                teams_severity="error",
+            )
+            return False
         except Exception as e:
             logger.error(f"Error releasing transaction: {e}")
+            kobs.report_error(
+                "fx.release.error", e,
+                correlation_id=self.correlation_id, txn_id=txn_id,
+            )
             return False
 
     def process_messages(self):
         """Process collected messages from Event Hub"""
         logger.info(f"Processing {len(self.messages)} messages")
 
-        balance = self.check_pre_funded_balance()
+        try:
+            balance = self.check_pre_funded_balance()
+        except kobs.DependencyError as e:
+            logger.error(f"Balance check dependency failure: {e}")
+            kobs.emit_event(
+                "fx.monitor.dependency_failed",
+                {"dependency": "nostro_api", "error": str(e),
+                 "endpoint": f"{NOSTRO_API_URL}/api/v1/nostro/positions",
+                 "action": "auto_release_paused"},
+                correlation_id=self.correlation_id,
+                teams_severity="error",
+            )
+            return
         if balance < PRE_FUNDED_MINIMUM_ZAR:
             logger.error(
                 f"Insufficient funds: {balance:,.2f} < {PRE_FUNDED_MINIMUM_ZAR:,.2f}"
             )
             logger.error("Pausing auto-release due to insufficient funds")
+            kobs.emit_event(
+                "fx.shortage",
+                {"balance_zar": balance,
+                 "required_zar": PRE_FUNDED_MINIMUM_ZAR,
+                 "action": "auto_release_paused"},
+                correlation_id=self.correlation_id,
+                teams_severity="critical",
+            )
             return
 
         processed = 0
@@ -208,11 +273,19 @@ class FXMonitorService:
     def run(self) -> bool:
         """Main execution"""
         logger.info("Starting FX monitor service")
+        kobs.emit_arm_attestation({"service": "fx-monitor"})
+        kobs.emit_event(
+            "fx.monitor.started",
+            {"queue": QUEUE_NAME, "currencies": CURRENCIES,
+             "execution_mode": kobs.EXECUTION_MODE,
+             "arm_fingerprint": kobs.arm_fingerprint()},
+            correlation_id=self.correlation_id,
+        )
 
         client = self.connect_servicebus()
         if not client:
             logger.warning("No ServiceBus client available")
-            return True
+            return False
 
         try:
             # Receive messages from ServiceBus queue
@@ -230,6 +303,10 @@ class FXMonitorService:
                 
         except Exception as e:
             logger.exception(f"FX monitoring failed: {e}")
+            kobs.report_error(
+                "fx.monitor.failed", e,
+                correlation_id=self.correlation_id,
+            )
             return False
         finally:
             if self.servicebus_client:

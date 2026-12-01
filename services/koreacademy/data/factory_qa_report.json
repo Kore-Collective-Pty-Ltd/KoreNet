@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-11-02T11:21:19.208971+00:00",
+  "curriculum_version": "2026.10",
+  "passed": true,
+  "checks": [
+    {
+      "check": "modules_discovered",
+      "status": "PASS",
+      "detail": "894 active modules"
+    },
+    {
+      "check": "no_orphan_modules",
+      "status": "PASS",
+      "detail": "0 orphans"
+    },
+    {
+      "check": "coverage_100_percent",
+      "status": "PASS",
+      "detail": "100.0%"
+    },
+    {
+      "check": "course_codes_unique",
+      "status": "PASS",
+      "detail": "145 courses"
+    },
+    {
+      "check": "lesson_ids_unique",
+      "status": "PASS",
+      "detail": "1374 lessons"
+    },
+    {
+      "check": "every_course_has_school",
+      "status": "PASS",
+      "detail": "0 without school"
+    },
+    {
+      "check": "every_substantial_course_maps_to_certification",
+      "status": "PASS",
+      "detail": "0 unmapped: []"
+    },
+    {
+      "check": "answer_indices_valid",
+      "status": "PASS",
+      "detail": "9628 questions"
+    },
+    {
+      "check": "course_pools_meet_minimum",
+      "status": "PASS",
+      "detail": "0 course pools below 50: []"
+    },
+    {
+      "check": "certification_pools_meet_minimum",
+      "status": "PASS",
+      "detail": "0 cert pools below 100: []"
+    },
+    {
+      "check": "certification_graph_closed",
+      "status": "PASS",
+      "detail": "38 nodes, 49 edges"
+    },
+    {
+      "check": "certification_graph_acyclic",
+      "status": "PASS",
+      "detail": "prerequisite edges"
+    },
+    {
+      "check": "labs_never_execute_production_or_money",
+      "status": "PASS",
+      "detail": "0 unsafe labs"
+    },
+    {
+      "check": "every_question_has_explanation",
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "requires_human_approval": [
+    "Publication of Level 5+ courses to the live catalogue",
+    "Any change to certification graph edges",
+    "Issuance of credentials from factory-generated exams in production"
+  ]
+}

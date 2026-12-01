@@ -1,0 +1,12 @@
+{
+  "network": "ethereum",
+  "chainId": 1,
+  "ts": "2026-10-11T18:17:37.583Z",
+  "txs": {
+    "waBridgeRole": "0xcbe5e11a5bc70aa643b37e4a11764b08113c8894fd057d50352d27c8b7d84608",
+    "register": "0x496b2eb55280c2c219acdf22ca33b4938060b1ed5944b551c4211d0fbb3ec9ed",
+    "relayer": "0x9cc29c32dc8f8b156696075f082c28db877a82f204b607d2d176be81ea19906a"
+  },
+  "wrappedAsset": "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810",
+  "lockMintBridge": "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4"
+}

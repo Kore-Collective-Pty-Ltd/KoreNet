@@ -104,6 +104,10 @@ CREATED → SENT → [silence] → SLA_BREACH → ESCALATED → EVIDENCE_PACK �
 #### Step 6: Human Resolution
 - **Trigger**: Ops team investigates, contacts provider
 - **Event**: `CaseResolved` (manual trigger via Transaction Command Center)
+  *(mandatory: case resolution is the investigator's disposition decision —
+  an auto-close would erase an unresolved exception; role: ops investigator;
+  resume automation: never — the scenario asserts the transition exists, not
+  that a human types it; any automation would still need investigator signoff.)*
 - **State Transition**: `ESCALATED` → `RESOLVED`
 
 #### Step 7: Case Closed

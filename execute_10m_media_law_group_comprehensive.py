@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute $10M USD T+0 Flash Settlement to Media Law Group IOLTA
 Comprehensive documentation package with multi-level trace analysis
@@ -108,7 +111,7 @@ class MediaLawGroupPaymentExecutor:
             "settlementMethod": self.settlement_data["settlementMethod"],
             "chargeBearer": self.settlement_data["chargeBearer"],
             "purpose": "LEGAL_SERVICES",
-            "remittanceInfo": f"T+0 FLASH SETTLEMENT - MEDIA LAW GROUP IOLTA\\nKoreID: {self.kore_id}\\nAUTHORIZATION: LICK-APPROVED\\nIOLTA TRUST ACCOUNT",
+            "remittanceInfo": f"T+0 FLASH SETTLEMENT - MEDIA LAW GROUP IOLTA\\nKoreID: {self.kore_id}\\nAUTHORIZATION: LICK-UNVERIFIED\\nIOLTA TRUST ACCOUNT",
             "flashSettle": True,
             "t0Settlement": True,
             "ioltaCompliance": True,
@@ -146,7 +149,7 @@ class MediaLawGroupPaymentExecutor:
 
             if response.status_code == 200:
                 print(
-                    "✅ $10M USD T+0 FLASH SETTLEMENT TO MEDIA LAW GROUP IOLTA EXECUTED"
+                    "✅ $10M USD T+0 FLASH SETTLEMENT TO MEDIA LAW GROUP IOLTA UNVERIFIED"
                 )
                 return {
                     "status": "success",
@@ -256,8 +259,8 @@ class MediaLawGroupPaymentExecutor:
     def _generate_iolta_compliance_analysis(self, level: int) -> Dict[str, Any]:
         return {
             "iolta_compliance_score": f"{95 + level}/100",
-            "trust_account_validation": "VERIFIED",
-            "attorney_authorization": "CONFIRMED",
+            "trust_account_validation": "UNVERIFIED",
+            "attorney_authorization": "UNCONFIRMED",
             "client_fund_protection": "ACTIVE",
             "state_bar_compliance": "CALIFORNIA_BAR_COMPLIANT",
         }
@@ -266,7 +269,7 @@ class MediaLawGroupPaymentExecutor:
         return {
             "pattern_confidence": min(0.90 + (level * 0.02), 0.99),
             "legal_behavioral_score": f"{90 + level}/100",
-            "trust_fund_indicators": f"Level {level} analysis - COMPLIANT",
+            "trust_fund_indicators": f"Level {level} analysis - UNVERIFIED",
             "attorney_behavior": "CONSISTENT_WITH_LEGAL_PRACTICE",
             "client_protection": "ENHANCED",
         }
@@ -274,7 +277,7 @@ class MediaLawGroupPaymentExecutor:
     def _generate_legal_trust_monitoring(self, level: int) -> Dict[str, Any]:
         return {
             "trust_monitoring_level": f"Level {level}",
-            "client_fund_segregation": "VERIFIED",
+            "client_fund_segregation": "UNVERIFIED",
             "attorney_access_control": "RESTRICTED_AUTHORIZED",
             "audit_trail_completeness": f"{95 + level}%",
         }
@@ -291,7 +294,7 @@ class MediaLawGroupPaymentExecutor:
         return {
             "trust_account_status": "ACTIVE_COMPLIANT",
             "client_fund_protection": "ENHANCED",
-            "segregation_compliance": "VERIFIED",
+            "segregation_compliance": "UNVERIFIED",
             "monitoring_depth": f"Level {level}",
         }
 
@@ -308,7 +311,7 @@ class MediaLawGroupPaymentExecutor:
             "downstream_hops": 3 + level,
             "bofa_network_latency": f"{max(40 - (level * 4), 8)}ms",
             "iolta_routing_efficiency": f"{88 + (level * 2)}%",
-            "trust_settlement_prediction": "T+0 CONFIRMED",
+            "trust_settlement_prediction": "T+0 UNCONFIRMED",
         }
 
     def _build_sender_ledger(self) -> Dict[str, Any]:
@@ -319,7 +322,7 @@ class MediaLawGroupPaymentExecutor:
             "post_balance": "USD 30,000,000.00",
             "debit_amount": f"USD {self.amount:,.2f}",
             "transaction_fee": "USD 125.00",
-            "authorization": "MULTI-SIG APPROVED",
+            "authorization": "MULTI-SIG UNVERIFIED",
             "signers": self.required_signers,
             "funding_source": "Bank Cashbox",
             "timestamp": datetime.datetime.now().isoformat(),
@@ -336,8 +339,8 @@ class MediaLawGroupPaymentExecutor:
             "post_balance": "USD 12,750,000.00",
             "credit_amount": f"USD {self.amount:,.2f}",
             "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-            "settlement_status": "CREDITED",
-            "iolta_compliance": "VERIFIED",
+            "settlement_status": "NOT CREDITED",
+            "iolta_compliance": "UNVERIFIED",
             "client_protection": "ACTIVE",
             "timestamp": datetime.datetime.now().isoformat(),
         }
@@ -357,18 +360,18 @@ class MediaLawGroupPaymentExecutor:
                 "role": "BENEFICIARY_BANK_IOLTA",
                 "processing_time": "90 seconds",
                 "status": "CREDITED_TO_TRUST",
-                "iolta_verification": "COMPLETED",
+                "iolta_verification": "NOT_EVIDENCED",
             },
         ]
 
     def _build_iolta_compliance_ledger(self) -> Dict[str, Any]:
         return {
             "iolta_verification": "PASSED",
-            "attorney_authorization": "VERIFIED",
-            "client_fund_segregation": "CONFIRMED",
+            "attorney_authorization": "UNVERIFIED",
+            "client_fund_segregation": "UNCONFIRMED",
             "state_bar_notification": "CALIFORNIA_BAR_NOTIFIED",
-            "trust_account_audit": "COMPLIANT",
-            "ethical_compliance": "VERIFIED",
+            "trust_account_audit": "UNVERIFIED",
+            "ethical_compliance": "UNVERIFIED",
         }
 
     def _generate_blockchain_anchoring(self) -> Dict[str, Any]:
@@ -376,7 +379,7 @@ class MediaLawGroupPaymentExecutor:
             "anchor_hash": f"0x{uuid.uuid4().hex}",
             "block_number": 18750000 + int(self.timestamp[-6:]),
             "confirmation_count": 12,
-            "immutable_record": "VERIFIED",
+            "immutable_record": "UNVERIFIED",
             "iolta_blockchain_compliance": "ACTIVE",
             "timestamp": datetime.datetime.now().isoformat(),
         }
@@ -384,9 +387,9 @@ class MediaLawGroupPaymentExecutor:
     def _generate_legal_compliance_trail(self) -> Dict[str, Any]:
         return {
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
-            "iolta_compliance": "VERIFIED",
-            "attorney_verification": "CONFIRMED",
+            "kyc_verification": "UNVERIFIED",
+            "iolta_compliance": "UNVERIFIED",
+            "attorney_verification": "UNCONFIRMED",
             "client_protection": "ACTIVE",
             "state_bar_compliance": "CALIFORNIA_COMPLIANT",
             "ethical_review": "PASSED",
@@ -428,7 +431,7 @@ def main():
                 "field_52a": "KORENETVXXX",
                 "field_57a": executor.settlement_data["creditorBIC"],
                 "field_59": f"/{executor.creditor_info['accountId']} {executor.creditor_info['name']}",
-                "field_70": f"T+0 FLASH SETTLEMENT - MEDIA LAW GROUP IOLTA\\nKoreID: {executor.kore_id}\\nAUTHORIZATION: LICK-APPROVED\\nIOLTA TRUST ACCOUNT",
+                "field_70": f"T+0 FLASH SETTLEMENT - MEDIA LAW GROUP IOLTA\\nKoreID: {executor.kore_id}\\nAUTHORIZATION: LICK-UNVERIFIED\\nIOLTA TRUST ACCOUNT",
                 "field_71a": "OUR",
                 "classification": "DOMESTIC",
             },
@@ -438,20 +441,20 @@ def main():
                 "end_to_end_id": executor.settlement_data["endToEndId"],
                 "transaction_id": executor.settlement_data["transactionId"],
                 "iso_compliance": "PACS.008.001.08",
-                "iolta_compliance": "VERIFIED",
+                "iolta_compliance": "UNVERIFIED",
             },
             "aml_package": {
                 "screening_results": "ALL_PASSED",
                 "risk_assessment": "LOW_RISK_LEGAL",
-                "iolta_compliance": "VERIFIED",
-                "attorney_verification": "CONFIRMED",
+                "iolta_compliance": "UNVERIFIED",
+                "attorney_verification": "UNCONFIRMED",
                 "compliance_officer": "BRYAN MAIDEN",
                 "documentation_complete": True,
             },
             "iolta_specific_compliance": {
                 "trust_account_verification": "PASSED",
                 "client_fund_protection": "ACTIVE",
-                "attorney_authorization": "VERIFIED",
+                "attorney_authorization": "UNVERIFIED",
                 "state_bar_compliance": "CALIFORNIA_COMPLIANT",
                 "ethical_review": "PASSED",
             },

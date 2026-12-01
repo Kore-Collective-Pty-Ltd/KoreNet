@@ -1,0 +1,12 @@
+{
+  "name": "KoreNet.Tools.LickSigner",
+  "kind": "module",
+  "registerPath": "KoreNet.Tools.LickSigner",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Local CLI signing tool (System.CommandLine LICK signature generator); only a generated remediate_estate_gaps.py stub Dockerfile; umbrella 'lick' chart is the LICK API service, not this tool."
+}

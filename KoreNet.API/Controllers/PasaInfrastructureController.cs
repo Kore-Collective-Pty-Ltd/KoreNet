@@ -207,10 +207,17 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/pasa/nodedesk/crossing/confirm")]
         public Task<IActionResult> NodeDeskCrossingConfirm([FromBody] PasaCrossingRequest request)
         {
-            var gate = ProductionFailGate("api/v1/pasa/nodedesk/crossing/confirm");
-            if (gate is not null)
+            // This handler generates a local receipt, not a bank-origin crossing observation.
+            // Backend configuration alone is not proof of execution.
+            if (_environment.IsProduction())
             {
-                return Task.FromResult(gate);
+                return Task.FromResult<IActionResult>(StatusCode(503, new
+                {
+                    success = false,
+                    failGate = "AUTHENTICATED_NODE_DESK_CROSSING_EVIDENCE_REQUIRED",
+                    beneficiaryCreditVerified = false,
+                    retryAllowed = false
+                }));
             }
             _logger.LogInformation(
                 "[PASA] Crossing Confirm: KoreId={KoreId} UETR={Uetr} SenderBIC={SenderBic} BeneficiaryBIC={BeneficiaryBic}",
@@ -227,12 +234,14 @@ namespace KoreNet.API.Controllers
                     crossingId,
                     koreId = request.KoreId,
                     uetr = request.Uetr,
-                    status = "CROSSING_CONFIRMED",
+                    status = "SIMULATED_CROSSING",
                     senderBic = request.SenderBic,
                     beneficiaryBic = request.BeneficiaryBic,
                     crossingType = "INTER_BANK",
                     pasaNodeDesk = "CENTRAL",
-                    routeVerified = true,
+                    routeVerified = false,
+                    isSimulation = true,
+                    beneficiaryCreditVerified = false,
                     confirmedAt = timestamp.ToString("O")
                 },
                 service = "PasaInfrastructure",

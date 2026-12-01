@@ -33,6 +33,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: benjii-install
   namespace: korenet-umbrella
   labels:
@@ -134,3 +137,17 @@ spec:
                 name: benjii-install
                 port:
                   number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: benjii-install-pdb
+  namespace: korenet-umbrella
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: benjii-install

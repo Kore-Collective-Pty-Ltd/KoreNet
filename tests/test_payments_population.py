@@ -48,19 +48,32 @@ def _rec(uetr, store, amount=None, currency="USD", status="PENDING"):
 
 
 class FakeConnection:
-    """Fake asyncpg connection recording INSERT calls; simulates the NOT EXISTS guard."""
+    """Fake asyncpg-shaped connection recording calls; simulates the NOT EXISTS claim."""
 
     def __init__(self, existing_uetrs: set[str] | None = None):
         self._existing = set(existing_uetrs or set())
         self.calls: list[tuple] = []
 
+    def transaction(self):
+        return _FakeTxn()
+
     async def execute(self, sql: str, *args):
         self.calls.append((sql, args))
-        uetr = args[0]
-        if uetr in self._existing:
-            return "INSERT 0 0"  # guard skipped
-        self._existing.add(uetr)
-        return "INSERT 0 1"
+        if "payment_uetr_registry" in sql:
+            uetr = args[0]
+            if uetr in self._existing:
+                return "UPDATE 0"  # claim lost — uetr already registered
+            self._existing.add(uetr)
+            return "UPDATE 1"
+        return "UPDATE 1"
+
+
+class _FakeTxn:
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
 
 
 U_CANON = "11111111111111111111111111111111AAAA"
@@ -115,7 +128,7 @@ def test_canonical_row_sync_status_provenance():
         corridor_code="US-ZA",
         source_store=Store.SETTLEMENT,
     )
-    assert row.sync_status == "BACKFILL:public.settlement_transactions"
+    assert row.sync_status == "BACKFILL:dbo.settlement_transactions"
 
 
 def test_missing_status_defaults_to_unknown_not_fabricated():
@@ -177,7 +190,7 @@ def test_execute_live_inserts_missing_only():
     assert result.dry_run is False
     assert result.planned == 2
     assert result.inserted == 2
-    assert len(conn.calls) == 2
+    assert len(conn.calls) == 4  # claim + insert per row
 
 
 def test_execute_is_idempotent_via_db_claim():
@@ -204,9 +217,8 @@ def test_executor_sql_uses_atomic_db_enforced_uetr_claim():
 
     sql = conn.calls[0][0]
     assert "payment_uetr_registry" in sql
-    assert "ON CONFLICT (uetr) DO NOTHING" in sql
-    assert "RETURNING uetr" in sql
-    assert "FROM claimed" in sql
+    assert "WHERE NOT EXISTS" in sql
+    assert "UPDLOCK" in sql and "HOLDLOCK" in sql
 
 
 def test_execute_rejects_over_scale_amount_before_sql():

@@ -1,0 +1,156 @@
+[
+  {
+    "statement": "ALTER TABLE crm_payments\n    ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';",
+    "reason": "Non-column ALTER requires operator review"
+  },
+  {
+    "table": "crm_beneficiaries",
+    "column": "contact_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_accounts",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_corridor_links",
+    "column": "source_bank_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_corridor_links",
+    "column": "dest_bank_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_instruments",
+    "column": "issuer_entity_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_instruments",
+    "column": "owner_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_instruments",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_payments",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_payments",
+    "column": "instrument_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_payments",
+    "column": "corridor_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_pipeline_deals",
+    "column": "contact_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_pipeline_deals",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_pipeline_deals",
+    "column": "stage_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_revenue_records",
+    "column": "deal_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_revenue_records",
+    "column": "contact_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_revenue_records",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_essl_records",
+    "column": "instrument_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_essl_records",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_essl_records",
+    "column": "corridor_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_liquidity_positions",
+    "column": "bank_entity_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_liquidity_positions",
+    "column": "corridor_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_liquidity_positions",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_m365_users",
+    "column": "contact_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_employee_benefits",
+    "column": "employee_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_employee_benefits",
+    "column": "scheme_code",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_card_loads",
+    "column": "employee_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_cases",
+    "column": "contact_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_case_events",
+    "column": "case_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_institution_branches",
+    "column": "institution_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  },
+  {
+    "table": "crm_enterprise_sovereign_ncd",
+    "column": "beneficiary_id",
+    "reason": "Foreign-key action requires separately reviewed SQL Server migration"
+  }
+]

@@ -12,7 +12,7 @@
     "date": "2025-12-18T14:27:03.688746+00:00",
     "principalAmount": 500000000,
     "currency": "ZAR",
-    "status": "EXECUTED"
+    "status": "UNCONFIRMED"
   },
   "beneficiary": {
     "name": "MARJORIE BINGHAM ATTORNEYS",
@@ -25,10 +25,10 @@
   "delivery": {
     "method": "INTRABANK_BOOK_ENTRY",
     "fallback": "SWIFT_MT540",
-    "status": "COMPLETED"
+    "status": "UNCONFIRMED"
   },
   "ledgerSync": {
-    "status": "COMPLETED",
+    "status": "UNCONFIRMED",
     "targets": [
       "KoreLedger",
       "CoreLedger",

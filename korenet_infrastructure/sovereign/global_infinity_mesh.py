@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Global Infinity Mesh — Sovereign Infinite Connectivity Layer
 
 The Global Infinity Mesh provides infinite-scale sovereign connectivity

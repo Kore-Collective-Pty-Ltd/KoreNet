@@ -131,9 +131,10 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 var dispatchRecipientService = dispatchScope.ServiceProvider.GetRequiredService<ITreasuryRecipientService>();
                 var dispatchRails = dispatchScope.ServiceProvider.GetServices<IMovementRailProvider>().ToList();
                 var releaseGate = dispatchScope.ServiceProvider.GetRequiredService<ISettlementReleaseGate>();
+                var ledgerPostings = dispatchScope.ServiceProvider.GetRequiredService<ISettlementLedgerPostingService>();
 
                 await DispatchOneAsync(
-                    transfer, dispatchTransferService, dispatchRecipientService, dispatchRails, releaseGate, leaseTimeout, ct);
+                    transfer, dispatchTransferService, dispatchRecipientService, dispatchRails, releaseGate, ledgerPostings, leaseTimeout, ct);
             }
             finally
             {
@@ -150,6 +151,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
         ITreasuryRecipientService recipientService,
         IReadOnlyList<IMovementRailProvider> rails,
         ISettlementReleaseGate releaseGate,
+        ISettlementLedgerPostingService ledgerPostings,
         TimeSpan leaseTimeout,
         CancellationToken ct)
     {
@@ -169,7 +171,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 _logger.LogError(
                     "Transfer {TransferId}: recipient {Code} not found — sending to DLQ immediately.",
                     tid, transfer.ToRecipientCode);
-                await DlqTransferAsync(transfer, transferService, $"Recipient {transfer.ToRecipientCode} not found", leaseTimeout, ct);
+                await DlqTransferAsync(transfer, transferService, ledgerPostings, $"Recipient {transfer.ToRecipientCode} not found", leaseTimeout, ct);
                 return;
             }
 
@@ -180,7 +182,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
                 _logger.LogError(
                     "Transfer {TransferId}: no rail provider matched (Currency={Currency}, Provider={Provider}, Method={Method}) — DLQ.",
                     tid, transfer.Currency, transfer.Provider, transfer.Method);
-                await DlqTransferAsync(transfer, transferService,
+                await DlqTransferAsync(transfer, transferService, ledgerPostings,
                     $"No rail provider matched Currency={transfer.Currency}, Provider={transfer.Provider}, Method={transfer.Method}",
                     leaseTimeout, ct);
                 return;
@@ -250,7 +252,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
             if (!result.Success)
             {
                 _logger.LogWarning("Transfer {TransferId} dispatch failed via {Rail}: {Error}", tid, result.Rail, result.Error);
-                await RecordFailureAsync(transfer, transferService, result, leaseTimeout, ct);
+                await RecordFailureAsync(transfer, transferService, ledgerPostings, result, leaseTimeout, ct);
                 return;
             }
 
@@ -303,7 +305,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
             }
             ct.ThrowIfCancellationRequested();
             await RecordFailureAsync(
-                transfer, transferService,
+                transfer, transferService, ledgerPostings,
                 new RailDispatchResult
                 {
                     Success  = false,
@@ -320,6 +322,7 @@ public sealed class MovementOrchestratorWorker : BackgroundService
     private async Task RecordFailureAsync(
         TreasuryTransfer transfer,
         ITreasuryTransferService transferService,
+        ISettlementLedgerPostingService ledgerPostings,
         RailDispatchResult result,
         TimeSpan leaseTimeout,
         CancellationToken ct)
@@ -335,12 +338,28 @@ public sealed class MovementOrchestratorWorker : BackgroundService
             _logger.LogCritical(
                 "Transfer {TransferId} has been DLQ'd after {Attempts} attempts via {Rail}/{Provider}. LastError: {Error}",
                 transfer.TransferId, updated.AttemptCount, result.Rail, result.Provider, errorDetail);
+
+            // DEFECT-20261027 fix — a dead-lettered dispatch can never deliver;
+            // reverse any funding/legs it posted. No-op when nothing was posted
+            // (non-settlement rails, pre-funding failures). Fail-soft: the DLQ
+            // itself is already durable; reversal gaps surface via audit.
+            try
+            {
+                await ledgerPostings.PostReversalLegsAsync(transfer, $"DLQ: {errorDetail}", rejected: false, ct);
+            }
+            catch (Exception lpEx)
+            {
+                _logger.LogCritical(lpEx,
+                    "Transfer {TransferId}: funding reversal failed after DLQ; manual reconciliation required.",
+                    transfer.TransferId);
+            }
         }
     }
 
     private async Task DlqTransferAsync(
         TreasuryTransfer transfer,
         ITreasuryTransferService transferService,
+        ISettlementLedgerPostingService ledgerPostings,
         string reason,
         TimeSpan leaseTimeout,
         CancellationToken ct)
@@ -353,6 +372,17 @@ public sealed class MovementOrchestratorWorker : BackgroundService
         }
 
         await PublishPaymentErrorAsync(transfer, "UNKNOWN", "UNKNOWN", reason, _opts.MaxAttempts, ct);
+
+        try
+        {
+            await ledgerPostings.PostReversalLegsAsync(transfer, $"DLQ: {reason}", rejected: false, ct);
+        }
+        catch (Exception lpEx)
+        {
+            _logger.LogCritical(lpEx,
+                "Transfer {TransferId}: funding reversal failed after forced DLQ; manual reconciliation required.",
+                transfer.TransferId);
+        }
     }
 
     private async Task PublishPaymentErrorAsync(

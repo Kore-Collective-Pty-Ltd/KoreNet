@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SDG Global NCD Comprehensive Pack Generator — Northern Trust Company
 ====================================================================
@@ -2013,7 +2016,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip, cins):
     y += 35
     draw.text(
         (30, y),
-        f"  Status:              COMPLETED — SETTLED",
+        f"  Status:              NOT_EVIDENCED — UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -2246,7 +2249,7 @@ def generate_isin_cusip_cins_registration(
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "7. GLOBALLY SEARCHABLE")
@@ -2959,7 +2962,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip, cins):
         "Amount",
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
-    add_key_value(doc, "Status", "DEBITED — FUNDS RELEASED")
+    add_key_value(doc, "Status", "DEBITED — FUNDS RELEASE_UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "3. LEVEL 2 — ISSUER (Northern Trust)")
@@ -2971,7 +2974,7 @@ def generate_deep_root_trace(output_dir, ncd_cfg, isin_record, cusip, cins):
         "Amount",
         f"{ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}",
     )
-    add_key_value(doc, "Status", "CREDITED — NCD ISSUED ON BALANCE SHEET")
+    add_key_value(doc, "Status", "NOT CREDITED — NCD ISSUED ON BALANCE SHEET")
     add_key_value(doc, "Balance Sheet Entry", "LIABILITIES: NCD Deposits Issued")
     doc.add_paragraph()
 

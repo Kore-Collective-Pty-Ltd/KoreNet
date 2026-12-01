@@ -42,7 +42,7 @@ spec:
                           if "=" in p:
                               k, v = p.split("=", 1)
                               parts[k.strip()] = v.strip()
-                      dsn = (f"postgresql://{parts.get('Username','bryanadmin')}:"
+                      dsn = (f"postgresql://{parts.get('Username') or os.environ.get('PGUSER','')}:"
                              f"{parts.get('Password','')}@"
                              f"{parts.get('Host','localhost')}:"
                              f"{parts.get('Port','5432')}/"

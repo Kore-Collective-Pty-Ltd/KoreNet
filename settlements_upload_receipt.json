@@ -1,0 +1,1334 @@
+{
+ "Settlements/ABSA/ABSA_Statement_411029608303_Absa_Bank_Limited_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548009.2774975
+ },
+ "Settlements/ABN_AMRO/ABN_AMRO_Statement_48725690123402_ABN_AMRO_Bank_NV_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548046.9175122
+ },
+ "Settlements/ABSA/ABSA_Statement_411029608302_Absa_Bank_Limited_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548009.1780279
+ },
+ "Settlements/ABSA/ABSA_Statement_411029608301_Absa_Bank_Limited_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548009.2036376
+ },
+ "Settlements/ABN_AMRO/ABN_AMRO_Statement_487256901234_ABN_AMRO_Bank_NV_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548047.593529
+ },
+ "Settlements/ABN-AMRO/ABN-AMRO_Statement_SOV-ABNANL2A-487256901234_ABN_AMRO_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548011.716591
+ },
+ "Settlements/ABN_AMRO/ABN_AMRO_Statement_48725690123401_ABN_AMRO_Bank_NV_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548011.7780328
+ },
+ "Settlements/ABSA/ABSA_Statement_4110296083_Absa_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548009.0218017
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-CORRESPONDENT-ZAR_ABSA_Correspondent_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548010.7188082
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-NOSTRO-EUR_ABSA_Nostro_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548011.3658943
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-ESCROW-ZAR_ABSA_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548009.7856472
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-FEE-ZAR_ABSA_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548010.7799158
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-NOSTRO-USD_ABSA_Nostro_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548012.2251225
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-NOSTRO-GBP_ABSA_Nostro_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548012.0879638
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-NOSTRO-ZAR_ABSA_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548012.3056564
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-COLLATERAL-ZAR_ABSA_Collateral_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548010.5873783
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-VOSTRO-ZAR_ABSA_Vostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548013.6371295
+ },
+ "Settlements/ABSA/ABSA_Statement_NOSTRO-ABSA-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_ABSA_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548013.683671
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-TREASURY-ZAR_ABSA_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548014.4952703
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-SUSPENSE-ZAR_ABSA_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548014.4176815
+ },
+ "Settlements/ANZ/ANZ_Statement_ANZ-ESCROW-AUD_Australia_and_New_Zealand_Banking_Group_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548051.1271992
+ },
+ "Settlements/ABSA/ABSA_Statement_ABSA-SETTLEMENT-ZAR_ABSA_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548012.8220494
+ },
+ "Settlements/ANZ/ANZ_Statement_ANZ-NOSTRO-AUD_Australia_and_New_Zealand_Banking_Group_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548017.7003655
+ },
+ "Settlements/ANZ/ANZ_Statement_ANZ-SETTLEMENT-AUD_Australia_and_New_Zealand_Banking_Group_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548052.8681877
+ },
+ "Settlements/ANZ/ANZ_Statement_ANZ-TREASURY-AUD_Australia_and_New_Zealand_Banking_Group_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548052.6100926
+ },
+ "Settlements/BANK-OF/BANK-OF_Statement_SOV-BOFAUS3N-138135116634_Bank_of_America_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548017.1017232
+ },
+ "Settlements/ANZ/ANZ_Statement_NOSTRO-ANZ-AUD-001_KoreNet_Sovereign_Nostro_\u2014_ANZ_Banking_Group_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548051.8807874
+ },
+ "Settlements/BANK-OF-CHINA/BANK-OF-CHINA_Statement_NOSTRO-BOC-CNY-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_China_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548019.5139272
+ },
+ "Settlements/BANK_OF_AMER/BANK_OF_AMER_Statement_13813511663402_Bank_of_America,_NA_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548021.331253
+ },
+ "Settlements/BANK_OF_AMER/BANK_OF_AMER_Statement_13813511663401_Bank_of_America,_NA_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548020.0236757
+ },
+ "Settlements/BANK_OF_AMER/BANK_OF_AMER_Statement_138135116634_Bank_of_America,_NA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548021.565506
+ },
+ "Settlements/BARC/BARC_Statement_NOSTRO-BARC-GBP-001_KoreNet_Sovereign_Nostro_\u2014_Barclays_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548024.8666904
+ },
+ "Settlements/BARCLAYS/BARCLAYS_Statement_9021274488770701_Barclays_Bank_PLC_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548025.8209643
+ },
+ "Settlements/BARCLAYS/BARCLAYS_Statement_SOV-BARCGB22-90212744887707_Barclays_UK_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548027.914492
+ },
+ "Settlements/BARCLAYS/BARCLAYS_Statement_9021274488770702_Barclays_Bank_PLC_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548026.6825051
+ },
+ "Settlements/BNP/BNP_Statement_BNP-ESCROW-EUR_BNP_Paribas_SA_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548030.4435139
+ },
+ "Settlements/BMO/BMO_Statement_NOSTRO-BMO-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_Montreal_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548028.3750696
+ },
+ "Settlements/BNP/BNP_Statement_BNP-NOSTRO-EUR_BNP_Paribas_SA_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548030.227401
+ },
+ "Settlements/BNP/BNP_Statement_BNP-SETTLEMENT-EUR_BNP_Paribas_SA_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548030.796754
+ },
+ "Settlements/BNY-MELL/BNY-MELL_Statement_SOV-IRVTUS3N-8900123456_BNY_Mellon_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548033.128844
+ },
+ "Settlements/BNP-PARIBAS/BNP-PARIBAS_Statement_NOSTRO-BNP-EUR-001_KoreNet_Sovereign_Nostro_\u2014_BNP_Paribas_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548032.3770275
+ },
+ "Settlements/BNY_MELLON/BNY_MELLON_Statement_890012345601_BNY_Mellon_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548034.9594448
+ },
+ "Settlements/BARCLAYS/BARCLAYS_Statement_90212744887707_Barclays_Bank_PLC_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548026.4214065
+ },
+ "Settlements/BNY_MELLON/BNY_MELLON_Statement_890012345602_BNY_Mellon_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548068.711485
+ },
+ "Settlements/BNY_MELLON/BNY_MELLON_Statement_8900123456_BNY_Mellon_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548035.536493
+ },
+ "Settlements/BOC/BOC_Statement_BOC-NOSTRO-CNY_Bank_of_China_Limited_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548039.1096778
+ },
+ "Settlements/BNP/BNP_Statement_BNP-TREASURY-EUR_BNP_Paribas_SA_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548031.0885658
+ },
+ "Settlements/CAP/CAP_Statement_NOSTRO-CAP-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Capitec_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548043.905733
+ },
+ "Settlements/BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML/BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML_Statement_421058796_BRYAN-MAIDEN-STANDARD-TREASURY-PAIRING-YAML_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548042.257494
+ },
+ "Settlements/BOA/BOA_Statement_NOSTRO-BOA-USD-001_KoreNet_Sovereign_Nostro_\u2014_Bank_of_America_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548037.0167348
+ },
+ "Settlements/BOC/BOC_Statement_BOC-SETTLEMENT-CNY_Bank_of_China_Limited_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548039.7369633
+ },
+ "Settlements/BOC/BOC_Statement_BOC-ESCROW-CNY_Bank_of_China_Limited_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548038.5127656
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-OPERATING-ZAR_Capitec_Operating_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548047.85545
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-SETTLEMENT-ZAR_Capitec_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548047.9359977
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-SUSPENSE-ZAR_Capitec_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548047.9003205
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-ESCROW-ZAR_Capitec_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548045.414546
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-OPERATING-USD_Capitec_Operating_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548047.59354
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-FEE-ZAR_Capitec_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548045.9967632
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-OPERATING-EUR_Capitec_Operating_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548046.568012
+ },
+ "Settlements/CAPITEC/CAPITEC_Statement_CAPITEC-TREASURY-ZAR_Capitec_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548048.6116695
+ },
+ "Settlements/BOC/BOC_Statement_BOC-TREASURY-CNY_Bank_of_China_Limited_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548040.5709577
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-ESCROW-ZAR_Capitec_Business_Operational_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548050.379301
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-USD_Capitec_Business_Operational_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548050.952406
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-ZAR_Capitec_Business_Operational_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548051.5000978
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-SETTLEMENT-ZAR_Capitec_Business_Operational_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548052.0279384
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-TREASURY-ZAR_Capitec_Business_Operational_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548052.1287155
+ },
+ "Settlements/CAPITEC_BUSI/CAPITEC_BUSI_Statement_156070644701_Capitec_Business_Bank_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548053.4319847
+ },
+ "Settlements/CAPITEC_BUSI/CAPITEC_BUSI_Statement_156070644702_Capitec_Business_Bank_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548053.6871388
+ },
+ "Settlements/CAPITEC_BUSI/CAPITEC_BUSI_Statement_156070644703_Capitec_Business_Bank_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548087.7640693
+ },
+ "Settlements/CBA/CBA_Statement_CBA-ESCROW-AUD_Commonwealth_Bank_of_Australia_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548054.3424113
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-FEE-ZAR_Capitec_Business_Operational_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548086.0971198
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-SUSPENSE-ZAR_Capitec_Business_Operational_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548051.8239388
+ },
+ "Settlements/CBA/CBA_Statement_CBA-NOSTRO-AUD_Commonwealth_Bank_of_Australia_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548088.517971
+ },
+ "Settlements/CBA/CBA_Statement_CBA-TREASURY-AUD_Commonwealth_Bank_of_Australia_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548054.5653815
+ },
+ "Settlements/CITI/CITI_Statement_1095827402_Citibank,_NA_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548090.5651484
+ },
+ "Settlements/CITI/CITI_Statement_1095827401_Citibank,_NA_Treasury_Operational_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548055.831454
+ },
+ "Settlements/CBA/CBA_Statement_CBA-SETTLEMENT-AUD_Commonwealth_Bank_of_Australia_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548058.0061755
+ },
+ "Settlements/CAPITEC_BUSI/CAPITEC_BUSI_Statement_1560706447_Capitec_Business_Bank_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548087.7270977
+ },
+ "Settlements/CAPITEC-BIZ-OPS/CAPITEC-BIZ-OPS_Statement_CAPITEC-BIZ-OPS-OPERATING-EUR_Capitec_Business_Operational_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548051.2686996
+ },
+ "Settlements/CITI/CITI_Statement_CITI-NOSTRO-SOVEREIGN-20260521_Citibank_Sovereign_Nostro_Pool_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548057.0535822
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-CORRESPONDING_Citibank_Corresponding_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548057.6333957
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-QUEUE_Citibank_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548058.9211845
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-SETTLEMENT_Citibank_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548058.983737
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-POSTING_Citibank_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548058.3142555
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-SUSPENSE_Citibank_Suspense_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548059.6411424
+ },
+ "Settlements/CITI/CITI_Statement_CITIUS33-TREASURY-OPERATIONAL_Citibank_Treasury_Operational_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548059.696566
+ },
+ "Settlements/CITI/CITI_Statement_NOSTRO-CITI-USD-001_KoreNet_Sovereign_Nostro_\u2014_Citibank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548060.3019614
+ },
+ "Settlements/CITI/CITI_Statement_10958274_Citibank,_NA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548056.4349363
+ },
+ "Settlements/CITI/CITI_Statement_SOV-CITIUS33-VOSTRO_Citibank_Vostro_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548060.4256186
+ },
+ "Settlements/COMMONWEALTH/COMMONWEALTH_Statement_NOSTRO-CBA-AUD-001_KoreNet_Sovereign_Nostro_\u2014_Commonwealth_Bank_of_Australia_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548062.030689
+ },
+ "Settlements/CREDIT-SUISSE/CREDIT-SUISSE_Statement_NOSTRO-CS-CHF-001_KoreNet_Sovereign_Nostro_\u2014_Credit_Suisse_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548063.5835981
+ },
+ "Settlements/CS/CS_Statement_CS-ESCROW-CHF_Credit_Suisse_AG_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548063.5824673
+ },
+ "Settlements/CS/CS_Statement_CS-NOSTRO-CHF_Credit_Suisse_AG_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548064.1577368
+ },
+ "Settlements/CS/CS_Statement_CS-SETTLEMENT-CHF_Credit_Suisse_AG_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548064.5106642
+ },
+ "Settlements/CS/CS_Statement_CS-TREASURY-CHF_Credit_Suisse_AG_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548064.8053312
+ },
+ "Settlements/DBS/DBS_Statement_DBS-ESCROW-SGD_DBS_Bank_Ltd_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548066.0707507
+ },
+ "Settlements/DBS/DBS_Statement_DBS-NOSTRO-SGD_DBS_Bank_Ltd_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548102.2880597
+ },
+ "Settlements/DBS/DBS_Statement_DBS-SETTLEMENT-SGD_DBS_Bank_Ltd_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548066.6385148
+ },
+ "Settlements/DBS/DBS_Statement_DBS-TREASURY-SGD_DBS_Bank_Ltd_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548067.2398744
+ },
+ "Settlements/DBS/DBS_Statement_NOSTRO-DBS-SGD-001_KoreNet_Sovereign_Nostro_\u2014_DBS_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548067.8174748
+ },
+ "Settlements/DEUTSCHE/DEUTSCHE_Statement_SOV-DEUTDEFF-1002050012345678_Deutsche_Bank_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548070.251173
+ },
+ "Settlements/COMMERZBANK/COMMERZBANK_Statement_NOSTRO-COMMERZ-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Commerzbank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548061.8488483
+ },
+ "Settlements/DEUTSCHE-BANK/DEUTSCHE-BANK_Statement_NOSTRO-DB-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Deutsche_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548070.201287
+ },
+ "Settlements/DEUTSCHE_BAN/DEUTSCHE_BAN_Statement_100205001234567801_Deutsche_Bank_AG_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548071.6186957
+ },
+ "Settlements/DEUTSCHE_BAN/DEUTSCHE_BAN_Statement_100205001234567802_Deutsche_Bank_AG_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548108.4834664
+ },
+ "Settlements/DEUTSCHE_BAN/DEUTSCHE_BAN_Statement_1002050012345678_Deutsche_Bank_AG_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548072.166574
+ },
+ "Settlements/EMIRATES-NBD/EMIRATES-NBD_Statement_NOSTRO-ENBD-AED-001_KoreNet_Sovereign_Nostro_\u2014_Emirates_NBD_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548076.6776776
+ },
+ "Settlements/ENBD/ENBD_Statement_ENBD-ESCROW-AED_Emirates_NBD_Bank_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548080.992927
+ },
+ "Settlements/ENBD/ENBD_Statement_ENBD-SETTLEMENT-AED_Emirates_NBD_Bank_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548084.004782
+ },
+ "Settlements/ENBD/ENBD_Statement_ENBD-NOSTRO-AED_Emirates_NBD_Bank_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548082.5011027
+ },
+ "Settlements/FNB/FNB_Statement_6289054712301_First_National_Bank_Limited_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548089.6930597
+ },
+ "Settlements/ENBD/ENBD_Statement_ENBD-TREASURY-AED_Emirates_NBD_Bank_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548085.6596894
+ },
+ "Settlements/FNB/FNB_Statement_6289054712302_First_National_Bank_Limited_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548125.1883268
+ },
+ "Settlements/FNB/FNB_Statement_6289054712303_First_National_Bank_Limited_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548090.3779848
+ },
+ "Settlements/FNB/FNB_Statement_62890547123_First_National_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548090.3952155
+ },
+ "Settlements/FNB/FNB_Statement_FNB-ESCROW-ZAR_FNB_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548091.1762385
+ },
+ "Settlements/FNB/FNB_Statement_FNB-FEE-ZAR_FNB_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548091.4305458
+ },
+ "Settlements/FNB/FNB_Statement_FNB-NOSTRO-EUR_FNB_Nostro_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548091.985087
+ },
+ "Settlements/FNB/FNB_Statement_FNB-NOSTRO-GBP_FNB_Nostro_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548091.8401756
+ },
+ "Settlements/FNB/FNB_Statement_FNB-NOSTRO-USD_FNB_Nostro_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548093.1869087
+ },
+ "Settlements/FNB/FNB_Statement_FNB-SETTLEMENT-ZAR_FNB_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548092.8785226
+ },
+ "Settlements/FNB/FNB_Statement_FNB-NOSTRO-ZAR_FNB_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548092.9403353
+ },
+ "Settlements/FNB/FNB_Statement_FNB-SUSPENSE-ZAR_FNB_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548093.2598686
+ },
+ "Settlements/FNB/FNB_Statement_FNB-TREASURY-ZAR_FNB_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548093.5559022
+ },
+ "Settlements/FNB/FNB_Statement_FNB-VOSTRO-ZAR_FNB_Vostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548094.2897792
+ },
+ "Settlements/GOLDMAN-SACHS/GOLDMAN-SACHS_Statement_NOSTRO-GS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Goldman_Sachs_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548096.499137
+ },
+ "Settlements/FNB/FNB_Statement_NOSTRO-FNB-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_First_National_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548094.3622558
+ },
+ "Settlements/GS/GS_Statement_GS-ESCROW-USD_Goldman_Sachs_Group,_Inc_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548133.3284643
+ },
+ "Settlements/GS/GS_Statement_GS-SETTLEMENT-USD_Goldman_Sachs_Group,_Inc_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548096.8556871
+ },
+ "Settlements/GS/GS_Statement_GS-NOSTRO-USD_Goldman_Sachs_Group,_Inc_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548096.822044
+ },
+ "Settlements/GS/GS_Statement_GS-TREASURY-USD_Goldman_Sachs_Group,_Inc_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548096.2363627
+ },
+ "Settlements/HSBC/HSBC_Statement_NOSTRO-HSBC-GBP-001_KoreNet_Sovereign_Nostro_\u2014_HSBC_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548100.607044
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-EUR_HSBC_Germany_Correspondent_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548100.7279963
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-USD_HSBC_Germany_Correspondent_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548134.9134278
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-CORRESPONDENT-GBP_HSBC_Germany_Correspondent_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548137.663629
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-FEE-EUR_HSBC_Germany_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548102.23423
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-SETTLEMENT-EUR_HSBC_Germany_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548103.703945
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-SUSPENSE-EUR_HSBC_Germany_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548104.8964975
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-ESCROW-EUR_HSBC_Germany_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548103.1609926
+ },
+ "Settlements/HSBC-DE/HSBC-DE_Statement_HSBC-DE-TREASURY-EUR_HSBC_Germany_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548104.6106503
+ },
+ "Settlements/HSBC-UK/HSBC-UK_Statement_SOV-HBUKGB4B-403516823456_HSBC_UK_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548107.7748752
+ },
+ "Settlements/HSBC_UK/HSBC_UK_Statement_40351682345601_HSBC_Bank_plc_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548109.188908
+ },
+ "Settlements/HSBC_UK/HSBC_UK_Statement_40351682345602_HSBC_Bank_plc_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548143.0816536
+ },
+ "Settlements/HSBC_UK/HSBC_UK_Statement_403516823456_HSBC_Bank_plc_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548109.5177355
+ },
+ "Settlements/ICBC/ICBC_Statement_ICBC-ESCROW-CNY_Industrial_and_Commercial_Bank_of_China_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548111.7493768
+ },
+ "Settlements/ICBC/ICBC_Statement_ICBC-NOSTRO-CNY_Industrial_and_Commercial_Bank_of_China_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548110.922503
+ },
+ "Settlements/ICBC/ICBC_Statement_ICBC-SETTLEMENT-CNY_Industrial_and_Commercial_Bank_of_China_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548112.2199244
+ },
+ "Settlements/ICBC/ICBC_Statement_NOSTRO-ICBC-CNY-001_KoreNet_Sovereign_Nostro_\u2014_ICBC_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548112.3395946
+ },
+ "Settlements/ICBC/ICBC_Statement_ICBC-TREASURY-CNY_Industrial_and_Commercial_Bank_of_China_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548112.4184697
+ },
+ "Settlements/ING/ING_Statement_87654321098702_ING_Bank_NV_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548148.7449262
+ },
+ "Settlements/ING/ING_Statement_87654321098701_ING_Bank_NV_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548115.5008872
+ },
+ "Settlements/ING/ING_Statement_876543210987_ING_Bank_NV_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548151.417917
+ },
+ "Settlements/ING/ING_Statement_NOSTRO-ING-EUR-001_KoreNet_Sovereign_Nostro_\u2014_ING_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548116.921957
+ },
+ "Settlements/INTESA-SANPAOLO/INTESA-SANPAOLO_Statement_NOSTRO-INTESA-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Intesa_Sanpaolo_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548119.8929474
+ },
+ "Settlements/ING/ING_Statement_SOV-INGBNL2A-876543210987_ING_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548117.5103717
+ },
+ "Settlements/INV/INV_Statement_INV-ESCROW-ZAR_Investec_Bank_Limited_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548121.340267
+ },
+ "Settlements/INV/INV_Statement_INV-TREASURY-ZAR_Investec_Bank_Limited_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548123.8842878
+ },
+ "Settlements/INV/INV_Statement_INV-SETTLEMENT-ZAR_Investec_Bank_Limited_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548122.479424
+ },
+ "Settlements/INV/INV_Statement_INV-NOSTRO-ZAR_Investec_Bank_Limited_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548121.8845446
+ },
+ "Settlements/INV/INV_Statement_NOSTRO-INV-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Investec_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548125.3666542
+ },
+ "Settlements/INVESTEC/INVESTEC_Statement_5002325848601_Investec_Bank_Limited_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548128.3239079
+ },
+ "Settlements/INVESTEC/INVESTEC_Statement_5002325848602_Investec_Bank_Limited_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548160.9481757
+ },
+ "Settlements/INVESTEC/INVESTEC_Statement_5002325848603_Investec_Bank_Limited_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548128.931529
+ },
+ "Settlements/INVESTEC/INVESTEC_Statement_50023258486_Investec_Bank_Limited_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548129.5552528
+ },
+ "Settlements/INVESTEC-NOMFC/INVESTEC-NOMFC_Statement_NOSTRO-INV-ZAR-002_KoreNet_Sovereign_Nostro_\u2014_Investec_Bank_Limited_(NOMFC)_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548132.9173007
+ },
+ "Settlements/JPM/JPM_Statement_NOSTRO-JPM-USD-001_KoreNet_Sovereign_Nostro_\u2014_JPMorgan_Chase_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548135.3807173
+ },
+ "Settlements/JPMORGAN/JPMORGAN_Statement_59509782801_JPMorgan_Chase_Bank,_NA_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548136.6810527
+ },
+ "Settlements/JPMORGAN/JPMORGAN_Statement_59509782802_JPMorgan_Chase_Bank,_NA_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548136.6700094
+ },
+ "Settlements/JPMORGAN/JPMORGAN_Statement_595097828_JPMorgan_Chase_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548138.0281258
+ },
+ "Settlements/JPMORGAN/JPMORGAN_Statement_SOV-CHASUS33-595097828_JPMorgan_Chase_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548137.2193992
+ },
+ "Settlements/KORENATION/KORENATION_Statement_KORENATION-DEUTSCHE-EUR-001_Deutsche_Bank_AG_Eurotreasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548139.0544882
+ },
+ "Settlements/KORENATION/KORENATION_Statement_KORENATION-JPMORGAN-NOSTRO-001_JP_Morgan_Chase_Settlementnostro_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548173.7903035
+ },
+ "Settlements/KORENATION/KORENATION_Statement_KORENATION-STDBANK-TREASURY-001_Standard_Bank_of_South_Africa_Primarytreasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548173.22233
+ },
+ "Settlements/KRAKEN/KRAKEN_Statement_KRAKEN-CUSTODY-BTC_Kraken_Institutional_BTC_Custody_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548140.4231935
+ },
+ "Settlements/KRAKEN/KRAKEN_Statement_KRAKEN-CUSTODY-ETH_Kraken_Institutional_ETH_Custody_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548173.6602705
+ },
+ "Settlements/KRAKEN/KRAKEN_Statement_KRAKEN-TRADING-USD_Kraken_Institutional_USD_Trading_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548141.6531622
+ },
+ "Settlements/KRAKEN/KRAKEN_Statement_KRAKEN-CUSTODY-USDT_Kraken_Institutional_USDT_Custody_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548140.9786193
+ },
+ "Settlements/LLOYDS/LLOYDS_Statement_30963468901201_Lloyds_Bank_PLC_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548144.0765433
+ },
+ "Settlements/LLOYDS/LLOYDS_Statement_30963468901202_Lloyds_Bank_PLC_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548143.9810414
+ },
+ "Settlements/LLOYDS/LLOYDS_Statement_NOSTRO-LLOYDS-GBP-001_KoreNet_Sovereign_Nostro_\u2014_Lloyds_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548144.631879
+ },
+ "Settlements/LLOYDS/LLOYDS_Statement_SOV-LOYDGB2L-309634689012_Lloyds_UK_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548145.1047063
+ },
+ "Settlements/MIZUHO/MIZUHO_Statement_NOSTRO-MIZUHO-JPY-001_KoreNet_Sovereign_Nostro_\u2014_Mizuho_Financial_Group_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548147.1431875
+ },
+ "Settlements/MS/MS_Statement_9401238801_Morgan_Stanley_Bank,_NA_Signature_Ops_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548148.608531
+ },
+ "Settlements/MORGAN-STANLEY/MORGAN-STANLEY_Statement_NOSTRO-MS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Morgan_Stanley_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548146.6291451
+ },
+ "Settlements/MS/MS_Statement_9401238847_Morgan_Stanley_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548181.7656593
+ },
+ "Settlements/LLOYDS/LLOYDS_Statement_309634689012_Lloyds_Bank_PLC_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548144.557926
+ },
+ "Settlements/MS/MS_Statement_9401238850_Morgan_Stanley_Bank,_NA_Nem_Corporate_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548149.1431305
+ },
+ "Settlements/MS/MS_Statement_9401238851_Morgan_Stanley_Bank,_NA_Personal_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548149.6146827
+ },
+ "Settlements/MS/MS_Statement_MS-NOSTRO-SOVEREIGN-20260521_Morgan_Stanley_Sovereign_Nostro_Pool_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548149.7962325
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-CORRESPONDING_Morgan_Stanley_Corresponding_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548150.1556168
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-POSTING_Morgan_Stanley_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548150.347033
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-QUEUE_Morgan_Stanley_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548150.7457845
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-SETTLEMENT_Morgan_Stanley_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548150.9675624
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-SUSPENSE_Morgan_Stanley_Suspense_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548151.3414953
+ },
+ "Settlements/MS/MS_Statement_MSNYUS33-TREASURY-OPERATIONAL_Morgan_Stanley_Treasury_Operational_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548151.548718
+ },
+ "Settlements/MS/MS_Statement_NOSTRO-MS-USD-001_KoreNet_Sovereign_Nostro_\u2014_Morgan_Stanley_Bank,_NA_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548151.9373696
+ },
+ "Settlements/MS/MS_Statement_SOV-BRYAN-MAIDEN-MSNYUS33-PERSONAL_Bryan_Wayne_Maiden_Personal_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548153.2000506
+ },
+ "Settlements/MS/MS_Statement_SOV-MSNYUS33-VOSTRO_Morgan_Stanley_Vostro_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548152.152451
+ },
+ "Settlements/MS/MS_Statement_SOV-NEM-MSNYUS33-CORPORATE_NEM_Morgan_Stanley_Corporate_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548152.4757726
+ },
+ "Settlements/MUFG/MUFG_Statement_MUFG-ESCROW-JPY_MUFG_Bank,_Ltd_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548187.6819417
+ },
+ "Settlements/MUFG/MUFG_Statement_MUFG-NOSTRO-JPY_MUFG_Bank,_Ltd_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548154.1183107
+ },
+ "Settlements/MUFG/MUFG_Statement_MUFG-SETTLEMENT-JPY_MUFG_Bank,_Ltd_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548154.1630828
+ },
+ "Settlements/MUFG/MUFG_Statement_MUFG-TREASURY-JPY_MUFG_Bank,_Ltd_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548154.7816215
+ },
+ "Settlements/MUFG/MUFG_Statement_NOSTRO-MUFG-JPY-001_KoreNet_Sovereign_Nostro_\u2014_MUFG_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548154.7122443
+ },
+ "Settlements/MZH/MZH_Statement_MZH-ESCROW-JPY_Mizuho_Financial_Group_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548156.4582412
+ },
+ "Settlements/MZH/MZH_Statement_MZH-NOSTRO-JPY_Mizuho_Financial_Group_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548156.2688842
+ },
+ "Settlements/MZH/MZH_Statement_MZH-SETTLEMENT-JPY_Mizuho_Financial_Group_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548156.8607726
+ },
+ "Settlements/MZH/MZH_Statement_MZH-TREASURY-JPY_Mizuho_Financial_Group_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548157.000511
+ },
+ "Settlements/NBK/NBK_Statement_NBK-ESCROW-KWD_National_Bank_of_Kuwait_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548158.3355763
+ },
+ "Settlements/NBK/NBK_Statement_NBK-NOSTRO-KWD_National_Bank_of_Kuwait_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548190.7050211
+ },
+ "Settlements/NBK/NBK_Statement_NBK-SETTLEMENT-KWD_National_Bank_of_Kuwait_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548158.8776395
+ },
+ "Settlements/NBK/NBK_Statement_NBK-TREASURY-KWD_National_Bank_of_Kuwait_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548159.4082608
+ },
+ "Settlements/NBK/NBK_Statement_NOSTRO-NBK-KWD-001_KoreNet_Sovereign_Nostro_\u2014_National_Bank_of_Kuwait_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548159.9957335
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_1987072745101_Nedbank_Limited_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548162.4936526
+ },
+ "Settlements/NED/NED_Statement_NOSTRO-NED-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Nedbank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548163.1991262
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_1987072745102_Nedbank_Limited_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548163.176749
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_19870727451_Nedbank_Limited_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548164.117291
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_1987072745103_Nedbank_Limited_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548164.101706
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-ESCROW-ZAR_Nedbank_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548164.8138824
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-FEE-ZAR_Nedbank_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548164.7818122
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-NOSTRO-EUR_Nedbank_Nostro_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548165.3716683
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-NOSTRO-USD_Nedbank_Nostro_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548165.9144042
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-NOSTRO-GBP_Nedbank_Nostro_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548165.4437964
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-NOSTRO-ZAR_Nedbank_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548166.0176678
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-SUSPENSE-ZAR_Nedbank_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548166.5640087
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-TREASURY-ZAR_Nedbank_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548166.9932916
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-SETTLEMENT-ZAR_Nedbank_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548166.4370816
+ },
+ "Settlements/NEDBANK/NEDBANK_Statement_NEDBANK-VOSTRO-ZAR_Nedbank_Vostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548167.2207701
+ },
+ "Settlements/OCBC/OCBC_Statement_NOSTRO-OCBC-SGD-001_KoreNet_Sovereign_Nostro_\u2014_OCBC_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548168.5206769
+ },
+ "Settlements/QNB/QNB_Statement_QNB-CORRESPONDENT-QAR_QNB_Correspondent_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548169.3671222
+ },
+ "Settlements/QNB/QNB_Statement_QNB-CORRESPONDENT-EUR_QNB_Correspondent_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548168.9598835
+ },
+ "Settlements/QNB/QNB_Statement_QNB-SETTLEMENT-QAR_QNB_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548170.6308062
+ },
+ "Settlements/QNB/QNB_Statement_QNB-CORRESPONDENT-USD_QNB_Correspondent_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548169.5072181
+ },
+ "Settlements/QNB/QNB_Statement_QNB-ESCROW-QAR_QNB_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548169.948417
+ },
+ "Settlements/QNB/QNB_Statement_QNB-FEE-QAR_QNB_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548170.1425729
+ },
+ "Settlements/QNB/QNB_Statement_QNB-SUSPENSE-QAR_QNB_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548171.001423
+ },
+ "Settlements/QNB/QNB_Statement_QNB-TREASURY-QAR_QNB_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548171.1929407
+ },
+ "Settlements/RABOBANK/RABOBANK_Statement_31528662401_Cooperatieve_Rabobank_UA_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548172.5203187
+ },
+ "Settlements/RABOBANK/RABOBANK_Statement_31528662402_Cooperatieve_Rabobank_UA_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548206.9015622
+ },
+ "Settlements/RBC/RBC_Statement_NOSTRO-RBC-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Royal_Bank_of_Canada_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548174.570543
+ },
+ "Settlements/RABOBANK/RABOBANK_Statement_SOV-RABONL2U-315286624_Rabobank_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548173.5778964
+ },
+ "Settlements/RABOBANK/RABOBANK_Statement_315286624_Cooperatieve_Rabobank_UA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548173.0395212
+ },
+ "Settlements/RBC/RBC_Statement_RBC-ESCROW-CAD_Royal_Bank_of_Canada_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548174.5205474
+ },
+ "Settlements/RBC/RBC_Statement_RBC-SETTLEMENT-CAD_Royal_Bank_of_Canada_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548174.7143393
+ },
+ "Settlements/RBC/RBC_Statement_RBC-NOSTRO-CAD_Royal_Bank_of_Canada_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548174.5468705
+ },
+ "Settlements/RBC/RBC_Statement_RBC-TREASURY-CAD_Royal_Bank_of_Canada_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548175.1185658
+ },
+ "Settlements/REVO/REVO_Statement_REVO-SETTLEMENT-EUR_Revolut_Business_Settlement_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548176.0036461
+ },
+ "Settlements/REVO/REVO_Statement_REVO-SETTLEMENT-USD_Revolut_Business_Settlement_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548210.059385
+ },
+ "Settlements/REVO/REVO_Statement_REVO-TREASURY-GBP_Revolut_Business_Treasury_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548210.310618
+ },
+ "Settlements/RMB/RMB_Statement_SOV-RMB-ZAR-62890547123_RMB_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548176.5869763
+ },
+ "Settlements/SAN/SAN_Statement_SAN-ESCROW-EUR_Banco_Santander_SA_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548177.48401
+ },
+ "Settlements/SAN/SAN_Statement_SAN-NOSTRO-EUR_Banco_Santander_SA_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548177.465132
+ },
+ "Settlements/SAN/SAN_Statement_SAN-SETTLEMENT-EUR_Banco_Santander_SA_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548178.1392481
+ },
+ "Settlements/SAN/SAN_Statement_SAN-TREASURY-EUR_Banco_Santander_SA_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548178.017998
+ },
+ "Settlements/SANTANDER/SANTANDER_Statement_NOSTRO-SANT-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Banco_Santander_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548179.5408745
+ },
+ "Settlements/SC/SC_Statement_SC-ESCROW-USD_Standard_Chartered_Bank_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548179.5924067
+ },
+ "Settlements/SC/SC_Statement_SC-NOSTRO-USD_Standard_Chartered_Bank_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548180.4971936
+ },
+ "Settlements/SC/SC_Statement_SC-SETTLEMENT-USD_Standard_Chartered_Bank_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548180.152763
+ },
+ "Settlements/SC/SC_Statement_SC-TREASURY-USD_Standard_Chartered_Bank_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548180.7593985
+ },
+ "Settlements/SG/SG_Statement_SG-ESCROW-EUR_Societe_Generale_SA_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548182.2137413
+ },
+ "Settlements/SCOTIABANK/SCOTIABANK_Statement_NOSTRO-SCOT-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Scotiabank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548181.952878
+ },
+ "Settlements/SG/SG_Statement_SG-NOSTRO-EUR_Societe_Generale_SA_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548182.6247766
+ },
+ "Settlements/SG/SG_Statement_SG-SETTLEMENT-EUR_Societe_Generale_SA_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548182.7839053
+ },
+ "Settlements/SMBC/SMBC_Statement_NOSTRO-SMBC-JPY-001_KoreNet_Sovereign_Nostro_\u2014_Sumitomo_Mitsui_Banking_Corporation_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548184.0268219
+ },
+ "Settlements/SG/SG_Statement_SG-TREASURY-EUR_Societe_Generale_SA_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548182.7723854
+ },
+ "Settlements/SOCIETE-GENERALE/SOCIETE-GENERALE_Statement_NOSTRO-SOCGEN-EUR-001_KoreNet_Sovereign_Nostro_\u2014_Societe_Generale_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548184.2530892
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-COLLATERAL-ZAR_Standard_Bank_Collateral_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548184.1837535
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-CORRESPONDENT-ZAR_Standard_Bank_Correspondent_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548184.8727863
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-FEE-ZAR_Standard_Bank_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548185.1324677
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-ESCROW-ZAR_Standard_Bank_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548184.7143445
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-NOSTRO-CNY_Standard_Bank_Nostro_CNY_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548185.524155
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-ICBC-CHANNEL-ZAR_Standard_Bank_ICBC_Channel_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548185.3560028
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-NOSTRO-EUR_Standard_Bank_Nostro_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548185.7417378
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-NOSTRO-GBP_Standard_Bank_Nostro_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548186.7424257
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-NOSTRO-USD_Standard_Bank_Nostro_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548186.0450342
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-SETTLEMENT-ZAR_Standard_Bank_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548186.5504074
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-NOSTRO-ZAR_Standard_Bank_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548186.2761164
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-SUSPENSE-ZAR_Standard_Bank_Suspense_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548186.8691154
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-VOSTRO-ZAR_Standard_Bank_Vostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548187.338755
+ },
+ "Settlements/STANDARD-BANK/STANDARD-BANK_Statement_STD-TREASURY-ZAR_Standard_Bank_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548187.1280458
+ },
+ "Settlements/STANDARD-CHARTERED/STANDARD-CHARTERED_Statement_NOSTRO-STANCHART-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Standard_Chartered_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548189.4283633
+ },
+ "Settlements/STANDARD_BAN/STANDARD_BAN_Statement_42105879601_Standard_Bank_of_South_Africa_Limited_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548188.5815165
+ },
+ "Settlements/STANDARD_BAN/STANDARD_BAN_Statement_42105879602_Standard_Bank_of_South_Africa_Limited_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548224.5843322
+ },
+ "Settlements/STANDARD_BAN/STANDARD_BAN_Statement_421058796_Standard_Bank_of_South_Africa_Limited_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548189.1677225
+ },
+ "Settlements/STANDARD_BAN/STANDARD_BAN_Statement_42105879603_Standard_Bank_of_South_Africa_Limited_Queue_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548188.632566
+ },
+ "Settlements/STANDARD_BANK_SZ/STANDARD_BANK_SZ_Statement_9110006589602_Standard_Bank_Eswatini_Limited_Beneficiary_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548190.029286
+ },
+ "Settlements/STD/STD_Statement_NOSTRO-STD-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_Standard_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548190.633301
+ },
+ "Settlements/TD/TD_Statement_TD-NOSTRO-CAD_Toronto-Dominion_Bank_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548191.528974
+ },
+ "Settlements/STD-INFINITY/STD-INFINITY_Statement_NOSTRO-STD-ZAR-002_KoreNet_Sovereign_Nostro_\u2014_Standard_Bank_(Infinity_Account)_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548190.8772006
+ },
+ "Settlements/TD/TD_Statement_TD-SETTLEMENT-CAD_Toronto-Dominion_Bank_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548191.618628
+ },
+ "Settlements/TD/TD_Statement_TD-ESCROW-CAD_Toronto-Dominion_Bank_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548191.6284828
+ },
+ "Settlements/TD/TD_Statement_TD-TREASURY-CAD_Toronto-Dominion_Bank_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548191.8220696
+ },
+ "Settlements/TD-BANK/TD-BANK_Statement_NOSTRO-TD-CAD-001_KoreNet_Sovereign_Nostro_\u2014_Toronto-Dominion_Bank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548192.9369245
+ },
+ "Settlements/TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML/TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML_Statement_325219189099_TRIPLE-SEVEN-BOFA-TREASURY-PAIRING-YAML_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548193.04501
+ },
+ "Settlements/TRUIST/TRUIST_Statement_880012345601_Truist_Financial_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548193.1497598
+ },
+ "Settlements/TRUIST/TRUIST_Statement_8800123456_Truist_Financial_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548193.7993376
+ },
+ "Settlements/TYME/TYME_Statement_NOSTRO-TYME-ZAR-001_KoreNet_Sovereign_Nostro_\u2014_TymeBank_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548230.4100382
+ },
+ "Settlements/TRUIST/TRUIST_Statement_880012345602_Truist_Financial_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548229.038158
+ },
+ "Settlements/TYME/TYME_Statement_TYME-ESCROW-ZAR_TymeBank_Limited_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548195.3993354
+ },
+ "Settlements/TRUIST/TRUIST_Statement_SOV-TRUSUS33-8800123456_Truist_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548194.7512376
+ },
+ "Settlements/TYME/TYME_Statement_TYME-NOSTRO-ZAR_TymeBank_Limited_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548195.7370265
+ },
+ "Settlements/TYME/TYME_Statement_TYME-SETTLEMENT-ZAR_TymeBank_Limited_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548195.9875135
+ },
+ "Settlements/TYME/TYME_Statement_TYME-TREASURY-ZAR_TymeBank_Limited_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548196.3130186
+ },
+ "Settlements/UBS/UBS_Statement_230012345670101_UBS_Group_AG_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548197.5448258
+ },
+ "Settlements/UBS/UBS_Statement_230012345670102_UBS_Group_AG_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548233.4494166
+ },
+ "Settlements/UBS/UBS_Statement_SOV-UBSWCHZH-2300123456701_UBS_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548199.3009484
+ },
+ "Settlements/UBS/UBS_Statement_NOSTRO-UBS-CHF-001_KoreNet_Sovereign_Nostro_\u2014_UBS_Group_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548198.701109
+ },
+ "Settlements/UBS/UBS_Statement_2300123456701_UBS_Group_AG_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548198.1107273
+ },
+ "Settlements/UCG/UCG_Statement_UCG-NOSTRO-EUR_UniCredit_SpA_Nostro_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548203.1032448
+ },
+ "Settlements/UCG/UCG_Statement_UCG-ESCROW-EUR_UniCredit_SpA_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548201.6370797
+ },
+ "Settlements/UCG/UCG_Statement_UCG-SETTLEMENT-EUR_UniCredit_SpA_Settlement_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548204.7621093
+ },
+ "Settlements/UCG/UCG_Statement_UCG-TREASURY-EUR_UniCredit_SpA_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548206.1612287
+ },
+ "Settlements/UNICREDIT/UNICREDIT_Statement_NOSTRO-UNICR-EUR-001_KoreNet_Sovereign_Nostro_\u2014_UniCredit_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548210.1674592
+ },
+ "Settlements/UNITED-AFRICAN-KINGDOM/UNITED-AFRICAN-KINGDOM_Statement_UAK-ACH-CLEARING-001_African_Clearing_House_Clearingaccount_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548211.0409868
+ },
+ "Settlements/UNITED-AFRICAN-KINGDOM/UNITED-AFRICAN-KINGDOM_Statement_UAK-STDBANK-TREASURY-001_Standard_Bank_of_South_Africa_Primarytreasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548212.7890897
+ },
+ "Settlements/UNITED-AFRICAN-KINGDOM/UNITED-AFRICAN-KINGDOM_Statement_UAK-CSRB-RESERVE-001_Commonwealth_Sovereign_Reserve_Bank_Reserveaccount_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548212.7518446
+ },
+ "Settlements/WELLS-FA/WELLS-FA_Statement_SOV-WFBIUS6S-4942680135_Wells_Fargo_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548214.385845
+ },
+ "Settlements/WELLS-FARGO/WELLS-FARGO_Statement_NOSTRO-WF-USD-001_KoreNet_Sovereign_Nostro_\u2014_Wells_Fargo_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548215.0279002
+ },
+ "Settlements/WELLS_FARGO/WELLS_FARGO_Statement_494268013501_Wells_Fargo_Bank,_NA_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548252.7351303
+ },
+ "Settlements/WELLS_FARGO/WELLS_FARGO_Statement_494268013502_Wells_Fargo_Bank,_NA_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548216.878013
+ },
+ "Settlements/WELLS_FARGO/WELLS_FARGO_Statement_4942680135_Wells_Fargo_Bank,_NA_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548217.0409188
+ },
+ "Settlements/WISE/WISE_Statement_WISE-ESCROW-USD_Wise_Escrow_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548255.2970166
+ },
+ "Settlements/WESTPAC/WESTPAC_Statement_NOSTRO-WESTPAC-AUD-001_KoreNet_Sovereign_Nostro_\u2014_Westpac_Banking_Corporation_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548218.106722
+ },
+ "Settlements/WISE/WISE_Statement_WISE-FEE-USD_Wise_Fee_Collection_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548220.215367
+ },
+ "Settlements/WISE/WISE_Statement_WISE-SETTLEMENT-EUR_Wise_Settlement_EUR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548256.0353372
+ },
+ "Settlements/WISE/WISE_Statement_WISE-SETTLEMENT-GBP_Wise_Settlement_GBP_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548221.6531856
+ },
+ "Settlements/WISE/WISE_Statement_WISE-SETTLEMENT-USD_Wise_Settlement_USD_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548222.2699006
+ },
+ "Settlements/WISE/WISE_Statement_WISE-SETTLEMENT-ZAR_Wise_Settlement_ZAR_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548223.7204106
+ },
+ "Settlements/ZURICH-K/ZURICH-K_Statement_SOV-ZKBKCHZZ-700012345678_Zurich_Cantonal_Bank_Treasury_Corridor_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548228.2698915
+ },
+ "Settlements/ZURICH_KANTO/ZURICH_KANTO_Statement_70001234567801_Zuercher_Kantonalbank_Settlement_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548226.9669814
+ },
+ "Settlements/ZURICH_KANTO/ZURICH_KANTO_Statement_70001234567802_Zuercher_Kantonalbank_Posting_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548228.3422115
+ },
+ "Settlements/WISE/WISE_Statement_WISE-TREASURY-MULTI_Wise_Multi-Currency_Treasury_Account_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548224.301909
+ },
+ "Settlements/ZURICH_KANTO/ZURICH_KANTO_Statement_700012345678_Zuercher_Kantonalbank_Sovereign_Treasury_20261124_191255.pdf": {
+  "ok": true,
+  "ts": 1795548230.7862394
+ }
+}

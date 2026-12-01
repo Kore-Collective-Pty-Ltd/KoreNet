@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MEP001 — PREPARED payment instruction. NOT SUBMITTED. NOT PROOF OF PAYMENT.
+     Generated 2026-11-29T19:33:33Z. Debtor: Mercantile vostro (LISAZAJJ) account 77777777,
+     held on KoreNet books (vostro_ref VOS-LISA-ZAR-MEP001). Submission and bank
+     acceptance are what turn this into a payment; bank confirmation is what
+     turns it into proof. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>MEP001</MsgId>
+      <CreDtTm>2026-11-29T19:33:33Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>9500000.00</CtrlSum>
+      <InitgPty><Nm>Kore Collective Pty Ltd</Nm></InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>MEP001</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <ReqdExctnDt><Dt>2026-11-29</Dt></ReqdExctnDt>
+      <Dbtr><Nm>Mercantile Bank Limited — vostro operations</Nm></Dbtr>
+      <DbtrAcct>
+        <Id><Othr><Id>77777777</Id></Othr></Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>LISAZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>MEP001</InstrId>
+          <EndToEndId>MEP001</EndToEndId>
+        </PmtId>
+        <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+        <Amt><InstdAmt Ccy="ZAR">9500000.00</InstdAmt></Amt>
+        <CdtrAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></CdtrAgt>
+        <Cdtr><Nm>BW Maiden</Nm></Cdtr>
+        <CdtrAcct><Id><Othr><Id>10277185279</Id></Othr></Id></CdtrAcct>
+        <RmtInf><Ustrd>MEP001 settlement</Ustrd></RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>

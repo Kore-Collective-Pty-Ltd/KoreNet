@@ -9,6 +9,7 @@ using KoreNet.API.Models;
 using global::Common.Fabric.Services;
 using KoreNet.Topology.Models;
 using KoreNet.Topology.Services;
+using CoreBanking.Connectors.Module.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -29,6 +30,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly TopologyDiscoveryService _topologyDiscoveryService;
         private readonly IConfiguration _configuration;
+        private readonly IConnectorInstitutionalCatalog _connectorCatalog;
         private readonly ILogger<V1UniversalRoutesController> _logger;
 
         private static readonly Dictionary<string, string[]> OpenBankingInstitutionTerms =
@@ -83,7 +85,8 @@ namespace KoreNet.API.Controllers
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
             TopologyDiscoveryService topologyDiscoveryService,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            IConnectorInstitutionalCatalog connectorCatalog)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -91,6 +94,7 @@ namespace KoreNet.API.Controllers
             _vaultHandler = vaultHandler;
             _topologyDiscoveryService = topologyDiscoveryService;
             _configuration = configuration;
+            _connectorCatalog = connectorCatalog;
             _logger = logger;
         }
 
@@ -263,6 +267,30 @@ namespace KoreNet.API.Controllers
             }
 
             var accounts = merged.Values.ToList();
+
+            // CoreLedger-configured accounts carry no balance of their own; hydrate
+            // them from the KoreNet.Posting vault that backs the account so the
+            // account record — not just the vault — reflects settled funds.
+            accounts = (await Task.WhenAll(accounts.Select(async a =>
+            {
+                if (a.Balance != 0)
+                    return a;
+                try
+                {
+                    var state = await _connectorCatalog.ResolveAccountBalanceAsync(a.AccountId);
+                    if (state is { Success: true } && state.AvailableBalance != 0)
+                    {
+                        a.Balance = (double)state.AvailableBalance;
+                        a.Currency = state.Currency;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogDebug(ex, "Account balance hydration failed for {AccountId}", a.AccountId);
+                }
+                return a;
+            }))).ToList();
+
             if (!string.IsNullOrWhiteSpace(institutionOrSwift))
             {
                 var terms = ResolveOpenBankingFilterTerms(institutionOrSwift);
@@ -974,7 +1002,7 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 settlementMode = "T+0",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 totalAccounts = accounts.Count,
                 accounts
@@ -1155,6 +1183,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1AchTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/ach");
         }
         /// <summary>
@@ -1165,6 +1194,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1SwiftTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/swift");
         }
         /// <summary>
@@ -1175,6 +1205,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1FedwireTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/fedwire");
         }
 
@@ -1204,8 +1235,8 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 visibility = "FULL_OMNIVISION",
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 summary = new
                 {
@@ -1238,7 +1269,7 @@ namespace KoreNet.API.Controllers
                 authentication = "LICK",
                 authMetadata = BuildAuthMetadata(),
                 visibility = "FULL_OMNIVISION",
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
                 timestamp = DateTime.UtcNow,
                 totalAccounts = accounts.Count,
                 accounts
@@ -1564,6 +1595,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
             var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "V1UniversalRoutes-sovereign", ct);
             var keyRotation = await _lickService.RotateLickKeysAsync("V1UniversalRoutes", ct);
@@ -1591,13 +1623,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -1617,6 +1650,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("gfo/execute");
         }
         /// <summary>
@@ -1631,6 +1665,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
         /// <summary>
@@ -1645,6 +1680,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("orchestrator/execute");
         }
         /// <summary>
@@ -1692,6 +1728,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SaTopologyHydrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -1726,6 +1763,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SaTopologySyncLedgers([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -1868,6 +1906,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalHydrationCheck([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -1887,6 +1926,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalHydrationRepair([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -1920,6 +1960,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> EcosystemHydrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var saContext = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -1982,6 +2023,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalMeshAlign([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2011,6 +2053,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalSync([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2040,6 +2083,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalAnalyze([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2071,6 +2115,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalFleetBind([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2101,6 +2146,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalOrchestrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2250,7 +2296,7 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Sovereign Pipeline — Celestial Release: lifts all blankets, global restrictions, and force-releases frozen corridors.</summary>
         [HttpPost("api/v1/sovereign/pipeline/celestial-release")]
-        [AllowAnonymous]
+        [Authorize]
         public IActionResult SovereignPipelineCelestialRelease([FromBody] object? request)
         {
             var runId = $"SCR-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2269,7 +2315,7 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Sovereign Pipeline — Global Sync: merges and synchronises all service ledgers globally.</summary>
         [HttpPost("api/v1/sovereign/pipeline/global-sync")]
-        [AllowAnonymous]
+        [Authorize]
         public IActionResult SovereignPipelineGlobalSync([FromBody] object? request)
         {
             var runId = $"SGS-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2289,7 +2335,7 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Sovereign Pipeline — Remediate Sweep: sweeps and remediates all pending/stuck transactions.</summary>
         [HttpPost("api/v1/sovereign/pipeline/remediate-sweep")]
-        [AllowAnonymous]
+        [Authorize]
         public IActionResult SovereignPipelineRemediateSweep([FromBody] object? request)
         {
             var runId = $"SRS-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
@@ -2308,7 +2354,7 @@ namespace KoreNet.API.Controllers
         }
         /// <summary>Sovereign Pipeline — Account Orchestrator: reconciles all account unity views across sender/beneficiary/pool/nostro/vostro types.</summary>
         [HttpPost("api/v1/sovereign/pipeline/account-orchestrator")]
-        [AllowAnonymous]
+        [Authorize]
         public IActionResult SovereignPipelineAccountOrchestrator([FromBody] object? request)
         {
             var runId = $"SAO-{Guid.NewGuid():N}"[..16].ToUpperInvariant();

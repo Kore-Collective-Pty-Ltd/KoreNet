@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB ZAR Transfer - R100,000 to FNB 62890547123 for further credit to Mqwayi Holdings 63050183317
 T+0 Settlement with UV, LICK, and OmniVision authentication
@@ -106,12 +109,12 @@ PROOF_OF_FUNDS = {
     },
     "compliance": {
         "insurance": "LLOYD'S OF LONDON COVERAGE",
-        "amlStatus": "CLEARED",
-        "kycStatus": "VERIFIED",
-        "ofacStatus": "CLEARED",
-        "fatfStatus": "COMPLIANT",
-        "baselIII": "COMPLIANT",
-        "regulatory": "COMPLIANT",
+        "amlStatus": "UNVERIFIED",
+        "kycStatus": "UNVERIFIED",
+        "ofacStatus": "UNVERIFIED",
+        "fatfStatus": "UNVERIFIED",
+        "baselIII": "UNVERIFIED",
+        "regulatory": "UNVERIFIED",
     },
     "verification": {
         "transactionHash": "deb19f429efb4cf2ec65c6b38d8e8d16...",
@@ -249,7 +252,7 @@ def get_production_jwt_token():
         }
         return pyjwt.encode(
             payload,
-            "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
+            os.environ["KORENET_JWT_SECRET"],
             algorithm="HS256",
         )
     except Exception as e:
@@ -461,7 +464,7 @@ def generate_local_settlement_record(payload=None):
             "bank": SOURCE_BANK,
             "swift": ORDERING_SWIFT,
         },
-        "settlementStatus": "EXECUTED",
+        "settlementStatus": "UNVERIFIED",
         "processedAt": ts.isoformat(),
         "pidCodes": {
             "primaryPid": pid,

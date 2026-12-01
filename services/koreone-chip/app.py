@@ -23,9 +23,26 @@ from __future__ import annotations
 import os
 import sys
 import uuid
+import asyncio
+from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
+
+# Canonical payment-truth controls (services/shared), optional import: chip
+# lifecycle transitions that touch payment credentials (HSM key binding,
+# irreversible termination) are internal outcomes — each is preceded by a
+# durable InternalOutcomeDecision. This service NEVER holds settlement
+# evidence: payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
 
 from fastapi import Body, FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
@@ -41,13 +58,74 @@ VERSION = "1.0.0"
 SERVICE = "koreone-chip"
 TERMINATE_RUNBOOK = "RB-CHIP-TERMINATE-001"
 
-app = FastAPI(title="KoreOne Chip", version=VERSION)
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    stop = asyncio.Event()
+
+    async def replay():
+        while not stop.is_set():
+            try:
+                await asyncio.to_thread(_chips.flush)
+            except Exception as exc:
+                emit_error("infrastructure", "SYNC_REPLAY_FAILED", type(exc).__name__,
+                           correlation_id=str(uuid.uuid4()))
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                continue
+
+    worker = asyncio.create_task(replay())
+    try:
+        yield
+    finally:
+        stop.set()
+        await worker
+        _publisher.close()
+
+
+app = FastAPI(title="KoreOne Chip", version=VERSION, lifespan=lifespan)
 
 _store = EventStore()
 _publisher = EventPublisher()
 _chips = Repository(_store, _publisher, Chip.rehydrate)
 _signer = ChipHsmSigner()
 _custodian = PaymentKeyCustodian()
+
+# Durable internal-outcome decisions (KOREONE_CHIP_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREONE_CHIP_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:koreone-chip",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -87,9 +165,20 @@ def healthz() -> Dict[str, str]:
 
 @app.get("/readyz")
 def readyz() -> Dict[str, Any]:
+    if os.getenv("KORECHIP_REQUIRE_SYNC", "false") == "true" and (
+        not _publisher.configured or not _store._sql_dsn
+    ):
+        emit_error("infrastructure", "SYNC_NOT_CONFIGURED", "Durable chip synchronization is not configured",
+                   correlation_id="readiness")
+        raise HTTPException(status_code=503, detail="Durable chip synchronization is not configured")
+    if os.getenv("KORECHIP_REQUIRE_SYNC", "false") == "true" and any(
+        _store.pending(topic, limit=1) for topic in _publisher.topics
+    ):
+        raise HTTPException(status_code=503, detail="Chip synchronization deliveries are pending")
     return {"status": "ready", "service": SERVICE, "executionMode": "propose-only",
             "attestationMode": _signer.mode, "attestationAlgorithm": _signer.algorithm,
-            "tokenizationMode": tokenization_key_mode(), "runbooks": [TERMINATE_RUNBOOK]}
+            "tokenizationMode": tokenization_key_mode(), "runbooks": [TERMINATE_RUNBOOK],
+            "syncTransport": "SERVICE_BUS" if _publisher.configured else "UNCONFIGURED"}
 
 
 # ================================================================= models
@@ -193,6 +282,12 @@ def chip_audit(chip_id: str):
     return {"chipId": chip_id, "events": _chips.audit_trail(chip_id)}
 
 
+@app.get("/api/v1/chips/{chip_id}/sync")
+def chip_sync(chip_id: str):
+    _chip_or_404(chip_id)
+    return {"chipId": chip_id, **_chips.sync_status(chip_id)}
+
+
 def _apply(chip_id: str, cid: str, mutate) -> Dict[str, Any]:
     chip = _chip_or_404(chip_id)
     try:
@@ -251,8 +346,21 @@ def unblock_applet(chip_id: str, aid: str, x_correlation_id: Optional[str] = Hea
 def bind_payment_keys(chip_id: str, aid: str, req: HsmKeyReq,
                       x_correlation_id: Optional[str] = Header(None)):
     cid = _cid(x_correlation_id)
-    return _apply(chip_id, cid, lambda c: c.bind_payment_keys(
+    snap = _apply(chip_id, cid, lambda c: c.bind_payment_keys(
         aid=aid.upper(), hsm={"keys": req.keys}, correlation_id=cid))
+    _record_decision(
+        scope=f"koreone-chip:chip:{chip_id}",
+        decision="accept_for_purpose",
+        rule_id="chip.bind-payment-keys",
+        evidence_ref=f"applet:{aid.upper()}",
+        next_action="payment credential binding only — no value movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "HSM key binding is credential configuration — not settlement "
+        "evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/util/payment-key-references")
@@ -313,13 +421,35 @@ def propose_terminate(chip_id: str, req: ReasonReq = Body(default=ReasonReq()),
     chip = _chip_or_404(chip_id)
     expected = f"CONFIRM RUNBOOK EXECUTION: {TERMINATE_RUNBOOK}"
     if confirmation_phrase != expected:
+        _record_decision(
+            scope=f"koreone-chip:chip:{chip_id}",
+            decision="accept_for_purpose",
+            rule_id="chip.propose-terminate",
+            evidence_ref=TERMINATE_RUNBOOK,
+            next_action="awaiting exact confirmation phrase before irreversible terminate",
+        )
         return {"correlationId": cid, "status": "proposed",
+                "canonicalEvidenceClass": None,
+                "truthNote": "internal proposal only — no settlement evidence class is asserted",
                 "gate": _gate(TERMINATE_RUNBOOK,
                               "Terminating a chip destroys all applet credentials and is "
                               "irreversible. Re-POST with confirmationPhrase to proceed."),
                 "chip": chip.snapshot()}
-    return _apply(chip_id, cid, lambda c: c.terminate(
+    snap = _apply(chip_id, cid, lambda c: c.terminate(
         reason=req.reason, runbook_id=TERMINATE_RUNBOOK, correlation_id=cid))
+    _record_decision(
+        scope=f"koreone-chip:chip:{chip_id}",
+        decision="accept_for_purpose",
+        rule_id="chip.terminate",
+        evidence_ref=TERMINATE_RUNBOOK,
+        next_action="chip terminated — credentials destroyed; no value movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "chip termination is irreversible credential destruction — not "
+        "settlement evidence"
+    )
+    return snap
 
 
 # ================================================================= eSIM (BIO-gated)

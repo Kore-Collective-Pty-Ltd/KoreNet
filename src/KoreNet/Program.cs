@@ -120,10 +120,9 @@ app.UseSerilogRequestLogging();
 
 app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
-app.UseEndpoints(endpoints =>
-{
-    endpoints.MapControllers();
-    endpoints.MapHealthChecks("/healthz");
-});
+app.MapControllers();
+app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 
 app.Run();

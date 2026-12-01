@@ -19,7 +19,7 @@
 
 ## Module Folders (root-level `*.Module` pattern)
 
-Modules at repo root follow: `{Name}.Module/{Name}.Module.csproj`  
+Modules at repo root follow: `{Name}.Module/{Name}.Module.csproj`
 `Microsoft.NET.Sdk.Web`, `net10.0`, `DependencyInjection.cs`, `Program.cs`, `Controllers/`, `Services/`, `Models/`
 
 | Folder | Description |
@@ -122,11 +122,32 @@ Location: `infra/bicep/` and `infra/`
 | `infra/bicep/acr.bicep` | Azure Container Registry |
 | `infra/bicep/keyvault.bicep` | Key Vault |
 | `infra/bicep/servicebus.bicep` | Service Bus namespaces |
-| `infra/bicep/servicebus-control-plane.bicep` | Control-plane Service Bus topics |
+| `infra/bicep/servicebus-control-plane.bicep` | Control-plane and CRM card Service Bus topics, with dead-letter-enabled subscriptions |
 | `infra/bicep/control-plane-identities.bicep` | Managed identities for control plane |
 | `infra/bicep/logicapp_treasury_genesis_enforcer.bicep` | Existing Logic App |
 | **`infra/bicep/logicapps-sentinel.bicep`** | _(NEW)_ Logic Apps: LA-SENTINEL-HALT, LA-DRIFT-BREACH, LA-ENVELOPE-FAIL, LA-SETTLEMENT-STALL |
 | **`infra/bicep/eventhub-control-plane.bicep`** | _(NEW)_ Event Hub namespace + consumer groups |
+
+CRM card infrastructure uses `infra/bicep/servicebus-control-plane.bicep` for
+the existing namespace. It adds `korenet-card-applications`,
+`korenet-card-approved`, `korenet-card-issued`, `korenet-card-activated`,
+`korenet-card-transactions`, `korenet-card-settlements`, `korenet-card-disputes`,
+and `korenet-card-errors`. Each receives the existing `control-plane`
+subscription, with dead-lettering on expiration and filter errors and a bounded
+delivery count. Topics use ten-minute duplicate detection; publishers must set
+a stable message ID for retries. Lifecycle retention uses `decisionLogTtl`
+(seven days by default); errors use `errorTopicTtl` (three days by default).
+The namespace-provisioning module at `infra/bicep/modules/servicebus.bicep`
+includes the same topic names but does not provision consumer subscriptions.
+The alternative ASO manifest does not provision these card topics.
+
+The existing `servicebus-control-plane.parameters.json` keeps its Key Vault
+reference to `koreconfigsa`; no connection string or secret value belongs in
+the templates. Review the full deployment changes before an approved rollout:
+the control-plane template also manages existing topics, subscriptions, and
+identity assignments. Topic provisioning alone does not establish CRM publisher
+permissions, consumer processing, Teams notification delivery, or card issuance
+readiness.
 
 Logic App workflow definitions: `infra/logicapps/`
 

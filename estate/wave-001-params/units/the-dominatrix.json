@@ -1,0 +1,12 @@
+{
+  "name": "the-dominatrix",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/the-dominatrix.agent.md",
+  "manifestPath": "MSTeamsNotification.Module/TeamsAgentManifests/the-dominatrix",
+  "hasK8s": false,
+  "manifestSha256": "7bcc9a6773d48a1dc3f33cb790dd86286ccc7560199a258b1bd65f5ecffa096a",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Declarative Teams/Copilot agent manifest set (7 files) mounted into korenet-api pods at /tmp/fleet-manifests/the-dominatrix via deploy/staging/prod-deploy.yaml ConfigMap parts; no dedicated Deployment or container image."
+}

@@ -1,0 +1,84 @@
+name: Workflow Fabric CI
+
+on:
+  pull_request:
+    paths:
+      - 'KoreWorkflow.Fabric.Module/**'
+      - 'KoreWorkflow.Fabric.Module.Tests/**'
+      - 'services/command-dashboard/workflow_fabric.py'
+      - 'services/command-dashboard/test_workflow_fabric.py'
+      - 'services/command-dashboard/consoles/workflow_designer.py'
+      - 'services/command-dashboard/test_consoles_workflow_designer.py'
+      - 'services/command-dashboard/app.py'
+      - '.github/workflows/workflow-fabric-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SQL_TEST_PASSWORD: 'CI-Test-Passw0rd!2026'
+
+jobs:
+  fabric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: ${{ env.SQL_TEST_PASSWORD }}
+        options: >-
+          --publish 127.0.0.1::1433
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -C -N -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Resolve SQL Server port
+        shell: bash
+        env:
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+        run: |
+          set -euo pipefail
+          endpoint="$(docker port "$SQL_CONTAINER" 1433/tcp)"
+          test "${endpoint%:*}" = "127.0.0.1"
+          echo "SQL_TEST_PORT=${endpoint##*:}" >> "$GITHUB_ENV"
+      # Integration tests create and drop their own kwf_it_* database per test class instance.
+      - name: Unit + MSSQL integration tests (Elsa durability, gates, idempotency, dead-letter)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export KWF_TEST_SQL="Server=127.0.0.1,${SQL_TEST_PORT};User Id=sa;Password=${SQL_TEST_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connection Timeout=15"
+          dotnet test KoreWorkflow.Fabric.Module.Tests/KoreWorkflow.Fabric.Module.Tests.csproj \
+            --configuration Release --nologo --logger trx --results-directory TestResults/workflow-fabric
+          test -z "$(find TestResults/workflow-fabric -name '*.trx' -exec grep -l 'outcome="NotExecuted"' {} +)" \
+            || { echo "MSSQL integration tests were skipped"; exit 1; }
+
+  portal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install command-dashboard dependencies
+        run: python -m pip install pytest==8.4.2 -r services/command-dashboard/requirements.txt
+      - name: Workflow Fabric console + proxy tests
+        working-directory: services/command-dashboard
+        run: python -m pytest -q test_workflow_fabric.py test_consoles_workflow_designer.py

@@ -1,0 +1,13 @@
+{
+  "name": "iso20022",
+  "kind": "module",
+  "registerPath": "iso20022",
+  "gap": "missing-secured",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Pure-function library: parser.py (XML->dict, payment summary extraction) and validator.py (BIC/UETR/amount checks) with no I/O, entrypoint, or credential surface. Generated stub subchart Infrastructure/helm/korenet-umbrella/charts/iso20022 has Chart.yaml+values.yaml only (no templates, not part of this unit's path). Security belongs to whatever service hosts this parser. Secured N/A."
+}

@@ -1,0 +1,45 @@
+{
+  "operation": "denominated-dual-master-wallet-deploy",
+  "network": "ethereum",
+  "chainId": "1",
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "deployerBalanceWei": "1790281981054152",
+  "gasPriceWei": "66364420",
+  "timestamp": "2026-10-10T18:15:41.055Z",
+  "masterWallets": [
+    {
+      "key": "MW1",
+      "name": "KoreNet Master Wallet - Tokenised Funds",
+      "symbol": "KORE-TF1",
+      "designation": "TOKENISED_FUNDS",
+      "denomination": "tokenised_fund_units",
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "deployTxHash": "0xb6168f48732586f955d077fa52d4a9bae4368e9dd776c19735a676e76256da54",
+      "designationTokenId": "1",
+      "designationMintTxHash": "0x24176161f670c1ae10f95464e5d1bb8ac00dd4c076ece81ee23335c6029068ce",
+      "currentSupply": "1",
+      "maxSupply": "5000000000",
+      "totalWallets": "1",
+      "mintingFee": "0.001",
+      "publicMintEnabled": true,
+      "paused": false
+    },
+    {
+      "key": "MW2",
+      "name": "KoreNet Master Wallet - M1 Ethereum",
+      "symbol": "KORE-M1E",
+      "designation": "M1_ETHEREUM_TOKENS",
+      "denomination": "m1_ethereum_tokens",
+      "address": "0x7c32038230BD38Bcc075498b21542D30CeE9775D",
+      "deployTxHash": "0x18b93fbc855c21978df754c32aae88dec3570ff53e61fccfaeb9b59d83f931df",
+      "designationTokenId": "1",
+      "designationMintTxHash": "0xd516b829477e84037bcb6481f3e4b213b02cd1308d5fc61d39e71772df923686",
+      "currentSupply": "1",
+      "maxSupply": "5000000000",
+      "totalWallets": "1",
+      "mintingFee": "0.001",
+      "publicMintEnabled": true,
+      "paused": false
+    }
+  ]
+}

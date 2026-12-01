@@ -1,0 +1,12 @@
+{
+  "name": "LickFundDissolutionService.cs",
+  "kind": "service-app",
+  "registerPath": "services/LickFundDissolutionService.cs",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Loose C# class file (KoreNet.Services namespace); no csproj/sln references it and no k8s/helm/deploy manifest anywhere - not an independently deployable unit."
+}

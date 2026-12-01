@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for GenesisAnchorEntity.
     /// </summary>
-    public class GenesisAnchorConfiguration : IEntityTypeConfiguration<GenesisAnchorEntity>
+    public class GenesisAnchorConfiguration() : IEntityTypeConfiguration<GenesisAnchorEntity>
     {
         public void Configure(EntityTypeBuilder<GenesisAnchorEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.AnchorId)
                 .IsUnique();
@@ -35,10 +35,10 @@ namespace KoreNet.Data.Configuration
             builder.HasIndex(e => e.PreviousAnchorHash);
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.GenesisTimestamp)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.GenesisBlock)
                 .HasDefaultValue(0);

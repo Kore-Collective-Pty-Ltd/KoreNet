@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
 
         public async Task<ComprehensiveSettlementResultModel> ExecuteAsync(ComprehensiveSettlementRequestModel request, CancellationToken ct = default)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             _logger.LogInformation("Executing comprehensive settlement: {SettlementId}", request.SettlementId);
 
             var result = new ComprehensiveSettlementResultModel
@@ -304,29 +304,8 @@ namespace KoreNet.API.Services
                         break;
 
                     case "BALKC":
-                        ledgerResult.PostingIds.Add(postingId);
-                        ledgerResult.TotalPosted = request.TotalAmount;
-                        ledgerResult.Status = "completed";
-
-                        await _messageBus.PublishAsync($"korenet.settlement.{ledgerTarget.ToLower()}", new
-                        {
-                            settlementId = request.SettlementId,
-                            postingId,
-                            amount = request.TotalAmount,
-                            currency = request.Currency,
-                            transactionReferences = request.TransactionReferences,
-                            timestamp = DateTime.UtcNow
-                        });
-
-                        await _auditTrail.LogAsync($"LedgerSettlement_{ledgerTarget}", new
-                        {
-                            settlementId = request.SettlementId,
-                            ledgerTarget,
-                            postingId,
-                            amount = request.TotalAmount,
-                            currency = request.Currency,
-                            timestamp = DateTime.UtcNow
-                        });
+                        ledgerResult.Status = "not_configured";
+                        ledgerResult.ErrorMessage = "BALKC integration not configured";
                         break;
 
                     default:
@@ -355,41 +334,40 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Running reconciliation for settlement: {SettlementId}", request.SettlementId);
 
-            // Fan-out model: every target ledger posts the full settlement amount on its own
-            // books, so reconcile per-ledger (each completed ledger must equal TotalAmount)
-            // rather than summing postings across ledgers.
             var completedLedgers = result.LedgerResults
                 .Where(l => l.Status == "completed")
                 .ToList();
-            var actualTotal = completedLedgers.Sum(l => l.TotalPosted);
-            var expectedTotal = request.TotalAmount * completedLedgers.Count;
 
-            var variance = expectedTotal - actualTotal;
-            var reconciled = completedLedgers.Count > 0 && Math.Abs(variance) < 0.01m;
+            // Each ledger records the same settlement amount independently;
+            // summing across ledgers would multiple-count the settlement.
+            var actualTotal = completedLedgers.Count > 0
+                ? completedLedgers.Max(l => l.TotalPosted)
+                : 0m;
+
+            var variance = request.TotalAmount - actualTotal;
+            var reconciled = completedLedgers.Count > 0
+                && completedLedgers.All(l => Math.Abs(l.TotalPosted - request.TotalAmount) < 0.01m);
 
             var reconciliation = new ReconciliationResultModel
             {
                 Reconciled = reconciled,
-                ExpectedTotal = expectedTotal,
+                ExpectedTotal = request.TotalAmount,
                 ActualTotal = actualTotal,
                 Variance = variance,
                 Discrepancies = new List<string>()
             };
 
-            foreach (var ledger in completedLedgers.Where(l => Math.Abs(l.TotalPosted - request.TotalAmount) >= 0.01m))
-            {
-                reconciliation.Discrepancies.Add(
-                    $"Ledger {ledger.LedgerName} posted {ledger.TotalPosted} {request.Currency}; expected {request.TotalAmount}");
-            }
-
             if (completedLedgers.Count == 0)
             {
-                reconciliation.Discrepancies.Add("No ledger completed a posting.");
+                reconciliation.Discrepancies.Add($"No ledger completed posting: expected {request.TotalAmount} {request.Currency}");
             }
-
-            if (!reconciled && completedLedgers.Count > 0 && reconciliation.Discrepancies.Count == 0)
+            else if (!reconciled)
             {
                 reconciliation.Discrepancies.Add($"Total variance: {variance} {request.Currency}");
+                foreach (var ledger in completedLedgers.Where(l => Math.Abs(l.TotalPosted - request.TotalAmount) >= 0.01m))
+                {
+                    reconciliation.Discrepancies.Add($"Ledger {ledger.LedgerName} posted {ledger.TotalPosted} vs expected {request.TotalAmount} {request.Currency}");
+                }
             }
 
             foreach (var ledgerResult in result.LedgerResults.Where(l => l.Status == "failed"))

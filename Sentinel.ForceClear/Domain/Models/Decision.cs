@@ -25,12 +25,20 @@ public enum ClassificationType
 public enum OutcomeType
 {
     Unspecified = 0,
-    Cleared = 1,    // Posted + Visible + Spendable
+    // W7 clarification: "Cleared" is a SUPPRESSION-CLEARANCE decision — it
+    // means no force-clear trigger fired (or all clearance actions were
+    // ACKed by the bank adapter). It is NOT a settlement/credit confirmation:
+    // FundStatus reflects internal-ledger recognition only, and neither
+    // outcome asserts beneficiary credit or end-to-end completion.
+    Cleared = 1,
     Refusal = 2     // Signed + Attributed + Escalation-ready
 }
 
 /// <summary>
-/// Fund status based on internal recognition
+/// Fund status based on internal ledger recognition ONLY (W7 clarification:
+/// this is the caller-supplied internal-recognition flag restated for the
+/// decision record — internal ledger state, never settlement/beneficiary
+/// credit evidence).
 /// </summary>
 public enum FundStatus
 {

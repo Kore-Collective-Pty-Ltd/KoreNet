@@ -1,0 +1,12 @@
+{
+  "name": "_publish",
+  "kind": "module",
+  "registerPath": "_publish",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Junk unit: dated dotnet publish/docker build-output folders (korenet-api-*, treasury-*, ovex-wallet-*, kors-golive-*); yaml found is appsettings/openapi only - zero k8s Deployment/Service manifests; build artifacts, not deploy evidence."
+}

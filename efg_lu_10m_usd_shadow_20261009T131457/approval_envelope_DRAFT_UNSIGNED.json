@@ -1,0 +1,47 @@
+{
+  "envelopeType": "RUNBOOK_APPROVAL_ENVELOPE",
+  "status": "DRAFT_UNSIGNED",
+  "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
+  "instructionFingerprint": "sha256:e7d917e5080836eb9019a3608488c13328a3fdf4fbf107307d27dc67462fad04",
+  "instruction": {
+    "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
+    "uetr": "1b009e6f-f39c-4b15-95a5-666081427709",
+    "koreId": "KID-EFG-LU-20261009T131457-SHADOW",
+    "amount": "10000000.00",
+    "currency": "USD",
+    "debtorName": null,
+    "debtorAccount": null,
+    "debtorBic": null,
+    "debtorVaultId": null,
+    "creditorName": "BHIVARE DIPAK JAYSING",
+    "creditorAccount": "902441002004",
+    "creditorIban": null,
+    "creditorBic": "EFGBLULL",
+    "creditorBankName": "EFG Bank (Luxembourg) S.A.",
+    "remittanceInformation": null,
+    "purposeCode": null,
+    "fxHandling": null
+  },
+  "approvals": {
+    "maker": {
+      "signer": null,
+      "signedAtUtc": null,
+      "signature": null
+    },
+    "checker": {
+      "signer": null,
+      "signedAtUtc": null,
+      "signature": null
+    }
+  },
+  "pnrPreflight": {
+    "required": true,
+    "result": null
+  },
+  "killSwitch": {
+    "mustBeClear": true,
+    "observedState": null
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-EFG-LU-SWIFT-SUBMIT-001",
+  "note": "Unsigned by construction. An agent cannot sign this envelope; it is completed and signed by authorised human operators out-of-band, then verified by the runbook executor."
+}

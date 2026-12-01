@@ -14,13 +14,13 @@ public static class GovernanceServiceCollectionExtensions
     /// Registers core governance services: composite engine, audit persistence, and context builder.
     /// Banking layers, omega layers, and intervention services are registered by their respective modules.
     /// </summary>
-    public static IServiceCollection AddGovernanceCore(this IServiceCollection services, string postgresConnectionString)
+    public static IServiceCollection AddGovernanceCore(this IServiceCollection services, string sqlConnectionString)
     {
         services.AddSingleton<ITransactionGovernanceEngine, CompositeGovernanceEngine>();
         services.AddSingleton<IGovernanceAuditPersistence>(sp =>
-            new PostgresGovernanceAuditPersistence(
-                postgresConnectionString,
-                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<PostgresGovernanceAuditPersistence>>()));
+            new SqlGovernanceAuditPersistence(
+                sqlConnectionString,
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<SqlGovernanceAuditPersistence>>()));
 
         return services;
     }

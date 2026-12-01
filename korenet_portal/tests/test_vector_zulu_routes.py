@@ -164,12 +164,18 @@ def test_full_tenant_flow_with_bootstrap_admin(app_client):
 
     # Step 11: admin reveals the pasted credential. The bootstrap admin
     # has role "owner" so this must succeed.
-    # Find the cid from the dashboard.
+    # Find the cid for the settlements-hmac-2026Q2 row specifically — the
+    # .key upload also deposits a credential and the table lists newest
+    # first, so a bare first-match can pick the wrong record.
     import re
 
-    m = re.search(r"vzc-[a-f0-9]{20}", r.text)
-    assert m
-    cid = m.group(0)
+    pairs = re.findall(
+        r"<code>(vzc-[a-f0-9]{20})</code></td>"
+        r"\s*<td><span[^>]*>[^<]*</span></td>"
+        r"\s*<td><code>([^<]+)</code>",
+        r.text,
+    )
+    cid = next(c for c, name in pairs if name == "settlements-hmac-2026Q2")
     r = app_client.post(
         f"/vector-zulu/admin/tenant/end-to-end-pty-ltd/credential/{cid}/reveal",
         data={"reason": "acceptance test"},

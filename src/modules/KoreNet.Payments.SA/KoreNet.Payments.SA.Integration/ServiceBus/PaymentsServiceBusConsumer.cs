@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Payments.SA.Infrastructure.Persistence;
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

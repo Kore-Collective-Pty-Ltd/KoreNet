@@ -1,6 +1,6 @@
 """Payment Receipt Generator - Round 18 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -27,7 +27,7 @@ class PaymentReceipt:
 class PaymentReceiptGenerator:
     """Manages payment receipt generator."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentReceipt] = {}
+        self._store = ScaffoldSharedDict("payment-receipt-generator", PaymentReceipt)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", payer_name: str = "", payer_account: str = "", beneficiary_name: str = "", beneficiary_account: str = "", amount_zar: float = 0.0, rail: str = "", reference: str = "", status: str = "", format_type: str = "", tenant_id: str = "") -> PaymentReceipt:
         item = PaymentReceipt(kore_id=kore_id, payer_name=payer_name, payer_account=payer_account, beneficiary_name=beneficiary_name, beneficiary_account=beneficiary_account, amount_zar=amount_zar, rail=rail, reference=reference, status=status, format_type=format_type, tenant_id=tenant_id)

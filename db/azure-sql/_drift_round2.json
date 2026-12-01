@@ -1,0 +1,597 @@
+{
+ "invariants.acknowledgement_events": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.approval_request": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.audit_events": {
+  "missing": [],
+  "extra": [
+   "correlation_id",
+   "source",
+   "severity",
+   "payload",
+   "lick_signature"
+  ],
+  "req": [],
+  "types": []
+ },
+ "fabric.audit_ledger_reanchor": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.audit_sentinel_operators": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.audit_visibility_repairs": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "invariants.axiomatic_state_machines": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.bank_profile": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "bankname: ef=nvarchar(255) live=nvarchar(200)",
+   "countrycode: ef=nvarchar(2) live=nvarchar(3)",
+   "feedcredentialskeyvaultref: ef=nvarchar(255) live=nvarchar(200)",
+   "contactemail: ef=nvarchar(255) live=nvarchar(200)",
+   "rowversion: ef=rowversion live=varbinary"
+  ]
+ },
+ "fabric.beneficiaries": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.bond_records": {
+  "missing": [],
+  "extra": [
+   "isin",
+   "cusip",
+   "cins",
+   "okx_trading_symbol",
+   "okx_trading_pair",
+   "euroclear_isin",
+   "clearstream_isin",
+   "bloomberg_ticker",
+   "bloomberg_id",
+   "smart_contract_address",
+   "smart_contract_network",
+   "is_tokenised",
+   "is_globally_searchable",
+   "isin_valid",
+   "cusip_valid",
+   "cins_valid",
+   "isin_validated",
+   "validation_errors",
+   "validated_at",
+   "anna_registered",
+   "anna_pending",
+   "sovereign_certified",
+   "globally_searchable",
+   "identifiers_locked",
+   "certified_at",
+   "sovereign_cert_id",
+   "sovereign_cert_hash"
+  ],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.canonical_payment": {
+  "missing": [],
+  "extra": [
+   "payer_account",
+   "payee_account",
+   "risk_flags",
+   "source_rail",
+   "fee_type",
+   "nostro_account_id",
+   "gl_account_id",
+   "subledger_account_id",
+   "nostro_posted",
+   "gl_posted",
+   "subledger_posted",
+   "last_reconciled_at",
+   "reconciliation_status"
+  ],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_balances": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_deposit_addresses": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_exchange_quotes": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_staking_records": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_transactions": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.crypto_wallets": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.event_inbox": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.evidence_pack": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.external_event": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.fabric_crypto_relay_withdrawals": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "invariants.foundational_invariants": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.idempotency_key": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.kore_id_anchors": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.koreguidregistry": {
+  "missing": [],
+  "extra": [
+   "entitytype"
+  ],
+  "req": [],
+  "types": []
+ },
+ "fabric.krpt_archive": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.krpt_events": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.krpt_queue": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.krpt_triggers": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "treasury.ledger_truth_event": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "card_issuance.limits_profiles": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "profile_name: ef=nvarchar(100) live=nvarchar(200)"
+  ]
+ },
+ "ops.notification_outbox": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "settlement.payment": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_alerts": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_artifacts": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_authority_chain_links": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_downstream_systems": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_recoveries": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_live_monitor_states": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.sentinel_operators": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.sentinel_rule": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "rulecode: ef=nvarchar(50) live=nvarchar(100)",
+   "rulename: ef=nvarchar(255) live=nvarchar(200)",
+   "rowversion: ef=rowversion live=varbinary"
+  ]
+ },
+ "fabric.settlement_transactions": {
+  "missing": [],
+  "extra": [
+   "settlement_status"
+  ],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.shadowledgerentries": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "amount: ef=numeric live=decimal",
+   "balanceafter: ef=numeric live=decimal"
+  ]
+ },
+ "fabric.stagedtransactions": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "rowversion: ef=rowversion live=timestamp"
+  ]
+ },
+ "teams.teams_case": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "dashboard.transaction_case": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "fabric.treasurywhitelistedwallets": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "address: ef=nvarchar(42) live=nvarchar(64)",
+   "label: ef=nvarchar(200) live=nvarchar(256)"
+  ]
+ },
+ "ops.txn_state": {
+  "missing": [],
+  "extra": [
+   "targetvaultid",
+   "sladeadlineutc"
+  ],
+  "req": [],
+  "types": [
+   "koreid: ef=nvarchar(100) live=nvarchar(50)",
+   "correlationid: ef=uniqueidentifier live=nvarchar",
+   "providerid: ef=nvarchar(100) live=nvarchar(50)",
+   "sourcevaultid: ef=nvarchar(100) live=nvarchar(50)",
+   "freezeid: ef=uniqueidentifier live=nvarchar",
+   "caseid: ef=uniqueidentifier live=nvarchar",
+   "rowversion: ef=rowversion live=varbinary"
+  ]
+ },
+ "fabric.vault_forced_credits": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.bank_feed_cursor": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.evidence_bundle": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.reconciliation_break": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "railsync.artifact_link": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "treasury.shadow_ledger_mapping": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "treasury.treasury_override_posting": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "teams.teams_approval": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "teams.teams_escalation_pack": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "ops.txn_state_history": {
+  "missing": [],
+  "extra": [
+   "actorid",
+   "actortype"
+  ],
+  "req": [],
+  "types": [
+   "koreid: ef=nvarchar(100) live=nvarchar(50)",
+   "correlationid: ef=uniqueidentifier live=nvarchar",
+   "triggereventid: ef=uniqueidentifier live=nvarchar"
+  ]
+ },
+ "railsync.reversal": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "treasury.sentinel_enforcement_action": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "teams.teams_approval_decision": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "treasury.forensic_regulator_pack": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "row_version: ef=rowversion live=timestamp"
+  ]
+ },
+ "card_issuance.card_issuance_audit_events": {
+  "missing": [],
+  "extra": [],
+  "req": [],
+  "types": [
+   "subject_type: ef=nvarchar(50) live=nvarchar(100)"
+  ]
+ },
+ "card_issuance.issued_cards": {
+  "missing": [],
+  "extra": [
+   "cardholder_name",
+   "suspension_reason"
+  ],
+  "req": [],
+  "types": [
+   "masked_pan: ef=nvarchar(19) live=nvarchar(20)"
+  ]
+ },
+ "card_issuance.vault_instrument_bindings": {
+  "missing": [],
+  "extra": [
+   "auto_topup_source_vault_id",
+   "proposed_at",
+   "pending_activation_at"
+  ],
+  "req": [],
+  "types": []
+ }
+}

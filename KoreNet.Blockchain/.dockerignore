@@ -1,0 +1,8 @@
+node_modules
+artifacts/
+cache/
+cache-v2/
+deployments/
+.git
+*.log
+.DS_Store

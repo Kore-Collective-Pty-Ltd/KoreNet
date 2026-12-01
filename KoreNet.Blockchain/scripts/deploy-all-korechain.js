@@ -15,7 +15,12 @@ async function main() {
     console.log("Balance:", ethers.formatEther(balance), "ETH");
 
     if (balance === 0n) {
-        throw new Error("Deployer has no balance. Please fund the deployer address.");
+        const feeData = await ethers.provider.getFeeData();
+        const gasPrice = feeData.gasPrice ?? 0n;
+        if (gasPrice > 0n) {
+            throw new Error("Deployer has no balance. Please fund the deployer address.");
+        }
+        console.log("Zero-gas chain detected - proceeding with 0 balance.");
     }
 
     const deployedContracts = {};
@@ -83,7 +88,8 @@ async function main() {
     if (!fs.existsSync(deploymentsDir)) {
         fs.mkdirSync(deploymentsDir, { recursive: true });
     }
-    const artifactPath = path.join(deploymentsDir, "korechain_" + Date.now() + ".json");
+    const hre = require("hardhat");
+    const artifactPath = path.join(deploymentsDir, (hre.network.name || "unknown") + "_" + Date.now() + ".json");
     fs.writeFileSync(artifactPath, JSON.stringify(deploymentArtifact, null, 2));
 
     console.log("\nDEPLOYMENT SUMMARY");

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs for R35M ZAR payments to Zizhou at FNB
 Using the locked-in 19-page template format
@@ -212,16 +215,16 @@ def generate_final_pack_pdf(payment):
         ["Message Type", "MT103 / pacs.008.001.08"],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES"],
-        ["RELEASED", "YES"],
-        ["SPENDABLE", "YES"],
-        ["SETTLEMENT CONFIRMED", "YES"],
+        ["NOT CREDITED", "UNVERIFIED"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED"],
+        ["NOT_EVIDENCED", "UNVERIFIED"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED"],
         ["", ""],
-        ["APO STATE", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["APO STATE", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["", ""],
         ["ESCROW STATUS", ""],
         ["Escrow ID", escrow_id],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
     ]
     tx_table = Table(tx_data, colWidths=[2.5 * inch, 4.5 * inch])
     tx_table.setStyle(
@@ -322,7 +325,7 @@ def generate_final_pack_pdf(payment):
     elements.append(Paragraph("CLAIMING THE FUNDS", styles["SectionTitle"]))
     elements.append(
         Paragraph(
-            f"The funds are CREDITED, RELEASED, and SPENDABLE in account {BENEFICIARY['account']}.",
+            f"The funds are NOT CREDITED, RELEASE_UNCONFIRMED, and NOT_EVIDENCED in account {BENEFICIARY['account']}.",
             styles["Body2"],
         )
     )
@@ -367,25 +370,25 @@ def generate_final_pack_pdf(payment):
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "INITIATION",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f"Payment initiated - {trn}",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "SSI_REQUEST",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Settlement instructions received",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "ESCROW_INIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f"Escrow created - {escrow_id}",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "LICK_AUTH",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "All 67 LICK variants authenticated",
         ],
         [
@@ -397,44 +400,44 @@ def generate_final_pack_pdf(payment):
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "VAULT_DEBIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f'Treasury debited R{payment["amount"]:,.2f}',
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "SWIFT_DISPATCH",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f"MT103 sent - UETR: {uetr[:16]}...",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "SAMOS_CLEARING",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "RTGS settlement confirmed",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "BENEFICIARY_CREDIT",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f'Account {BENEFICIARY["account"]} credited',
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "ESCROW_RELEASE",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Escrow funds released",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "ULL_BROADCAST",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Broadcast to 6 ULL hub nodes",
         ],
         [
             datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "FINAL_STATE",
             "ACHIEVED",
-            "APO State: SPENDABLE",
+            "APO State: NOT_EVIDENCED",
         ],
     ]
     audit_table = Table(
@@ -487,7 +490,7 @@ def generate_final_pack_pdf(payment):
         ["Payee", BENEFICIARY["name"]],
         ["Payee Account", BENEFICIARY["account"]],
         ["Payee Bank", BENEFICIARY["bank"]],
-        ["Status", "PAID"],
+        ["Status", "UNCONFIRMED"],
         ["UETR", uetr],
     ]
     slip_table = Table(slip_data, colWidths=[2.5 * inch, 4.5 * inch])
@@ -641,7 +644,7 @@ def generate_final_pack_pdf(payment):
     elements.append(Spacer(1, 0.2 * inch))
     elements.append(
         Paragraph(
-            "<b>Release Status:</b> FUNDS RELEASED AND SPENDABLE", styles["Body2"]
+            "<b>Release Status:</b> FUNDS RELEASE_UNCONFIRMED AND NOT_EVIDENCED", styles["Body2"]
         )
     )
     elements.append(
@@ -663,12 +666,12 @@ def generate_final_pack_pdf(payment):
         ["Settlement Type", "T+0 Real-Time Gross Settlement"],
         ["Settlement Date", payment["value_date"]],
         ["Settlement Time", datetime.now().strftime("%H:%M:%S UTC")],
-        ["Settlement Status", "SETTLED"],
+        ["Settlement Status", "UNCONFIRMED"],
         [
             "Clearing Reference",
             f"SAMOS-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         ],
-        ["SARB Confirmation", "CONFIRMED"],
+        ["SARB Confirmation", "UNCONFIRMED"],
         ["Finality", "IRREVOCABLE"],
     ]
     sett_table = Table(sett_data, colWidths=[2.5 * inch, 4.5 * inch])
@@ -692,7 +695,7 @@ def generate_final_pack_pdf(payment):
         ["Escrow ID", escrow_id],
         ["Escrow Address", f"0x{hashlib.sha256(escrow_id.encode()).hexdigest()[:40]}"],
         ["Amount Escrowed", f"R{payment['amount']:,.2f}"],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
         ["Lock Timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Release Timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Escrow Type", "Smart Contract - Multisig"],
@@ -794,13 +797,13 @@ def generate_final_pack_pdf(payment):
             ],
             [
                 Paragraph(
-                    f"<font color='#00ff00'>STATUS: ACK RECEIVED - SETTLED</font>",
+                    f"<font color='#00ff00'>STATUS: ACK RECEIVED - UNCONFIRMED</font>",
                     styles["Body2"],
                 )
             ],
             [
                 Paragraph(
-                    f"<font color='#00ff00'>GPI STATUS: ACCC (Accepted and Credited)</font>",
+                    f"<font color='#00ff00'>GPI STATUS: UNVERIFIED (Accepted and Credited)</font>",
                     styles["Body2"],
                 )
             ],
@@ -874,42 +877,42 @@ def generate_final_pack_pdf(payment):
             payment["source_account"][:20],
             "SUSPENSE",
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "L2 CLEARING",
             "SUSPENSE",
             "CLEARING",
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "L3 SETTLEMENT",
             "CLEARING",
             "NOSTRO-FNB",
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "L4 POSTING",
             "NOSTRO-FNB",
             BENEFICIARY["account"],
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "L5 VISIBILITY",
             BENEFICIARY["account"],
             "VISIBLE",
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
-            "L6 SPENDABLE",
+            "L6 NOT_EVIDENCED",
             "VISIBLE",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             f"R{payment['amount']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
     ]
     ledger_table = Table(
@@ -968,14 +971,14 @@ def generate_final_pack_pdf(payment):
     elements.append(Paragraph("SWIFT GPI TRACKER", styles["DocTitle"]))
     gpi_data = [
         ["UETR", uetr],
-        ["Transaction Status", "ACCC - Accepted, Settlement Completed"],
+        ["Transaction Status", "UNVERIFIED - Accepted, Settlement Completed"],
         ["Originator", payment["source_swift"]],
         ["Beneficiary Bank", BENEFICIARY["swift"]],
         ["Amount", f"ZAR {payment['amount']:,.2f}"],
         ["Value Date", payment["value_date"]],
         ["Settlement Method", "RTGS"],
         ["Last Update", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Tracker Status", "COMPLETED"],
+        ["Tracker Status", "NOT_EVIDENCED"],
     ]
     gpi_table = Table(gpi_data, colWidths=[2.5 * inch, 4.5 * inch])
     gpi_table.setStyle(
@@ -1022,7 +1025,7 @@ def generate_final_pack_pdf(payment):
     )
     dl_data = [["Level", "Ledger", "Entry", "Amount"]]
     for i in range(3, 6):
-        dl_data.append([f"L{i}", f"LEDGER-{i}", "POSTED", f"R{payment['amount']:,.2f}"])
+        dl_data.append([f"L{i}", f"LEDGER-{i}", "NOT_POSTED", f"R{payment['amount']:,.2f}"])
     dl_table = Table(dl_data, colWidths=[1 * inch, 2 * inch, 1.5 * inch, 2.5 * inch])
     dl_table.setStyle(
         TableStyle(
@@ -1066,12 +1069,12 @@ def generate_final_pack_pdf(payment):
         Paragraph("<b>Compliance Certification</b>", styles["SectionTitle"])
     )
     comp_data = [
-        ["AML Screening", "CLEARED"],
-        ["KYC Verification", "VERIFIED"],
-        ["Sanctions Check", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
-        ["Fraud Detection", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["KYC Verification", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
+        ["Fraud Detection", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
     ]
     comp_table = Table(comp_data, colWidths=[3 * inch, 4 * inch])
     comp_table.setStyle(

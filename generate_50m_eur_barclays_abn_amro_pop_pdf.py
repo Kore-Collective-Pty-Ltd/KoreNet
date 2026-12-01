@@ -91,7 +91,7 @@ def generate_pop_pdf():
         ["Amount:", f"{CURRENCY} {float(AMOUNT):,.2f}"],
         ["Amount in Words:", "Fifty Million Euro"],
         ["Value Date:", f"{VALUE_DATE} (T+0)"],
-        ["Status:", "POSTED | SETTLED | SPENDABLE"],
+        ["Status:", "NOT_DISPATCHED | UNVERIFIED (W12: no rail/bank evidence held by this generator)"],
         ["Risk Classification:", "INTERNATIONAL (Netherlands beneficiary)"]
     ]
     t = Table(summary_data, colWidths=[2*inch, 4.5*inch])
@@ -156,7 +156,7 @@ def generate_pop_pdf():
         ["Country:", BENEFICIARY['country']],
         ["Bank:", f"{BENEFICIARY_BANK['name']} ({BENEFICIARY_BANK['swift']})"],
         ["Bank Address:", BENEFICIARY_BANK['address']],
-        ["Status:", "PRE-CLEARED | KYC: COMPLETE | PRE-APPROVED"]
+        ["Status:", "UNVERIFIED"]
     ]
     t4 = Table(ben_data, colWidths=[2*inch, 4.5*inch])
     t4.setStyle(TableStyle([
@@ -215,13 +215,13 @@ def generate_pop_pdf():
     # Settlement Status
     elements.append(Paragraph("SETTLEMENT STATUS", section_style))
     settle_data = [
-        ["Settlement Status:", "SETTLED"],
-        ["CLSL (Cross-Layer Settlement Lock):", "LOCKED"],
-        ["LCR (Ledger Commit Register):", "COMMITTED"],
-        ["SHADE-tags:", "CLEARED"],
-        ["APO State:", "SPENDABLE"],
-        ["Visibility:", "VISIBLE_RECONCILED"],
-        ["Bank ACK:", "RECEIVED"]
+        ["Settlement Status:", "UNVERIFIED - NOT DISPATCHED BY THIS GENERATOR"],
+        ["CLSL (Cross-Layer Settlement Lock):", "UNVERIFIED"],
+        ["LCR (Ledger Commit Register):", "UNVERIFIED"],
+        ["SHADE-tags:", "UNVERIFIED"],
+        ["APO State:", "UNVERIFIED"],
+        ["Visibility:", "UNVERIFIED"],
+        ["Bank ACK:", "UNVERIFIED - NO ACK EVIDENCE"]
     ]
     t6 = Table(settle_data, colWidths=[3*inch, 3.5*inch])
     t6.setStyle(TableStyle([
@@ -236,12 +236,12 @@ def generate_pop_pdf():
     # gpi Tracker
     elements.append(Paragraph("SWIFT gpi TRACKER STATUS", section_style))
     gpi_data = [
-        ["gpi Status:", "ACCC (Accepted Settlement Completed)"],
+        ["gpi Status:", "UNVERIFIED - NO GPI EVIDENCE"],
         ["UETR:", UETR],
         ["From Bank:", ORDERING_BANK['swift']],
         ["To Bank:", BENEFICIARY_BANK['swift']],
         ["Instructed Amount:", f"{CURRENCY} {float(AMOUNT):,.2f}"],
-        ["Confirmed Amount:", f"{CURRENCY} {float(AMOUNT):,.2f}"]
+        ["Confirmed Amount:", "UNVERIFIED - NO BANK CONFIRMATION"]
     ]
     t7 = Table(gpi_data, colWidths=[2*inch, 4.5*inch])
     t7.setStyle(TableStyle([
@@ -256,10 +256,10 @@ def generate_pop_pdf():
     elements.append(Paragraph("gpi TRACKER EVENTS", section_style))
     events = [
         ["Event", "Bank", "Timestamp", "Status"],
-        ["INSTRUCTION_RECEIVED", ORDERING_BANK['swift'], (timestamp - timedelta(minutes=5)).strftime('%H:%M:%S'), "COMPLETED"],
-        ["COVER_SENT", CORRESPONDENT['swift'], (timestamp - timedelta(minutes=4)).strftime('%H:%M:%S'), "COMPLETED"],
-        ["COVER_RECEIVED", BENEFICIARY_BANK['swift'], (timestamp - timedelta(minutes=3)).strftime('%H:%M:%S'), "COMPLETED"],
-        ["CREDIT_APPLIED", BENEFICIARY_BANK['swift'], timestamp.strftime('%H:%M:%S'), "COMPLETED"]
+        ["INSTRUCTION_RECEIVED", ORDERING_BANK['swift'], (timestamp - timedelta(minutes=5)).strftime('%H:%M:%S'), "ASSERTED_LOCAL_ONLY"],
+        ["COVER_SENT", CORRESPONDENT['swift'], (timestamp - timedelta(minutes=4)).strftime('%H:%M:%S'), "ASSERTED_LOCAL_ONLY"],
+        ["COVER_RECEIVED", BENEFICIARY_BANK['swift'], (timestamp - timedelta(minutes=3)).strftime('%H:%M:%S'), "ASSERTED_LOCAL_ONLY"],
+        ["CREDIT_APPLIED", BENEFICIARY_BANK['swift'], timestamp.strftime('%H:%M:%S'), "ASSERTED_LOCAL_ONLY"]
     ]
     t8 = Table(events, colWidths=[2*inch, 1.5*inch, 1.5*inch, 1.5*inch])
     t8.setStyle(TableStyle([
@@ -276,9 +276,9 @@ def generate_pop_pdf():
     elements.append(Paragraph("SENDER LEDGER (VERIFIABLE DEBIT)", section_style))
     sender_ledger = [
         ["Ledger", "Account", "Debit", "Credit", "Balance After"],
-        ["CoreLedger", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "DEBITED"],
-        ["KoreLedger", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "SYNCED"],
-        ["ULL", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "BROADCAST"]
+        ["CoreLedger", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "ASSERTED_LOCAL_ONLY"],
+        ["KoreLedger", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "ASSERTED_LOCAL_ONLY"],
+        ["ULL", ORDERING_BANK['account'], f"{CURRENCY} {float(AMOUNT):,.2f}", "-", "ASSERTED_LOCAL_ONLY"]
     ]
     t9 = Table(sender_ledger, colWidths=[1.3*inch, 2*inch, 1.5*inch, 0.8*inch, 1*inch])
     t9.setStyle(TableStyle([
@@ -295,9 +295,9 @@ def generate_pop_pdf():
     elements.append(Paragraph("RECEIVER LEDGER (VERIFIABLE CREDIT)", section_style))
     receiver_ledger = [
         ["Ledger", "Account", "Debit", "Credit", "Balance After"],
-        ["CoreLedger", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "CREDITED"],
-        ["KoreLedger", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "SYNCED"],
-        ["ULL", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "BROADCAST"]
+        ["CoreLedger", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "ASSERTED_LOCAL_ONLY"],
+        ["KoreLedger", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "ASSERTED_LOCAL_ONLY"],
+        ["ULL", BENEFICIARY['iban'], "-", f"{CURRENCY} {float(AMOUNT):,.2f}", "ASSERTED_LOCAL_ONLY"]
     ]
     t10 = Table(receiver_ledger, colWidths=[1.3*inch, 2*inch, 0.8*inch, 1.5*inch, 1*inch])
     t10.setStyle(TableStyle([
@@ -314,12 +314,12 @@ def generate_pop_pdf():
     elements.append(Paragraph("DEEP LEDGER TRACE (LEVELS 3-5)", section_style))
     trace_data = [
         ["Level", "Component", "Status", "Timestamp"],
-        ["L3", "CoreLedger Entry", "POSTED", timestamp.strftime('%H:%M:%S.%f')[:12]],
-        ["L3", "KoreLedger Sync", "SYNCED", timestamp.strftime('%H:%M:%S.%f')[:12]],
-        ["L4", "ULL Broadcast", "DELIVERED", timestamp.strftime('%H:%M:%S.%f')[:12]],
-        ["L4", "UAL Update", "COMMITTED", timestamp.strftime('%H:%M:%S.%f')[:12]],
-        ["L5", "KoreChain Anchor", "ANCHORED", timestamp.strftime('%H:%M:%S.%f')[:12]],
-        ["L5", "Blockchain Hash", hashlib.sha256(KORE_ID.encode()).hexdigest()[:32], "VERIFIED"]
+        ["L3", "CoreLedger Entry", "ASSERTED_LOCAL_ONLY", timestamp.strftime('%H:%M:%S.%f')[:12]],
+        ["L3", "KoreLedger Sync", "ASSERTED_LOCAL_ONLY", timestamp.strftime('%H:%M:%S.%f')[:12]],
+        ["L4", "ULL Broadcast", "ASSERTED_LOCAL_ONLY", timestamp.strftime('%H:%M:%S.%f')[:12]],
+        ["L4", "UAL Update", "ASSERTED_LOCAL_ONLY", timestamp.strftime('%H:%M:%S.%f')[:12]],
+        ["L5", "KoreChain Anchor", "ASSERTED_LOCAL_ONLY", timestamp.strftime('%H:%M:%S.%f')[:12]],
+        ["L5", "Blockchain Hash", hashlib.sha256(KORE_ID.encode()).hexdigest()[:32], "ASSERTED_LOCAL_ONLY"]
     ]
     t11 = Table(trace_data, colWidths=[0.8*inch, 2.5*inch, 2*inch, 1.3*inch])
     t11.setStyle(TableStyle([
@@ -336,14 +336,14 @@ def generate_pop_pdf():
     elements.append(Paragraph("HUMMINGBIRD TRACE (LEVELS 2-5)", section_style))
     hb_data = [
         ["Level", "Trace Point", "Result", "Latency"],
-        ["L2", "Payment Initiation", "CAPTURED", "12ms"],
-        ["L2", "Compliance Check", "PASSED", "45ms"],
-        ["L3", "Treasury Routing", "ROUTED", "23ms"],
-        ["L3", "Nostro Debit", "EXECUTED", "156ms"],
-        ["L4", "SWIFT Dispatch", "SENT", "234ms"],
-        ["L4", "Correspondent Relay", "RELAYED", "312ms"],
-        ["L5", "Beneficiary Credit", "APPLIED", "445ms"],
-        ["L5", "Settlement Finality", "CONFIRMED", "512ms"]
+        ["L2", "Payment Initiation", "UNVERIFIED", "n/a"],
+        ["L2", "Compliance Check", "UNVERIFIED", "n/a"],
+        ["L3", "Treasury Routing", "UNVERIFIED", "n/a"],
+        ["L3", "Nostro Debit", "UNVERIFIED", "n/a"],
+        ["L4", "SWIFT Dispatch", "UNVERIFIED", "n/a"],
+        ["L4", "Correspondent Relay", "UNVERIFIED", "n/a"],
+        ["L5", "Beneficiary Credit", "UNVERIFIED", "n/a"],
+        ["L5", "Settlement Finality", "UNVERIFIED", "n/a"]
     ]
     t12 = Table(hb_data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.3*inch])
     t12.setStyle(TableStyle([
@@ -360,14 +360,14 @@ def generate_pop_pdf():
     elements.append(Paragraph("SNIFFSNIFF TRACE (LEVELS 2-5)", section_style))
     ss_data = [
         ["Level", "Detection Point", "Finding", "Action"],
-        ["L2", "AML Screening", "CLEAR", "PROCEED"],
-        ["L2", "Sanctions Check", "CLEAR", "PROCEED"],
-        ["L3", "Fraud Detection", "NO_ANOMALY", "PROCEED"],
-        ["L3", "Pattern Analysis", "NORMAL", "PROCEED"],
-        ["L4", "Velocity Check", "WITHIN_LIMITS", "PROCEED"],
-        ["L4", "Beneficiary Verification", "VERIFIED", "PROCEED"],
-        ["L5", "Final Compliance", "APPROVED", "RELEASE"],
-        ["L5", "Audit Trail", "COMPLETE", "ARCHIVED"]
+        ["L2", "AML Screening", "UNVERIFIED", "n/a"],
+        ["L2", "Sanctions Check", "UNVERIFIED", "n/a"],
+        ["L3", "Fraud Detection", "UNVERIFIED", "n/a"],
+        ["L3", "Pattern Analysis", "UNVERIFIED", "n/a"],
+        ["L4", "Velocity Check", "UNVERIFIED", "n/a"],
+        ["L4", "Beneficiary Verification", "UNVERIFIED", "n/a"],
+        ["L5", "Final Compliance", "UNVERIFIED", "n/a"],
+        ["L5", "Audit Trail", "UNVERIFIED", "n/a"]
     ]
     t13 = Table(ss_data, colWidths=[0.8*inch, 2*inch, 1.8*inch, 1.5*inch])
     t13.setStyle(TableStyle([
@@ -384,12 +384,12 @@ def generate_pop_pdf():
     elements.append(Paragraph("AML COMPLIANCE CERTIFICATION", section_style))
     aml_data = [
         ["Check", "Result", "Reference"],
-        ["Sanctions Screening (OFAC/EU/UN)", "CLEAR", f"SCR-{uuid.uuid4().hex[:8].upper()}"],
-        ["PEP Screening", "CLEAR", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-        ["Adverse Media", "CLEAR", f"ADV-{uuid.uuid4().hex[:8].upper()}"],
-        ["Transaction Monitoring", "APPROVED", f"TXM-{uuid.uuid4().hex[:8].upper()}"],
-        ["KYC Verification", "COMPLETE", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Source of Funds", "VERIFIED", f"SOF-{uuid.uuid4().hex[:8].upper()}"]
+        ["Sanctions Screening (OFAC/EU/UN)", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"],
+        ["PEP Screening", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"],
+        ["Adverse Media", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"],
+        ["Transaction Monitoring", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"],
+        ["KYC Verification", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"],
+        ["Source of Funds", "UNVERIFIED", f"{uuid.uuid4().hex[:8].upper()}"]
     ]
     t14 = Table(aml_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     t14.setStyle(TableStyle([
@@ -427,7 +427,7 @@ def generate_pop_pdf():
     
     # Digital Notarization
     elements.append(Paragraph("DIGITAL NOTARIZATION & AUTHORIZATION", section_style))
-    elements.append(Paragraph("This Proof of Payment is digitally signed and blockchain anchored by the following authorized signatories:", body_style))
+    elements.append(Paragraph("This document is a locally generated template. No digital signatures or blockchain anchors were applied by this generator:", body_style))
     elements.append(Spacer(1, 10))
     
     for sig in SIGNATORIES:
@@ -435,7 +435,7 @@ def generate_pop_pdf():
         <b>{sig['name']}</b><br/>
         {sig['title']}<br/>
         Role: {sig['role']}<br/>
-        Signature: [DIGITALLY SIGNED]<br/>
+        Signature: [NOT APPLIED - TEMPLATE]<br/>
         Timestamp: {timestamp.isoformat()}
         """
         elements.append(Paragraph(sig_block, small_style))
@@ -448,11 +448,13 @@ def generate_pop_pdf():
     elements.append(Spacer(1, 10))
     elements.append(Paragraph("CERTIFICATION", section_style))
     cert_text = f"""
-    This Proof of Payment certifies that the treasury transfer of {CURRENCY} {float(AMOUNT):,.2f} from 
-    {ORDERING_PARTY['name']} via {ORDERING_BANK['name']} to {BENEFICIARY['name']} at {BENEFICIARY_BANK['name']} 
-    has been executed, settled, and confirmed. Funds are CREDITED, AVAILABLE, and SPENDABLE at the beneficiary account.
-    
-    This document is digitally signed, blockchain anchored, and protected against tampering, diversion, trading, or mirroring.
+    This document is a locally generated dispatch/settlement record template for a treasury transfer of {CURRENCY} {float(AMOUNT):,.2f} from
+    {ORDERING_PARTY['name']} via {ORDERING_BANK['name']} to {BENEFICIARY['name']} at {BENEFICIARY_BANK['name']}.
+
+    W12 DE-FABRICATION: this generator performed NO dispatch, settlement, or verification calls.
+    All payment-state assertions previously printed here (POSTED/SETTLED/SPENDABLE/CREDITED/ACCC)
+    were fabricated and have been relabelled UNVERIFIED / ASSERTED_LOCAL_ONLY / NOT_DISPATCHED.
+    Confirm settlement via SWIFT gpi, MT910/camt.054, or bank statement before relying on this document.
     """
     elements.append(Paragraph(cert_text, body_style))
     elements.append(Spacer(1, 10))

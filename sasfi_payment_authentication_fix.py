@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 SASFI $20K USD Payment Authentication Fix
 Support user's SASFI payment to SEKIKUBO BADRU at Exim Bank Uganda

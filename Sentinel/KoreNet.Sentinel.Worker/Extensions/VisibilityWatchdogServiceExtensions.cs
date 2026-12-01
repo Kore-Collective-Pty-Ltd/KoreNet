@@ -51,13 +51,7 @@ public static class VisibilityWatchdogServiceExtensions
         if (!string.IsNullOrEmpty(connectionString))
         {
             services.AddDbContext<SentinelDbContext>(options =>
-                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 3,
-                        maxRetryDelay: TimeSpan.FromSeconds(10),
-                        errorCodesToAdd: null);
-                }, sqlserver: npgsqlOptions =>
+                options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
                 {
                     npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 3,

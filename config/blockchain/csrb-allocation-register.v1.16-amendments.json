@@ -1,0 +1,28 @@
+{
+    "amendmentVersion": "1.16.0",
+    "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+    "note": "v1.16 per owner directive 2026-10-10: ALLOC-169 (Philip Smith) restated to USD 500,000,000 total, single currency. Supersedes the v1.1 split spec (\"SPLIT: 250,000,000 USD + 250,000,000 USDT\") which caused the 2026-10-05 EXECUTE skip (currency token not a recognised code). Executable in the next governed disbursement run.",
+    "amendments": [
+        {
+            "amendsAllocation": "ALLOC-169",
+            "field": "currency",
+            "value": "USD"
+        },
+        {
+            "amendsAllocation": "ALLOC-169",
+            "field": "amount",
+            "value": "500000000"
+        },
+        {
+            "amendsAllocation": "ALLOC-169",
+            "field": "notes",
+            "value": "Owner directive 2026-10-10: USD 500,000,000 total, single currency. Supersedes v1.1 split (250M USD + 250M USDT); disbursement pending governed runbook execution."
+        }
+    ],
+    "seal": {
+        "version": "v1.16",
+        "status": "SEALED",
+        "note": "sealed per owner directive 2026-10-10 - ALLOC-169 restated USD 500m total; sha256 over canonical JSON of all fields except seal",
+        "sha256": "5f920462c73920d4c5c9e2000c7b97041eab6e9d216868b38912f25b3f63a461"
+    }
+}

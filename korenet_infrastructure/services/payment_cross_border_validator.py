@@ -1,6 +1,6 @@
 """Payment Cross-Border Validator - Round 29 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CrossBorderValidation:
 class PaymentCrossBorderValidator:
     """Manages payment cross-border validator."""
     def __init__(self) -> None:
-        self._store: Dict[str, CrossBorderValidation] = {}
+        self._store = ScaffoldSharedDict("payment-cross-border-validator", CrossBorderValidation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_country: str = "", target_country: str = "", amount_zar: float = 0.0, requires_sarb_approval: bool = False, valid: bool = False, tenant_id: str = "") -> CrossBorderValidation:
         item = CrossBorderValidation(source_country=source_country, target_country=target_country, amount_zar=amount_zar, requires_sarb_approval=requires_sarb_approval, valid=valid, tenant_id=tenant_id)

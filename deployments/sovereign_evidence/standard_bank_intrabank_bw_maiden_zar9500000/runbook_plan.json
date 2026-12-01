@@ -1,0 +1,36 @@
+{
+  "runbookId": "RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR9500000-001",
+  "operation": "standard_bank_intrabank_book_transfer",
+  "valueDate": "execution-supplied",
+  "feeBearer": "OUR",
+  "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+  "totals": {
+    "amount": "9500000.00",
+    "currency": "ZAR",
+    "transferCount": 1
+  },
+  "sourceAccount": {
+    "accountMasked": "*****8796",
+    "accountSha256": "48c67d60d97d04d6c97b5698e1f522ff7ebddd25476bfa748392d13fc15feb45",
+    "bic": "SBZAZAJJ",
+    "branchCode": "051001",
+    "accountType": "Treasury"
+  },
+  "transfers": [
+    {
+      "beneficiaryName": "BRYAN WAYNE MAIDEN",
+      "accountMasked": "*******5279",
+      "accountSha256": "822ef9db8c8c9571674629307ba66d4897986321f645c975b4e3475aa86105a7",
+      "amount": "9500000.00",
+      "currency": "ZAR",
+      "valueDate": "execution-supplied",
+      "accountType": "Signature",
+      "rail": "H2H",
+      "paymentType": "INTRA",
+      "feeBearer": "OUR",
+      "purpose": "KORE COLLECTIVE DIRECTOR PAYMENT",
+      "beneficiaryBic": "SBZAZAJJ",
+      "beneficiaryBranchCode": "051001"
+    }
+  ]
+}

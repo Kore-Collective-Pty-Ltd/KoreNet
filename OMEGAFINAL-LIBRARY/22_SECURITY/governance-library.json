@@ -1,6 +1,6 @@
 {
- "generated": "2026-09-29T19:35:30.786925+00:00",
- "itemCount": 271,
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 341,
  "note": null,
  "items": [
   {
@@ -12,7 +12,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -24,7 +24,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -36,7 +36,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -48,43 +48,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-100BE03F2A7F",
-   "Name": "bankserver-networkpolicy.yaml",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": ".buildctx-executor/Infrastructure/edge-nodes/helm/korenet-edge/templates/bankserver-networkpolicy.yaml",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-CFE321061354",
-   "Name": "gateway-networkpolicy.yaml",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": ".buildctx-executor/Infrastructure/edge-nodes/helm/korenet-edge/templates/gateway-networkpolicy.yaml",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-485493E288E2",
-   "Name": "networkpolicy.yaml",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": ".buildctx-executor/Infrastructure/edge-nodes/helm/korenet-edge/templates/networkpolicy.yaml",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -96,19 +60,739 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
-   "LibraryItemId": "LIB-GOVERNANCE-D3459A200726",
-   "Name": "review-governance-impact.prompt.md",
+   "LibraryItemId": "LIB-GOVERNANCE-77E0891CD0D5",
+   "Name": "SKILL.md",
    "Type": "GOVERNANCE",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": ".github/prompts/review-governance-impact.prompt.md",
+   "Path": ".github/skills/review-governance-impact/SKILL.md",
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-7D7CFDC86356",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/bank-onboarding/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-33635C45A868",
+   "Name": "secret-provider-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/banking/templates/secret-provider-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-EFB5BF3186FE",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-9890AE8915A2",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-4C6849DFAE83",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-480564ED4BE3",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-3CDC41E2856F",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-93A06E928ACE",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-D81FA76E3497",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-D45ADBC90196",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-1AF160BB29D7",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-A4171EA81CBC",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F844D5AA3598",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-13A6B5F6A198",
+   "Name": "ingress.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/templates/ingress.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-96B270A3B177",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-68BD8113D7DE",
+   "Name": "servicemonitor.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance/templates/servicemonitor.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-EE99C6E07068",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-audit/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-B8120D676594",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-audit/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-2D13AB5E94C2",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-audit/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-CD26A66EFB52",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-audit/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-53F703E288F4",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-E0FDA7536DB8",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-DDA9D0A1D0B0",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-66A9C79948BC",
+   "Name": "ingress.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/ingress.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-3CF7D0B25381",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F5809183C29C",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-FF5B919AEA68",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-488B73BAC5A7",
+   "Name": "atomic-settlement-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/templates/atomic-settlement-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-5490DC382153",
+   "Name": "rail-corridor-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/templates/rail-corridor-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-06001C88D80E",
+   "Name": "uetr-iuv-sync-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart/Infrastructure/helm/korenet-umbrella/templates/uetr-iuv-sync-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F0A9976B56EE",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/bank-onboarding/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-1C9BB91DDF25",
+   "Name": "secret-provider-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/banking/templates/secret-provider-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-BD6989F3EF49",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-DAA8A431DAF5",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-521A14F3F31D",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-61467E01B10E",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/compliance-policy/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-679909792927",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-0BF8F5DD48B6",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F7D25128BE8A",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-67F9EAB16196",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/configmap-governance/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-9C88192CD684",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-101756436180",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-7C6F1916D5D7",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-FA0C8071C0D0",
+   "Name": "ingress.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/templates/ingress.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-2A84650C47D2",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-88BCE9573911",
+   "Name": "servicemonitor.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance/templates/servicemonitor.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-31FEA07827FF",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-audit/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-A1AB9DC2C03C",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-audit/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-25C60E6D43C3",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-audit/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-C8F9FE34B3A2",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-audit/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-47223A07CC99",
+   "Name": "Chart.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/Chart.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-D00CD52EFE9F",
+   "Name": "values.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/values.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-97D650B1070B",
+   "Name": "deployment.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/deployment.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-E6C7CC11B8B1",
+   "Name": "ingress.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/ingress.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-E5BD5C3B7381",
+   "Name": "service.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/governance-dashboard/templates/service.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-1DEB4D021E50",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/kbtcnode/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-34E29F41364C",
+   "Name": "networkpolicy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/charts/koreone-card-issuance/templates/networkpolicy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F031685134BB",
+   "Name": "atomic-settlement-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/templates/atomic-settlement-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-99B3F9D6BB77",
+   "Name": "rail-corridor-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/templates/rail-corridor-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-B3E76E723763",
+   "Name": "uetr-iuv-sync-policy.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".tmp-work/chart-c80ac/Infrastructure/helm/korenet-umbrella/templates/uetr-iuv-sync-policy.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -120,7 +804,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -132,7 +816,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -144,7 +828,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -156,7 +840,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -168,7 +852,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -180,7 +864,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -192,7 +876,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -204,7 +888,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -216,7 +900,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -228,7 +912,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -240,7 +924,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -252,7 +936,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -264,7 +948,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -276,7 +960,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -288,7 +972,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -300,7 +984,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -312,7 +996,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -324,7 +1008,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -336,7 +1020,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -348,7 +1032,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -360,7 +1044,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -372,7 +1056,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -384,7 +1068,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -396,7 +1080,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -408,7 +1092,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -420,7 +1104,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -432,7 +1116,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -444,7 +1128,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -456,7 +1140,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -468,7 +1152,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -480,7 +1164,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -492,7 +1176,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -504,7 +1188,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -516,7 +1200,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -528,7 +1212,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -540,7 +1224,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -552,7 +1236,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -564,7 +1248,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -576,7 +1260,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -588,7 +1272,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -600,7 +1284,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -612,7 +1296,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -624,7 +1308,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -636,7 +1320,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -648,7 +1332,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -660,7 +1344,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -672,7 +1356,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -684,7 +1368,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -696,7 +1380,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -708,7 +1392,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -720,7 +1404,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -732,7 +1416,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -744,7 +1428,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -756,7 +1440,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -768,7 +1452,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -780,7 +1464,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -792,7 +1476,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -804,7 +1488,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -816,7 +1500,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -828,7 +1512,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -840,7 +1524,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -852,7 +1536,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -864,7 +1548,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -876,7 +1560,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -888,7 +1572,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -900,7 +1584,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -912,7 +1596,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -924,7 +1608,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -936,7 +1620,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -948,7 +1632,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -960,7 +1644,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -972,7 +1656,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -984,7 +1668,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -996,7 +1680,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1008,7 +1692,31 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-26B599580263",
+   "Name": "00-global-default.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "config/continental-bridge/policy-packs/00-global-default.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-62C09BAF39E9",
+   "Name": "10-country-za.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "config/continental-bridge/policy-packs/10-country-za.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1020,7 +1728,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1032,7 +1740,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1044,7 +1752,31 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-843657F1BFC7",
+   "Name": "channel-policy.v1.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "config/ksscp/channel-policy.v1.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-CA0AE9B44384",
+   "Name": "finality-policy.v1.yaml",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "config/ksscp/finality-policy.v1.yaml",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1056,19 +1788,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-F63BFB6836C7",
-   "Name": "governance-policy.prod.json",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "configs/governance-policy.prod.json",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1080,7 +1800,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1092,7 +1812,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1104,7 +1824,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1116,7 +1836,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1128,7 +1848,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1140,7 +1860,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1152,7 +1872,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1164,7 +1884,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1176,7 +1896,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1188,7 +1908,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1200,7 +1920,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1212,7 +1932,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1224,7 +1944,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1236,7 +1956,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1248,7 +1968,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1260,7 +1980,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1272,7 +1992,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1284,7 +2004,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1296,7 +2016,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1308,7 +2028,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1320,7 +2040,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1332,7 +2052,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1344,7 +2064,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1356,7 +2076,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1368,7 +2088,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1380,7 +2100,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1392,7 +2112,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1404,7 +2124,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1416,7 +2136,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1428,7 +2148,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1440,7 +2160,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1452,7 +2172,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1464,7 +2184,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1476,7 +2196,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1488,7 +2208,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1500,7 +2220,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1512,7 +2232,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1524,7 +2244,43 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-326650279C0D",
+   "Name": "orphan-korenet-atomic-settlement-policy.before.json",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "docs/omegafinal/evidence/orphan-korenet-atomic-settlement-policy.before.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-34AAF7ECEFFC",
+   "Name": "orphan-korenet-rail-corridor-policy.before.json",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "docs/omegafinal/evidence/orphan-korenet-rail-corridor-policy.before.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-B9AF7676D6E7",
+   "Name": "orphan-korenet-uetr-iuv-sync-policy.before.json",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "docs/omegafinal/evidence/orphan-korenet-uetr-iuv-sync-policy.before.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1536,7 +2292,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1548,7 +2304,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1560,7 +2316,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1572,7 +2328,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1584,7 +2340,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1596,7 +2352,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1608,7 +2364,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1620,7 +2376,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1632,7 +2388,139 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-AD11872D8030",
+   "Name": "agent-skill--pr-governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/agent-skill--pr-governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-663FCDDAC28E",
+   "Name": "agent-skill--shadow-mode-governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/agent-skill--shadow-mode-governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-63D91E6F6823",
+   "Name": "module--governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/module--governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-378F6FA689C6",
+   "Name": "module--korenet-governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/module--korenet-governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-7EBF2AEB9E82",
+   "Name": "module--korenet-governancedashboard.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/module--korenet-governancedashboard.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-F726CB719C2C",
+   "Name": "module--layer-7-governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/module--layer-7-governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-BDD29E3D79C3",
+   "Name": "package--korenet-infrastructure-governance.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/package--korenet-infrastructure-governance.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-A874069DCA16",
+   "Name": "service-app--governance-dashboard.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/service-app--governance-dashboard.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-85A431BA5B79",
+   "Name": "test-project--korenet-governance-tests.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/module_docs/test-project--korenet-governance-tests.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-5CE7700F12FE",
+   "Name": "artifact-policy.md",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/wave-001-params/artifact-policy.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-10E2550C0619",
+   "Name": "korenet-governancedashboard.json",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/wave-001-params/units/korenet-governancedashboard.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1644,7 +2532,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1656,7 +2544,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1668,7 +2556,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1680,7 +2568,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1692,7 +2580,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1704,7 +2592,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1716,7 +2604,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1728,7 +2616,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1740,7 +2628,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1752,7 +2640,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1764,7 +2652,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1776,7 +2664,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1788,7 +2676,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1800,7 +2688,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1812,7 +2700,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1824,7 +2712,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1836,7 +2724,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1848,7 +2736,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1860,7 +2748,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1872,7 +2760,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1884,7 +2772,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1896,7 +2784,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1908,7 +2796,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1920,7 +2808,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1932,7 +2820,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1944,7 +2832,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1956,7 +2844,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1968,7 +2856,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1980,7 +2868,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -1992,7 +2880,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2004,7 +2892,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2016,7 +2904,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2028,7 +2916,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2040,7 +2928,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2052,7 +2940,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2064,7 +2952,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2076,7 +2964,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2088,7 +2976,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2100,7 +2988,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2112,7 +3000,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2124,7 +3012,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2136,7 +3024,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2148,7 +3036,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2160,7 +3048,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2172,7 +3060,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2184,7 +3072,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2196,7 +3084,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2208,7 +3096,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2220,7 +3108,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2232,7 +3120,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2244,7 +3132,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2256,7 +3144,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2268,7 +3156,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2280,7 +3168,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2292,7 +3180,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2304,7 +3192,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2316,7 +3204,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2328,7 +3216,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2340,7 +3228,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2352,7 +3240,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2364,7 +3252,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2376,7 +3264,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2388,7 +3276,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2400,7 +3288,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2412,7 +3300,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2424,7 +3312,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2436,7 +3324,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2448,7 +3336,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2460,7 +3348,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2472,7 +3360,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2484,7 +3372,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2496,7 +3384,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2508,7 +3396,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2520,7 +3408,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2532,7 +3420,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2544,7 +3432,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2556,7 +3444,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2568,7 +3456,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2580,7 +3468,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2592,7 +3480,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2604,7 +3492,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2616,7 +3504,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2628,7 +3516,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2640,7 +3528,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2652,7 +3540,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2664,7 +3552,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2676,7 +3564,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2688,7 +3576,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2700,7 +3588,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2712,7 +3600,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2724,7 +3612,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2736,7 +3624,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2748,7 +3636,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2760,7 +3648,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2772,7 +3660,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2784,7 +3672,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2796,7 +3684,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2808,7 +3696,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2820,7 +3708,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2832,7 +3720,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2844,7 +3732,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2856,7 +3744,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2868,7 +3756,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2880,7 +3768,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2892,7 +3780,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2904,7 +3792,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2916,19 +3804,19 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
-   "LibraryItemId": "LIB-GOVERNANCE-13FB351B9A42",
-   "Name": "krpt_governance_registry_20251207_091311.json",
+   "LibraryItemId": "LIB-GOVERNANCE-891516D2E8F3",
+   "Name": "packages.lock.json",
    "Type": "GOVERNANCE",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": "krpt_governance_output/krpt_governance_registry_20251207_091311.json",
+   "Path": "KoreNet.GovernanceDashboard/packages.lock.json",
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2940,7 +3828,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2952,7 +3840,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2964,7 +3852,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2976,7 +3864,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -2988,7 +3876,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3000,7 +3888,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3012,7 +3900,19 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": []
+  },
+  {
+   "LibraryItemId": "LIB-GOVERNANCE-73A9427C2CD8",
+   "Name": "governance-library.json",
+   "Type": "GOVERNANCE",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "OMEGAFINAL-LIBRARY/22_SECURITY/governance-library.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3024,7 +3924,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3036,7 +3936,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3048,7 +3948,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3060,7 +3960,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3072,7 +3972,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3084,7 +3984,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3096,7 +3996,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3108,7 +4008,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3120,7 +4020,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3132,7 +4032,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3144,7 +4044,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3156,7 +4056,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3168,7 +4068,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
@@ -3180,79 +4080,19 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   },
   {
-   "LibraryItemId": "LIB-GOVERNANCE-76AD34F58B11",
-   "Name": "default__governance-dashboard-governance-dashboard.json",
+   "LibraryItemId": "LIB-GOVERNANCE-7E386DE82B7A",
+   "Name": "rb-fleet-mcp-governance-001-params.json",
    "Type": "GOVERNANCE",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__governance-dashboard-governance-dashboard.json",
+   "Path": "Tools/runbook-executor/tmp/rb-fleet-mcp-governance-001-params.json",
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-03DAD51480A1",
-   "Name": "default__governance-dashboard.json",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__governance-dashboard.json",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-A820B6F93CFF",
-   "Name": "default__governance-governance.json",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__governance-governance.json",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-A3DAB6228941",
-   "Name": "default__korenet-governance-dashboard.json",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__korenet-governance-dashboard.json",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-7F1FC9E57FEB",
-   "Name": "default__korenet-governance.json",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__korenet-governance.json",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
-   "Tags": []
-  },
-  {
-   "LibraryItemId": "LIB-GOVERNANCE-1FE387F536DE",
-   "Name": "governance.yaml",
-   "Type": "GOVERNANCE",
-   "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_manifests/governance.yaml",
-   "Version": "0.0.0",
-   "Status": "DISCOVERED",
-   "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": []
   }
  ]

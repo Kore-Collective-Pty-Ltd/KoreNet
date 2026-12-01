@@ -1,0 +1,72 @@
+{
+  "execution_timestamp": "2026-10-05T12:06:19.830380+00:00Z",
+  "status": "ISSUED \u2014 HELD, NOT TRANSMITTED (per owner instruction)",
+  "instrument": {
+    "bond_id": "SSB_1791201979_FRANKY_GRAVEL_130M_ZAR",
+    "kore_id": "KORE-TXN-XLUTWEJK-XLOT",
+    "uetr": "8dc3e9b9-ae32-497e-ad2b-8f0d9da03219",
+    "bond_type": "SOVEREIGN_SURETY_BOND",
+    "guarantee_nature": "CONDITIONAL_PAYMENT_GUARANTEE",
+    "amount": 130000000.0,
+    "currency": "ZAR",
+    "callable": "conditional \u2014 only upon payment default",
+    "on_demand": false,
+    "transferable": false,
+    "term_months": 12,
+    "issue_date": "2026-10-05T12:06:19.783065+00:00Z",
+    "expiry_date": "2027-09-30T12:06:19.783065+00:00Z",
+    "certificate_hash": "962b4935adc7b0019b8776d58c91f5ae785682f5c3743e32cfc202b5421ece0d",
+    "treasury_hold_id": "TH_1791201979_SSB_FRANKY_GRAVEL"
+  },
+  "beneficiary": {
+    "company_name": "Franky Gravel (Pty) Ltd",
+    "registration_number": "2105/028524/07",
+    "country": "South Africa",
+    "address": "L4 Shingwedzi Plein, Pelina Park, Polokwane, Limpopo, 0699, South Africa",
+    "sector": "Fuel / Petroleum Products",
+    "bank_name": "Standard Bank",
+    "account_number": "1024 882 652 0",
+    "branch": "Mokopane",
+    "branch_code": "002648",
+    "swift": "SBZA ZA JJ"
+  },
+  "applicant": {
+    "company_name": "Sherwin Global (Pty) Ltd",
+    "registration_number": "______________",
+    "country": "South Africa",
+    "address": "______________________________________________"
+  },
+  "issuer": {
+    "entity_name": "Kore Collective Pty Ltd",
+    "registration_number": "2020/118214/07",
+    "jurisdiction": "South Africa",
+    "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+    "treasury_name": "KoreNet Sovereign Treasury",
+    "sovereign_authority": "Kore Society Sovereign DAO Cooperative",
+    "swift_code": "KOREZAJJ",
+    "lei": "549300KORE2020118214",
+    "notices_email": "bryan@korenet.cloud"
+  },
+  "authorized_signatory": {
+    "name": "BW Maiden",
+    "title": "Governor",
+    "role": "Primary Authority"
+  },
+  "fees": {
+    "upfront_fee_zar": 75000.0,
+    "monthly_fee_zar": 650000.0,
+    "months": 12,
+    "total_charges_zar": 7875000.0
+  },
+  "documents": {
+    "bond_long_form_pdf": {
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\franky_gravel_130m_zar_surety_bond\\Franky_Gravel_130M_ZAR_Sovereign_Surety_Bond_Long_Form_20261005_140619.pdf",
+      "sha256": "dddf9415223cd9c72aca10c39fc9aab6e1fef5007ca30ea6c81d61ce6bf0eb54"
+    },
+    "fee_proposal_pdf": {
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\franky_gravel_130m_zar_surety_bond\\Sherwin_Global_130M_ZAR_Guarantee_Fee_Proposal_20261005_140619.pdf",
+      "sha256": "e565bb50a2033ad1b38b262e096fd8beeb9a01fc250d5a61f28cb42638b75335"
+    }
+  },
+  "governing_law": "Republic of South Africa"
+}

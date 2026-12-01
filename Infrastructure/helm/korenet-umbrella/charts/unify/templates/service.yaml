@@ -11,7 +11,7 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- if .Values.service.selectorOverride }}
+    {{- if (.Values.service | default dict).selectorOverride }}
     {{- toYaml .Values.service.selectorOverride | nindent 4 }}
     {{- else }}
     {{- include "unify.selectorLabels" . | nindent 4 }}

@@ -1,5 +1,5 @@
 runbookId: RB-ADMIN-CONTROLCENTRE-DEPLOY-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Admin, Approvals, Control Center, and Superadmin Portal Repair
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 # Observed live state at authoring time (2026-08-03):
 #   admin.korenet.cloud is served by default/fleet-portals-canonical (created

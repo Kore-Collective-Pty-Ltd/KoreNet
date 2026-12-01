@@ -9,6 +9,7 @@ metadata:
     region: za
 spec:
   schedule: "*/5 * * * *"  # Every 5 minutes
+  suspend: true  # ARM != LAUNCH: unsuspend to go live
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5
@@ -27,7 +28,7 @@ spec:
             - name: acr-credentials
           containers:
             - name: nostro-reconcile
-              image: korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0
+              image: korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.8
               imagePullPolicy: IfNotPresent
               env:
                 - name: RECON_DB_URI
@@ -35,16 +36,39 @@ spec:
                     secretKeyRef:
                       name: nostro-secrets
                       key: recon-db-uri
-                - name: NOSTRO_API_TOKEN
+                - name: NOSTRO_API_URL
+                  value: "http://korenet-akskoreneet-nostro-management.korenet.svc.cluster.local"
+                - name: KORENET_JWT_SECRET
                   valueFrom:
                     secretKeyRef:
-                      name: nostro-secrets
-                      key: nostro-api-token
+                      name: korenet-secrets
+                      key: jwt-secret
                 - name: LICK_HMAC_KEY
                   valueFrom:
                     secretKeyRef:
                       name: nostro-secrets
                       key: lick-hmac-key
+                - name: SERVICEBUS_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: azure-servicebus-connection-string
+                - name: TEAMS_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: nostro-secrets
+                      key: teams-webhook-url
+                - name: EVENTBUS_TOPIC
+                  value: "korenet-events"
+                - name: COMPONENT_NAME
+                  value: "nostro-reconcile"
+                - name: EXECUTION_MODE
+                  value: "armed"
+                - name: ARM_ENVELOPE
+                  valueFrom:
+                    secretKeyRef:
+                      name: nostro-secrets
+                      key: arm-envelope
                 - name: LOG_LEVEL
                   value: "info"
                 - name: REGION

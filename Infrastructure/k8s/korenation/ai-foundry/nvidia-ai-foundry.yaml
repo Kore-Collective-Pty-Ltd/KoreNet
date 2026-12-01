@@ -116,6 +116,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: nvidia-ai-foundry
   namespace: nvidia-ai-foundry
   labels:
@@ -390,3 +393,17 @@ spec:
       target:
         type: AverageValue
         averageValue: "75"
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: nvidia-ai-foundry-pdb
+  namespace: nvidia-ai-foundry
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: nvidia-ai-foundry

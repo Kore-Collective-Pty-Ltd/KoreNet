@@ -1,6 +1,6 @@
 """Payment Status Poller - Round 21 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class PollConfig:
 class PaymentStatusPoller:
     """Manages payment status poller."""
     def __init__(self) -> None:
-        self._store: Dict[str, PollConfig] = {}
+        self._store = ScaffoldSharedDict("payment-status-poller", PollConfig)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", external_ref: str = "", poll_url: str = "", interval_seconds: int = 0, max_attempts: int = 0, current_attempts: int = 0, last_status: str = "", tenant_id: str = "") -> PollConfig:
         item = PollConfig(kore_id=kore_id, external_ref=external_ref, poll_url=poll_url, interval_seconds=interval_seconds, max_attempts=max_attempts, current_attempts=current_attempts, last_status=last_status, tenant_id=tenant_id)

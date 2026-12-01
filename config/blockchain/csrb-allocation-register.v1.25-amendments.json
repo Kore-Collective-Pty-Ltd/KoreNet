@@ -1,0 +1,28 @@
+{
+ "amendmentVersion": "1.25.0",
+ "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+ "note": "v1.25 per owner directive 2026-10-20: NEW individual allocation ALLOC-209 Phemelo Ntsimane ZAR 1,000,000,000, linked to employee EMP-104385 (sovereign/payroll/EMP-104385) and the seeded vault pair CSRB-ZAR-ALLOC-209 / IVESZAJJ-PAIRED-ALLOC-209. Owner directed seed pair with vault and disburse - W24-ARTIFACT: the claimed in-vault disbursement under RB-CSRB-DISBURSEMENT-001 is UNVERIFIED (was recorded as SETTLED, is_spendable=1, batch csrb-settle-20261020); no authenticated settlement evidence exists in-repo, so status is relabelled NOT_EVIDENCED / is_spendable=0 pending owner re-attestation. No bank-rail leg is dispatched.",
+ "allocations": [
+  {
+   "id": "ALLOC-209",
+   "beneficiary": "Phemelo Ntsimane",
+   "amount": "1000000000",
+   "currency": "ZAR",
+   "source": "CSRB",
+   "purpose": "sovereign allocation per owner directive 2026-10-20",
+   "status": "NOT_EVIDENCED",
+   "beneficiaryRef": "config/beneficiaries/phemelo-ntsimane.yaml",
+   "pairedVault": "CSRB-ZAR-ALLOC-209 (Investec IVESZAJJ route, per ZAR routing rule)",
+   "pairedWallet": "IVESZAJJ-PAIRED-ALLOC-209",
+   "notes": "NEW individual allocation per owner directive 2026-10-20. Beneficiary EMP-104385 (Phemelo Ntsimane, ZA, KYC VERIFIED per 2026-09 payroll roster extract; Discovery Bank acct 17294452120, DISCZAJJ). Seed pair: receiving vault CSRB-ZAR-ALLOC-209 + paired wallet IVESZAJJ-PAIRED-ALLOC-209; fabric.Vaults + VaultBalances rows seeded with declared balance ZAR 1,000,000,000. W24-ARTIFACT: the claimed disbursement settled to the receiving vault under correlation CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209 is UNVERIFIED - relabelled from SETTLED/is_spendable=1 to UNCONFIRMED/is_spendable=0; no authenticated settlement or spendability evidence exists in-repo. Funds are NOT evidenced as held or spendable pending owner re-attestation; no bank-rail leg dispatched."
+  }
+ ],
+ "seal": {
+  "version": "v1.25",
+  "status": "SEALED",
+  "note": "W24 honest reseal: claim fields relabelled fail-safe (DISBURSED->NOT_EVIDENCED, SETTLED/is_spendable=1->UNCONFIRMED/is_spendable=0) after owner 'remediate all' directive; sha256 over canonical JSON of all fields except seal, recomputed with the in-repo sealing algorithm (Scripts/rb_csrb_disbursement_001.py::_verify_seal). Owner re-attestation of the underlying disbursement still required for the allocation to assert spendable state.",
+  "sha256": "7179b3af87aa037886e2490d860ef1ad36c17b23e8f0cefb8ba05e59a233ceda",
+  "sealedAt": "2026-11-24T00:00:00Z",
+  "sealedBy": "devin-cli governed reseal (W24 honest relabel)"
+ }
+}

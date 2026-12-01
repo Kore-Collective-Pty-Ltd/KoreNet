@@ -1,5 +1,5 @@
 using KoreNet.Channel.SA.Core.Entities;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Channel.SA.Infrastructure.Persistence;
@@ -13,6 +13,8 @@ public sealed class ChannelDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<ChannelSyncLog>(e =>
@@ -20,7 +22,7 @@ public sealed class ChannelDbContext : DbContext
             e.ToTable("sa_channel_sync_log");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);

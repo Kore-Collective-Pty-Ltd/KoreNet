@@ -98,13 +98,56 @@ def main() -> int:
     }
     headers, raw = post_json_headers_and_data(base_headers, payload)
     verify = os.getenv("KORENET_VERIFY_SSL", "0").strip().lower() not in ("0", "false", "no")
-    r = requests.post(
-        f"{api}/api/v1/fnb/iso20022/initiate",
-        headers=headers,
-        data=raw,
-        timeout=120,
-        verify=verify,
+
+    # W7-SCRIPTS-SWEEP: durable claim before dispatch — a rerun of this retry
+    # must not double-submit the H2H/ISO20022 initiation.
+    from payment_idempotency import PaymentGuard, record_script_decision
+
+    guard = PaymentGuard()
+    payment_id = f"FNB-R10K-H2H-RETRY:{KORE_ID}:{UETR}"
+    instruction = {
+        "url": f"{api}/api/v1/fnb/iso20022/initiate",
+        "payload": {k: v for k, v in payload.items()
+                    if k not in ("correlationId", "timestamp")},
+    }
+    claim = guard.claim(payment_id, instruction, channel="fnb-iso20022-initiate")
+    if claim.status == "duplicate":
+        print("dedupe skip: identical H2H instruction already acknowledged", file=sys.stderr)
+        return 0
+    if claim.status == "indeterminate":
+        print("IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt outcome "
+              "unknown — reconcile, never auto-resubmit", file=sys.stderr)
+        return 2
+    try:
+        r = requests.post(
+            f"{api}/api/v1/fnb/iso20022/initiate",
+            headers=headers,
+            data=raw,
+            timeout=120,
+            verify=verify,
+        )
+    except Exception:
+        guard.finish(payment_id, instruction, "indeterminate",
+                     detail="transport exception — outcome unknown")
+        raise
+    guard.finish(
+        payment_id, instruction,
+        "acknowledged" if r.ok
+        else "rejected" if 400 <= r.status_code < 500 else "indeterminate",
+        detail=f"HTTP {r.status_code}",
     )
+    if r.ok:
+        record_script_decision(
+            scope=f"fnb-h2h-retry:{KORE_ID}",
+            decision="accept_for_purpose",
+            rule_id="FNB_H2H_RETRY_SUBMISSION",
+            evidence_ref=f"h2h-retry:{CORR}",
+            next_authorised_action=(
+                "verify bank-side ISO20022 initiation acknowledgement/"
+                "settlement evidence before treating the payment as dispatched"
+            ),
+            service="retry_fnb_r10k_h2h",
+        )
     try:
         body: object = r.json()
     except Exception:

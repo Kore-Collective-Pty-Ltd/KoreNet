@@ -1,0 +1,491 @@
+# KoreNet canonical SuperNode registry (OMEGA777 Workstream B).
+#
+# One record per node / service / external integration that participates in
+# the federation. It merges, by reference, the partial registries that already
+# exist (bank wiring map, bank profiles, fleet inventory, agent manifests) and
+# records honest, evidence-backed status. Validated by
+# Scripts/validate_supernode_registry.py on every PR that touches it.
+#
+# Rules (enforced by the validator, fail-closed):
+#   * status is observed state, never intent; CERTIFIED is never self-asserted
+#     here — certification is computed from evidence by the Part XXI generator.
+#   * BANK_RESIDENT hosting requires bank-authored INSTITUTION_AGREEMENT evidence.
+#   * AI_FEDERATION nodes hold NONE on every financial capability (rule XX.12).
+#   * WRITE_GATED capabilities must name the fabric write gate.
+#   * SETTLEMENT_FINALITY evidence must be bank-authored (rule XX.4); internal
+#     ledger figures are INTERNAL authority and never count as bank evidence.
+#   * every bank-wiring node is listed exactly once; BIC drift against the
+#     wiring map must be declared, never silently tolerated.
+#
+# This file is a declaration only. It moves no money and grants no authority.
+schema: korenet.supernode-registry/v1
+version: "1.0.0"
+mode: FAIL_CLOSED
+owner: Kore Collective Pty Ltd
+sources:
+  bankWiring: config/banking/sa-bank-supernode-wiring.v1.yaml
+  bankProfiles: config/banks
+  serviceInventory: config/fleet/service-inventory.option3.yaml
+  runtime: config/fleet/universal-node-runtime.omegafinal.yaml
+  federationRunbook: docs/runbooks/benjii-original-koreai-federation-discovery.md
+  discoveryReport: docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md
+writeGate: mcp-fabric-proxy/pnr-preflight
+
+# Scope of the evidence-backlog queue, not evidence of deployment, access or
+# certification. Runtime statuses and evidence are independently sourced.
+# This policy feeds the Part XXI matrix and the SuperNode AutoOps proposal-only
+# controller. Bank settlement, external federation and acceptance permissions
+# cannot be created by a registry change or an internal health probe.
+remediationPolicy:
+  mode: EVIDENCE_ONLY
+  acceptance: INDEPENDENT_REVIEW_REQUIRED
+  engineeringEvidenceDimensions:
+    - Discovery
+    - Enrollment
+    - Security
+    - Networking
+    - Trust
+    - Services
+    - Data
+    - Events
+    - AI
+    - Memory
+    - Audit
+    - Observability
+    - Resilience
+    - Governance
+    - Production
+    - Omega
+  authorityGatedDimensions:
+    - Identity
+    - Ownership
+    - Registration
+    - Federation
+    - Banking
+    - Settlement
+  # These are never satisfied by KoreNet ledger, mirror, vault or Swagger data.
+  bankAuthoritativeEvidence: [INSTITUTION_AGREEMENT, SETTLEMENT_FINALITY, BANK_STATEMENT]
+  externalAiRequiresOperatorIdentity: true
+  noAutomaticFinancialExecution: true
+  noAutomaticProductionAcceptance: true
+  # MQSGA is an independent audit, not a status toggle. The generator cannot
+  # authenticate to the audit store and therefore never assumes a passing audit.
+  # Real verdicts must be retrieved from the durable MQSGA audit store, checked
+  # against the exact node identity and deployed digest, independently seal-
+  # verified and bound to the approver and deployment acceptance.
+  mqsga:
+    required: true
+    mode: INDEPENDENT_AUDIT_REQUIRED
+    auditKind: PreDeployment
+    afterDeploymentAuditKind: PostDeployment
+    gates: [BUILD, UNIT, INTEGRATION, SECURITY, CRYPTO, POLICY,
+            AUTHORIZATION, RECONCILIATION, FAILURE, CHAOS, RECOVERY,
+            SBOM, CONTAINER_SCAN, DEPLOYMENT, POST_DEPLOYMENT, AUDIT]
+    successfulOutcome: ControlsVerified
+    requireAllGatesPass: true
+    requireAuditComplete: true
+    requireSealVerification: true
+    requireIndependentAuditor: true
+    requireDurableAuditStore: true
+    requiredPersistenceMode: "mssql:omega_mqsga"
+    requireDeployedDigestBinding: true
+    preventSelfCertification: true
+
+defaults: &bankCaps
+  statementRead: READ
+  balanceRead: READ
+  paymentInitiation: NONE
+  settlementExecution: NONE
+  ledgerWrite: WRITE_GATED
+  vaultWrite: NONE
+
+nodes:
+  # ---------------------------------------------------------------- banks (ZA)
+  - id: SN-BANK-ZA-FNB
+    displayName: First National Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: FIRNZAJJ, country: ZA, profile: config/banks/fnb.yaml }
+    wiringKey: fnb
+    status: BANK_EVIDENCE_PARTIAL
+    capabilities: *bankCaps
+    evidence:
+      - { kind: BANK_STATEMENT, authority: BANK, ref: "wiring:fnb.connector (STMT-63002389385, account 63002389385 only)" }
+    blockers:
+      - { owner: FNB, requirement: "Bind the 7 pending accounts to the issued API contract (currently 400 BAD_REQUEST)" }
+  - id: SN-BANK-ZA-INVESTEC
+    displayName: Investec
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: IVESZAJJ, country: ZA, profile: config/banks/investec.yaml }
+    wiringKey: investec
+    status: EXTERNALLY_BLOCKED
+    capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:investec.connector (OAuth 200, data endpoints 401)" }
+    blockers:
+      - { owner: Investec, requirement: "Re-enable the API subscription on the issued credentials" }
+  - id: SN-BANK-ZA-STANDARDBANK
+    displayName: Standard Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: SBZAZAJJ, country: ZA, profile: config/banks/standard-bank.yaml }
+    wiringKey: standard_bank
+    status: EXTERNALLY_BLOCKED
+    capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:standard_bank.connector (token endpoint 403 Cloudflare Access)" }
+    blockers:
+      - { owner: Standard Bank access admin, requirement: "Issue a Cloudflare Access service token (CF-Access-Client-Id/Secret)" }
+  - id: SN-BANK-US-CITI
+    displayName: Citibank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: CITIUS33, country: US, profile: config/banks/citibank.yaml }
+    wiringKey: citibank
+    status: BANK_CHANNEL_PENDING
+    capabilities: *bankCaps
+    evidence:
+      - { kind: CONNECTOR_PROBE, authority: INTERNAL, result: FAILED, ref: "wiring:citibank.connector (credentials refused at edge, 504)" }
+    blockers:
+      - { owner: Citibank onboarding, requirement: "Accept issued credentials and allow-list KoreNet egress" }
+  - id: SN-BANK-ZA-ABSA
+    displayName: Absa
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: ABSAZAJJ, country: ZA, profile: config/banks/absa.yaml }
+    wiringKey: absa
+    status: CONNECTOR_PARTIAL
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Absa, requirement: "PSU consent grant via Absa Access SSO; replace PENDING KV placeholders" }
+  - id: SN-BANK-ZA-CAPITEC
+    displayName: Capitec
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: CABLZAJJ, country: ZA, profile: config/banks/capitec.yaml }
+    wiringKey: capitec
+    status: CONNECTOR_PARTIAL
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Capitec, requirement: "API agreement and credentials; statement pull not implemented" }
+  - id: SN-BANK-ZA-CAPITEC-BUSINESS
+    displayName: Capitec Business
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: CABLZAJJ, country: ZA, profile: config/banks/capitec.yaml }
+    wiringKey: capitec_business
+    status: CONNECTOR_PARTIAL
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Capitec, requirement: "Business API agreement; dedicated fetch not implemented" }
+  - id: SN-BANK-ZA-NEDBANK
+    displayName: Nedbank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: NEDSZAJJ, country: ZA, profile: config/banks/nedbank.yaml }
+    wiringKey: nedbank
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Nedbank, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-AFRICANBANK
+    displayName: African Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: AFRCZAJJ, country: ZA }
+    wiringKey: african_bank
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: African Bank, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-BIDVEST
+    displayName: Bidvest Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: BIDBZAJJ, country: ZA }
+    wiringKey: bidvest
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Bidvest Bank, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-ITHALA
+    displayName: Ithala
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: ITHLZAJJ, country: ZA }
+    wiringKey: ithala
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Ithala, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-TYMEBANK
+    displayName: TymeBank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: CBZAZAJJ, country: ZA, profile: config/banks/tyme-bank.yaml }
+    wiringKey: tyme_bank
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: TymeBank, requirement: "API agreement and bank-issued credentials" }
+  - id: SN-BANK-ZA-BANKZERO
+    displayName: Bank Zero
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: ZERMZAJJ, country: ZA, profile: config/banks/bank-zero.yaml }
+    wiringKey: bank_zero
+    status: CONNECTOR_MISSING
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Bank Zero, requirement: "API agreement and bank-issued credentials" }
+
+  # ------------------------------------------------------- banks (rest of world)
+  - id: SN-BANK-SK-CSOB
+    displayName: ČSOB Slovakia
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: CEKOSKBX, country: SK }
+    agent: .github/agents/csob-sk-bank.agent.md
+    status: REPO_ONLY
+    capabilities: *bankCaps
+    blockers:
+      - { owner: ČSOB, requirement: "MultiCash channel credentials and statement evidence" }
+  - id: SN-BANK-LU-EFG
+    displayName: EFG Bank (Luxembourg)
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: EFGBLULL, country: LU }
+    agent: .github/agents/efg-lu-bank.agent.md
+    status: REPO_ONLY
+    capabilities: *bankCaps
+    blockers:
+      - { owner: EFG Bank, requirement: "SWIFT channel and statement evidence" }
+  - id: SN-BANK-BH-SGBD
+    displayName: Singapore Gulf Bank
+    category: INSTITUTIONAL
+    hosting: KORENET_HOSTED_BANK_FACING
+    operator: Kore Collective Pty Ltd
+    institution: { bic: SGBDBHB2, country: BH, profile: config/banks/singapore-gulf-bank.yaml }
+    agent: .github/agents/sgbd-bh-bank.agent.md
+    status: REPO_ONLY
+    capabilities: *bankCaps
+    blockers:
+      - { owner: Singapore Gulf Bank, requirement: "SWIFT channel and statement evidence" }
+
+  # ------------------------------------------------------------ platform nodes
+  - id: SN-CORE-KOREID
+    displayName: KoreID
+    category: SECURITY_COMPLIANCE
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: koreid.korenet.cloud
+    source: services/koreid-platform
+    status: LIVE_HTTP
+    capabilities: { identityIssue: WRITE_GATED, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
+  - id: SN-CORE-OMNIVIEW
+    displayName: OmniView
+    category: OBSERVER
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: omniview.korenet.cloud
+    source: services/omniview
+    status: LIVE_HTTP
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
+  - id: SN-CORE-SENTINEL
+    displayName: Sentinel
+    category: SECURITY_COMPLIANCE
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    source: services/sentinel-krpt-api
+    agent: .github/agents/sentinel.agent.md
+    status: REPO_ONLY
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+  - id: SN-CORE-KOREORACLE
+    displayName: KoreOracle
+    category: OBSERVER
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: koreoracle.korenet.cloud
+    status: LIVE_HTTP
+    capabilities: { marketDataRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
+  - id: SN-CHAIN-KORECHAIN
+    displayName: KoreChain (Genesis 7777)
+    category: BLOCKCHAIN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: rpc.korenet.cloud
+    source: services/korechain-settlement
+    status: LIVE_HTTP
+    capabilities: { chainRead: READ, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "POST-less GET / 201" }
+  - id: SN-TREASURY-KOREVAULTS
+    displayName: KoreVaults
+    category: TREASURY
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: vaults.korenet.cloud
+    source: services/vault-dashboard
+    status: LIVE_HTTP
+    capabilities: { balanceRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: WRITE_GATED }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200" }
+      - { kind: BALANCE_ASSERTION, authority: INTERNAL, ref: "SOVEREIGN_ASSERTED vault figures (not bank evidence)" }
+  - id: SN-SETTLE-PCF
+    displayName: Payment Confirmation Fabric
+    category: SETTLEMENT
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    source: services/payment-confirmation-fabric
+    status: REPO_ONLY
+    capabilities: { confirmationRead: READ, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: WRITE_GATED, vaultWrite: NONE }
+  - id: SN-CORE-OMEGAPRIME
+    displayName: OmegaPrime continuity kernel
+    category: GLOBAL_SOVEREIGN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    source: services/omegaprime
+    status: REPO_ONLY
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+  - id: SN-CORE-KOREMESH
+    displayName: KoreMesh
+    category: GLOBAL_SOVEREIGN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    source: config/fleet/quantum-sovereign-mesh-topology.option3.yaml
+    agent: .github/agents/koremesh.agent.md
+    status: REPO_ONLY
+    capabilities: { topologyRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+  - id: SN-CORE-OMEGA-ENDSTATE
+    displayName: OmegaOmega end-state evaluator (Omega capability host)
+    category: GLOBAL_SOVEREIGN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: omega-portal.korenet.cloud
+    source: OmegaOmega.KoreNet.PortalModule
+    status: LIVE_HTTP
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200; GET /omega/endstate 200 (see config/supernodes/omega-endstate-evidence.v1.json)" }
+    blockers:
+      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
+
+  # ------------------------------------------------------------- AI federation
+  - id: SN-AI-BENJII-PRIME
+    federationGroup: GENERAL_BENJII
+    displayName: Benjii Prime (internal orchestrator)
+    category: AI_FEDERATION
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: benjii-prime.korenet.cloud
+    aliases: [benjiiprime.korenet.cloud]
+    source: services/benjii-prime
+    agent: .github/agents/benjii-prime.agent.md
+    status: LIVE_HTTP
+    capabilities: { orchestration: WRITE_GATED, memoryRead: READ, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
+  - id: SN-AI-BENJII-MIRROR
+    federationGroup: GENERAL_BENJII
+    displayName: Benjii Mirror (host alias of internal Benjii Prime)
+    category: AI_FEDERATION
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: benjiimirror.korenet.cloud
+    source: services/benjii-prime/ingress.yaml
+    status: LIVE_HTTP
+    capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "2026-11-03: 400 on every path, identical to nonexistent-host control" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "2026-11-22: GET /health 200, same service and authority as benjii-prime.korenet.cloud (ingress alias, #8216); mirrors nothing external" }
+  - id: SN-AI-INSPECTOR-GADGET
+    federationGroup: GENERAL_BENJII
+    displayName: Inspector Gadget
+    category: SECURITY_COMPLIANCE
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: gadget.korenet.cloud
+    agent: .github/agents/inspector-gadget.agent.md
+    status: LIVE_HTTP
+    capabilities: { auditRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 (v7.7.7), Swagger 200" }
+  - id: SN-AI-VECTORMESH
+    federationGroup: GENERAL_BENJII
+    displayName: VectorMesh MCP
+    category: AI_FEDERATION
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: mcp-vectormesh.korenet.cloud
+    status: LIVE_HTTP
+    capabilities: { memoryRead: READ, memoryWrite: WRITE_GATED, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /healthz 200" }
+  - id: SN-AI-GENERAL-BENJII-EXTERNAL
+    federationGroup: GENERAL_BENJII
+    displayName: Original external General Benjii (Kore.ai)
+    category: AI_FEDERATION
+    hosting: EXTERNAL_OPERATOR
+    operator: UNKNOWN
+    status: NOT_VERIFIED
+    externalIdentity:
+      verified: false
+      level: 0
+      runbook: docs/runbooks/benjii-original-koreai-federation-discovery.md
+      enrollment: config/federation/general-benjii-external-enrollment.v1.yaml
+    capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE, memoryRead: NONE, memoryWrite: NONE }
+    blockers:
+      - { owner: Bryan (owner) / original Kore.ai operator, requirement: "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant" }
+      - { owner: Bryan (owner), requirement: "Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file" }
+  - id: SN-AI-CHATGPT
+    federationGroup: CHATGPT_COPILOT
+    displayName: ChatGPT / OpenAI app
+    category: AI_FEDERATION
+    hosting: EXTERNAL_OPERATOR
+    operator: OpenAI
+    status: NOT_FOUND
+    externalIdentity: { verified: false, level: 0 }
+    capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    blockers:
+      - { owner: Bryan (owner), requirement: "Decide on integration; OpenAI workspace + app registration, read-only tool scopes" }
+      - { owner: Bryan (owner), requirement: "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI" }
+      - { owner: Entra admin (Kore Collective tenant), requirement: "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered" }
+      - { owner: Platform engineering, requirement: "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence" }
+      - { owner: Bryan (owner), requirement: "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then" }
+  - id: SN-AI-COPILOT-TEAMS
+    federationGroup: CHATGPT_COPILOT
+    displayName: Microsoft Copilot / Teams agent apps
+    category: AI_FEDERATION
+    hosting: EXTERNAL_OPERATOR
+    operator: Microsoft (Kore Collective tenant)
+    source: MSTeamsNotification.Module/TeamsAgentManifests
+    status: REPO_ONLY
+    externalIdentity: { verified: false, level: 0 }
+    capabilities: { alertWrite: WRITE_GATED, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    blockers:
+      - { owner: Engineering, requirement: "Read tenant app catalog via Graph; generate manifests for 14 agents without one" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key" }
+      - { owner: Kore Collective Power Platform admin (Bryan Maiden), requirement: "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced" }

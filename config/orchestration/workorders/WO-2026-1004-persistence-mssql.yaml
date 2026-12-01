@@ -1,0 +1,97 @@
+apiVersion: korenet.fleet/option3
+kind: OrchestrationWorkOrder
+metadata:
+  id: WO-2026-1004-PERSISTENCE-MSSQL
+  name: mssql-persistence-replacement
+  issuedUtc: "2026-10-04T19:50:00Z"
+  issuedBy: devin-cli (on owner instruction — Bryan Maiden)
+  guidedBy: benjii-prime            # master orchestrator per AGENTS.md
+  authority: PD-1 owner decision — MSSQL-only is the sanctioned persistence target
+  correlationId: WO-PERSISTENCE-MSSQL-20261004
+  supersedesRegisterPremise: KN-107 remediation (config/registry/persistence-divergence.v1.yaml)
+
+objective: >-
+  Build the MSSQL persistence substrate that replaces
+  KoreNet.Persistence.Postgres as the cross-cutting EF persistence layer, then
+  deprecate the Postgres artifacts — deprecations ONLY after MSSQL parity is
+  evidenced (owner condition).
+
+gating:
+  stateChangeGate: unchanged — deprecations and consumer retargeting land behind
+    review; nothing in this work order bypasses the state-change gate.
+  deprecationCondition: >-
+    A Postgres artifact may be marked deprecated/retired ONLY when the MSSQL
+    counterpart exists and its consumers are retargeted (owner directive:
+    "but only if mssql persistance replaces it").
+
+fanout:
+  orchestrator: benjii-prime
+  maxParallelSubagents: 50
+  coordinationModel: hybrid shared core + service adapters (config/fleet/hybrid-shared-contract.option3.yaml)
+
+priorArt:
+  - KoreNet.Common/Persistence/KoreDb.cs          # provider-neutral shim — ALREADY EXISTS (UseKoreDb dual npgsql/sqlserver binding, Provider(), ResolveConnectionString, IsSqlServer, SchemaMap)
+  - src/KoreNet.Persistence.Postgres/Extensions/ServiceCollectionExtensions.cs  # already calls UseKoreDb with both providers
+  - src/KoreNet.AzureSql                          # live MSSQL DbContext: ledger/settlement/payments/evidence/krpt entities + 5 migrations
+  - branch pr/koredb-provider-shim                # in-flight provider shim work — merge/rebase into scope
+
+workstreams:
+  - id: WS-01
+    title: Provider shim completion
+    scope: >
+      Verify KoreDb covers every call shape used by consumers (UseKoreDb,
+      UseProvider, NowFn, Command, SchemaMap). Close gaps; align with
+      pr/koredb-provider-shim.
+    files: [KoreNet.Common/Persistence/KoreDb.cs, KoreNet.Common/Persistence/KoreDb.SchemaMap.g.cs]
+  - id: WS-02
+    title: SqlServer persistence substrate
+    scope: >
+      Create src/KoreNet.Persistence.SqlServer mirroring the Postgres layer:
+      SqlServerOptions, SqlServerDbContextBase, DbMigratorHostedService (provider-aware),
+      SqlServerHealthCheck, FinancialSchemaGuard, PartitionMaintenanceService (SqlServer impl),
+      ServiceCollectionExtensions (AddKoreNetSqlServer<TContext>).
+    source: KoreNet.Persistence.Postgres + src/KoreNet.Persistence.Postgres (reconcile the two copies)
+  - id: WS-03
+    title: Abstractions + entity configurations
+    scope: Port Abstractions/* (BaseEntity, IAuditableEntity, IAppendOnlyEntity, ITenantEntity, IDomainEvent, IdempotencyRecord, OutboxMessage) + Configuration/* to provider-neutral or SqlServer variants.
+  - id: WS-04
+    title: Interceptors + tenancy
+    scope: AuditInterceptor, DomainEventInterceptor, TenantEnforcementInterceptor, TenantContextAccessor — provider-neutral implementations shared by both stacks.
+  - id: WS-05
+    title: Conventions
+    scope: SnakeCaseNamingConvention is Postgres-specific; produce SqlServer naming convention + migrations-history schema handling.
+  - id: WS-06
+    title: KRPT stores
+    scope: PostgresKrptAuditOutbox, PostgresKrptNonceStore, PostgresKrptVersionDeployedReceiptSource → SqlServerKrpt* equivalents (align with KoreNet.AzureSql KrptRun entity).
+  - id: WS-07
+    title: src/modules consumer retargeting
+    scope: 14+ projects under src/modules (Approvals, Bankserv.SA, Cases, Channel.SA, Clearing.SA, Compliance.SA, GenesisFinalization, GLControl.SA, Payments.SA, PostGenesisVerification, PreGenesisReadiness, Sentinel.SA, Treasury.SA, VisibilityEngine.SA) — repoint ProjectReference + DI to SqlServer substrate.
+  - id: WS-08
+    title: EF migrations parity
+    scope: SqlServer migration set for each consumer DbContext (KoreNet.AzureSql already has its own); model snapshots per consumer.
+  - id: WS-09
+    title: PCF read path
+    scope: services/payment-confirmation-fabric/pcf/pg_source.py → mssql_source.py equivalent (read-only, bounded queries, same evidence tables once landed in MSSQL).
+  - id: WS-10
+    title: Deprecation staging (APPLY LAST, gated)
+    scope: >
+      Stage deprecation markers (do not delete): root KoreNet.Persistence.Postgres
+      duplicate, k8s/postgresql in-cluster manifests (also violates
+      PostgresManagedServicePolicy managed-only rule), Postgres-only connection
+      env docs. Apply only when WS-02..WS-09 parity is evidenced.
+  - id: WS-11
+    title: Register + runbook updates
+    scope: Update config/registry/persistence-divergence.v1.yaml dispositions, module-register.vol2.yaml KN-107, estate-discovery domain map.
+
+acceptance:
+  - src/KoreNet.Persistence.SqlServer builds and exposes API parity with the Postgres layer
+  - every src/modules consumer compiles against the SqlServer substrate
+  - SqlServer migrations generated per consumer DbContext
+  - unit tests for outbox/idempotency/tenancy/KRPT stores on SqlServer
+  - deprecation markers staged, not applied, pending parity evidence
+  - EventBus audit emission per fleet contract; no silent failures
+
+references:
+  - config/registry/persistence-divergence.v1.yaml
+  - config/registry/module-register.vol2.yaml (KN-107)
+  - config/registry/estate-discovery.vol3.yaml

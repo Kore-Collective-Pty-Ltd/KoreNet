@@ -121,6 +121,9 @@ MOTIFS: dict[str, str] = {
     "the-scribe": "a golden quill inscribing a flowing ledger scroll of records",
     "the-tart": "a refined layered emblem of interlocking petals around a polished central gem",
     "tokoloshe": "a small cunning guardian sprite abstracted into a mischievous warding rune",
+    "omegafinal-certification-authority": "a sealed certificate ring abstracted into an interlocking seal of separation",
+    "omegafinal-librarian": "an indexed archive spine abstracted into a lattice of catalogued glyphs",
+    "omegafinal-training-director": "an ascending competency ladder abstracted into a stepped learning rune",
     "topology-agent": "a network topology graph of nodes and edges mapping an interconnected mesh",
     "liquidity": "flowing balanced liquidity streams into a central reservoir",
 }

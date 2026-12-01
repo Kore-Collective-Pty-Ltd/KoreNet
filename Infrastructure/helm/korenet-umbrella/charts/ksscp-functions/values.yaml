@@ -1,0 +1,51 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/ksscp-functions
+  tag: "sql-latest"
+  pullPolicy: Always
+service:
+  type: ClusterIP
+  port: 80
+ksscp:
+  # Registry backing store: memory | jsonfile | mssql | cosmos
+  registryStore: mssql
+  registryPath: /var/ksscp/registry   # used when registryStore=jsonfile
+  cosmosDatabase: ksscp
+  cosmosContainer: ksscp_registry
+  eventsTopic: ksscp-events
+  feedWatchDir: /var/ksscp/feeds
+  # Tenant partition GUID for the ksscp.Registry / ksscp.RegistryHistory tables
+  # in KoreNetProd — stable per install, never inferred from a registry ID.
+  sqlTenantId: "686721e9-41c2-48f1-b6d4-bd58e2996d8f"
+resources:
+  limits:
+    cpu: '1'
+    memory: 2Gi
+  requests:
+    cpu: 250m
+    memory: 1Gi
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: NO_MOCKS
+    value: 'true'
+  - name: NO_STUBS
+    value: 'true'
+  - name: NO_SIMULATION
+    value: 'true'
+  - name: PRODUCTION_MODE
+    value: 'true'
+  - name: AUDIT_MODE
+    value: 'true'
+secrets:
+  # secretKeyRef name holding KSSCP_SQL_CONNECTION / KSSCP_COSMOS_CONNECTION /
+  # KSSCP_EVENTS_BUS_CONNECTION / AzureWebJobsStorage — keys synced from
+  # Key Vault, never inline
+  name: korenet-secrets
+  sqlKey: sql-connection-string
+  cosmosKey: Cosmos__ConnectionString
+  serviceBusKey: SERVICEBUS_CONNECTION_STRING
+  storageKey: AZURE_BLOB_CONNECTION_STRING
+storage:
+  enabled: true
+  size: 2Gi

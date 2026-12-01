@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/hachiko/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-hachiko",
-  "mtlsFingerprintSha256": "D04FAF69AADE126E9BD8A589EA630DCF19497557AF238160DBB25C604B1E4157",
+  "mtlsFingerprintSha256": "F179413E885B274F2E6DF81E8F122C585139BB9A48CB3329F2FC582726CB56DB",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

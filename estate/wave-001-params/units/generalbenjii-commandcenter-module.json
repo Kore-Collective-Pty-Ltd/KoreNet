@@ -1,0 +1,12 @@
+{
+  "name": "GeneralBenjii.CommandCenter.Module",
+  "kind": "module",
+  "registerPath": "GeneralBenjii.CommandCenter.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/benjii-commandcenter",
+  "hasK8s": true,
+  "manifestSha256": "da87f25319b4513c7d9b1e87191bf07f419bf36ace2f157bfea60da1b87e742b",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s files under unit path; umbrella subchart benjii-commandcenter (Deployment name resolves to benjii-commandcenter) is a declared dependency (benjii-commandcenter.enabled); tag digest resolved via az acr show-manifests."
+}

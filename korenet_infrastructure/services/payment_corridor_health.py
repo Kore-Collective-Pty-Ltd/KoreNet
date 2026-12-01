@@ -1,6 +1,6 @@
 """Payment Corridor Health - Round 35 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CorridorHealth:
 class PaymentCorridorHealth:
     """Manages payment corridor health."""
     def __init__(self) -> None:
-        self._store: Dict[str, CorridorHealth] = {}
+        self._store = ScaffoldSharedDict("payment-corridor-health", CorridorHealth)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, corridor: str = "", status: str = "", success_rate: float = 0.0, avg_latency_ms: float = 0.0, volume_24h: int = 0, tenant_id: str = "") -> CorridorHealth:
         item = CorridorHealth(corridor=corridor, status=status, success_rate=success_rate, avg_latency_ms=avg_latency_ms, volume_24h=volume_24h, tenant_id=tenant_id)

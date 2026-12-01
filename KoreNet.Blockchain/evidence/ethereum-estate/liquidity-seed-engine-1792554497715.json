@@ -1,0 +1,62 @@
+{
+  "at": "2026-10-21T03:48:17.411Z",
+  "dryRun": true,
+  "planId": "LIQ-SEED-PLAN-V1",
+  "chainHead": 26238379,
+  "pools": [
+    {
+      "id": "kusdv2-usdt-v3-500",
+      "status": "EXECUTED",
+      "enabled": true,
+      "skipped": "EXECUTED"
+    },
+    {
+      "id": "kusdv2-usdc-v3-500",
+      "status": "PENDING",
+      "enabled": true,
+      "factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      "existingPool": "0x0000000000000000000000000000000000000000",
+      "sourceBalance": "9949999400.0",
+      "geometry": {
+        "initPrice": 0.995,
+        "band": [
+          1,
+          1.05
+        ],
+        "tickLower": 0,
+        "tickUpper": 0,
+        "tickInit": -50,
+        "sqrtPriceX96": "79029843899059723247256258061",
+        "side": "token0-only (sell offer)"
+      },
+      "multisigTxs": [
+        {
+          "to": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+          "data": "0x095ea7b3000000000000000000000000c36442b4a4522e871399cd717abdd847ab11fe88000000000000000000000000000000000000000000000000000000e8d4a51000",
+          "desc": "KUSDv2.approve(NPM, 1000000)"
+        },
+        {
+          "to": "0xC36442b4a4522E871399CD717aBDD847Ab11FE88",
+          "data": "0x88316456000000000000000000000000199a47637bb6e5e6e7c3b7241a69a5bf1996bba1000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000001f400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e8d4a51000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000af3e508335c7853ba433fa2543fa22db8cfbcec5000000000000000000000000000000000000000000000000000000006ad98781",
+          "desc": "NPM.mint -> multisig"
+        }
+      ],
+      "would": "createPool(if missing) + 2 multisig txs"
+    },
+    {
+      "id": "kusdv2-weth-v3-3000",
+      "status": "DISABLED",
+      "enabled": false,
+      "skipped": "DISABLED+disabled"
+    }
+  ],
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2
+  }
+}

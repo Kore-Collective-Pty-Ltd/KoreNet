@@ -1,6 +1,6 @@
 """Payment Channel Cost Analyzer - Round 27 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ChannelCostAnalysis:
 class PaymentChannelCostAnalyzer:
     """Manages payment channel cost analyzer."""
     def __init__(self) -> None:
-        self._store: Dict[str, ChannelCostAnalysis] = {}
+        self._store = ScaffoldSharedDict("payment-channel-cost-analyzer", ChannelCostAnalysis)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, channel: str = "", avg_cost_zar: float = 0.0, avg_time_minutes: float = 0.0, success_rate: float = 0.0, volume: int = 0, tenant_id: str = "") -> ChannelCostAnalysis:
         item = ChannelCostAnalysis(channel=channel, avg_cost_zar=avg_cost_zar, avg_time_minutes=avg_time_minutes, success_rate=success_rate, volume=volume, tenant_id=tenant_id)

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreTreasury.Module</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
+  </ItemGroup>
+</Project>

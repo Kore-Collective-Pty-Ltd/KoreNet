@@ -1,0 +1,858 @@
+{
+  "schema": "korenet.sql-only-deployment-preflight/v1",
+  "correlationId": "af92dd47-6986-49f1-9dbf-a925ec38550b",
+  "generatedAtUtc": "2026-10-20T11:18:06.079898+00:00",
+  "status": "GLOBALPIPELINES_DEPLOYED_WITH_DEGRADED_CORE_PCF_NOT_DEPLOYED",
+  "productionModified": true,
+  "productionReady": false,
+  "executionReceipt": "Receipts/health/20261020-globalpipelines-rollout-c542a644.json",
+  "latestValidation": {
+    "correlationId": "89fbb24d-8c90-44c1-bfb9-2cf91a5d1ace",
+    "observedAtUtc": "2026-10-20T13:57:18.4154707Z",
+    "globalPipelineServerDryRun": "PASS",
+    "validationMode": "KUBERNETES_SERVER_DRY_RUN_ONLY",
+    "existingEnvironmentValuesPreserved": true,
+    "removedEnvironmentNames": [],
+    "changedEnvironmentNames": [],
+    "addedEnvironmentNames": [],
+    "beforeGeneration": 96,
+    "afterGeneration": 96,
+    "liveImageUnchanged": true,
+    "configurationOmissionConcernResolved": true,
+    "executorManifestSha256": "551b0960145184f62381b76413a8e86f1f371a63e4f6bfa4981ca2ca578ee8cb",
+    "renderedManifestSha256": "6c933f1a83ec481110fb209d2c7aaac2091e017a7326e6097f484fe13ca6c3a7",
+    "sourceReceipt": "C:/Users/BryanMaiden/AppData/Local/Temp/sql-only-repair-df9ae652332b4a1da07e69eb0d267bfc/globalpipeline-server-dryrun.json",
+    "pcfDeploymentGeneration": 38,
+    "pcfOperationalTenantBindingObserved": false,
+    "pcfOperationalWriterBindingObserved": false,
+    "pcfLedgerWriterNotRepurposed": true,
+    "productionModified": false,
+    "confirmationReceived": false,
+    "approvalEnvelopeMinted": false,
+    "executionAttempted": false
+  },
+  "sourceRemediation": "PCF image now explicitly declares UID/GID 1000; no runtime authority, financial modes, RBAC or gates changed",
+  "pcfCandidate": {
+    "image": "korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:4c219d667d9c13d93cf94ba63662f79135157097e826b5f94ed45d3af3e81876",
+    "sourceSnapshot": "snapshot-sha256-5cb5e2e0d1a6cca7a7fc0d10def086b5c089b338172ae9852eb41fdf1b44ce7c",
+    "supersedesDigest": "sha256:5713b78b8534b8c51e47cd7bcbf07f58e8f06c71677abe50941434778498f8d8",
+    "configuredImageUser": "1000:1000",
+    "offlineNonRootWithoutUserOverride": "PASS",
+    "postgresqlDriverAbsence": "PASS",
+    "odbc18": "PASS",
+    "moduleImports": "PASS",
+    "pipCheck": "PASS",
+    "imageContractTestsPassed": 13,
+    "runtimeReceipt": "C:\\Users\\BryanMaiden\\AppData\\Local\\Temp\\sql-only-deployment-preflight-bc4d1a44fe44477c921cfe94713d42b0\\pcf-nonroot-runtime.log",
+    "schemaMetadata": {
+      "correlationId": "af92dd47-6986-49f1-9dbf-a925ec38550b",
+      "server": "korenet-sql-san-prod.database.windows.net",
+      "database": "KoreNetProd",
+      "readOnly": true,
+      "productionModified": false,
+      "metadataVisibility": "FULL",
+      "schemaPresent": false,
+      "observedStateTables": [],
+      "requiredTables": [
+        "StateRecords",
+        "StateHistory"
+      ],
+      "schemaReady": false
+    },
+    "registeredSchemaPreparationRunbookObserved": false,
+    "historicalPreparationSourceCommit": "17ab1f3e6e",
+    "stateEnvironmentBindingsObserved": false
+  },
+  "globalPipelineRollout": {
+    "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+    "namespace": "korenet-copilot",
+    "deployment": "globalpipelines",
+    "currentImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:24be6762fd28cd8f8fc8ea1fbe60bb60f43ff3614bdbc6366d6ed778b4bbc845",
+    "targetImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+    "executorBaseline": {
+      "correlationId": "af92dd47-6986-49f1-9dbf-a925ec38550b",
+      "executorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:64abadce05a917323e2911bf1319f6b4511478f1415d212b0bd240c371ce182f",
+      "executorManifestSha256": "551b0960145184f62381b76413a8e86f1f371a63e4f6bfa4981ca2ca578ee8cb",
+      "executorRolloutHandlerSha256": "01aa946848161699492589da86734cd3812f3910c440a110d2f6d3c6e6d3d107",
+      "productionModified": false
+    },
+    "configurationComparison": {
+      "manifestOnlyEnvironment": [],
+      "liveOnlyEnvironment": [
+        "ALPHAOMEGA_ENABLED",
+        "APEX_SOVEREIGN_MODE",
+        "ENHANCED_INTEGRATION",
+        "ENTERPRISE_MODE",
+        "EXPERT_MODE",
+        "GRANDMASTER_MODE",
+        "LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "MILITARY_MODE",
+        "MILITARY_SOVEREIGN_MODE",
+        "OMEGA777_ENABLED",
+        "OMEGA_ULTRA_PRIME_INFINITY_ENABLED",
+        "OMNIVERSAL_WORKLOAD_EXPERT",
+        "ORCHESTRATED_MODE",
+        "ORCHESTRATION_LEVEL",
+        "PRIMEVAL_MODE",
+        "PRIMEVAL_SOVEREIGN_MODE",
+        "QUANTUM_GLOBAL_AUDIT",
+        "QUANTUM_GLOBAL_AUDIT_ENABLED",
+        "QUANTUM_MODE",
+        "SOVEREIGN_APEX_MODE",
+        "WORLD_MODE"
+      ],
+      "changedEnvironmentNames": [],
+      "liveFinancialModeFlags": {
+        "GLOBALPIPELINES_LIVE_EFFECT": "true",
+        "GLOBALPIPELINES_CORE_CYCLES": "true",
+        "SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT": "true",
+        "GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED": "false"
+      },
+      "manifestFinancialModeFlags": {
+        "GLOBALPIPELINES_LIVE_EFFECT": "true",
+        "GLOBALPIPELINES_CORE_CYCLES": "true",
+        "SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT": "true",
+        "GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED": "false"
+      },
+      "serviceAccountEqual": true,
+      "podSecurityContextEqual": true,
+      "productionModified": false
+    },
+    "parametersFile": "C:\\Users\\BryanMaiden\\AppData\\Local\\Temp\\sql-only-deployment-preflight-bc4d1a44fe44477c921cfe94713d42b0\\globalpipelines-rollout.parameters.json",
+    "parameters": {
+      "executionIntentObject": {
+        "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+        "requestedAction": "ROLL_OUT_GLOBALPIPELINES_SHADOW_SERVICE",
+        "movesMoney": false,
+        "financialExecution": false,
+        "verificationOnly": false
+      },
+      "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+      "manifestSha256": "551b0960145184f62381b76413a8e86f1f371a63e4f6bfa4981ca2ca578ee8cb",
+      "execute": true
+    },
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-ROLLOUT-001",
+    "confirmationReceived": false,
+    "approvalEnvelopeMinted": false,
+    "executionAttempted": false,
+    "rollback": "Registered handler snapshots Deployment, Service and SecretProviderClass and restores prior resources on rollout/readiness failure",
+    "executionPrerequisites": [
+      "Exact operator confirmation",
+      "Fresh parameter-bound signed approval envelope",
+      "Fresh passing PNR preflight",
+      "Final live-state/configuration and applicable verification review; no readiness claim while reports are FAIL/UNKNOWN"
+    ]
+  },
+  "verification": {
+    "receiptId": "RCPT-KRN-2026-VS20261020131453",
+    "readOnly": true,
+    "reports": [
+      {
+        "key": "deployment-verification",
+        "status": "FAIL",
+        "evidence": {
+          "notReady": [
+            {
+              "workload": "default/korekyc",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "default/onekore",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "default/settlement-module-settlement",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/afri-commodity-nexus",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/afri-token",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/africa-dashboard",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/autoheal-monitoring",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/balkc-ledger",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/bank-onboarding-enhanced",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/bridge-eth-btc",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/bridge-tron-eth",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/bullion-backed-carbon",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/carbon-credits",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/community-projects-tax",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/deploy-job",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/diamond-certification",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/elite-bank",
+              "desired": 2,
+              "available": 1
+            },
+            {
+              "workload": "korenet/energy-credits",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/ethereum-node",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/form-43-101",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/fux-token",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/gfv-tokens",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/gold-tourism",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/grafana-dashboard",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/green-bonds",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/help-token",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/iot-rfid-tracking",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/kore-jpm-ledger-oracle",
+              "desired": 3,
+              "available": 1
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-blockchainmonitor",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-central-orchestration",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-escrow",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-explorer-backend",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-mlg-anomaly-hunt",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-optimization-engine",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-akskoreneet-sentinel-inbound-worker",
+              "desired": 2,
+              "available": 0
+            },
+            {
+              "workload": "korenet/korenet-api-client",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/morrison",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/nomfc-community",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/physical-storage-network",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/sb-archiver-edge",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/sb-archiver-tail-a",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/sentinel-inbound-worker",
+              "desired": 2,
+              "available": 0
+            },
+            {
+              "workload": "korenet/sentinel-ledger-finality",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/shadow-balancing",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/skr-issuance",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/spot-commodity-exchange",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/sustainable-gold",
+              "desired": 1,
+              "available": 0
+            },
+            {
+              "workload": "korenet/workflow-job",
+              "desired": 1,
+              "available": 0
+            }
+          ],
+          "deployments": 2142,
+          "notReadyCount": 48
+        }
+      },
+      {
+        "key": "publication-verification",
+        "status": "PASS",
+        "evidence": {
+          "published": 772,
+          "ingresses": 772,
+          "withoutAddress": []
+        }
+      },
+      {
+        "key": "search-catalog-export",
+        "status": "PASS",
+        "evidence": {
+          "httpCode": 200,
+          "timeMs": 59,
+          "path": "/api/v1/search/catalog",
+          "expectedRecords": 11,
+          "errorOutput": null,
+          "actualRecords": 11,
+          "domains": [
+            {
+              "domain": "kcm1.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "kcm2.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "treasury.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "swift.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "crm.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "ncd.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "pog.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "trading.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "trading1.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "korebank.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "verify.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:39.701723+02:00",
+              "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+              "correlationId": "e4d3e41f-dad7-4e5c-876d-7489935eb8a5",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            }
+          ],
+          "note": "exports and validates the authoritative Search catalog",
+          "host": "search.korenet.cloud"
+        }
+      },
+      {
+        "key": "search-index-health",
+        "status": "PASS",
+        "evidence": {
+          "httpCode": 200,
+          "timeMs": 42,
+          "path": "/api/v1/search/catalog/health",
+          "expectedRecords": 11,
+          "errorOutput": null,
+          "actualRecords": 11,
+          "domains": [
+            {
+              "domain": "kcm1.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "kcm2.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "treasury.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "swift.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "crm.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "ncd.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "pog.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "trading.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "trading1.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "korebank.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            },
+            {
+              "domain": "verify.korenet.cloud",
+              "indexed": true,
+              "catalogEntryPresent": true,
+              "searchVisible": true,
+              "lastIndexedTimestamp": "2026-10-18T11:27:12.479355+02:00",
+              "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+              "correlationId": "7e018651-fb4e-4e8b-a130-1205c5661688",
+              "searchResultValidatorStatus": "PASS",
+              "errorOutput": null,
+              "status": "PASS"
+            }
+          ],
+          "note": "validates per-domain index and visibility state",
+          "host": "search.korenet.cloud"
+        }
+      },
+      {
+        "key": "search-result-validator",
+        "status": "PASS",
+        "evidence": {
+          "queriesSubmitted": 11,
+          "note": "read-only catalog result validation",
+          "checks": [
+            {
+              "query": "kcm1.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 42,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM1",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "kcm2.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 56,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KCM2",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "treasury.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 54,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TREASURY",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "swift.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 36,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-SWIFT",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "crm.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 48,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-CRM",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "ncd.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 38,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-NCD",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "pog.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 39,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-POG",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "trading.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 35,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "trading1.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 41,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-TRADING1",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "korebank.cloud",
+              "httpCode": 200,
+              "timeMs": 35,
+              "resultCount": 1,
+              "sourceRecordId": "PIPELINE-PROJECT-DOMAIN-KOREBANK",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            },
+            {
+              "query": "verify.korenet.cloud",
+              "httpCode": 200,
+              "timeMs": 38,
+              "resultCount": 1,
+              "sourceRecordId": "KORENET-DOMAIN-VERIFY-PORTAL",
+              "validatorStatus": "PASS",
+              "status": "PASS",
+              "errorOutput": null
+            }
+          ],
+          "readOnly": true,
+          "method": "GET",
+          "host": "search.korenet.cloud",
+          "query": ""
+        }
+      },
+      {
+        "key": "platform-replacement-validation",
+        "status": "UNKNOWN",
+        "evidence": {
+          "requiredTool": "verify.platformReplacementValidationReport",
+          "note": "requires explicit source and target URLs through verify.platformReplacementValidationReport",
+          "evidenceRequired": [
+            "sourceUrl",
+            "targetUrl",
+            "expectedPaths"
+          ]
+        }
+      }
+    ]
+  },
+  "requiredOperatorInputs": [
+    "Exact GlobalPipeline runbook confirmation before any execution",
+    "Actual existing PCF operational tenant identifier, not an inferred Azure tenant",
+    "Approved PCF SQL writer identity/reference, not credentials"
+  ],
+  "remainingWork": [
+    "Governed PCF preparation handler must be published and registered before schema application",
+    "Prepare and verify PCF schema through that approved execution path",
+    "Bind dedicated writer and actual tenant; export and reconcile existing replica-local operational cases before cutover",
+    "Resolve failed deployment verification and UNKNOWN platform replacement evidence without altering certification verdicts",
+    "Remediate outstanding bank-edge and cluster issues from the earlier estate audit"
+  ],
+  "priorCandidateReceipt": "Receipts/health/20261020-sql-only-candidates-68ebc078.json",
+  "receiptRoot": "C:\\Users\\BryanMaiden\\AppData\\Local\\Temp\\sql-only-deployment-preflight-bc4d1a44fe44477c921cfe94713d42b0"
+}

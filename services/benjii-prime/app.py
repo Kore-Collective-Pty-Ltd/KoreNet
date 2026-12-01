@@ -429,12 +429,12 @@ FABRIC = fb.FabricBinding(source=SERVICE)
 # Outbound integration channels (env-gated, best-effort, fail-open):
 #   TEAMS      -> operational alerts to the Teams Workflows webhook
 #   EVENTGRID  -> domain events fanned out to an Azure Event Grid topic
-#   PGREAD     -> read-only SELECT/WITH via the postgres-mcp gate
+#   PGREAD     -> read-only SELECT/WITH via the sql-mcp gate
 # All three are wired into _event_sink / a read endpoint below; when a channel
 # is unconfigured it reports not-wired (never a fabricated "bound").
 TEAMS = bo.TeamsWebhookNotifier()
 EVENTGRID = bo.EventGridPublisher()
-PGREAD = bo.PostgresMcpReader(source=SERVICE)
+PGREAD = bo.SqlMcpReader(source=SERVICE)
 
 
 # VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
@@ -653,7 +653,7 @@ _CONTROL_PLANE_TARGETS = [
     "routeToAgent",
     "EventBus",
     "EventGrid",
-    "postgres-mcp",
+    "sql-mcp",
     "fabric-proxy-mcp",
     "Microsoft Graph",
     "VectorMesh",
@@ -733,18 +733,18 @@ def _controlplane_bindings() -> List[Dict[str, Any]]:
         }
     )
 
-    # postgres-mcp — read-only reads (wired via PGREAD; /api/v1/prime/db/ping).
+    # sql-mcp — read-only reads (wired via PGREAD; /api/v1/prime/db/ping).
     pg = bool(getattr(PGREAD, "configured", False))
     bindings.append(
         {
-            "target": "postgres-mcp",
+            "target": "sql-mcp",
             "role": "read",
             "inProcess": pg,
             "status": "bound" if pg else "not-wired",
             "detail": (
-                "read-only reads via postgres-mcp"
+                "read-only reads via sql-mcp"
                 if pg
-                else "no postgres-mcp/read connection in this process"
+                else "no sql-mcp/read connection in this process"
             ),
         }
     )
@@ -840,9 +840,9 @@ def controlplane_bindings(correlationId: Optional[str] = None) -> Dict[str, Any]
 
 @app.get("/api/v1/prime/db/ping")
 def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
-    """Read-only liveness read through the postgres-mcp gate (SELECT 1).
+    """Read-only liveness read through the sql-mcp gate (SELECT 1).
 
-    Proves the postgres-mcp read binding is genuinely functional (not just a
+    Proves the sql-mcp read binding is genuinely functional (not just a
     report flag): performs a real read-only round-trip. Never mutates.
     """
     cid = correlationId or str(uuid.uuid4())
@@ -850,12 +850,12 @@ def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
         return {
             "ok": False,
             "correlationId": cid,
-            "reason": "POSTGRES_MCP_URL not configured",
+            "reason": "SQL_MCP_URL not configured",
         }
     try:
         res = PGREAD.ping(correlation_id=cid)
         return {"ok": True, "correlationId": cid, "postgres": res}
-    except bo.PostgresMcpError as exc:
+    except bo.SqlMcpError as exc:
         _event_sink(
             {
                 "eventType": "postgres.read_failed",
@@ -2170,6 +2170,14 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
 # ---------------------------------------------------------------- Q.U.E.S.T. Part 3 — Diagnostics
 
 
+# ── QUEST Liquidity providers (read-only, sql-mcp gate) ──────────────────────
+# Chain-vs-bank balance probes backed by exchange.verified_balances through the
+# sql-mcp SELECT-only gate (see qd.verified_balance_providers). The sentinel
+# account aggregates estate-wide; named accounts scope to custody_account_id.
+# Unconfigured reader / missing rows fail closed inside the Liquidity layer.
+_QUEST_CHAIN_BALANCE, _QUEST_BANK_BALANCE = qd.verified_balance_providers(PGREAD)
+
+
 class QuestDiagReq(BaseModel):
     account: str = "QUEST_DIAGNOSTIC"
     corridors: Optional[List[str]] = None
@@ -2203,6 +2211,8 @@ def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
         corridors=req.corridors,
         account=req.account,
         fail_fast=req.fail_fast,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     return result.to_dict()
 
@@ -2222,6 +2232,8 @@ def quest_diagnose_quick() -> Dict[str, Any]:
         notify_failure=_alert_diagnostic_failure,
         chain=CHAIN,
         mesh=MESH,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     # return 503 if any layer failed so k8s probes can act on it
     if not result.passed:

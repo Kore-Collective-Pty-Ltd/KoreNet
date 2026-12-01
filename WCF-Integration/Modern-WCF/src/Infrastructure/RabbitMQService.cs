@@ -5,6 +5,18 @@ using System.Text.Json;
 
 namespace KoreNet.WCF.Infrastructure;
 
+/// <summary>
+/// Message-bus publish/health contract (Azure Service Bus topic transport).
+/// The interface was referenced across Infrastructure/Services/Program but
+/// never declared — declared here so the project compiles.
+/// </summary>
+public interface IRabbitMQService
+{
+    Task PublishAsync<T>(string routingKey, T message);
+    bool IsConnected();
+    Task<bool> HealthCheckAsync();
+}
+
 public class RabbitMQService : IRabbitMQService, IAsyncDisposable
 {
     private readonly ILogger<RabbitMQService> _logger;

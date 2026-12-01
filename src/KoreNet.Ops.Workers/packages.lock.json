@@ -625,24 +625,6 @@
         "resolved": "1.0.0",
         "contentHash": "N4KeF3cpcm1PUHym1RmakkzfkEv3GRMyofVv40uXsQhCQeglr2OHNcUk2WOG51AKpGO8ynGpo9M/kFXSzghwug=="
       },
-      "Npgsql": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA==",
-        "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.0"
-        }
-      },
-      "Npgsql.EntityFrameworkCore.PostgreSQL": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[10.0.0, 11.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.0, 11.0.0)",
-          "Npgsql": "10.0.0"
-        }
-      },
       "System.ClientModel": {
         "type": "Transitive",
         "resolved": "1.10.0",
@@ -719,9 +701,7 @@
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.config": {
@@ -748,7 +728,7 @@
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.genesisfinalization.host": {
@@ -765,12 +745,12 @@
           "KoreNet.Config": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Application": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.ops.domain": {
@@ -787,23 +767,22 @@
           "Microsoft.Extensions.Http": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
-          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )"
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "[10.0.3, )"
         }
       },
-      "korenet.persistence.postgres": {
+      "korenet.persistence.sqlserver": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.postgenesisverification.application": {
@@ -814,14 +793,13 @@
           "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.postgenesisverification.host": {
@@ -840,8 +818,8 @@
           "KoreNet.PostGenesisVerification.Application": "[7.7.7, )",
           "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
+          "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )"
         }
       },
       "korenet.pregenesisreadiness.application": {
@@ -855,7 +833,7 @@
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
@@ -869,14 +847,14 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )",
           "KoreNet.PreGenesisReadiness.Application": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.shared.contracts": {

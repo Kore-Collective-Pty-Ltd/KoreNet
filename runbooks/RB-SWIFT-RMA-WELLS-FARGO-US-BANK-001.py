@@ -433,7 +433,8 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--confirm",
-        required=True,
+        required=False,
+        default=os.environ.get("KORENET_CONFIRMATION_PHRASE", ""),
         help=(
             f"Exact confirmation phrase required: "
             f'"{CONFIRMATION_PHRASE}"'

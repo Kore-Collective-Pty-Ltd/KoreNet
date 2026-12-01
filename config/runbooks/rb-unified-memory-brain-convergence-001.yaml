@@ -1,6 +1,6 @@
 runbookId: RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001
 title: Unified Memory and Brain Layer Immutable Convergence
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE_GOVERNED_DEPLOYMENT
 risk: HIGH
 registration:
@@ -12,7 +12,9 @@ registration:
 execution:
   path: governed-github-workflow
   workflow: .github/workflows/unified-memory-brain-convergence.yml
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   idempotent: true
   fixedNamespace: korenet-copilot
   fixedDeployments:

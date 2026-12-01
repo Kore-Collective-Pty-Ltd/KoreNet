@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Multi-Bank Treasury NCD Transfer Orchestration - Comprehensive Settlement
 --------------------------------------------------------------------------
@@ -1120,7 +1123,7 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> List[Dict[str, Any
                 {
                     "target": target,
                     "status": (
-                        "DELIVERED"
+                        "UNVERIFIED"
                         if response.status_code in [200, 201, 202]
                         else "SUBMITTED"
                     ),
@@ -1964,7 +1967,7 @@ class MultiBankNCDOrchestrator:
             ["Timestamp:", str(int(self.timestamp.timestamp()))],
             ["LICK Variants:", f"{len(LICK_VARIANTS)} validated"],
             ["ULL Broadcast:", f"{len(ULL_BROADCAST_TARGETS)} targets"],
-            ["Status:", "VERIFIED & LISTED ON CLEARSTREAM"],
+            ["Status:", "UNVERIFIED & LISTED ON CLEARSTREAM"],
         ]
 
         verification_table = Table(verification_data, colWidths=[50 * mm, 100 * mm])
@@ -2025,7 +2028,7 @@ class MultiBankNCDOrchestrator:
                     self.bank_results.append(
                         {
                             "bank": bank["bank_name"],
-                            "status": "SUCCESS",
+                            "status": "NOT_EVIDENCED",
                             "ncd_id": result["ncd_id"],
                             "isin": result["isin"],
                         }

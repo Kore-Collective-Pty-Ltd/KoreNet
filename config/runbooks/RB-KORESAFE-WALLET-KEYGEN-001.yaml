@@ -1,0 +1,76 @@
+# RB-KORESAFE-WALLET-KEYGEN-001 — Provision new KoreSafe wallet
+# Prerequisite for RB-EMERGENCY-DISBURSE-50M-001 leg B4 (10M USDT destination).
+#
+# Creates a secp256k1 keypair, stores the private key non-exportable in
+# koreconfigsa Key Vault, binds the derived EVM address to a KoreSafe vault
+# record, and owner-seals the binding. Until all steps complete the wallet
+# does not exist and no funds may be sent — an address on paper is not a wallet.
+runbookId: RB-KORESAFE-WALLET-KEYGEN-001
+title: KoreSafe Wallet Keygen + Vault Binding (Emergency Disburse B4)
+version: "1.0.0"
+status: STAGED
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORESAFE-WALLET-KEYGEN-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: true
+  directExecutionSupported: true
+  implementationStatus: STAGED
+  preparationApproved: false
+  executionApproved: false
+  production: true
+  blockedReason: >-
+    Creates live key material. Fails closed until owner confirms wallet
+    parameters (chain, label, multisig posture) via confirmation phrase.
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false           # creates custody only — no funds move
+  genesisActivation: false
+  registryMutation: true      # new vault/wallet record in fabric
+  secretMutation: true        # new key material into koreconfigsa
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+
+wallet:
+  label: KORESAFE-WALLET-B4-20261011
+  chain: ethereum-mainnet
+  standard: ERC20
+  intendedAssets: [USDT]
+  keygen:
+    algorithm: secp256k1
+    storage: koreconfigsa Key Vault — non-exportable, genesis signer policy
+    derivation: "address = keccak256(pubkey)[12:] — EIP-55 checksummed"
+  custody:
+    signingModel: "Key Vault sign() only — raw key never exported, never in env/logs"
+    multisig: inherit KoreSafe vault threshold (3-of-N authorized signers)
+  binding:
+    vaultRecord: "fabric.Vaults row — VaultType KoreSafe, IsLocked=false until sealed"
+    sealRequired: "owner-sealed address binding (evidence pack hash)"
+
+phases:
+  preflight:
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - keyvault_access_verified        # secrets/set + crypto sign on koreconfigsa
+  execute:
+    steps:
+      - "Generate secp256k1 keypair inside Key Vault (CreateKey, non-exportable)"
+      - "Derive EVM address; record address + key name (never the key itself)"
+      - "Create fabric.Vaults binding row + PairedWallets=[new address]"
+      - "Owner seal: address + keyref + timestamp hashed into evidence pack"
+  postflight:
+    emits:
+      - wallet_address_record       # the ONLY thing that leaves this runbook
+      - keyvault_reference          # key name + vault URI, no material
+      - evidence_pack
+      - audit_event
+
+environment:
+  auditTopic: korenet-vault-errors
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence

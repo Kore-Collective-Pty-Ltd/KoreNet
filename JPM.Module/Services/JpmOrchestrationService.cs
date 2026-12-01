@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.SettlementTruth;
 using JPM.Module.Models;
 using System.Security.Cryptography;
 
@@ -58,6 +59,33 @@ namespace JPM.Module.Services
             var uetr = Guid.NewGuid().ToString();
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}".Substring(0, 35);
 
+            // TRUTH CONTROL: payment-identity dedupe — the same payment can
+            // never execute twice across retries, concurrent callers,
+            // delayed callbacks or failover. The instruction hash binds
+            // debit/credit accounts, credit bank BIC, amount, currency,
+            // payment type, purpose and remittance; ambiguous outcomes are
+            // marked indeterminate and block resubmission until resolved.
+            var jpmExecutionId = $"JPM-PAY-{Guid.NewGuid():N}";
+            var jpmIdentity = JpmTruthGuards.PaymentIdentityFor(request);
+            var jpmGate = await JpmTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(jpmIdentity, JpmTruthGuards.InstructionHashFor(request)),
+                jpmExecutionId, "JPM-MODULE", ct);
+            if (!jpmGate.Granted)
+            {
+                _logger.LogWarning(
+                    "[JPM-ORCHESTRATION] Payment blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                    jpmIdentity, jpmGate.Code, jpmGate.Detail);
+                return new JpmPaymentResponse
+                {
+                    Success = false,
+                    InstructionId = instructionId,
+                    UETR = uetr,
+                    Status = "DUPLICATE_BLOCKED",
+                    Message = "Duplicate payment execution blocked",
+                    Error = $"Duplicate execution blocked: {jpmGate.Code}"
+                };
+            }
+
             try
             {
                 _logger.LogInformation("[JPM-ORCHESTRATION] Processing payment {InstructionId} for {Amount} {Currency}",
@@ -67,6 +95,7 @@ namespace JPM.Module.Services
                 var isValid = await ValidatePaymentAsync(request, ct);
                 if (!isValid)
                 {
+                    await JpmTruthGuards.DuplicateExecutions.MarkFailedAsync(jpmExecutionId, ct);
                     return new JpmPaymentResponse
                     {
                         Success = false,
@@ -82,6 +111,7 @@ namespace JPM.Module.Services
                 if (complianceInfo.SanctionsScreeningStatus == "BLOCKED" || complianceInfo.OfacScreeningResult != "CLEAR")
                 {
                     _logger.LogWarning("[JPM-ORCHESTRATION] Payment {InstructionId} blocked by compliance", instructionId);
+                    await JpmTruthGuards.DuplicateExecutions.MarkFailedAsync(jpmExecutionId, ct);
                     return new JpmPaymentResponse
                     {
                         Success = false,
@@ -92,8 +122,9 @@ namespace JPM.Module.Services
                     };
                 }
 
-                // Step 3: Create payment instruction
-                var paymentInstruction = await CreatePaymentInstructionAsync(request, ct);
+                // Step 3: Create payment instruction (core path — the
+                // payment-identity dedupe gate already ran at entry)
+                var paymentInstruction = await CreatePaymentInstructionCoreAsync(request, ct);
                 paymentInstruction.ComplianceInfo = complianceInfo;
 
                 // Step 4: Generate PACS.008 message
@@ -113,6 +144,7 @@ namespace JPM.Module.Services
                 if (!ledgerResult.Success)
                 {
                     _logger.LogError("[JPM-ORCHESTRATION] Ledger posting failed for {InstructionId}", instructionId);
+                    await JpmTruthGuards.DuplicateExecutions.MarkFailedAsync(jpmExecutionId, ct);
                     return new JpmPaymentResponse
                     {
                         Success = false,
@@ -151,6 +183,16 @@ namespace JPM.Module.Services
 
                 _logger.LogInformation("[JPM-ORCHESTRATION] Payment {InstructionId} processed successfully", instructionId);
 
+                // TRUTH CONTROL: ledger acceptance is TransportAck evidence
+                // only — never beneficiary credit or end-to-end completion.
+                // The response status "ACCEPTED" is a non-terminal
+                // acknowledgement, not a settlement claim.
+                await JpmTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, jpmIdentity, request.Amount,
+                    request.Currency, "JPM-LEDGER", instructionId, uetr, ct);
+                await JpmTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    jpmExecutionId, instructionId, ct);
+
                 return new JpmPaymentResponse
                 {
                     Success = true,
@@ -169,6 +211,11 @@ namespace JPM.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[JPM-ORCHESTRATION] Error processing payment {InstructionId}", instructionId);
+                // TRUTH CONTROL: an exception after submission may be an
+                // ambiguous outcome — mark indeterminate so resubmission is
+                // blocked until resolved with evidence.
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    jpmExecutionId, CancellationToken.None);
                 throw;
             }
         }
@@ -437,6 +484,42 @@ namespace JPM.Module.Services
         }
 
         public async Task<JpmPaymentInstruction> CreatePaymentInstructionAsync(JpmPaymentRequest request, CancellationToken ct = default)
+        {
+            // TRUTH CONTROL: the standalone instruction endpoint (reached
+            // directly from JpmController payment/instruction) gets the same
+            // payment-identity dedupe as ProcessPaymentAsync — the same
+            // payment can never be instructed twice across retries,
+            // concurrent callers, delayed callbacks or failover.
+            var instructionExecutionId = $"JPM-INSTR-{Guid.NewGuid():N}";
+            var instructionIdentity = JpmTruthGuards.PaymentIdentityFor(request);
+            var instructionGate = await JpmTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(instructionIdentity, JpmTruthGuards.InstructionHashFor(request)),
+                instructionExecutionId, "JPM-MODULE", ct);
+            if (!instructionGate.Granted)
+            {
+                _logger.LogWarning(
+                    "[JPM-ORCHESTRATION] Instruction creation blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                    instructionIdentity, instructionGate.Code, instructionGate.Detail);
+                throw new InvalidOperationException(
+                    $"[JPM-ORCHESTRATION] Duplicate payment instruction blocked: {instructionGate.Code}");
+            }
+
+            try
+            {
+                var instruction = await CreatePaymentInstructionCoreAsync(request, ct);
+                await JpmTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    instructionExecutionId, instruction?.InstructionId ?? instructionIdentity, ct);
+                return instruction;
+            }
+            catch (Exception)
+            {
+                await JpmTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    instructionExecutionId, CancellationToken.None);
+                throw;
+            }
+        }
+
+        private async Task<JpmPaymentInstruction> CreatePaymentInstructionCoreAsync(JpmPaymentRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("[JPM-ORCHESTRATION] Creating payment instruction for {Amount} {Currency}", request.Amount, request.Currency);
             

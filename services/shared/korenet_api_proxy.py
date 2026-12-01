@@ -1,6 +1,6 @@
 """Proxy dashboard POST APIs to live KoreNet.API."""
 from __future__ import annotations
-import os, uuid
+import base64, hashlib, hmac, json, os, time, uuid
 from typing import Any, Dict, Optional
 import requests
 from flask import Response, jsonify
@@ -17,7 +17,50 @@ def api_v1(path: str) -> str:
         return f"{api_root()}{path}"
     return f"{api_root()}/api/v1{path}"
 
-def service_headers() -> Dict[str, str]:
+# ── LICK request signing ──────────────────────────────────────────────────────
+# Mirrors the KoreNet.API verifier (KoreNet.API/Program.cs +
+# Common.Fabric/Security/LickKeyService.cs + LickHmac.cs):
+#   x-lick-sig = HMAC-SHA256(keyBytes, canonical(body) + "\n" + ts) as lowercase hex
+#   keyBytes  = Convert.FromBase64String(secret), UTF-8 bytes on failure
+#   ts        = the literal header value sent (ms epoch string here)
+#   canonical = compact JSON re-serialisation of the body, "" for empty bodies
+
+def _lick_key_bytes() -> Optional[bytes]:
+    for name in ("LICK__HmacKey", "UNIVERSAL_LICK_HMAC_KEY", "KORE_LICK_HMAC_KEY", "LICK_HMAC_KEY"):
+        raw = os.environ.get(name, "").strip()
+        if not raw:
+            continue
+        try:
+            return base64.b64decode(raw, validate=True)
+        except Exception:
+            return raw.encode("utf-8")
+    return None
+
+def _lick_canonical(body: Optional[Any]) -> str:
+    if body is None:
+        return ""
+    text = body if isinstance(body, str) else json.dumps(body, separators=(",", ":"))
+    if not text.strip():
+        return ""
+    try:
+        return json.dumps(json.loads(text), separators=(",", ":"))
+    except Exception:
+        return text.strip()
+
+def lick_headers(body: Optional[Any] = None) -> Dict[str, str]:
+    key = _lick_key_bytes()
+    if key is None:
+        return {}
+    ts = str(int(time.time()))
+    canonical = _lick_canonical(body)
+    sig = hmac.new(key, (canonical + "\n" + ts).encode("utf-8"), hashlib.sha256).hexdigest()
+    headers = {"x-lick-ts": ts, "x-lick-sig": sig}
+    signer = os.environ.get("LICK__SIGNER", "").strip() or os.environ.get("SERVICE_NAME", "").strip()
+    if signer:
+        headers["x-lick-signer"] = signer
+    return headers
+
+def service_headers(body: Optional[Any] = None) -> Dict[str, str]:
     headers = {"Content-Type": "application/json", "Accept": "application/json",
                "X-Correlation-Id": os.environ.get("CORRELATION_ID") or uuid.uuid4().hex}
     for env_name in ("KORENET_SERVICE_SECRET", "KORENET_SERVICE_KEY", "X-KoreNet-Service-Key"):
@@ -28,12 +71,13 @@ def service_headers() -> Dict[str, str]:
     bearer = os.environ.get("KORENET_BEARER_TOKEN", "").strip()
     if bearer:
         headers["Authorization"] = f"Bearer {bearer}"
+    headers.update(lick_headers(body))
     return headers
 
 def proxy_json(method: str, api_path: str, body: Optional[Dict[str, Any]] = None, *, timeout: int = 60):
     url = api_v1(api_path)
     try:
-        response = requests.request(method.upper(), url, json=body, headers=service_headers(), timeout=timeout)
+        response = requests.request(method.upper(), url, json=body, headers=service_headers(body), timeout=timeout)
     except requests.RequestException as exc:
         return jsonify({"success": False, "error": "UPSTREAM_UNAVAILABLE", "detail": str(exc), "upstream": url}), 503
     return Response(response.content, status=response.status_code, content_type=response.headers.get("Content-Type", "application/json"))
@@ -83,7 +127,7 @@ async def proxy_to_korenet_api(
     import httpx  # optional dep — only required when proxy is actually used
 
     url = api_v1(path)
-    headers = service_headers()
+    headers = service_headers(body)
     async with httpx.AsyncClient(timeout=timeout) as client:
         try:
             resp = await client.request(method.upper(), url, json=body, headers=headers)

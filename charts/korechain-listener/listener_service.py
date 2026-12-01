@@ -23,14 +23,15 @@ Optional:
   KORE_RELAYER_MAX_BLOCKS_PER_TICK, KORE_RELAYER_READY_STALE_S (default 60),
   PORT (default 80), LOG_LEVEL (default INFO)
 """
-import os
-import time
 import logging
+import os
 import threading
+import time
 from typing import Any, Dict
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from security import FleetSecurity, install_fleet_security
 from uvicorn import run
 
 log_level = os.getenv("LOG_LEVEL", "INFO").upper()
@@ -38,6 +39,24 @@ logging.basicConfig(level=getattr(logging, log_level, logging.INFO))
 logger = logging.getLogger("korechain-listener")
 
 app = FastAPI(title="KoreChain Listener Service", version="7.7.7")
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+    )
+    response.headers.setdefault(
+        "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+    )
+    return response
+
+
+install_fleet_security(app, FleetSecurity("korechain-listener", "KORECHAIN_LISTENER"))
 
 _READY_STALE_S = float(os.getenv("KORE_RELAYER_READY_STALE_S", "60"))
 _POLL_S = float(os.getenv("KORE_RELAYER_POLL_INTERVAL_S", "3"))
@@ -62,9 +81,11 @@ def _load_relayer_class():
     # not-ready state instead of crash-looping the whole web server.
     try:
         from lockmint_relayer import LockMintRelayer  # flat copy inside image
+
         return LockMintRelayer
     except ImportError:
         from korenet_infrastructure.bridges.lockmint_relayer import LockMintRelayer
+
         return LockMintRelayer
 
 
@@ -78,7 +99,9 @@ def _relayer_loop() -> None:
             with _state_lock:
                 _state["relayer_constructed"] = True
                 _state["construct_error"] = None
-            logger.info("LockMintRelayer constructed from environment; entering poll loop")
+            logger.info(
+                "LockMintRelayer constructed from environment; entering poll loop"
+            )
             break
         except Exception as exc:  # RelayerError, missing deps, RPC connectivity
             with _state_lock:

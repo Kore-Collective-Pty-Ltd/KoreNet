@@ -2,10 +2,12 @@
 Universal Visibility (UV) Service — KoreNet Production
 Provides omni-visibility of transaction status across rails, ledger, and UV sources.
 Fail-closed: refuses to start without DATABASE_CONNECTION_STRING.
+Targets Azure SQL / SQL Server via pyodbc (PostgreSQL retired).
 """
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import json
@@ -15,7 +17,6 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-import asyncpg
 import uvicorn
 from fastapi import FastAPI, HTTPException, Path, Query
 from fastapi.responses import JSONResponse
@@ -28,13 +29,30 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 DATABASE_CONNECTION_STRING = os.environ.get("DATABASE_CONNECTION_STRING") or \
                              os.environ.get("FABRIC_DB_CONNECTION_STRING") or \
-                             os.environ.get("POSTGRES_CONNECTION_STRING")
+                             os.environ.get("KORENET_SQL_CONNECTION_STRING") or \
+                             os.environ.get("SQL_CONNECTION_STRING") or \
+                             os.environ.get("ConnectionStrings__SqlConnection") or \
+                             os.environ.get("ConnectionStrings__FabricSqlDb") or \
+                             os.environ.get("ConnectionStrings__KoreNetDb") or \
+                             ""
+
+if not DATABASE_CONNECTION_STRING and os.environ.get("SQL_SERVER", "").strip():
+    # SQL_SERVER + SQL_DATABASE pair (Entra token auth handled by pyodbc layer
+    # when no UID/PWD is present).
+    _srv = os.environ["SQL_SERVER"].strip()
+    if not _srv.lower().startswith("tcp:"):
+        _srv = f"tcp:{_srv}"
+    if "," not in _srv:
+        _srv = f"{_srv},1433"
+    _db = os.environ.get("SQL_DATABASE", "").strip() or "KoreNetProd"
+    DATABASE_CONNECTION_STRING = f"Server={_srv};Database={_db};Encrypt=yes"
 
 if not DATABASE_CONNECTION_STRING:
     raise RuntimeError(
         "[UV-FATAL] DATABASE_CONNECTION_STRING is required. "
         "Refusing to start without real database connectivity. "
-        "Set DATABASE_CONNECTION_STRING or FABRIC_DB_CONNECTION_STRING env var."
+        "Set DATABASE_CONNECTION_STRING, FABRIC_DB_CONNECTION_STRING or "
+        "KORENET_SQL_CONNECTION_STRING env var."
     )
 
 LICK_HMAC_KEY_RAW = os.environ.get("LICK__HmacKey") or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
@@ -72,15 +90,147 @@ app = FastAPI(
     version="77.7.7",
 )
 
-_db_pool: Optional[asyncpg.Pool] = None
+def _pyodbc_connstr(raw: str) -> str:
+    """Convert an ADO-style or ODBC SQL connstring into a pyodbc connstr.
+
+    Prefers the canonical parser in korenet_infrastructure when the package is
+    importable; otherwise applies a minimal local ADO->ODBC conversion so the
+    service still fails closed on malformed strings when deployed standalone.
+    """
+    try:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            format_pyodbc_connstr,
+        )
+
+        return format_pyodbc_connstr(raw)
+    except ImportError:
+        pass
+    raw = (raw or "").strip()
+    if not raw:
+        raise RuntimeError("[UV-FATAL] empty SQL connection string")
+    if "DRIVER=" in raw.upper():
+        return raw  # already an ODBC connstr
+    params: Dict[str, str] = {}
+    for pair in raw.split(";"):
+        pair = pair.strip()
+        if not pair or "=" not in pair:
+            continue
+        k, _, v = pair.partition("=")
+        params[k.strip().lower()] = v.strip()
+    server = params.get("server") or params.get("host") or params.get("data source")
+    if not server:
+        raise RuntimeError(
+            "[UV-FATAL] SQL connection string has no Server= component"
+        )
+    if not server.lower().startswith("tcp:"):
+        server = f"tcp:{server}"
+    if "," not in server:
+        server = f"{server},1433"
+    database = params.get("database") or params.get("initial catalog") or "KoreNetProd"
+    driver = os.environ.get("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 18 for SQL Server")
+    parts = [
+        f"DRIVER={{{driver}}}",
+        f"SERVER={server}",
+        f"DATABASE={database}",
+    ]
+    uid = params.get("user id") or params.get("uid") or params.get("user")
+    if uid:
+        parts.append(f"UID={uid}")
+        parts.append(f"PWD={params.get('password') or params.get('pwd') or ''}")
+    auth = params.get("authentication")
+    if auth:
+        parts.append(f"Authentication={auth.replace(' ', '')}")
+    parts.append("Encrypt=yes")
+    parts.append("Connection Timeout=15")
+    return ";".join(parts)
+
+
+def _db_connect():
+    """Open a pyodbc connection (fail-closed)."""
+    import pyodbc
+
+    return pyodbc.connect(_pyodbc_connstr(DATABASE_CONNECTION_STRING), autocommit=False)
+
+
+class _AsyncSqlConn:
+    """Asyncpg-shaped async facade over a pyodbc connection."""
+
+    def __init__(self, conn) -> None:
+        self._conn = conn
+
+    def _run(self, sql: str, params):
+        cur = self._conn.cursor()
+        cur.execute(sql, *params)
+        return cur
+
+    async def fetch(self, sql: str, *params):
+        def _fetch():
+            cur = self._run(sql, params)
+            cols = [c[0] for c in cur.description] if cur.description else []
+            return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+        return await asyncio.to_thread(_fetch)
+
+    async def fetchrow(self, sql: str, *params):
+        rows = await self.fetch(sql, *params)
+        return rows[0] if rows else None
+
+    async def fetchval(self, sql: str, *params):
+        row = await self.fetchrow(sql, *params)
+        if not row:
+            return None
+        return next(iter(row.values()))
+
+    async def execute(self, sql: str, *params):
+        def _exec():
+            cur = self._run(sql, params)
+            self._conn.commit()
+            return cur.rowcount
+
+        return await asyncio.to_thread(_exec)
+
+    async def close(self):
+        await asyncio.to_thread(self._conn.close)
+
+
+class _SqlPool:
+    """asyncpg-pool-compatible facade; opens a fresh pyodbc conn per acquire."""
+
+    def acquire(self):
+        pool = self
+
+        class _Acquire:
+            async def __aenter__(self) -> _AsyncSqlConn:
+                self._conn = _AsyncSqlConn(await asyncio.to_thread(_db_connect))
+                return self._conn
+
+            async def __aexit__(self, *exc) -> None:
+                try:
+                    if exc[0] is not None:
+                        await asyncio.to_thread(self._conn._conn.rollback)
+                finally:
+                    await self._conn.close()
+
+        return _Acquire()
+
+    async def close(self) -> None:
+        return None
+
+
+_db_pool: Optional[_SqlPool] = None
 
 
 @app.on_event("startup")
 async def startup() -> None:
     global _db_pool
     logger.info("[UV] Connecting to database...")
-    _db_pool = await asyncpg.create_pool(DATABASE_CONNECTION_STRING, min_size=2, max_size=10)
-    logger.info("[UV] Database pool established.")
+    _db_pool = _SqlPool()
+    # Fail fast at startup: probe the connection once so a bad connstring is
+    # surfaced immediately rather than on first request.
+    probe = _db_pool.acquire()
+    conn = await probe.__aenter__()
+    await probe.__aexit__(None, None, None)
+    logger.info("[UV] Database connectivity established.")
 
 
 @app.on_event("shutdown")
@@ -156,7 +306,7 @@ async def get_transaction_status(
     async with _db_pool.acquire() as conn:
         row = await conn.fetchrow(
             """
-            SELECT
+            SELECT TOP 1
                 t.uetr,
                 t.status,
                 t.rails_status,
@@ -170,8 +320,7 @@ async def get_transaction_status(
                 t.created_at,
                 t.settled_at
             FROM uv_transaction_visibility t
-            WHERE t.uetr = $1
-            LIMIT 1
+            WHERE t.uetr = ?
             """,
             uetr,
         )
@@ -218,19 +367,16 @@ async def list_transactions(
 
     conditions = []
     params: List[Any] = []
-    idx = 1
 
     if status:
-        conditions.append(f"status = ${idx}")
+        conditions.append("status = ?")
         params.append(status.upper())
-        idx += 1
     if corridor:
-        conditions.append(f"corridor = ${idx}")
+        conditions.append("corridor = ?")
         params.append(corridor)
-        idx += 1
 
     where_clause = "WHERE " + " AND ".join(conditions) if conditions else ""
-    params.extend([limit, offset])
+    params.extend([offset, limit])
 
     async with _db_pool.acquire() as conn:
         rows = await conn.fetch(
@@ -240,7 +386,7 @@ async def list_transactions(
             FROM uv_transaction_visibility
             {where_clause}
             ORDER BY created_at DESC
-            LIMIT ${idx} OFFSET ${idx + 1}
+            OFFSET (?) ROWS FETCH NEXT (?) ROWS ONLY
             """,
             *params,
         )
@@ -298,7 +444,7 @@ async def get_visibility_summary() -> JSONResponse:
         diverged = await conn.fetchval(
             """
             SELECT COUNT(*) FROM uv_transaction_visibility
-            WHERE rails_status IS DISTINCT FROM ledger_status
+            WHERE rails_status <> ledger_status
               AND rails_status IS NOT NULL
               AND ledger_status IS NOT NULL
             """

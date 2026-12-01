@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive documentation for Hire One Vet 20B USD Sovereign Vault
 Includes: Black screen PNG, Ledger proof of funds, JP Morgan certificate, 
@@ -980,7 +983,7 @@ def generate_ssi_documentation_pdf():
         ["Custodian", CUSTODIAN],
         ["Organization Type", ORGANIZATION_TYPE.replace('_', ' ').title()],
         ["Jurisdiction", JURISDICTION],
-        ["KoreID Registration", "COMPLETED"],
+        ["KoreID Registration", "NOT_EVIDENCED"],
         ["KoreDNA Profile", "ACTIVE"],
     ]
     

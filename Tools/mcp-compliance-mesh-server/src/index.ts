@@ -36,6 +36,7 @@ const JWT_ISSUANCE_URL = (process.env['JWT_ISSUANCE_URL'] ?? 'http://jwt-issuanc
 const ACM_JWT_AUDIENCE = process.env['ACM_JWT_AUDIENCE'] ?? 'korenet-fleet';
 const ACM_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-compliance-mesh';
 const JWT_ISSUANCE_TIMEOUT_MS = parseInt(process.env['JWT_ISSUANCE_TIMEOUT_MS'] ?? '5000', 10);
+const JWT_ISSUANCE_CALLER_TOKEN_FILE = process.env['JWT_ISSUANCE_CALLER_TOKEN_FILE'] ?? '/var/run/secrets/korenet/jwt-issuance/token';
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -47,6 +48,7 @@ async function getBearerToken(): Promise<string> {
     subject: ACM_JWT_SUBJECT,
     audience: ACM_JWT_AUDIENCE,
     timeoutMs: JWT_ISSUANCE_TIMEOUT_MS,
+    callerTokenFile: JWT_ISSUANCE_CALLER_TOKEN_FILE,
   });
 }
 

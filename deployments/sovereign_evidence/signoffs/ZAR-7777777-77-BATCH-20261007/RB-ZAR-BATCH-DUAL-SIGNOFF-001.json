@@ -1,0 +1,663 @@
+{
+  "runbookId": "RB-ZAR-BATCH-DUAL-SIGNOFF-001",
+  "recordedAt": "2026-10-07T14:25:31.263166+00:00",
+  "attestationBasis": "reply-email: zaheer@korenet.cloud 10:57:53Z + guy@korenet.cloud 11:00:42Z on 2026-10-07, conversation JawUGPCLLhGrLJiClLn76Y",
+  "maker": "bryan@korenet.cloud",
+  "legs": [
+    {
+      "kore_id": "MAIDEN-BRYAN",
+      "uetr": "6f382472-a59b-4f0a-8f7d-7a51fced4620",
+      "label": "Bryan Wayne Maiden \u2014 FNB SAMOS",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "d50c0da5-b752-4349-82e1-61f787be76aa",
+            "requestId": "d50c0da5-b752-4349-82e1-61f787be76aa",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:24:53.3016334Z",
+            "expiresAt": "2026-10-10T14:24:53.3017599Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63143136273",
+            "beneficiaryAccount": "63143136273",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:24:53Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:24:58Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "d50c0da5-b752-4349-82e1-61f787be76aa",
+            "requestId": "d50c0da5-b752-4349-82e1-61f787be76aa",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:24:53.3016334Z",
+            "expiresAt": "2026-10-10T14:24:53.3017599Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63143136273",
+            "beneficiaryAccount": "63143136273",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:24:53Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:24:58Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:24:58Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "d50c0da5-b752-4349-82e1-61f787be76aa",
+          "requestId": "d50c0da5-b752-4349-82e1-61f787be76aa",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:24:53.3016334Z",
+          "expiresAt": "2026-10-10T14:24:53.3017599Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "kcsa_vault",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "63143136273",
+          "beneficiaryAccount": "63143136273",
+          "amount": "7777777.77",
+          "currency": "ZAR",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:24:53Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "d50c0da5-b752-4349-82e1-61f787be76aa"
+    },
+    {
+      "kore_id": "KORE-CHAIN-PTY-LTD",
+      "uetr": "b2c4d6e8-1a3b-4c5d-9e7f-0a1b2c3d4e5f",
+      "label": "Kore Chain (Pty) Ltd \u2014 FNB SAMOS",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+            "requestId": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:24:59.7915195Z",
+            "expiresAt": "2026-10-10T14:24:59.7915238Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63193784006",
+            "beneficiaryAccount": "63193784006",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:24:59Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:04Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+            "requestId": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:24:59.7915195Z",
+            "expiresAt": "2026-10-10T14:24:59.7915238Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63193784006",
+            "beneficiaryAccount": "63193784006",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:24:59Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:04Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:25:04Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+          "requestId": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:24:59.7915195Z",
+          "expiresAt": "2026-10-10T14:24:59.7915238Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "kcsa_vault",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "63193784006",
+          "beneficiaryAccount": "63193784006",
+          "amount": "7777777.77",
+          "currency": "ZAR",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:24:59Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "c1a9ca48-70ab-4381-b26a-629fd1fc8a6e"
+    },
+    {
+      "kore_id": "BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001",
+      "uetr": "9f1e7c3a-2b4d-4e5f-8a6b-0c1d2e3f4a5b",
+      "label": "Delta Resorts \u2014 Bank of Ceylon SWIFT",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+            "requestId": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:06.2149136Z",
+            "expiresAt": "2026-10-10T14:25:06.2149193Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "6320339633",
+            "beneficiaryAccount": "6320339633",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:06Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:10Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+            "requestId": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:06.2149136Z",
+            "expiresAt": "2026-10-10T14:25:06.2149193Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "6320339633",
+            "beneficiaryAccount": "6320339633",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:06Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:10Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:25:11Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+          "requestId": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:25:06.2149136Z",
+          "expiresAt": "2026-10-10T14:25:06.2149193Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "kcsa_vault",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "6320339633",
+          "beneficiaryAccount": "6320339633",
+          "amount": "7777777.77",
+          "currency": "ZAR",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:25:06Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "2c97f2fa-356c-4e97-8359-0f6fa5f76ae2"
+    },
+    {
+      "kore_id": "RANA-BHAVIR",
+      "uetr": "c5d7e9f1-2a4b-4c6d-8e0f-1b2c3d4e5f6a",
+      "label": "Bhavir Rana \u2014 RMB SAMOS",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+            "requestId": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:12.6413234Z",
+            "expiresAt": "2026-10-10T14:25:12.641329Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "62517810546",
+            "beneficiaryAccount": "62517810546",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:12Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:17Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+            "requestId": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:12.6413234Z",
+            "expiresAt": "2026-10-10T14:25:12.641329Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "62517810546",
+            "beneficiaryAccount": "62517810546",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:12Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:17Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:25:17Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+          "requestId": "508f09f7-6cb9-4413-a308-4eb6b7d73488",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:25:12.6413234Z",
+          "expiresAt": "2026-10-10T14:25:12.641329Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "kcsa_vault",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "62517810546",
+          "beneficiaryAccount": "62517810546",
+          "amount": "7777777.77",
+          "currency": "ZAR",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:25:12Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "508f09f7-6cb9-4413-a308-4eb6b7d73488"
+    },
+    {
+      "kore_id": "KORE-COLLECTIVE-PTY-LTD",
+      "uetr": "efa7b375-6df1-4940-a131-68883872fb75",
+      "label": "Kore Collective Pty Ltd \u2014 FNB SAMOS",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "b32333be-dc71-460c-b416-15022a01c37b",
+            "requestId": "b32333be-dc71-460c-b416-15022a01c37b",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:18.9031406Z",
+            "expiresAt": "2026-10-10T14:25:18.9031455Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63193789155",
+            "beneficiaryAccount": "63193789155",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:18Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:23Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "b32333be-dc71-460c-b416-15022a01c37b",
+            "requestId": "b32333be-dc71-460c-b416-15022a01c37b",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:18.9031406Z",
+            "expiresAt": "2026-10-10T14:25:18.9031455Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "kcsa_vault",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "63193789155",
+            "beneficiaryAccount": "63193789155",
+            "amount": "7777777.77",
+            "currency": "ZAR",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:18Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:23Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:25:23Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "b32333be-dc71-460c-b416-15022a01c37b",
+          "requestId": "b32333be-dc71-460c-b416-15022a01c37b",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:25:18.9031406Z",
+          "expiresAt": "2026-10-10T14:25:18.9031455Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "kcsa_vault",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "63193789155",
+          "beneficiaryAccount": "63193789155",
+          "amount": "7777777.77",
+          "currency": "ZAR",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:25:18Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "b32333be-dc71-460c-b416-15022a01c37b"
+    },
+    {
+      "kore_id": "BEN-BOFA-138135116634",
+      "uetr": "0837c361-fed7-40bb-b62a-a073765979ac",
+      "label": "MLG IOLTA \u2014 Wells Fargo Fedwire",
+      "votes": [
+        {
+          "signer": "zaheer@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+            "requestId": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+            "status": "PENDING_CHECKER",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:25.0774351Z",
+            "expiresAt": "2026-10-10T14:25:25.0774404Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "SOV-CITIUS33-USD-TREASURY",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "138135116634",
+            "beneficiaryAccount": "138135116634",
+            "amount": "7777777.77",
+            "currency": "USD",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:25Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:29Z - zaheer@korenet.cloud voted Approve"
+            ]
+          }
+        },
+        {
+          "signer": "guy@korenet.cloud",
+          "ok": true,
+          "status": 200,
+          "result": {
+            "id": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+            "requestId": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+            "status": "APPROVED_FOR_RELEASE",
+            "requestedBy": "bryan@korenet.cloud",
+            "approvedBy": "zaheer@korenet.cloud",
+            "createdAt": "2026-10-07T14:25:25.0774351Z",
+            "expiresAt": "2026-10-10T14:25:25.0774404Z",
+            "requestMode": "Treasury to Nostro",
+            "source": "SOV-CITIUS33-USD-TREASURY",
+            "destinationBic": "KORENETZA",
+            "beneficiary": "138135116634",
+            "beneficiaryAccount": "138135116634",
+            "amount": "7777777.77",
+            "currency": "USD",
+            "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+            "approvalBand": "",
+            "approvalAmountZar": null,
+            "requiredApproverRoles": [
+              "zaheer@korenet.cloud",
+              "guy@korenet.cloud"
+            ],
+            "blockers": [],
+            "auditTrail": [
+              "2026-10-07 14:25:25Z - Request submitted by bryan@korenet.cloud",
+              "2026-10-07 14:25:29Z - zaheer@korenet.cloud voted Approve",
+              "2026-10-07 14:25:29Z - guy@korenet.cloud voted Approve"
+            ]
+          }
+        }
+      ],
+      "create": {
+        "ok": true,
+        "status": 200,
+        "body": {
+          "id": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+          "requestId": "d462d3b2-a5b5-4d99-af3a-d04992d941fd",
+          "status": "PENDING_CHECKER",
+          "requestedBy": "bryan@korenet.cloud",
+          "approvedBy": null,
+          "createdAt": "2026-10-07T14:25:25.0774351Z",
+          "expiresAt": "2026-10-10T14:25:25.0774404Z",
+          "requestMode": "Treasury to Nostro",
+          "source": "SOV-CITIUS33-USD-TREASURY",
+          "destinationBic": "KORENETZA",
+          "beneficiary": "138135116634",
+          "beneficiaryAccount": "138135116634",
+          "amount": "7777777.77",
+          "currency": "USD",
+          "complianceSummary": "Four-eyes policy: 2 of 2 approvals required.",
+          "approvalBand": "",
+          "approvalAmountZar": null,
+          "requiredApproverRoles": [
+            "zaheer@korenet.cloud",
+            "guy@korenet.cloud"
+          ],
+          "blockers": [],
+          "auditTrail": [
+            "2026-10-07 14:25:25Z - Request submitted by bryan@korenet.cloud"
+          ]
+        }
+      },
+      "requestId": "d462d3b2-a5b5-4d99-af3a-d04992d941fd"
+    }
+  ],
+  "canonicalPaymentAnnotation": {
+    "table": "railsync.canonical_payment",
+    "field": "metadata_json.dualApproval",
+    "rowsUpdated": 6,
+    "rowsSkipped": 0,
+    "rowsMissing": [],
+    "annotatedAtUtc": "2026-10-07T16:41:28.337483+00:00",
+    "note": "risk_flags and finality_state unchanged \u2014 requirement marker retained; satisfaction recorded via approvalRequestId link + email provenance. Server-side events: payment.approved published per request; ApprovalVoteSubmitted + PaymentApprovalApproved audit entries."
+  },
+  "pipelineRegistration": {
+    "table": "fabric.TreasuryTransfers (KoreNetProd, korenet-sql-san-prod)",
+    "registeredAtUtc": "2026-10-07T19:25:47.499185+00:00",
+    "correlationId": "da381422-04ab-44bc-8a18-52411022a685",
+    "rowsInserted": 6,
+    "keying": "TransferId = uetr (PK-resolved by RTN callback identifier chain)",
+    "status": "PENDING",
+    "movementStatus": "PENDING_APPROVAL",
+    "note": "Orchestrator cannot claim PENDING_APPROVAL rows; manual bank placement remains the gated next step. RTN coverage: 4 FIRNZAJJ legs via bank-fnb-southafricanorth; BCEYMVMV + Fedwire legs have no RTN (gap recorded in row metadata)."
+  }
+}

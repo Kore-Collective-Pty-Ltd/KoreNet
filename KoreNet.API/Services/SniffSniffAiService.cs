@@ -62,28 +62,18 @@ namespace KoreNet.API.Services
 
         public async Task<AnomalyDetectionResponse> DetectAnomaliesAsync(AnomalyDetectionRequest request)
         {
-            await LogSniffSniffEventAsync("AnomalyDetectionStarted", new
+            await _auditTrail.LogAsync("SniffSniff.AnomalyProviderUnavailable", new
             {
-                accountId = request.AccountId,
-                transactionPattern = request.TransactionPattern
+                request.AccountId,
+                detectedAt = DateTime.UtcNow,
+                status = "UNVERIFIED"
             });
-
-            var response = new AnomalyDetectionResponse
-            {
-                AnomalyDetected = false,
-                AnomalyScore = 0.1m,
-                AnomalyTypes = Array.Empty<string>(),
-                Description = "No anomalies detected"
-            };
-
-            await LogSniffSniffEventAsync("AnomalyDetectionCompleted", new
-            {
-                accountId = request.AccountId,
-                anomalyDetected = response.AnomalyDetected,
-                anomalyScore = response.AnomalyScore
-            });
-
-            return response;
+            // Certification P0: never manufacture a clean anomaly result (previously
+            // returned score 0.1 without invoking any detector). Fail closed pending
+            // a deployed, attested detector with a defensible source of evidence.
+            throw new InvalidOperationException(
+                "ANOMALY_DETECTION_UNVERIFIED: no authenticated detector is wired. " +
+                "Manual security review required; do not treat the transaction as cleared.");
         }
 
         public async Task<bool> IsTransactionSuspiciousAsync(string transactionId, double amount, string currency)
@@ -103,38 +93,20 @@ namespace KoreNet.API.Services
 
         public async Task<SanctionsScreeningResult> ScreenForSanctionsAsync(string entityId, string countryCode)
         {
-            await LogSniffSniffEventAsync("SanctionsScreeningStarted", new
+            await _auditTrail.LogAsync("SniffSniff.SanctionsProviderUnavailable", new
             {
-                entityId,
-                countryCode
-            });
-
-            var sanctionedCountries = new[] { "IR", "KP", "SY", "AF", "MM", "BY", "RU" };
-            var sanctionedEntities = new[] { "SANCTIONED_ENTITY_1", "SANCTIONED_ENTITY_2" };
-
-            var result = new SanctionsScreeningResult
-            {
-                IsBlocked = sanctionedCountries.Contains(countryCode) || sanctionedEntities.Contains(entityId),
-                ConfidenceScore = sanctionedCountries.Contains(countryCode) ? 0.95 : 0.1
-            };
-
-            if (result.IsBlocked)
-            {
-                result.Reason = sanctionedCountries.Contains(countryCode)
-                    ? $"Country {countryCode} is on sanctions list"
-                    : $"Entity {entityId} is on sanctions list";
-                result.MatchedSanctionsList.Add(sanctionedCountries.Contains(countryCode) ? "OFAC_COUNTRY" : "OFAC_ENTITY");
-            }
-
-            await LogSniffSniffEventAsync("SanctionsScreeningCompleted", new
-            {
-                entityId,
+                // Do not log raw entity identifiers into a loosely scoped telemetry sink.
                 countryCode,
-                isBlocked = result.IsBlocked,
-                reason = result.Reason
+                detectedAt = DateTime.UtcNow,
+                status = "UNVERIFIED"
             });
-
-            return result;
+            // Certification P0: a hard-coded country array and invented entity names
+            // are neither authoritative nor current screening. Do not return a benign
+            // sanction clearance. The connected compliance provider must authenticate,
+            // name its source/list version, and record an auditable decision first.
+            throw new InvalidOperationException(
+                "SANCTIONS_SCREENING_UNVERIFIED: no authoritative sanctions provider is wired. " +
+                "Escalate to approved compliance review; no payment authorization is granted.");
         }
 
         public async Task LogSniffSniffEventAsync(string eventType, object eventData)

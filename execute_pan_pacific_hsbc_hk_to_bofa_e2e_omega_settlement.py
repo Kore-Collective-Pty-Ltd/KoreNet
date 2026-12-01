@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Bank of America to HSBC HK E2E Escrow Settlement with Omega Omega Force Settlement
 ----------------------------------------------------------------------------------
@@ -726,8 +737,8 @@ class PanPacificHSBCHKToBoFAOmegaSettlement:
                     omega_omega_id=omega_omega_id,
                     lick_signatures=lick_signatures,
                     execution_timestamp=datetime.now().isoformat(),
-                    visibility_status="VISIBLE",
-                    spendable_status="SPENDABLE",
+                    visibility_status="UNVERIFIED",
+                    spendable_status="NOT_EVIDENCED",
                 )
 
         except Exception as e:

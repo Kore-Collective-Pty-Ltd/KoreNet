@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -21,14 +22,14 @@ namespace PaymentFinality.Module.Services.External
     public class NostroBalanceService : INostroBalanceService, IDisposable
     {
         private readonly ILogger<NostroBalanceService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly string _fabricDataEndpoint;
         private readonly GrpcChannel? _grpcChannel;
         private readonly HttpClient? _httpClient;
 
         public NostroBalanceService(
             ILogger<NostroBalanceService> logger,
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             string fabricDataEndpoint = "https://fabric-data.korenet.cloud:443")
         {
             _logger = logger;
@@ -90,7 +91,7 @@ namespace PaymentFinality.Module.Services.External
             {
                 // Query the reconciliation records for nostro balance data
                 // The nostro balance is tracked through reconciliation records in the finality database
-                var latestReconciliation = await _dbContext.ReconciliationRecords
+                var latestReconciliation = await _dbContext.FinalityReconciliationRecords
                     .Where(r => r.NostroAccountRef == request.NostroAccountRef)
                     .OrderByDescending(r => r.NostroBalanceAt)
                     .FirstOrDefaultAsync(ct);
@@ -149,7 +150,7 @@ namespace PaymentFinality.Module.Services.External
             var now = DateTime.UtcNow;
 
             // Query reconciliation records for the nostro account
-            var reconciliationRecord = await _dbContext.ReconciliationRecords
+            var reconciliationRecord = await _dbContext.FinalityReconciliationRecords
                 .Where(r => r.NostroAccountRef == request.NostroAccountRef)
                 .OrderByDescending(r => r.CreatedAt)
                 .FirstOrDefaultAsync(ct);
@@ -260,7 +261,7 @@ namespace PaymentFinality.Module.Services.External
             try
             {
                 // Check reconciliation records for the statement reference
-                var reconciliation = await _dbContext.ReconciliationRecords
+                var reconciliation = await _dbContext.FinalityReconciliationRecords
                     .Where(r => r.NostroAccountRef == nostroAccountRef &&
                                r.NostroStatementRef == statementRef)
                     .FirstOrDefaultAsync(ct);

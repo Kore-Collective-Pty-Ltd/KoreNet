@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Fabric.Data.Entities;
 
-[Table("fabric_ledger_entries")]
+[Table("fabric_ledger_entries", Schema = "fabric")]
 [Index(nameof(EntryId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(AccountId), nameof(CreatedAt))]
@@ -69,14 +69,14 @@ public sealed class FabricLedgerEntryEntity
     [Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("metadata_json", TypeName = "jsonb")]
+    [Column("metadata_json", TypeName = "nvarchar(max)")]
     public string MetadataJson { get; set; } = "{}";
 
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_transactions")]
+[Table("fabric_ledger_transactions", Schema = "fabric")]
 [Index(nameof(LogId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(TransactionId), nameof(CreatedAt))]
@@ -137,14 +137,14 @@ public sealed class FabricLedgerTransactionEntity
     [Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("metadata_json", TypeName = "jsonb")]
+    [Column("metadata_json", TypeName = "nvarchar(max)")]
     public string MetadataJson { get; set; } = "{}";
 
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_audit_entries")]
+[Table("fabric_ledger_audit_entries", Schema = "fabric")]
 [Index(nameof(AuditId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(ResourceType), nameof(ResourceId), nameof(CreatedAt))]
@@ -192,14 +192,14 @@ public sealed class FabricLedgerAuditEntryEntity
     [Required, MaxLength(20), Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("context_json", TypeName = "jsonb")]
+    [Column("context_json", TypeName = "nvarchar(max)")]
     public string ContextJson { get; set; } = "{}";
 
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 }
 
-[Table("fabric_ledger_reconciliations")]
+[Table("fabric_ledger_reconciliations", Schema = "fabric")]
 [Index(nameof(ReconciliationId), IsUnique = true)]
 [Index(nameof(IdempotencyKey), IsUnique = true)]
 [Index(nameof(Status), nameof(StartedAt))]
@@ -229,7 +229,7 @@ public sealed class FabricLedgerReconciliationEntity
     [Column("unmatched_entries")]
     public int UnmatchedEntries { get; set; }
 
-    [Column("discrepancies_json", TypeName = "jsonb")]
+    [Column("discrepancies_json", TypeName = "nvarchar(max)")]
     public string DiscrepanciesJson { get; set; } = "[]";
 
     [Required, MaxLength(50), Column("status")]
@@ -257,7 +257,7 @@ public sealed class FabricLedgerReconciliationEntity
     public DateTime? CompletedAt { get; set; }
 }
 
-[Table("fabric_institution_topologies")]
+[Table("fabric_institution_topologies", Schema = "fabric")]
 [Index(nameof(InstitutionKey), IsUnique = true)]
 [Index(nameof(ExternalTrustStatus), nameof(FabricLedgerStatus))]
 public sealed class FabricInstitutionTopologyEntity

@@ -1,0 +1,22 @@
+{
+  "name": "alchemy-node-gateway",
+  "version": "1.0.0",
+  "description": "KoreNet Alchemy node gateway — authenticated JSON-RPC proxy surface to the configured Ethereum provider. Fail-closed when no upstream key is configured.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

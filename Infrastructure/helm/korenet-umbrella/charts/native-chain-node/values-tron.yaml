@@ -1,0 +1,31 @@
+# Tron java-tron full node — Tier 1
+chain: tron
+tier: tier1
+replicaCount: 1
+image:
+  repository: tronprotocol/java-tron
+  tag: "GreatVoyage-v4.8.2.2"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:f5a6e78a840ee80e793ddd83de34dc0ff28af049535aec572982c78540a52bfc"
+command: ["java"]
+args:
+  - -Xmx24g -XX:+UseConcMarkSweepGC
+  - -jar /java-tron/FullNode.jar
+  - -c /etc/chain-config/main_net_config.conf
+  - -d /data
+service:
+  ports:
+    - { name: rpc, port: 8090 }
+    - { name: rpc-solidity, port: 8091 }
+    - { name: grpc, port: 50051 }
+    - { name: p2p, port: 18888 }
+    - { name: p2p-udp, port: 18888, protocol: UDP }
+configFiles:
+  main_net_config.conf: |
+    net { type = mainnet }
+    node { listen.port = 18888  http { fullNodePort = 8090  solidityPort = 8091 } }
+    storage { db.directory = "/data/database"  index.directory = "/data/index" }
+persistence: { size: 2Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 24Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: http, port: rpc, httpPath: /wallet/getnowblock }

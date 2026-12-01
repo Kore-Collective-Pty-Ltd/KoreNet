@@ -24,7 +24,7 @@ public static class ServiceCollectionExtensions
                 ?? Environment.GetEnvironmentVariable("TELEMETRY_DB_CONNECTION_STRING")
                 ?? throw new InvalidOperationException(
                     "[PRODUCTION ENFORCEMENT] TelemetryDb connection string is required. No InMemory fallback allowed.");
-            return new PostgresConnectorTelemetryStore(connStr);
+            return new SqlConnectorTelemetryStore(connStr);
         });
         services.AddTransient<IConnectorCertificationGate, ConnectorCertificationGate>();
         services.AddTransient<IConnectorScorecardEngine, ConnectorScorecardEngine>();

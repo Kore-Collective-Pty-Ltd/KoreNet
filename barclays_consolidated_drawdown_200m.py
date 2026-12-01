@@ -1,4 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Barclays 200M USD Institutional Drawdown with Consolidated PDF Generation
 Includes MT103, OTT, PACS.008, deep ledger traces, and compliance documentation
@@ -486,32 +489,32 @@ Invoice XI-KC2025-00120
             ["Operation", "Status", "Details"],
             [
                 "Institutional Vault Creation",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "Vault created with institutional compliance settings",
             ],
             [
                 "Barclays Account Pairing",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "Trust account paired with vault for T+0 settlement",
             ],
             [
                 "Infinity Vault Drawdown",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "200M USD drawn from master vault with multi-sig approval",
             ],
             [
                 "Payment Processing",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "SWIFT MT103 payment processed via CHAPS",
             ],
             [
                 "Vault Pairing Dissolution",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "Pairing dissolved after successful payment",
             ],
             [
                 "Master Vault Sync",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "Transaction synced with master vault for reporting",
             ],
         ]

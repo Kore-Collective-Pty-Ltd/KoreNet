@@ -1,0 +1,62 @@
+# Rtn.Module ack-watcher — dedicated worker deployment.
+# Runs RtnAckWatcherService only (RTN_ACK_WATCHER_ONLY=1): polls the SQL
+# bank-acknowledgement surfaces, matches inbound ACKs to outbound x99
+# notices, writes invariants.acknowledgement_events, and publishes
+# rtn.ack.observed / rtn.ack.rejected / rtn.ack.overdue on Service Bus.
+# Worker only — no ports, no probes. SQL + Service Bus come from the
+# korenet-sql-connection secret via secretKeyRef (never inline values).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rtn-ack-watcher
+  namespace: korenet
+  labels:
+    app: rtn-ack-watcher
+    tier: omega-final
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rtn-ack-watcher
+  template:
+    metadata:
+      labels:
+        app: rtn-ack-watcher
+      annotations:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: rtn-service-sa
+      imagePullSecrets:
+        - name: acr-credentials
+      containers:
+        - name: rtn-ack-watcher
+          image: korenetsacr.azurecr.io/korenet/rtn-service:ackwatcher
+          imagePullPolicy: Always
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          env:
+            - name: DOTNET_ENVIRONMENT
+              value: Production
+            - name: RTN_ACK_WATCHER_ONLY
+              value: "1"
+            - name: Rtn__AckWatch__IntervalSeconds
+              value: "30"
+            - name: Rtn__AckWatch__SlaHours
+              value: "72"
+            - name: AZURE_KEY_VAULT_URI
+              value: "https://korenet-genesis-hsm.vault.azure.net"
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: AZURE_SERVICEBUS_CONNECTION_STRING

@@ -1,3 +1,9 @@
+// SUPERSEDED POST-CUTOVER (2026-10-06): this was a one-off PG-era
+// remediation job that ran inside the mcp-postgres pod against the
+// legacy fabric Postgres store. Its work is complete and migrated;
+// the MSSQL authority does not carry ledger.ledger_accounts.
+// Retained for audit history — do NOT re-run against the
+// post-cutover authority without a schema remap.
 // KoreNet OMEGA777 SA-estate completion — second wave.
 // Runs inside the mcp-postgres pod (MCP data-source interface) using its own
 // POSTGRES_CONNECTION_STRING. One transaction per unit of work; idempotent.
@@ -9,6 +15,8 @@
 //   * Common-ledger merge legs for FIRNZAJJ, SBZAZAJJ, CITIUS33, RMBSZAJJ, SARBZAJP
 //   * nostro_accounts registry repoint for the new vaults
 // All balances are registry values — evidenceState UNVERIFIED_AT_BANK.
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 
 const TENANT = "00000000-0000-0000-0000-000000000001";
@@ -170,8 +178,8 @@ async function main() {
     "OMEGA777-NOSTRO-ABSAZAJJ-ZAR","OMEGA777-NOSTRO-AFRCZAJJ-ZAR","OMEGA777-NOSTRO-BIDBZAJJ-ZAR",
     "OMEGA777-NOSTRO-CABLZAJJ-ZAR","OMEGA777-NOSTRO-CABLZAJJ-BIZ-ZAR","OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
     "OMEGA777-NOSTRO-ITHLZAJJ-ZAR","OMEGA777-NOSTRO-IVESZAJJ-ZAR","OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR",
-    "OMEGA777-NOSTRO-NEDSZAJJ-ZAR","OMEGA777-NOSTRO-SBZAZAJJ-ZAR","OMEGA777-NOSTRO-TYMEZAJJ-ZAR",
-    "OMEGA777-NOSTRO-ZERBZAJJ-ZAR","OMEGA777-NOSTRO-RMBSZAJJ-ZAR","OMEGA777-NOSTRO-SARBZAJP-ZAR",
+    "OMEGA777-NOSTRO-NEDSZAJJ-ZAR","OMEGA777-NOSTRO-SBZAZAJJ-ZAR","OMEGA777-NOSTRO-CBZAZAJJ-ZAR",
+    "OMEGA777-NOSTRO-ZERMZAJJ-ZAR","OMEGA777-NOSTRO-RMBSZAJJ-ZAR","OMEGA777-NOSTRO-SARBZAJP-ZAR",
   ];
   await c.query(
     `UPDATE ledger.ledger_accounts SET metadata = jsonb_set(COALESCE(metadata,'{}'::jsonb),

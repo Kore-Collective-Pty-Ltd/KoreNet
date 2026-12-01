@@ -1,6 +1,6 @@
 """Payment Corridor Rate Limiter - Round 20 Feature 8"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CorridorRateLimit:
 class PaymentCorridorRateLimiter:
     """Manages payment corridor rate limiter."""
     def __init__(self) -> None:
-        self._store: Dict[str, CorridorRateLimit] = {}
+        self._store = ScaffoldSharedDict("payment-corridor-rate-limiter", CorridorRateLimit)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, corridor: str = "", max_per_minute: int = 0, current_count: int = 0, window_start: str = "", enabled: bool = True, tenant_id: str = "") -> CorridorRateLimit:
         item = CorridorRateLimit(corridor=corridor, max_per_minute=max_per_minute, current_count=current_count, window_start=window_start, enabled=enabled, tenant_id=tenant_id)

@@ -1,6 +1,6 @@
 """Payment Regulatory Hold - Round 31 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class RegulatoryHold:
 class PaymentRegulatoryHold:
     """Manages payment regulatory hold."""
     def __init__(self) -> None:
-        self._store: Dict[str, RegulatoryHold] = {}
+        self._store = ScaffoldSharedDict("payment-regulatory-hold", RegulatoryHold)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", hold_reason: str = "", authority: str = "", amount_zar: float = 0.0, status: str = "", tenant_id: str = "") -> RegulatoryHold:
         item = RegulatoryHold(kore_id=kore_id, hold_reason=hold_reason, authority=authority, amount_zar=amount_zar, status=status, tenant_id=tenant_id)

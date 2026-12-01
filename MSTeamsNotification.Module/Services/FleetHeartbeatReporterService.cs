@@ -92,6 +92,11 @@ namespace MSTeamsNotification.Module.Services
                 using (var request = new HttpRequestMessage(HttpMethod.Post, url))
                 {
                     request.Headers.TryAddWithoutValidation("X-Heartbeat-Source", "msteams-notification");
+                    // Explicit proxy markers: this service sweeps the BotAgents
+                    // roster and reports ON BEHALF OF the agent — the record is
+                    // roster-sweep activity, never agent self-reported liveness.
+                    request.Headers.TryAddWithoutValidation("X-Heartbeat-On-Behalf-Of", appId);
+                    request.Headers.TryAddWithoutValidation("X-Heartbeat-Synthetic", "roster-sweep");
                     request.Headers.TryAddWithoutValidation("X-Agent-Error-Count", "0");
 
                     try
@@ -117,6 +122,11 @@ namespace MSTeamsNotification.Module.Services
                         {
                             agentId       = appId,
                             source        = "msteams-notification",
+                            // Proxy markers: emitted by the roster sweep, not by
+                            // the agent itself. Consumers must not read this as
+                            // agent liveness.
+                            onBehalfOf    = appId,
+                            synthetic     = "roster-sweep",
                             errorCount    = 0,
                             currentLoad   = 0f,
                             reportedAt    = DateTime.UtcNow.ToString("o"),

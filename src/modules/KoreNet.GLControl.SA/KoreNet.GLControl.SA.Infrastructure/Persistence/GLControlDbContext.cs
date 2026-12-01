@@ -1,5 +1,5 @@
 using KoreNet.GLControl.SA.Core.Entities;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.GLControl.SA.Infrastructure.Persistence;
@@ -13,6 +13,8 @@ public sealed class GLControlDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<GlSuspense>(e =>
@@ -22,7 +24,7 @@ public sealed class GLControlDbContext : DbContext
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.SuspenseState).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.GlRefs).HasMaxLength(1024);
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
@@ -33,8 +35,8 @@ public sealed class GLControlDbContext : DbContext
             e.ToTable("sa_gl_balance_runs");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
-            e.Property(x => x.TotalsJson).HasColumnType("jsonb");
-            e.Property(x => x.ExceptionsJson).HasColumnType("jsonb");
+            e.Property(x => x.TotalsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ExceptionsJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
         });

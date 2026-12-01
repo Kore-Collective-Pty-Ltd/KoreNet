@@ -37,3 +37,4 @@ CREATE TABLE IF NOT EXISTS visibility_deadletter (
     resolved_at TIMESTAMPTZ,
     resolution VARCHAR(100)
 );
+

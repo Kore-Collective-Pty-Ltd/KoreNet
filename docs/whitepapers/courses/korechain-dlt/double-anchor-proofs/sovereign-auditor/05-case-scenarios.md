@@ -828,3 +828,4 @@ The following five behaviours distinguish a Distinction from a Merit answer and 
 (4) The candidate demonstrates that the Sovereign Auditor's role is verification, not obstruction: in C-10's quorum scenario, for example, the candidate who correctly confirms that a valid 3-of-5 quorum is present and authorises the operation earns distinction credit that a candidate who simply says 'escalate' does not.
 
 (5) The candidate addresses what happens after the immediate remediation — for example, confirming that a corrective action plan must be anchored, that a supplemental opinion clears the original finding, and that the Bond of Honour obligation continues.
+

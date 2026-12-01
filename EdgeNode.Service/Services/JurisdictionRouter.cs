@@ -7,9 +7,9 @@ namespace KoreNet.EdgeNode.Services;
 
 public interface IJurisdictionRouter
 {
-    RoutingDecision RouteTransaction(TransactionRelayRequest request);
-    RoutingDecision RouteByCountries(string sourceCountry, string destinationCountry,
-        string currency, decimal amount, string transactionId);
+    Task<RoutingDecision> RouteTransactionAsync(TransactionRelayRequest request, CancellationToken ct = default);
+    Task<RoutingDecision> RouteByCountriesAsync(string sourceCountry, string destinationCountry,
+        string currency, decimal amount, string transactionId, CancellationToken ct = default);
     string ResolveJurisdiction(string swiftBic);
     IReadOnlyList<JurisdictionNode> GetNodesForJurisdiction(string jurisdiction);
     IReadOnlyList<RoutingTableEntry> GetRoutingTable();
@@ -48,18 +48,19 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
             _jurisdictions.Count, _nodesByJurisdiction.Count, _config.EnforceJurisdictionRouting);
     }
 
-    public RoutingDecision RouteTransaction(TransactionRelayRequest request)
+    public async Task<RoutingDecision> RouteTransactionAsync(TransactionRelayRequest request, CancellationToken ct = default)
     {
         var sourceCountry = ResolveJurisdiction(request.SourceBank);
         var destCountry = ResolveJurisdiction(request.DestinationBank);
 
-        return RouteByCountries(sourceCountry, destCountry,
-            request.Currency, request.Amount, request.TransactionId);
+        return await RouteByCountriesAsync(sourceCountry, destCountry,
+            request.Currency, request.Amount, request.TransactionId, ct);
     }
 
-    public RoutingDecision RouteByCountries(string sourceCountry, string destinationCountry,
-        string currency, decimal amount, string transactionId)
+    public async Task<RoutingDecision> RouteByCountriesAsync(string sourceCountry, string destinationCountry,
+        string currency, decimal amount, string transactionId, CancellationToken ct = default)
     {
+        RoutingDecision decision;
         var corridor = _corridorManager.GetCorridor(sourceCountry, destinationCountry);
 
         if (corridor is null)
@@ -68,9 +69,11 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
                 "No corridor found for {Source} → {Dest}, falling back to SWIFT_GPI",
                 sourceCountry, destinationCountry);
 
-            return BuildFallbackDecision(sourceCountry, destinationCountry,
+            decision = BuildFallbackDecision(sourceCountry, destinationCountry,
                 currency, amount, transactionId);
         }
+        else
+        {
 
         var selectedRail = SelectRail(corridor, currency, amount);
 
@@ -86,7 +89,7 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
             transactionId, sourceCountry, destinationCountry,
             selectedRail, corridor.CorridorId, entryNode, exitNode, jurisdictionCompliant);
 
-        return new RoutingDecision
+        decision = new RoutingDecision
         {
             TransactionId = transactionId,
             SelectedCorridor = corridor.CorridorId,
@@ -104,6 +107,31 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
             EstimatedFee = amount * corridor.FeePercentage / 100m,
             SettlementCurrency = corridor.SettlementCurrency
         };
+        }
+
+        // TRUTH-ADOPT: every routing resolution is recorded as a durable
+        // outcome decision (the OutcomeDecisionLog). An identical
+        // re-resolution replays cleanly; a conflicting route for the same
+        // transaction is conflicting authority and fails closed — the
+        // decision is marked non-compliant so neither the routing API nor
+        // the transaction relay can act on it.
+        if (!string.IsNullOrWhiteSpace(transactionId))
+        {
+            var verdict = await EdgeNodeTruthGuards.RecordRoutingDecisionAsync(decision, ct);
+            if (!verdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Routing decision for {TxId} denied by outcome-decision ledger: {Code} — {Detail}",
+                    transactionId, verdict.Code, verdict.Detail);
+                decision = decision with
+                {
+                    JurisdictionCompliant = false,
+                    Reason = $"{decision.Reason} | blocked: outcome-decision — {verdict.Code}: {verdict.Detail}"
+                };
+            }
+        }
+
+        return decision;
     }
 
     public string ResolveJurisdiction(string swiftBic)

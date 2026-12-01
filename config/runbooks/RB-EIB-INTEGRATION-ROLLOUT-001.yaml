@@ -1,0 +1,211 @@
+runbookId: RB-EIB-INTEGRATION-ROLLOUT-001
+title: EIB isolated integration first install
+version: 1.0.0
+risk: HIGH
+status: SOURCE_REGISTRATION_CANDIDATE
+sourceRegistrationVerified: true
+disabledForExecutionByDefault: true
+liveRegistered: false
+liveExecutable: false
+implementation:
+  module: Tools/runbook-executor/src/eibIntegrationRolloutRunbook.ts
+  owner: Prime
+  registrationOwner: main
+  dispatch: native
+  scriptRegistryMappingRequired: false
+  status: IMPLEMENTED_AND_SOURCE_REGISTERED
+approvalStatus:
+  sourceImplementationAndRegistration: OWNER_APPROVED
+  execution: NOT_AUTHORIZED
+  executorDeployment: NOT_AUTHORIZED
+  rbacAndGrants: NOT_AUTHORIZED
+  secretAndIdentityProvisioning: NOT_AUTHORIZED
+  liveAvailability: Requires separately approved new executor image rollout and fresh catalog verification.
+scope:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  context: akskoreneet
+  namespace: default
+  resources:
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: emirates-islamic-integration
+      container: emirates-islamic-integration
+    - apiVersion: v1
+      kind: Service
+      name: emirates-islamic-integration
+      type: ClusterIP
+  preserve:
+    - default/emirates-islamic-bank-module
+    - korenet/korenet-akskoreneet-emirates-islamic-bank-module
+  firstInstallOnly: true
+  refusePreexistingResources: true
+  arbitraryUpdates: false
+  baselineRestore: false
+  rollbackImageDerivation: false
+  movesMoney: false
+  excluded:
+    - Ingress, DNS, public callbacks and shared API deployment or configuration changes
+    - Namespace, ServiceAccount, SecretProviderClass, Secret, RBAC and identity provisioning
+    - Bank authentication, payment canaries, webhook submission and payment-rail activation
+    - Payment, settlement, ledger, vault and bank-instruction state changes
+parameters:
+  additionalProperties: false
+  required:
+    - correlationId
+    - image
+    - serviceAccount
+    - secretProviderClass
+    - serviceBusNamespace
+    - credentialReferences
+    - manifestSha256
+    - expectedClusterUid
+    - provenance
+    - executionIntentObject
+  optional: [execute]
+  defaults:
+    execute: false
+  properties:
+    correlationId:
+      type: string
+      format: uuid
+      binding: Must equal the outer correlationId.
+    image:
+      pattern: '^korenetsacr\.azurecr\.io/emirates-islamic-bank-module@sha256:[a-f0-9]{64}$'
+    serviceAccount:
+      binding: Existing approved default-namespace DNS-label reference only.
+    secretProviderClass:
+      binding: Existing approved default-namespace DNS-label reference only.
+    serviceBusNamespace:
+      pattern: '^[a-z0-9-]+\.servicebus\.windows\.net$'
+    credentialReferences:
+      type: object
+      additionalProperties: false
+      exactSettings: [EIB_FLEXCUBE_ENDPOINT, EIB_FLEXCUBE_API_KEY, EIB_PAYMENT_ENDPOINT, EIB_PAYMENT_API_KEY, EIB_WEBHOOK_SECRET, JWT__SecretKey, ConnectionStrings__Redis]
+      eachReference:
+        required: [name, key]
+        additionalProperties: false
+        optional: false
+        inline: forbidden
+    manifestSha256:
+      pattern: '^[a-f0-9]{64}$'
+      binding: SHA-256 of UTF-8 canonical JSON of helper-generated resources after adding only the fixed correlation ownership annotations.
+      canonicalization: Recursively sort object keys; preserve array order; no whitespace or trailing newline.
+      excludes: Helper envelope timestamp and status fields; do not hash an operator-supplied arbitrary manifest.
+    expectedClusterUid:
+      type: string
+      minLength: 1
+      binding: Kubernetes kube-system namespace metadata.uid used as the cluster identity anchor.
+    provenance:
+      type: object
+      additionalProperties: false
+      required: [image, sourceSnapshotSha256, reviewReceiptSha256]
+      image: Must exactly equal the top-level image parameter.
+      sourceSnapshotSha256Pattern: '^[a-f0-9]{64}$'
+      reviewReceiptSha256Pattern: '^[a-f0-9]{64}$'
+      assurance: Operator-supplied bindings covered by outer approval; hashes alone do not attest reviewed main.
+      manufacturedSourceCommit: forbidden
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, movesMoney, requestedAction]
+      runbookId: RB-EIB-INTEGRATION-ROLLOUT-001
+      movesMoney: false
+      requestedAction: DEPLOY_ISOLATED_EIB_SERVICE
+    execute:
+      type: boolean
+      default: false
+contract:
+  confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EIB-INTEGRATION-ROLLOUT-001'
+  rs256ApprovalEnvelope: required
+  contextBoundApproval: required
+  parameterAndCorrelationBinding: required
+  singleUseNonce: required
+  durableNonceAndExecutionPersistence: required
+  pnrPreflight: required
+  killSwitch: supreme
+  changeFreezeEvaluation: required
+  beforeCommitCallback: required_for_live_execution
+  beforeCommitCallbackPurpose: Recheck outer authorization, PNR, kill-switch and freeze immediately before every create or cleanup delete.
+  missingCallback: Reject execute=true before any mutation.
+  gateBypass: forbidden
+  automaticMutationRetries: false
+  offlineMode: execute=false performs only validation and render; no cluster, bank, secret or cloud access.
+  requestValidation: Reject unknown, missing, mistyped, inline or placeholder inputs before dispatch.
+  helperAdapter: Pass only the six proposal properties to the exact-key helper; never the extended request.
+metadataPreflight:
+  readsSecrets: false
+  readsSecretValues: false
+  allowedEvidence:
+    - kube-system namespace UID for expectedClusterUid equality
+    - default namespace UID captured and rechecked before mutation
+    - Referenced default ServiceAccount UID, resourceVersion and identity annotations
+    - Referenced default SecretProviderClass UID, resourceVersion, Azure tenant and CSI mapping declarations
+    - Isolated resource absence and workload, pod, ReplicaSet and EndpointSlice metadata for verification
+  checks:
+    - Require the fixed tenant and context; reject cluster or namespace UID changes.
+    - Reuse validateEibDeploymentPreflight with projected metadata; retain UID and resourceVersion separately for freshness checks.
+    - Require matching approved Workload Identity client references and exact seven CSI Secret name/key mappings.
+    - Reject missing, stale, mismatched, duplicated or unsupported metadata; non-404 reads are not absence.
+    - Metadata matching does not establish federation, access rights, Secret existence or bank readiness.
+  provisioning: forbidden
+lifecycle:
+  - Validate strict request, outer correlation, intent, provenance bindings and regenerated manifest hash.
+  - For execute=false return offline render only with executionAttempted=false.
+  - For live execution require existing native approval, nonce, persistence, PNR, kill-switch and freeze gates plus beforeCommit.
+  - Read cluster and namespace UIDs and approved reference metadata; refuse either preexisting isolated resource.
+  - Server-side create dry-run both exact generated resources with dryRun=All; never apply, patch or update.
+  - Recheck absence of both resources, cluster and namespace UIDs and reference metadata after dry-run.
+  - Before each real create recheck gates through beforeCommit, identity anchors, reference freshness and target absence.
+  - Create only the fixed Deployment and ClusterIP Service with correlation ownership annotations already included in the verified manifest hash.
+  - Record actual create-response UID and correlation for each created resource durably before advancing.
+  - Verify rollout and service-owned EndpointSlices within an explicitly bounded verification interval.
+ownership:
+  correlationAnnotation: korenet.cloud/correlation-id
+  manifestBinding: Add the outer correlationId to both resource metadata annotations before hashing and server dry-run; keep the hash outside the hashed resources in the durable creation record.
+  selfReferentialHashAnnotation: forbidden
+  durableRecordFields: [apiVersion, kind, namespace, name, uid, resourceVersion, correlationId, manifestSha256]
+  creationReceiptRequired: true
+  preexistingObjectAdoption: forbidden
+  createConflict: Refuse without overwriting or adopting the conflicting resource.
+  unknownCreateOutcome: PENDING_RECONCILIATION; no blind retry, adoption or cleanup of the uncertain resource.
+failureHandling:
+  cleanup: Only resources with a durable successful create receipt from this invocation are eligible.
+  deletePrecondition: Require Kubernetes DeleteOptions.preconditions.uid equal to the actual recorded create-response UID.
+  freshness: Require current UID and correlation ownership to match the durable record; compare desired fields with the hash-bound manifest and track resourceVersion to refuse concurrent modification.
+  authorization: beforeCommit must recheck gates before every cleanup delete; cleanup never bypasses a withdrawn gate.
+  unsafeCleanupStatus: PENDING_RECONCILIATION
+  withdrawnGateStatus: PENDING_RECONCILIATION
+  unknownOutcomeStatus: PENDING_RECONCILIATION
+  reconciliation: Retain exact known and uncertain resource identities and redacted evidence; require operator reconciliation before retry.
+  rollbackUndo: forbidden
+  deleteWithoutUidPrecondition: forbidden
+  deletePreexistingResource: forbidden
+verification:
+  replicas: 2
+  require: [updatedReplicas, readyReplicas, availableReplicas]
+  observedGeneration: Must equal the created Deployment metadata.generation with unchanged UID and ownership.
+  image: Deployment and owned running pods must use the exact approved repository digest; verify runtime imageID digest.
+  endpoints: Ready EndpointSlice addresses must belong to pods owned by the created Deployment and slices owned by the created Service UID.
+  liveness: HTTP /health returns 200 independently of missing bank configuration.
+  readiness: HTTP /readyz returns 503 when required configuration is absent; require 200 for rollout success.
+  observations: Bounded repeated non-financial health and readiness checks; timeout cannot be reported as success.
+  security: Preserve UID 1654, non-root, read-only root filesystem, dropped capabilities, limits, memory-backed tmp and read-only CSI mount.
+  bankAuthenticationVerified: false
+  paymentCanary: forbidden
+audit:
+  requiredFields: [tenantId, correlationId, causationId, timestampUtc, eventType]
+  errorsTopic: korenet-infrastructure-errors
+  failureNotification: Teams
+  redaction: No credentials, tokens, mounted values, bank data or raw Secret bodies.
+  deliveryFailure: Retain failure and uncertain delivery state; never repeat mutations to retry audit publication.
+publicationEvidence:
+  receipt: Receipts/health/20261022-eib-registry-publication-4108d64a.json
+  image: korenetsacr.azurecr.io/emirates-islamic-bank-module@sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b
+  meaning: Historical published candidate only; not reviewed-main provenance, live registration or rollout evidence.
+externalGates:
+  - Approved five bank references plus JWT and Azure-managed Redis references remain pending.
+  - Approved existing Workload Identity, ServiceAccount, CSI mapping and managed Service Bus binding remain pending.
+  - Main must complete native source registration, packaging and tests; no generated Python registry edit is needed.
+  - Executor create permissions require separate review; Kubernetes resourceNames does not constrain top-level create.
+  - Separate executor rollout and fresh serving catalog/image verification precede any live availability claim.
+  - Actual EIB installation requires its own exact phrase, context-bound RS256 approval and passing live gates.

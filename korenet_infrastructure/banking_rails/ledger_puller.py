@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -69,6 +70,12 @@ def _hydrate_secret_files(directory: str | None = None) -> list[str]:
             if value and value not in sentinels:
                 os.environ[env_name] = value
                 hydrated.append(env_name)
+                # Un-aliased mounts hydrate hyphenated names (e.g.
+                # "korenet-sql-connection-string") that canonical env lookups
+                # never match — also export the normalised form.
+                canonical = re.sub(r"[^A-Za-z0-9]+", "_", env_name).upper()
+                if canonical != env_name and canonical not in os.environ:
+                    os.environ[canonical] = value
     except OSError:
         return hydrated
     return hydrated
@@ -96,15 +103,15 @@ def _persist_rail_sync(entries, skipped_labels, errors) -> int:
     of rows upserted. Never raises — persistence failure must not fail the run.
     """
     try:
-        dsn = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-            "POSTGRES_CONNECTION_STRING", ""
-        )
-        if not dsn:
-            return 0
         from korenet_infrastructure.persistence.sync_ledger_schema import (
-            psycopg2_connect,
+            pyodbc_connect,
+            resolve_sql_connection_string,
             sync_ledger_database_name,
         )
+
+        dsn = resolve_sql_connection_string()
+        if not dsn:
+            return 0
 
         svc = "bank-ledger-puller"
         rows: dict[str, tuple[bool, str]] = {}  # bic -> (synced, last_ack expr)
@@ -115,19 +122,26 @@ def _persist_rail_sync(entries, skipped_labels, errors) -> int:
             )
         if not rows:
             return 0
-        conn = psycopg2_connect(dsn, database=sync_ledger_database_name())
+        conn = pyodbc_connect(dsn, database=sync_ledger_database_name())
         try:
             cur = conn.cursor()
             for bic, (synced, _rail) in rows.items():
                 cur.execute(
-                    """INSERT INTO rail_sync_ledger
-                       (service_name, rail_name, is_synced, last_ack_at, updated_at)
-                       VALUES (%s, %s, %s, %s, NOW())
-                       ON CONFLICT (service_name, rail_name) DO UPDATE
-                       SET is_synced = EXCLUDED.is_synced,
-                           last_ack_at = COALESCE(EXCLUDED.last_ack_at,
-                                                  rail_sync_ledger.last_ack_at),
-                           updated_at = NOW()""",
+                    """MERGE rail_sync_ledger WITH (HOLDLOCK) AS target
+                       USING (SELECT ? AS service_name, ? AS rail_name,
+                                     ? AS is_synced, ? AS last_ack_at) AS source
+                          ON target.service_name = source.service_name
+                         AND target.rail_name = source.rail_name
+                       WHEN MATCHED THEN UPDATE
+                           SET is_synced = source.is_synced,
+                               last_ack_at = COALESCE(source.last_ack_at,
+                                                      target.last_ack_at),
+                               updated_at = SYSUTCDATETIME()
+                       WHEN NOT MATCHED THEN INSERT
+                           (service_name, rail_name, is_synced, last_ack_at, updated_at)
+                           VALUES (source.service_name, source.rail_name,
+                                   source.is_synced, source.last_ack_at,
+                                   SYSUTCDATETIME());""",
                     (svc, bic, synced, datetime.now(timezone.utc) if synced else None),
                 )
             conn.commit()

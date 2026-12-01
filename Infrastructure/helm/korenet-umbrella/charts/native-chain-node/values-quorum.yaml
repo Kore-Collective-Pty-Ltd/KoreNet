@@ -1,0 +1,35 @@
+# GoQuorum permissioned-chain node (adapter for quorum catalogue entry)
+chain: quorum
+tier: tier3
+replicaCount: 1
+image:
+  repository: quorumengineering/quorum
+  tag: "24.4.1"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:5e085d57d08c2bafb82036277bef216f8ee902f996a733a3cddd13a9af39309e"
+args:
+  - --datadir=/data
+  - --networkid=1337
+  - --http --http.addr=0.0.0.0 --http.port=8545 --http.vhosts=* --http.api=eth,net,web3,quorum
+  - --permissioned
+  - --port=30303
+service:
+  headless: false
+  ports:
+    - { name: rpc, port: 8545 }
+    - { name: p2p, port: 30303 }
+persistence: { size: 512Gi, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "2", memory: 8Gi }
+  limits:   { cpu: "4", memory: 16Gi }
+probes: { mode: tcp, port: rpc }
+
+# Fail-closed membership bootstrap: the pod cannot silently join an arbitrary
+# network. genesis.json + permissioned-nodes.json must be supplied by the
+# network operator as membership evidence (see
+# Infrastructure/blockchain/adapters/permissioned-membership-spec.yaml) —
+# until then the marker content makes the client exit non-zero on start.
+configFiles:
+  genesis.json: |
+    {"BOOTSTRAP_REQUIRED": "quorum permissioned genesis + permissioned-nodes.json must be supplied as membership evidence"}
+  permissioned-nodes.json: |
+    {"BOOTSTRAP_REQUIRED": "enode allowlist from network operator required"}

@@ -1,6 +1,6 @@
 """Payment Clearing House Connector - Round 25 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ClearingHouseConnection:
 class PaymentClearingHouseConnector:
     """Manages payment clearing house connector."""
     def __init__(self) -> None:
-        self._store: Dict[str, ClearingHouseConnection] = {}
+        self._store = ScaffoldSharedDict("payment-clearing-house-connector", ClearingHouseConnection)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, clearing_house: str = "", connection_status: str = "", messages_sent: int = 0, messages_received: int = 0, last_heartbeat: str = "", tenant_id: str = "") -> ClearingHouseConnection:
         item = ClearingHouseConnection(clearing_house=clearing_house, connection_status=connection_status, messages_sent=messages_sent, messages_received=messages_received, last_heartbeat=last_heartbeat, tenant_id=tenant_id)

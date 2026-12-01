@@ -6,6 +6,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "77"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korechain-validator
   namespace: korenet-validators
   labels:
@@ -66,6 +69,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-validator
   namespace: korenet-validators
   labels:
@@ -110,6 +116,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bsc-validator
   namespace: korenet-validators
   labels:
@@ -154,6 +163,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: tron-validator
   namespace: korenet-validators
   labels:
@@ -198,6 +210,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: polygon-validator
   namespace: korenet-validators
   labels:
@@ -242,6 +257,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: avalanche-validator
   namespace: korenet-validators
   labels:
@@ -286,6 +304,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: arbitrum-validator
   namespace: korenet-validators
   labels:
@@ -330,6 +351,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "12"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-validator
   namespace: korenet-validators
   labels:
@@ -506,3 +530,108 @@ spec:
     port: 50051
     targetPort: 50051
   type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korechain-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: ethereum-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bsc-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: bsc-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tron-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: tron-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: polygon-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: polygon-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: avalanche-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: avalanche-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: arbitrum-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: arbitrum-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: bitcoin-validator

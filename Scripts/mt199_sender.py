@@ -19,6 +19,7 @@ import base64
 import datetime
 import json
 import os
+import sys
 import tempfile
 import time
 import traceback
@@ -27,6 +28,33 @@ from typing import Optional, Tuple
 
 import requests
 from OpenSSL import crypto
+
+# W7-SCRIPTS-SWEEP: durable idempotency on the SWIFT MT199 POST.
+# Claim on the stable transactionId; the MT199 body embeds a signature
+# timestamp line which is stripped from the instruction hash so a rerun
+# replays as idempotent rather than conflicting.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _mt199_instruction(mt199_text: str, tx_id: str) -> dict:
+    stable_body = "\n".join(
+        line for line in mt199_text.splitlines()
+        if not line.startswith("Timestamp:"))
+    return {"transactionId": tx_id, "mt199": stable_body}
 
 # Optional Azure imports guarded at runtime
 try:
@@ -222,6 +250,28 @@ def send_mt199(
     headers = {"Content-Type": "application/json"}
     payload = {"mt199": mt199_text, "transactionId": tx_id}
 
+    # W7: durable claim before the first dispatch attempt. Retries inside
+    # this call are the same attempt; a rerun of the script re-claims.
+    _guard = _get_payment_guard()
+    _pid = f"MT199-SEND:{tx_id}"
+    _instruction = _mt199_instruction(mt199_text, tx_id)
+    _claimed = False
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _instruction,
+                                  channel="swift-mt199")
+        except Exception as exc:
+            return False, f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"
+        if _claim.status == "duplicate":
+            return True, ("dedupe: identical MT199 already acknowledged on "
+                          "a prior run — not resubmitted "
+                          "(canonicalEvidenceClass=None)")
+        if _claim.status == "indeterminate":
+            return False, ("IDEMPOTENCY_GUARD IndeterminateSubmission: "
+                           "prior attempt outcome unknown — reconcile, "
+                           "never auto-resubmit")
+        _claimed = True
+
     for attempt in range(1, MAX_RETRIES + 1):
         try:
             # pass client_cert (cert_file, key_file) to requests if provided to enable TLS client auth
@@ -235,6 +285,24 @@ def send_mt199(
             )
             if response.status_code == 200:
                 print(f"✔ MT199 {tx_id} successfully sent to HSBC")
+                if _claimed:
+                    try:
+                        _guard.finish(_pid, _instruction, "acknowledged",
+                                      detail="HTTP 200")
+                    except Exception:
+                        pass
+                    if record_script_decision is not None:
+                        record_script_decision(
+                            scope=f"MT199-SEND:{tx_id}",
+                            decision="accept_for_purpose",
+                            rule_id="SWIFT_MT199_SUBMISSION",
+                            evidence_ref=f"mt199-response:{response.text[:120]}",
+                            next_authorised_action=(
+                                "await bank-side delivery/credit advice — "
+                                "MT199 acceptance is transport evidence "
+                                "only, not beneficiary credit evidence"),
+                            service="mt199_sender",
+                        )
                 return True, response.text
             else:
                 print(
@@ -248,6 +316,13 @@ def send_mt199(
         sleep_for = RETRY_DELAY * attempt
         time.sleep(sleep_for)
 
+    if _claimed:
+        try:
+            _guard.finish(_pid, _instruction, "indeterminate",
+                          detail=f"all {MAX_RETRIES} attempts failed — "
+                                 "outcome unknown")
+        except Exception:
+            pass
     return False, msg
 
 

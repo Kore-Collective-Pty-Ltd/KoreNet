@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "correlationId": "EVENTSCHEMA-LEDGERLIVE-20261005",
+    "generatedAt": "2026-10-05T00:00:00Z",
+    "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
+    "appliesTo": ["ledger-live-bridge", "payment-confirmation-fabric", "continental-bridge", "arena"]
+  },
+  "envelope": {
+    "description": "Every event on every topic carries this envelope. Message properties on the wire: messageId (deterministic sha256), correlationId, subject=eventType.",
+    "required": ["eventType", "correlationId", "timestampUtc", "source"],
+    "properties": {
+      "eventType": {"type": "string", "description": "catalogued event name — see topics"},
+      "correlationId": {"type": "string", "description": "UETR where applicable; else tracing correlation"},
+      "causationId": {"type": "string", "description": "id of the event/state this was caused by"},
+      "timestampUtc": {"type": "string", "format": "date-time"},
+      "source": {"type": "string", "description": "emitting service"},
+      "body": {"type": "object", "description": "event-specific payload"}
+    }
+  },
+  "topics": {
+    "ledger.events": {
+      "events": [
+        "ledger.entry.detected",
+        "ledger.balance.changed",
+        "ledger.transaction.posted",
+        "ledger.payment.matched",
+        "ledger.payment.unmatched",
+        "ledger.source.conflict",
+        "ledger.authority.changed",
+        "ledger.finality.changed",
+        "ledger.reconciliation.completed",
+        "ledger.reconciliation.failed",
+        "ledger.nostro.break"
+      ]
+    },
+    "payment.events": {
+      "events": [
+        "payment.submitted", "payment.accepted", "payment.posted",
+        "payment.settled", "payment.credited", "payment.available",
+        "payment.final", "payment.failed", "payment.returned"
+      ]
+    },
+    "settlement.events": {
+      "events": ["settlement.completed", "settlement.failed"]
+    },
+    "bridge.events": {
+      "events": [
+        "bridge.route.selected", "bridge.route.failed",
+        "bridge.connector.degraded", "bridge.connector.restored",
+        "bridge.node.discovered", "bridge.heartbeat"
+      ]
+    },
+    "arena.operations.events": {
+      "events": [
+        "arena.action.executed", "arena.action.proposed",
+        "arena.action.approved", "arena.action.rejected",
+        "arena.incident.opened", "arena.exception.escalated",
+        "arena.bank-status.requested", "arena.sla.breach",
+        "arena.slo.warning", "arena.infrastructure.error"
+      ]
+    },
+    "korenet-infrastructure-errors": {
+      "events": ["pcf.infrastructure.error", "arena.infrastructure.error", "pcf.error.delivery.failed"]
+    }
+  },
+  "ledgerEventPayload": {
+    "description": "Canonical LedgerEvent (§7) — carried as body on ledger.* events and accepted by POST /ledger/events.",
+    "required": ["LedgerEventId", "EventType"],
+    "fields": [
+      "LedgerEventId", "CorrelationId", "UETR", "InstructionId", "PaymentId",
+      "SettlementId", "ExternalReference", "KoreId", "TenantId", "InstitutionId",
+      "AccountId", "LedgerId", "LedgerType", "SourceSystem", "SourceNode",
+      "SourceAgent", "SourceJurisdiction", "EventType", "DebitCreditIndicator",
+      "Currency", "Asset", "Amount", "BalanceBefore", "BalanceAfter",
+      "AvailableBalance", "BookedBalance", "ValueDate", "BookingDate",
+      "TransactionTimestamp", "EventTimestamp", "ReceivedTimestamp",
+      "SourceAuthorityLevel", "ClaimedAuthorityLevel", "AuthorityBasis",
+      "Channel", "SourceId", "EvidenceType", "EvidenceReference",
+      "ReconciliationState", "ConfirmationState", "SettlementState",
+      "FinalityState", "ConfidenceScore", "RawPayloadReference",
+      "PayloadHash", "Signature", "AuditId"
+    ]
+  },
+  "idempotency": {
+    "messageId": "sha256(eventName | idempotencyKey) — Service Bus duplicate detection + outbox dedup",
+    "dbLevel": "ledger.LedgerEvents PK on LedgerEventId — 2627/2601 = duplicate, not error"
+  },
+  "replaySafety": {
+    "safeReplayAllowlist": [
+      "ledger.entry.detected", "ledger.balance.changed", "ledger.transaction.posted",
+      "ledger.source.conflict", "ledger.authority.changed", "ledger.reconciliation.completed",
+      "bridge.route.selected", "bridge.connector.degraded", "bridge.connector.restored"
+    ],
+    "note": "Observational events only. Financial-effecting replays require governed runbook proposal + quorum + executor handoff."
+  }
+}

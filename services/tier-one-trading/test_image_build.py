@@ -126,3 +126,21 @@ def test_runtime_dependencies_have_unique_fleet_standard_pins():
     assert len(package_names) == len(set(package_names))
     assert "azure-identity==1.19.0" in requirements
     assert "azure-servicebus==7.12.3" in requirements
+    assert "pyodbc==5.3.0" in requirements
+    assert not any(name.startswith("psycopg") for name in package_names)
+
+
+def test_sql_driver_packaging_and_approved_environment_refs():
+    service = REQUIREMENTS.parent
+    dockerfile = (service / "Dockerfile").read_text(encoding="utf-8")
+    config = yaml.safe_load((service / "sql-persistence.env.yaml").read_text(encoding="utf-8"))
+    env = {item["name"]: item for item in config["env"]}
+    assert "python:3.11-slim-bookworm" in dockerfile
+    assert "msodbcsql18 unixodbc" in dockerfile
+    assert "ACCEPT_EULA=Y" in dockerfile
+    assert env["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"] == {
+        "name": "korenet-secrets", "key": "KORENET_SQL_CONNECTION_STRING",
+    }
+    assert env["TIER_ONE_REQUIRE_PERSISTENCE"]["value"] == "true"
+    assert env["TIER_ONE_TENANT_ID"]["value"] == "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    assert "KORENET_PG_CONNECTION_STRING" not in env

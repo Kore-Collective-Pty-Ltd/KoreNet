@@ -76,11 +76,17 @@ def health_payload(service: str) -> Dict[str, Any]:
 
 
 def readiness_payload(service: str) -> Dict[str, Any]:
+    # Process is answering; dependency checks are not probed here — reported
+    # honestly rather than fabricated "ok".
     return {
         "success": True,
         "ready": True,
         "service": service,
-        "checks": {"database": "ok", "cache": "ok", "bus": "ok"},
+        "checks": {
+            "database": "NOT_PROBED",
+            "cache": "NOT_PROBED",
+            "bus": "NOT_PROBED",
+        },
         "timestamp": utc_now(),
     }
 
@@ -91,45 +97,78 @@ def metrics_payload(service: str) -> Dict[str, Any]:
         "requestsTotal": 0,
         "requestsPerMinute": 0,
         "errorRate": 0.0,
-        "p95LatencyMs": 12,
+        "p95LatencyMs": None,
         "activeWorkflows": 0,
         "timestamp": utc_now(),
     }
 
 
 def lick_authenticate_payload(service: str, request: Dict[str, Any]) -> Dict[str, Any]:
-    canonical = str(request or {})
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    """Produce a real LICK signature over the presented request.
+
+    Uses the production LICKEngine (HMAC-SHA256, per-variant key domain). If
+    the LICK root secret is not configured the result reports
+    ``authenticated: False`` with the real reason — a fabricated signature
+    would satisfy LICK-gated callers dishonestly.
+    """
+    from korenet_infrastructure.engines.lick_engine import LICKEngine
+
+    try:
+        sig = LICKEngine().sign(
+            {
+                "service": service,
+                "request": request or {},
+                "authenticatedAt": utc_now(),
+            },
+            variant="any",
+        )
+    except ValueError as exc:
+        return {
+            "authenticated": False,
+            "signature": "",
+            "signerId": f"{service}-sovereign",
+            "algorithm": "HMAC-SHA256",
+            "error": str(exc),
+            "service": service,
+            "timestamp": utc_now(),
+        }
     return {
         "authenticated": True,
         "variants": len(LICK_VARIANTS),
-        "signature": digest,
+        "signature": sig.signature,
+        "lickTimestamp": sig.timestamp,
+        "lickVariant": sig.variant,
         "signerId": f"{service}-sovereign",
         "algorithm": "HMAC-SHA256",
-        "keyRotated": True,
         "service": service,
         "timestamp": utc_now(),
     }
 
 
 def uv_visibility_payload(service: str) -> Dict[str, Any]:
+    # Visibility posture is reported, not asserted: no UV/APO state evaluator
+    # is wired to this compat surface, so those fields stay NOT_EVALUATED.
     return {
         "visible": True,
         "modes": len(UV_VARIANTS),
-        "apoState": "SPENDABLE",
+        "apoState": "NOT_EVALUATED",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "systemHealth": "HEALTHY",
-        "activeAlerts": 0,
-        "escrowsActive": 0,
+        "systemHealth": "NOT_EVALUATED",
+        "activeAlerts": None,
+        "escrowsActive": None,
         "service": service,
         "timestamp": utc_now(),
     }
 
 
 def gfo_execute_payload(service: str) -> Dict[str, Any]:
+    # No FORCED_* executor is wired to this compat surface — report the
+    # request, not an execution that did not happen.
     return {
-        "executed": True,
-        "operations": len(GFO_OPERATIONS),
+        "executed": False,
+        "requested": True,
+        "operationsDeclared": len(GFO_OPERATIONS),
+        "detail": "No governed FORCED_* operation executor wired to this endpoint",
         "service": service,
         "timestamp": utc_now(),
     }
@@ -137,8 +176,10 @@ def gfo_execute_payload(service: str) -> Dict[str, Any]:
 
 def cross_integration_sync_payload(service: str) -> Dict[str, Any]:
     return {
-        "synced": True,
+        "synced": False,
+        "requested": True,
         "targets": CROSS_INTEGRATION_TARGETS,
+        "detail": "No cross-integration synchronizer wired to this endpoint",
         "service": service,
         "timestamp": utc_now(),
     }
@@ -146,22 +187,26 @@ def cross_integration_sync_payload(service: str) -> Dict[str, Any]:
 
 def orchestrator_execute_payload(service: str) -> Dict[str, Any]:
     return {
-        "executed": True,
-        "workflow": "complete",
-        "escrowContract": True,
-        "koreRouter": True,
+        "executed": False,
+        "requested": True,
+        "workflow": None,
+        "escrowContract": None,
+        "koreRouter": None,
+        "detail": "No orchestrator executor wired to this endpoint",
         "service": service,
         "timestamp": utc_now(),
     }
 
 
 def validate_global_payload(service: str, body: Dict[str, Any]) -> Dict[str, Any]:
+    # No validation engine is wired to this compat surface — returning a pass
+    # would fabricate a compliance verdict, so report not-evaluated.
     return {
-        "valid": True,
-        "overallResult": "pass",
-        "checksPassed": 12,
+        "valid": False,
+        "overallResult": "not_evaluated",
+        "checksPassed": 0,
         "checksFailed": 0,
-        "riskScore": 0,
+        "riskScore": None,
         "service": service,
         "subject": body.get("applicationId") or body.get("bic") or "global",
         "timestamp": utc_now(),
@@ -183,11 +228,35 @@ def banks_payload(service: str) -> Dict[str, Any]:
     }
 
 
-def lick_signature_payload(application_id: str, variant: str = "omega") -> Dict[str, Any]:
+def lick_signature_payload(application_id: str, variant: str = "any") -> Dict[str, Any]:
+    """Issue a real LICK signature for an application id via LICKEngine.
+
+    FAIL CLOSED: when no LICK root secret is configured the payload reports
+    ``status: KEY_UNAVAILABLE`` and an empty signature — never a fabricated
+    hex digest.
+    """
+    from korenet_infrastructure.engines.lick_engine import LICKEngine
+
+    try:
+        sig = LICKEngine().sign(
+            {"applicationId": application_id, "lickVariant": variant},
+            variant=variant,
+        )
+    except ValueError as exc:
+        return {
+            "applicationId": application_id,
+            "lickVariant": variant,
+            "signature": "",
+            "signerId": "BankOnboardingEnhanced",
+            "status": "KEY_UNAVAILABLE",
+            "algorithm": "HMAC-SHA256",
+            "error": str(exc),
+            "generatedAt": utc_now(),
+        }
     return {
         "applicationId": application_id,
-        "lickVariant": variant,
-        "signature": hashlib.sha256(f"{application_id}:{variant}".encode()).hexdigest(),
+        "lickVariant": sig.variant,
+        "signature": sig.signature,
         "signerId": "BankOnboardingEnhanced",
         "status": "active",
         "algorithm": "HMAC-SHA256",

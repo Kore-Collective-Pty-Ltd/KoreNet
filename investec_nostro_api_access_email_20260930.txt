@@ -1,0 +1,70 @@
+To:      treasury.ops@investec.co.za
+Cc:      jarrett.geldenhuys@investec.com; digital.banking@investec.co.za
+Bcc:     bryan@korecollective.co.za
+From:    ops@korenet.cloud
+Subject: Open API Credential Activation & App Access Request - Nostro Accounts - Kore Collective Pty Ltd (2020/118214/07)
+Ref:     OPS-INVESTEC-API-CRED-20260930
+
+Dear Investec Treasury Operations and Digital Banking teams,
+
+Kore Collective Pty Ltd (registration 2020/118214/07) requests activation of Open
+API access and Investec Online/app access for our nostro and linked accounts.
+
+CURRENT STATE
+-------------
+An OAuth2 API client appears to have been issued previously, but live
+authentication against your token endpoint
+(https://openapi.investec.com/identity/v2/oauth2/token) returns HTTP 401 -
+the application does not appear to be activated or authorized on your side.
+Probe date: 30 September 2026.
+
+WE REQUEST
+----------
+1. Activation of the existing OAuth2 client for the Investec Open API, or
+   re-issue of a client_id / client_secret / API key if the prior registration
+   has lapsed.
+2. Confirmation of the exact enrolment path if activation must be completed by
+   the account holder in Investec Online (Programmable Banking / API section)
+   for a business account - we will action it immediately.
+3. Read scopes on the following accounts: accounts, balances, transactions
+   (statements). No payment-initiation scope is requested at this time.
+     - Nostro account, ref: INVESTEC-NOSTRO-MARJORIE-20B (MARJORIE BINGHAM),
+       IVESZAJJXXX, USD correspondent via Citi (CITIUS33)
+     - Nostro (ZAR operating), branch 580105, IVESZAJJ
+     - ZAR Operations Escrow, account 50023258486
+     - Kore Collective Treasury account 7778979940
+4. Investec Online (web and app) access for the authorized signatory,
+   Bryan Wayne Maiden, over the accounts above.
+5. Written confirmation of:
+     - the production API base URL and OAuth token endpoint
+     - whether source-IP allowlisting is required
+     - whether a transport client certificate (QWAC/OBWAC or equivalent) is
+       required
+6. Secure-channel delivery of credentials. Please do not send secret values to
+   a shared mailbox; we will nominate the delivery channel on your reply.
+   Received credentials are loaded directly into Azure Key Vault.
+
+TECHNICAL CONTEXT
+-----------------
+Our integration is read-only observability (balances, transactions, statements)
+over the accounts above via your documented Open API. Authentication is OAuth2
+client-credentials: POST /identity/v2/oauth2/token with HTTP Basic
+(client_id:client_secret) plus the x-api-key header, Bearer token thereafter.
+
+SLA REQUESTED
+-------------
+- Acknowledgement: 4 business hours
+- Credential issuance or confirmed activation path: 5 business days
+
+AUTHORIZED SIGNATORY
+--------------------
+Bryan Wayne Maiden, Governor, Kore Collective Pty Ltd
+bryan@korecollective.co.za | +27 73 855 5959
+
+Please acknowledge receipt and confirm the activation path or any forms/
+consent steps required from our side.
+
+Kind regards,
+KoreNet Operations
+Kore Collective Pty Ltd (2020/118214/07)
+ops@korenet.cloud

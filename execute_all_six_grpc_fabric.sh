@@ -37,14 +37,14 @@ FAIL_COUNT=0
 
 for transfer in "${TRANSFERS[@]}"; do
     IFS='|' read -r name amount currency uetr beneficiary swift account <<< "$transfer"
-
+    
     echo "================================================================================"
     echo "🚀 $name: $amount $currency to $beneficiary"
     echo "   UETR: $uetr"
     echo "   SWIFT: $swift"
     echo "   Account: $account"
     echo "================================================================================"
-
+    
     # Build gRPC request JSON
     REQUEST=$(cat <<JSON
 {
@@ -68,9 +68,9 @@ for transfer in "${TRANSFERS[@]}"; do
 }
 JSON
 )
-
+    
     echo "  → Executing via gRPC Fabric..."
-
+    
     # Execute gRPC call from toolbox
     RESPONSE=$(kubectl exec -n korenet korenet-toolbox -- grpcurl \
         -plaintext \
@@ -79,9 +79,9 @@ JSON
         -d "$REQUEST" \
         common-fabric.korenet.svc.cluster.local:50051 \
         fabric.payments.v1.Payments/ExecuteTreasuryTransfer 2>&1)
-
+    
     echo "  ← Response: ${RESPONSE:0:500}"
-
+    
     if echo "$RESPONSE" | grep -q "transfer_id"; then
         TRANSFER_ID=$(echo "$RESPONSE" | grep -oP '"transfer_id":\s*"\K[^"]+')
         echo "  ✅ SUCCESS - Transfer ID: $TRANSFER_ID"
@@ -90,7 +90,7 @@ JSON
         echo "  ⚠️  FAILED"
         ((FAIL_COUNT++))
     fi
-
+    
     echo ""
     sleep 1
 done
@@ -111,3 +111,4 @@ if [ $SUCCESS_COUNT -eq ${#TRANSFERS[@]} ]; then
     echo "   USD: \$365,000,000.00"
     echo "   GBP: £5,000,000,000.00"
 fi
+

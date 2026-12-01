@@ -15,6 +15,38 @@ from typing import Any, Dict, Optional
 
 logger = logging.getLogger("KoreNet.Sovereign.FourOne7LiveSwift")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _idem_blocked(runbook_id: str, corr: str, reason: str) -> Dict[str, Any]:
+    return {
+        "runbook_id": runbook_id,
+        "correlation_id": corr,
+        "channel": "KORE_SWIFTNET_LIVE",
+        "success": False,
+        "transmitted": False,
+        "idempotency_blocked": True,
+        "error": reason,
+    }
+
+
 UETR_RE = re.compile(
     r"<(?:[A-Za-z]+:)?UETR[^>]*>([0-9A-Fa-f\-]{36})</(?:[A-Za-z]+:)?UETR>",
     re.IGNORECASE,
@@ -96,6 +128,36 @@ def transmit_live_swift(
     txn_id = env.get("FOURONE7_TXN_ID", "KORE-TXN-190526/45362728-8B8A")
     corr = correlation_id or f"4one7-live-swift-{runbook_id}"
 
+    # Durable idempotency claim keyed on the stable UETR (W10-INFRA-ORCH).
+    # pain.001 content hash is part of the instruction so any mutation of the
+    # payment legs raises PaymentConflict (fail-closed). correlationId and
+    # timestamps are deliberately excluded from the identity.
+    import hashlib as _hashlib
+
+    idem = _idem()
+    if idem is None:
+        return _idem_blocked(
+            runbook_id, corr,
+            "payment idempotency guard unavailable — refusing live dispatch")
+    leg_payment_id = f"4O7-SWIFT:{loaded['uetr']}"
+    leg_instruction = {
+        "rail": "4one7_live_swift",
+        "uetr": loaded["uetr"],
+        "runbook_id": runbook_id,
+        "transaction_id": txn_id,
+        "pain001_sha256": _hashlib.sha256(
+            loaded["pain001_xml"].encode("utf-8")).hexdigest(),
+    }
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, leg_payment_id, leg_instruction, channel="4one7_live_swift")
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+        return _idem_blocked(
+            runbook_id, corr,
+            f"idempotency claim {cstatus}: "
+            f"{getattr(claim, 'detail', '') or claim_err}")
+
     payload = {
         "transactionId": txn_id,
         "runbookId": runbook_id,
@@ -131,6 +193,17 @@ def transmit_live_swift(
         "transmitted": bool(body.get("transmitted")) if isinstance(body, dict) else False,
         "success": status < 400 and bool(body.get("transmitted")) if isinstance(body, dict) else False,
     }
+
+    # Record leg outcome: real accept (HTTP<400 + transmitted) -> acknowledged;
+    # 4xx -> rejected (safe retry); everything else -> indeterminate.
+    if result["success"]:
+        _outcome = idem.STATUS_ACKNOWLEDGED
+    elif 400 <= int(status or 0) < 500:
+        _outcome = idem.STATUS_REJECTED
+    else:
+        _outcome = idem.STATUS_INDETERMINATE
+    idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
+                    detail=f"http={status} transmitted={result['transmitted']}")
 
     if result["success"]:
         _seal_live_dispatch(pack_dir, result, hmac_key)

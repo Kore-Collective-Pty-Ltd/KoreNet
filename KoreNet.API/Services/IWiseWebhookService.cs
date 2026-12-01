@@ -1,10 +1,10 @@
-using System.Text.Json;
+using KoreNet.API.Services.Wise;
 
 namespace KoreNet.API.Services
 {
     public interface IWiseWebhookService
     {
-        Task<bool> ValidateSignatureAsync(string payload, string signature);
-        Task ProcessWebhookEventAsync(string eventType, JsonElement webhookData, string rawPayload);
+        /// <summary>Decides and applies the outcome of one stored receipt. Throws when the outcome could not be published.</summary>
+        Task<WiseWebhookOutcome> ProcessReceiptAsync(WiseWebhookReceipt receipt, CancellationToken ct = default);
     }
 }

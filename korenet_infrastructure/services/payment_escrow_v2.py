@@ -1,6 +1,6 @@
 """Payment Escrow V2 - Round 18 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class EscrowV2:
 class PaymentEscrowV2:
     """Manages payment escrow v2."""
     def __init__(self) -> None:
-        self._store: Dict[str, EscrowV2] = {}
+        self._store = ScaffoldSharedDict("payment-escrow-v2", EscrowV2)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", payer_id: str = "", beneficiary_id: str = "", total_amount_zar: float = 0.0, funded_amount_zar: float = 0.0, released_amount_zar: float = 0.0, status: str = "", tenant_id: str = "") -> EscrowV2:
         item = EscrowV2(kore_id=kore_id, payer_id=payer_id, beneficiary_id=beneficiary_id, total_amount_zar=total_amount_zar, funded_amount_zar=funded_amount_zar, released_amount_zar=released_amount_zar, status=status, tenant_id=tenant_id)

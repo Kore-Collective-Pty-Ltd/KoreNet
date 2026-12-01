@@ -1,0 +1,14 @@
+{
+  "name": "ITT-Transmission-Settlement-Escrow",
+  "kind": "module",
+  "registerPath": "ITT-Transmission-Settlement-Escrow",
+  "manifestPath": "ITT-Transmission-Settlement-Escrow/production-modules/helm-charts/signing-gateway",
+  "hasK8s": true,
+  "manifestSha256": "72b7798f3329368b9edf5fdef5c78591e9f207f5648ee96f812901e9b6aa4186",
+  "imageRef": [
+    "korenet/signing-gateway:1.0.0"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Unit tree ships its own authored chart (Chart.yaml sources -> github.com/korenet/itt-system, Deployment 'signing-gateway'); umbrella 'itt'/'escrow'/'sovereign-escrow' charts are generic alternates; image is a docker-hub-style ref, absent from korenetsacr so digest null. | korenet/signing-gateway:1.0.0 absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

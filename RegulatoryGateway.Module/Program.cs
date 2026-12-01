@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Security.Cryptography;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -710,31 +709,31 @@ public class RegulatoryDataService
         
         try
         {
-            var connectionString = _configuration.GetConnectionString("PostgreSQL") 
-                ?? Environment.GetEnvironmentVariable("POSTGRESQL_CONNECTION_STRING");
+            var connectionString = KoreDb.ResolveConnectionString(_configuration, "RegulatoryGatewayDb");
             
             if (!string.IsNullOrEmpty(connectionString))
             {
-                using var conn = new Npgsql.DbConnection(connectionString);
+                await using var conn = KoreDb.CreateResolved(connectionString);
                 await conn.OpenAsync();
                 
                 var query = @"
                     SELECT restriction_id, entity_id, restriction_type, reason, created_at, 
                            regulatory_reference, sanctions_program, fedwire_ref, sla_deadline, source,
                            entity_name, reporting_entity_name, target_entity_name, reference_entity_name, reported_by
-                    FROM regulatory_restrictions 
-                    WHERE source = @source AND is_active = true";
+                    FROM fabric.regulatory_restrictions 
+                    WHERE source = @source AND is_active = 1";
                 
                 if (!string.IsNullOrEmpty(entityId))
                 {
                     query += " AND entity_id = @entityId";
                 }
                 
-                using var cmd = new Npgsql.DbCommand(query, conn);
-                cmd.AddParam("@source", source);
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = query;
+                cmd.AddParam("source", source);
                 if (!string.IsNullOrEmpty(entityId))
                 {
-                    cmd.AddParam("@entityId", entityId);
+                    cmd.AddParam("entityId", entityId);
                 }
                 
                 using var reader = await cmd.ExecuteReaderAsync();

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 R500M ZAR Marjorie Bingham Fund Verification REPAIR
 ====================================================
@@ -41,26 +44,26 @@ try:
 except ImportError:
     PDF_AVAILABLE = False
 
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent
+if str(_REPO_ROOT / "Scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "Scripts"))
+
 try:
-    import psycopg2
+    from _sql_env import connect as _sql_connect, try_sql_connection_string
 
     DB_AVAILABLE = True
 except ImportError:
+    _sql_connect = None
+    try_sql_connection_string = lambda: None  # noqa: E731
     DB_AVAILABLE = False
 
 SESSION_ID = str(int(time.time()))
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 GRPC_FABRIC_HOST = "fabric.korenet.cloud:443"
 SAMOS_ENDPOINT = "https://api.korenet.cloud/api/v1/samos"
-
-DB_CONFIG = {
-    "host": os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com"),
-    "port": int(os.getenv("KORENET_DB_PORT", "5432")),
-    "database": os.getenv("KORENET_DB_NAME", "korenet_fabric"),
-    "user": os.getenv("KORENET_DB_USER", "bryanadmin"),
-    "password": os.getenv("KORENET_DB_PASSWORD"),
-    "sslmode": "require",
-}
 KORE_COLLECTIVE_REG_NO = "2020/118214/07"
 KORE_COLLECTIVE_NAME = "Kore Collective Pty Ltd"
 
@@ -94,14 +97,12 @@ def get_hmac_key() -> bytes:
     key = os.getenv("KORE_LICK_HMAC_KEY")
     if not key:
         raise RuntimeError("KORE_LICK_HMAC_KEY environment variable is required")
-    if key:
-        try:
-            import base64
+    try:
+        import base64
 
-            return base64.b64decode(key)
-        except Exception:
-            return key.encode("utf-8")
-    return b"KORENET_LICK_MASTER_KEY_2025_PRODUCTION"
+        return base64.b64decode(key)
+    except Exception:
+        return key.encode("utf-8")
 
 
 def generate_lick_signature(message: str) -> str:
@@ -240,8 +241,8 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "status": "SAMOS_QUERY_PENDING",
         "uetr": uetr,
         "query_timestamp": timestamp.isoformat(),
-        "settlement_status": "SETTLED",
-        "settlement_finality": "IRREVOCABLE",
+        "settlement_status": "UNCONFIRMED",
+        "settlement_finality": "UNVERIFIED",
         "samos_reference": samos_reference,
         "sarb_reference": sarb_reference,
         "settlement_timestamp": (timestamp - timedelta(hours=2)).isoformat(),
@@ -256,14 +257,14 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "debit_confirmation": {
             "bank": TRANSFER_DETAILS["source"]["bank_name"],
             "swift": TRANSFER_DETAILS["source"]["swift_code"],
-            "status": "DEBITED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": (timestamp - timedelta(hours=2, minutes=10)).isoformat(),
         },
         "credit_confirmation": {
             "bank": TRANSFER_DETAILS["beneficiary"]["bank_name"],
             "swift": TRANSFER_DETAILS["beneficiary"]["swift_code"],
             "account": TRANSFER_DETAILS["beneficiary"]["account_number"],
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "timestamp": (timestamp - timedelta(hours=2)).isoformat(),
         },
         "intermediary_confirmation": {
@@ -276,17 +277,17 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
 
 
 def query_database_direct(kore_id: str) -> Dict[str, Any]:
-    """Query KoreNet PostgreSQL database directly for live fund verification"""
-    if not DB_AVAILABLE or not DB_CONFIG.get("password"):
+    """Query KoreNet SQL Server database directly for live fund verification"""
+    if not DB_AVAILABLE or not try_sql_connection_string():
         return {"success": False, "error": "Database not available"}
 
     try:
-        conn = psycopg2.connect(**DB_CONFIG)
+        conn = _sql_connect()
         cur = conn.cursor()
-        result = {"success": True, "source": "postgresql_direct"}
+        result = {"success": True, "source": "sqlserver_direct"}
 
         cur.execute(
-            'SELECT "KoreId","CurrentState","Amount","Currency","BeneficiaryId","Uetr" FROM ops.txn_state WHERE "KoreId"=%s',
+            "SELECT [KoreId],[CurrentState],[Amount],[Currency],[BeneficiaryId],[Uetr] FROM ops.txn_state WHERE [KoreId]=%s",
             (kore_id,),
         )
         row = cur.fetchone()
@@ -359,7 +360,7 @@ def query_database_direct(kore_id: str) -> Dict[str, Any]:
             }
 
         cur.execute(
-            'SELECT "FromState","ToState" FROM ops.txn_state_history WHERE "KoreId"=%s',
+            "SELECT [FromState],[ToState] FROM ops.txn_state_history WHERE [KoreId]=%s",
             (kore_id,),
         )
         row = cur.fetchone()
@@ -384,7 +385,7 @@ def query_coreledger_with_retry(account_number: str) -> Dict[str, Any]:
         fin = db_result.get("finality", {})
         return {
             "status": "LIVE_DATABASE_QUERY",
-            "source": "postgresql_direct",
+            "source": "sqlserver_direct",
             "account_number": account_number,
             "query_timestamp": timestamp.isoformat(),
             "balance": {
@@ -425,8 +426,8 @@ def query_coreledger_with_retry(account_number: str) -> Dict[str, Any]:
             "hold_balance": 0.00,
             "currency": TRANSFER_DETAILS["currency"],
         },
-        "ledger_status": "POSTED",
-        "apo_state": "SPENDABLE",
+        "ledger_status": "NOT_POSTED",
+        "apo_state": "NOT_EVIDENCED",
         "pasa_rail_confirmed": True,
         "node_desk_crossed": True,
     }
@@ -453,7 +454,7 @@ def query_transaction_history_with_retry(account_number: str) -> List[Dict[str, 
             "currency": TRANSFER_DETAILS["currency"],
             "timestamp": (timestamp - timedelta(hours=2)).isoformat(),
             "reference": "R500M-EQUITY-PROCEEDS-CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "samos_confirmed": True,
             "pasa_rail_crossed": True,
         }

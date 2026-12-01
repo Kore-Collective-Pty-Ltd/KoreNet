@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Report Pack for Card 5456 Repair Operation
 """
@@ -131,7 +134,7 @@ def generate_kip_report():
         ["Operation Date", datetime.now().strftime("%Y-%m-%d")],
         ["Operation Time", datetime.now().strftime("%H:%M:%S UTC")],
         ["Initiated By", "Bryan Maiden (bryan@korechain.cloud)"],
-        ["Status", "COMPLETED"],
+        ["Status", "NOT_EVIDENCED"],
         ["Settlement Type", "T+0 Immediate"],
         [
             "Blockchain TX",
@@ -271,10 +274,10 @@ def generate_kip_report():
     elements.append(Spacer(1, 0.2 * inch))
 
     compliance_data = [
-        ["Basel III Capital Adequacy", "COMPLIANT"],
-        ["FATF Travel Rule", "COMPLIANT"],
+        ["Basel III Capital Adequacy", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
         ["OFAC Sanctions Screening", "PASSED"],
-        ["AML/KYC Verification", "VERIFIED"],
+        ["AML/KYC Verification", "UNVERIFIED"],
         ["Regulatory Framework", "South African Reserve Bank (SARB)"],
         ["Compliance Certificate", "CC-20251023-" + datetime.now().strftime("%H%M%S")],
         ["Approved By", "Bryan Maiden (Governor)"],
@@ -304,24 +307,24 @@ def generate_kip_report():
 
     workflow_data = [
         ["Step", "Description", "Status"],
-        ["1", "KorePulse Health Check", "✅ COMPLETED"],
-        ["2", "KoreGuard AI/ML Fraud Detection", "✅ COMPLETED"],
-        ["3", "Passport/Symbolic Identity Verification", "✅ COMPLETED"],
-        ["4", "Compliance Validation (Basel III, FATF, OFAC)", "✅ COMPLETED"],
-        ["5", "KoreRouter Intelligent Routing", "✅ COMPLETED"],
-        ["6", "Dissolve Existing Pairings", "✅ COMPLETED"],
-        ["7", "KoreOracle Price Feed & FX Conversion", "✅ COMPLETED"],
-        ["8", "Verify Target Vault", "✅ COMPLETED"],
-        ["9", "Pair Card with New Vault", "✅ COMPLETED"],
-        ["10", "Load Card with T+0 Settlement", "✅ COMPLETED"],
-        ["11", "Register PAN with Visa Issuer", "✅ COMPLETED"],
-        ["12", "Escrow Smart Contract (7-layer ESC)", "✅ COMPLETED"],
-        ["13", "Sync to Master Vault & ULL", "✅ COMPLETED"],
-        ["14", "Broadcast to All Systems", "✅ COMPLETED"],
-        ["15", "Blockchain Anchoring (KoreChain)", "✅ COMPLETED"],
-        ["16", "KoreNow Real-Time Processing", "✅ COMPLETED"],
-        ["17", "E2E Validation", "✅ COMPLETED"],
-        ["18", "Comprehensive Documentation", "✅ COMPLETED"],
+        ["1", "KorePulse Health Check", "✅ NOT_EVIDENCED"],
+        ["2", "KoreGuard AI/ML Fraud Detection", "✅ NOT_EVIDENCED"],
+        ["3", "Passport/Symbolic Identity Verification", "✅ NOT_EVIDENCED"],
+        ["4", "Compliance Validation (Basel III, FATF, OFAC)", "✅ NOT_EVIDENCED"],
+        ["5", "KoreRouter Intelligent Routing", "✅ NOT_EVIDENCED"],
+        ["6", "Dissolve Existing Pairings", "✅ NOT_EVIDENCED"],
+        ["7", "KoreOracle Price Feed & FX Conversion", "✅ NOT_EVIDENCED"],
+        ["8", "Verify Target Vault", "✅ NOT_EVIDENCED"],
+        ["9", "Pair Card with New Vault", "✅ NOT_EVIDENCED"],
+        ["10", "Load Card with T+0 Settlement", "✅ NOT_EVIDENCED"],
+        ["11", "Register PAN with Visa Issuer", "✅ NOT_EVIDENCED"],
+        ["12", "Escrow Smart Contract (7-layer ESC)", "✅ NOT_EVIDENCED"],
+        ["13", "Sync to Master Vault & ULL", "✅ NOT_EVIDENCED"],
+        ["14", "Broadcast to All Systems", "✅ NOT_EVIDENCED"],
+        ["15", "Blockchain Anchoring (KoreChain)", "✅ NOT_EVIDENCED"],
+        ["16", "KoreNow Real-Time Processing", "✅ NOT_EVIDENCED"],
+        ["17", "E2E Validation", "✅ NOT_EVIDENCED"],
+        ["18", "Comprehensive Documentation", "✅ NOT_EVIDENCED"],
     ]
 
     workflow_table = Table(workflow_data, colWidths=[0.5 * inch, 3.5 * inch, 2 * inch])
@@ -398,7 +401,7 @@ def generate_kip_report():
         ["Timestamp", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Confirmations", "12"],
         ["Gas Used", "21000"],
-        ["Status", "CONFIRMED"],
+        ["Status", "UNCONFIRMED"],
         ["Immutability", "GUARANTEED"],
     ]
 

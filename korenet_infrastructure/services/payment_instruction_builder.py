@@ -1,6 +1,6 @@
 """Payment Instruction Builder - Round 21 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -28,7 +28,7 @@ class PaymentInstruction:
 class PaymentInstructionBuilder:
     """Manages payment instruction builder."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentInstruction] = {}
+        self._store = ScaffoldSharedDict("payment-instruction-builder", PaymentInstruction)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, format_type: str = "", debtor_name: str = "", debtor_account: str = "", debtor_bic: str = "", creditor_name: str = "", creditor_account: str = "", creditor_bic: str = "", amount_zar: float = 0.0, currency: str = "", reference: str = "", status: str = "", tenant_id: str = "") -> PaymentInstruction:
         item = PaymentInstruction(format_type=format_type, debtor_name=debtor_name, debtor_account=debtor_account, debtor_bic=debtor_bic, creditor_name=creditor_name, creditor_account=creditor_account, creditor_bic=creditor_bic, amount_zar=amount_zar, currency=currency, reference=reference, status=status, tenant_id=tenant_id)

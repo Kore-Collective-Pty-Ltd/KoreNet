@@ -1,0 +1,76 @@
+{
+  "schema": "korenet.runbook.source-registration/v1",
+  "runbookId": "RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001",
+  "title": "Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment",
+  "registrationStatus": "SOURCE_REGISTERED_NOT_LIVE_DEPLOYED",
+  "registeredAtUtc": "2026-10-27T02:06:52.745312Z",
+  "sourceDocument": {
+    "fileName": "RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.yaml",
+    "sha256": "36c09d47e58bb77b3a3cbb7f6f406646acb849b5a17e40e17dc68ab01515cf59",
+    "sizeBytes": 16262,
+    "lastModifiedUtc": "2026-10-27T02:06:52.745312Z",
+    "documentCorrelationId": "43925fcb-1f46-4da1-a5cb-a6f5a759f303",
+    "sourceLocation": "config/runbooks/RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.yaml"
+  },
+  "ownerInstruction": {
+    "instructionUtc": "2026-10-26",
+    "instruction": "create new vault at standard bank eswatini paired synced and initialised with account SBUKOACRES PTY LTD 9110006589602 Corporate Place 663164; seed it with 500m SZL converted at investec from the master vault at investec; generate 5 x 10m verifiable system ledgers for ledger deposit from the vault to the paired account",
+    "derivedFrom": "devin cloud session devin-9d9e6274bbab4430a2b9413bda492604 (Initialize and Fund Eswatini Vault); vault profile merged via PR #8087",
+    "scopeDecision": "Internal-mint seeding refused by session; this runbook is the governed honest path: real interbank payment from a named statement-evidenced debtor, vault credited per leg on bank-issued credit evidence only (BANK_REFERENCED_SETTLEMENT_ONLY)."
+  },
+  "scope": {
+    "targetVaultId": "SBUKOACRES_SBICSZMX_VAULT",
+    "beneficiaryId": "BEN-SBICSZMX-9110006589602",
+    "beneficiaryName": "SBUKOACRES PTY LTD",
+    "beneficiaryAccount": "9110006589602",
+    "beneficiaryBic": "SBICSZMX",
+    "beneficiaryBank": "Standard Bank Eswatini Limited",
+    "beneficiaryBranch": "663164",
+    "country": "SZ",
+    "currency": "REQUIRED param - ZAR or SZL (CMA par pair)",
+    "legs": "REQUIRED param - N legs, each {amount, uetr, koreId, remittanceInformation}; reference convention SBUKO-FUND-NN",
+    "debtor": "Bound: OMEGA777-NOSTRO-IVESZAJJ-ZAR / PAIR-OMG777-INVNOSTRO-58486 / nostro 50023258486 (FIRNZAJJ at IVESZAJJ) per owner instruction 2026-10-27; statement evidence still required at execution"
+  },
+  "implementation": {
+    "spec": "config/runbooks/RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.yaml",
+    "executionPath": "python-script-sealed-register-disbursement",
+    "scriptPath": "Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py",
+    "executorRegistry": "Tools/runbook-executor/src/index.ts",
+    "phases": {
+      "record": "records one railsync.canonical_payment row per leg (INSTRUCTION_RECORDED / NOT_SYNCED); transmits nothing",
+      "credit": "attributes bank-confirmed settlement.inward_statement_entries credits to the vault via settlement.vault_attributions + recomputed VaultBalances (RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001 pattern)"
+    },
+    "dispatchSurface": {
+      "surface": "declared per execution - SIRESS_SAMOS | SWIFT_FIN | ISO20022_H2H | MANUAL_PORTAL_RELEASE",
+      "note": "No SBICSZMX rail, RTN, edge or bank-agent node exists in the estate. Onboarding precedes production use; MANUAL_PORTAL_RELEASE is an honest declared route with evidence upload, never hidden."
+    },
+    "evidenceChannel": "settlement.inward_statement_entries (collected beneficiary-side credit on 9110006589602) or RTN pacs.002/MT910/camt.054 once an SBICSZMX node exists",
+    "handlerRegisteredInExecutor": true,
+    "verificationOnly": false,
+    "implementationRequestedByOwner": true
+  },
+  "governanceBoundary": {
+    "movesMoney": true,
+    "submitsBankInstructions": true,
+    "mutatesBalances": true,
+    "createsNonZeroBalance": "bank-evidenced-only",
+    "internalMintProhibited": true,
+    "humanAuthorityPreserved": true,
+    "approvalModel": "SIGNED_ENVELOPE",
+    "trustedAuthorityRequired": true,
+    "dualApprovalRequired": true,
+    "nonceReplayProtectionRequired": true,
+    "confirmationPhraseStillRequired": true,
+    "pnrPreflightStillRequired": true,
+    "killSwitchClearRequired": true,
+    "auditEventRequired": true,
+    "approvalEnvelopeStillRequired": true,
+    "agentMayNotSign": true,
+    "eligibleOnlyAfterArming": true
+  },
+  "liveDeploymentVerified": false,
+  "liveRegistryQueryVerified": false,
+  "immutableAuditEventVerified": false,
+  "deploymentNote": "Source registration + executor registry entry + handler implementation are committed in-repo. Live deployment goes through the gated image build and rollout pipeline for the runbook-executor service; deployment of the tooling does not itself authorize or dispatch any payment. The runbook status remains PENDING_IMPLEMENTATION until channel/debtor/beneficiary preconditions are evidenced.",
+  "nextGovernedStep": "Owner supplies debtor account + statement evidence sha256, bank-issued beneficiary confirmation (clears kycStatus/amlStatus PENDING on the profile via reviewed config change), and a declared submissionRoute. Then two trusted authorities sign RS256 approval envelopes bound to runbookId + correlationId + parametersSha256; PNR preflight must show state == Armed and killSwitchArmed == false; runbooks_execute with confirmation phrase CONFIRM RUNBOOK EXECUTION: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001. Vault credit is recognised only on SBICSZMX credit evidence per leg (phase=credit, statementEntryId per leg)."
+}

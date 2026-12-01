@@ -2902,7 +2902,7 @@ items:
                     key: database-connection-string
                     name: korenet-secrets
               - name: JWT_SECRET
-                value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+                valueFrom: {secretKeyRef: {name: korenet-secrets, key: jwt-secret-key}}
               - name: PORT
                 value: "5000"
               - name: FLASK_ENV

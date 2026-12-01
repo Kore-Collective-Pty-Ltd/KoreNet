@@ -1,0 +1,990 @@
+[
+  {
+    "source": "vaults",
+    "query": "korenet_vaults",
+    "schema": "dbo",
+    "table": "vaults",
+    "columns": [
+      "id",
+      "vault_name",
+      "balance",
+      "currency",
+      "custodian",
+      "owner_id",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "092e7564799ed22b0f25cc64a8e988ac9771d59fe2665ea2b98ecf6a21154079"
+  },
+  {
+    "source": "payments",
+    "query": "cases",
+    "schema": "dbo",
+    "table": "cases",
+    "columns": [
+      "id",
+      "case_type",
+      "status",
+      "severity",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "ba7036f449194410408af6b27e0180241577495eebbd093d5533426bc63cc5fe"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_vaults_upper",
+    "schema": "public",
+    "table": "Vaults",
+    "columns": [
+      "Id",
+      "VaultName",
+      "Balance",
+      "Currency",
+      "Custodian",
+      "OwnerId",
+      "VaultType",
+      "IsLocked",
+      "CreatedAt",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "515ee6e1403628ca61e36f8b4f6e1539f49d8705bb2cc77a7770a9a7b69f7de1"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_vaults_lower",
+    "schema": "public",
+    "table": "vaults",
+    "columns": [
+      "id",
+      "owner_id",
+      "balance",
+      "currency",
+      "custodian",
+      "vault_type",
+      "is_locked",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "d33bcf51d618326c8cf344cfd4f43fc2b0158df66ec4163386de10d42a103214"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_txns",
+    "schema": "payments_sa",
+    "table": "transactions",
+    "columns": [
+      "id",
+      "kore_id",
+      "uetr",
+      "transaction_type",
+      "status",
+      "amount",
+      "currency",
+      "creditor_account_number",
+      "creditor_account_holder",
+      "creditor_bank_name",
+      "creditor_swift_bic",
+      "clearing_rail",
+      "remittance_information",
+      "value_date",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "61826cf0da7496c5f40d684d16ea0b606baad79d57a3e393d78b96515533d912"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_settlements",
+    "schema": "public",
+    "table": "settlement_transactions",
+    "columns": [
+      "id",
+      "payment_id",
+      "status",
+      "amount",
+      "currency",
+      "customer_name",
+      "bank_name",
+      "bank_swift",
+      "account_number",
+      "settlement_reference",
+      "description",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "433afa445bee202d3eb5b760228b5f4d96933865fca2440bbb88bb7871fa4480"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_nostros",
+    "schema": "public",
+    "table": "nostro_transactions",
+    "columns": [
+      "transaction_id",
+      "payment_id",
+      "uetr",
+      "amount",
+      "currency",
+      "payment_reference",
+      "payment_purpose",
+      "status",
+      "executed_at",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "2087a7cdfc949b708ce4b5fd3b446a7e38d5e46579bf6e013d3d50bba8aebdc4"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_treasury",
+    "schema": "public",
+    "table": "TreasuryTransfers",
+    "columns": [
+      "TransferId",
+      "FromVaultId",
+      "ToRecipientCode",
+      "Amount",
+      "Currency",
+      "TransferType",
+      "Status",
+      "DestinationDetails",
+      "Metadata",
+      "CreatedAt",
+      "CompletedAt",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "c0c4989e5c961443fcb61d0f43cdefdacd689d70e4adc17f194e74f4751cd250"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_forced",
+    "schema": "public",
+    "table": "vault_forced_credits",
+    "columns": [
+      "id",
+      "vault_id",
+      "uetr",
+      "amount",
+      "currency",
+      "beneficiary_name",
+      "beneficiary_account_number",
+      "target_bank_name",
+      "target_bank_swift",
+      "settlement_reference",
+      "status",
+      "classification",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "3709b2c3ddc22538684e6ad8208fbc9a0b2411ab1f7c9975eb1bb9cea5fc637d"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_forced",
+    "schema": "public",
+    "table": "vault_forced_credits",
+    "columns": [
+      "id",
+      "vault_id",
+      "uetr",
+      "amount",
+      "currency",
+      "beneficiary_name",
+      "beneficiary_account_number",
+      "target_bank_name",
+      "target_bank_swift",
+      "settlement_reference",
+      "status",
+      "classification"
+    ],
+    "sourceSqlSha256": "ca4bcd25ae25db6fe4b9bde5ae72c2824f23947b9b8cbb7d47417c1fb72feb37"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_credit_audit",
+    "schema": "public",
+    "table": "credit_audit",
+    "columns": [
+      "id",
+      "transaction_id",
+      "action",
+      "status",
+      "amount",
+      "currency",
+      "vault_id",
+      "user_id",
+      "timestamp",
+      "timestamp"
+    ],
+    "sourceSqlSha256": "41d7b79ebfa56d36ed65d22ae697039249849361acd9461c72337abc8d1b1508"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_bonds",
+    "schema": "public",
+    "table": "bond_records",
+    "columns": [
+      "id",
+      "bond_id",
+      "bond_type",
+      "face_value",
+      "currency",
+      "beneficiary",
+      "counterparty",
+      "guarantor",
+      "status",
+      "issue_date",
+      "maturity_date",
+      "is_active",
+      "vault_id",
+      "lloyds_policy_id",
+      "binance_trading_symbol",
+      "certificate_hash",
+      "issue_date"
+    ],
+    "sourceSqlSha256": "9e515b7d39bd79ee66a57c1833895c2ab83f2d39d7b761ed748789b021a01627"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_crypto_tx",
+    "schema": "public",
+    "table": "crypto_transactions",
+    "columns": [
+      "id",
+      "transaction_id",
+      "tx_hash",
+      "wallet_id",
+      "transaction_type",
+      "amount",
+      "symbol",
+      "network",
+      "status",
+      "from_address",
+      "to_address",
+      "fee",
+      "block_number",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "1617f357e01f29fec73162772fa8b5688a4a9eb9825496a0c42e9af26618b38f"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_crypto_wallets",
+    "schema": "public",
+    "table": "crypto_wallets",
+    "columns": [
+      "id",
+      "wallet_id",
+      "user_id",
+      "wallet_name",
+      "wallet_type",
+      "chain_id",
+      "address",
+      "status",
+      "is_active",
+      "vault_id",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "abeb42fe6f412024d23df83fea87ebf21640fd14c65a733daec075b506d4e6a7"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_ledger",
+    "schema": "public",
+    "table": "LedgerEntries",
+    "columns": [
+      "Id",
+      "KoreId",
+      "Amount",
+      "Currency",
+      "SourceAccountId",
+      "TargetAccountId",
+      "ValueDate",
+      "Narrative",
+      "ExternalReference",
+      "EntryType",
+      "LegalStatus",
+      "CreatedAtUtc",
+      "CreatedAtUtc"
+    ],
+    "sourceSqlSha256": "8bbd7574155c74590e0382a24e4bb87fda5a493e5fce7faf6a8bc53b75a33aec"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_crypto_intents",
+    "schema": "treasury_crypto",
+    "table": "treasury_crypto_payment_intents",
+    "columns": [
+      "Id",
+      "KoreId",
+      "AmountUsd",
+      "SourceCurrency",
+      "TargetAsset",
+      "OrderType",
+      "WithdrawalNetwork",
+      "DestinationWallet",
+      "Status",
+      "CreatedAt",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "2784888c994e6e0242630243f7dd9bf71c3fc72af966f6452cc5d00a3f91d641"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_bic",
+    "schema": "public",
+    "table": "bic_directory",
+    "columns": [
+      "InstitutionId",
+      "InstitutionName",
+      "SwiftBic",
+      "Country",
+      "PrimaryCurrency",
+      "NormalAccountNumber",
+      "PrimaryConnector",
+      "ProfileStatus",
+      "Id"
+    ],
+    "sourceSqlSha256": "b755f9b93425ec9eec3e1afe3a69336e32e2cc32c657d3b7836f4628e507f80d"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_nostro_accts",
+    "schema": "public",
+    "table": "nostro_accounts",
+    "columns": [
+      "nostro_account_id",
+      "bank_name",
+      "swift_code",
+      "account_number",
+      "currency",
+      "jurisdiction",
+      "status",
+      "is_active",
+      "created_at"
+    ],
+    "sourceSqlSha256": "d2d534ff010062f89fe52bc7e545b2caa17ebc03d5826e13f719b5e8b08189f3"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_treasury_rec",
+    "schema": "public",
+    "table": "TreasuryRecipients",
+    "columns": [
+      "RecipientId",
+      "RecipientCode",
+      "Name",
+      "RecipientType",
+      "AccountIdentifier",
+      "Status",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "61c31678edbbec6947acd01391fc731f02f11d1e218fa9c60f8f49015a27b778"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_bank_pairs",
+    "schema": "public",
+    "table": "BankAccountPairings",
+    "columns": [
+      "Id",
+      "VaultId",
+      "BankName",
+      "SwiftCode",
+      "AccountNumber",
+      "Jurisdiction",
+      "IsActive",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "77ed67843d8a5be43ac8f67414b16b6720ddd95aa5cec25eaeee9aba632638f8"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_linked_banks",
+    "schema": "public",
+    "table": "linked_bank_accounts",
+    "columns": [
+      "id",
+      "vault_id",
+      "account_name",
+      "bank_name",
+      "swift_code",
+      "account_number",
+      "currency",
+      "linked_at"
+    ],
+    "sourceSqlSha256": "0d11b0492988591abe014a210c6119fbe13190a92ad3e3e5d8c1f05a315697f7"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_beneficiaries",
+    "schema": "public",
+    "table": "beneficiaries",
+    "columns": [
+      "id",
+      "beneficiary_id",
+      "beneficiary_name",
+      "beneficiary_type",
+      "account_number",
+      "bank_name",
+      "swift_code",
+      "country_code",
+      "kore_id",
+      "kyc_status",
+      "created_at"
+    ],
+    "sourceSqlSha256": "a8f61ef11e3b051fe965aaf58abc075d24e23b67c542f1b4de28e04619c10516"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_ledger_accts",
+    "schema": "ledger",
+    "table": "ledger_accounts",
+    "columns": [
+      "id",
+      "account_id",
+      "account_name",
+      "currency",
+      "owner_id",
+      "vault_id",
+      "status",
+      "created_at"
+    ],
+    "sourceSqlSha256": "31dbe7438150f8feacbfe50675643104db1cf7250aa1e8bb21b0c95c3161ace3"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_escrow_sett",
+    "schema": "public",
+    "table": "EscrowSettlements",
+    "columns": [
+      "EscrowId",
+      "Amount",
+      "Currency",
+      "Purpose",
+      "BeneficiaryAccountName",
+      "BeneficiaryAccountNumber",
+      "BeneficiaryBankName",
+      "BeneficiaryRoutingNumber",
+      "FinalStatus",
+      "Uetr",
+      "InitiatedAt"
+    ],
+    "sourceSqlSha256": "3606850e3ce7d56613298d9a12f28015e04fc7e15f43582ac6a93ea8f561e324"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_staged_tx",
+    "schema": "public",
+    "table": "StagedTransactions",
+    "columns": [
+      "Id",
+      "VaultId",
+      "Type",
+      "Amount",
+      "Currency",
+      "State",
+      "PreparedAt"
+    ],
+    "sourceSqlSha256": "de792a5d6a60c0df3a5f50294a8044f0fb03142153ba8ad540bcbcc1a4b788db"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_card_tx",
+    "schema": "public",
+    "table": "CardTransactions",
+    "columns": [
+      "Id",
+      "CardId",
+      "VaultId",
+      "TransactionType",
+      "Amount",
+      "Currency",
+      "TransactionStatus",
+      "Reference",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "057f62922cf19bf3b6a1c44df3f89439cbdb495f28d7cb76b9418e697ce4e402"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_nostro_ledger",
+    "schema": "public",
+    "table": "nostro_ledger",
+    "columns": [
+      "id",
+      "region",
+      "txn_id",
+      "amount",
+      "currency",
+      "direction",
+      "status",
+      "created_at",
+      "nostro_ref",
+      "created_at"
+    ],
+    "sourceSqlSha256": "657ceb9f6f4648d21f9762b9c7fc2eeb14f724f853e8ca9ea56fbbe2788590d1"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_clearing_conf",
+    "schema": "payments_sa",
+    "table": "clearing_confirmations",
+    "columns": [
+      "id",
+      "transaction_id",
+      "clearing_rail",
+      "confirmation_reference",
+      "swift_ack_nak",
+      "confirmation_timestamp",
+      "payload",
+      "is_successful",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "75276b0a18ab3675e13a6392895fff4d20d90e39fba06c79e0d5fc1232e8587a"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_bankserv_conf",
+    "schema": "public",
+    "table": "bankserv_settlement_confirmations",
+    "columns": [
+      "id",
+      "transaction_id",
+      "settlement_reference",
+      "settlement_timestamp",
+      "payload_json",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "a65a72bcf0b7dee19cfeea37daf7324db3803e3a4898d9d1f3a7adbb8676c050"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_ledger_entries2",
+    "schema": "ledger",
+    "table": "ledger_entries",
+    "columns": [
+      "id",
+      "entry_id",
+      "account_id",
+      "entry_type",
+      "amount_cents",
+      "currency",
+      "description",
+      "transaction_id",
+      "vault_id",
+      "kore_id",
+      "created_at",
+      "created_at"
+    ],
+    "sourceSqlSha256": "23c4ac06d7ac8c835eab62ccc415a29320e175c82c286993f97d0aa12b3f8974"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_cards",
+    "schema": "public",
+    "table": "CardRecords",
+    "columns": [
+      "Id",
+      "VaultId",
+      "CardType",
+      "CardBrand",
+      "LastFourDigits",
+      "CardholderName",
+      "Status",
+      "DailyLimit",
+      "MonthlyLimit",
+      "Currency",
+      "CreatedAt"
+    ],
+    "sourceSqlSha256": "765597cadc0ec5b34bed7606d4821df86f0a03fbb6933eea7900952ccafe229f"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_credit_lines",
+    "schema": "public",
+    "table": "credit_lines",
+    "columns": [
+      "id",
+      "account_id",
+      "account_type",
+      "limit_amount",
+      "currency",
+      "status",
+      "expires_at",
+      "bank_name",
+      "bank_swift_code",
+      "account_number",
+      "is_active",
+      "created_at"
+    ],
+    "sourceSqlSha256": "aa3a4da80304c3a53c156538d04f7adafa2799d541ff68a3f6720773b40d7171"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_issued_cards",
+    "schema": "card_issuance",
+    "table": "issued_cards",
+    "columns": [
+      "id",
+      "external_card_id",
+      "program_code",
+      "masked_pan",
+      "expiry_mmyy",
+      "scheme",
+      "product_tier",
+      "card_type",
+      "lifecycle_status",
+      "cardholder_name"
+    ],
+    "sourceSqlSha256": "e1f65b0b9f1837e392d3c80a1b483a17e20860f825a5b31f7381490b7458f236"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_vault_bindings",
+    "schema": "card_issuance",
+    "table": "vault_instrument_bindings",
+    "columns": [
+      "vault_id",
+      "instrument_type",
+      "kore_id",
+      "binding_state"
+    ],
+    "sourceSqlSha256": "e6edce27b4c8bf78af8bf466f90be228c046721e2fae2390921b33f94cc6b5f8"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_limits_profiles",
+    "schema": "card_issuance",
+    "table": "limits_profiles",
+    "columns": [
+      "profile_name",
+      "program_code",
+      "currency",
+      "daily_limit",
+      "monthly_limit"
+    ],
+    "sourceSqlSha256": "33806acc6b2e847bff05c89b85753dc0515b867ba26bdf4e17bbb28d05ac5b44"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_card_vault_pairs",
+    "schema": "public",
+    "table": "CardVaultPairings",
+    "columns": [
+      "CardId",
+      "VaultId",
+      "PairingType",
+      "Status"
+    ],
+    "sourceSqlSha256": "2abc801c2f394f29a5d6ef853add4c48852d3c633d3427e3024ad5515ba168e6"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_card_net_reg",
+    "schema": "public",
+    "table": "CardNetworkRegistrations",
+    "columns": [
+      "CardId",
+      "Network",
+      "RegistrationStatus",
+      "Pan"
+    ],
+    "sourceSqlSha256": "cf698fbdbf11aedbac636165fbd2b9500870915de5aaa971b97a5841d948b5f3"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_card_iss_reg",
+    "schema": "public",
+    "table": "CardIssuerRegistrations",
+    "columns": [
+      "CardId",
+      "IssuerName",
+      "Network"
+    ],
+    "sourceSqlSha256": "c73d9ac243cfea6dca1109bd9d63b97b25fbfa8501a3a61275a0c8a2477c2c49"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_mc_routing",
+    "schema": "public",
+    "table": "MastercardNetworkRouting",
+    "columns": [
+      "CardId",
+      "Bin",
+      "RoutingStatus"
+    ],
+    "sourceSqlSha256": "f03598962d6632478f77d401b7e67cc0dc3a605dd51b74772881b9553f02c1b6"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_fund_reg",
+    "schema": "public",
+    "table": "FundingSourceRegistrations",
+    "columns": [
+      "CardId",
+      "VaultId",
+      "OwnerName",
+      "Network"
+    ],
+    "sourceSqlSha256": "9b4cf5139bf75908cabf47fa2fbb2769f90b6cf6f3f7616eebd7848711456c0f"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_fund_configs",
+    "schema": "public",
+    "table": "FundingSourceConfigs",
+    "columns": [
+      "CardId",
+      "VaultId",
+      "FundingMode",
+      "Status"
+    ],
+    "sourceSqlSha256": "2761ea1a3b2f88d7e41c59e50204a5488f27011113f9191daddd34d432667fd8"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_issuer_proc",
+    "schema": "public",
+    "table": "IssuerProcessorRegistrations",
+    "columns": [
+      "Id",
+      "CardId",
+      "Pan",
+      "IssuerName",
+      "ProcessorName",
+      "Network",
+      "ProductTier",
+      "ProgramCode",
+      "RegistrationStatus",
+      "CardholderName",
+      "ExpiryMonth",
+      "ExpiryYear"
+    ],
+    "sourceSqlSha256": "432300777a17cecef96423c48bf9ea27d4e9d1d53c7d231fb3e40d25293a17f4"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_3ds",
+    "schema": "public",
+    "table": "ThreeDSecureEnrollments",
+    "columns": [
+      "Id",
+      "CardId",
+      "Pan",
+      "CardholderName",
+      "EnrollmentStatus",
+      "Network",
+      "Issuer"
+    ],
+    "sourceSqlSha256": "caafc200e6b481f1170f64877135f798c68ed59645bda5365adb8bf55b66eca8"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_treasury_wallets",
+    "schema": "public",
+    "table": "TreasuryWhitelistedWallets",
+    "columns": [
+      "Address",
+      "Network",
+      "Label"
+    ],
+    "sourceSqlSha256": "bbf4942ee3478816757ae283c691de69f839be6298d8a693f156676e5051b6ed"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_bank_profiles",
+    "schema": "ops",
+    "table": "bank_profile",
+    "columns": [
+      "Id",
+      "BankCode",
+      "BankName",
+      "SwiftBic",
+      "CountryCode",
+      "MaxTransactionAmount",
+      "DailyLimit",
+      "IsActive"
+    ],
+    "sourceSqlSha256": "1e68d1525c6aace4aed3753ae672e2a4c9bd78744769768a4139c7d3d2dfea4f"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_sentinel_rules",
+    "schema": "ops",
+    "table": "sentinel_rule",
+    "columns": [
+      "Id",
+      "RuleCode",
+      "RuleName",
+      "Description",
+      "RuleCategory",
+      "IsEnabled",
+      "Priority"
+    ],
+    "sourceSqlSha256": "631cbaca4580453c19994c3599ac08006dcaf61a16d33b8172de9595539885c2"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_corridor_cfg",
+    "schema": "reconcile",
+    "table": "reconcile_corridor_configuration",
+    "columns": [
+      "id",
+      "corridor_code",
+      "corridor_name",
+      "currency",
+      "country_code",
+      "region",
+      "is_active"
+    ],
+    "sourceSqlSha256": "86417221db7588810d3ba9cf6288c06b4ed12a6c79393a26bb29ba64f7194cdc"
+  },
+  {
+    "source": "fabric",
+    "query": "fabric_ull_snapshots",
+    "schema": "public",
+    "table": "ULLSnapshots",
+    "columns": [
+      "Id",
+      "VaultId",
+      "UllValue",
+      "Aggregated",
+      "SnapshotAt"
+    ],
+    "sourceSqlSha256": "b0204ea4bdc5ccbb9218578145ad2009e6fdd4a5575a609f4a803f9d5b4d9546"
+  },
+  {
+    "source": "blockscout",
+    "query": "bs_tokens",
+    "schema": "dbo",
+    "table": "tokens",
+    "columns": [
+      "contract_address_hash",
+      "name",
+      "symbol",
+      "total_supply",
+      "type",
+      "decimals",
+      "inserted_at",
+      "inserted_at"
+    ],
+    "sourceSqlSha256": "b0a2eaff4ac35ef5830c556b4c651c18d44e927b286f498e1b196996765a1893"
+  },
+  {
+    "source": "blockscout",
+    "query": "bs_transfers",
+    "schema": "dbo",
+    "table": "token_transfers",
+    "columns": [
+      "transaction_hash",
+      "from_address_hash",
+      "to_address_hash",
+      "token_contract_address_hash",
+      "amount",
+      "block_number",
+      "inserted_at",
+      "inserted_at"
+    ],
+    "sourceSqlSha256": "67410ca741444336db0eec0a0fb5f8d74b16e4f3c0ad0032c2ea87d123ad59d8"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_institutions",
+    "schema": "genesis_finalization",
+    "table": "institution_records",
+    "columns": [
+      "id",
+      "institution_name",
+      "country",
+      "type",
+      "is_active",
+      "created_at"
+    ],
+    "sourceSqlSha256": "526a53492ca8a7653d7c5558c82c84a6566202e7c466b5e7d4846d591ad13440"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_accounts",
+    "schema": "genesis_finalization",
+    "table": "account_records",
+    "columns": [
+      "id",
+      "institution_id",
+      "account_class",
+      "currency",
+      "account_label",
+      "account_number",
+      "is_active",
+      "created_at"
+    ],
+    "sourceSqlSha256": "ebabd36ee12de0061703308fa43e730606d330663a0fdd812a0784cab6ce3571"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_corridors",
+    "schema": "genesis_finalization",
+    "table": "corridor_records",
+    "columns": [
+      "id",
+      "institution_id",
+      "corridor_name",
+      "correspondent",
+      "is_active",
+      "is_bidirectional",
+      "supported_rails_json",
+      "currency_routes_json"
+    ],
+    "sourceSqlSha256": "a60884c6db9963e5b7b52db05169afce8b776a1801137488c790912336cada23"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_liquidity",
+    "schema": "genesis_finalization",
+    "table": "liquidity_routes",
+    "columns": [
+      "id",
+      "institution_id",
+      "direction",
+      "route_name",
+      "is_active",
+      "liquidity_bands_json",
+      "exposure_caps_json"
+    ],
+    "sourceSqlSha256": "24f86df2c9ccbbdc14e2bf363f9e6df3b4b239cb7c3c8eeaba2f379450c0f530"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_vault_recs",
+    "schema": "genesis_finalization",
+    "table": "vault_records",
+    "columns": [
+      "id",
+      "institution_id",
+      "vault_type",
+      "vault_name",
+      "is_active",
+      "currency_buckets_json"
+    ],
+    "sourceSqlSha256": "27700e94573d551745527ecbfcdd45bc08e06b7737e3cd5ac0b66274a760b1fe"
+  },
+  {
+    "source": "registry",
+    "query": "genesis_treasury_profiles",
+    "schema": "genesis_finalization",
+    "table": "treasury_profiles",
+    "columns": [
+      "id",
+      "treasury_name",
+      "institution_id",
+      "desk",
+      "is_active"
+    ],
+    "sourceSqlSha256": "e0d072a0a8922fabd91e4d141f13e244b3728b255c64a4e0c0d3daa0ec016854"
+  }
+]

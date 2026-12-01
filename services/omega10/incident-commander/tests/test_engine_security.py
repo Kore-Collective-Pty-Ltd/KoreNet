@@ -10,7 +10,6 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-
 from aic.config import Settings
 from aic.engine import IncidentEngine
 from aic.models import IncidentState, SevLevel
@@ -54,7 +53,9 @@ def test_incident_id_is_deterministic(settings, signer, financial_signals):
     assert len(first) == len("INC-") + 12
 
 
-def test_critical_financial_is_sev1_with_value_at_risk(settings, signer, financial_signals):
+def test_critical_financial_is_sev1_with_value_at_risk(
+    settings, signer, financial_signals
+):
     engine = IncidentEngine(settings, signer)
     incident = engine.analyze(financial_signals, "cid-2").incidents[0]
 
@@ -98,9 +99,7 @@ def test_report_is_lick_signed_and_verifiable(settings, signer, financial_signal
 
     assert report.lick_signature is not None
     assert report.lick_signature["algorithm"] == "HMAC-SHA256"
-    signable = report.model_dump(
-        mode="json", by_alias=True, exclude={"lick_signature"}
-    )
+    signable = report.model_dump(mode="json", by_alias=True, exclude={"lick_signature"})
     assert signer.verify(signable, _as_signature(report.lick_signature)) is True
 
     tampered = dict(report.lick_signature)
@@ -137,7 +136,9 @@ def test_non_sev1_has_no_escalation_proposal(settings, signer, infra_signals):
     assert RB_POST_INCIDENT_REVIEW not in ids
 
 
-def test_resolved_incident_proposes_post_incident_review(settings, signer, resolved_signals):
+def test_resolved_incident_proposes_post_incident_review(
+    settings, signer, resolved_signals
+):
     engine = IncidentEngine(settings, signer)
     incident = engine.analyze(resolved_signals, "cid-8").incidents[0]
 

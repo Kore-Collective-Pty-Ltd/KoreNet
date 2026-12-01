@@ -1,0 +1,70 @@
+# Unapplied proposal. Requires separately approved governed execution.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mcp-runbook-executor-gadget-projection-read
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    korenet.cloud/proposal-correlation-id: "303076bf-76e4-4d89-a6c8-3101fc3910d9"
+rules:
+  - apiGroups: ["secrets-store.csi.x-k8s.io"]
+    resources: ["secretproviderclasses"]
+    resourceNames: ["korenet-prime-runtime-keyvault"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-runbook-executor-gadget-projection-read
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    korenet.cloud/proposal-correlation-id: "303076bf-76e4-4d89-a6c8-3101fc3910d9"
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcp-runbook-executor-gadget-projection-read
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: mcp-runbook-executor-gadget-authority-read
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    korenet.cloud/proposal-correlation-id: "303076bf-76e4-4d89-a6c8-3101fc3910d9"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["korenet-trusted-authorities"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mcp-runbook-executor-gadget-authority-read
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    korenet.cloud/proposal-correlation-id: "303076bf-76e4-4d89-a6c8-3101fc3910d9"
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: mcp-runbook-executor-gadget-authority-read

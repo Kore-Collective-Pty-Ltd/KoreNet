@@ -1,4 +1,10 @@
-"""Opt-in transactional NCD change notifications and bounded at-least-once relay."""
+"""Opt-in transactional NCD change notifications and bounded at-least-once relay.
+
+PostgreSQL has been retired: both the production path (``ncd.EventOutbox`` /
+``ncd.EventInbox`` reached through ``NCD_SQL_WRITER_CONNECTION_STRING``) and the
+test-mode path (flat ``ncd_event_outbox`` / ``ncd_event_inbox`` tables via the
+shared SQL connection string) now run T-SQL over pyodbc.
+"""
 
 from __future__ import annotations
 
@@ -10,35 +16,43 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 
 LOGGER = logging.getLogger(__name__)
 TOPIC = "ncd-instruments"
 MAX_ATTEMPTS = 5
 LEASE_SECONDS = 120
 DDL = """
-CREATE TABLE IF NOT EXISTS ncd_event_outbox (
-    message_id UUID PRIMARY KEY,
-    tenant_id UUID NOT NULL,
-    payload JSONB NOT NULL,
-    status TEXT NOT NULL DEFAULT 'PENDING'
+IF OBJECT_ID(N'ncd_event_outbox', N'U') IS NULL
+CREATE TABLE ncd_event_outbox (
+    message_id UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+    tenant_id UNIQUEIDENTIFIER NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    status NVARCHAR(16) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'LEASED', 'DISPATCHED', 'DEAD')),
-    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
-    available_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    lease_until TIMESTAMPTZ,
-    lease_token UUID,
-    last_error_type TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    dispatched_at TIMESTAMPTZ
+    attempts INT NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    available_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    lease_until DATETIME2,
+    lease_token UNIQUEIDENTIFIER,
+    last_error_type NVARCHAR(256),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    dispatched_at DATETIME2
 );
-CREATE INDEX IF NOT EXISTS idx_ncd_outbox_pending
-    ON ncd_event_outbox (tenant_id, available_at, created_at)
-    WHERE status IN ('PENDING', 'LEASED');
-CREATE TABLE IF NOT EXISTS ncd_event_inbox (
-    tenant_id UUID NOT NULL,
-    consumer_id TEXT NOT NULL,
-    message_id UUID NOT NULL,
-    payload_sha256 TEXT NOT NULL,
-    received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ncd_outbox_pending' AND object_id = OBJECT_ID(N'ncd_event_outbox'))
+    CREATE INDEX idx_ncd_outbox_pending
+        ON ncd_event_outbox (tenant_id, available_at, created_at)
+        WHERE status = 'PENDING';
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ncd_outbox_leased' AND object_id = OBJECT_ID(N'ncd_event_outbox'))
+    CREATE INDEX idx_ncd_outbox_leased
+        ON ncd_event_outbox (tenant_id, available_at, created_at)
+        WHERE status = 'LEASED';
+IF OBJECT_ID(N'ncd_event_inbox', N'U') IS NULL
+CREATE TABLE ncd_event_inbox (
+    tenant_id UNIQUEIDENTIFIER NOT NULL,
+    consumer_id NVARCHAR(128) NOT NULL,
+    message_id UNIQUEIDENTIFIER NOT NULL,
+    payload_sha256 NVARCHAR(128) NOT NULL,
+    received_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     PRIMARY KEY (tenant_id, consumer_id, message_id)
 );
 """
@@ -70,8 +84,16 @@ def stage_change(cursor, operation: str, instrument: dict) -> None:
         raise ValueError("Unsupported NCD change operation")
     if not instrument.get("ncd_id") or not instrument.get("instrument_kore_id"):
         raise ValueError("NCD change requires instrument identity")
+    def exact(value):
+        if isinstance(value, Decimal):
+            if not value.is_finite():
+                raise ValueError("NCD decimal values must be finite")
+            return str(value)
+        raise TypeError("Unsupported NCD persistence value")
+
     snapshot = json.dumps(
-        instrument, sort_keys=True, separators=(",", ":"), allow_nan=False
+        instrument, sort_keys=True, separators=(",", ":"), default=exact,
+        allow_nan=False,
     )
     message_id = str(uuid.uuid4())
     correlation = instrument.get("correlationId") or message_id
@@ -89,14 +111,43 @@ def stage_change(cursor, operation: str, instrument: dict) -> None:
         "instrumentKoreId": instrument["instrument_kore_id"],
         "snapshotSha256": hashlib.sha256(snapshot.encode("utf-8")).hexdigest(),
     }
+    outbox_table, _ = _table_names()
     cursor.execute(
-        "INSERT INTO ncd_event_outbox (message_id, tenant_id, payload) "
-        "VALUES (%s, %s, %s::jsonb)",
+        f"INSERT INTO {outbox_table} (message_id, tenant_id, payload) VALUES (?, ?, ?)",
         (message_id, tenant, json.dumps(payload, allow_nan=False)),
     )
 
 
+def _sql_enabled():
+    return bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
+
+
+def _table_names() -> tuple[str, str]:
+    """(outbox, inbox) table names — schema-qualified in production, flat in test mode."""
+    if _sql_enabled():
+        return "ncd.EventOutbox", "ncd.EventInbox"
+    return "ncd_event_outbox", "ncd_event_inbox"
+
+
+def _sql_query(connect, statement, parameters, *, one=False):
+    connection = connect()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL READ COMMITTED;")
+        cursor.execute(statement, parameters)
+        result = cursor.fetchone() if one else cursor.fetchall()
+        connection.commit()
+        return result
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 def provision(connect) -> None:
+    if _sql_enabled():
+        raise RuntimeError("Provision NCD SQL using the versioned migration artifact, never runtime DDL")
     connection = connect()
     try:
         with connection, connection.cursor() as cursor:
@@ -125,85 +176,54 @@ def consume_once(connect, consumer_id: str, payload: dict, handler) -> bool:
             payload, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode("utf-8")
     ).hexdigest()
+    _, inbox_table = _table_names()
     connection = connect()
     try:
-        with connection, connection.cursor() as cursor:
+        try:
+            cursor = connection.cursor()
+            cursor.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;")
             cursor.execute(
-                """INSERT INTO ncd_event_inbox
-                       (tenant_id, consumer_id, message_id, payload_sha256)
-                   VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                f"SELECT payload_sha256 FROM {inbox_table} WITH (UPDLOCK,HOLDLOCK) "
+                "WHERE tenant_id=? AND consumer_id=? AND message_id=?",
+                (tenant, consumer_id, message_id),
+            )
+            prior = cursor.fetchone()
+            if prior:
+                if prior[0] != digest:
+                    raise ValueError("Duplicate NCD message has different content")
+                connection.rollback()
+                return False
+            cursor.execute(
+                f"INSERT {inbox_table} (tenant_id,consumer_id,message_id,payload_sha256) VALUES (?,?,?,?)",
                 (tenant, consumer_id, message_id, digest),
             )
-            if cursor.rowcount == 0:
-                cursor.execute(
-                    """SELECT payload_sha256 FROM ncd_event_inbox
-                        WHERE tenant_id = %s AND consumer_id = %s AND message_id = %s""",
-                    (tenant, consumer_id, message_id),
-                )
-                if cursor.fetchone() != (digest,):
-                    raise ValueError("Duplicate NCD message has different content")
-                return False
             handler(cursor, payload)
+            connection.commit()
             return True
+        except Exception:
+            connection.rollback()
+            raise
     finally:
         connection.close()
 
 
 def queue_status(connect) -> dict:
     tenant = tenant_id()
-    connection = connect()
-    try:
-        with connection, connection.cursor() as cursor:
-            cursor.execute("SET TRANSACTION READ ONLY")
-            cursor.execute(
-                """SELECT status, COUNT(*), MIN(created_at),
-                          COUNT(*) FILTER (WHERE status = 'LEASED' AND lease_until <= NOW())
-                     FROM ncd_event_outbox WHERE tenant_id = %s GROUP BY status""",
-                (tenant,),
-            )
-            rows = cursor.fetchall()
-    finally:
-        connection.close()
-    result = {
-        "tenantId": tenant,
-        "deliveryScope": "BROKER_ACKNOWLEDGMENT_ONLY",
-        "consumerDeliveryVerified": False,
-        "counts": {status: 0 for status in ("PENDING", "LEASED", "DISPATCHED", "DEAD")},
-        "oldestCreatedAt": {},
-        "expiredLeases": 0,
-    }
-    for status, count, oldest, expired in rows:
-        result["counts"][status] = count
-        result["oldestCreatedAt"][status] = oldest.isoformat()
-        result["expiredLeases"] += expired
-    return result
+    outbox_table, _ = _table_names()
+    rows = _sql_query(connect,
+        f"SELECT status,COUNT(*),CONVERT(varchar(40),MIN(created_at),127),SUM(CASE WHEN status='LEASED' AND lease_until<=SYSUTCDATETIME() THEN 1 ELSE 0 END) FROM {outbox_table} WHERE tenant_id=? GROUP BY status", (tenant,))
+    return {"tenantId": tenant, "deliveryScope": "BROKER_ACKNOWLEDGMENT_ONLY",
+            "consumerDeliveryVerified": False, "counts": {status: next((row[1] for row in rows if row[0] == status), 0) for status in ("PENDING", "LEASED", "DISPATCHED", "DEAD")},
+            "oldestCreatedAt": {row[0]: str(row[2]) for row in rows}, "expiredLeases": sum(row[3] or 0 for row in rows)}
 
 
 def _claim(connect, tenant: str):
-    connection = connect()
+    outbox_table, _ = _table_names()
     token = str(uuid.uuid4())
-    try:
-        with connection, connection.cursor() as cursor:
-            cursor.execute(
-                """WITH candidate AS (
-                    SELECT message_id FROM ncd_event_outbox
-                    WHERE tenant_id = %s AND attempts < %s
-                      AND ((status = 'PENDING' AND available_at <= NOW())
-                        OR (status = 'LEASED' AND lease_until <= NOW()))
-                    ORDER BY created_at, message_id
-                    FOR UPDATE SKIP LOCKED LIMIT 1
-                )
-                UPDATE ncd_event_outbox AS event
-                   SET status = 'LEASED', attempts = attempts + 1,
-                       lease_token = %s, lease_until = NOW() + %s * INTERVAL '1 second'
-                  FROM candidate WHERE event.message_id = candidate.message_id
-                RETURNING event.message_id, event.payload, event.attempts""",
-                (tenant, MAX_ATTEMPTS, token, LEASE_SECONDS),
-            )
-            row = cursor.fetchone()
-            return (*row, token) if row else None
-    finally:
-        connection.close()
+    row = _sql_query(connect,
+        f"WITH candidate AS (SELECT TOP (1) * FROM {outbox_table} WITH (UPDLOCK,READPAST,READCOMMITTEDLOCK) WHERE tenant_id=? AND attempts<? AND ((status='PENDING' AND available_at<=SYSUTCDATETIME()) OR (status='LEASED' AND lease_until<=SYSUTCDATETIME())) ORDER BY created_at,message_id) UPDATE candidate SET status='LEASED',attempts=attempts+1,lease_token=?,lease_until=DATEADD(second,?,SYSUTCDATETIME()) OUTPUT inserted.message_id,inserted.payload,inserted.attempts;",
+        (tenant, MAX_ATTEMPTS, token, LEASE_SECONDS), one=True)
+    return (str(row[0]), json.loads(row[1]), row[2], token) if row else None
 
 
 def _finish(connect, tenant, message_id, token, attempts, error_type=None):
@@ -212,56 +232,21 @@ def _finish(connect, tenant, message_id, token, attempts, error_type=None):
         if error_type is None
         else ("DEAD" if attempts >= MAX_ATTEMPTS else "PENDING")
     )
-    connection = connect()
-    try:
-        with connection, connection.cursor() as cursor:
-            cursor.execute(
-                """UPDATE ncd_event_outbox
-                      SET status = %s, last_error_type = %s,
-                          available_at = NOW() + %s * INTERVAL '1 second',
-                          dispatched_at = CASE WHEN %s = 'DISPATCHED' THEN NOW()
-                                               ELSE dispatched_at END,
-                          lease_token = NULL, lease_until = NULL
-                    WHERE message_id = %s AND tenant_id = %s AND lease_token = %s
-                      AND status = 'LEASED' AND lease_until > NOW()""",
-                (
-                    status,
-                    error_type,
-                    min(300, 2**attempts),
-                    status,
-                    str(message_id),
-                    tenant,
-                    token,
-                ),
-            )
-            if cursor.rowcount != 1:
-                raise RuntimeError("NCD outbox lease lost; delivery may be ambiguous")
-    finally:
-        connection.close()
+    outbox_table, _ = _table_names()
+    row = _sql_query(connect,
+        f"UPDATE {outbox_table} SET status=?,last_error_type=?,available_at=DATEADD(second,?,SYSUTCDATETIME()),dispatched_at=CASE WHEN ?='DISPATCHED' THEN SYSUTCDATETIME() ELSE dispatched_at END,lease_token=NULL,lease_until=NULL OUTPUT inserted.message_id WHERE message_id=? AND tenant_id=? AND lease_token=? AND status='LEASED' AND lease_until>SYSUTCDATETIME()",
+        (status, error_type, min(300, 2**attempts), status, str(message_id), tenant, token), one=True)
+    if row is None:
+        raise RuntimeError("NCD outbox lease lost; delivery may be ambiguous")
     return status
 
 
 def _expire_exhausted(connect, tenant):
-    connection = connect()
-    try:
-        with connection, connection.cursor() as cursor:
-            cursor.execute(
-                """WITH expired AS (
-                    SELECT message_id FROM ncd_event_outbox
-                    WHERE tenant_id = %s AND status = 'LEASED'
-                      AND attempts >= %s AND lease_until <= NOW()
-                    ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 100
-                )
-                UPDATE ncd_event_outbox AS event
-                   SET status = 'DEAD', last_error_type = 'LeaseExpired',
-                       lease_token = NULL, lease_until = NULL
-                  FROM expired WHERE event.message_id = expired.message_id
-                RETURNING event.payload""",
-                (tenant, MAX_ATTEMPTS),
-            )
-            return [row[0] for row in cursor.fetchall()]
-    finally:
-        connection.close()
+    outbox_table, _ = _table_names()
+    rows = _sql_query(connect,
+        f"WITH expired AS (SELECT TOP (100) * FROM {outbox_table} WITH (UPDLOCK,READPAST,READCOMMITTEDLOCK) WHERE tenant_id=? AND status='LEASED' AND attempts>=? AND lease_until<=SYSUTCDATETIME() ORDER BY created_at) UPDATE expired SET status='DEAD',last_error_type='LeaseExpired',lease_token=NULL,lease_until=NULL OUTPUT inserted.payload;",
+        (tenant, MAX_ATTEMPTS))
+    return [json.loads(row[0]) for row in rows]
 
 
 def _report_failure(payload, error_type, report_error):
@@ -461,7 +446,7 @@ def render_relay_job(
                                             "value": database,
                                         },
                                         {
-                                            "name": "KORENET_PG_CONNECTION_STRING",
+                                            "name": "KORENET_SQL_CONNECTION_STRING",
                                             "valueFrom": {
                                                 "secretKeyRef": {
                                                     "name": database_secret,
@@ -515,27 +500,32 @@ def main():
             )
             print(json.dumps(manifest, indent=2))
             return 0
-        if not pg_enabled():
-            raise RuntimeError("NCD outbox requires the configured PostgreSQL store")
+        if _sql_enabled():
+            from ncd_sql_store import from_env
+            connect = from_env().connect
+        elif os.environ.get("NCD_PERSISTENCE_TEST_MODE") == "true" and pg_enabled():
+            connect = _connect
+        else:
+            raise RuntimeError("NCD outbox requires the configured MSSQL store")
         if args.status:
             print(
                 json.dumps(
                     {
                         **metadata,
                         "eventType": "NCD.OutboxStatus",
-                        **queue_status(_connect),
+                        **queue_status(connect),
                     }
                 )
             )
             return 0
         if args.provision:
-            provision(_connect)
+            provision(connect)
             LOGGER.info(
                 json.dumps({**metadata, "eventType": "NCD.OutboxSchemaProvisioned"})
             )
             return 0
         result = relay_batch(
-            _connect,
+            connect,
             lambda payload: _send(TOPIC, payload),
             lambda event: _send("korenet-infrastructure-errors", event),
             limit=args.limit,

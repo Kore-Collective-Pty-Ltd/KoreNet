@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Card, Credit Line, and Liquidity Omega-Omega-Prime-Infinity+++ Orchestrator
 ============================================================================
@@ -761,7 +762,7 @@ class CardCreditLiquidityOrchestrator:
                 "success": True,
                 "card_id": card_config.card_id,
                 "integrated_networks": networks,
-                "status": "INTEGRATED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "fallback_mode": True,
             }
@@ -887,7 +888,7 @@ class CardCreditLiquidityOrchestrator:
                 "card_id": card_config.card_id,
                 "settlement_type": "T0",
                 "settlement_rails": ["BLOCKCHAIN", "FEDWIRE", "SWIFT", "SEPA"],
-                "status": "INTEGRATED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "fallback_mode": True,
             }
@@ -1552,7 +1553,7 @@ class CardCreditLiquidityOrchestrator:
                 "POST", f"{API_BASE_URL}/ull/broadcast", payload, "master-vault"
             )
             broadcast_results[target] = {
-                "status": "DELIVERED" if not result.get("error") else "PENDING",
+                "status": "NOT_EVIDENCED" if not result.get("error") else "PENDING",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 

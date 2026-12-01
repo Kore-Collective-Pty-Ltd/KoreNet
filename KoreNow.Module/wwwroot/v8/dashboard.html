@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KoreNow v8 — Codex AI Smart Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0b1020;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        header {
+            display: flex; justify-content: space-between; align-items: baseline;
+            border-bottom: 1px solid #1e293b; padding-bottom: 16px; margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 24px; font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .version { font-size: 12px; color: #94a3b8; }
+        .grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .panel {
+            background: #111831; border: 1px solid #1e293b; border-radius: 12px;
+            padding: 18px;
+        }
+        .panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .tag {
+            font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+            text-transform: uppercase; letter-spacing: .06em;
+        }
+        .tag.declared { background: #3b2f63; color: #c4b5fd; }
+        .tag.live { background: #064e3b; color: #6ee7b7; }
+        .tag.hybrid { background: #1e3a5f; color: #7dd3fc; }
+        .metric { font-size: 28px; font-weight: 700; color: #f8fafc; }
+        .metric-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        .fw-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fw { background: #1e293b; padding: 4px 10px; border-radius: 6px; font-size: 11px; }
+        .chain-node {
+            display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 6px 0;
+        }
+        .chain-node::before {
+            content: ""; width: 8px; height: 8px; border-radius: 50%;
+            background: #667eea; flex-shrink: 0;
+        }
+        .chain-node::after {
+            content: ""; position: absolute; margin-left: 3px; margin-top: 18px;
+            width: 2px; height: 12px; background: #1e293b;
+        }
+        .chain-node:last-child::after { display: none; }
+        .heat-row { display: flex; justify-content: space-between; font-size: 12px; padding: 5px 0; border-bottom: 1px solid #1e293b; }
+        .heat-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg,#22d3ee,#667eea,#a855f7); margin-top: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #1e293b; }
+        th { color: #94a3b8; font-size: 10px; text-transform: uppercase; }
+        .ok { color: #6ee7b7; } .warn { color: #fbbf24; }
+        .note { font-size: 11px; color: #64748b; margin-top: 10px; font-style: italic; }
+        #status { font-size: 12px; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Codex AI Smart Dashboard</h1>
+        <div>
+            <div class="version">KoreNow v8.0.0-omniverse · Sovereign Portal</div>
+            <div id="status">loading…</div>
+        </div>
+    </header>
+    <div class="grid" id="grid">
+        <div class="panel"><h2>Real-Time TPS <span class="tag declared">DECLARED</span></h2><div class="metric" id="tps">—</div><div class="metric-sub" id="tps-sub"></div></div>
+        <div class="panel"><h2>Settlement Engine <span class="tag live">LIVE</span></h2><div class="metric" id="engine">—</div><div class="metric-sub" id="engine-sub"></div></div>
+        <div class="panel" style="grid-column: 1 / -1;"><h2>Compliance Match Matrix <span class="tag declared">DECLARED</span></h2><div class="fw-grid" id="frameworks"></div></div>
+        <div class="panel"><h2>Callchain Visualizer <span class="tag declared">DECLARED · SIMULATION</span></h2><div id="callchain"></div></div>
+        <div class="panel"><h2>Trust Overlay (SNIFF SNIFF) <span class="tag declared">DECLARED</span></h2><div id="trust"></div></div>
+        <div class="panel" style="grid-column: 1 / -1;"><h2>Node Execution Map — Latency Heatmap <span class="tag declared">DECLARED</span></h2><div id="heatmap"></div></div>
+    </div>
+    <div class="note">Panels tagged DECLARED render spec-stated data; LIVE renders measured engine state. Simulation data never invokes rail services.</div>
+    <script>
+        const $ = id => document.getElementById(id);
+        fetch('/v8/dashboard/data')
+            .then(r => r.json())
+            .then(env => {
+                const d = env.data;
+                $('status').textContent = 'correlation ' + (env.correlationId || 'n/a');
+
+                // TPS panel
+                $('tps').textContent = (d.tps && d.tps.target) || '1B TPS';
+                $('tps-sub').textContent = (d.tps && d.tps.dynamicTps) || '';
+                if (d.tps && d.tps.liveEngineConcurrency)
+                    $('tps-sub').textContent += ' · engine concurrency ' + d.tps.liveEngineConcurrency + ' (live)';
+
+                // Engine health (live)
+                const eng = d.engine && d.engine.health;
+                if (eng) {
+                    $('engine').textContent = eng.overallHealthy ? 'HEALTHY' : 'DEGRADED';
+                    $('engine').className = 'metric ' + (eng.overallHealthy ? 'ok' : 'warn');
+                    $('engine-sub').textContent =
+                        eng.totalPaymentRails + ' payment rails · ' +
+                        eng.totalGlobalRails + ' global rails · ' +
+                        eng.totalComplianceFrameworks + ' frameworks · ' +
+                        eng.totalBridges + ' bridges';
+                } else {
+                    $('engine').textContent = 'UNKNOWN';
+                    $('engine').className = 'metric warn';
+                }
+
+                // Compliance frameworks
+                (d.complianceMatrix && d.complianceMatrix.frameworks || []).forEach(f => {
+                    const el = document.createElement('span');
+                    el.className = 'fw'; el.textContent = f;
+                    $('frameworks').appendChild(el);
+                });
+
+                // Callchain — first scenario's path graph
+                const scen = (d.callchain && d.callchain.scenarios || [])[0];
+                (scen && scen.pathGraph || []).forEach(n => {
+                    const el = document.createElement('div');
+                    el.className = 'chain-node';
+                    el.textContent = n.node + '  ·  ' + n.kind;
+                    $('callchain').appendChild(el);
+                });
+                if (scen && scen.declaredResult) {
+                    const el = document.createElement('div');
+                    el.className = 'note';
+                    el.textContent = 'Declared result: ' + scen.declaredResult.totalTimeSeconds +
+                        's · ' + (scen.declaredResult.tpsUsed || '') + ' · SIMULATED';
+                    $('callchain').appendChild(el);
+                }
+
+                // Trust overlay
+                $('trust').innerHTML = '<div class="metric">' +
+                    ((scen && scen.declaredResult && scen.declaredResult.trustLevel) || '—') + '</div>' +
+                    '<div class="metric-sub">' + (d.trustOverlay && d.trustOverlay.engine || '') + '</div>';
+
+                // Heatmap — region table with load-share bars
+                (d.latencyHeatmap && d.latencyHeatmap.regions || []).forEach(r => {
+                    const pct = Math.round((r.apiLoadShare || 0) * 100);
+                    const row = document.createElement('div');
+                    row.className = 'heat-row';
+                    row.innerHTML = '<span>' + r.region + '</span><span>' +
+                        r.nodeCountLabel + ' nodes · ' + pct + '% load · ' + r.status + '</span>';
+                    const bar = document.createElement('div');
+                    bar.className = 'heat-bar';
+                    bar.style.width = Math.max(pct, 3) + '%';
+                    const wrap = document.createElement('div');
+                    wrap.appendChild(row); wrap.appendChild(bar);
+                    $('heatmap').appendChild(wrap);
+                });
+            })
+            .catch(e => { $('status').textContent = 'data fetch failed: ' + e.message; });
+    </script>
+</body>
+</html>
