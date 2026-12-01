@@ -329,12 +329,11 @@ def test_permission_transport_failure_is_not_treated_as_access(monkeypatch):
         RB.assert_permissions()
 
 
-def test_permission_proposal_is_namespace_only_incremental_and_not_automatically_applied():
-    proposal = (
-        ROOT
-        / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml"
+def test_permission_manifest_is_namespace_only_incremental_and_not_automatically_applied():
+    manifest = (
+        ROOT / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml"
     )
-    role, binding = list(yaml.safe_load_all(proposal.read_text()))
+    role, binding = list(yaml.safe_load_all(manifest.read_text()))
     assert role["kind"] == "Role"
     assert binding["kind"] == "RoleBinding"
     assert (
@@ -359,7 +358,22 @@ def test_permission_proposal_is_namespace_only_incremental_and_not_automatically
         "kind": "Role",
         "name": role["metadata"]["name"],
     }
-    for file in proposal.parent.glob("kustomization.y*ml"):
-        assert proposal.name not in file.read_text()
+    assert role["metadata"]["annotations"]["korenet.cloud/artifact-status"] == (
+        "source-only-not-applied"
+    )
+    runbook = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml").read_text()
+    )
+    assert runbook["permissionReview"] == {
+        "manifest": (
+            "deploy/k8s/mcp-runbook-executor/" "rbac-ingress-atomic-verification.yaml"
+        ),
+        "notes": "deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md",
+        "status": "SOURCE_ONLY_NOT_LIVE_VERIFIED",
+        "selfGrantAllowed": False,
+        "podProxyScopeReviewRequired": True,
+    }
+    for file in manifest.parent.glob("kustomization.y*ml"):
+        assert manifest.name not in file.read_text()
     script = (ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py").read_text()
     assert "kubectl apply" not in script
