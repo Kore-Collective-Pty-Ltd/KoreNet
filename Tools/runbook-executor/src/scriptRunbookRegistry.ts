@@ -34,6 +34,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-ABNAMRO-ROUTE-REPAIR-001': 'Scripts/rb_abnamro_route_repair_001.py',
   'RB-ADMIN-CONTROLCENTRE-DEPLOY-001': 'Scripts/rb_admin_controlcentre_deploy_001.py',
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001': 'Scripts/rb_admin_ingress_duplicate_cleanup_001.py',
+  'RB-MCP-POSTGRES-INGRESS-REPOINT-001': 'Scripts/rb_mcp_postgres_ingress_repoint_001.py',
   'RB-ADO-MCP-FLEET-PIPELINE-SETUP-001': 'Scripts/rb_ado_mcp_fleet_pipeline_setup_001.py',
   'RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001': 'Scripts/rb_all_account_unification_orchestrator_001.py',
   'RB-ALLOC170-KEYGEN-001': 'Scripts/rb_alloc170_keygen_001.py',
