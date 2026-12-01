@@ -484,11 +484,17 @@ def healthz():
 
 @app.get("/readyz")
 def readyz():
+    # Readiness reports the fencing posture this replica can actually serve:
+    # only the lease holder runs cycles, so leadership state is the meaningful
+    # readiness signal alongside the cycle counters.
+    leader = _elector.is_leader() if _elector is not None else False
     return {
         "status": "ready",
         "mode": CONFIG.convergence_mode,
         "killSwitch": CONFIG.kill_switch,
         "cyclesRun": _state["cyclesRun"],
+        "leader": leader,
+        "fencingToken": _elector.fencing_token if _elector is not None else 0,
     }
 
 

@@ -69,11 +69,17 @@ else
         "and not shared across replicas. Configure a SQL connection string for production.");
 }
 
+// Liveness probes answer "is the process up" — deliberately no dependency
+// check, so a store outage never restart-loops a healthy host.
 app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
-// Repo-standard probe paths.
 app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
+
+// Readiness probes the ACK evidence store: ready means the registry the
+// service exists to write is reachable. Both repo-standard paths share it.
+app.MapGet("/readyz", (IPaymentEvidenceStore store, CancellationToken ct) =>
+    ReadinessAsync(store, ct));
+app.MapGet("/health/ready", (IPaymentEvidenceStore store, CancellationToken ct) =>
+    ReadinessAsync(store, ct));
 
 // ---- Evidence ingest ------------------------------------------------------
 // One observation at a time. The engine decides whether it advances the
@@ -164,6 +170,27 @@ app.MapGet("/payments/{paymentId}/finality-vector",
     });
 
 app.Run();
+
+static async Task<IResult> ReadinessAsync(
+    IPaymentEvidenceStore store, CancellationToken ct)
+{
+    try
+    {
+        // Probe with a correlation key that cannot exist: readiness means the
+        // evidence registry answers, not that it holds a record.
+        await store.GetAsync(
+            new PaymentReference(
+                "readiness-probe", null, null, null, null, null, null),
+            ct);
+        return Results.Ok(new { status = "ready" });
+    }
+    catch (Exception ex)
+    {
+        return Results.Json(
+            new { status = "not-ready", error = ex.GetType().Name },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}
 
 static async Task<PaymentConfirmationRecord?> FindByPaymentIdAsync(
     IPaymentEvidenceStore store, string paymentId, CancellationToken ct)

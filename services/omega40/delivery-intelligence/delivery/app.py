@@ -102,18 +102,24 @@ async def _upstream_handler(request: Request, exc: UpstreamError) -> JSONRespons
 
 @app.get("/health")
 async def health() -> dict:
-    return {"status": "ok", "service": settings.service_name}
+    persistence_ok = await _store.ping()
+    return {
+        "status": "ok",
+        "service": settings.service_name,
+        "persistence": persistence_ok,
+    }
 
 
 @app.get("/readyz")
 async def readyz() -> JSONResponse:
-    ready = _signer.enabled
+    persistence_ok = await _store.ping()
+    ready = _signer.enabled and persistence_ok
     body = {
         "status": "ready" if ready else "degraded",
         "lickSigning": _signer.enabled,
         "authEnforced": _verifier.enforced,
         "upstreamConfigured": _upstream.configured,
-        "persistence": _store.enabled,
+        "persistence": persistence_ok,
     }
     return JSONResponse(status_code=200 if ready else 503, content=body)
 
