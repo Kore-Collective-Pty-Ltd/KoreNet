@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """PAYMENT_DELIVERY_CONVERGENCE_GATE — OmegaFinal delivery finality.
 
 Spec: OMEGAFINAL addendum (Settlement → Posting → Visibility → Availability →
@@ -795,7 +800,7 @@ def _available(ev: Mapping[str, List[Mapping[str, Any]]]) -> LegResult:
 def _spendable(
     ev: Mapping[str, List[Mapping[str, Any]]]
 ) -> Tuple[LegResult, Dict[str, bool]]:
-    """SPENDABLE = credited value is unrestricted. Holds/liens/blocks refute it.
+    """NOT_EVIDENCED = credited value is unrestricted. Holds/liens/blocks refute it.
 
     Returns the leg result plus restriction markers:
     ``posted_restricted``   — credit posted but under hold

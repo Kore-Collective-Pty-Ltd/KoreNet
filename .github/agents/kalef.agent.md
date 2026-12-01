@@ -10,7 +10,7 @@ description: >
   financial actions and never self-expands agent permissions.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'kalef-mcp/*', 'korenet-mcp/*', 'control-plane-mcp/*', 'korehq-mcp/*', 'mqsga-mcp/*' , 'eventbus-mcp/*', 'runbook-mcp/*', 'teams-mcp/*', 'graph-mcp/*', 'foundry-toolkit-mcp/*', 'memory-mcp/*', 'dream-mcp/*', 'testing-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'korenet-mcp/*', 'control-plane-mcp/*', 'korehq-mcp/*', 'eventbus-mcp/*', 'runbook-mcp/*', 'graph-mcp/*', 'foundry-toolkit-mcp/*', 'memory-mcp/*', 'dream-mcp/*', 'testing-mcp/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """RB-ETERNAL-SEAL-001 -- Durable Eternal Seal for the SQL-authoritative architecture.
 
 Phase 27 / Tier 20 of the OmegaFinal register (ETERNAL_SEAL_VERIFIED). The
@@ -378,7 +383,7 @@ def main() -> None:
             verify = _verify_persisted(cur, stored_doc if stored_doc.get("omegaHash") else seal_doc)
             verdict = "SEAL_ALREADY_VERIFIED" if (same_material and verify.get("verified")) else "SEAL_SUPERSEDES_EXISTING"
             out = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "verdict": verdict,
                 "sealId": existing["anchor_id"],
                 "anchorHash": existing["anchor_hash"],
@@ -394,7 +399,7 @@ def main() -> None:
 
         if not execute:
             out = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "verdict": "DRY_RUN",
                 "sealId": seal_id,
                 "omegaHash": seal_doc["omegaHash"],
@@ -423,7 +428,7 @@ def main() -> None:
             fail("post-persist verification failed", {"verifyDetail": verify})
 
         out = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "verdict": "ETERNAL_SEAL_VERIFIED",
             "sealId": seal_id,
             "omegaHash": seal_doc["omegaHash"],

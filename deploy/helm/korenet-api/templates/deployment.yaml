@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
+  selector:
+    matchLabels:
+      app: korenet-api
+  template:
+    metadata:
+      labels:
+        app: korenet-api
+    spec:
+      containers:
+        - name: korenet-api
+          image: "{{ .Values.image.repository }}/api:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: BUS__FULLYQUALIFIEDNAMESPACE
+              value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
+            - name: BUS__TOPICEVENTS
+              value: "{{ .Values.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgresConnectionString
+            - name: KEYVAULT__VAULTURI
+              value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
+            - name: EXECUTION__ENABLED
+              value: {{ .Values.env.EXECUTION__ENABLED | quote }}
+          envFrom:
+            - configMapRef:
+                name: korenet-connector-config
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 30

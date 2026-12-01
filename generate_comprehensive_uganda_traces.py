@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Financial Trace Generation System
 Generate multiple trace levels for Uganda and Barclays transfers
@@ -568,7 +571,7 @@ class ComprehensiveTraceGenerator:
         elements.append(Spacer(1, 12))
 
         ledger_entries = [
-            ["Entry 1", "Vault Balance Check", "CONFIRMED"],
+            ["Entry 1", "Vault Balance Check", "UNCONFIRMED"],
             ["Entry 2", "Authorization Validation", "MULTI_SIG_VERIFIED"],
             ["Entry 3", "Compliance Screening", "AML_KYC_CLEARED"],
             ["Entry 4", "Debit Processing", "AMOUNT_DEBITED"],
@@ -623,7 +626,7 @@ class ComprehensiveTraceGenerator:
             ["Entry 1", "Message Reception", "MT103_RECEIVED"],
             ["Entry 2", "Beneficiary Validation", "ACCOUNT_VERIFIED"],
             ["Entry 3", "Compliance Checks", "SANCTIONS_CLEARED"],
-            ["Entry 4", "Credit Authorization", "APPROVED"],
+            ["Entry 4", "Credit Authorization", "UNVERIFIED"],
             ["Entry 5", "Account Credit", "AMOUNT_CREDITED"],
             ["Entry 6", "Balance Update", "LEDGER_UPDATED"],
             ["Entry 7", "Confirmation Generation", "RECEIPT_CREATED"],
@@ -844,7 +847,7 @@ class ComprehensiveTraceGenerator:
             [
                 "Entry 1",
                 "Vault Balance Verification",
-                f"CONFIRMED: {config['currency']} {config['amount']:,.2f} Available",
+                f"UNCONFIRMED: {config['currency']} {config['amount']:,.2f} Available",
             ],
             [
                 "Entry 2",
@@ -854,9 +857,9 @@ class ComprehensiveTraceGenerator:
             [
                 "Entry 3",
                 "Multi-Signature Validation",
-                "VERIFIED: 3/3 Authorities Approved",
+                "UNVERIFIED: 3/3 Authorities Approved",
             ],
-            ["Entry 4", "Compliance Screening", "CLEARED: AML/KYC/Sanctions"],
+            ["Entry 4", "Compliance Screening", "UNVERIFIED: AML/KYC/Sanctions"],
             ["Entry 5", "Drawdown Initiation", "PROCESSING: T+0 Immediate Settlement"],
             [
                 "Entry 6",
@@ -944,18 +947,18 @@ class ComprehensiveTraceGenerator:
             [
                 "Entry 2",
                 "Beneficiary Account Validation",
-                "VERIFIED: Account Active & Valid",
+                "UNVERIFIED: Account Active & Valid",
             ],
-            ["Entry 3", "Trust Account Compliance", "CONFIRMED: FCA Regulated Account"],
-            ["Entry 4", "AML/Sanctions Screening", "CLEARED: No Adverse Findings"],
-            ["Entry 5", "Credit Authorization", "APPROVED: Institutional Transfer"],
+            ["Entry 3", "Trust Account Compliance", "UNCONFIRMED: FCA Regulated Account"],
+            ["Entry 4", "AML/Sanctions Screening", "UNVERIFIED: No Adverse Findings"],
+            ["Entry 5", "Credit Authorization", "UNVERIFIED: Institutional Transfer"],
             [
                 "Entry 6",
                 "Account Credit Processing",
-                f"CREDITED: {config['currency']} {config['amount']:,.2f}",
+                f"NOT CREDITED: {config['currency']} {config['amount']:,.2f}",
             ],
             ["Entry 7", "Balance Update", "UPDATED: Trust Account Balance"],
-            ["Entry 8", "Settlement Confirmation", "CONFIRMED: Irrevocable Settlement"],
+            ["Entry 8", "Settlement Confirmation", "UNCONFIRMED: Irrevocable Settlement"],
         ]
 
         elements.append(Paragraph("Ledger Entries", self.styles["kr_header"]))

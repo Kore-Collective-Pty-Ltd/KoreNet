@@ -1,3 +1,4 @@
+using Common.Fabric.SettlementTruth;
 using KoreIdBankSettlement.Module.Config;
 using KoreIdBankSettlement.Module.Models;
 using KoreIdBankSettlement.Module.Services;
@@ -137,6 +138,11 @@ public sealed class ForceResettleOrchestrator(
             response.Errors.Add(new SettlementError { Step = "Audit trail recorded", Code = "AUDIT_PERSIST_FAILED", Message = "Immutable audit persistence failed; result cannot be reported as successful." });
         }
 
+        // TRUTH-ADOPT: build the settlement-truth outcome from the real per-step
+        // results. Each lifecycle stage is a SEPARATE fact; a successful bank
+        // acknowledgement or PCR confirmation is never promoted to beneficiary credit.
+        response.SettlementTruth = BuildTruthOutcome(request, response);
+
         // Persist idempotency record with the final result.
         try
         {
@@ -149,6 +155,59 @@ public sealed class ForceResettleOrchestrator(
 
         response.Audit.CompletionTimestampUtc = DateTime.UtcNow.ToString("O");
         return response;
+    }
+
+    /// <summary>
+    /// Maps the ACTUAL step outcomes onto the four settlement facts. Nothing in this
+    /// operator flow proves a beneficiary account credit, so BeneficiaryCredit is only
+    /// ever recorded if a future step produces explicit credit evidence.
+    /// </summary>
+    private static PartialSettlementOutcome BuildTruthOutcome(
+        ForceBankSettlementRequest request, ForceBankSettlementResponse r)
+    {
+        var identity = !string.IsNullOrWhiteSpace(r.Account.Uetr)
+            ? r.Account.Uetr!
+            : !string.IsNullOrWhiteSpace(r.Settlement.SettlementReference)
+                ? r.Settlement.SettlementReference!
+                : request.KoreId;
+        const string source = "KoreIdBankSettlement.ForceResettleOrchestrator";
+        var facts = new List<SettlementFact>();
+
+        bool IsAck(string s) => s is "SUCCESS" or "COMPLETED" or "CONFIRMED" or "ACCEPTED" or "ACSC" or "ACCC" or "ACSP";
+        bool IsFinal(string s) => s is "SUCCESS" or "COMPLETED" or "CONFIRMED" or "ACSC" or "ACCC";
+
+        if (request.ForceResettle && IsFinal(r.Settlement.Status))
+        {
+            facts.Add(PaymentTruthControls.NewFact(
+                SettlementFactKind.RailSettlement, identity,
+                r.Settlement.SettlementReference ?? r.Settlement.Status, source,
+                $"Settlement orchestration returned '{r.Settlement.Status}'."));
+        }
+        if (IsAck(r.BankAcknowledgement.Status))
+        {
+            facts.Add(PaymentTruthControls.NewFact(
+                SettlementFactKind.TransportAck, identity,
+                r.BankAcknowledgement.BankReference ?? r.BankAcknowledgement.Status, source,
+                $"Bank acknowledgement captured with status '{r.BankAcknowledgement.Status}'."));
+        }
+        if (string.Equals(r.Reconciliation.Status, "CONFIRMED", StringComparison.Ordinal))
+        {
+            facts.Add(PaymentTruthControls.NewFact(
+                SettlementFactKind.DestinationPosting, identity,
+                r.Reconciliation.ConfirmationReference ?? r.Reconciliation.Status, source,
+                "Payment confirmation reconciler confirmed the UETR."));
+        }
+
+        var outcome = PaymentTruthControls.BuildOutcome(identity, facts);
+        outcome.CompletionDecision = outcome.BeneficiaryCredited
+            ? PaymentTruthControls.AcceptForPurpose(
+                nameof(SettlementFactKind.EndToEndCompletion), identity, source,
+                "Beneficiary credit evidence recorded.", "NONE")
+            : PaymentTruthControls.FailClosed(
+                nameof(SettlementFactKind.EndToEndCompletion), identity, source,
+                $"End-to-end completion not evidenced; first outstanding stage is {outcome.OutstandingStage}. " +
+                "Bank acknowledgement / settlement submission are not beneficiary credit.");
+        return outcome;
     }
 
     private static bool IsHardFailure(string status) =>

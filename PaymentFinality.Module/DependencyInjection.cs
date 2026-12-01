@@ -1,11 +1,15 @@
+using Fabric.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
-using KoreNet.Common.Persistence;
 using StackExchange.Redis;
 
 namespace PaymentFinality.Module
@@ -31,23 +35,24 @@ namespace PaymentFinality.Module
         /// </summary>
         public static IServiceCollection AddPaymentFinalityModule(this IServiceCollection services, IConfiguration configuration)
         {
-            // Configure database context - SQL Server via KoreDb provider-neutral resolution.
-            // PostgreSQL is no longer an application persistence provider.
-            var dbConnectionString = configuration.GetConnectionString("PaymentFinalityDb")
-                ?? configuration["PAYMENT_FINALITY_DB_CONNECTION_STRING"]
-                ?? configuration.GetConnectionString("FabricDb");
+            // Data access is via the shared Fabric store (SQL Server). The
+            // module's private PaymentFinalityDbContext was folded into
+            // FabricDbContext (finality schema); AddFabricData resolves the
+            // FabricDb connection string and fails closed when it is absent.
+            services.AddFabricData(configuration);
 
-            services.AddDbContext<PaymentFinalityDbContext>(options =>
+            // The PaymentFinalityDbContext shim still resolves as its own
+            // service type (PaymentFinalityService and peers take it by
+            // name). Rebuild its options from the registered FabricDbContext
+            // options so both contexts share the same store and schema.
+            services.AddScoped(sp =>
             {
-                options.UseKoreDb(dbConnectionString, configuration, "PaymentFinalityDb",
-                    sqlserver =>
-                    {
-                        sqlserver.EnableRetryOnFailure(
-                            maxRetryCount: 5,
-                            maxRetryDelay: TimeSpan.FromSeconds(30),
-                            errorNumbersToAdd: null);
-                        sqlserver.CommandTimeout(60);
-                    });
+                var builder = new DbContextOptionsBuilder<PaymentFinalityDbContext>();
+                foreach (var extension in sp.GetRequiredService<DbContextOptions<FabricDbContext>>().Extensions)
+                {
+                    ((IDbContextOptionsBuilderInfrastructure)builder).AddOrUpdateExtension(extension);
+                }
+                return new PaymentFinalityDbContext(builder.Options);
             });
 
             // Configure Azure Cache for Redis (never in-cluster Redis pods)
@@ -92,12 +97,18 @@ namespace PaymentFinality.Module
             services.AddScoped<ILegalOwnershipService, LegalOwnershipService>();
             services.AddScoped<ISettlementArtifactService, SettlementArtifactService>();
 
+            // Bank-evidence verification port for settlement/finality claims.
+            // TryAdd so a host that registers its own implementation keeps it;
+            // the default reads settlement.inward_confirmations via FabricDbContext.
+            services.TryAddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
+
             // Register core services
             services.AddScoped<IPaymentFinalityService, PaymentFinalityService>();
             services.AddScoped<ISettlementSentinelService, SettlementSentinelService>();
             services.AddScoped<IPostingSentinelService, PostingSentinelService>();
             services.AddScoped<IBookingClassificationService, BookingClassificationService>();
             services.AddScoped<IReconciliationEngineService, ReconciliationEngineService>();
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();

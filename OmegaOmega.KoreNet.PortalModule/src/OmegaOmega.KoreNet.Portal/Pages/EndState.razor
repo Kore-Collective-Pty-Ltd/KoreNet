@@ -2,7 +2,7 @@
 @using global::KoreNet.OmegaEngine.EndState
 @inject IEndStateService EndStateService
 
-<h1>Sovereign End-State Command</h1>
+<h1>Sovereign Omega777 capabilities</h1>
 
 @if (_report is null || _catalogue is null)
 {
@@ -102,7 +102,7 @@ else
             {
                 var entry = _catalogue.First(e => e.CatalogueId == r.CatalogueId);
                 <tr title="@entry.Scope">
-                    <td>@r.CatalogueId</td>
+                    <td><a href="@($"/omega/capabilities/{r.CatalogueId}/probe")">@r.CatalogueId</a></td>
                     <td>@r.Name</td>
                     <td>@r.State</td>
                     <td>@r.InternalAttainment</td>

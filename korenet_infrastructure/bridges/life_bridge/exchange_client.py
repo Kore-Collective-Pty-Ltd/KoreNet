@@ -17,6 +17,71 @@ from .models import BridgeError, BridgeErrorCode
 
 logger = logging.getLogger("KoreNet.LifeBridge.ExchangeClient")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _guarded_post(
+    payment_id: str,
+    instruction: Dict[str, Any],
+    channel: str,
+    call,
+):
+    """Claim a money-moving leg, run ``call()``, finish with honest outcome.
+
+    ``call`` is a zero-arg callable performing the transport POST. Fail
+    closed: guard unavailable or non-proceed claim raises BridgeError
+    before any bytes leave the process.
+    """
+    idem = _idem()
+    if idem is None:
+        raise BridgeError(
+            BridgeErrorCode.EXCHANGE_ROUTE_FAILED,
+            "payment idempotency guard unavailable — refusing dispatch",
+            http_status=503,
+        )
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, payment_id, instruction, channel=channel)
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+        raise BridgeError(
+            BridgeErrorCode.EXCHANGE_ROUTE_FAILED,
+            f"idempotency claim {cstatus} for {payment_id}: "
+            f"{getattr(claim, 'detail', '') or claim_err}",
+            http_status=409,
+        )
+    try:
+        result = call()
+    except Exception as exc:
+        idem.finish_leg(
+            guard, payment_id, instruction,
+            idem.leg_failure_outcome(str(exc)),
+            detail=f"{type(exc).__name__}: {exc}",
+        )
+        raise
+    # Transport accepted the instruction (2xx, no exception) -> acknowledged.
+    idem.finish_leg(guard, payment_id, instruction, idem.STATUS_ACKNOWLEDGED,
+                    detail="exchange module accepted dispatch")
+    return result
+
+
 _DEFAULT_BASE = "http://exchangeliquidity.korenet.svc:8080"
 
 
@@ -124,7 +189,14 @@ class ExchangeLiquidityClient:
         }
         if price is not None:
             payload["price"] = str(price)
-        return _request("POST", "/api/v1/exchange/kraken/order", payload)
+        # Durable claim keyed on caller-supplied client_order_id (stable
+        # obligation identity); payload is the economic instruction.
+        return _guarded_post(
+            f"LB-KRAKEN-ORDER:{client_order_id}",
+            dict(payload),
+            "life_bridge_kraken_order",
+            lambda: _request("POST", "/api/v1/exchange/kraken/order", payload),
+        )
 
     def get_kraken_order_status(self, order_id: str) -> Dict[str, Any]:
         return _request("GET", f"/api/v1/exchange/kraken/order/{order_id}")
@@ -152,7 +224,21 @@ class ExchangeLiquidityClient:
         }
         if withdrawal_key:
             payload["withdrawalKey"] = withdrawal_key
-        return _request("POST", "/api/v1/exchange/kraken/withdraw", payload)
+        # No caller-supplied id exists — identity is the stable economic
+        # tuple (asset+amount+destination+network); an identical repeat
+        # withdrawal is the same obligation (fail-closed dedupe).
+        eco = "|".join([
+            payload["asset"], payload["amount"],
+            payload["destinationAddress"], payload["network"],
+        ])
+        import hashlib as _hl
+
+        return _guarded_post(
+            "LB-KRAKEN-WD:" + _hl.sha256(eco.encode("utf-8")).hexdigest()[:32],
+            dict(payload),
+            "life_bridge_kraken_withdraw",
+            lambda: _request("POST", "/api/v1/exchange/kraken/withdraw", payload),
+        )
 
     def get_kraken_withdrawal_status(
         self, asset: str, withdrawal_reference: str
@@ -171,16 +257,19 @@ class ExchangeLiquidityClient:
         network: str = "ethereum",
         source_exchange: str = "kraken",
     ) -> Dict[str, Any]:
-        return _request(
-            "POST",
-            "/api/v1/exchange/fulfill/eth",
-            {
-                "orderId": order_id,
-                "amount": str(amount),
-                "destinationAddress": destination_address,
-                "network": network,
-                "sourceExchange": source_exchange,
-            },
+        payload = {
+            "orderId": order_id,
+            "amount": str(amount),
+            "destinationAddress": destination_address,
+            "network": network,
+            "sourceExchange": source_exchange,
+        }
+        # Durable claim keyed on order_id (stable obligation identity).
+        return _guarded_post(
+            f"LB-FULFILL-ETH:{order_id}",
+            dict(payload),
+            "life_bridge_fulfill_eth",
+            lambda: _request("POST", "/api/v1/exchange/fulfill/eth", payload),
         )
 
     def get_kraken_ledger(

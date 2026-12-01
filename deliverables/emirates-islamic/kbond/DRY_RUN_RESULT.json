@@ -1,0 +1,16 @@
+{
+  "kbond_dry_run": {
+    "driver": "Scripts/korebond_issue_series.py issue",
+    "targetContract": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
+    "chain": "KoreChain 7777 (rpc.korenet.cloud reachable)",
+    "result": "BLOCKED_AT_PRECHECK",
+    "finding": "Issuer 0x97eae5eab9c8c364672a239f5ca5d45616c4d943 lacks ISSUER_ROLE on the stage-10 KoreBond contract. Per the driver's docstring, that deployment's admin key is unsignable in Key Vault (SECP256K1 curve name); the governed path is `deploy` mode \u2014 a fresh KoreBond with admin = korechain-korebond-issuer (P-256K, in-vault signable) \u2014 then `issue` against the new bond address.",
+    "requiredBeforeIssuance": [
+      "Governed KoreBond redeploy (RB-KORECHAIN-KOREBOND-SERIES, owner key)",
+      "ISSUER_ROLE confirmed for 0x97eae5ea...c4d943 on the new contract",
+      "Owner confirmation of face value and bank-supplied ISIN",
+      "--execute broadcast under executor authority"
+    ],
+    "assertsNoIssuance": true
+  }
+}

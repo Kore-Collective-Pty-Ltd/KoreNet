@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fifth Third Bank Proof Pack and Escalation Generator
 =====================================================
@@ -434,10 +437,10 @@ def generate_proof_pack_pdf(transaction_data, output_dir):
     c.setFont("Helvetica", 9)
     compliance_details = [
         f"AML Screening: PASSED",
-        f"KYC Verification: VERIFIED",
-        f"Sanctions Check: CLEARED",
+        f"KYC Verification: UNVERIFIED",
+        f"Sanctions Check: UNVERIFIED",
         f"PEP Screening: NO MATCH",
-        f"Source of Funds: VERIFIED - Treasury Operations",
+        f"Source of Funds: UNVERIFIED - Treasury Operations",
         f"Compliance Certificate: CC-{transaction_data['trn']}-{uuid.uuid4().hex[:8].upper()}",
     ]
     line_y = y - 18
@@ -453,9 +456,9 @@ def generate_proof_pack_pdf(transaction_data, output_dir):
 
     c.setFont("Helvetica", 9)
     approvals = [
-        f"Primary Authority: General Benjii - APPROVED",
-        f"Secondary Authority: BW Maiden - APPROVED",
-        f"System Authority: settlement.executor@korenet.vip - APPROVED",
+        f"Primary Authority: General Benjii - UNVERIFIED",
+        f"Secondary Authority: BW Maiden - UNVERIFIED",
+        f"System Authority: settlement.executor@korenet.vip - UNVERIFIED",
         f"Approval Timestamp: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC",
         f"Multi-Signature Validation: 3/3 COMPLETE",
     ]
@@ -592,7 +595,7 @@ def generate_proof_pack_pdf(transaction_data, output_dir):
     c.setFont("Helvetica", 9)
     lick_details = [
         f"LICK Variant: Universal + Omega Celestial Sovereign Quantum",
-        f"Authentication Status: VERIFIED",
+        f"Authentication Status: UNVERIFIED",
         f"Signature: {generate_hash('LICK-' + transaction_data['koreId'])[:48]}",
         f"Timestamp: {get_timestamp().strftime('%Y-%m-%d %H:%M:%S')} UTC",
     ]

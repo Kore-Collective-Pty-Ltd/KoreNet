@@ -2,7 +2,7 @@
  "ManifestId": "dsm-global-core-v1",
  "Scope": "Global",
  "ScopeKey": "global",
- "Version": 1,
+ "Version": 2,
  "IssuedAtUtc": "2026-11-02T00:00:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
@@ -16,10 +16,14 @@
    "Name": "omega-engine",
    "Kind": "Deployment",
    "Namespace": "default",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "observedReplicas": "1/1",
     "note": "single-replica at baseline; MaxReplicas=2 permits the HA target",
@@ -33,7 +37,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "observedReplicas": "2/2",
     "baselineSource": "live-verify-2026-11-02"
@@ -46,7 +53,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "observedReplicas": "2/2",
     "baselineSource": "live-verify-2026-11-02"
@@ -59,7 +69,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "observedReplicas": "2/2",
     "baselineSource": "live-verify-2026-11-02"
@@ -72,11 +85,21 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "observedReplicas": "2/2",
     "baselineSource": "live-verify-2026-11-02"
    }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:39.593854+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
   }
  ]
 }

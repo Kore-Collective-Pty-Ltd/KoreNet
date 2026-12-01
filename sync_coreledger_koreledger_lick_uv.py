@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CoreLedger and KoreLedger Synchronization with LICK and OmniView UV Authentication
 KoreNet Sovereign Authority Level - Comprehensive Ledger Sync
@@ -99,7 +102,7 @@ def generate_uv_authentication(operation):
         "uv_authority": "KoreNet OmniView Universal Visibility Service",
         "uv_operation": operation,
         "uv_broadcast_status": "BROADCAST_COMPLETE",
-        "uv_verification": "VERIFIED",
+        "uv_verification": "UNVERIFIED",
         "uv_integrity_hash": hashlib.sha256(f"{operation}-{timestamp.isoformat()}".encode()).hexdigest(),
         "uv_scope": "CORELEDGER_KORELEDGER_SYNC",
         "uv_modes_applied": [
@@ -134,7 +137,7 @@ def generate_lick_authentication(operation, data):
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
         "lick_operation": operation,
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": f"KRPTRT.LEDGER.SYNC.{operation.upper()}",
         "lick_modes_applied": [

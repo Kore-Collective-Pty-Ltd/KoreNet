@@ -7,6 +7,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-NATIVE-M1-MINT-00
 
 contract:
   movesMoney: true
+  observeOnly: false
   createsNonZeroBalance: true
   unlocksVault: false
   raisesLimits: false
@@ -14,13 +15,15 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: false
   notes: >-
     A native mint increases KUSDv2 totalSupply irreversibly (burn-only
     reversal). The contract enforces genesis-seeded + reserve-ratio
     invariants: minting without attested M0 reserve will revert on-chain.
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - denomination          # TOKENISED_FUNDS | M1_ETHEREUM_TOKENS

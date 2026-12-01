@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute Forced Settlement for Media Law Group IOLTA with MT199 Nudge
 Complete vault workflow: release funds → dissolve pairing → forced settlement → sync master vault → broadcast → re-add pairing
@@ -530,7 +533,7 @@ class MediaLawGroupForcedSettlementExecutor:
             "amount": self.amount,
             "currency": self.currency,
             "beneficiary": self.beneficiary_info,
-            "workflow_status": "COMPLETED" if all_successful else "PARTIAL",
+            "workflow_status": "NOT_EVIDENCED" if all_successful else "PARTIAL",
             "workflow_steps": workflow_results,
             "execution_timestamp": self.timestamp,
             "compliance_verification": {

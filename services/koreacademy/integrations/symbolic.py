@@ -45,9 +45,10 @@ from typing import Any, Dict, Optional
 
 __all__ = ["SymbolicEngine", "get_symbolic_engine", "symbolic_status"]
 
-# Deterministic dev fallback - used only when no real LICK key is configured.
-# Presence of a real key is what ``symbolic_status()["keyed"]`` reports.
-_DEV_FALLBACK_KEY = "koreacademy-symbolic-dev-lick-key"
+# W26 credential scrub: no literal dev fallback committed. Dev mode must
+# supply KOREACADEMY_DEV_LICK_KEY explicitly; production uses the LICK env
+# chain. Presence of a real key is what ``symbolic_status()["keyed"]`` reports.
+_DEV_FALLBACK_KEY = os.environ.get("KOREACADEMY_DEV_LICK_KEY")
 
 # Ordered env keys consulted to derive the LICK HMAC key.
 _LICK_ENV_KEYS = (
@@ -72,12 +73,19 @@ _GLYPH_CLOSE = "\u27e7"  # RIGHT WHITE SQUARE BRACKET
 
 
 def _resolve_lick_key() -> bytes:
-    """Resolve the LICK HMAC key from the environment (fail-open to dev key)."""
+    """Resolve the LICK HMAC key from the environment. Fail closed (W26):
+    raises when neither a real LICK key nor an explicit dev key is set."""
     for env_key in _LICK_ENV_KEYS:
         val = os.environ.get(env_key)
         if val:
             return val.encode("utf-8")
-    return _DEV_FALLBACK_KEY.encode("utf-8")
+    if _DEV_FALLBACK_KEY:
+        return _DEV_FALLBACK_KEY.encode("utf-8")
+    raise RuntimeError(
+        "LICK HMAC key not configured — set KORENET_LICK_HMAC_KEY / "
+        "UNIVERSAL_LICK_HMAC_KEY / KORENET_SIGNING_KEY (or "
+        "KOREACADEMY_DEV_LICK_KEY for local dev). No literal fallback (W26)."
+    )
 
 
 def _is_keyed() -> bool:

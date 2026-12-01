@@ -332,43 +332,60 @@ namespace KoreVault.Master.Controllers
                                 }
                             }
                         },
+                        // TRUTH FIX (W3): the previous literal fabricated regulatory
+                        // test results (ivms_compliance="100%", sar_detection="99.3%",
+                        // throughput, false-positive rates) and named compliance
+                        // vendors/refresh rates that were never measured or contracted.
+                        // This section now reports only what is actually evidenced:
+                        // nothing. Metrics are explicitly NOT_REPORTED until a real
+                        // compliance telemetry source is wired.
                         regulatory_sandbox = new
                         {
                             test_results = new
                             {
+                                status = "NOT_REPORTED",
+                                evidence_class = "NONE",
+                                authoritative = false,
+                                note = "No regulatory sandbox simulation has been executed or evidenced for this deployment; prior percentage figures were fabricated placeholders and have been removed.",
                                 mas_simulation = new
                                 {
                                     travel_rule = new
                                     {
-                                        ivms_compliance = "100%",
-                                        throughput = "1500 txs/sec"
+                                        ivms_compliance = "NOT_MEASURED",
+                                        throughput = "NOT_MEASURED"
                                     }
                                 },
                                 eu_aml_stress_test = new
                                 {
-                                    false_positive_rate = "0.7%",
-                                    sar_detection = "99.3%"
+                                    false_positive_rate = "NOT_MEASURED",
+                                    sar_detection = "NOT_MEASURED"
                                 }
                             }
                         },
                         compliance_controls = new
                         {
+                            status = "NOT_EVIDENCED",
+                            evidence_class = "NONE",
+                            authoritative = false,
+                            note = "Declared control names below are configuration intent only, not verified operating controls. No monitoring vendor integration, approval workflow, or measurement telemetry is evidenced by this manifest.",
                             real_time_monitoring = new
                             {
-                                systems = new[] { "Chainalysis", "Elliptic", "ComplyAdvantage" },
-                                refresh_rate = "15s"
+                                status = "NOT_EVIDENCED",
+                                systems = Array.Empty<string>(),
+                                refresh_rate = "NOT_CONFIGURED"
                             },
                             approval_workflows = new
                             {
+                                status = "NOT_EVIDENCED",
                                 tier1 = new
                                 {
-                                    limit = "1,000,000 EUR",
-                                    approvers = new[] { "KoreID_Auto" }
+                                    limit = "NOT_CONFIGURED",
+                                    approvers = Array.Empty<string>()
                                 },
                                 tier5 = new
                                 {
-                                    limit = "UNLIMITED",
-                                    approvers = new[] { "KoreID_T5+", "KoreChain_Multisig" }
+                                    limit = "NOT_CONFIGURED",
+                                    approvers = Array.Empty<string>()
                                 }
                             }
                         },

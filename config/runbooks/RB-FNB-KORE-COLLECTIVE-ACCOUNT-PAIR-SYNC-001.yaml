@@ -1,5 +1,5 @@
 runbookId: RB-FNB-KORE-COLLECTIVE-ACCOUNT-PAIR-SYNC-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: FNB Kore Collective Account Pair and Portal Sync
 risk: HIGH
@@ -11,7 +11,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
   fixedScope: true
 target:

@@ -33,6 +33,8 @@ metadata:
     component: unified-memory
   annotations:
     autoheal.korenet.cloud/enabled: "true"
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/description: "Unified VectorMesh brain layer - semantic search + presence + persistence + observability"
 spec:
   replicas: 3
@@ -122,3 +124,17 @@ spec:
             capabilities:
               drop:
                 - ALL
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-vectormesh-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-vectormesh

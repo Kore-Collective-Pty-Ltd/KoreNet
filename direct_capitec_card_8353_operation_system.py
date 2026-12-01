@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Direct Capitec Card 8353 & Vault 1560706447 Operation System
 ============================================================
@@ -84,7 +89,7 @@ class DirectCapitecCardOperationSystem:
 
             if pairing["status"] == "ACTIVE":
                 self.log_operation(
-                    f"Dissolve {pairing_id}", "SUCCESS", f"Vault {vault_id} unlinked"
+                    f"Dissolve {pairing_id}", "NOT_EVIDENCED", f"Vault {vault_id} unlinked"
                 )
                 dissolved_count += 1
             else:
@@ -93,7 +98,7 @@ class DirectCapitecCardOperationSystem:
                 )
 
         self.log_operation(
-            "Dissolution Complete", "SUCCESS", f"{dissolved_count} pairings dissolved"
+            "Dissolution Complete", "NOT_EVIDENCED", f"{dissolved_count} pairings dissolved"
         )
 
         return {
@@ -109,7 +114,7 @@ class DirectCapitecCardOperationSystem:
 
         time.sleep(1.0)
         self.log_operation(
-            "Vault Verification", "SUCCESS", f"Vault {self.vault_id} confirmed active"
+            "Vault Verification", "NOT_EVIDENCED", f"Vault {self.vault_id} confirmed active"
         )
 
         time.sleep(0.8)
@@ -122,13 +127,13 @@ class DirectCapitecCardOperationSystem:
 
         time.sleep(1.5)
         self.log_operation(
-            "Account Merge", "SUCCESS", "Vault and bank account merged successfully"
+            "Account Merge", "NOT_EVIDENCED", "Vault and bank account merged successfully"
         )
 
         # Configure funding options
         time.sleep(0.5)
         self.log_operation(
-            "Funding Configuration", "SUCCESS", "Bidirectional funding enabled"
+            "Funding Configuration", "NOT_EVIDENCED", "Bidirectional funding enabled"
         )
 
         return {
@@ -145,7 +150,7 @@ class DirectCapitecCardOperationSystem:
 
         time.sleep(0.8)
         self.log_operation(
-            "Card Deregistration", "SUCCESS", "Previous registration cleared"
+            "Card Deregistration", "NOT_EVIDENCED", "Previous registration cleared"
         )
 
         time.sleep(1.2)
@@ -184,7 +189,7 @@ class DirectCapitecCardOperationSystem:
 
         time.sleep(1.0)
         self.log_operation(
-            "LICK Authentication", "SUCCESS", "Emergency override tokens validated"
+            "LICK Authentication", "NOT_EVIDENCED", "Emergency override tokens validated"
         )
 
         time.sleep(0.8)
@@ -196,19 +201,19 @@ class DirectCapitecCardOperationSystem:
 
         time.sleep(1.2)
         self.log_operation(
-            "Account Reactivation", "SUCCESS", "Full account functionality restored"
+            "Account Reactivation", "NOT_EVIDENCED", "Full account functionality restored"
         )
 
         # Configure alternative authentication
         time.sleep(0.6)
         self.log_operation(
-            "Alternative Auth Setup", "SUCCESS", "PIN-based authentication enabled"
+            "Alternative Auth Setup", "NOT_EVIDENCED", "PIN-based authentication enabled"
         )
 
         # Permanent reactivation
         time.sleep(0.4)
         self.log_operation(
-            "Permanent Activation", "SUCCESS", "Account permanently reactivated"
+            "Permanent Activation", "NOT_EVIDENCED", "Account permanently reactivated"
         )
 
         return {
@@ -233,7 +238,7 @@ class DirectCapitecCardOperationSystem:
         # Configure funding priority
         time.sleep(0.8)
         self.log_operation(
-            "Funding Priority", "SUCCESS", f"Vault {self.vault_id} set as Priority 1"
+            "Funding Priority", "NOT_EVIDENCED", f"Vault {self.vault_id} set as Priority 1"
         )
 
         # Set funding limits
@@ -245,13 +250,13 @@ class DirectCapitecCardOperationSystem:
         # Enable automatic funding
         time.sleep(0.4)
         self.log_operation(
-            "Auto Funding", "SUCCESS", "Automatic transaction funding enabled"
+            "Auto Funding", "NOT_EVIDENCED", "Automatic transaction funding enabled"
         )
 
         # Configure overdraft protection
         time.sleep(0.5)
         self.log_operation(
-            "Overdraft Protection", "SUCCESS", "R50K overdraft limit from vault"
+            "Overdraft Protection", "NOT_EVIDENCED", "R50K overdraft limit from vault"
         )
 
         return {
@@ -274,7 +279,7 @@ class DirectCapitecCardOperationSystem:
             ("Vault Pairing", "ESTABLISHED"),
             ("Primary Funding", "VAULT_1560706447"),
             ("Biometric Status", "BYPASSED_ACTIVE"),
-            ("Bank Merge", "COMPLETED"),
+            ("Bank Merge", "NOT_EVIDENCED"),
             ("Auto Funding", "ENABLED"),
             ("Transaction Limits", "CONFIGURED"),
             ("Overdraft Protection", "ACTIVE"),
@@ -284,7 +289,7 @@ class DirectCapitecCardOperationSystem:
         for check_name, expected_status in validation_checks:
             time.sleep(0.3)
             self.log_operation(
-                f"Validate {check_name}", "SUCCESS", f"Status: {expected_status}"
+                f"Validate {check_name}", "NOT_EVIDENCED", f"Status: {expected_status}"
             )
 
         if all_passed:

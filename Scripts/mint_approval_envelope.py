@@ -14,9 +14,22 @@ before calling runbooks_execute.
 Usage:
   python Scripts/mint_approval_envelope.py --runbook-id RB-SVC-ROLLOUT-RESTART-001 \
       --parameters '{"serviceId":"fabric-data",...}' \
-      [--correlation-id <uuid>] [--authority-id bryan-maiden] [--lifetime 240]
+      --reason "owner-approved rollout ceremony 2026-11-22" \
+      --correlation-id <uuid> [--authority-id bryan-maiden] [--lifetime 240]
 
-Prints JSON: {"correlationId": ..., "parameters": ..., "approvalEnvelope": {...}}
+HARDENING (audit fix): this script no longer mints for ANY --runbook-id.
+  - --runbook-id must appear in config/runbooks/approval-mint-allowlist.txt
+    (derived from the config/runbooks registry; see
+    Scripts/build_approval_mint_allowlist.py for the derivation rule).
+  - --reason and --correlation-id are mandatory and recorded in the output.
+  - Runbooks flagged disabledForExecution or movesMoney in their registry
+    YAML additionally require --i-understand-money-movement.
+  - WARNING: the minted envelope ASSERTS human authority
+    ('sovereign-signer'). Key Vault RBAC is not a human signature. Mint only
+    for legitimate, owner-authorised ceremonies.
+
+Prints JSON: {"correlationId": ..., "reason": ..., "parameters": ...,
+              "approvalEnvelope": {...}}
 """
 
 from __future__ import annotations
@@ -28,14 +41,23 @@ import json
 import secrets
 import subprocess
 import sys
-import uuid
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # registry flags cannot be verified -> fail closed
+    yaml = None
 
 VAULT = "koreconfigsa"
 KEY = "rb-approval-bryan-maiden"
 AUTHORITY_ID = "bryan-maiden"
 AUTHORITY_ROLE = "sovereign-signer"
 SOURCE_CHANNEL = "sovereign-quorum-approvals"
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+ALLOWLIST_PATH = REPO_ROOT / "config" / "runbooks" / "approval-mint-allowlist.txt"
+REGISTRY_DIR = REPO_ROOT / "config" / "runbooks"
 
 
 def canonicalize(v) -> str:
@@ -74,17 +96,148 @@ def kv_sign_digest(digest: bytes) -> str:
     return out.stdout.strip()
 
 
+def load_allowlist() -> set:
+    """Runbook ids permitted to request an approval envelope (fail closed)."""
+    if not ALLOWLIST_PATH.is_file():
+        raise SystemExit(
+            f"refusing: allowlist not found at {ALLOWLIST_PATH}; "
+            "run Scripts/build_approval_mint_allowlist.py to generate it"
+        )
+    ids = set()
+    for line in ALLOWLIST_PATH.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#"):
+            ids.add(line.upper())
+    if not ids:
+        raise SystemExit(f"refusing: allowlist {ALLOWLIST_PATH} is empty")
+    return ids
+
+
+def _walk_scalars(o, acc):
+    """Collect scalar fields from a parsed YAML doc; outermost wins."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            acc.setdefault(k.lower(), v)
+            _walk_scalars(v, acc)
+    elif isinstance(o, list):
+        for v in o:
+            _walk_scalars(v, acc)
+
+
+def _truthy(v) -> bool:
+    return v is True or (isinstance(v, str) and v.lower() == "true")
+
+
+def find_runbook_flags(runbook_id: str) -> dict:
+    """Locate the registry YAML for runbook_id and return its posture flags.
+
+    Matches on the runbookId field inside the file (cheap substring pre-filter,
+    then full YAML parse). Fails closed: returns None if no registry entry can
+    be found or parsed, so callers must refuse rather than guess.
+    """
+    if yaml is None:
+        return None
+    needle = runbook_id.lower()
+    candidates = []
+    try:
+        files = sorted(REGISTRY_DIR.glob("*.yaml")) + sorted(
+            REGISTRY_DIR.glob("*.yml")
+        )
+    except OSError:
+        return None
+    for path in files:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if needle in text.lower():
+            candidates.append(path)
+    # Prefer an exact runbookId field match; fall back to filename stem match.
+    stem = runbook_id.lower()
+    for path in candidates:
+        try:
+            doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        acc = {}
+        _walk_scalars(doc, acc)
+        rid = acc.get("runbookid")
+        rid = rid if isinstance(rid, str) else path.stem
+        if rid.strip().upper() == runbook_id.upper():
+            return {
+                "disabledForExecution": _truthy(acc.get("disabledforexecution"))
+                or _truthy(acc.get("disabledforexecutionbydefault")),
+                "movesMoney": _truthy(acc.get("movesmoney")),
+            }
+    for path in candidates:
+        if path.stem.lower() == stem:
+            try:
+                doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            acc = {}
+            _walk_scalars(doc, acc)
+            return {
+                "disabledForExecution": _truthy(acc.get("disabledforexecution"))
+                or _truthy(acc.get("disabledforexecutionbydefault")),
+                "movesMoney": _truthy(acc.get("movesmoney")),
+            }
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runbook-id", required=True)
     ap.add_argument("--parameters", required=True, help="exact parameters JSON for runbooks_execute")
-    ap.add_argument("--correlation-id", default=None)
+    ap.add_argument("--reason", required=True,
+                    help="human-readable justification recorded with the mint; required for audit")
+    ap.add_argument("--correlation-id", required=True,
+                    help="correlation id shared with runbooks_execute; required")
     ap.add_argument("--authority-id", default=AUTHORITY_ID)
     ap.add_argument("--lifetime", type=int, default=240, help="seconds; verifier max 300")
+    ap.add_argument("--i-understand-money-movement", action="store_true",
+                    help="required to mint for runbooks flagged movesMoney or disabledForExecution")
     args = ap.parse_args()
 
+    runbook_id = args.runbook_id.strip().upper()
+    if not runbook_id:
+        raise SystemExit("refusing: --runbook-id is empty")
+    if not args.reason.strip():
+        raise SystemExit("refusing: --reason must be a non-empty justification")
+    if not args.correlation_id.strip():
+        raise SystemExit("refusing: --correlation-id must be a non-empty id")
+
+    allowlist = load_allowlist()
+    if runbook_id not in allowlist:
+        raise SystemExit(
+            f"refusing: {runbook_id} is not in {ALLOWLIST_PATH.name}; "
+            "only registry-approved executable/ACTIVE runbooks may be minted"
+        )
+
+    flags = find_runbook_flags(runbook_id)
+    if flags is None:
+        raise SystemExit(
+            f"refusing: cannot locate/parse registry YAML for {runbook_id}; "
+            "posture flags unverifiable"
+        )
+    gated = flags["disabledForExecution"] or flags["movesMoney"]
+    if gated and not args.i_understand_money_movement:
+        which = [k for k, v in flags.items() if v]
+        raise SystemExit(
+            f"refusing: {runbook_id} is flagged {which} in the runbook registry; "
+            "re-run with --i-understand-money-movement only if this ceremony "
+            "is genuinely authorised to move money / override a disabled runbook"
+        )
+
+    print(
+        "WARNING: the approval envelope minted by this script ASSERTS human "
+        "authority ('sovereign-signer'). Key Vault RBAC is not a human "
+        "signature; mint only for legitimate, owner-authorised ceremonies.",
+        file=sys.stderr,
+    )
+
     parameters = json.loads(args.parameters)
-    correlation_id = args.correlation_id or str(uuid.uuid4())
+    correlation_id = args.correlation_id.strip()
     if "correlationId" in parameters:
         parameters["correlationId"] = correlation_id
     now = datetime.now(timezone.utc)
@@ -98,7 +251,7 @@ def main() -> int:
         "authorityId": args.authority_id,
         "authorityRole": AUTHORITY_ROLE,
         "sourceChannel": SOURCE_CHANNEL,
-        "runbookId": args.runbook_id,
+        "runbookId": runbook_id,
         "correlationId": correlation_id,
         "parametersSha256": sha256_hex(canonicalize(parameters)),
         "nonce": nonce,
@@ -112,6 +265,7 @@ def main() -> int:
 
     print(json.dumps({
         "correlationId": correlation_id,
+        "reason": args.reason.strip(),
         "parameters": parameters,
         "approvalEnvelope": unsigned,
     }, indent=2))

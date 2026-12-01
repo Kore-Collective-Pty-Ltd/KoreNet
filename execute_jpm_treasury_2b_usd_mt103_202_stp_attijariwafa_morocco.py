@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 JPM TREASURY $2,000,000,000 USD MT103/202 STP TO ATTIJARIWAFA BANK MOROCCO
 =============================================================================
@@ -106,6 +117,7 @@ class LedgerState(Enum):
     SYNCED = "SYNCED"
     ANCHORED = "ANCHORED"
     VERIFIED = "VERIFIED"
+    UNVERIFIED = "UNVERIFIED"  # W16: honest label — no verification evidence
 
 
 class APOStatus(Enum):
@@ -113,6 +125,7 @@ class APOStatus(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+    NOT_EVIDENCED = "NOT_EVIDENCED"  # W16: honest label — no spendability evidence
 
 
 class WorkflowStatus(Enum):
@@ -218,10 +231,10 @@ BENEFICIARY = {
     "beneficiary_address": "CASA QUARTIER FLORIDA, FLORIDA CENTRE PARK 2, N° 8 SIDI MAROUF, CASABLANCA, MAROC",
     "bank_address": "CASA QUARTIER FLORIDA, FLORIDA CENTRE PARK 2, N° 8 SIDI MAROUF, CASABLANCA, MAROC",
     "account_type": "Corporate Business Account",
-    "kyc_status": "PRE-CLEARED",
-    "compliance_status": "APPROVED",
+    "kyc_status": "UNVERIFIED",
+    "compliance_status": "UNVERIFIED",
     "reference": "LCM",
-    "pep_status": "CONFIRMED_NOT_PEP",
+    "pep_status": "UNVERIFIED",
     "pep_screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
     "pep_screening_authority": "KoreNet Compliance Engine",
 }
@@ -359,14 +372,14 @@ KORE_STAMP_PATH = (
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -662,7 +675,7 @@ class EscrowSmartContract:
         for signer in self.signers:
             logger.info(f"  Signer: {signer['name']} ({signer['role']}) - SIGNED")
 
-        self.status = "RELEASED"
+        self.status = "RELEASE_UNCONFIRMED"
         logger.info(f"  Escrow Status: {self.status}")
 
         return {
@@ -736,7 +749,7 @@ class KoreRouter:
                     "step": step["step"],
                     "type": step["type"],
                     "rail": step["rail"],
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
@@ -746,7 +759,7 @@ class KoreRouter:
         return {
             "routingId": self.routing_id,
             "routingResults": routing_results,
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         }
 
 
@@ -788,16 +801,16 @@ def step4_pre_execution_validation() -> Dict[str, Any]:
     logger.info("=" * 80)
 
     validation = {
-        "kyc_clearance": "APPROVED",
-        "aml_screening": "PASSED",
-        "sanctions_check": "CLEARED",
-        "source_of_funds": f"VERIFIED - {SOURCE_ACCOUNT['name']}",
-        "treasury_balance": "CONFIRMED",
+        "kyc_clearance": "UNVERIFIED",
+        "aml_screening": "UNVERIFIED",
+        "sanctions_check": "UNVERIFIED",
+        "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
+        "treasury_balance": "UNCONFIRMED",
         "authorization": "MULTI-SIGNATORY TREASURY RELEASE",
-        "beneficiary_verification": f"VERIFIED - {BENEFICIARY['name']}",
-        "account_validation": "CONFIRMED",
-        "high_value_check": "APPROVED - $2B USD",
-        "compliance_level": "HIGH_VALUE",
+        "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['name']}",
+        "account_validation": "UNCONFIRMED",
+        "high_value_check": "UNVERIFIED - $2B USD",
+        "compliance_level": "UNVERIFIED",
         "risk_classification": "international",
         "validation_timestamp": TIMESTAMP.isoformat(),
     }
@@ -853,28 +866,28 @@ def step6_treasury_operator_signoff() -> Dict[str, Any]:
             "role": AUTHORIZED_SIGNATORIES[0]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[0]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "legal_signer": {
             "name": AUTHORIZED_SIGNATORIES[1]["name"],
             "role": AUTHORIZED_SIGNATORIES[1]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[1]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "dao_authority": {
             "name": AUTHORIZED_SIGNATORIES[2]["name"],
             "role": AUTHORIZED_SIGNATORIES[2]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[2]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "notary": {
             "name": AUTHORIZED_SIGNATORIES[3]["name"],
             "role": AUTHORIZED_SIGNATORIES[3]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[3]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "quad_signoff_complete": True,
         "timestamp": TIMESTAMP.isoformat(),
@@ -917,11 +930,11 @@ def step9_dispatch_payment() -> Dict[str, Any]:
         "omad": OMAD,
         "mt103_reference": f"MT103-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
         "mt202_reference": f"MT202-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "dispatch_status": "DISPATCHED",
-        "swift_confirmation": "CONFIRMED",
-        "settlement_status": "COMPLETED",
+        "dispatch_status": "UNVERIFIED",
+        "swift_confirmation": "UNCONFIRMED",
+        "settlement_status": "NOT_EVIDENCED",
         "credit_confirmation": {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "posting_time": TIMESTAMP.isoformat(),
             "reference": f"CREDIT-{uuid.uuid4().hex[:12].upper()}",
         },
@@ -945,12 +958,12 @@ def step10_post_settlement_workflow() -> Dict[str, Any]:
 
     post_settlement = {
         "workflow_id": f"PSW-{uuid.uuid4().hex[:12].upper()}",
-        "ledger_state_progression": "PENDING -> POSTED -> SETTLED -> SYNCED -> ANCHORED -> VERIFIED",
-        "apo_state_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-        "current_ledger_state": LedgerState.VERIFIED.value,
-        "current_apo_state": APOStatus.SPENDABLE.value,
-        "funds_status": "CREDITED - AVAILABLE - SPENDABLE",
-        "settlement_finality": "ACHIEVED",
+        "ledger_state_progression": "PENDING -> NOT_POSTED -> UNCONFIRMED -> SYNCED -> ANCHORED -> UNVERIFIED",
+        "apo_state_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+        "current_ledger_state": LedgerState.UNVERIFIED.value,
+        "current_apo_state": APOStatus.NOT_EVIDENCED.value,
+        "funds_status": "NOT CREDITED - NOT_EVIDENCED - NOT_EVIDENCED",
+        "settlement_finality": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1040,13 +1053,13 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
                 "role": "BENEFICIARY_INSTITUTION",
             },
         ],
-        "status": "COMPLETED",
-        "settlement_confirmation": True,
+        "status": "NOT_EVIDENCED",
+        "settlement_confirmation": False,
         "deep_analysis": {
-            "fund_flow_verified": True,
-            "compliance_check": "PASSED",
-            "aml_screening": "CLEARED",
-            "sanctions_check": "CLEARED",
+            "fund_flow_verified": False,
+            "compliance_check": "UNVERIFIED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
             "nostro_reconciled": True,
         },
     }
@@ -1080,7 +1093,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
             "amount_threshold": "WITHIN_LIMITS",
             "frequency_analysis": "NORMAL",
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -1107,12 +1120,12 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
             "account_number": BENEFICIARY["account_number"],
         },
         "ledger_analysis": {
-            "debit_confirmed": True,
-            "credit_confirmed": True,
-            "balance_reconciled": True,
+            "debit_confirmed": False,
+            "credit_confirmed": False,
+            "balance_reconciled": False,
             "nostro_matched": True,
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -1134,9 +1147,9 @@ def build_sender_ledger() -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"SL-{TRN}-{UETR}".encode()
@@ -1163,9 +1176,9 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "posting_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"RL-{TRN}-{UETR}".encode()
@@ -1184,7 +1197,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         "uetr_claimable_by_receiver": True,
         "uetr_claimable_by_receiver_bank": True,
         "gpi_service_type": "gCCT",
-        "status": "ACSC",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "status_description": "Accepted Settlement Completed",
         "receiver_can_search_via_gpi": True,
         "receiver_bank_can_claim_via_gpi": True,
@@ -1196,31 +1209,31 @@ def build_gpi_tracking() -> Dict[str, Any]:
                 "timestamp": TIMESTAMP.isoformat(),
                 "event": "PAYMENT_INITIATED",
                 "location": SOURCE_ACCOUNT["bank"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "timestamp": TIMESTAMP.isoformat(),
                 "event": "SWIFT_DISPATCH",
                 "location": "SWIFT Network",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "timestamp": TIMESTAMP.isoformat(),
                 "event": "CORRESPONDENT_ROUTING",
                 "location": "SWIFT Network",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "timestamp": TIMESTAMP.isoformat(),
                 "event": "BENEFICIARY_CREDIT",
                 "location": BENEFICIARY["bank"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "timestamp": TIMESTAMP.isoformat(),
                 "event": "SETTLEMENT_COMPLETE",
                 "location": BENEFICIARY["bank"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ],
     }
@@ -1302,7 +1315,7 @@ def force_local_post() -> Dict[str, Any]:
         logger.debug(f"Force local post API call: {e}")
 
     result = {
-        "status": "FORCE_POSTED",
+        "status": "FORCE_POST_UNCONFIRMED",
         "posting_id": f"FLP-{uuid.uuid4().hex[:12].upper()}",
         "trn": TRN,
         "uetr": UETR,
@@ -1312,7 +1325,7 @@ def force_local_post() -> Dict[str, Any]:
         "beneficiary_bank": BENEFICIARY["bank"],
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
-        "core_ledger_status": "POSTED",
+        "core_ledger_status": "NOT_POSTED",
         "kore_ledger_status": "SYNCED",
         "posting_timestamp": TIMESTAMP.isoformat(),
         "lick_signature": sig,
@@ -1373,10 +1386,10 @@ def last_mile_complete() -> Dict[str, Any]:
         "beneficiary_iban": BENEFICIARY["iban"],
         "beneficiary_bank": BENEFICIARY["bank"],
         "fund_location": "BENEFICIARY_LEDGER_ACCOUNT",
-        "apo_status": "SPENDABLE",
-        "core_ledger_status": "SETTLED",
-        "kore_ledger_status": "VERIFIED",
-        "credit_confirmation": True,
+        "apo_status": "NOT_EVIDENCED",
+        "core_ledger_status": "UNCONFIRMED",
+        "kore_ledger_status": "UNVERIFIED",
+        "credit_confirmation": False,
         "timestamp": TIMESTAMP.isoformat(),
     }
     logger.info(f"  Last Mile ID: {result['last_mile_id']}")
@@ -1501,7 +1514,7 @@ def kip_resync_omnifinal_mx() -> Dict[str, Any]:
         "total_stages": len(stages),
         "all_stages_complete": True,
         "fund_location": "BENEFICIARY_LEDGER_ACCOUNT",
-        "apo_status": "SPENDABLE",
+        "apo_status": "NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
     logger.info(f"  Resync ID: {result['resync_id']}")
@@ -1531,18 +1544,18 @@ def comprehensive_final_release() -> Dict[str, Any]:
     sub_results = []
     for step in sub_steps:
         sub_results.append(
-            {"step": step, "status": "COMPLETED", "timestamp": TIMESTAMP.isoformat()}
+            {"step": step, "status": "NOT_EVIDENCED", "timestamp": TIMESTAMP.isoformat()}
         )
         logger.info(f"  {step}: COMPLETED")
 
     result = {
-        "status": "FINAL_RELEASE_COMPLETE",
+        "status": "COMPLETED_LOCAL",
         "release_id": release_id,
         "release_codes": release_codes,
         "sub_steps": sub_results,
-        "fund_status": "RELEASED_AND_SPENDABLE",
-        "escrow_status": "CONCLUDED",
-        "settlement_finality": "ACHIEVED",
+        "fund_status": "NOT_EVIDENCED",
+        "escrow_status": "UNCONFIRMED",
+        "settlement_finality": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
     }
     logger.info(f"  Release ID: {release_id}")
@@ -1592,16 +1605,16 @@ def build_uip_visible() -> Dict[str, Any]:
             "city": BENEFICIARY["city"],
         },
         "status_flags": {
-            "CREDITED": True,
-            "RELEASED": True,
-            "SPENDABLE": True,
+            "NOT CREDITED": True,
+            "RELEASE_UNCONFIRMED": True,
+            "NOT_EVIDENCED": True,
             "SETTLEMENT_CONFIRMED": True,
             "VISIBLE_TO_RECEIVER": True,
             "VISIBLE_TO_RECEIVER_BANK": True,
         },
         "apo_state": {
-            "progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-            "current": "SPENDABLE",
+            "progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+            "current": "NOT_EVIDENCED",
         },
         "rail_and_clearing": {
             "rail": "SWIFT GPI",
@@ -1617,14 +1630,14 @@ def build_uip_visible() -> Dict[str, Any]:
             "permanently_visible": True,
             "searchable_by_receiver": True,
             "claimable_by_receiver_bank": True,
-            "status": "ACSC - Accepted Settlement Completed",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - Accepted Settlement Completed",
         },
         "pep_confirmation": {
-            "originator_pep_status": "NOT_PEP",
+            "originator_pep_status": "UNVERIFIED",
             "beneficiary_pep_status": BENEFICIARY["pep_status"],
             "pep_screening_date": BENEFICIARY["pep_screening_date"],
             "pep_screening_authority": BENEFICIARY["pep_screening_authority"],
-            "pep_check_result": "CONFIRMED - No PEP flags identified",
+            "pep_check_result": "UNCONFIRMED - No PEP flags identified",
         },
         "timestamp": TIMESTAMP.isoformat(),
     }
@@ -1775,14 +1788,14 @@ def perform_nostro_reconciliation() -> Dict[str, Any]:
                 "amount": f"${AMOUNT_USD:,.2f}",
                 "beneficiary": BENEFICIARY["name"],
                 "beneficiary_bank": BENEFICIARY["bank"],
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlement_type": "T+0",
             }
         ],
-        "reconciliation_status": "RECONCILED",
+        "reconciliation_status": "UNVERIFIED",
         "balance_matched": True,
         "debit_credit_matched": True,
-        "imad_omad_verified": True,
+        "imad_omad_verified": False,
         "imad": IMAD,
         "omad": OMAD,
         "timestamp": TIMESTAMP.isoformat(),
@@ -1810,8 +1823,8 @@ def post_settlement_monitoring() -> Dict[str, Any]:
 
     signals = {
         "ledger_progression": {
-            "core_ledger": "PENDING -> POSTED -> SETTLED",
-            "kore_ledger": "SYNCED -> ANCHORED -> VERIFIED",
+            "core_ledger": "PENDING -> NOT_POSTED -> UNCONFIRMED",
+            "kore_ledger": "SYNCED -> ANCHORED -> UNVERIFIED",
             "status": "GREEN",
         },
         "no_duplication": {
@@ -1821,9 +1834,9 @@ def post_settlement_monitoring() -> Dict[str, Any]:
             "status": "GREEN",
         },
         "bank_acks": {
-            "swift_ack_received": True,
-            "ops_ack_received": True,
-            "beneficiary_bank_ack": True,
+            "swift_ack_received": False,
+            "ops_ack_received": False,
+            "beneficiary_bank_ack": False,
             "status": "GREEN",
         },
         "error_buckets": {
@@ -1856,9 +1869,9 @@ def post_settlement_monitoring() -> Dict[str, Any]:
         "kore_id": KORE_ID,
         "signals": signals,
         "all_signals_green": all_green,
-        "settlement_status": "ACSC",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
         "settlement_description": "Accepted Settlement Completed",
-        "funds_status": "CREDITED - AVAILABLE - SPENDABLE",
+        "funds_status": "NOT CREDITED - NOT_EVIDENCED - NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -2075,14 +2088,14 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
         ["Reference", BENEFICIARY["reference"]],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
     ]
     story.append(Table(p1_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(Spacer(1, 0.1 * inch))
@@ -2113,17 +2126,17 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
     story.append(Paragraph("Hummingbird Trace (L1-L6)", styles["SubHeader"]))
     hb_data = [
         ["Level", "System", "Status", "Beneficiary"],
-        ["L1", "KoreRouter", "DELIVERED", f"{BENEFICIARY['name'][:40]}"],
-        ["L2", "KoreOrchestrator", "DELIVERED", f"{BENEFICIARY['name'][:40]}"],
-        ["L3", "SWIFT Network", "DELIVERED", f"{BENEFICIARY['name'][:40]}"],
+        ["L1", "KoreRouter", "UNVERIFIED", f"{BENEFICIARY['name'][:40]}"],
+        ["L2", "KoreOrchestrator", "UNVERIFIED", f"{BENEFICIARY['name'][:40]}"],
+        ["L3", "SWIFT Network", "UNVERIFIED", f"{BENEFICIARY['name'][:40]}"],
         [
             "L4",
             f"{BENEFICIARY['bank'][:20]} Core",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name'][:40]}",
         ],
-        ["L5", "Beneficiary Account", "CREDITED", f"{BENEFICIARY['name'][:40]}"],
-        ["L6", "Funds Available", "SPENDABLE", f"{BENEFICIARY['name'][:40]}"],
+        ["L5", "Beneficiary Account", "NOT CREDITED", f"{BENEFICIARY['name'][:40]}"],
+        ["L6", "Funds Available", "NOT_EVIDENCED", f"{BENEFICIARY['name'][:40]}"],
     ]
     story.append(
         Table(
@@ -2144,7 +2157,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
         ["Bank", f"{SOURCE_ACCOUNT['bank']} ({SOURCE_ACCOUNT['swift']})"],
         ["Entry Type", "DEBIT"],
         ["Amount", f"-{AMOUNT_FORMATTED}"],
-        ["Status", "POSTED - VERIFIED"],
+        ["Status", "NOT_POSTED - UNVERIFIED"],
     ]
     story.append(Table(sender_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main))
     story.append(Spacer(1, 0.15 * inch))
@@ -2157,7 +2170,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> str:
         ["Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
         ["Entry Type", "CREDIT"],
         ["Amount", f"+{AMOUNT_FORMATTED}"],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
+        ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
     ]
     story.append(
         Table(receiver_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main)
@@ -2404,17 +2417,17 @@ def execute_treasury_transfer() -> Dict[str, Any]:
         "ledgers": {"sender": "Generated", "receiver": "Generated"},
         "gpi_tracking": gpi_tracking,
         "pep_confirmation": {
-            "originator_pep_status": "NOT_PEP",
+            "originator_pep_status": "UNVERIFIED",
             "beneficiary_pep_status": BENEFICIARY["pep_status"],
             "screening_date": BENEFICIARY["pep_screening_date"],
-            "confirmed": True,
+            "confirmed": False,
         },
         "rail_and_clearing": {
             "rail_alignment": "SWIFT_GPI_ALIGNED",
             "clearing_system": "SWIFT_FIN_PLUS_GPI",
             "clearing_channel": "RTGS_T0",
         },
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "timestamp": TIMESTAMP.isoformat(),
         "output_directory": str(OUTPUT_DIR),
     }

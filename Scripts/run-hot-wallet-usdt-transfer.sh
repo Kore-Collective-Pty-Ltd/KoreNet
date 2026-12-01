@@ -71,6 +71,15 @@ kubectl create configmap hot-wallet-usdt-transfer-bundle -n "${NAMESPACE}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 log "Applying job ${JOB} amount=${USDT_AMOUNT} wallet=${HOT_WALLET}..."
+# Idempotency guard (SCRIPTS remediation item C): a completed transfer job for
+# this JOB_SUFFIX must never be re-executed. Refuse to delete/re-create a job
+# that already succeeded — a second run would double-send the USDT transfer.
+job_state="$(kubectl get job "${JOB}" -n "${NAMESPACE}" -o jsonpath='{.status.conditions[?(@.type=="Complete")].status}' 2>/dev/null || true)"
+if [[ "${job_state}" == "True" ]]; then
+  log "ERROR: job ${JOB} already completed — refusing re-execution (idempotency)."
+  log "       If a new transfer is intended, set a new JOB_SUFFIX."
+  exit 6
+fi
 kubectl delete job "${JOB}" -n "${NAMESPACE}" --ignore-not-found
 sed \
   -e "s/hot-wallet-usdt-transfer-20260617/${JOB}/" \

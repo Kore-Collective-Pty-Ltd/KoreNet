@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 
@@ -52,13 +52,13 @@ public class PatternAnalysisWorker : BackgroundService
     private async Task AnalyzePatternsAsync(CancellationToken stoppingToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<LedgerFinalityDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var patternCorrelationService = scope.ServiceProvider.GetRequiredService<IPatternCorrelationService>();
 
         _logger.LogDebug("Starting pattern analysis cycle");
 
         // Get transactions that need pattern analysis (in violation or delayed)
-        var transactionsToAnalyze = await dbContext.Transactions
+        var transactionsToAnalyze = await dbContext.LedgerFinalityTransactions
             .Where(t => t.IsInViolation || 
                        (t.CurrentState == LedgerState.SETTLED && t.SettledAt < DateTime.UtcNow.AddHours(-4)))
             .Take(100) // Process in batches

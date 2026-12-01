@@ -1,4 +1,4 @@
-{{- if .Values.autoRecovery.enabled }}
+{{- if (.Values.autoRecovery | default dict).enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -68,8 +68,8 @@ data:
     # Apply deployment patch
     kubectl patch deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} --type='json' -p='[
       {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
-      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
-      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health/live","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health/ready","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
     ]' 2>&1 | tee -a "${LOG_FILE}"
     
@@ -80,35 +80,48 @@ data:
         log "WARN" "Deployment patch failed or already applied (exit code: ${PATCH_RESULT})"
     fi
     
-    # === OPERATION 2: PostgreSQL Queue & Settlement Rebuild ===
-    log "INFO" "Operation 2: Requeueing failed transactions in lickdb..."
-    
+    # === OPERATION 2: Azure SQL (KoreNetProd) Queue & Settlement Rebuild ===
+    # Postgres is retired; Azure SQL via ConnectionStrings__FabricSqlDb is the
+    # only persistence target. Parse the ADO.NET-style connstring for sqlcmd.
+    FABRIC_CS="${ConnectionStrings__FabricSqlDb:-${ConnectionStrings__FabricDb:-${DATABASE_CONNECTION_STRING:-}}}"
+    SQL_SERVER=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*[Ss]erver=\([^;]*\).*/\1/p' | sed 's/^tcp://')
+    SQL_DB=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(Database\|Initial Catalog\)=\([^;]*\).*/\2/p')
+    SQL_USER=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(User ID\|User Id\|UID\)=\([^;]*\).*/\2/p')
+    SQL_PASS=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(Password\|PWD\)=\([^;]*\).*/\2/p')
+    log "INFO" "Operation 2: Requeueing failed transactions in Azure SQL (${SQL_DB:-KoreNetProd})..."
+
     # Backup settlements table state
-    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.sql"
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" \
-      -c "COPY (SELECT * FROM settlements WHERE status IN ('failed','stuck','pending')) TO STDOUT;" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
-    
-    if [ $? -eq 0 ]; then
+    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.csv"
+    if [ -n "${FABRIC_CS}" ]; then
+        sqlcmd -S "${SQL_SERVER}" -d "${SQL_DB}" -U "${SQL_USER}" -P "${SQL_PASS}" -l 15 \
+          -W -s "," -Q "SET NOCOUNT ON; SELECT * FROM settlements WHERE status IN ('failed','stuck','pending');" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
+    fi
+
+    if [ $? -eq 0 ] && [ -s "${SETTLEMENTS_BACKUP}" ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
-        add_rollback "PGPASSWORD='${POSTGRES_PASSWORD}' psql -h '${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}' -U '${POSTGRES_USER:-bryanadmin}' -d '${POSTGRES_DB:-korenet_fabric}' -c \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
+        add_rollback "sqlcmd -S '${SQL_SERVER}' -d '${SQL_DB}' -U '${SQL_USER}' -P '${SQL_PASS}' -l 15 -Q \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
-    
-    # Execute settlement requeue
-    PGPASSWORD="${POSTGRES_PASSWORD}" psql -h "${POSTGRES_HOST:-korenetprog.postgres.database.azure.com}" -U "${POSTGRES_USER:-bryanadmin}" -d "${POSTGRES_DB:-korenet_fabric}" <<'EOFPG' 2>&1 | tee -a "${LOG_FILE}"
-    BEGIN;
-    UPDATE settlements SET status = 'requeued', updated_at = NOW()
+
+    # Execute settlement requeue (T-SQL)
+    if [ -n "${FABRIC_CS}" ]; then
+        sqlcmd -S "${SQL_SERVER}" -d "${SQL_DB}" -U "${SQL_USER}" -P "${SQL_PASS}" -l 15 -b -Q "
+    BEGIN TRANSACTION;
+    UPDATE settlements SET status = 'requeued', updated_at = SYSUTCDATETIME()
     WHERE status IN ('failed','stuck','pending');
-    COMMIT;
-    VACUUM ANALYZE settlements;
-    EOFPG
-    
-    PG_RESULT=$?
+    COMMIT TRANSACTION;
+    UPDATE STATISTICS settlements;" 2>&1 | tee -a "${LOG_FILE}"
+        PG_RESULT=$?
+    else
+        log "ERROR" "No SQL connection string available (ConnectionStrings__FabricSqlDb)"
+        PG_RESULT=1
+    fi
+
     if [ $PG_RESULT -eq 0 ]; then
-        log "INFO" "PostgreSQL settlement requeue completed successfully"
+        log "INFO" "Azure SQL settlement requeue completed successfully"
     elif [ $PG_RESULT -ne 0 ]; then
-        log "ERROR" "PostgreSQL operations failed (exit code: ${PG_RESULT})"
+        log "ERROR" "Azure SQL operations failed (exit code: ${PG_RESULT})"
         execute_rollback
         exit 1
     fi

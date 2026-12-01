@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPM Bank Officer Assignment Script
 Assigns Dean Fuentes as bank officer to JPM accounts using LICK/UV authentication
@@ -263,7 +266,7 @@ class JPMBankOfficerAssignment:
 
             if response.status_code in [200, 201]:
                 logger.info(f"Bank officer assigned via API: {response.status_code}")
-                return {"status": "SUCCESS", "api_response": response.json()}
+                return {"status": "UNVERIFIED", "api_response": response.json()}
             else:
                 raise RuntimeError(
                     f"Production enforcement: API returned {response.status_code}. "
@@ -563,8 +566,8 @@ class JPMBankOfficerAssignment:
 
         auth_details = [
             ["Field", "Value"],
-            ["LICK Authentication", "VERIFIED"],
-            ["UV Authentication", "VERIFIED"],
+            ["LICK Authentication", "UNVERIFIED"],
+            ["UV Authentication", "UNVERIFIED"],
             ["Open Banking API", "CONNECTED"],
             ["Verification Hash", verification_hash[:32] + "..."],
             ["Sync ID", sync["sync_id"]],

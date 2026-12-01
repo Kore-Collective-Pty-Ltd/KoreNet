@@ -5,7 +5,7 @@
 **Confirmation phrase (exact):** `CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1`  
 **Correlation alias:** `SOV-PAYROLL-REALISE-TODAY-V1`
 
-Single operator path to make **already-settled** emergency payroll visible and **SPENDABLE** in customer accounts (portal, mobile, web, beneficiary bank reconciliation) **today** ó without originating new rail payments.
+Single operator path to make **already-settled** emergency payroll visible and **SPENDABLE** in customer accounts (portal, mobile, web, beneficiary bank reconciliation) **today** ‚Äî without originating new rail payments.
 
 > **Scope:** This runbook **promotes settlement truth to M1 customer layer**. It does **not** re-dispatch SAMOS/SWIFT/Fedwire. If rails show `BLOCKED` or `SENT_AWAITING_ACK`, use `RB-EMERGENCY-PAYROLL-SOV-001` first (`docs/runbooks/emergency-payroll-sovereign-execution-handoff.md`).
 
@@ -32,7 +32,7 @@ python Scripts/seed_emergency_payroll_last_run.py
 
 ---
 
-## 1. What ìrealise in accounts todayî means
+## 1. What ‚Äúrealise in accounts today‚Äù means
 
 | Layer | Customer sees | This runbook |
 |-------|---------------|--------------|
@@ -104,7 +104,7 @@ CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1
 
 ---
 
-## 3. Phase 0 ó Probe only (no mutation)
+## 3. Phase 0 ‚Äî Probe only (no mutation)
 
 ```bash
 python Scripts/execute_customer_visible_full_stack_go_live_v1.py \
@@ -116,7 +116,7 @@ Checks: PNR, LIFE, `last-run.json` presence, visibility registry readability.
 
 ---
 
-## 4. Phase 1 ó Beneficiary bank reconciliation (M1 sizing)
+## 4. Phase 1 ‚Äî Beneficiary bank reconciliation (M1 sizing)
 
 M1 credits must match **beneficiary bank reconciliation**, not gross roster fantasy amounts.
 
@@ -129,7 +129,7 @@ Module: `korenet_infrastructure.sovereign.beneficiary_bank_reconciliation`
 
 ---
 
-## 5. Phase 2 ó Promote emergency payroll to customer layer (primary)
+## 5. Phase 2 ‚Äî Promote emergency payroll to customer layer (primary)
 
 Dedicated payroll promotion script:
 
@@ -156,7 +156,7 @@ python Scripts/promote_emergency_payroll_customer_layer_omega777.py --dry-run
 
 ---
 
-## 6. Phase 3 ó Full-stack go-live runbook (umbrella)
+## 6. Phase 3 ‚Äî Full-stack go-live runbook (umbrella)
 
 Wraps promotion + ecosystem sync + policy seal:
 
@@ -167,7 +167,7 @@ python Scripts/execute_customer_visible_full_stack_go_live_v1.py \
   --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1" \
   --dry-run
 
-# Live ó requires exact confirmation phrase for RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
+# Live ‚Äî requires exact confirmation phrase for RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1
 python Scripts/execute_customer_visible_full_stack_go_live_v1.py \
   --correlation-id SOV-PAYROLL-REALISE-TODAY-V1 \
   --confirmation-phrase "CONFIRM RUNBOOK EXECUTION: RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1" \
@@ -182,7 +182,7 @@ Evidence: `evidence/customer-visible-go-live/`
 
 **Parameters:**
 
-| Flag | Default | Todayís recommendation |
+| Flag | Default | Today‚Äôs recommendation |
 |------|---------|------------------------|
 | `promoteEmergencyPayroll` | `true` | **true** |
 | `m1SupplyMode` | `M1_LEDGER` | **M1_LEDGER** (never KMIRROR) |
@@ -191,7 +191,7 @@ Evidence: `evidence/customer-visible-go-live/`
 
 ---
 
-## 7. Phase 4 ó CRM + payslip visibility
+## 7. Phase 4 ‚Äî CRM + payslip visibility
 
 ```bash
 # Sync CRM payment status from evidence pack
@@ -205,11 +205,11 @@ python Scripts/refresh_emergency_payroll_rail_recon.py
 python Scripts/refresh_emergency_payroll_swift_gpi_recon.py
 ```
 
-CRM policy: `services/crm-portal/payroll_sovereign_policy.py` ó payslip net matches emergency payroll disbursement `amount`.
+CRM policy: `services/crm-portal/payroll_sovereign_policy.py` ‚Äî payslip net matches emergency payroll disbursement `amount`.
 
 ---
 
-## 8. Phase 5 ó Verify customer-visible state
+## 8. Phase 5 ‚Äî Verify customer-visible state
 
 ```bash
 # API settlements feed (portal merge when healthy)
@@ -243,7 +243,7 @@ Stop this runbook. Execute sovereign dispatch instead:
 # Readiness only
 python Scripts/execute_emergency_payroll_sovereign_orchestration.py --readiness-only
 
-# Production (requires CEO+CFO + corridor ACK ó see handoff doc)
+# Production (requires CEO+CFO + corridor ACK ‚Äî see handoff doc)
 python Scripts/execute_emergency_payroll_sovereign_orchestration.py \
   --ceo-approval --cfo-approval
 ```
@@ -253,6 +253,10 @@ python Scripts/execute_emergency_payroll_sovereign_orchestration.py \
 - `PAYROLL_CORRIDOR_BANK_ACK` (real `MT199-ACK-*`, not `ACK-AUTO-*`)
 - `SENTINEL_BEARER` for production API
 - CEO/CFO quorum + PROCESS_ACK + bank-channel ACK (`RB-EMERGENCY-PAYROLL-SOV-001`)
+
+*(mandatory: AGENTS.md money-movement gate ‚Äî CEO/CFO quorum, Ops PROCESS_ACK and
+bank-channel ACK are recorded human signoffs; role: named signatories + Ops;
+resume automation: never.)*
 
 See: `docs/emergency-payroll-real-settlement.md`, `docs/runbooks/emergency-payroll-sovereign-execution-handoff.md`.
 
@@ -270,7 +274,7 @@ python Scripts/execute_payroll_vault_prefund_multi_001_runbook.py
 Confirmation: `CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-VAULT-PREFUND-MULTI-001`  
 Evidence: `artifacts/runbooks/payroll-vault-prefund-multi-payload.json`
 
-For **todayís realise-only scope**, skip unless reconciliation shows unfunded GL.
+For **today‚Äôs realise-only scope**, skip unless reconciliation shows unfunded GL.
 
 ---
 

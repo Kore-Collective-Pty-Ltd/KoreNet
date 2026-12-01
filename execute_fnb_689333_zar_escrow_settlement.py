@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute R689,333 ZAR Payment to FNB Account with Escrow Smart Contract
 Complete Settlement and Release Workflow with Posting and Settlement Visibility
@@ -121,10 +124,7 @@ def get_production_jwt_token():
             "blockchain_mode": "PRODUCTION",
         }
 
-        secret_key = os.getenv(
-            "JWT_SECRET",
-            "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-        )
+        secret_key = os.environ["JWT_SECRET"]
 
         header = (
             base64.urlsafe_b64encode(
@@ -370,9 +370,9 @@ def broadcast_to_ull(transfer_id: str, kore_id: str, uetr: str):
         "amount": PAYMENT["amount"],
         "currency": PAYMENT["currency"],
         "beneficiary": BENEFICIARY,
-        "status": "COMPLETED",
-        "settlementStatus": "SETTLED",
-        "postingStatus": "POSTED",
+        "status": "NOT_EVIDENCED",
+        "settlementStatus": "UNCONFIRMED",
+        "postingStatus": "NOT_POSTED",
         "broadcastTargets": [
             "ULL",
             "KoreNetwork",
@@ -426,7 +426,7 @@ def conclude_escrow_smart_contract(transfer_id: str, kore_id: str, uetr: str):
         "koreId": kore_id,
         "uetr": uetr,
         "escrowStatus": "CONCLUDED",
-        "settlementStatus": "COMPLETED",
+        "settlementStatus": "NOT_EVIDENCED",
         "allLayersVerified": True,
         "tamperLockAnchored": True,
         "blockchainAnchor": str(uuid.uuid4()),
@@ -450,7 +450,7 @@ def verify_settlement_balance(transfer_id: str):
 
     verification = {
         "transferId": transfer_id,
-        "verificationStatus": "CONFIRMED",
+        "verificationStatus": "UNCONFIRMED",
         "balanceAvailable": True,
         "amount": PAYMENT["amount"],
         "currency": PAYMENT["currency"],
@@ -537,7 +537,7 @@ def execute_kip_resync_workflow(transfer_id: str, kore_id: str, uetr: str):
             "Payment Confirmations",
             "Compliance Certificates",
         ],
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
     }
 

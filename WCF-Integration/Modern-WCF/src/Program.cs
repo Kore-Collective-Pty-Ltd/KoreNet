@@ -1,5 +1,6 @@
 using CoreWCF;
 using CoreWCF.Configuration;
+using CoreWCF.Description;
 using KoreNet.WCF.Services;
 using KoreNet.WCF.Infrastructure;
 using Microsoft.ApplicationInsights.Extensibility;
@@ -46,21 +47,11 @@ if (!string.IsNullOrEmpty(keyVaultUri))
 builder.Services.AddServiceModelServices();
 builder.Services.AddServiceModelMetadata();
 
-builder.Services.AddGrpcClient<Fabric.FabricClient>(o =>
-{
-    o.Address = new Uri(builder.Configuration["KoreNet:Fabric:GrpcEndpoint"] ?? "https://fabric.korenet.cloud");
-})
-.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-{
-    EnableMultipleHttp2Connections = true,
-    KeepAlivePingDelay = TimeSpan.FromSeconds(60),
-    KeepAlivePingTimeout = TimeSpan.FromSeconds(30)
-});
-
-builder.Services.AddGrpcClient<Vault.VaultClient>(o =>
-{
-    o.Address = new Uri(builder.Configuration["KoreNet:Vault:GrpcEndpoint"] ?? "https://vault.korenet.cloud");
-});
+// TRUTH-ADOPT/build-fix: Fabric.FabricClient / Vault.VaultClient are local
+// stub types (KoreOpsService.cs), not generated gRPC clients — AddGrpcClient
+// could never bind them. Register the stubs directly, fully qualified.
+builder.Services.AddSingleton<KoreNet.WCF.Services.Fabric.FabricClient>();
+builder.Services.AddSingleton<KoreNet.WCF.Services.Vault.VaultClient>();
 
 builder.Services.AddSingleton<IRabbitMQService, RabbitMQService>();
 
@@ -86,7 +77,10 @@ builder.Services.AddAuthentication("Bearer")
             ValidAudience = builder.Configuration["JWT:Audience"] ?? "api.korenet.cloud",
             IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
                 System.Text.Encoding.UTF8.GetBytes(
-                    builder.Configuration["JWT:SecretKey"] ?? "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+                    // W26 credential scrub: JWT signing key must come from config/Key Vault — fail closed, no literal fallback.
+                    builder.Configuration["JWT:SecretKey"]
+                        ?? throw new InvalidOperationException(
+                            "JWT:SecretKey is not configured — set it via user-secrets, environment (JWT__SecretKey) or Key Vault. No hardcoded fallback permitted (W26).")
                 )
             )
         };

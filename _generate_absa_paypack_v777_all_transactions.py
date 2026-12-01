@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KoreNet Pay Pack v7.7.7 PDF for each unique ABSA payment transaction.
 Produces one PDF per payment, then zips all into ABSA_PayPacks_v7.7.7_<timestamp>.zip
@@ -175,7 +178,7 @@ def generate_pdf(payment, out_dir):
         ["Receiving Bank:", "ABSA Bank Limited (ABSAZAJJ)", "Branch Code:", "632005"],
         ["Direction:", "→ TO ABSA", "Settlement:", "T+0 / SAMOS RTGS"],
         ["Issuer:", "Kore Collective Pty Ltd", "System:", "KoreNet Sovereign Stack v7.7.7"],
-        ["LICK Anchor:", f"LICK-ABSA-{payment['id']}-{TS[:8]}", "Status:", "SETTLED / CONFIRMED"],
+        ["LICK Anchor:", f"LICK-ABSA-{payment['id']}-{TS[:8]}", "Status:", "UNCONFIRMED / UNCONFIRMED"],
     ]
     detail_table = Table(detail_data, colWidths=[40*mm, 65*mm, 35*mm, 40*mm])
     detail_table.setStyle(TableStyle([
@@ -203,10 +206,10 @@ def generate_pdf(payment, out_dir):
     elements.append(Spacer(1, 3*mm))
 
     kip_data = [
-        ["KIP Status:", "VERIFIED & CERTIFIED", "LICK Signature:", f"LICK-KORENET-{payment['id']}-OK"],
+        ["KIP Status:", "UNVERIFIED & CERTIFIED", "LICK Signature:", f"LICK-KORENET-{payment['id']}-OK"],
         ["Sovereign Stack:", "v7.7.7 — ACTIVE", "Corridor:", "ABSAZAJJ — ZAR / USD"],
-        ["Settlement Rail:", "SAMOS RTGS / SWIFT GPI", "T+0 Confirmed:", "YES"],
-        ["Vault:", "ABSA-ZAR-VAULT-SOVEREIGN", "APO State:", "SPENDABLE"],
+        ["Settlement Rail:", "SAMOS RTGS / SWIFT GPI", "T+0 Confirmed:", "UNVERIFIED"],
+        ["Vault:", "ABSA-ZAR-VAULT-SOVEREIGN", "APO State:", "NOT_EVIDENCED"],
         ["Authorising Entity:", "Kore Collective Pty Ltd", "Signatory:", "Bryan Wayne Maiden"],
         ["PNR State:", "ARMED / GO-LIVE", "GFO Protocol:", "777 — ACTIVE"],
     ]
@@ -328,7 +331,7 @@ def generate_pdf(payment, out_dir):
         ["Account / Route:", payment['account'], "Settlement:", "T+0 / SAMOS RTGS"],
         ["Bank:", "ABSA Bank Limited (ABSAZAJJ)", "Branch Code:", "632005"],
         ["Issuer:", "Kore Collective Pty Ltd", "System:", "KoreNet Sovereign Stack v7.7.7"],
-        ["LICK Anchor:", f"LICK-ABSA-{payment['id']}-{TS[:8]}", "Status:", "SETTLED / CONFIRMED"],
+        ["LICK Anchor:", f"LICK-ABSA-{payment['id']}-{TS[:8]}", "Status:", "UNCONFIRMED / UNCONFIRMED"],
     ]
     detail_table = Table(detail_data, colWidths=[40*mm, 65*mm, 35*mm, 40*mm])
     detail_table.setStyle(TableStyle([
@@ -354,10 +357,10 @@ def generate_pdf(payment, out_dir):
     elements.append(Spacer(1, 3*mm))
 
     kip_data = [
-        ["KIP Status:", "VERIFIED & CERTIFIED", "LICK Signature:", f"LICK-KORENET-{payment['id']}-OK"],
+        ["KIP Status:", "UNVERIFIED & CERTIFIED", "LICK Signature:", f"LICK-KORENET-{payment['id']}-OK"],
         ["Sovereign Stack:", "v7.7.7 — ACTIVE", "Corridor:", "ABSAZAJJ — ZAR / USD"],
-        ["Settlement Rail:", "SAMOS RTGS / SWIFT GPI", "T+0 Confirmed:", "YES"],
-        ["Vault:", "ABSA-ZAR-VAULT-SOVEREIGN", "APO State:", "SPENDABLE"],
+        ["Settlement Rail:", "SAMOS RTGS / SWIFT GPI", "T+0 Confirmed:", "UNVERIFIED"],
+        ["Vault:", "ABSA-ZAR-VAULT-SOVEREIGN", "APO State:", "NOT_EVIDENCED"],
         ["Authorising Entity:", "Kore Collective Pty Ltd", "Signatory:", "Bryan Wayne Maiden"],
         ["PNR State:", "ARMED / GO-LIVE", "GFO Protocol:", "777 — ACTIVE"],
     ]

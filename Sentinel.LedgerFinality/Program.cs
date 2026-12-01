@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Sentinel.LedgerFinality;
 using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
@@ -31,8 +32,15 @@ else
     builder.Services.AddSentinelLedgerFinalityWorkers();
 }
 
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<LedgerFinalityDbContext>("database");
+var healthChecks = builder.Services.AddHealthChecks();
+if (recoveryStartup)
+{
+    healthChecks.AddDbContextCheck<FabricDbContext>("database");
+}
+else
+{
+    healthChecks.AddDbContextCheck<LedgerFinalityDbContext>("database");
+}
 
 if (recoveryStartup)
 {

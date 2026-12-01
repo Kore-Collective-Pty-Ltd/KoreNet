@@ -20,7 +20,7 @@ SA_BANKS = [
     ("CAPITEC_BUSINESS", "Capitec Business Bank", "CABLZAJJ", "CABLZAJJ_CORRIDOR"),
     ("AFRICAN_BANK", "African Bank Limited", "AFRCZAJJ", "AFRCZAJJ_CORRIDOR"),
     ("TYMEBANK", "TymeBank Limited", "CBZAZAJJ", "CBZAZAJJ_CORRIDOR"),
-    ("DISCOVERY_BANK", "Discovery Bank Limited", "LOYDZA2X", "LOYDZA2X_CORRIDOR"),
+    ("DISCOVERY_BANK", "Discovery Bank Limited", "DISCZAJJ", "DISCZAJJ_CORRIDOR"),
     ("BIDVEST", "Bidvest Bank Limited", "BIDVZAJJ", "BIDVZAJJ_CORRIDOR"),
     ("GRINDROD_BANK", "Grindrod Bank Limited", "GRIDZAJJ", "GRIDZAJJ_CORRIDOR"),
     ("SASFIN_BANK", "Sasfin Bank Limited", "SASFZAJJ", "SASFZAJJ_CORRIDOR"),

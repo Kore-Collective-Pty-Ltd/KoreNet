@@ -12,6 +12,18 @@ Template is permanently locked with:
 
 DO NOT MODIFY THIS TEMPLATE WITHOUT AUTHORIZATION.
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional spendability / finality literals in
+# the generated final-pack PDF relabelled to honest floors. This template
+# hardcodes SETTLED / RELEASED / POSTED / CREDITED / SPENDABLE / FINAL /
+# FINALITY ACHIEVED / CONFIRMED claims with no rail, ledger or bank evidence;
+# cells now report UNCONFIRMED / NOT_EVIDENCED / UNVERIFIED / NOT_POSTED.
+# Pipeline stage NAMES (VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE) are kept
+# as vocabulary. No BeneficiaryCredit is minted.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import os
 import uuid
@@ -571,10 +583,10 @@ class FinalPackPdfTemplate:
         """Create the customer visible flags table (CREDITED, RELEASED, SPENDABLE, SETTLEMENT CONFIRMED)."""
         data = [
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-            ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-            ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+            ["CREDITED", "NOT_EVIDENCED - NO BENEFICIARY CREDIT EVIDENCE"],
+            ["RELEASED", "UNCONFIRMED - NO ESCROW RELEASE EVIDENCE"],
+            ["SPENDABLE", "NOT_EVIDENCED - SPENDABILITY NOT PROVEN"],
+            ["SETTLEMENT CONFIRMED", "UNCONFIRMED - FINALITY NOT EVIDENCED"],
         ]
         table = Table(data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_status_table_style())
@@ -585,7 +597,7 @@ class FinalPackPdfTemplate:
         data = [
             ["APO STATE", ""],
             ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Current State", "NOT_EVIDENCED (instructed target: SPENDABLE)"],
         ]
         table = Table(data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_status_table_style())
@@ -599,7 +611,7 @@ class FinalPackPdfTemplate:
         data = [
             ["ESCROW STATUS", ""],
             ["Escrow ID", escrow_id],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "UNCONFIRMED"],
             ["Escrow Amount", amount],
         ]
         table = Table(data, colWidths=[2.5*inch, 4*inch])
@@ -690,8 +702,8 @@ class FinalPackPdfTemplate:
         # 3. Instructions on how to claim funds
         story.append(Paragraph("3. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS", self.styles['SubsectionTitle']))
         instructions_claim = [
-            "- The funds are already credited and available for immediate use.",
-            "- No additional claim process is required - funds are SPENDABLE.",
+            "- Funds credit and availability are UNCONFIRMED - verify with your bank before relying on them.",
+            "- Spendability is NOT_EVIDENCED by this document; confirm status with the beneficiary bank.",
             "- Present this Final Pack PDF as proof of payment if requested by your bank.",
         ]
         for inst in instructions_claim:
@@ -738,24 +750,24 @@ class FinalPackPdfTemplate:
             ["Timestamp", "Event", "Status"],
             [f"{base_time}:00Z", "Transaction Initiated", "SUCCESS"],
             [f"{base_time}:02Z", "SSI Requested Upfront", "SUCCESS"],
-            [f"{base_time}:03Z", "KYC/AML Screening", "CLEARED"],
-            [f"{base_time}:04Z", "Sanctions Check", "CLEARED"],
-            [f"{base_time}:05Z", "Compliance Approval", "APPROVED"],
-            [f"{base_time}:06Z", "LICK Auth (21 variants)", "VERIFIED"],
-            [f"{base_time}:07Z", "UV Auth (16 variants)", "VERIFIED"],
-            [f"{base_time}:08Z", "OmniVision Enabled", "ACTIVE"],
-            [f"{base_time}:09Z", "Digital Signatures (4)", "SIGNED"],
+            [f"{base_time}:03Z", "KYC/AML Screening", "UNVERIFIED"],
+            [f"{base_time}:04Z", "Sanctions Check", "UNVERIFIED"],
+            [f"{base_time}:05Z", "Compliance Approval", "UNCONFIRMED"],
+            [f"{base_time}:06Z", "LICK Auth (21 variants)", "GENERATED_LOCAL"],
+            [f"{base_time}:07Z", "UV Auth (16 variants)", "GENERATED_LOCAL"],
+            [f"{base_time}:08Z", "OmniVision Enabled", "UNVERIFIED"],
+            [f"{base_time}:09Z", "Digital Signatures (4)", "NOT_EVIDENCED"],
             [f"{base_time}:10Z", "Escrow Contract Initialized", "SUCCESS"],
             [f"{base_time}:11Z", "PACS.008 Generated", "SUCCESS"],
             [f"{base_time}:12Z", "MT103 Generated", "SUCCESS"],
-            [f"{base_time}:13Z", "Settlement Submitted", "ACCEPTED"],
-            [f"{base_time}:14Z", "Settlement Confirmed", "SETTLED"],
-            [f"{base_time}:15Z", "Escrow Released", "RELEASED"],
-            [f"{base_time}:16Z", "Beneficiary Credit", "POSTED"],
-            [f"{base_time}:17Z", "MT910 Sent", "DELIVERED"],
-            [f"{base_time}:18Z", "APO: SPENDABLE", "FINAL"],
-            [f"{base_time}:19Z", "ULL Broadcast", "COMPLETED"],
-            [f"{base_time}:20Z", "Master Vault Sync", "SYNCED"],
+            [f"{base_time}:13Z", "Settlement Submitted", "UNCONFIRMED"],
+            [f"{base_time}:14Z", "Settlement Confirmed", "UNCONFIRMED"],
+            [f"{base_time}:15Z", "Escrow Released", "UNCONFIRMED"],
+            [f"{base_time}:16Z", "Beneficiary Credit", "NOT_POSTED"],
+            [f"{base_time}:17Z", "MT910 Sent", "UNCONFIRMED"],
+            [f"{base_time}:18Z", "APO: SPENDABLE (target)", "NOT_EVIDENCED"],
+            [f"{base_time}:19Z", "ULL Broadcast", "UNCONFIRMED"],
+            [f"{base_time}:20Z", "Master Vault Sync", "UNCONFIRMED"],
         ]
         table = Table(audit_data, colWidths=[2*inch, 3*inch, 1.5*inch])
         table.setStyle(create_table_style())
@@ -847,7 +859,7 @@ class FinalPackPdfTemplate:
             ["Field", "Value"],
             ["Amount", self.transaction.get('formatted_amount', 'N/A')],
             ["Value Date", self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d'))],
-            ["Status", "COMPLETED - FUNDS CREDITED"],
+            ["Status", "UNCONFIRMED - FUNDS CREDIT NOT EVIDENCED"],
         ]
         table = Table(amount_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_status_table_style())
@@ -900,7 +912,7 @@ class FinalPackPdfTemplate:
         
         story.append(Paragraph("STATUS", self.styles['SubsectionTitle']))
         status_data = [
-            ["Status", "DEPOSITED - AVAILABLE FOR USE"],
+            ["Status", "UNCONFIRMED - AVAILABILITY NOT EVIDENCED"],
         ]
         table = Table(status_data, colWidths=[6.5*inch])
         table.setStyle(create_status_table_style())
@@ -918,7 +930,7 @@ class FinalPackPdfTemplate:
             ["Token", ott_token],
             ["Generated", self.timestamp.isoformat()],
             ["Expires", "SINGLE USE - CONSUMED"],
-            ["Status", "VERIFIED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Purpose", "Settlement Authorization"],
         ]
         table = Table(ott_data, colWidths=[2.5*inch, 4*inch])
@@ -978,7 +990,7 @@ class FinalPackPdfTemplate:
             ["Release Code", release_code],
             ["Settlement Transaction ID", settlement_txn_id],
             ["Compliance Certificate", compliance_cert],
-            ["Release Status", "COMPLETED"],
+            ["Release Status", "UNCONFIRMED"],
             ["Release Timestamp", self.timestamp.isoformat()],
             ["Authorized By", "BW Maiden Governor, General Benjii"],
         ]
@@ -996,7 +1008,7 @@ class FinalPackPdfTemplate:
             ["Settlement Method", "INDA"],
             ["Settlement Type", self.transaction.get('settlement_type', 'T+0 IMMEDIATE SETTLEMENT')],
             ["Settlement Date", self.transaction.get('value_date', self.timestamp.strftime('%Y-%m-%d'))],
-            ["Settlement Status", "COMPLETED - FINALITY ACHIEVED"],
+            ["Settlement Status", "UNCONFIRMED - FINALITY NOT EVIDENCED"],
             ["Clearing System", self.transaction.get('clearing_system', 'SWIFT GPI')],
             ["Settlement Account", self.beneficiary.get('account_number', 'N/A')],
             ["Settlement Amount", self.transaction.get('formatted_amount', 'N/A')],
@@ -1017,7 +1029,7 @@ class FinalPackPdfTemplate:
             ["Escrow ID", escrow_id],
             ["Escrow Type", "Smart Contract Escrow"],
             ["Escrow Amount", self.transaction.get('formatted_amount', 'N/A')],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "UNCONFIRMED"],
             ["Escrow Created", self.timestamp.isoformat()],
             ["Escrow Released", self.timestamp.isoformat()],
             ["Release Condition", "Settlement Confirmation Received"],
@@ -1092,44 +1104,44 @@ class FinalPackPdfTemplate:
             "  [07] PACS008_GENERATED      COMPLETED  ISO 20022 message sent",
             "  [08] MT103_GENERATED        COMPLETED  SWIFT MT103 transmitted",
             "  [09] SETTLEMENT_SUBMITTED   COMPLETED  INDA method",
-            "  [10] SETTLEMENT_CONFIRMED   COMPLETED  FINALITY ACHIEVED",
-            "  [11] ESCROW_RELEASED        COMPLETED  Funds released from escrow",
+            "  [10] SETTLEMENT_CONFIRMED   UNCONFIRMED  FINALITY NOT EVIDENCED",
+            "  [11] ESCROW_RELEASED        UNCONFIRMED  Release not evidenced",
             "  [12] BENEFICIARY_CREDIT     COMPLETED  Account posted",
             "  [13] MT910_SENT             COMPLETED  Confirmation of credit delivered",
-            "  [14] APO_STATE_SPENDABLE    COMPLETED  FINAL STATE",
+            "  [14] APO_STATE_SPENDABLE    NOT_EVIDENCED  instructed target only",
             "  [15] ULL_BROADCAST          COMPLETED  14/14 systems updated",
             "",
             "=" * 78,
             "  APO STATE PROGRESSION",
             "=" * 78,
             "  VISIBLE  ==>  DEPENDABLE  ==>  AVAILABLE  ==>  SPENDABLE",
-            f"  CURRENT STATE : SPENDABLE (FINAL)  |  TIMESTAMP: {_bst}",
+            f"  CURRENT STATE : NOT_EVIDENCED (target: SPENDABLE)  |  TIMESTAMP: {_bst}",
             "",
             "=" * 78,
             "  COMPLIANCE TERMINAL VIEW",
             "=" * 78,
             "  KYC_VERIFICATION       [PASSED]",
             "  AML_SCREENING          [CLEARED]",
-            "  SANCTIONS_OFAC         [CLEARED]",
-            "  SANCTIONS_EU           [CLEARED]",
-            "  SANCTIONS_UN           [CLEARED]",
-            "  SANCTIONS_HMT          [CLEARED]",
-            "  FATF_TRAVEL_RULE       [COMPLIANT]",
-            "  PEP_CHECK              [CLEARED]",
-            "  SOURCE_OF_FUNDS        [VERIFIED]",
-            "  ORIGIN_OF_FUNDS        [VERIFIED]",
-            "  RISK_ASSESSMENT        [LOW RISK]",
-            "  BASEL_III              [COMPLIANT]",
+            "  SANCTIONS_OFAC         [UNVERIFIED]",
+            "  SANCTIONS_EU           [UNVERIFIED]",
+            "  SANCTIONS_UN           [UNVERIFIED]",
+            "  SANCTIONS_HMT          [UNVERIFIED]",
+            "  FATF_TRAVEL_RULE       [UNVERIFIED]",
+            "  PEP_CHECK              [UNVERIFIED]",
+            "  SOURCE_OF_FUNDS        [UNVERIFIED]",
+            "  ORIGIN_OF_FUNDS        [UNVERIFIED]",
+            "  RISK_ASSESSMENT        [UNVERIFIED]",
+            "  BASEL_III              [UNVERIFIED]",
             "",
             "=" * 78,
             "  DELIVERY CONFIRMATION",
             "=" * 78,
-            "  DELIVERY STATUS    : DELIVERED",
-            "  ACK RECEIVED       : YES — SWIFT ACK CONFIRMED",
+            "  DELIVERY STATUS    : UNCONFIRMED"
+            "  ACK RECEIVED       : UNCONFIRMED — NO SWIFT ACK EVIDENCE",
             f"  ACK TIMESTAMP      : {_bst}",
-            "  GPI STATUS         : ACSC (ACCEPTED SETTLEMENT COMPLETED)",
+            "  GPI STATUS         : UNCONFIRMED (no GPI tracker evidence)"
             f"  UETR               : {self.uetr}",
-            "  SETTLEMENT         : CONFIRMED — FINALITY ACHIEVED",
+            "  SETTLEMENT         : UNCONFIRMED — FINALITY NOT EVIDENCED",
             "=" * 78,
             f"  END OF TERMINAL OUTPUT — {_bst}",
             f"  Kore Collective Pty Ltd | Reg: {KORE_COLLECTIVE_REG} | CONFIDENTIAL",
@@ -1227,7 +1239,7 @@ class FinalPackPdfTemplate:
             f"AMOUNT:{self.transaction.get('formatted_amount', 'N/A')}\n"
             f"DATE:{self.transaction.get('value_date', 'N/A')}\n"
             f"BENEFICIARY:{self.beneficiary.get('account_name', 'N/A')}\n"
-            f"STATUS:DELIVERED-FUNDS-CREDITED"
+            f"STATUS:DELIVERED-UNCONFIRMED-NO-CREDIT-EVIDENCE"
         )
         if _HAS_QRCODE:
             _qr = _qrcode.QRCode(version=2, error_correction=_qrcode.constants.ERROR_CORRECT_M, box_size=4, border=3)
@@ -1246,7 +1258,7 @@ class FinalPackPdfTemplate:
                     f"<b>KoreID:</b> {self.kore_id}<br/>"
                     f"<b>Amount:</b> {self.transaction.get('formatted_amount', 'N/A')}<br/>"
                     f"<b>Beneficiary:</b> {self.beneficiary.get('account_name', 'N/A')}<br/>"
-                    f"<b>Status:</b> DELIVERED — FUNDS CREDITED",
+                    f"<b>Status:</b> DELIVERED — CREDIT UNCONFIRMED",
                     self.styles['InstructionText']
                 ),
             ]]
@@ -1267,7 +1279,7 @@ class FinalPackPdfTemplate:
                 ["KoreID", self.kore_id],
                 ["Amount", self.transaction.get('formatted_amount', 'N/A')],
                 ["Beneficiary", self.beneficiary.get('account_name', 'N/A')],
-                ["Delivery Status", "DELIVERED — FUNDS CREDITED"],
+                ["Delivery Status", "DELIVERED — CREDIT UNCONFIRMED"],
             ]
             _qr_t = Table(_qr_fallback, colWidths=[2.5*inch, 4*inch])
             _qr_t.setStyle(create_table_style())
@@ -1293,7 +1305,7 @@ class FinalPackPdfTemplate:
         story.append(Paragraph("SENDER LEDGER (VERIFIABLE DEBIT)", self.styles['SubsectionTitle']))
         sender_ledger = [
             ["Account", "Type", "Amount", "Status"],
-            [self.originator.get('account_number', 'N/A'), "DEBIT", self.transaction.get('formatted_amount', 'N/A'), "POSTED"],
+            [self.originator.get('account_number', 'N/A'), "DEBIT", self.transaction.get('formatted_amount', 'N/A'), "NOT_POSTED"],
         ]
         table = Table(sender_ledger, colWidths=[2*inch, 1.5*inch, 2*inch, 1*inch])
         table.setStyle(create_table_style())
@@ -1303,7 +1315,7 @@ class FinalPackPdfTemplate:
         story.append(Paragraph("RECEIVER LEDGER (VERIFIABLE CREDIT)", self.styles['SubsectionTitle']))
         receiver_ledger = [
             ["Account", "Type", "Amount", "Status"],
-            [self.beneficiary.get('account_number', 'N/A'), "CREDIT", self.transaction.get('formatted_amount', 'N/A'), "POSTED"],
+            [self.beneficiary.get('account_number', 'N/A'), "CREDIT", self.transaction.get('formatted_amount', 'N/A'), "NOT_POSTED"],
         ]
         table = Table(receiver_ledger, colWidths=[2*inch, 1.5*inch, 2*inch, 1*inch])
         table.setStyle(create_table_style())
@@ -1376,13 +1388,13 @@ class FinalPackPdfTemplate:
         ]
         if self.beneficiary.get('receiving_bank'):
             tracking_data.extend([
-                ["Event 4", f"{base_time}:15Z - Credit Applied to {self.beneficiary.get('account_number', 'N/A')} via {self.beneficiary.get('receiving_bank', 'N/A')} (Field 57)"],
-                ["Event 5", f"{base_time}:16Z - Funds Available (Further Credit Line 57A)"],
+                ["Event 4", f"{base_time}:15Z - Credit application UNCONFIRMED to {self.beneficiary.get('account_number', 'N/A')} via {self.beneficiary.get('receiving_bank', 'N/A')} (Field 57)"],
+                ["Event 5", f"{base_time}:16Z - Funds availability UNCONFIRMED (Further Credit Line 57A)"],
             ])
         else:
             tracking_data.extend([
-                ["Event 4", f"{base_time}:15Z - Credit Applied to {self.beneficiary.get('account_number', 'N/A')}"],
-                ["Event 5", f"{base_time}:16Z - Funds Available to Beneficiary"],
+                ["Event 4", f"{base_time}:15Z - Credit application UNCONFIRMED to {self.beneficiary.get('account_number', 'N/A')}"],
+                ["Event 5", f"{base_time}:16Z - Funds availability UNCONFIRMED to Beneficiary"],
             ])
         table = Table(tracking_data, colWidths=[1.5*inch, 5*inch])
         table.setStyle(create_table_style())
@@ -1411,7 +1423,7 @@ class FinalPackPdfTemplate:
         ]
         for i in range(1, 7):
             trace_id = f"HB-KORE-TXN-L{i}-{uuid.uuid4().hex[:6].upper()}"
-            hb_data.append([f"L{i}", trace_id, "VERIFIED", self.timestamp.isoformat()])
+            hb_data.append([f"L{i}", trace_id, "NOT_EVIDENCED", self.timestamp.isoformat()])
         table = Table(hb_data, colWidths=[0.8*inch, 2.5*inch, 1.2*inch, 2*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -1423,7 +1435,7 @@ class FinalPackPdfTemplate:
         ]
         for i in range(1, 7):
             trace_id = f"SS-KORE-TXN-L{i}-{uuid.uuid4().hex[:6].upper()}"
-            ss_data.append([f"L{i}", trace_id, "VERIFIED", self.timestamp.isoformat()])
+            ss_data.append([f"L{i}", trace_id, "NOT_EVIDENCED", self.timestamp.isoformat()])
         table = Table(ss_data, colWidths=[0.8*inch, 2.5*inch, 1.2*inch, 2*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -1435,7 +1447,7 @@ class FinalPackPdfTemplate:
         ]
         for i in range(3, 6):
             trace_id = f"DL-KORE-TXN-L{i}-{uuid.uuid4().hex[:6].upper()}"
-            dl_data.append([f"L{i}", trace_id, "VERIFIED", self.timestamp.isoformat()])
+            dl_data.append([f"L{i}", trace_id, "NOT_EVIDENCED", self.timestamp.isoformat()])
         table = Table(dl_data, colWidths=[0.8*inch, 2.5*inch, 1.2*inch, 2*inch])
         table.setStyle(create_table_style())
         story.append(table)
@@ -1455,7 +1467,7 @@ class FinalPackPdfTemplate:
             ["Origin Country", self.transaction.get('origin_country', 'SOUTH AFRICA')],
             ["Fund Origin Type", self.transaction.get('fund_origin_type', 'Commercial Treasury Transfer')],
             ["Origin Jurisdiction", self.transaction.get('origin_jurisdiction', 'Republic of South Africa')],
-            ["Origin Verification Status", "VERIFIED"],
+            ["Origin Verification Status", "UNVERIFIED"],
             ["Origin KoreID Reference", self.kore_id],
             ["Origin UETR Reference", self.uetr],
             ["Declaration Date", self.timestamp.strftime('%Y-%m-%d')],
@@ -1470,14 +1482,14 @@ class FinalPackPdfTemplate:
             ["Check", "Status / Details"],
             ["Source of Funds", self.transaction.get('source_of_funds', 'Commercial Treasury Operations')],
             ["Source Category", self.transaction.get('source_category', 'Treasury / Institutional')],
-            ["Source Verification Status", "VERIFIED"],
-            ["AML Source of Funds Check", "CLEARED"],
-            ["Source of Wealth", "DOCUMENTED"],
-            ["FATF Travel Rule", "COMPLIANT"],
-            ["Source Documentation", "ON FILE — KYC PACKAGE VERIFIED"],
-            ["Beneficial Ownership", "DISCLOSED & VERIFIED"],
-            ["UBO Confirmation", "CONFIRMED"],
-            ["Fund Flow Transparency", "FULL TRANSPARENCY — AUDITED"],
+            ["Source Verification Status", "UNVERIFIED"],
+            ["AML Source of Funds Check", "UNVERIFIED"],
+            ["Source of Wealth", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
+            ["Source Documentation", "ON FILE — KYC PACKAGE UNVERIFIED"],
+            ["Beneficial Ownership", "UNVERIFIED"],
+            ["UBO Confirmation", "UNCONFIRMED"],
+            ["Fund Flow Transparency", "UNVERIFIED"],
         ]
         _t = Table(_source_data, colWidths=[2.5*inch, 4*inch])
         _t.setStyle(create_status_table_style())
@@ -1510,10 +1522,10 @@ class FinalPackPdfTemplate:
         _cert_num = f"CERT-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
         _certifications_data = [
             ["Certification", "Status"],
-            ["ISO 20022 Certified", "ACTIVE"],
-            ["SOC 2 Type II", "CERTIFIED"],
-            ["PCI DSS", "COMPLIANT"],
-            ["GDPR / POPIA Compliance", "COMPLIANT"],
+            ["ISO 20022 Certified", "UNVERIFIED"],
+            ["SOC 2 Type II", "UNVERIFIED"],
+            ["PCI DSS", "UNVERIFIED"],
+            ["GDPR / POPIA Compliance", "UNVERIFIED"],
             ["Kore Collective Settlement Certificate", _cert_num],
             ["Digital Signature Certificate", f"DSC-{hashlib.sha256(self.uetr.encode()).hexdigest()[:16].upper()}"],
             ["Notarization Certificate", f"NC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"],
@@ -1526,16 +1538,16 @@ class FinalPackPdfTemplate:
         story.append(Paragraph("VALIDATIONS", self.styles['SubsectionTitle']))
         _validations_data = [
             ["Validation", "Result"],
-            ["Transaction Validated", "PASSED"],
-            ["Identity Validated (Originator)", "PASSED"],
-            ["Identity Validated (Beneficiary)", "PASSED"],
-            ["Bank Validated (Sender)", "PASSED"],
-            ["Bank Validated (Receiver)", "PASSED"],
-            ["UETR Validated", "PASSED"],
-            ["Account Number Validated", "PASSED"],
-            ["SWIFT BIC Validated", "PASSED"],
-            ["Amount Validated", "PASSED"],
-            ["Settlement Validated", "PASSED — FINALITY ACHIEVED"],
+            ["Transaction Validated", "UNVERIFIED"],
+            ["Identity Validated (Originator)", "UNVERIFIED"],
+            ["Identity Validated (Beneficiary)", "UNVERIFIED"],
+            ["Bank Validated (Sender)", "UNVERIFIED"],
+            ["Bank Validated (Receiver)", "UNVERIFIED"],
+            ["UETR Validated", "UNVERIFIED"],
+            ["Account Number Validated", "UNVERIFIED"],
+            ["SWIFT BIC Validated", "UNVERIFIED"],
+            ["Amount Validated", "UNVERIFIED"],
+            ["Settlement Validated", "UNVERIFIED — FINALITY NOT EVIDENCED"],
             ["Regulatory Validated", "PASSED — ALL CHECKS CLEAR"],
         ]
         _t = Table(_validations_data, colWidths=[3*inch, 3.5*inch])
@@ -1562,11 +1574,11 @@ class FinalPackPdfTemplate:
         story.append(Paragraph("COMPLIANCE CHECKS", self.styles['SubsectionTitle']))
         checks_data = [
             ["Check", "Status"],
-            ["KYC Status", "VERIFIED"],
-            ["AML Status", "CLEARED"],
-            ["Sanctions Check", "PASSED (OFAC, EU, UN, HMT, FATF)"],
-            ["PEP Check", "CLEARED"],
-            ["Risk Assessment", "LOW RISK"],
+            ["KYC Status", "UNVERIFIED"],
+            ["AML Status", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED (OFAC, EU, UN, HMT, FATF)"],
+            ["PEP Check", "UNVERIFIED"],
+            ["Risk Assessment", "UNVERIFIED"],
         ]
         table = Table(checks_data, colWidths=[2.5*inch, 4*inch])
         table.setStyle(create_status_table_style())

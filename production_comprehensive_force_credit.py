@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Production Comprehensive Force Credit Operations for KoreNet
 Execute real production force credit operations for all pending transfers
@@ -18,6 +21,187 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from requests.exceptions import RequestException
+
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
+
 
 
 class ProductionComprehensiveForceCredit:
@@ -195,7 +379,7 @@ class ProductionComprehensiveForceCredit:
             headers_with_host = self.headers.copy()
             headers_with_host["Host"] = "api.korenet.cloud"
 
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/transfer/force-execute-approved-payments",
                 json=payload,
                 headers=headers_with_host,
@@ -209,31 +393,35 @@ class ProductionComprehensiveForceCredit:
             if response.status_code == 200:
                 api_data = response.json() if response.content else {}
                 return {
-                    "status": "PRODUCTION_SUCCESS",
-                    "message": "Force credit executed in production",
-                    "settlement": "T+0_PRODUCTION_CONFIRMED",
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
+                    "message": "Force credit dispatch acknowledged - credit/settlement NOT evidenced",
+                    "settlement": "UNVERIFIED",
                     "api_response": api_data,
                     "http_status": response.status_code,
                 }
             elif response.status_code == 401:
                 return {
-                    "status": "AUTH_ERROR",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": "Authentication failed - check JWT_BEARER token",
-                    "settlement": "BLOCKED_AUTH_FAILURE",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                 }
             elif response.status_code == 404:
                 return {
-                    "status": "ENDPOINT_NOT_FOUND",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": "Force credit endpoint not available",
-                    "settlement": "BLOCKED_ENDPOINT_MISSING",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                 }
             else:
                 return {
-                    "status": "API_ERROR",
+                    "status": "REJECTED",
+                    "dispatch_status": "REJECTED",
                     "message": f"API returned {response.status_code}: {response.text[:200]}",
-                    "settlement": "BLOCKED_API_ERROR",
+                    "settlement": "NOT_DISPATCHED",
                     "http_status": response.status_code,
                     "response_body": response.text[:500],
                 }
@@ -243,7 +431,7 @@ class ProductionComprehensiveForceCredit:
             try:
                 print("ðŸ”„ Retrying with domain name fallback...")
                 fallback_headers = self.headers.copy()
-                response = requests.post(
+                response = _w11_post(
                     "https://api.korenet.cloud/api/v1/transfer/force-execute-approved-payments",
                     json=payload,
                     headers=fallback_headers,
@@ -255,43 +443,49 @@ class ProductionComprehensiveForceCredit:
                 if response.status_code == 200:
                     api_data = response.json() if response.content else {}
                     return {
-                        "status": "PRODUCTION_SUCCESS_NO_SSL",
-                        "message": "Force credit executed (SSL verification disabled)",
-                        "settlement": "T+0_PRODUCTION_CONFIRMED_NO_SSL",
+                        "status": "DISPATCHED_UNCONFIRMED_NO_SSL",
+                        "dispatch_status": "NOT_EVIDENCED",
+                        "message": "Force credit dispatch acknowledged (SSL verification disabled) - credit/settlement NOT evidenced",
+                        "settlement": "UNVERIFIED",
                         "api_response": api_data,
                         "http_status": response.status_code,
                     }
                 else:
                     return {
-                        "status": "API_ERROR_NO_SSL",
+                        "status": "REJECTED",
+                        "dispatch_status": "REJECTED",
                         "message": f"API returned {response.status_code} (no SSL): {response.text[:200]}",
-                        "settlement": "BLOCKED_API_ERROR_NO_SSL",
+                        "settlement": "NOT_DISPATCHED",
                         "http_status": response.status_code,
                     }
             except Exception as fallback_e:
                 return {
-                    "status": "CONNECTION_FAILED",
+                    "status": "INDETERMINATE",
+                    "dispatch_status": "INDETERMINATE",
                     "message": f"Both SSL and non-SSL attempts failed: {fallback_e}",
-                    "settlement": "BLOCKED_CONNECTION_FAILURE",
+                    "settlement": "UNVERIFIED",
                 }
 
         except requests.exceptions.ConnectionError as e:
             return {
-                "status": "CONNECTION_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"Cannot connect to KoreNet API: {e}",
-                "settlement": "BLOCKED_CONNECTION_ERROR",
+                "settlement": "UNVERIFIED",
             }
         except requests.exceptions.Timeout as e:
             return {
-                "status": "TIMEOUT_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"API request timed out: {e}",
-                "settlement": "BLOCKED_TIMEOUT",
+                "settlement": "UNVERIFIED",
             }
         except Exception as e:
             return {
-                "status": "UNKNOWN_ERROR",
+                "status": "INDETERMINATE",
+                "dispatch_status": "INDETERMINATE",
                 "message": f"Unexpected error: {e}",
-                "settlement": "BLOCKED_UNKNOWN_ERROR",
+                "settlement": "UNVERIFIED",
             }
 
     def build_table(self, data, header_bg=colors.lightgrey, font_size=10):
@@ -334,16 +528,16 @@ class ProductionComprehensiveForceCredit:
         )
         elements.append(
             Paragraph(
-                f"{config['bank_name']} Force Credit - PRODUCTION EXECUTION",
+                f"{config['bank_name']} Force Credit - DISPATCH RECORD (UNVERIFIED)",
                 self.styles["kr_header"],
             )
         )
         elements.append(Spacer(1, 12))
 
         status_color = (
-            colors.green if "SUCCESS" in force_result["status"] else colors.red
+            colors.green if "DISPATCHED" in force_result["status"] else colors.red
         )
-        status_text = f"<font color='{status_color.hexval()}'>PRODUCTION STATUS: {force_result['status']}</font>"
+        status_text = f"<font color='{status_color.hexval()}'>DISPATCH STATUS: {force_result['status']}</font>"
         elements.append(Paragraph(status_text, self.styles["Normal"]))
         elements.append(Spacer(1, 8))
 
@@ -369,7 +563,7 @@ class ProductionComprehensiveForceCredit:
 
         production_data = [
             ["Operation Mode", "PRODUCTION"],
-            ["Force Credit Status", force_result["status"]],
+            ["Dispatch Status", force_result["status"]],
             ["Settlement Status", force_result["settlement"]],
             ["API Response Code", str(force_result.get("http_status", "N/A"))],
             [
@@ -382,8 +576,8 @@ class ProductionComprehensiveForceCredit:
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
             ],
             [
-                "Production Verified",
-                "YES" if "SUCCESS" in force_result["status"] else "NO",
+                "HTTP Acknowledged",
+                "UNVERIFIED" if "DISPATCHED" in force_result["status"] else "NO",
             ],
         ]
 
@@ -493,13 +687,14 @@ class ProductionComprehensiveForceCredit:
             results.append(result)
             print("\n" + "=" * 70)
 
-        print("✅ ALL PRODUCTION FORCE CREDIT OPERATIONS COMPLETE")
+        print("ALL DISPATCH RUNS COMPLETE - ACKNOWLEDGEMENTS ONLY (UNCONFIRMED)")
+        print("NOTE: HTTP acknowledgements do NOT evidence credit or settlement")
         print("=" * 70)
 
         success_count = 0
         for result in results:
             status = result["force_result"]["status"]
-            success = "SUCCESS" in status
+            success = "DISPATCHED" in status
             if success:
                 success_count += 1
 
@@ -509,7 +704,7 @@ class ProductionComprehensiveForceCredit:
             print(f"  MT199: {Path(result['mt199_file']).name}")
 
         print(f"Output Directory: {self.output_dir}")
-        print(f"Success Rate: {success_count}/{len(results)} operations")
+        print(f"Dispatched (ack only): {success_count}/{len(results)} operations")
         print("=" * 70)
 
         return results
@@ -520,9 +715,9 @@ def main():
     force_credit = ProductionComprehensiveForceCredit()
     results = force_credit.execute_all_production_operations()
 
-    success_count = sum(1 for r in results if "SUCCESS" in r["force_result"]["status"])
+    success_count = sum(1 for r in results if "DISPATCHED" in r["force_result"]["status"])
     print(
-        f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} successful"
+        f"\nðŸŽ¯ Production Operations Summary: {success_count}/{len(results)} dispatched (ack only - UNCONFIRMED)"
     )
 
     return results

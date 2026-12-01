@@ -122,8 +122,11 @@ namespace KoreNet.API.Services.Settlement
         {
             var (from, to) = ParseWindow(window);
 
+            // Reconciled rows (reconciled_at set) are resolved — their last_error /
+            // retry_count are historical residue, not open exceptions.
             var rows = await _db.SettlementTransactions.AsNoTracking()
                 .Where(t => t.CreatedAt >= from && t.CreatedAt <= to
+                            && t.ReconciledAt == null
                             && (t.LastError != null || t.RetryCount > 0))
                 .Select(t => new { t.LastError, t.RetryCount, t.CreatedAt, t.Amount, t.Currency })
                 .ToListAsync(ct);
@@ -244,6 +247,7 @@ namespace KoreNet.API.Services.Settlement
             return w switch
             {
                 "today" => (DateTime.UtcNow.Date, DateTime.UtcNow),
+                "24h" => (DateTime.UtcNow.AddHours(-24), DateTime.UtcNow),
                 "yesterday" => (DateTime.UtcNow.Date.AddDays(-1), DateTime.UtcNow.Date),
                 "week" or "7d" => (DateTime.UtcNow.AddDays(-7), DateTime.UtcNow),
                 "month" or "30d" => (DateTime.UtcNow.AddDays(-30), DateTime.UtcNow),

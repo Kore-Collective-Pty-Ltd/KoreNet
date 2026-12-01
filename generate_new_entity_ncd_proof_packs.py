@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 New Entity NCD Proof Pack Generator
 =====================================
@@ -63,7 +66,7 @@ SIGNATORIES = [
     ("Bryan Wayne Maiden",  "Governor / Primary Authorizer",    "BW MAIDEN [SIGNED]"),
     ("General Benjii",      "Chief Operations Officer",          "GENERAL BENJII [SIGNED]"),
     ("Kore Society Sovereign DAO", "Sovereign Authority",        "DAO SEAL [APPLIED]"),
-    ("Notary Public",       "Legal Notarization",                "NOTARY [VERIFIED]"),
+    ("Notary Public",       "Legal Notarization",                "NOTARY [UNVERIFIED]"),
 ]
 
 NOW       = datetime.now(timezone.utc)
@@ -484,7 +487,7 @@ def build_proof_pack_elements(ncd, pack_id, is_bank=True, styles=None):
         ("PROOF PACK ID",      pack_id),
         ("NCD REFERENCE",      ncd["ncd_id"]),
         ("GENERATED",          TS_DISP),
-        ("LEDGER STATE",       "FINAL — POSTED — ANCHORED"),
+        ("LEDGER STATE",       "FINAL — NOT_POSTED — ANCHORED"),
         ("CLASSIFICATION",     "SOVEREIGN TREASURY INSTRUMENT — NEGOTIABLE"),
     ], bg=GOLD_BG, label_col_bg=GOLD_BG))
     elements.append(Spacer(1, 0.15*inch))
@@ -577,7 +580,7 @@ def build_proof_pack_elements(ncd, pack_id, is_bank=True, styles=None):
     elements.append(Paragraph("SECTION 6: CORELEDGER STATUS", styles["section"]))
     elements.append(info_table([
         ("Core Entry ID",    ncd["ledger_entry"]),
-        ("Status",           "POSTED — SETTLED — CONFIRMED"),
+        ("Status",           "NOT_POSTED — UNCONFIRMED — UNCONFIRMED"),
         ("Posting Date",     TS_DISP),
         ("Settlement Mode",  "T+0 RTGS"),
         ("Bank Confirmation","RECEIVED"),
@@ -589,7 +592,7 @@ def build_proof_pack_elements(ncd, pack_id, is_bank=True, styles=None):
     elements.append(Paragraph("SECTION 7: KORECHAIN — KORELEDGER ANCHOR", styles["section"]))
     elements.append(info_table([
         ("KoreLedger Entry ID", ncd["kl_entry"]),
-        ("Status",              "SYNCED | ANCHORED | VERIFIED"),
+        ("Status",              "SYNCED | ANCHORED | UNVERIFIED"),
         ("ULL Anchor",          f"ULL-{ncd['uetr']}"),
         ("Blockchain Hash",     ncd["anchor"]),
         ("LICK Signature",      ncd["lick_sig"]),

@@ -41,13 +41,16 @@ subjects:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-validator
   namespace: regional-universal
   labels:
     app: universal-validator
     version: 7.7.7
 spec:
-  replicas: 2
+  replicas: 3
   serviceName: universal-validator
   selector:
     matchLabels:
@@ -112,13 +115,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-blockchain-bridge
   namespace: regional-universal
   labels:
     app: universal-blockchain-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-blockchain-bridge
@@ -164,13 +170,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-vale-bridge
   namespace: regional-universal
   labels:
     app: universal-vale-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-vale-bridge
@@ -212,13 +221,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-fiat-bridge
   namespace: regional-universal
   labels:
     app: universal-fiat-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-fiat-bridge
@@ -260,13 +272,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-sovereign-bridge
   namespace: regional-universal
   labels:
     app: universal-sovereign-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-sovereign-bridge
@@ -308,13 +323,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-digital-bridge
   namespace: regional-universal
   labels:
     app: universal-digital-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: universal-digital-bridge
@@ -356,13 +374,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: multiversal-orchestrator
   namespace: regional-universal
   labels:
     app: multiversal-orchestrator
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: multiversal-orchestrator
@@ -404,13 +425,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omniversal-bridge
   namespace: regional-universal
   labels:
     app: omniversal-bridge
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: omniversal-bridge
@@ -452,13 +476,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kore-orchestrator
   namespace: regional-universal
   labels:
     app: kore-orchestrator
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: kore-orchestrator
@@ -500,13 +527,16 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-node
   namespace: regional-universal
   labels:
     app: universal-node
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 3
   serviceName: universal-node
   selector:
     matchLabels:
@@ -567,13 +597,16 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-core
   namespace: regional-universal
   labels:
     app: universal-core
     version: 7.7.7
 spec:
-  replicas: 1
+  replicas: 3
   serviceName: universal-core
   selector:
     matchLabels:
@@ -700,3 +733,147 @@ spec:
       resources:
         requests:
           storage: 500Gi
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-validator-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: universal-validator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-blockchain-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-blockchain-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-vale-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-vale-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-fiat-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-fiat-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-sovereign-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-sovereign-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-digital-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-digital-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: multiversal-orchestrator-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: multiversal-orchestrator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omniversal-bridge-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omniversal-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kore-orchestrator-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kore-orchestrator
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-node-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: universal-node
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-core-pdb
+  namespace: regional-universal
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: universal-core

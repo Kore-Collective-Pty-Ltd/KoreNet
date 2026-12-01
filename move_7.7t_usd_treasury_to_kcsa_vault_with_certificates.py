@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Move 7.7T USD from Investec Treasury Vault to KCSA Vault with Compliance Certificates
 Generate SARB, Treasury, and FIC certificates for the vault transfer
@@ -44,7 +47,7 @@ def generate_compliance_certificates():
         "destination_vault": "KCSA Sovereign Treasury Vault",
         "certificate_number": "103.357.777",
         "authority": "South African Reserve Bank",
-        "compliance_status": "APPROVED",
+        "compliance_status": "UNVERIFIED",
     }
 
     treasury_cert = {
@@ -55,7 +58,7 @@ def generate_compliance_certificates():
         "amount": "7700000000000.00 USD",
         "fiscal_authority": "National Treasury of South Africa",
         "authorization_code": f"NT-AUTH-{timestamp}",
-        "compliance_status": "VERIFIED",
+        "compliance_status": "UNVERIFIED",
     }
 
     fic_cert = {
@@ -64,7 +67,7 @@ def generate_compliance_certificates():
         "hash": f"sha256:a37cc94b8e{int(time.time())}",
         "certificate_type": "FIC_AML_CLEARANCE",
         "amount": "7700000000000.00 USD",
-        "aml_status": "CLEARED",
+        "aml_status": "UNVERIFIED",
         "fic_reference": f"FIC-REF-{timestamp}",
         "compliance_officer": "Bryan Wayne Maiden",
         "clearance_level": "ULTRA_HIGH_VALUE",
@@ -200,7 +203,7 @@ def generate_comprehensive_documentation(transfer_data, certificates, vault_bala
         "vault_balance_update": vault_balance,
         "transfer_results": transfer_data,
         "documentation_timestamp": timestamp,
-        "workflow_status": "COMPLETED",
+        "workflow_status": "NOT_EVIDENCED",
     }
 
     doc_filename = f"treasury_to_kcsa_7.7t_transfer_documentation_{timestamp}.json"

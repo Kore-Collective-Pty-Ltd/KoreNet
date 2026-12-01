@@ -12,7 +12,9 @@ serviceAccount:
   create: false
   name: "Korenet-deploy"
 
-replicaCount: 1
+# HELM-SCALE: approved floor 2 (stateless service). Scale-down below
+# 2 requires authenticated human instruction; template clamps to >= 2.
+replicaCount: 2
 
 service:
   type: ClusterIP

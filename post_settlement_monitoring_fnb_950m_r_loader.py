@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Post-Settlement Monitoring - FNB 950M ZAR to R. Loader at ABSA
 ==============================================================
@@ -84,16 +87,16 @@ class PostSettlementMonitor:
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
             "settlementStatus": {
-                "coreStatus": "SETTLED",
-                "koreStatus": "VERIFIED",
+                "coreStatus": "UNCONFIRMED",
+                "koreStatus": "UNVERIFIED",
                 "sarbStatus": "PROCESSED",
-                "rtgsStatus": "SETTLED",
-                "acbStatus": "CLEARED"
+                "rtgsStatus": "UNCONFIRMED",
+                "acbStatus": "UNVERIFIED"
             },
             "ledgerProgression": {
-                "coreLedger": ["PENDING", "POSTED", "SETTLED"],
-                "koreLedger": ["SYNCED", "ANCHORED", "VERIFIED"],
-                "currentState": "VERIFIED"
+                "coreLedger": ["PENDING", "NOT_POSTED", "UNCONFIRMED"],
+                "koreLedger": ["SYNCED", "ANCHORED", "UNVERIFIED"],
+                "currentState": "UNVERIFIED"
             },
             "settlementConfirmation": {
                 "settlementDate": "2026-01-02",
@@ -115,13 +118,13 @@ class PostSettlementMonitor:
                     "reference": f"ABSA-CA-{uuid.uuid4().hex[:8].upper()}"
                 },
                 "sarbSettlementAck": {
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "timestamp": "2026-01-02T14:01:41.512Z",
                     "reference": f"SARB-SET-{uuid.uuid4().hex[:8].upper()}"
                 }
             },
             "verificationHash": self.generate_verification_hash(
-                f"{self.transfer_details['koreId']}:{self.transfer_details['uetr']}:SETTLED"
+                f"{self.transfer_details['koreId']}:{self.transfer_details['uetr']}:UNCONFIRMED"
             )
         }
         
@@ -167,7 +170,7 @@ class PostSettlementMonitor:
                     "balance_after": 11550000000.00,
                     "timestamp": "2026-01-02T14:01:38.924Z",
                     "reference": self.transfer_details["trn"],
-                    "status": "POSTED"
+                    "status": "NOT_POSTED"
                 },
                 {
                     "sequence": 2,
@@ -181,7 +184,7 @@ class PostSettlementMonitor:
                     "balance_after": 950000000.00,
                     "timestamp": "2026-01-02T14:01:40.256Z",
                     "reference": self.transfer_details["trn"],
-                    "status": "POSTED"
+                    "status": "NOT_POSTED"
                 }
             ],
             "reconciliationStatus": "BALANCED",
@@ -205,7 +208,7 @@ class PostSettlementMonitor:
                     "settlementAccount": "SARB-FNB-SETTLEMENT",
                     "timestamp": "2026-01-02T14:01:39.512Z",
                     "cycleId": f"RTGS-{self.timestamp.strftime('%Y%m%d')}-001",
-                    "status": "SETTLED"
+                    "status": "UNCONFIRMED"
                 },
                 {
                     "sequence": 2,
@@ -218,7 +221,7 @@ class PostSettlementMonitor:
                     "settlementAccount": "SARB-ABSA-SETTLEMENT",
                     "timestamp": "2026-01-02T14:01:39.756Z",
                     "cycleId": f"RTGS-{self.timestamp.strftime('%Y%m%d')}-001",
-                    "status": "SETTLED"
+                    "status": "UNCONFIRMED"
                 }
             ],
             "settlementCycle": {
@@ -258,19 +261,19 @@ class PostSettlementMonitor:
                     "blockNumber": 19847562,
                     "network": "Ethereum Mainnet",
                     "timestamp": "2026-01-02T14:01:42.512Z",
-                    "status": "CONFIRMED"
+                    "status": "UNCONFIRMED"
                 }
             ],
             "ullBroadcast": {
                 "broadcastId": f"ULL-BC-{uuid.uuid4().hex[:8].upper()}",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "recipients": ["KORENET_MASTER", "COMPLIANCE_NODE", "AUDIT_NODE"],
                 "timestamp": "2026-01-02T14:01:43.256Z"
             },
-            "reconciliationStatus": "VERIFIED",
+            "reconciliationStatus": "UNVERIFIED",
             "verificationHash": self.generate_verification_hash(f"L5:{self.transfer_details['koreId']}")
         }
-        print(f"  Level 5 (KoreNet ULL): VERIFIED - Blockchain anchored")
+        print(f"  Level 5 (KoreNet ULL): UNVERIFIED - Blockchain anchored")
         
         self.monitoring_results["deepLedgerTraces"] = traces
         return traces
@@ -411,14 +414,14 @@ class PostSettlementMonitor:
                         "location": f"Node-{level}A",
                         "status": "PASSED",
                         "timestamp": f"2026-01-02T14:01:{40 + level}.{100 * level:03d}Z",
-                        "dataIntegrity": "VERIFIED"
+                        "dataIntegrity": "UNVERIFIED"
                     },
                     {
                         "checkpoint": f"CP-{level}-2",
                         "location": f"Node-{level}B",
                         "status": "PASSED",
                         "timestamp": f"2026-01-02T14:01:{41 + level}.{150 * level:03d}Z",
-                        "dataIntegrity": "VERIFIED"
+                        "dataIntegrity": "UNVERIFIED"
                     }
                 ],
                 "fundTracking": {
@@ -477,7 +480,7 @@ class PostSettlementMonitor:
                     "credit": 0.00,
                     "balance": 11550000000.00,
                     "currency": "ZAR",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "valueDate": "2026-01-02"
                 }
             ],
@@ -526,7 +529,7 @@ class PostSettlementMonitor:
                     "credit": 950000000.00,
                     "balance": 950000000.00,
                     "currency": "ZAR",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "valueDate": "2026-01-02"
                 }
             ],
@@ -564,7 +567,7 @@ class PostSettlementMonitor:
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
             "amlScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "screeningDate": "2026-01-02T14:01:38Z",
                 "sanctionsCheck": "PASSED",
                 "pepCheck": "PASSED",
@@ -580,10 +583,10 @@ class PostSettlementMonitor:
                 "lastReviewDate": "2026-01-02"
             },
             "regulatoryCompliance": {
-                "baselIII": "COMPLIANT",
-                "fatfTravelRule": "COMPLIANT",
-                "sarb": "COMPLIANT",
-                "fica": "COMPLIANT"
+                "baselIII": "UNVERIFIED",
+                "fatfTravelRule": "UNVERIFIED",
+                "sarb": "UNVERIFIED",
+                "fica": "UNVERIFIED"
             },
             "complianceCertificate": {
                 "certificateId": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -593,7 +596,7 @@ class PostSettlementMonitor:
                 "status": "VALID"
             },
             "verificationHash": self.generate_verification_hash(
-                f"COMP:{self.transfer_details['koreId']}:CLEARED"
+                f"COMP:{self.transfer_details['koreId']}:UNVERIFIED"
             )
         }
         
@@ -618,7 +621,7 @@ class PostSettlementMonitor:
             "timestamp": self.timestamp.isoformat(),
             "transferId": self.transfer_details["koreId"],
             "uetr": self.transfer_details["uetr"],
-            "broadcastStatus": "COMPLETED",
+            "broadcastStatus": "NOT_EVIDENCED",
             "recipients": [
                 {
                     "node": "KORENET_MASTER",
@@ -646,16 +649,16 @@ class PostSettlementMonitor:
                 }
             ],
             "syncStatus": {
-                "masterVaultSync": "COMPLETED",
-                "balkSync": "COMPLETED",
-                "ledgerSync": "COMPLETED"
+                "masterVaultSync": "NOT_EVIDENCED",
+                "balkSync": "NOT_EVIDENCED",
+                "ledgerSync": "NOT_EVIDENCED"
             },
             "blockchainAnchor": {
                 "network": "Ethereum Mainnet",
                 "txHash": f"0x{hashlib.sha256(self.transfer_details['uetr'].encode()).hexdigest()}",
                 "blockNumber": 19847562,
                 "confirmations": 12,
-                "status": "CONFIRMED"
+                "status": "UNCONFIRMED"
             },
             "verificationHash": self.generate_verification_hash(
                 f"ULL:{self.transfer_details['koreId']}:BROADCAST"
@@ -697,7 +700,7 @@ class PostSettlementMonitor:
                 "valueDate": "2026-01-02"
             },
             "tracesSummary": {
-                "deepLedgerLevels": "3-5 VERIFIED",
+                "deepLedgerLevels": "3-5 UNVERIFIED",
                 "hummingbirdLevels": "1-6 NORMAL",
                 "sniffsniffLevels": "1-6 PASSED"
             },
@@ -988,7 +991,7 @@ class PostSettlementMonitor:
         
         return {
             "monitoringId": self.monitoring_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "overallHealth": self.monitoring_results["summary"]["overallStatus"],
             "pdfPath": pdf_path,
             "jsonPath": json_path,

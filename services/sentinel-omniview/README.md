@@ -31,12 +31,39 @@ The console is a Blazor Server application that communicates with the OmniView A
 | Repair Plan | `/repair-plan` | View repair actions |
 | SSI Mapping | `/ssi` | Settlement instruction lookup |
 | KRPT Stream | `/krpt-stream` | Real-time KRPT event stream |
+| SuperNode Command Center | `/supernodes` | Registry inventory, federation groups, certification and blocker summary |
+| SuperNode detail | `/supernodes/{id}` | Identity, capabilities, evidence, blockers and Part XXI cells for one node |
+| Certification Matrix | `/supernodes/certification` | Part XXI nodes × dimensions grid and per-dimension coverage |
+| Approvals | `/supernodes/approvals` | Read-only approval queue: governance/production evidence still owed per node |
+| Blockers | `/supernodes/blockers` | Open blockers grouped by owner with the exact evidence required |
+
+## SuperNode Command Center (OMEGA777 Workstream K)
+
+The `/supernodes` pages are read-only views over the canonical registry
+(`config/supernodes/supernode-registry.v1.yaml`) as scored by the Part XXI
+certification generator (`Scripts/build_supernode_certification_matrix.py`).
+`Scripts/build_supernode_command_center.py` derives
+`src/Sentinel.OmniView.Console/Data/supernode-command-center.v1.json` from them;
+CI generates it before the image build, so it is not committed.
+
+```bash
+python Scripts/build_supernode_command_center.py   # from the repo root, before dotnet run
+```
+
+- Fail-closed: a missing, malformed, wrong-schema or non-read-only snapshot
+  renders an "unavailable" banner and `GET /api/supernodes/command-center`
+  returns 503. Nothing is substituted.
+- No mutating controls. Approvals are recorded only as `GOVERNANCE_APPROVAL` /
+  `PRODUCTION_ACCEPTANCE` evidence in a reviewed registry PR.
+- `GET /api/supernodes/command-center` and `GET /api/supernodes/nodes/{id}`
+  return the same snapshot and echo or mint `X-Correlation-Id`.
+- `SuperNodes:SnapshotPath` overrides the snapshot location.
 
 ## Local Development
 
 ### Prerequisites
 
-- .NET 9.0 SDK
+- .NET 10 SDK
 - OmniView API running locally or accessible endpoint
 - Docker (optional, for containerized development)
 
@@ -45,7 +72,7 @@ The console is a Blazor Server application that communicates with the OmniView A
 1. **Start OmniView API first** (see OmniView README)
 
 2. **Configure the OmniView base URL**:
-   
+
    Edit `appsettings.Development.json`:
    ```json
    {
@@ -228,7 +255,7 @@ The console connects to OmniView API using the `OmniViewClient` service. The bas
 
 ### Common Issues
 
-1. **Console shows "Unable to connect to OmniView"**: 
+1. **Console shows "Unable to connect to OmniView"**:
    - Verify OmniView API is running
    - Check `OmniView__BaseUrl` is correctly configured
    - Ensure network connectivity between console and API

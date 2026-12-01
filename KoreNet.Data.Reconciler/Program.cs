@@ -23,15 +23,13 @@ public class Program
         var logger = loggerFactory.CreateLogger<Program>();
         logger.LogInformation("KoreNet Data Reconciler v7.7.7 starting...");
 
-        var pgCs = Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? configuration.GetConnectionString("PostgreSQL")
-            ?? throw new InvalidOperationException("[RECONCILER] AZURE_POSTGRESQL_CONNECTION_STRING is required.");
+        var sqlCs = KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "ReconcilerDb")
+            ?? throw new InvalidOperationException("[RECONCILER] KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb is required.");
 
         var reportDir = Environment.GetEnvironmentVariable("RECONCILER_REPORT_DIR") ?? "./reports";
         Directory.CreateDirectory(reportDir);
 
-        var reconciler = new ReconciliationService(pgCs, loggerFactory.CreateLogger<ReconciliationService>());
+        var reconciler = new ReconciliationService(sqlCs, loggerFactory.CreateLogger<ReconciliationService>());
         var report = await reconciler.ReconcileAsync();
 
         var timestamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss");

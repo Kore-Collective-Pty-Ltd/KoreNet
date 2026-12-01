@@ -19,6 +19,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
     private readonly IConversationalAIService _aiService;
     private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
     private readonly TeamsApprovalInvokeHandler? _approvalInvokeHandler;
+    private readonly TeamsRelease777InvokeHandler? _release777InvokeHandler;
 
     public KoreNetTeamsBot(
         ILogger<KoreNetTeamsBot> logger,
@@ -27,7 +28,8 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         PersonaRouter personaRouter,
         IConversationalAIService aiService,
         NcdCardInvokeHandler? ncdCardInvokeHandler = null,
-        TeamsApprovalInvokeHandler? approvalInvokeHandler = null)
+        TeamsApprovalInvokeHandler? approvalInvokeHandler = null,
+        TeamsRelease777InvokeHandler? release777InvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
@@ -36,6 +38,7 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         _aiService = aiService;
         _ncdCardInvokeHandler = ncdCardInvokeHandler;
         _approvalInvokeHandler = approvalInvokeHandler;
+        _release777InvokeHandler = release777InvokeHandler;
     }
 
     /// <summary>
@@ -53,6 +56,11 @@ public class KoreNetTeamsBot : TeamsActivityHandler
         {
             var approvalResult = await _approvalInvokeHandler.TryHandleAsync(turnContext, cancellationToken);
             if (approvalResult is not null) return approvalResult;
+        }
+        if (_release777InvokeHandler is not null)
+        {
+            var release777Result = await _release777InvokeHandler.TryHandleAsync(turnContext, cancellationToken);
+            if (release777Result is not null) return release777Result;
         }
         if (_ncdCardInvokeHandler is not null)
         {

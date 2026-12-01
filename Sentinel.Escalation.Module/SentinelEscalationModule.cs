@@ -51,6 +51,15 @@ public static class SentinelEscalationModule
                     sqlserver.EnableRetryOnFailure(3);
                     sqlserver.CommandTimeout(30);
                 });
+
+            // Entities still carry Npgsql store-type annotations (jsonb/uuid/text)
+            // that KoreDb's PgLegacyTypeMapModelCustomizer remaps to SQL Server types
+            // at runtime, while the migration snapshot predates the remap — EF Core
+            // reports PendingModelChangesWarning and MigrateAsync refuses to run.
+            // The SqlServerBaseline migration is the authoritative schema, so the
+            // warning is expected noise here and is suppressed.
+            options.ConfigureWarnings(w => w.Ignore(
+                Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
         });
 
         // Register state machine
@@ -107,6 +116,8 @@ public static class SentinelEscalationModule
 
         try
         {
+            await BaselinePreSqlServerMigrationsAsync(dbContext, logger);
+
             logger.LogInformation("Applying Sentinel database migrations...");
             await dbContext.Database.MigrateAsync();
             logger.LogInformation("Sentinel database migrations applied successfully");
@@ -115,6 +126,89 @@ public static class SentinelEscalationModule
         {
             logger.LogError(ex, "Failed to apply Sentinel database migrations");
             throw;
+        }
+    }
+
+    /// <summary>
+    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (Postgres DDL,
+    /// including a jsonb ALTER that cannot run on SQL Server) and cannot execute on
+    /// SQL Server. The 20261006005858_SqlServerBaseline migration recreates the full
+    /// schema, so the legacy migrations are recorded as applied without running them.
+    /// Mirrors Sentinel.LedgerFinality.DependencyInjection.BaselinePreSqlServerMigrationsAsync.
+    /// </summary>
+    private static async Task BaselinePreSqlServerMigrationsAsync(
+        SentinelDbContext dbContext, ILogger logger)
+    {
+        const string baselineId = "20261006005858_SqlServerBaseline";
+        const string historyTable = "[dbo].[__EFMigrationsHistory]";
+        var connection = dbContext.Database.GetDbConnection();
+        await connection.OpenAsync();
+        try
+        {
+            await using (var create = connection.CreateCommand())
+            {
+                create.CommandText =
+                    $"IF OBJECT_ID('{historyTable}', 'U') IS NULL " +
+                    $"CREATE TABLE {historyTable} ([MigrationId] nvarchar(150) NOT NULL CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY, [ProductVersion] nvarchar(32) NOT NULL)";
+                await create.ExecuteNonQueryAsync();
+            }
+
+            var applied = new HashSet<string>(StringComparer.Ordinal);
+            await using (var read = connection.CreateCommand())
+            {
+                read.CommandText = $"SELECT [MigrationId] FROM {historyTable}";
+                await using var reader = await read.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                    applied.Add(reader.GetString(0));
+            }
+
+            async Task InsertAppliedAsync(string migrationId)
+            {
+                await using var insert = connection.CreateCommand();
+                insert.CommandText =
+                    $"INSERT INTO {historyTable} ([MigrationId], [ProductVersion]) VALUES (@id, @version)";
+                var p = insert.CreateParameter();
+                p.ParameterName = "@id";
+                p.Value = migrationId;
+                insert.Parameters.Add(p);
+                var v = insert.CreateParameter();
+                v.ParameterName = "@version";
+                v.Value = "10.0.3-baselined";
+                insert.Parameters.Add(v);
+                await insert.ExecuteNonQueryAsync();
+                logger.LogInformation("Recorded migration {MigrationId} as applied (baselined).", migrationId);
+            }
+
+            foreach (var migrationId in dbContext.Database.GetMigrations()
+                         .Where(id => string.CompareOrdinal(id, baselineId) < 0)
+                         .OrderBy(id => id, StringComparer.Ordinal))
+            {
+                if (applied.Contains(migrationId))
+                    continue;
+                await InsertAppliedAsync(migrationId);
+            }
+
+            // If the Sentinel schema already exists (created out-of-band, e.g. by
+            // provisioning scripts), the SqlServerBaseline CREATE TABLEs would
+            // conflict. Record the baseline as applied so MigrateAsync is a clean
+            // no-op; a genuinely missing table still lets the baseline run.
+            var schemaExists = true;
+            foreach (var table in new[] { "SentinelCases", "SentinelEscalationEvents", "SentinelTimers" })
+            {
+                await using var check = connection.CreateCommand();
+                check.CommandText = $"SELECT OBJECT_ID('dbo.{table}', 'U')";
+                if (await check.ExecuteScalarAsync() is null)
+                {
+                    schemaExists = false;
+                    break;
+                }
+            }
+            if (schemaExists && !applied.Contains(baselineId))
+                await InsertAppliedAsync(baselineId);
+        }
+        finally
+        {
+            await connection.CloseAsync();
         }
     }
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 South Africa Universal Treasury Enablement Orchestrator - ENHANCED
 ------------------------------------------------------------------
@@ -950,7 +953,7 @@ class TreasuryEnablementOrchestrator:
 
         classification_items = [
             "Account Type: TREASURY-ENABLED OPERATING ACCOUNT",
-            "Fund Status: USABLE, SPENDABLE, VALUE-DATED (not memo, suspense, courtesy, or NCD-only)",
+            "Fund Status: USABLE, NOT_EVIDENCED, VALUE-DATED (not memo, suspense, courtesy, or NCD-only)",
             "GL/ALM Classification: Treasury Deposit (callable, on-balance-sheet)",
             "Callable Status: Intra-day callable without prior notice",
             "Journal Capability: Same-day internal journal enabled",
@@ -1226,7 +1229,7 @@ class TreasuryEnablementOrchestrator:
         story.append(
             Paragraph(
                 f"This annex provides specific instructions for reclassifying funds from the current classification "
-                f"(<b>{self.fund_classification}</b>) to USABLE, SPENDABLE, VALUE-DATED treasury funds.",
+                f"(<b>{self.fund_classification}</b>) to USABLE, NOT_EVIDENCED, VALUE-DATED treasury funds.",
                 styles["KoreBodyText"],
             )
         )
@@ -1342,7 +1345,7 @@ class TreasuryEnablementOrchestrator:
         )
 
         non_neg_items = [
-            "Funds must be USABLE, SPENDABLE, and VALUE-DATED",
+            "Funds must be USABLE, NOT_EVIDENCED, and VALUE-DATED",
             "No silent holds or courtesy-only treatment",
             "No RM-only execution - customer must have independent capability",
             "No committee or credit review for operational enablement",
@@ -1438,7 +1441,7 @@ class TreasuryEnablementOrchestrator:
         story.append(Spacer(1, 0.3 * inch))
         story.append(
             Paragraph(
-                "OPS OWNER DETAILS (TO BE COMPLETED BY BANK):", styles["SectionHeader"]
+                "OPS OWNER DETAILS (TO BE NOT_EVIDENCED BY BANK):", styles["SectionHeader"]
             )
         )
 
@@ -1837,7 +1840,7 @@ ESCALATION – PRIORITY: HIGH
                 "Card issuance may take longer than SLA for physical card",
                 "Some banks may have regulatory maker-checker requirements",
             ],
-            "authorization_required": "AUTHORISE SEND TO OPS – YES / NO",
+            "authorization_required": "AUTHORISE SEND TO OPS – UNVERIFIED / NO",
             "status": "OPS_PACK_PREPARED | READY_FOR_HUMAN_ACK",
         }
 
@@ -1927,7 +1930,7 @@ ESCALATION – PRIORITY: HIGH
         story.append(Paragraph("AUTHORIZATION REQUIRED", styles["SectionHeader"]))
 
         auth_data = [
-            ["AUTHORISE SEND TO OPS", "[ ] YES", "[ ] NO"],
+            ["AUTHORISE SEND TO OPS", "[ ] UNVERIFIED", "[ ] NO"],
         ]
         auth_table = Table(auth_data, colWidths=[3 * inch, 1.5 * inch, 1.5 * inch])
         auth_table.setStyle(
@@ -2479,14 +2482,14 @@ def generate_for_all_sa_banks(
             results_summary.append(
                 {
                     "bank": bank_name,
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "documents": len(results["documents"]),
                     "output_dir": str(orchestrator.output_dir),
                 }
             )
 
             print(
-                f"✓ {bank_name}: SUCCESS - {len(results['documents'])} documents generated"
+                f"✓ {bank_name}: NOT_EVIDENCED - {len(results['documents'])} documents generated"
             )
 
         except Exception as e:
@@ -2570,14 +2573,14 @@ def generate_for_specific_banks(
             results_summary.append(
                 {
                     "bank": bank_name,
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "documents": len(results["documents"]),
                     "output_dir": str(orchestrator.output_dir),
                 }
             )
 
             print(
-                f"✓ {bank_name}: SUCCESS - {len(results['documents'])} documents generated"
+                f"✓ {bank_name}: NOT_EVIDENCED - {len(results['documents'])} documents generated"
             )
 
         except Exception as e:

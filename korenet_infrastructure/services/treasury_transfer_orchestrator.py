@@ -399,17 +399,22 @@ class TreasuryTransferOrchestrator:
 
     def _phase_rail_dispatch(self) -> TreasuryOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
-        dispatched: List[str] = []
+        # HONEST LABEL (W10-INFRA-ORCH): this module performs NO rail
+        # transport — there is no connector call anywhere in this file.
+        # Transfers therefore remain AUTHORIZED; they are NEVER marked
+        # DISPATCHED regardless of mode. Actual dispatch must go through
+        # banking_rails/banking_rails.dispatch_payment or the clearing
+        # adapters, which carry PaymentGuard claims.
+        recorded: List[str] = []
         for t in self._transfers:
             if t.status == TransferStatus.AUTHORIZED:
-                t.status = (
-                    TransferStatus.DISPATCHED if self.mode != "RECONCILE" else TransferStatus.AUTHORIZED
-                )
-                dispatched.append(t.transfer_id)
+                recorded.append(t.transfer_id)
         evidence = {
             "mode": self.mode,
-            "dispatched_count": len(dispatched),
-            "dispatch_status": "LIVE" if self.mode != "RECONCILE" else "DRY_RUN",
+            "dispatched_count": 0,
+            "recorded_count": len(recorded),
+            "dispatch_status": "NO_TRANSPORT_RECORDED_ONLY",
+            "note": "Orchestrator records intent only; no rail dispatch performed",
         }
         result = TreasuryOrchPhaseResult(
             phase=TreasuryTransferPhase.RAIL_DISPATCH.value,
@@ -423,18 +428,20 @@ class TreasuryTransferOrchestrator:
 
     def _phase_settlement_confirm(self) -> TreasuryOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
-        settled: List[str] = []
-        now = datetime.now(timezone.utc).isoformat()
+        # HONEST LABEL (W10-INFRA-ORCH): no settlement confirmation transport
+        # exists in this module — transfers are NEVER marked SETTLED and
+        # settled_at is never fabricated. Settlement evidence must come from
+        # the clearing/rail layers.
+        recorded: List[str] = []
         for t in self._transfers:
             if t.status in (TransferStatus.DISPATCHED, TransferStatus.AUTHORIZED):
-                if self.mode != "RECONCILE":
-                    t.status = TransferStatus.SETTLED
-                    t.settled_at = now
-                settled.append(t.transfer_id)
+                recorded.append(t.transfer_id)
         evidence = {
             "mode": self.mode,
-            "settled_count": len(settled),
-            "settlement_type": "T+0_RTGS",
+            "settled_count": 0,
+            "recorded_count": len(recorded),
+            "settlement_type": "NONE_NO_TRANSPORT",
+            "note": "No settlement confirmation performed; status unchanged",
         }
         result = TreasuryOrchPhaseResult(
             phase=TreasuryTransferPhase.SETTLEMENT_CONFIRM.value,
@@ -483,7 +490,9 @@ class TreasuryTransferOrchestrator:
         started = datetime.now(timezone.utc).isoformat()
         evidence = {
             "mode": self.mode,
-            "broadcast": "LIVE" if self.mode != "RECONCILE" else "DRY_RUN",
+            # HONEST LABEL (W10-INFRA-ORCH): no broadcast transport exists in
+            # this module — nothing is actually published to those systems.
+            "broadcast": "NONE_NO_TRANSPORT",
             "recipients": ["nostro_grid", "vostro_grid", "sovereign_ledger", "sentinel"],
         }
         result = TreasuryOrchPhaseResult(

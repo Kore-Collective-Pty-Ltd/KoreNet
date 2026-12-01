@@ -194,18 +194,28 @@ EOF
 deploy_secrets() {
     log_header "Deploying Secrets"
     
-    # Production secrets (you should replace these with actual secure values)
+    # W26 credential scrub: NO literal secrets. Every value must come from the
+    # environment (sourced from Azure Key Vault / secret manager) — the script
+    # fails closed when any required variable is unset.
+    : "${KORENET_JWT_SECRET:?required}"
+    : "${KORENET_PG_CONNECTION_STRING:?required}"
+    : "${KORENET_REDIS_PASSWORD:?required}"
+    : "${KORENET_RABBITMQ_PASSWORD:?required}"
+    : "${KORENET_PAYLOCKX_API_KEY:?required}"
+    : "${KORENET_ENCRYPTION_KEY:?required}"
+    : "${BITCOIN_RPC_USER:?required}"
+    : "${BITCOIN_RPC_PASSWORD:?required}"
     kubectl create secret generic korenet-secrets \
         --namespace "$NAMESPACE" \
-        --from-literal=jwt-secret="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" \
-        --from-literal=postgres-connection-string="Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=korenet-prod-password" \
-        --from-literal=redis-password="korenet-redis-prod-password" \
-        --from-literal=rabbitmq-password="korenet-rabbitmq-prod-password" \
-        --from-literal=paylockx-api-key="your-production-paylockx-api-key" \
-        --from-literal=encryption-key="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=" \
+        --from-literal=jwt-secret="$KORENET_JWT_SECRET" \
+        --from-literal=postgres-connection-string="$KORENET_PG_CONNECTION_STRING" \
+        --from-literal=redis-password="$KORENET_REDIS_PASSWORD" \
+        --from-literal=rabbitmq-password="$KORENET_RABBITMQ_PASSWORD" \
+        --from-literal=paylockx-api-key="$KORENET_PAYLOCKX_API_KEY" \
+        --from-literal=encryption-key="$KORENET_ENCRYPTION_KEY" \
         --from-literal=blockchain-rpc-url="http://bitcoin-node:8332" \
-        --from-literal=bitcoin-rpc-user="bitcoin" \
-        --from-literal=bitcoin-rpc-password="bitcoin-prod-password" \
+        --from-literal=bitcoin-rpc-user="$BITCOIN_RPC_USER" \
+        --from-literal=bitcoin-rpc-password="$BITCOIN_RPC_PASSWORD" \
         --dry-run=client -o yaml | kubectl apply -f -
     
     log_info "Secrets deployed successfully"

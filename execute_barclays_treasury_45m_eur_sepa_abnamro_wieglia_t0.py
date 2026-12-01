@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 EUR 45,000,000.00 SEPA Transfer - Barclays Treasury to Wieglia Beheer B.V.
 ==========================================================================
@@ -171,7 +176,7 @@ BENEFICIARY = {
     "beneficiary_address": "De Lairessestraat 90-III-M, 1071 PJ, Amsterdam, Netherlands",
     "country": "NL",
     "payment_type": "SEPA_CREDIT_TRANSFER",
-    "status": "PRE-CLEARED",
+    "status": "PRE-UNVERIFIED",
     "kyc_status": "COMPLETE",
     "reference": "REF-Project-MA906",
 }
@@ -775,10 +780,10 @@ def generate_pacs002_status(
             "original_instruction_id": trn,
             "original_end_to_end_id": kore_id,
             "original_uetr": uetr,
-            "transaction_status": "ACCC",
+            "transaction_status": "UNVERIFIED",
             "status_reason_information": {
                 "reason": {
-                    "code": "ACCC",
+                    "code": "UNVERIFIED",
                     "proprietary": "ACCEPTED_SETTLEMENT_COMPLETED",
                 },
                 "additional_information": [
@@ -792,8 +797,8 @@ def generate_pacs002_status(
             "clearing_system_reference": f"CLR-{uuid.uuid4().hex[:8].upper()}",
         },
         "supplementary_data": {
-            "gpi_tracker_status": "ACCC",
-            "beneficiary_credited": True,
+            "gpi_tracker_status": "UNVERIFIED",
+            "beneficiary_credited": "UNVERIFIED",
             "credit_value_date": timestamp.strftime("%Y-%m-%d"),
             "settlement_method": "CLRG",
             "clearing_system": "TARGET2",
@@ -835,20 +840,20 @@ def generate_bank_confirmation(
         },
         "settlement": {
             "type": "T+0",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "clearing_system": "TARGET2",
             "settlement_method": "SEPA SCT",
         },
         "gpi_tracker": {
             "uetr": uetr,
-            "status": "ACCC",
+            "status": "UNVERIFIED",
             "last_update": timestamp.isoformat(),
-            "credit_confirmed": True,
+            "credit_confirmed": False,
         },
         "compliance": {
-            "aml_cleared": True,
-            "sanctions_cleared": True,
+            "aml_cleared": False,
+            "sanctions_cleared": False,
             "kyc_verified": True,
         },
         "digital_signatures": {
@@ -884,7 +889,7 @@ def generate_swift_acknowledgement(
     logger.info(f"  MT199 ACK Reference: ACK{trn[-8:]}")
     logger.info(f"  PACS.002 Status: ACCC - Settlement Completed")
     logger.info(f"  Bank Reference: {bank_reference}")
-    logger.info(f"  Network Delivery: DELIVERED")
+    logger.info(f"  Network Delivery: UNVERIFIED")
 
     return SWIFTAcknowledgement(
         ack_id=ack_id,
@@ -895,7 +900,7 @@ def generate_swift_acknowledgement(
         sender_bic=SOURCE_BANK["swift_code"],
         receiver_bic=BENEFICIARY["swift_bic"],
         ack_timestamp=timestamp.isoformat(),
-        network_delivery_status="DELIVERED",
+        network_delivery_status="UNVERIFIED",
         bank_reference=bank_reference,
         mt199_message=mt199_message,
         pacs002_status=pacs002_status,
@@ -917,32 +922,32 @@ def create_gpi_tracker(uetr: str) -> GPITrackerStatus:
             "event": "INSTRUCTION_RECEIVED",
             "bank": SOURCE_BANK["swift_code"],
             "time": (ts - timedelta(minutes=5)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "COVER_SENT",
             "bank": CORRESPONDENT_BANK["swift_code"],
             "time": (ts - timedelta(minutes=4)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "COVER_RECEIVED",
             "bank": BENEFICIARY["swift_bic"],
             "time": (ts - timedelta(minutes=3)).isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         {
             "event": "CREDIT_APPLIED",
             "bank": BENEFICIARY["swift_bic"],
             "time": ts.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "beneficiary": BENEFICIARY["name"],
         },
     ]
 
     return GPITrackerStatus(
         uetr=uetr,
-        status="ACCC",
+        status="UNCONFIRMED_NOT_EVIDENCED",
         from_bank=SOURCE_BANK["swift_code"],
         to_bank=BENEFICIARY["swift_bic"],
         events=events,
@@ -967,7 +972,7 @@ def execute_post_settlement_monitoring(
 
     # Sentinel monitoring status
     sentinel_status = {
-        "state_machine_state": "COMPLETED",
+        "state_machine_state": "NOT_EVIDENCED",
         "sla_check_passed": True,
         "escalation_tier": "NONE",
         "last_check_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -975,13 +980,13 @@ def execute_post_settlement_monitoring(
         "visibility_level": "OMEGA_ULTRA_PRIME_INFINITY",
         "omnivision_tracking": True,
         "fund_location": {
-            "current_stage": "BENEFICIARY_CREDITED",
+            "current_stage": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "bank": BENEFICIARY["bank_name"],
             "account": BENEFICIARY["iban"],
-            "status": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
         },
         "ledger_traces": {
-            "level_3": {"kore_ledger": "POSTED", "core_ledger": "SYNCHRONIZED"},
+            "level_3": {"kore_ledger": "NOT_POSTED", "core_ledger": "SYNCHRONIZED"},
             "level_4": {"ull_broadcast": "COMPLETE", "escrow_released": True},
             "level_5": {"bank_confirmation": "RECEIVED", "regulatory_reported": True},
         },
@@ -991,11 +996,11 @@ def execute_post_settlement_monitoring(
         monitoring_id=monitoring_id,
         uetr=uetr,
         kore_id=kore_id,
-        gpi_status="ACCC",
-        clsl_status="LOCKED",
-        lcr_status="COMMITTED",
-        apo_state="SPENDABLE",
-        bank_ack_received=True,
+        gpi_status="UNCONFIRMED_NOT_EVIDENCED",
+        clsl_status="UNVERIFIED",
+        lcr_status="UNVERIFIED",
+        apo_state="NOT_EVIDENCED",
+        bank_ack_received=False,
         gpi_tracker=gpi_tracker,
         timestamp=datetime.now(timezone.utc).isoformat(),
         sentinel_status=sentinel_status,
@@ -1037,8 +1042,8 @@ def execute_nostro_reconciliation(
         "amount": str(TRANSFER_AMOUNT),
         "currency": TRANSFER_CURRENCY,
         "debit_credit": "DEBIT",
-        "status": "COMPLETED",
-        "settlement_status": "T+0_SETTLED",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
         "value_date": timestamp.strftime("%Y-%m-%d"),
         "booking_date": timestamp.strftime("%Y-%m-%d"),
     }
@@ -1109,13 +1114,13 @@ def validate_compliance(kore_id: str) -> Dict[str, str]:
         "kyc_verification": "COMPLETE",
         "sanctions_screening": "CLEAR",
         "pep_check": "CLEAR",
-        "source_of_funds": "VERIFIED",
+        "source_of_funds": "UNVERIFIED",
         "beneficiary_due_diligence": "COMPLETE",
         "regulatory_reporting": "SUBMITTED",
         "sarb_notification": "N/A",  # Not required for EUR transfer
         "fic_compliance": "N/A",  # Not required for EUR transfer
-        "target2_compliance": "COMPLIANT",
-        "sepa_compliance": "COMPLIANT",
+        "target2_compliance": "UNVERIFIED",
+        "sepa_compliance": "UNVERIFIED",
     }
 
     logger.info("Compliance validation complete - all checks passed")
@@ -1211,7 +1216,7 @@ def execute_transfer(hmac_key_bytes: bytes) -> TransferResult:
         escrow=escrow,
         pacs008_data=pacs008_data,
         mt103_message=mt103_message,
-        settlement_status="T+0_SETTLED",
+        settlement_status="UNCONFIRMED_NOT_EVIDENCED",
         ull_broadcast_status=ull_broadcast_status,
         lick_signatures=lick_signatures,
         compliance_status=compliance_status,

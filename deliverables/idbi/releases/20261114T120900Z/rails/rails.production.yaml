@@ -1,0 +1,18 @@
+# IDBI Bank — production rail stack (DRAFT — nothing live until certification + approval)
+bank: idbi
+swift: IBKLINBB
+jurisdiction: IN
+baseCurrency: INR
+domesticRails: [RTGS, NEFT, IMPS]
+internationalRails: [SWIFT_FIN, SWIFT_GPI]
+settlementScopes: [swift-mx, pacs008, rtn, gpi]
+posting: HYBRID   # automated domestic legs; SWIFT/gpi international
+corridor: INDIA
+usettle:
+  bridge: KORENET_PROXY   # MT103/MT202 <-> pacs.008/pacs.009 where counterparty lacks universal settlement
+  role: ADMITTED_MEMBER
+funding:
+  nostroUsd: TBD   # bank to supply USD nostro account details via portal evidence
+cutoffs:
+  RTGS: "RBI operating window (24x7 since 2020)"
+  SWIFT: "bank treasury cutoff TBD"

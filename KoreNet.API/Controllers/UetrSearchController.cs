@@ -17,6 +17,7 @@ namespace KoreNet.API.Controllers
     /// Version: 7.7.7
     /// </summary>
     [ApiController]
+    [Authorize]
     public class UetrSearchController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;

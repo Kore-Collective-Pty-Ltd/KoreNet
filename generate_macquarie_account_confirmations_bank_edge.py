@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Macquarie Bank Limited - Account Confirmations + Statements (Bank-Facing Edge)
 ==============================================================================
@@ -290,7 +293,7 @@ def generate_account_confirmation_pdf(account, output_dir):
                     "Entity:",
                     f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
                 ],
-                ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+                ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ]
         )
     )
@@ -372,7 +375,7 @@ def generate_account_confirmation_pdf(account, output_dir):
                 ["UV Visibility:", f"ALL {len(edge.UV_VARIANTS)} MODES ACTIVE"],
                 ["OmniVision:", f"ALL {len(edge.OMNIVISION_SCOPES)} SCOPES ACTIVE"],
                 ["Modifiers:", f"ALL {len(edge.ALL_MODIFIERS)} ACTIVE"],
-                ["Response Status:", "200 OK - BANK VERIFIED"],
+                ["Response Status:", "200 OK - BANK UNVERIFIED"],
             ],
             font_size=7,
         )
@@ -454,7 +457,7 @@ def generate_vault_confirmation_pdf(vault, all_accounts, output_dir):
                     "Entity:",
                     f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
                 ],
-                ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+                ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ]
         )
     )
@@ -543,7 +546,7 @@ def generate_vault_confirmation_pdf(vault, all_accounts, output_dir):
                 ],
                 ["UV Visibility:", f"ALL {len(edge.UV_VARIANTS)} MODES ACTIVE"],
                 ["OmniVision:", f"ALL {len(edge.OMNIVISION_SCOPES)} SCOPES ACTIVE"],
-                ["Response Status:", "200 OK - BANK VERIFIED"],
+                ["Response Status:", "200 OK - BANK UNVERIFIED"],
             ],
             font_size=7,
         )
