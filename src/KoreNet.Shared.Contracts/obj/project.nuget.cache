@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "gHjJgpzaQ4Q=",
+  "success": true,
+  "projectFilePath": "C:\\Code\\KoreNetFinal\\korenet-merge-oft\\src\\KoreNet.Shared.Contracts\\KoreNet.Shared.Contracts.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\BryanMaiden\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.3\\microsoft.extensions.dependencyinjection.abstractions.10.0.3.nupkg.sha512",
+    "C:\\Users\\BryanMaiden\\.nuget\\packages\\yamldotnet\\16.2.1\\yamldotnet.16.2.1.nupkg.sha512"
+  ],
+  "logs": []
+}

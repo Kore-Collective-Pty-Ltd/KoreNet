@@ -932,13 +932,13 @@
       "bic": "SARBZAJP",
       "membership": "ADMITTED",
       "file": "sarb.json",
-      "eventId": "4b79f23e-b8b9-5fe2-ba9a-8a880f465149",
+      "eventId": "bead72eb-78d1-579b-af24-0bb3ad5cb426",
       "evidenceState": "WAITING_FOR_SOURCE",
       "memberNodeState": "BLOCKED",
       "agentNode": "sarb-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "NO_PAIRING_MANIFEST_ON_DISK",
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
@@ -962,13 +962,13 @@
       "bic": "SMBCJPJT",
       "membership": "ADMITTED",
       "file": "smbc.json",
-      "eventId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
+      "eventId": "7b6508da-be4c-5b04-b5bb-4545a6550bc6",
       "evidenceState": "WAITING_FOR_SOURCE",
       "memberNodeState": "BLOCKED",
       "agentNode": "smbc-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "NO_PAIRING_MANIFEST_ON_DISK",
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },

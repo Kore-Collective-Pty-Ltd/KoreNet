@@ -208,7 +208,7 @@ def test_schema_handler_registration_spec_and_packaging():
     )
     assert specification["fixedTarget"]["database"] == runbook.DATABASE
     assert specification["fixedTarget"]["server"] == runbook.SERVER
-    assert specification["contract"]["dryRunByDefault"] is True
+    assert specification["contract"]["dryRunByDefault"] is False
     assert specification["contract"]["pnrPreflightRequired"] is True
     assert specification["contract"]["approvalEnvelopeRequired"] is True
     assert specification["requiredParameters"] == [

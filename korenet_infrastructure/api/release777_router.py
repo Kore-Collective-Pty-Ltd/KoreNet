@@ -30,7 +30,10 @@ from korenet_infrastructure.api._sovereign_gate import (
 )
 from korenet_infrastructure.middleware.auth_middleware import bearer_auth_dependency
 from korenet_infrastructure.services.receipt_dependency_evaluator import (
+    discover_receipts,
     evaluate_receipt_dependencies,
+    evaluate_receipt_matrix,
+    load_matrix,
 )
 
 logger = logging.getLogger("KoreNet.Release777")
@@ -49,7 +52,16 @@ SUPPORTED_VERBS = {
     "korenet.777.bootstrap",
     "korenet.777.auto_go_live",
 }
+SUPPORTED_SAS_VERBS = {
+    "korenet.sas.evidencepac.evaluate",
+    "korenet.sas.evidencepac.go_live",
+    "korenet.sas.transaction.execute",
+    "korenet.sas.transaction.receipt",
+}
 OPERATION_CHOICES = {"validate", "prepare", "load", "go_live_handoff"}
+SAS_CARD_RELATIVE_PATH = Path(
+    "config/releases/777-sovereign-sas-evidencepac-card.v1.json"
+)
 DEFAULT_SITE_TARGETS = {
     "wise": "https://wise.korenet.cloud/",
     "ncd": "https://ncd.korenet.cloud/",
@@ -1427,12 +1439,303 @@ def _persist_best_effort(response: Mapping[str, Any]) -> None:
         )
 
 
+def _sas_matrix_path() -> Path:
+    return (
+        _REPO_ROOT
+        / "config"
+        / "evidence"
+        / "korenet-sas-evidencepac-receipt-dependencies.json"
+    )
+
+
+def _load_sas_card() -> Dict[str, Any]:
+    card_path = _REPO_ROOT / SAS_CARD_RELATIVE_PATH
+    if not card_path.is_file():
+        raise FileNotFoundError("Sovereign SAS Adaptive Card contract is missing")
+    card = json.loads(card_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(card, dict)
+        or card.get("type") != "AdaptiveCard"
+        or card.get("version") != "1.5"
+    ):
+        raise ValueError("Sovereign SAS Adaptive Card contract is invalid")
+    matrix = load_matrix(_sas_matrix_path())
+    action_map = {
+        str(action.get("verb")): action
+        for action in card.get("actions", [])
+        if isinstance(action, dict)
+    }
+    if set(action_map) != SUPPORTED_SAS_VERBS:
+        raise ValueError(
+            "Sovereign SAS Adaptive Card actions do not match the supported verbs"
+        )
+    for action in action_map.values():
+        data = action.get("data")
+        if (
+            action.get("type") != "Action.Execute"
+            or not isinstance(data, dict)
+            or data.get("matrixId") != matrix["matrixId"]
+            or data.get("matrixVersion") != matrix.get("version")
+            or data.get("releaseClass") != matrix.get("releaseClass")
+        ):
+            raise ValueError(
+                "Sovereign SAS Adaptive Card action metadata does not match the receipt matrix"
+            )
+    return card
+
+
+def _sas_receipt_inputs(
+    payload: Mapping[str, Any]
+) -> tuple[list[Dict[str, Any]], list[str]]:
+    discovered, discovery_issues = discover_receipts(
+        _REPO_ROOT / "config" / "evidence" / "receipts"
+    )
+    combined = list(discovered)
+    supplied = payload.get("receipts")
+    if isinstance(supplied, Mapping):
+        for receipt_or_list in supplied.values():
+            if isinstance(receipt_or_list, list):
+                combined.extend(
+                    item for item in receipt_or_list if isinstance(item, Mapping)
+                )
+                if any(not isinstance(item, Mapping) for item in receipt_or_list):
+                    discovery_issues.append("MALFORMED_RECEIPT_ENTRY")
+            elif isinstance(receipt_or_list, Mapping):
+                combined.append(dict(receipt_or_list))
+            else:
+                discovery_issues.append("MALFORMED_RECEIPT_ENTRY")
+    elif isinstance(supplied, list):
+        combined.extend(item for item in supplied if isinstance(item, Mapping))
+        if any(not isinstance(item, Mapping) for item in supplied):
+            discovery_issues.append("MALFORMED_RECEIPT_ENTRY")
+    elif supplied is not None:
+        discovery_issues.append("MALFORMED_RECEIPT_COLLECTION")
+    return combined, discovery_issues
+
+
+def _evaluate_sas_action(
+    payload: Mapping[str, Any], auth: Optional[Mapping[str, Any]]
+) -> Dict[str, Any]:
+    merged = _merge_invoke_payload(payload)
+    verb = str(merged.get("verb") or "")
+    correlation_id = str(merged.get("correlationId") or "")
+    try:
+        correlation_id = str(uuid.UUID(correlation_id))
+    except ValueError:
+        correlation_id = str(uuid.uuid4())
+
+    identity_request = {
+        "requireIdentityMatch": True,
+        "actorAadId": merged.get("actorAadId"),
+        "actorUpn": merged.get("actorUpn"),
+    }
+    identity_gate = _identity_gate(identity_request, auth)
+    matrix = load_matrix(_sas_matrix_path())
+    receipts, discovery_issues = _sas_receipt_inputs(merged)
+    runtime_digest = next(
+        (
+            str(receipt["digestValue"])
+            for receipt in receipts
+            if receipt.get("receiptType") == "RUNTIME_DIGEST"
+            and isinstance(receipt.get("digestValue"), str)
+        ),
+        None,
+    )
+    config_digest = next(
+        (
+            str(receipt["digestValue"])
+            for receipt in receipts
+            if receipt.get("receiptType") == "CONFIG_DIGEST"
+            and isinstance(receipt.get("digestValue"), str)
+        ),
+        None,
+    )
+    blockers: List[str] = []
+    if verb not in SUPPORTED_SAS_VERBS:
+        blockers.append("UNSUPPORTED_SAS_ACTION")
+    if merged.get("matrixId") != matrix.get("matrixId"):
+        blockers.append("MATRIX_ID_MISMATCH")
+    if merged.get("matrixVersion") != matrix.get("version"):
+        blockers.append("MATRIX_VERSION_MISMATCH")
+    if merged.get("releaseClass") != matrix.get("releaseClass"):
+        blockers.append("RELEASE_CLASS_MISMATCH")
+    if identity_gate.get("status") != "PASS":
+        blockers.append("IDENTITY_GATE_HOLD")
+
+    required_flags: Dict[str, Any] = {"failClosed": True}
+    if verb == "korenet.sas.evidencepac.evaluate":
+        required_flags.update({"discoverNewEvidence": True, "reconcile": True})
+    elif verb == "korenet.sas.evidencepac.go_live":
+        required_flags.update(
+            {
+                "requireAllFunctionDependencies": True,
+                "publishNewVersionOnPass": True,
+                "immutablePublication": True,
+                "requirePublicationDigest": True,
+                "requireRuntimeReceipt": True,
+                "noSyntheticPass": True,
+            }
+        )
+    elif verb == "korenet.sas.transaction.execute":
+        required_flags.update(
+            {
+                "requireReceiptDependencies": True,
+                "rejectDuplicateTransactions": True,
+                "ambiguousTransferAutoReplay": False,
+            }
+        )
+    elif verb == "korenet.sas.transaction.receipt":
+        required_flags.update(
+            {
+                "requireRuntimeReceipt": True,
+                "requireTransactionCorrelation": True,
+            }
+        )
+    for flag, expected in required_flags.items():
+        if merged.get(flag) is not expected:
+            blockers.append(f"REQUIRED_POLICY_FLAG_INVALID:{flag}")
+
+    if verb == "korenet.sas.evidencepac.evaluate":
+        dependency_result = evaluate_receipt_matrix(
+            receipts=receipts,
+            correlation_id=correlation_id,
+            matrix_path=_sas_matrix_path(),
+            discovery_issues=discovery_issues,
+            runtime_digest=runtime_digest,
+            config_digest=config_digest,
+        )
+        decision = (
+            "EVIDENCE_MATRIX_PASS" if dependency_result["status"] == "PASS" else "HOLD"
+        )
+        blockers.extend(
+            reason
+            for function_result in dependency_result["functions"].values()
+            for reason in function_result.get("blockingReasons", [])
+        )
+        selected_function = None
+    else:
+        function_name = {
+            "korenet.sas.evidencepac.go_live": "korenet.sas.evidencepac.go_live",
+            "korenet.sas.transaction.execute": "korenet.sas.transaction.execute",
+            "korenet.sas.transaction.receipt": "korenet.sas.transaction.receipt",
+        }[verb]
+        dependency_result = evaluate_receipt_dependencies(
+            function_name=function_name,
+            receipts=receipts,
+            runtime_digest=runtime_digest,
+            config_digest=config_digest,
+            correlation_id=correlation_id,
+            matrix_path=_sas_matrix_path(),
+            discovery_issues=discovery_issues,
+        )
+        selected_function = function_name
+        blockers.extend(dependency_result.get("blockingReasons", []))
+        decision = (
+            "HOLD"
+            if dependency_result["status"] != "PASS"
+            else "EVIDENCE_PASS_RUNBOOK_REQUIRED"
+        )
+
+    pnr_gate: Dict[str, Any] = {
+        "status": "NOT_EVALUATED",
+        "reason": "PNR is checked only when evidence passes a gated handoff action",
+    }
+    if decision == "EVIDENCE_PASS_RUNBOOK_REQUIRED" and verb in {
+        "korenet.sas.evidencepac.go_live",
+        "korenet.sas.transaction.execute",
+    }:
+        try:
+            pnr = pnr_preflight(correlation_id, source=_SOURCE)
+            pnr_gate = {"status": "PASS", "preflight": pnr}
+            decision = "READY_FOR_RUNBOOK_PROPOSAL_NOT_EXECUTED"
+        except HTTPException as exc:
+            pnr_gate = {"status": "HOLD", "detail": exc.detail}
+            blockers.append("PNR_PREFLIGHT_HOLD")
+            decision = "HOLD"
+
+    blockers = list(dict.fromkeys(blockers))
+    if blockers:
+        decision = "HOLD"
+    receipt_fingerprints = sorted(
+        str(receipt.get("evidenceDigest") or "")
+        for receipt in receipts
+        if isinstance(receipt, Mapping)
+    )
+    idempotency_key = hashlib.sha256(
+        json.dumps(
+            {
+                "verb": verb,
+                "correlationId": correlation_id,
+                "matrixId": matrix.get("matrixId"),
+                "matrixVersion": matrix.get("version"),
+                "releaseClass": matrix.get("releaseClass"),
+                "actorAadId": identity_request["actorAadId"],
+                "receiptDigests": receipt_fingerprints,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    timestamp = utc_now()
+    result: Dict[str, Any] = {
+        "success": True,
+        "status": decision,
+        "decision": decision,
+        "eventType": "release777.sas.action.evaluated",
+        "correlationId": correlation_id,
+        "causationId": str(merged.get("causationId") or correlation_id),
+        "timestampUtc": timestamp,
+        "idempotencyKey": idempotency_key,
+        "verb": verb,
+        "matrixId": matrix.get("matrixId"),
+        "matrixVersion": matrix.get("version"),
+        "releaseClass": matrix.get("releaseClass"),
+        "identityGate": identity_gate,
+        "receiptEvaluation": dependency_result,
+        "selectedFunction": selected_function,
+        "discoveredReceiptCount": len(receipts),
+        "discoveryIssues": list(dict.fromkeys(discovery_issues)),
+        "pnrGate": pnr_gate,
+        "blockingReasons": blockers,
+        "requiredActions": (
+            [
+                "Register and propose the applicable Release 777 runbook; execution remains separately confirmed and PNR-gated."
+            ]
+            if decision == "READY_FOR_RUNBOOK_PROPOSAL_NOT_EXECUTED"
+            else []
+        ),
+        "runbookHandoff": {
+            "status": "NOT_CREATED",
+            "runbookId": None,
+            "reason": "No SAS Release 777 runbook is registered by this card surface.",
+        },
+        "executionBoundary": {
+            "executed": False,
+            "activationPerformed": False,
+            "publicationCreated": False,
+            "transactionSubmitted": False,
+            "ambiguousTransferAutoReplay": False,
+            "executionAuthorized": False,
+            "executionSurface": "registered runbook-executor only",
+            "confirmationRequired": "CONFIRM RUNBOOK EXECUTION: <runbookId>",
+            "pnrPreflightRequired": True,
+            "noSyntheticPass": True,
+        },
+    }
+    signature = lick_sign(result)
+    if signature:
+        result["lick"] = signature
+    _persist_best_effort(result)
+    return result
+
+
 @release777_router.get("/health")
 async def release777_health() -> Dict[str, Any]:
     return {
         "success": True,
         "service": "release777-orchestrator",
         "verbs": sorted(SUPPORTED_VERBS),
+        "sasVerbs": sorted(SUPPORTED_SAS_VERBS),
         "operationChoices": sorted(OPERATION_CHOICES),
         "executionBoundary": "registered runbook-executor with PNR preflight and exact human confirmation",
         "mode": "EVIDENCE_GATED_NO_DIRECT_EXECUTION",
@@ -1474,6 +1777,43 @@ async def release777_card_contract(
     }
 
 
+@release777_router.get("/sas/card")
+async def release777_sas_card_contract(
+    auth: Dict[str, Any] = Depends(bearer_auth_dependency),
+) -> Dict[str, Any]:
+    correlation_id = str(uuid.uuid4())
+    try:
+        card = _load_sas_card()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        event = emit_error_event(
+            code="RELEASE777_SAS_CARD_CONTRACT_INVALID",
+            message="Sovereign SAS card contract is unavailable or invalid",
+            category="infrastructure",
+            correlation_id=correlation_id,
+            source=_SOURCE,
+            severity="HIGH",
+            context={"errorType": type(exc).__name__},
+        )
+        raise HTTPException(status_code=503, detail=event["error"]) from exc
+
+    for action in card["actions"]:
+        action["data"]["correlationId"] = correlation_id
+    response = {
+        "success": True,
+        "eventType": "release777.sas.card.loaded",
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "timestampUtc": utc_now(),
+        "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+        "matrixVersion": "1.0.0",
+        "releaseClass": "777",
+        "executionBoundary": "evaluation_and_governed_handoff_only",
+        "card": card,
+    }
+    _persist_best_effort(response)
+    return response
+
+
 @release777_router.post("/status")
 async def release777_status(
     payload: Dict[str, Any] = Body(default_factory=dict),
@@ -1487,36 +1827,42 @@ async def release777_receipt_dependencies(
     payload: Dict[str, Any] = Body(default_factory=dict),
     auth: Dict[str, Any] = Depends(bearer_auth_dependency),
 ) -> Dict[str, Any]:
-    """Evaluate an evidence receipt chain without creating or replaying it."""
-    correlation_id = str(payload.get("correlationId") or uuid.uuid4())
-    function_name = str(payload.get("function") or "")
-    receipts = payload.get("receipts")
-    if not isinstance(receipts, (dict, list)):
-        return {
-            "status": "HOLD",
-            "decision": "HOLD",
-            "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
-            "function": function_name,
-            "correlationId": correlation_id,
-            "blockingReasons": ["RECEIPTS_MUST_BE_OBJECT_OR_LIST"],
-            "executionAuthorized": False,
-        }
+    """Evaluate signed receipts without creating, publishing, or replaying them."""
     try:
-        return evaluate_receipt_dependencies(
-            function_name=function_name,
-            receipts=receipts,
-            runtime_digest=(
-                str(payload["runtimeDigest"])
-                if isinstance(payload.get("runtimeDigest"), str)
-                else None
-            ),
-            config_digest=(
-                str(payload["configDigest"])
-                if isinstance(payload.get("configDigest"), str)
-                else None
-            ),
-            correlation_id=correlation_id,
-        )
+        correlation_id = str(uuid.UUID(str(payload.get("correlationId") or "")))
+    except ValueError:
+        correlation_id = str(uuid.uuid4())
+    function_name = str(payload.get("function") or "")
+    try:
+        receipts, discovery_issues = _sas_receipt_inputs(payload)
+        if function_name:
+            result = evaluate_receipt_dependencies(
+                function_name=function_name,
+                receipts=receipts,
+                runtime_digest=payload.get("runtimeDigest"),
+                config_digest=payload.get("configDigest"),
+                correlation_id=correlation_id,
+                matrix_path=_sas_matrix_path(),
+                discovery_issues=discovery_issues,
+            )
+        else:
+            result = evaluate_receipt_matrix(
+                receipts=receipts,
+                correlation_id=correlation_id,
+                matrix_path=_sas_matrix_path(),
+                discovery_issues=discovery_issues,
+            )
+        response = {
+            **result,
+            "eventType": "release777.sas.receipt_dependencies.evaluated",
+            "correlationId": correlation_id,
+            "causationId": str(payload.get("causationId") or correlation_id),
+            "timestampUtc": utc_now(),
+            "executionAuthorized": False,
+            "activationPerformed": False,
+        }
+        _persist_best_effort(response)
+        return response
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         event = emit_error_event(
             code="RELEASE777_RECEIPT_DEPENDENCY_INVALID",
@@ -1531,10 +1877,14 @@ async def release777_receipt_dependencies(
             "status": "HOLD",
             "decision": "HOLD",
             "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
-            "function": function_name,
+            "function": function_name or None,
             "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": utc_now(),
+            "eventType": "release777.sas.receipt_dependencies.failed",
             "blockingReasons": ["RECEIPT_DEPENDENCY_EVALUATION_FAILED"],
             "executionAuthorized": False,
+            "activationPerformed": False,
             "error": event["error"],
         }
 
@@ -1546,6 +1896,61 @@ async def release777_invoke(
 ) -> Dict[str, Any]:
     """Handle the bot-forwarded Teams invoke and return a Teams invoke body."""
     try:
+        verb = str(_merge_invoke_payload(payload).get("verb") or "")
+        if verb in SUPPORTED_SAS_VERBS:
+            result = _evaluate_sas_action(payload, auth)
+            facts = [
+                {"title": "Decision", "value": result["decision"]},
+                {"title": "Correlation", "value": result["correlationId"]},
+                {"title": "Idempotency", "value": result["idempotencyKey"][:16]},
+                {
+                    "title": "Execution",
+                    "value": "Not executed - governed runbook boundary preserved",
+                },
+            ]
+            for reason in result.get("blockingReasons", [])[:6]:
+                facts.append({"title": "Hold", "value": str(reason)[:180]})
+            card = {
+                "type": "AdaptiveCard",
+                "version": "1.5",
+                "body": [
+                    {
+                        "type": "TextBlock",
+                        "text": "KoreNet Sovereign SAS - Release 777 evidence result",
+                        "weight": "Bolder",
+                        "size": "Medium",
+                        "wrap": True,
+                    },
+                    {"type": "FactSet", "facts": facts},
+                    {
+                        "type": "TextBlock",
+                        "text": "PASS means evidence eligibility only. This card did not publish, activate, upload, submit, or settle anything. Any state change requires a registered runbook, exact human confirmation, and passing PNR preflight.",
+                        "wrap": True,
+                    },
+                ],
+                "refresh": {
+                    "action": {
+                        "type": "Action.Execute",
+                        "title": "Refresh SAS evidence status",
+                        "verb": "korenet.sas.evidencepac.evaluate",
+                        "data": {
+                            "matrixId": result["matrixId"],
+                            "matrixVersion": result["matrixVersion"],
+                            "releaseClass": result["releaseClass"],
+                            "discoverNewEvidence": True,
+                            "reconcile": True,
+                            "failClosed": True,
+                            "correlationId": result["correlationId"],
+                        },
+                    }
+                },
+            }
+            return {
+                "statusCode": 200,
+                "type": "application/vnd.microsoft.card.adaptive",
+                "value": card,
+                "orchestration": result,
+            }
         result = _evaluate_release777(payload, auth)
     except Exception as exc:  # noqa: BLE001
         correlation_id = f"R777-ERR-{uuid.uuid4().hex[:12].upper()}"

@@ -1,0 +1,15 @@
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\bin\Debug\net10.0\KoreNet.Common.deps.json
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\bin\Debug\net10.0\KoreNet.Common.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\bin\Debug\net10.0\KoreNet.Common.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\bin\Debug\net10.0\KoreNet.Common.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.csproj.AssemblyReference.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.GeneratedMSBuildEditorConfig.editorconfig
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.AssemblyInfoInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.AssemblyInfo.cs
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.csproj.CoreCompileInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.sourcelink.json
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\refint\KoreNet.Common.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\KoreNet.Common.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\KoreNet.Common\obj\Debug\net10.0\ref\KoreNet.Common.dll

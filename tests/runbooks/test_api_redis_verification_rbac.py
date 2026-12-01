@@ -62,7 +62,7 @@ def test_redis_installer_refuses_overwrite_and_verifies_readback(state):
 
     if state in ("missing", "existing"):
         result = module.apply_grants(documents, run, preflight)
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "COMPLETED_LOCAL"
         assert len(created) == (4 if state == "missing" else 0)
     else:
         with pytest.raises((RuntimeError, ValueError)):
