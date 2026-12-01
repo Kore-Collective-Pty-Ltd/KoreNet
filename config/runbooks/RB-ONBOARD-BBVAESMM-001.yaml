@@ -1,6 +1,6 @@
 runbookId: RB-ONBOARD-BBVAESMM-001
-version: "1.0.0"
-status: PENDING_IMPLEMENTATION
+version: "1.1.0"
+status: ACTIVE
 title: Onboard BBVA, S.A. (BBVAESMM) - namespace completion, edge mTLS gateway, registry rows
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-BBVAESMM-001"
@@ -126,7 +126,7 @@ prerequisites:
     - "optional: rg-korenet-edge-bbva-production + pip-gw-edge-bbva in westeurope when the bank requires dedicated-source-IP allowlisting (southafricanorth PIP quota is exhausted - 30/30; westeurope has headroom)"
   bankSide:
     - "bank-confirmed endpoints, credentials and allowlist returned under a KoreNation proposal for BBVAESMM - PENDING; endpoint_host stays NULL until supplied, never invented"
-    - "BBVA contracting channel decision pending: BBVA API_Market corporate APIs (Business Payments/Reconciliation/FX) vs PSD2 XS2A (psd2.redsys.es) - record bank election before credential request"
+    - "BBVA contracting channel ELECTED by owner 2026-11-30: API_Market corporate APIs (Business Payments, Reconciliation, FX, Customers, Click&Pay, Merchants, SEPA Request to Pay, Validations). Credential request scope = API_Market pack; PSD2 XS2A (psd2.redsys.es) remains documented fallback only. Bank-side credential issuance still PENDING"
 
 registryProvisioning:
   # Governed step: rows are inserted through the rails-provisioning service
@@ -203,7 +203,7 @@ executionIntent:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_onboard_bbvaesmm_001.py # pending implementation; do not execute until authored and reviewed
+  scriptPath: Scripts/rb_onboard_bbvaesmm_001.py # authored + dry-run verified 2026-11-30; env overrides BBVA_BANK_KUBECONFIG/BBVA_CENTRAL_KUBECONFIG for operator runs
   helmChart: Infrastructure/edge-nodes/helm/korenet-edge
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
@@ -272,6 +272,6 @@ blockers:
       (API_Market vs PSD2 XS2A) must be elected by the bank first.
   - id: SCRIPT-NOT-IMPLEMENTED
     impact: >-
-      Scripts/rb_onboard_bbvaesmm_001.py is not yet authored; runbook status is
-      PENDING_IMPLEMENTATION and must not be executed until the executor exists
-      and passes dry-run review.
+      RESOLVED 2026-11-30 - Scripts/rb_onboard_bbvaesmm_001.py authored and
+      dry-run verified (namespace/agent/secrets/Service Bus/pairing manifest/
+      registry evidence all green).

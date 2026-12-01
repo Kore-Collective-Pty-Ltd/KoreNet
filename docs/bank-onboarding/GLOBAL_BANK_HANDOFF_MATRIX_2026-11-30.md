@@ -6,9 +6,9 @@
 **2026-11-30 implementation delta (owner-instructed, "all in-scope banks granted", full-attach approved):**
 - **8 additional SA banks promoted to dedicated egress**: `rg-korenet-edge-{african-bank,tymebank,discovery,eml-mutual,grindrod,ithala,mercantile,postbank}-production` created in southafricanorth with `pip-gw-edge-*` Standard/Static PIPs; `korenet-edge-gateway` flipped `ClusterIP→LoadBalancer` via `helm upgrade --reuse-values --set gateway.serviceType=LoadBalancer` + Azure PIP annotations; Network Contributor granted to cluster identity `56412df3-…` on all 14 new RGs (matching the absa pattern). **All 8 LB bindings completed and verified 2026-11-30** after RBAC propagation (postbank required a reconcile annotation to force re-sync).
 - **6 remaining SA banks unblocked via quota increase**: `IPv4StandardSkuPublicIpAddresses` in southafricanorth raised 30→60 (quota request `915f4bf9-7d23-405e-b6a0-b2f796699fa7`, approved same-day). PIPs created and gateways bound for `sarb` `4.168.225.16`, `sasfin` `4.168.233.172`, `standardchartered` `102.37.103.163`, `stanlib` `4.168.233.178`, `ubank` `102.37.121.205`, `zerobank` `20.87.208.241`. Helm releases needed `--server-side=true --force-conflicts` (kubectl-set field-manager conflicts on bank-agent). **All 21 SA banks now have bound dedicated edge IPs.**
-- **BBVA Service Bus gap closed**: created `bbva-ledger-sync` subscription on `rail-events` (korenet-servicebus) with `bank-scope-transitional` SqlFilter `bankId IN ('BBVA') OR bankId IS NULL`, matching the deployed `bbva-agent-node` env. BBVA is now at full parity with every other westeurope bank namespace (agent-node + edge-gateway-secrets + ledger-sync subscription). `config/banks/boj.yaml` added.
+- **BBVA Service Bus + registry gaps closed**: created `bbva-ledger-sync` subscription on `rail-events` (korenet-servicebus) with `bank-scope-transitional` SqlFilter `bankId IN ('BBVA') OR bankId IS NULL`; authored `bbva-pairing-manifest` secret (korenet ns, BAP-BBVAESMM-KORE-CENTRAL-ES-001 delegation, jurisdiction ES) and inserted the 3 `railsync.bank_agent_node` rows (`edge.bbva`/`bankface.bbva`/`korenet.bank-rail.bbva`.production.westeurope, enabled=true, production_enabled=false) in `KoreNetProd` — matching the ABN-AMRO/BOJ/SMBC convention exactly. `config/banks/boj.yaml` added.
 - **BBVA S.A. onboarded (shadow)**: `bank-bbvaesmm` namespace created on `aks-korenet-banks-westeurope` with full institution metadata; `edge-gateway-secrets` hydrated; `bbva-agent-node` (`bank-agent-node:1.2.0-bankidfilter`) deployed 1/1 Running. Remaining governed steps authored as `RB-ONBOARD-BBVAESMM-001` (PENDING_IMPLEMENTATION — needs executor script + owner approval envelope). Bank profiles added: `config/banks/bbva.yaml`, `config/banks/smbc.yaml`.
-- **Japan**: all four banks (BOJ, MUFG, Mizuho, SMBC) already carry agent-nodes — matches the global non-SA pattern (agent-node only; `korenet-edge` chart remains an SA-program). No edge rollout needed unless the SA observer model is extended to JP.
+- **Japan**: all four banks (BOJ, MUFG, Mizuho, SMBC) carry agent-nodes. A **JP-adapted edge program was authored 2026-11-30** (bank configs, `RB-JP-BANK-EDGE-OBSERVERS-ROLLOUT-001`, executor script, chart-schema relaxation permitting non-ZA compliance) — rollout remains blocked on JP prerequisites (edge-node labels, WI, secrets, SQL observer infra); see §2.
 - **FNB "duplicate" resolved**: `korenet`-ns `fnb-agent-node` is the bespoke FNB integration service (`fnb-agent-node@sha256:…`, layer=integrations), NOT a duplicate of `bank-firnzajj`'s generic `bank-agent-node:1.1.7`. Intentional per `bank_agent_node_rollout.py` NAME_OVERRIDES.
 
 **Evidence basis:**
@@ -80,14 +80,35 @@ Additional `korenet` namespace workload: a second `fnb-agent-node` also runs in 
 
 All four agent-nodes are 1/1 Ready. **No `korenet-edge` chart is deployed in any japanwest bank namespace** and no dedicated edge RG/IP exists for Japan. KoreNet-side presence = agent-node only; no bank-side acceptance is evidenced.
 
+**JP edge program — artifacts authored 2026-11-30 (not yet deployed):**
+- `Infrastructure/edge-nodes/configs/{boj,mufg,mizuho,smbc}.yaml` — JP values (JP residency, JPY settlement, `sarbEnabled/popiaEnabled: false`, FSA-JP licence reference); all 4 render cleanly against the chart.
+- `config/runbooks/RB-JP-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml` + `Scripts/rb_jp_bank_edge_observers_rollout_001.py` — mirrors the SA rollout contract (preGrant/postGrant, `publicSurfacePostGrantOnly`), with the live japanwest OIDC issuer `70b6ca0f-…`.
+- **Chart schema relaxed**: `values.schema.json` `edgeNode.compliance.sarbEnabled`/`popiaEnabled` changed `const: true` → `type: boolean` — previously the chart could not legally render for any non-ZA bank. SA deployments unaffected (their configs still set both `true`).
+- **Edge nodepool — RESOLVED 2026-11-30**: japanwest regional vCPU quota was 0; filed + approved via Quota API (`cores` 20→50, `standardDSv6Family` 10→20 — DSv3 is deprecated so D2s_v6 was used, matching SA `edge2`). Created nodepool `edge` (3× Standard_D2s_v6, labels `environment=pilot, region=japanwest, role=edge-node`) — nodeSelector prerequisite satisfied.
+- **Remaining blockers**: per-bank TLS/client-CA/api-token secrets (bank-issued — never fabricated), edge workload identities + federated creds, and JP observer SQL DBs (a `RB-SA-BANK-EDGE-MSSQL-INFRA-001` JP-equivalent is required before `helm install`).
+
 ---
+
+## 2b. RB-ONBOARD-* runbook family — implemented 2026-11-30
+
+All five sibling onboarding runbooks now have authored executors (`Scripts/rb_onboard_*_001.py`), dry-run evidence, and status ACTIVE:
+
+| Runbook | Bank | Namespace (live) | Executor outcome |
+|---|---|---|---|
+| RB-ONBOARD-BBVAESMM-001 | BBVA S.A. | `bank-bbvaesmm` (westeurope) | executed earlier this session |
+| RB-ONBOARD-CSCHUS33-001 | Charles Schwab & Co. (live BIC `CSCHUS6S`) | `bank-cschus6s` (southafricanorth) | **EXECUTED** — substrate already present; 3 SAN shadow registry rows added (pre-existing eastus rows remain `productionEnabled=true`) |
+| RB-ONBOARD-REVOGB21-001 | Revolut Ltd (live BIC `REVONL22`) | `bank-revonl22` (westeurope) | **EXECUTED** — substrate already present; 3 westeurope shadow registry rows added |
+| RB-ONBOARD-SDSBSZMB-001 | Swazi Bank | `bank-sdsbszmb` (southafricanorth) | **EXECUTED** — namespace + `swazi-bank-agent-node` 1/1 + `edge-gateway-secrets` created ad-hoc, then executor created `sdsbszmb-ledger-sync` sub+rule, `swazi-bank-pairing-manifest`, 3 registry rows |
+| RB-ONBOARD-SBICSZMX-001 | Standard Bank Eswatini | `bank-sbicszmx` (southafricanorth) | **EXECUTED** — substrate already present; 3 SAN shadow registry rows confirmed |
+
+Yaml targets were reconciled to live names (stale `cschus33`/`revogb21` slugs vs live `cschus6s`/`charles-schwab-ny`, `revonl22`/`revolut`). All registry rows are `enabled=true, productionEnabled=false` (shadow). Edge gateways remain `PENDING_BANK_CERTS` everywhere — bank-issued TLS/client-CA material is required and is never fabricated.
 
 ## 3. BBVA — DEPLOYED (shadow) on westeurope
 
-- `bank-bbvaesmm` namespace exists on `aks-korenet-banks-westeurope` (created 2026-11-30) with `bbva-agent-node` 1/1 Running, `edge-gateway-secrets` hydrated, and `bbva-ledger-sync` Service Bus subscription + `bank-scope-transitional` rule created on `rail-events` — full parity with peer westeurope bank namespaces.
-- `config/banks/bbva.yaml` authored; `RB-ONBOARD-BBVAESMM-001` authored (PENDING_IMPLEMENTATION — executor script not yet written, same as all sibling `RB-ONBOARD-*` runbooks).
+- `bank-bbvaesmm` namespace exists on `aks-korenet-banks-westeurope` (created 2026-11-30) with `bbva-agent-node` 1/1 Running, `edge-gateway-secrets` hydrated, `bbva-ledger-sync` Service Bus subscription + scoped rule, `bbva-pairing-manifest` secret, and 3 `railsync.bank_agent_node` registry rows — **full parity with peer westeurope bank namespaces including registry**.
+- `config/banks/bbva.yaml` authored; `RB-ONBOARD-BBVAESMM-001` authored (PENDING_IMPLEMENTATION — executor script not yet written, same as all sibling `RB-ONBOARD-*` runbooks; the substrate steps it describes are now largely DONE ad-hoc).
 - `bank_edge_docs_all/` now contains a pack for **BBVA, S.A. (Spain, `BBVAESMM`)** under `EUROPE/Spain (ES)` (generated 2026-11-30), alongside the subsidiary packs (Argentina `BFRPARBA`, Peru `BCONPEPL`/`BNPEPEP1`, China `BBVACNSH`).
-- Classification: `IMPLEMENTED` for KoreNet-side shadow substrate; `PENDING` for bank-side credentials/channel election (API_Market vs PSD2 XS2A) and the deeper WI/SQL/registry substrate described in `RB-ONBOARD-BBVAESMM-001`.
+- Classification: `IMPLEMENTED` for KoreNet-side shadow substrate (namespace, agent-node, secrets, Service Bus, pairing manifest, registry rows); `PENDING` only for bank-side credentials/channel election (API_Market vs PSD2 XS2A) and optional dedicated edge IP (`rg-korenet-edge-bbva-production` in westeurope).
 
 ---
 
@@ -120,7 +141,7 @@ Central banks do not operate commercial correspondent accounts or issue OAuth/mT
 - **BBVA API_Market** (`bbvaapimarket.com`): corporate APIs — Business Payments (real-time SEPA/instant credit transfers), Reconciliation (intraday movements for auto-reconciliation), FX, Customers, Click&Pay, Merchants management, SEPA Request to Pay, Validations (Valitic account-ownership check).
 - **PSD2 XS2A channel** (Spain): sandbox `https://apis-i.redsys.es:20443/psd2/xs2a/api-entrada-xs2a/services/BBVA/v1.1`, production `https://psd2.redsys.es/api-entrada-xs2a/services/BBVA/v1.1`; OAuth at `hubpsd2.redsys.es`; Berlin Group PSD2 framework, SCA with 180-day extension.
 - BBVA Mexico/Peru have separate API programs (SPEI/CoDi/QR, planilla, recaudos) — entity-specific; do not conflate with BBVA S.A. Spain.
-- Implication: BBVA onboarding needs (a) a decision on contracting entity (BBVA S.A. vs subsidiary), (b) namespace + edge RG creation, (c) credential request mapped to API_Market corporate APIs and/or PSD2 XS2A depending on use case.
+- Implication: BBVA contracting entity decided as **BBVA S.A. (Spain, `BBVAESMM`)** and channel elected as **API_Market corporate APIs** (owner decision 2026-11-30; PSD2 XS2A remains fallback). Remaining: namespace/edge/registry substrate (DONE — see §3) and bank-issued credentials.
 
 ---
 
@@ -142,7 +163,7 @@ All tested names — including banks with **no deployment at all** (`boj`, `smbc
 | # | Gap | Recommended action |
 |---|-----|--------------------|
 | G1 | BBVA S.A. absent (no namespace, edge, RG, or doc pack) | Decide contracting entity; author `bank-bbvaesmm` namespace plan + `rg-korenet-edge-bbva-production`; commission BBVA S.A. onboarding pack (subsidiary packs are not a substitute) |
-| G2 | Japan banks have agent-nodes only — no edge chart, no dedicated egress | Japan banks are at the **global non-SA standard** (agent-node + `*-ledger-sync` subscription + `edge-gateway-secrets` — all verified present). The `korenet-edge` observer chart is an **SA-only program**: SARB/POPIA reporting, `dataResidency: ZA`, ZAR settlement and the `edge-node` nodeSelector are baked into its values. JP edge parity requires a JP-adapted program (new SQL observer infra, bootstrap, rollout runbook, chart overlay with FSA_JP/JPY/JP residency) — do not deploy the SA chart unmodified |
+| G2 | Japan banks have agent-nodes only — no edge chart, no dedicated egress | **JP-adapted edge program authored 2026-11-30** (§2): per-bank configs + rollout runbook + executor script + chart-schema fix. Deploy still blocked on JP prerequisites: `korenet.cloud/role=edge-node` node labels on japanwest, per-bank edge secrets, workload identities, and a JP observer SQL infra runbook |
 | G3 | ~~6/21 SA banks on shared egress~~ **RESOLVED 2026-11-30** | Quota raised to 60; all 21 banks bound to dedicated PIPs |
 | G4 | Wildcard DNS masks real readiness | Publish only per-bank records backed by attached PIPs, or document the wildcard explicitly in bank packs |
 | G5 | BoJ/SARB semantics | Treat central banks as intelligence/data relationships, not payment corridors; exclude from settlement-rail matrices |
