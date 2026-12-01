@@ -209,3 +209,9 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 .vp-ctx/
 .wave26-ctx/
 .wave27-modctx/
+
+# kubectl/live-cluster dumps carry literal env credentials; never commit them
+# (see korenet-vault-errors correlationId 7d2c1a4e-5b3f-4c8a-9e61-2f0b8d4a7c15).
+/deploys_fresh.json
+/deploys*.json
+/*-dump.json
