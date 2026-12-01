@@ -1,5 +1,5 @@
 import json
-from scripts import prepare_mt199, validate_tx
+from Scripts.mt199_sender import prepare_mt199, validate_tx
 
 
 def make_sample_tx(with_signature=False):
