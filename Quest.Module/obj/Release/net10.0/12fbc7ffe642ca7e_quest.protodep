@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Quest.cs \
-obj\Release\net10.0\Protos/QuestGrpc.cs: Protos/quest.proto

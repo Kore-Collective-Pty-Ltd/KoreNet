@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Sentinel.cs \
-obj\Release\net10.0\Protos/SentinelGrpc.cs: Protos/sentinel.proto

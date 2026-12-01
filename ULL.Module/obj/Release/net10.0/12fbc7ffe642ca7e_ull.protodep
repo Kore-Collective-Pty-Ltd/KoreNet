@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Ull.cs \
-obj\Release\net10.0\Protos/UllGrpc.cs: Protos/ull.proto
