@@ -6,6 +6,7 @@ Serves the spec-driven onboarding family:
   RB-ACTIVATE-SBSWSZMB-001  (SBS Bank Eswatini, SBSWSZMB - populate pre-existing EMPTY namespace)
   RB-ONBOARD-SBICSZMX-001   (Standard Bank Eswatini, SBICSZMX)
   RB-ONBOARD-REVOGB21-001   (Revolut Ltd, REVOGB21)
+  RB-ONBOARD-BBVAESMM-001   (Banco Bilbao Vizcaya Argentaria, S.A., BBVAESMM)
 
 Steps (all real, none stubbed):
   1. validate parameters: digest-pinned immutable images, Service Bus FQDN,
@@ -108,6 +109,23 @@ BANKS: dict[str, dict[str, Any]] = {
             "edge.revogb21.production.southafricanorth",
             "bankface.revogb21.production.southafricanorth",
             "korenet.bank-rail.revogb21.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BBVAESMM-001": {
+        "slug": "bbvaesmm", "bic": "BBVAESMM", "bankCode": "BBV",
+        "legalName": "Banco Bilbao Vizcaya Argentaria, S.A.",
+        # westeurope completion runbook - served by rb_onboard_bbvaesmm_001.py,
+        # never by this southafricanorth handler (bank dict kept here so the
+        # shared provisioning/validation helpers resolve runbookId correctly).
+        "externalHandler": True,
+        "namespace": "bank-bbvaesmm", "createNamespace": True,
+        "gatewayHost": "bbvaesmm.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BBVAESMM_SHADOW",
+        "sbSubscription": "bbvaesmm-ledger-sync",
+        "nodeIds": [
+            "edge.bbvaesmm.production.westeurope",
+            "bankface.bbvaesmm.production.westeurope",
+            "korenet.bank-rail.bbvaesmm.production.westeurope",
         ],
     },
 }
@@ -499,6 +517,11 @@ def main() -> int:
     if bank is None:
         emit(runbook_id or "UNKNOWN", "FAILED", correlation_id,
              "runbookId is not a member of the shared onboarding family")
+        return 2
+    if bank.get("externalHandler"):
+        emit(runbook_id, "FAILED", correlation_id,
+             "runbookId is bound to a dedicated handler (see spec scriptPath); "
+             "this shared southafricanorth handler must not run it")
         return 2
     expected_phrase = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
     if os.environ.get("KORENET_CONFIRMATION_PHRASE") != expected_phrase:
