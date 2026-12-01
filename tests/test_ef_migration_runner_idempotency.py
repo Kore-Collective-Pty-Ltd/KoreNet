@@ -140,14 +140,6 @@ def test_parse_sqlserver_script_ordered_with_tables_and_versions():
     assert migrations[1]["tables"] == []
 
 
-def test_parse_postgres_script():
-    migrations = runner.parse_ef_idempotent_script(POSTGRES_SCRIPT)
-    assert len(migrations) == 1
-    assert migrations[0]["id"] == "20260101000000_InitialLedger"
-    assert migrations[0]["version"] == "10.0.0"
-    assert migrations[0]["tables"] == ["public.ledgerentries"]
-
-
 def test_history_table_create_is_not_counted_as_migration_table():
     migrations = runner.parse_ef_idempotent_script(SQLSERVER_SCRIPT)
     for mig in migrations:
@@ -244,11 +236,13 @@ def test_dialect_detection():
         )
         == "sqlserver"
     )
+    # PostgreSQL purged (2180633dc3): a postgres connection string must fail
+    # closed — never classified as a reconcilable dialect.
     assert (
         runner._detect_sql_dialect(
             "Host=pg.example;Port=5432;Database=korenet;Username=u;Password=p"
         )
-        == "postgres"
+        is None
     )
     assert runner._detect_sql_dialect("") is None
 
