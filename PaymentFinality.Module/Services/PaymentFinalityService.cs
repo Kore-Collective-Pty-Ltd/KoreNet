@@ -13,10 +13,10 @@ namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Core implementation of Payment Finality Orchestration.
-    /// 
+    ///
     /// CEO-Level Truth: This is not a payments system. This is a financial truth enforcement system.
     /// Its job is not to move money. Its job is to prevent the company from lying to itself about money.
-    /// 
+    ///
     /// Hard Constraints:
     /// - Never mark a payment successful based on rail alone
     /// - Never allow silent suspense

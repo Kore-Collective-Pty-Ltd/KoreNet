@@ -25,9 +25,13 @@ def _load(name: str, relative: str):
 
 sas = _load("sas_runbooks", "korenet_infrastructure/services/sas_runbooks.py")
 idem = _load("payment_idempotency", "services/shared/payment_idempotency.py")
-produce_script = _load("rb_sas_raw_file_produce_001", "Scripts/rb_sas_raw_file_produce_001.py")
+produce_script = _load(
+    "rb_sas_raw_file_produce_001", "Scripts/rb_sas_raw_file_produce_001.py"
+)
 submit_script = _load("rb_sas_sftp_submit_001", "Scripts/rb_sas_sftp_submit_001.py")
-reconcile_script = _load("rb_sas_sftp_reconcile_001", "Scripts/rb_sas_sftp_reconcile_001.py")
+reconcile_script = _load(
+    "rb_sas_sftp_reconcile_001", "Scripts/rb_sas_sftp_reconcile_001.py"
+)
 status_script = _load("rb_sas_status_check_001", "Scripts/rb_sas_status_check_001.py")
 
 CID = "3f2b8a52-1c7e-4c1a-9a55-6b8e3a1d2c40"
@@ -43,11 +47,19 @@ def layout():
 @pytest.fixture
 def confirmed_layout(layout):
     value = copy.deepcopy(layout)
-    value.update(status="CONFIRMED", providerConfirmed=True, providerConfirmationRef="SAS-SPEC-TEST")
+    value.update(
+        status="CONFIRMED",
+        providerConfirmed=True,
+        providerConfirmationRef="SAS-SPEC-TEST",
+    )
     return value
 
 
-HEADER = {"senderId": "KORENET", "batchReference": "BATCH0001", "valueDate": "2026-11-20"}
+HEADER = {
+    "senderId": "KORENET",
+    "batchReference": "BATCH0001",
+    "valueDate": "2026-11-20",
+}
 
 
 def instruction(**overrides):
@@ -134,8 +146,12 @@ def guard(tmp_path):
 
 def test_raw_file_is_deterministic_fixed_width_and_balanced(layout):
     items = [instruction(), instruction(txid="TX-0002", amount="0.50")]
-    first = sas.produce_raw_file(header=HEADER, instructions=items, layout=layout, correlation_id=CID, live=False)
-    second = sas.produce_raw_file(header=HEADER, instructions=items, layout=layout, correlation_id=CID, live=False)
+    first = sas.produce_raw_file(
+        header=HEADER, instructions=items, layout=layout, correlation_id=CID, live=False
+    )
+    second = sas.produce_raw_file(
+        header=HEADER, instructions=items, layout=layout, correlation_id=CID, live=False
+    )
 
     assert first.content == second.content and first.sha256 == second.sha256
     lines = first.content.decode("ascii").split("\r\n")[:-1]
@@ -151,9 +167,19 @@ def test_raw_file_is_deterministic_fixed_width_and_balanced(layout):
 
 def test_live_output_refused_while_layout_unconfirmed(layout, confirmed_layout):
     with pytest.raises(sas.SasLayoutError, match="LAYOUT_NOT_PROVIDER_CONFIRMED"):
-        sas.produce_raw_file(header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=True)
+        sas.produce_raw_file(
+            header=HEADER,
+            instructions=[instruction()],
+            layout=layout,
+            correlation_id=CID,
+            live=True,
+        )
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=confirmed_layout, correlation_id=CID, live=True
+        header=HEADER,
+        instructions=[instruction()],
+        layout=confirmed_layout,
+        correlation_id=CID,
+        live=True,
     )
     assert raw.manifest["synthetic"] is False
 
@@ -173,14 +199,22 @@ def test_live_output_refused_while_layout_unconfirmed(layout, confirmed_layout):
 def test_invalid_instructions_refused_without_output(layout, overrides, match):
     with pytest.raises(sas.SasInstructionError, match=match):
         sas.produce_raw_file(
-            header=HEADER, instructions=[instruction(**overrides)], layout=layout, correlation_id=CID, live=False
+            header=HEADER,
+            instructions=[instruction(**overrides)],
+            layout=layout,
+            correlation_id=CID,
+            live=False,
         )
 
 
 def test_duplicate_txid_and_amount_overflow_refused(layout):
     with pytest.raises(sas.SasInstructionError, match="duplicate txid"):
         sas.produce_raw_file(
-            header=HEADER, instructions=[instruction(), instruction()], layout=layout, correlation_id=CID, live=False
+            header=HEADER,
+            instructions=[instruction(), instruction()],
+            layout=layout,
+            correlation_id=CID,
+            live=False,
         )
     with pytest.raises(sas.SasInstructionError, match="exceed width"):
         sas.produce_raw_file(
@@ -206,7 +240,11 @@ def test_layout_width_drift_is_rejected(layout):
 
 def _approved(tmp_path, confirmed_layout):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=confirmed_layout, correlation_id=CID, live=True
+        header=HEADER,
+        instructions=[instruction()],
+        layout=confirmed_layout,
+        correlation_id=CID,
+        live=True,
     )
     statement = tmp_path / "statement.pdf"
     statement.write_bytes(b"statement")
@@ -263,16 +301,45 @@ def test_all_gates_pass_only_with_full_evidence(tmp_path, confirmed_layout):
 @pytest.mark.parametrize(
     "mutate, gate",
     [
-        (lambda e, p, ph, pnr: ph.update(v="CONFIRM RUNBOOK EXECUTION: RB-OTHER"), "CONFIRMATION_PHRASE"),
-        (lambda e, p, ph, pnr: e.update({sas.SUBMIT_KILL_SWITCH_ENV: "1"}), "KILL_SWITCH"),
-        (lambda e, p, ph, pnr: pnr.update(ok=True, reason="preflight-explicitly-disabled"), "PNR_PREFLIGHT"),
-        (lambda e, p, ph, pnr: pnr.update(ok=False, reason="killswitch-armed"), "PNR_PREFLIGHT"),
-        (lambda e, p, ph, pnr: e.pop("SAS_TRANSMISSION_ENABLED"), "TRANSMISSION_ENABLED"),
+        (
+            lambda e, p, ph, pnr: ph.update(v="CONFIRM RUNBOOK EXECUTION: RB-OTHER"),
+            "CONFIRMATION_PHRASE",
+        ),
+        (
+            lambda e, p, ph, pnr: e.update({sas.SUBMIT_KILL_SWITCH_ENV: "1"}),
+            "KILL_SWITCH",
+        ),
+        (
+            lambda e, p, ph, pnr: pnr.update(
+                ok=True, reason="preflight-explicitly-disabled"
+            ),
+            "PNR_PREFLIGHT",
+        ),
+        (
+            lambda e, p, ph, pnr: pnr.update(ok=False, reason="killswitch-armed"),
+            "PNR_PREFLIGHT",
+        ),
+        (
+            lambda e, p, ph, pnr: e.pop("SAS_TRANSMISSION_ENABLED"),
+            "TRANSMISSION_ENABLED",
+        ),
         (lambda e, p, ph, pnr: p.update(rawFileSha256="0" * 64), "ARTIFACT_INTEGRITY"),
-        (lambda e, p, ph, pnr: p["executionIntentObject"].update(approvedBy=""), "APPROVAL_ENVELOPE"),
-        (lambda e, p, ph, pnr: p.update(statementEvidenceSha256="f" * 64), "FUNDS_EVIDENCED_BY_STATEMENT"),
-        (lambda e, p, ph, pnr: e.pop("SAS_SFTP_HOST_KEY_SHA256"), "SAS_ENDPOINT_CONFIGURED"),
-        (lambda e, p, ph, pnr: e.pop("SAS_PUBKEY_REGISTRATION_REF"), "SAS_PUBKEY_REGISTERED"),
+        (
+            lambda e, p, ph, pnr: p["executionIntentObject"].update(approvedBy=""),
+            "APPROVAL_ENVELOPE",
+        ),
+        (
+            lambda e, p, ph, pnr: p.update(statementEvidenceSha256="f" * 64),
+            "FUNDS_EVIDENCED_BY_STATEMENT",
+        ),
+        (
+            lambda e, p, ph, pnr: e.pop("SAS_SFTP_HOST_KEY_SHA256"),
+            "SAS_ENDPOINT_CONFIGURED",
+        ),
+        (
+            lambda e, p, ph, pnr: e.pop("SAS_PUBKEY_REGISTRATION_REF"),
+            "SAS_PUBKEY_REGISTERED",
+        ),
     ],
 )
 def test_each_gate_fails_closed(tmp_path, confirmed_layout, mutate, gate):
@@ -292,7 +359,9 @@ def test_each_gate_fails_closed(tmp_path, confirmed_layout, mutate, gate):
     assert [f["gate"] for f in report.failures] == [gate]
 
 
-def test_unconfirmed_layout_and_synthetic_manifest_block_submit(tmp_path, layout, confirmed_layout):
+def test_unconfirmed_layout_and_synthetic_manifest_block_submit(
+    tmp_path, layout, confirmed_layout
+):
     raw, env, params = _approved(tmp_path, confirmed_layout)
     synthetic = dict(raw.manifest, synthetic=True)
     report = sas.evaluate_submit_gates(
@@ -304,7 +373,10 @@ def test_unconfirmed_layout_and_synthetic_manifest_block_submit(tmp_path, layout
         pnr_result=ARMED,
         env=env,
     )
-    assert {f["gate"] for f in report.failures} == {"RAW_LAYOUT_PROVIDER_CONFIRMED", "MANIFEST_NOT_SYNTHETIC"}
+    assert {f["gate"] for f in report.failures} == {
+        "RAW_LAYOUT_PROVIDER_CONFIRMED",
+        "MANIFEST_NOT_SYNTHETIC",
+    }
 
 
 # --------------------------------------------------------------------------- #
@@ -335,7 +407,11 @@ def _submit(sftp, guard, raw):
 
 def test_submit_delivers_once_then_refuses_duplicate(layout, guard):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     sftp = FakeSftp()
     first = _submit(sftp, guard, raw)
@@ -347,7 +423,11 @@ def test_submit_delivers_once_then_refuses_duplicate(layout, guard):
 
 def test_ambiguous_upload_is_unknown_and_never_resent(layout, guard):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     failing = FakeSftp(fail_write=True)
     assert _submit(failing, guard, raw).status == "UNKNOWN"
@@ -358,7 +438,11 @@ def test_ambiguous_upload_is_unknown_and_never_resent(layout, guard):
 
 def test_existing_remote_file_is_never_overwritten(layout, guard):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     sftp = FakeSftp({f"/out/{raw.file_name}": b"someone else's file"})
     result = _submit(sftp, guard, raw)
@@ -368,24 +452,38 @@ def test_existing_remote_file_is_never_overwritten(layout, guard):
 
 def test_degraded_idempotency_and_tampered_content_refused(layout, guard):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     degraded = type("G", (), {"degraded": True})()
     with pytest.raises(sas.SasTransportError, match="idempotency"):
         _submit(FakeSftp(), degraded, raw)
-    tampered = sas.RawFile(raw.file_name, raw.content + b"X", raw.sha256, raw.size, raw.manifest)
+    tampered = sas.RawFile(
+        raw.file_name, raw.content + b"X", raw.sha256, raw.size, raw.manifest
+    )
     with pytest.raises(sas.SasTransportError, match="approved SHA-256"):
         _submit(FakeSftp(), guard, tampered)
 
 
 def test_processing_receipt_leaves_unconfirmed_acks_uninterpreted(layout):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     stem = raw.file_name.rsplit(".", 1)[0]
     sftp = FakeSftp({f"/out/{raw.file_name}": raw.content, f"/in/{stem}.ACK": b"OK"})
     result = sas.verify_processing(
-        sftp=sftp, config=CONFIG, file_name=raw.file_name, expected_sha256=raw.sha256, layout=layout
+        sftp=sftp,
+        config=CONFIG,
+        file_name=raw.file_name,
+        expected_sha256=raw.sha256,
+        layout=layout,
     )
     assert result["outbound"]["integrity"] == "MATCH"
     assert [a["name"] for a in result["acknowledgements"]] == [f"{stem}.ACK"]
@@ -395,16 +493,42 @@ def test_processing_receipt_leaves_unconfirmed_acks_uninterpreted(layout):
 
 def test_reconcile_classifies_without_clearing_unknown(layout):
     raw = sas.produce_raw_file(
-        header=HEADER, instructions=[instruction()], layout=layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=[instruction()],
+        layout=layout,
+        correlation_id=CID,
+        live=False,
     )
     sftp = FakeSftp({f"/out/{raw.file_name}": raw.content})
     records = [
-        {"batchReference": "A", "fileName": raw.file_name, "rawFileSha256": raw.sha256, "status": "DELIVERED"},
-        {"batchReference": "B", "fileName": raw.file_name, "rawFileSha256": raw.sha256, "status": "UNKNOWN"},
-        {"batchReference": "C", "fileName": "MISSING.RAW", "rawFileSha256": raw.sha256, "status": "DELIVERED"},
-        {"batchReference": "D", "fileName": raw.file_name, "rawFileSha256": "0" * 64, "status": "DELIVERED"},
+        {
+            "batchReference": "A",
+            "fileName": raw.file_name,
+            "rawFileSha256": raw.sha256,
+            "status": "DELIVERED",
+        },
+        {
+            "batchReference": "B",
+            "fileName": raw.file_name,
+            "rawFileSha256": raw.sha256,
+            "status": "UNKNOWN",
+        },
+        {
+            "batchReference": "C",
+            "fileName": "MISSING.RAW",
+            "rawFileSha256": raw.sha256,
+            "status": "DELIVERED",
+        },
+        {
+            "batchReference": "D",
+            "fileName": raw.file_name,
+            "rawFileSha256": "0" * 64,
+            "status": "DELIVERED",
+        },
     ]
-    report = sas.reconcile_submissions(sftp=sftp, config=CONFIG, records=records, layout=layout)
+    report = sas.reconcile_submissions(
+        sftp=sftp, config=CONFIG, records=records, layout=layout
+    )
     assert [e["verdict"] for e in report["entries"]] == [
         "CONSISTENT",
         "NEEDS_MANUAL_RECONCILIATION",
@@ -420,13 +544,21 @@ def test_reconcile_classifies_without_clearing_unknown(layout):
 
 def _produce(tmp_path, layout_path=None, extra=()):
     params = {"correlationId": CID, "header": HEADER, "instructions": [instruction()]}
-    argv = ["--params-json", json.dumps(params), "--evidence-dir", str(tmp_path / "raw"), *extra]
+    argv = [
+        "--params-json",
+        json.dumps(params),
+        "--evidence-dir",
+        str(tmp_path / "raw"),
+        *extra,
+    ]
     if layout_path:
         argv += ["--layout", str(layout_path)]
     return produce_script.main(argv)
 
 
-def test_produce_script_writes_artifacts_and_refuses_live(tmp_path, monkeypatch, capsys):
+def test_produce_script_writes_artifacts_and_refuses_live(
+    tmp_path, monkeypatch, capsys
+):
     monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
     assert _produce(tmp_path) == sas.EXIT_OK
     out = tmp_path / "raw" / "BATCH0001"
@@ -437,7 +569,9 @@ def test_produce_script_writes_artifacts_and_refuses_live(tmp_path, monkeypatch,
     assert "korenet-payment-errors" in capsys.readouterr().out
 
 
-def test_submit_script_refuses_by_default_and_delivers_when_fully_gated(tmp_path, monkeypatch, confirmed_layout):
+def test_submit_script_refuses_by_default_and_delivers_when_fully_gated(
+    tmp_path, monkeypatch, confirmed_layout
+):
     monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
     layout_path = tmp_path / "layout.json"
     layout_path.write_text(json.dumps(confirmed_layout))
@@ -446,7 +580,10 @@ def test_submit_script_refuses_by_default_and_delivers_when_fully_gated(tmp_path
     manifest = json.loads((out / "manifest.json").read_text())
 
     _, env, params = _approved(tmp_path, confirmed_layout)
-    params.update(rawFilePath=str(out / manifest["fileName"]), manifestPath=str(out / "manifest.json"))
+    params.update(
+        rawFilePath=str(out / manifest["fileName"]),
+        manifestPath=str(out / "manifest.json"),
+    )
     for key, value in env.items():
         monkeypatch.setenv(key, value)
     sftp = FakeSftp()
@@ -516,17 +653,32 @@ def json_layout():
 @pytest.fixture
 def confirmed_json_layout(json_layout):
     value = copy.deepcopy(json_layout)
-    value.update(status="CONFIRMED", providerConfirmed=True, providerConfirmationRef="SAS-JSON-TEST")
+    value.update(
+        status="CONFIRMED",
+        providerConfirmed=True,
+        providerConfirmationRef="SAS-JSON-TEST",
+    )
     return value
 
 
 def test_json_file_is_deterministic_with_exact_decimal_amounts(json_layout):
-    items = [instruction(onchain=ONCHAIN), instruction(txid="TX-0002", amount="0.5", onchain=ONCHAIN)]
+    items = [
+        instruction(onchain=ONCHAIN),
+        instruction(txid="TX-0002", amount="0.5", onchain=ONCHAIN),
+    ]
     first = sas.produce_transfer_file(
-        header=HEADER, instructions=items, layout=json_layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=items,
+        layout=json_layout,
+        correlation_id=CID,
+        live=False,
     )
     second = sas.produce_json_file(
-        header=HEADER, instructions=items, layout=json_layout, correlation_id=CID, live=False
+        header=HEADER,
+        instructions=items,
+        layout=json_layout,
+        correlation_id=CID,
+        live=False,
     )
 
     assert first.content == second.content and first.content.endswith(b"\n")
@@ -592,7 +744,9 @@ def _json_gate_inputs(tmp_path, confirmed_json_layout, confirmed_layout):
     verification = tmp_path / "onchain.json"
     verification.write_bytes(b'{"verified": true}')
     env["SAS_ONCHAIN_VERIFICATION_PATH"] = str(verification)
-    params["onchainVerificationSha256"] = hashlib.sha256(b'{"verified": true}').hexdigest()
+    params["onchainVerificationSha256"] = hashlib.sha256(
+        b'{"verified": true}'
+    ).hexdigest()
     return produced, env, params
 
 
@@ -611,26 +765,45 @@ def _gates(produced, layout, env, params):
 def test_json_submit_gates_require_onchain_verification_and_layout_match(
     tmp_path, confirmed_json_layout, confirmed_layout
 ):
-    produced, env, params = _json_gate_inputs(tmp_path, confirmed_json_layout, confirmed_layout)
+    produced, env, params = _json_gate_inputs(
+        tmp_path, confirmed_json_layout, confirmed_layout
+    )
     assert _gates(produced, confirmed_json_layout, env, params).passed
 
     tampered = dict(params, onchainVerificationSha256="0" * 64)
-    assert [f["gate"] for f in _gates(produced, confirmed_json_layout, env, tampered).failures] == [
-        "ONCHAIN_EVIDENCE_VERIFIED"
-    ]
+    assert [
+        f["gate"]
+        for f in _gates(produced, confirmed_json_layout, env, tampered).failures
+    ] == ["ONCHAIN_EVIDENCE_VERIFIED"]
     missing = {k: v for k, v in env.items() if k != "SAS_ONCHAIN_VERIFICATION_PATH"}
-    assert [f["gate"] for f in _gates(produced, confirmed_json_layout, missing, params).failures] == [
-        "ONCHAIN_EVIDENCE_VERIFIED"
+    assert [
+        f["gate"]
+        for f in _gates(produced, confirmed_json_layout, missing, params).failures
+    ] == ["ONCHAIN_EVIDENCE_VERIFIED"]
+    assert "LAYOUT_MANIFEST_MATCH" in [
+        f["gate"] for f in _gates(produced, confirmed_layout, env, params).failures
     ]
-    assert "LAYOUT_MANIFEST_MATCH" in [f["gate"] for f in _gates(produced, confirmed_layout, env, params).failures]
 
 
 def test_produce_script_json_format(tmp_path, monkeypatch):
     monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
-    params = {"correlationId": CID, "header": HEADER, "instructions": [instruction(onchain=ONCHAIN)]}
-    argv = ["--params-json", json.dumps(params), "--evidence-dir", str(tmp_path / "raw"), "--format", "json"]
+    params = {
+        "correlationId": CID,
+        "header": HEADER,
+        "instructions": [instruction(onchain=ONCHAIN)],
+    }
+    argv = [
+        "--params-json",
+        json.dumps(params),
+        "--evidence-dir",
+        str(tmp_path / "raw"),
+        "--format",
+        "json",
+    ]
     assert produce_script.main(argv) == sas.EXIT_OK
-    manifest = json.loads((tmp_path / "raw" / "BATCH0001" / "manifest.json").read_text())
+    manifest = json.loads(
+        (tmp_path / "raw" / "BATCH0001" / "manifest.json").read_text()
+    )
     assert manifest["format"] == "json" and manifest["fileName"].endswith(".json")
 
 
@@ -657,7 +830,9 @@ class FakeConnection:
         self.sock = None
 
     def connect(self):
-        self.sock = type("Sock", (), {"getpeercert": lambda _s, binary_form=False: self._der})()
+        self.sock = type(
+            "Sock", (), {"getpeercert": lambda _s, binary_form=False: self._der}
+        )()
 
     def request(self, method, path, headers=None):
         self.requests.append((method, path))
@@ -690,7 +865,12 @@ def _factory(conn, seen=None):
 def test_status_check_refuses_unsafe_inputs(base_url, txid):
     conn = FakeConnection()
     with pytest.raises(sas.SasConfigurationError):
-        sas.fetch_sas_status(txid, base_url=base_url, cert_sha256=CERT_PIN, connection_factory=_factory(conn))
+        sas.fetch_sas_status(
+            txid,
+            base_url=base_url,
+            cert_sha256=CERT_PIN,
+            connection_factory=_factory(conn),
+        )
     assert conn.requests == []
 
 
@@ -698,7 +878,10 @@ def test_status_check_pin_mismatch_aborts_before_request():
     conn = FakeConnection(der=b"attacker-cert")
     with pytest.raises(sas.SasTlsPinMismatch):
         sas.fetch_sas_status(
-            "SAS-7DD8714F4D", base_url="https://172.237.38.157", cert_sha256=CERT_PIN, connection_factory=_factory(conn)
+            "SAS-7DD8714F4D",
+            base_url="https://172.237.38.157",
+            cert_sha256=CERT_PIN,
+            connection_factory=_factory(conn),
         )
     assert conn.requests == [] and conn.closed
 
@@ -718,7 +901,10 @@ def test_status_check_pinned_read_is_self_reported_only():
     assert seen["context"].minimum_version == ssl.TLSVersion.TLSv1_2
     assert result["tlsMode"] == "PINNED" and result["peerCertSha256"] == CERT_PIN
     assert result["body"] == {"status": "PENDING"} and result["httpStatus"] == 200
-    assert result["attestation"] == "PROVIDER_SELF_REPORTED" and result["settlementEvidence"] is False
+    assert (
+        result["attestation"] == "PROVIDER_SELF_REPORTED"
+        and result["settlementEvidence"] is False
+    )
 
 
 def test_status_check_ca_mode_verifies_hostname():
@@ -726,23 +912,55 @@ def test_status_check_ca_mode_verifies_hostname():
 
     seen = {}
     result = sas.fetch_sas_status(
-        "SAS-7DD8714F4D", base_url="https://sasapi.online", connection_factory=_factory(FakeConnection(), seen)
+        "SAS-7DD8714F4D",
+        base_url="https://sasapi.online",
+        connection_factory=_factory(FakeConnection(), seen),
     )
     assert result["tlsMode"] == "CA_VERIFIED"
-    assert seen["context"].check_hostname is True and seen["context"].verify_mode == ssl.CERT_REQUIRED
+    assert (
+        seen["context"].check_hostname is True
+        and seen["context"].verify_mode == ssl.CERT_REQUIRED
+    )
 
 
-def test_status_script_records_evidence_and_refuses_without_config(tmp_path, monkeypatch):
+def test_status_script_records_evidence_and_refuses_without_config(
+    tmp_path, monkeypatch
+):
     monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
-    argv = ["--correlation-id", CID, "--transaction-id", "SAS-7DD8714F4D", "--evidence-dir", str(tmp_path)]
+    argv = [
+        "--correlation-id",
+        CID,
+        "--transaction-id",
+        "SAS-7DD8714F4D",
+        "--evidence-dir",
+        str(tmp_path),
+    ]
     monkeypatch.delenv("SAS_STATUS_BASE_URL", raising=False)
-    assert status_script.main(argv, connection_factory=_factory(FakeConnection())) == sas.EXIT_GATE_REFUSED
+    assert (
+        status_script.main(argv, connection_factory=_factory(FakeConnection()))
+        == sas.EXIT_GATE_REFUSED
+    )
 
     monkeypatch.setenv("SAS_STATUS_BASE_URL", "https://172.237.38.157")
     monkeypatch.setenv("SAS_STATUS_TLS_CERT_SHA256", CERT_PIN)
-    assert status_script.main(argv, connection_factory=_factory(FakeConnection())) == sas.EXIT_OK
+    assert (
+        status_script.main(argv, connection_factory=_factory(FakeConnection()))
+        == sas.EXIT_OK
+    )
     records = list((tmp_path / "SAS-7DD8714F4D").glob("status-*.json"))
-    assert len(records) == 1 and json.loads(records[0].read_text())["attestation"] == "PROVIDER_SELF_REPORTED"
+    assert (
+        len(records) == 1
+        and json.loads(records[0].read_text())["attestation"]
+        == "PROVIDER_SELF_REPORTED"
+    )
 
-    assert status_script.main(argv, connection_factory=_factory(FakeConnection(der=b"x"))) == sas.EXIT_GATE_REFUSED
-    assert status_script.main(argv, connection_factory=_factory(FakeConnection(status=404))) == sas.EXIT_UNKNOWN
+    assert (
+        status_script.main(argv, connection_factory=_factory(FakeConnection(der=b"x")))
+        == sas.EXIT_GATE_REFUSED
+    )
+    assert (
+        status_script.main(
+            argv, connection_factory=_factory(FakeConnection(status=404))
+        )
+        == sas.EXIT_UNKNOWN
+    )

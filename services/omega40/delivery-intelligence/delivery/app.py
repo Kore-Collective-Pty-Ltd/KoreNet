@@ -20,11 +20,7 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .engine import DeliveryEngine
 from .events import EventPublisher
-from .models import (
-    DeliveryReport,
-    DeliverySnapshot,
-    ShipmentView,
-)
+from .models import DeliveryReport, DeliverySnapshot, ShipmentView
 from .persistence import get_store
 from .security import JwtVerifier, LickSigner, SecurityError, new_correlation_id
 from .telemetry import configure_telemetry, instrument_fastapi
