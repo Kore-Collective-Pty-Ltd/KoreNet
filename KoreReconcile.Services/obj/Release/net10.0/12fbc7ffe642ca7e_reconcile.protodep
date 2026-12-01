@@ -1,3 +1,0 @@
-obj\Release\net10.0\Protos/Reconcile.cs \
-obj\Release\net10.0\Protos/ReconcileGrpc.cs: C:/Users/BryanMaiden/.nuget/packages/grpc.tools/2.66.0/build/native/include/google/protobuf/timestamp.proto\
- Protos/reconcile.proto

@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Globalmesh.cs \
-obj\Release\net10.0\Protos/GlobalmeshGrpc.cs: Protos/globalmesh.proto
