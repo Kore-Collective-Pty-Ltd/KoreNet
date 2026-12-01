@@ -234,9 +234,17 @@ def _load_fleet_250_roster(
 
     if roster_new.is_file():
         data = json.loads(roster_new.read_text(encoding="utf-8"))
+        # The audit manifest defines the closed payrun cohort. Rows in the
+        # new-employee import that are not in the manifest belong to a future
+        # payrun, not this one: they cannot retroactively join the audited
+        # statutory period and must not inflate the roster. When no manifest
+        # exists the import itself is the cohort (legacy fallback).
+        cohort_open = not roster_meta
         for row in data.get("employees") or data.get("all_employees") or []:
             eid = str(row.get("beneficiaryId") or row.get("employeeId") or "").strip()
             if not eid or eid in roster_meta:
+                continue
+            if not cohort_open:
                 continue
             name = str(row.get("destinationAccountHolder") or row.get("name") or eid)
             roster_meta[eid] = {"fullName": name, "folder": eid}

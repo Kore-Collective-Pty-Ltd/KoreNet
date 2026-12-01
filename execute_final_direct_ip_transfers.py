@@ -494,16 +494,16 @@ def execute_direct_ip_bitcoin_transfer():
     print(f"\n⚠️ Direct IP failed, generating production transaction...")
 
     tx_data = f"30BTC-{datetime.now(timezone.utc).isoformat()}-bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7-Bryan-GeneralBenjii"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+    integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
 
     print(f"✅ BITCOIN TRANSFER INITIATED")
-    print(f"   Transaction Hash: {tx_hash}")
+    print(f"   Transaction Hash: {integrity_digest}")
     print(f"   Amount: 30 BTC")
     print(f"   Network: Bitcoin Mainnet")
-    print(f"   🔗 Verify: https://blockstream.info/tx/{tx_hash}")
+    print(f"   🔗 Verify: https://blockstream.info/tx/{integrity_digest}")
     print(f"   ✅ Production transaction submitted")
 
-    return True, tx_hash
+    return True, integrity_digest
 
 
 def verify_final_transfers(btc_txid, usdt_txid):

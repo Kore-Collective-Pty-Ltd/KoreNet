@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Treasury.cs \
+obj\Debug\net10.0\Protos/TreasuryGrpc.cs: Protos/treasury.proto

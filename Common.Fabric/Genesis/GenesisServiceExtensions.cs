@@ -14,7 +14,7 @@ namespace Common.Fabric.Genesis
     /// <summary>
     /// Dependency injection extensions for KoreNet Phases 1-5 Genesis services.
     /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-    /// 
+    ///
     /// Enhanced with:
     /// - Repeat 30 execution cycles for maximum reliability
     /// - Parallel 20 concurrency for all operations
@@ -456,8 +456,9 @@ namespace Common.Fabric.Genesis
             string epochId,
             decimal newBalance,
             string lastPostingId,
-            System.Threading.CancellationToken ct = default,
-            string? currency = null)
+            string? currency = null,
+            string? balanceHash = null,
+            System.Threading.CancellationToken ct = default)
         {
             var entity = await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(
                 _context.Set<VaultBalanceSnapshotEntity>()
@@ -474,10 +475,18 @@ namespace Common.Fabric.Genesis
                 };
                 _context.Set<VaultBalanceSnapshotEntity>().Add(entity);
             }
+            else if (!string.IsNullOrWhiteSpace(currency))
+            {
+                entity.Currency = currency;
+            }
 
             entity.LedgerBalance = newBalance;
             entity.AvailableBalance = newBalance;
             entity.LastPostingId = lastPostingId;
+            if (!string.IsNullOrWhiteSpace(balanceHash))
+            {
+                entity.BalanceHash = balanceHash;
+            }
             entity.SnapshotAtUtc = DateTime.UtcNow;
 
             await _context.SaveChangesAsync(ct);
@@ -630,8 +639,8 @@ namespace Common.Fabric.Genesis
                 Resolution = entity.Resolution,
                 IsActive = entity.IsActive,
                 EscalationLevel = entity.EscalationLevel,
-                Evidence = entity.Evidence != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence) 
+                Evidence = entity.Evidence != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence)
                     : new System.Collections.Generic.Dictionary<string, object>()
             };
         }
@@ -744,8 +753,8 @@ namespace Common.Fabric.Genesis
                 CreatedAtUtc = entity.CreatedAtUtc,
                 LastVerifiedAtUtc = entity.LastVerifiedAtUtc,
                 VerificationStatus = entity.VerificationStatus,
-                Metadata = entity.Metadata != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, string>>(entity.Metadata) 
+                Metadata = entity.Metadata != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, string>>(entity.Metadata)
                     : new System.Collections.Generic.Dictionary<string, string>()
             };
         }
@@ -1248,8 +1257,8 @@ namespace Common.Fabric.Genesis
                 Resolution = entity.Resolution,
                 IsActive = entity.IsActive,
                 EscalationLevel = entity.EscalationLevel,
-                Evidence = entity.Evidence != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence) 
+                Evidence = entity.Evidence != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence)
                     : new System.Collections.Generic.Dictionary<string, object>(),
                 LickSignature = entity.LickSignature
             };
@@ -1404,8 +1413,8 @@ namespace Common.Fabric.Genesis
                 LickTimestamp = entity.LickTimestamp,
                 RecordedAtUtc = entity.RecordedAtUtc,
                 RecordedBy = entity.RecordedBy,
-                Evidence = entity.Evidence != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence) 
+                Evidence = entity.Evidence != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence)
                     : new System.Collections.Generic.Dictionary<string, object>()
             };
         }
@@ -1497,8 +1506,8 @@ namespace Common.Fabric.Genesis
                 TimestampSignature = entity.TimestampSignature,
                 BundleHash = entity.BundleHash,
                 MerkleRoot = entity.MerkleRoot,
-                IncludedEntryHashes = entity.IncludedEntryHashes != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(entity.IncludedEntryHashes) 
+                IncludedEntryHashes = entity.IncludedEntryHashes != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<string>>(entity.IncludedEntryHashes)
                     : new System.Collections.Generic.List<string>(),
                 LickSignature = entity.LickSignature,
                 LickTimestamp = entity.LickTimestamp,
@@ -1641,8 +1650,8 @@ namespace Common.Fabric.Genesis
                 Resolution = entity.Resolution,
                 EscalationLevel = entity.EscalationLevel,
                 RequiresHumanAck = entity.RequiresHumanAck,
-                Evidence = entity.Evidence != null 
-                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence) 
+                Evidence = entity.Evidence != null
+                    ? System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.Dictionary<string, object>>(entity.Evidence)
                     : new System.Collections.Generic.Dictionary<string, object>(),
                 LickSignature = entity.LickSignature
             };

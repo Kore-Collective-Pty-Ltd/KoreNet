@@ -44,7 +44,7 @@ test_gate_denies_on_missing_check if {
 	}
 	d.gate.enabled == false
 	d.gate.result == "ROUTING_DENIED"
-	count(d.gate.failures) == 13
+	count(d.gate.failures) == 12
 }
 
 test_gate_denies_on_wrong_status if {

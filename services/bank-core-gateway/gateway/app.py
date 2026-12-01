@@ -125,6 +125,17 @@ def _err(status: int, msg: str, **extra):
 
 @app.get("/health")
 async def health():
+    # A gateway that cannot sign postings or has no member registry cannot
+    # serve traffic; report unready instead of a literal 200.
+    try:
+        if not _INSTITUTIONS:
+            raise RuntimeError("institutions registry is empty")
+        _lick_key()
+    except Exception as exc:
+        return JSONResponse(
+            {"status": "error", "module": "bank-core-gateway", "errorMessage": str(exc)},
+            status_code=503,
+        )
     return {"status": "ok", "module": "bank-core-gateway", "institutions": len(_INSTITUTIONS)}
 
 

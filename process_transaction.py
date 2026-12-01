@@ -74,7 +74,7 @@ class KoreNetTransactionProcessor:
         print("======================================================================")
 
         # Generate transaction hash
-        tx_hash = self.generate_transaction_hash(transfer_data)
+        integrity_digest = self.generate_transaction_hash(transfer_data)
 
         # Create processing stages
         stages = [
@@ -100,7 +100,7 @@ class KoreNetTransactionProcessor:
         print("======================================================================")
 
         # Create transaction receipt
-        receipt = self.create_transaction_receipt(transfer_data, tx_hash)
+        receipt = self.create_transaction_receipt(transfer_data, integrity_digest)
         return receipt
 
     def generate_transaction_hash(self, transfer_data):
@@ -108,14 +108,14 @@ class KoreNetTransactionProcessor:
         hash_input = (
             f"{transfer_data['transfer_id']}{transfer_data['amount']}{int(time.time())}"
         )
-        tx_hash = hashlib.sha256(hash_input.encode()).hexdigest()
-        return f"0x{tx_hash[:64]}"
+        integrity_digest = hashlib.sha256(hash_input.encode()).hexdigest()
+        return f"0x{integrity_digest[:64]}"
 
-    def create_transaction_receipt(self, transfer_data, tx_hash):
+    def create_transaction_receipt(self, transfer_data, integrity_digest):
         """Create comprehensive transaction receipt"""
 
         receipt = {
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "transfer_id": transfer_data["transfer_id"],
             "block_number": 65432109,
             "confirmation_time": datetime.now().isoformat(),

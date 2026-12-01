@@ -177,6 +177,9 @@ public sealed class KrptConfigDriftWorker14Tests
         public List<(string Topic, JsonElement Payload)> Events { get; } = [];
         public bool FailDelivery { get; set; }
 
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();

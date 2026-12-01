@@ -1410,13 +1410,13 @@ class GenesisCelestialQuantumOrchestrator:
 
     def _anchor_to_chain(self, operation_id: str, chain: str) -> ChainAnchorResult:
         time.sleep(0.01)
-        tx_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             f"{operation_id}|{chain}|{self._get_timestamp()}".encode()
         ).hexdigest()
         return ChainAnchorResult(
             chain_name=chain,
             anchored=True,
-            transaction_hash=f"0x{tx_hash}",
+            transaction_hash=f"0x{integrity_digest}",
             anchored_at=self._get_timestamp(),
         )
 

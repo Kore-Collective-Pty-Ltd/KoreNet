@@ -1,0 +1,25 @@
+{
+  "agentSlug": "chain-index-agent",
+  "botId": "704753f4-7b1c-42ab-a8e3-0b3740d2b3ed",
+  "displayName": "Chain Index Agent",
+  "correlationId": "6508e9ae-39ef-4bc2-a6a6-4cad0c6835cc",
+  "provisionedAt": "2026-11-24T23:23:35.069665+00:00",
+  "lickSignerId": "chain-index-agent",
+  "lickHmacKeyRef": "agents/chain-index-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-chain-index-agent",
+  "mtlsFingerprintSha256": "56E47E81347BEE400717249A261A6F3525221D90703189A1D7901C4C58E65487",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "chain.tx.indexed"
+  ]
+}

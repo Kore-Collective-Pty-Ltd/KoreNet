@@ -1,0 +1,310 @@
+{
+  "namespace": "korenet-servicebus",
+  "topic": "usettl-member-events",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "sentAtUtc": "2026-11-29T15:19:43Z",
+  "messageCount": 75,
+  "deduplication": "messageId=eventId; topic requiresDuplicateDetection (PT10M window)",
+  "messages": [
+    {
+      "messageId": "3844e08c-28bc-5a56-a3ac-9b33a7129471",
+      "bankNodeId": "abn-amro"
+    },
+    {
+      "messageId": "58baba05-960f-51a2-a925-8f9980ca9834",
+      "bankNodeId": "absa"
+    },
+    {
+      "messageId": "811972ef-4161-52c3-9f3a-e59ce8421a05",
+      "bankNodeId": "absa-uganda"
+    },
+    {
+      "messageId": "fc86f5ed-5336-561b-9c69-2bfb9b1da207",
+      "bankNodeId": "adcb"
+    },
+    {
+      "messageId": "a2e39768-faff-564f-be53-d332493b2201",
+      "bankNodeId": "african-bank"
+    },
+    {
+      "messageId": "03ba9f33-1db5-5ba7-91d8-cbe3aff64707",
+      "bankNodeId": "bangladesh-bank"
+    },
+    {
+      "messageId": "c42624b7-2995-5c2a-ab80-627c378a8e7f",
+      "bankNodeId": "bank-of-america"
+    },
+    {
+      "messageId": "4dbfc832-f09f-53d3-98c9-85be46237631",
+      "bankNodeId": "bank-of-ceylon-london"
+    },
+    {
+      "messageId": "852b70b2-1d7f-5d41-b1bc-380cf6381445",
+      "bankNodeId": "bank-of-uganda"
+    },
+    {
+      "messageId": "37a240f5-aef4-5856-9955-c79322f17c90",
+      "bankNodeId": "barclays"
+    },
+    {
+      "messageId": "8adf670b-ea13-591a-8674-4fc535f69ea5",
+      "bankNodeId": "bidvest"
+    },
+    {
+      "messageId": "b0c9701d-365e-5f50-bb95-91b4321161d8",
+      "bankNodeId": "bni"
+    },
+    {
+      "messageId": "2df65377-126e-509e-bb0a-b7f1d6b8136b",
+      "bankNodeId": "bny-mellon"
+    },
+    {
+      "messageId": "7c6e6f5b-5ebf-5508-8818-5ea3f55719ef",
+      "bankNodeId": "bochk"
+    },
+    {
+      "messageId": "06d3c705-76f1-5524-95af-27076ebc508a",
+      "bankNodeId": "boj"
+    },
+    {
+      "messageId": "418beb79-3be4-5c94-b3a2-36b4c1363b48",
+      "bankNodeId": "capital-one"
+    },
+    {
+      "messageId": "98934d8d-b6b4-5d79-b267-449a63dded66",
+      "bankNodeId": "capitec"
+    },
+    {
+      "messageId": "6ff94893-3ba9-54c1-bd6c-8280290b40aa",
+      "bankNodeId": "central-bank-eswatini"
+    },
+    {
+      "messageId": "d33ecb8b-4b67-54bd-828c-88ad72067b0a",
+      "bankNodeId": "central-bank-oman"
+    },
+    {
+      "messageId": "ea97526e-61b0-5377-8600-b5cd4be8662b",
+      "bankNodeId": "central-bank-uae"
+    },
+    {
+      "messageId": "02114cc3-c22a-52a2-8d35-5184ae7ab912",
+      "bankNodeId": "charles-schwab"
+    },
+    {
+      "messageId": "9800077e-d2bb-5ae4-8e7f-85212509607f",
+      "bankNodeId": "citibank"
+    },
+    {
+      "messageId": "1a1e71c8-a3c5-5fed-8180-326ca300ee7b",
+      "bankNodeId": "clearbank-europe"
+    },
+    {
+      "messageId": "4ca56f6b-d23b-5b40-b02b-63851449c71e",
+      "bankNodeId": "de-nederlandse-bank"
+    },
+    {
+      "messageId": "ddd7219e-60d0-5aa2-8a9a-9fd36cd07e1f",
+      "bankNodeId": "deutsche-bank"
+    },
+    {
+      "messageId": "c00814aa-12f0-5300-9a06-76b37bb50543",
+      "bankNodeId": "deutsche-bank-deutdeff"
+    },
+    {
+      "messageId": "6fe6820f-e336-5388-a20d-5085c43e09ab",
+      "bankNodeId": "deutsche-bundesbank"
+    },
+    {
+      "messageId": "13696b51-3596-586c-a24a-f3cc2bae9700",
+      "bankNodeId": "dev-bank-maldives"
+    },
+    {
+      "messageId": "c27a7818-f583-5698-884a-bef4ff8e99f5",
+      "bankNodeId": "discovery"
+    },
+    {
+      "messageId": "410f272f-089a-5a82-83a8-633ddbd0e061",
+      "bankNodeId": "ecb"
+    },
+    {
+      "messageId": "470389db-aab2-55d3-9cf7-95ac4d1598f1",
+      "bankNodeId": "emirates-nbd"
+    },
+    {
+      "messageId": "25ca43b3-69d8-5769-80fb-28d53a36e71e",
+      "bankNodeId": "federal-reserve"
+    },
+    {
+      "messageId": "2999a2bf-7072-54f3-b2b7-ba48c1b4b194",
+      "bankNodeId": "first-abu-dhabi"
+    },
+    {
+      "messageId": "bb50e340-3fca-58d5-8347-93e70694ad93",
+      "bankNodeId": "fnb"
+    },
+    {
+      "messageId": "de9fda6f-737e-567f-b99e-ae58e2978838",
+      "bankNodeId": "global-bank-commerce"
+    },
+    {
+      "messageId": "1d7e3cbb-f060-570b-b290-7bc7829ac356",
+      "bankNodeId": "goldman-sachs"
+    },
+    {
+      "messageId": "fba9bd3d-a8b8-5985-bf9b-39cb5c2ea68e",
+      "bankNodeId": "grindrod"
+    },
+    {
+      "messageId": "4c9317f6-ed79-5a0a-b536-503003fc3dbe",
+      "bankNodeId": "hamilton-reserve"
+    },
+    {
+      "messageId": "cc9be6c8-b3a8-5a93-8353-dea0b270e4ab",
+      "bankNodeId": "hsbc"
+    },
+    {
+      "messageId": "7abe7a04-7eb3-5340-bf2a-f52a420cc4a5",
+      "bankNodeId": "hsbc-uk"
+    },
+    {
+      "messageId": "97f57428-0b9b-5739-87ee-632180523e73",
+      "bankNodeId": "idbi"
+    },
+    {
+      "messageId": "9c91e6b9-9a78-561c-81c6-71c3a6c9ff4c",
+      "bankNodeId": "ing"
+    },
+    {
+      "messageId": "05f4c652-8218-5d12-ae0c-d94ea6a1ffe6",
+      "bankNodeId": "investec"
+    },
+    {
+      "messageId": "25242427-87e9-5a86-b638-1d511770744e",
+      "bankNodeId": "ithala"
+    },
+    {
+      "messageId": "04f59ac7-bb17-5f30-81e4-cfa9dfbe9939",
+      "bankNodeId": "jpmorgan"
+    },
+    {
+      "messageId": "e4ac8ff2-debb-595e-91a6-79f69ed0a36c",
+      "bankNodeId": "lgt"
+    },
+    {
+      "messageId": "574482cb-6cff-5458-8131-3725e6f26316",
+      "bankNodeId": "lloyds-uk"
+    },
+    {
+      "messageId": "af54cc39-6f42-56f7-854d-41c95ce115a4",
+      "bankNodeId": "macquarie"
+    },
+    {
+      "messageId": "7b63261a-1ef8-5177-a10c-731250c5a180",
+      "bankNodeId": "mercantile"
+    },
+    {
+      "messageId": "12882a20-5e6b-5fa2-bc02-e3c0bd535631",
+      "bankNodeId": "metrobank"
+    },
+    {
+      "messageId": "8a8a3a9b-0ea3-546f-bdc9-60a462398dc7",
+      "bankNodeId": "modhumoti"
+    },
+    {
+      "messageId": "e66f3605-8ffe-515e-891e-9464a5009322",
+      "bankNodeId": "morgan-stanley"
+    },
+    {
+      "messageId": "84877c7c-9b3c-5235-9c6a-a64e1fc56733",
+      "bankNodeId": "nedbank"
+    },
+    {
+      "messageId": "ddb045a4-1fca-5887-b1e5-157879f3881c",
+      "bankNodeId": "pnc"
+    },
+    {
+      "messageId": "2bcf7967-c15a-5445-bec2-3242bca64b05",
+      "bankNodeId": "postbank"
+    },
+    {
+      "messageId": "2d3a94d1-adf4-569e-833b-a30f1b98a9ca",
+      "bankNodeId": "rabobank"
+    },
+    {
+      "messageId": "4999356a-b0f9-541e-9eae-6f8fc575a040",
+      "bankNodeId": "rbc"
+    },
+    {
+      "messageId": "b9157fc0-bb0b-57e8-b1c8-93a5de816168",
+      "bankNodeId": "revolut"
+    },
+    {
+      "messageId": "7771106a-b84c-5618-8e39-6f49bf945dc3",
+      "bankNodeId": "rmb"
+    },
+    {
+      "messageId": "4b79f23e-b8b9-5fe2-ba9a-8a880f465149",
+      "bankNodeId": "sarb"
+    },
+    {
+      "messageId": "81723274-7b9c-5b34-a893-b8dd7f2ee3b8",
+      "bankNodeId": "sasfin"
+    },
+    {
+      "messageId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
+      "bankNodeId": "smbc"
+    },
+    {
+      "messageId": "684d2377-0a21-5451-a373-54b4b0c61ba9",
+      "bankNodeId": "sohar-international"
+    },
+    {
+      "messageId": "36a402ec-9e32-5ac4-b987-d1ec75ab6cb5",
+      "bankNodeId": "stanbic-uganda"
+    },
+    {
+      "messageId": "4cb72138-a4e6-5f1a-ba6b-9fc210508c41",
+      "bankNodeId": "standard-bank-eswatini"
+    },
+    {
+      "messageId": "9751cc15-46de-5162-b46c-37272791733d",
+      "bankNodeId": "standardbank"
+    },
+    {
+      "messageId": "8170f977-fdd7-511e-bda6-8104e426aec4",
+      "bankNodeId": "state-street"
+    },
+    {
+      "messageId": "00c9e13f-066a-5c07-b572-4aa33ba688f6",
+      "bankNodeId": "td-bank"
+    },
+    {
+      "messageId": "38bfe40f-a48d-5a4c-b4bd-4589f17369fa",
+      "bankNodeId": "truist"
+    },
+    {
+      "messageId": "9a4aff44-8e1b-5e08-957e-e5b91effa768",
+      "bankNodeId": "tymebank"
+    },
+    {
+      "messageId": "f46dffad-d8c4-5ba9-9532-9ebb35bccde8",
+      "bankNodeId": "ubank"
+    },
+    {
+      "messageId": "48650f43-429a-5c2d-ac6f-ed74e0debd12",
+      "bankNodeId": "us-bancorp"
+    },
+    {
+      "messageId": "367d928e-1a12-5f96-9d81-cb6dd350943b",
+      "bankNodeId": "wells-fargo"
+    },
+    {
+      "messageId": "254c84da-0004-5879-a806-9531e611e442",
+      "bankNodeId": "zerobank"
+    },
+    {
+      "messageId": "82c1c460-3ccd-5069-be33-65d9fd42ecb8",
+      "bankNodeId": "zurich-cantonal-bank"
+    }
+  ]
+}

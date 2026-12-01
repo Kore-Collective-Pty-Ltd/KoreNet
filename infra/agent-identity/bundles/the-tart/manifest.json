@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/the-tart/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-tart",
-  "mtlsFingerprintSha256": "FB50599DA1F1736104EED67C466A39F4225EE5D78DADBF1E10D1EB50D5D47C14",
+  "mtlsFingerprintSha256": "9DE7D53D24D2A6292A33A9388EAFDE6D916C93740C0B469703E2AC45B765A148",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

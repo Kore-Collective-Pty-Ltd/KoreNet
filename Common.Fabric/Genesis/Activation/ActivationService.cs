@@ -17,7 +17,7 @@ namespace Common.Fabric.Genesis.Activation
     /// <summary>
     /// Phase 2: Activation Service
     /// Version: 7.7.7 - Celestial Apex Sovereign Quantum Audit Global Omega Prime Infinity Primeval Grandmaster World Expert Military
-    /// 
+    ///
     /// Provides:
     /// - Activation state machine: GENESIS_LOCKED -> ACTIVATION_PENDING -> ACTIVE
     /// - Vault Posting Engine with debit/credit admissibility
@@ -331,7 +331,7 @@ namespace Common.Fabric.Genesis.Activation
                 await _repository.InsertPostingAsync(posting, ct);
 
                 // Update balance snapshot
-                await _repository.UpdateBalanceSnapshotAsync(request.VaultId, request.EpochId, newBalance, postingId, ct);
+                await _repository.UpdateBalanceSnapshotAsync(request.VaultId, request.EpochId, newBalance, postingId, request.Currency, posting.Hash, ct);
 
                 await _auditTrail.LogAsync("VaultPosting.Posted", new
                 {
@@ -402,7 +402,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var snapshot = await _repository.GetBalanceSnapshotAsync(vaultId, epochId, ct);
-            
+
             if (snapshot == null)
             {
                 // Return empty snapshot for new vaults
@@ -524,7 +524,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var pendingPostings = await _repository.GetPendingPostingsAsync(vaultId, epochId, ct);
-            
+
             foreach (var posting in pendingPostings)
             {
                 var delay = DateTime.UtcNow - posting.PostedAtUtc;
@@ -578,7 +578,7 @@ namespace Common.Fabric.Genesis.Activation
             CancellationToken ct = default)
         {
             var driftInfo = await _repository.GetLedgerDriftAsync(vaultId, epochId, ct);
-            
+
             if (driftInfo != null && Math.Abs(driftInfo.DriftAmount) > _config.LedgerDriftThreshold)
             {
                 var alert = new SentinelObserverAlert
@@ -699,7 +699,7 @@ namespace Common.Fabric.Genesis.Activation
         Task InsertPostingAsync(VaultPostingEntry posting, CancellationToken ct = default);
         Task<VaultPostingEntry?> GetLastPostingAsync(string vaultId, string epochId, CancellationToken ct = default);
         Task<VaultBalanceSnapshot?> GetBalanceSnapshotAsync(string vaultId, string epochId, CancellationToken ct = default);
-        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, CancellationToken ct = default, string? currency = null);
+        Task UpdateBalanceSnapshotAsync(string vaultId, string epochId, decimal newBalance, string lastPostingId, string? currency = null, string? balanceHash = null, CancellationToken ct = default);
         Task<List<VaultPostingEntry>> GetPostingHistoryAsync(string vaultId, string epochId, int limit = 100, CancellationToken ct = default);
     }
 

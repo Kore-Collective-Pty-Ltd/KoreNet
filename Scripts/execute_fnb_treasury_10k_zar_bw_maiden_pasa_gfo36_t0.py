@@ -42,17 +42,18 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
-from korenet_api_connect import ensure_api_reachable, resolve_api_base, stop_port_forward  # noqa: E402
+import requests  # noqa: E402
+from korenet_api_connect import (  # noqa: E402
+    ensure_api_reachable,
+    resolve_api_base,
+    stop_port_forward,
+)
 from korenet_lick_client import (  # noqa: E402
     apply_lick_headers,
     load_dotenv,
     post_json_headers_and_data,
     try_load_production_lick_key,
 )
-from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
-
-import requests  # noqa: E402
-
 from payment_idempotency import (  # noqa: E402
     DuplicateSubmission,
     IndeterminateSubmission,
@@ -60,6 +61,8 @@ from payment_idempotency import (  # noqa: E402
     payment_post,
     wire_idempotency_key,
 )
+
+from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
 RUNBOOK_ID = "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0"
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -104,11 +107,9 @@ def _payment_identity() -> Tuple[str, Dict[str, Any]]:
     }
     return pid, inst
 
+
 EVIDENCE_DIR = (
-    REPO_ROOT
-    / "deployments"
-    / "sovereign_evidence"
-    / "fnb_treasury_bw_maiden_10k_pasa"
+    REPO_ROOT / "deployments" / "sovereign_evidence" / "fnb_treasury_bw_maiden_10k_pasa"
 )
 
 # GFO-36 core (ops 1-36 only). PASA node-desk cross uses pasa/nodedesk/crossing/confirm (not GFO op 39).
@@ -140,7 +141,9 @@ def _is_local_api_base(api_base: str) -> bool:
 
 def _accepted_confirmations() -> Tuple[str, ...]:
     phrases = [CONFIRMATION_PHRASE]
-    phrases.extend(f"CONFIRM RUNBOOK EXECUTION: {alias}" for alias in CORRELATION_ALIASES)
+    phrases.extend(
+        f"CONFIRM RUNBOOK EXECUTION: {alias}" for alias in CORRELATION_ALIASES
+    )
     return tuple(phrases)
 
 
@@ -198,7 +201,9 @@ def production_auth_env_status() -> Dict[str, bool]:
     }
 
 
-def _headers(correlation_id: str, token: Optional[str], *, allow_override: bool) -> Dict[str, str]:
+def _headers(
+    correlation_id: str, token: Optional[str], *, allow_override: bool
+) -> Dict[str, str]:
     h = {
         "Content-Type": "application/json",
         "X-Correlation-Id": correlation_id,
@@ -367,7 +372,13 @@ def run_gfo36(
             results.append(entry)
             continue
 
-        resp = _req(api_base, "POST", f"/api/v1/gfo/execute-operation/{op_num}", headers, payload)
+        resp = _req(
+            api_base,
+            "POST",
+            f"/api/v1/gfo/execute-operation/{op_num}",
+            headers,
+            payload,
+        )
         entry.update(
             {
                 "status": "COMPLETED" if resp.get("ok") else "FAILED",
@@ -377,7 +388,9 @@ def run_gfo36(
         )
         results.append(entry)
 
-    pasa_cross = run_pasa_node_desk_cross(api_base, headers, kore_id, uetr, dry_run=dry_run)
+    pasa_cross = run_pasa_node_desk_cross(
+        api_base, headers, kore_id, uetr, dry_run=dry_run
+    )
 
     return {
         "totalOperations": 36,
@@ -537,7 +550,7 @@ def poll_gl_posted(
         checks.append(check)
         if check["ok"] and check["found"] and check["glPosted"]:
             return {
-                "verified": False,
+                "verified": True,
                 "attempts": idx,
                 "checks": checks,
                 "last": check,
@@ -584,8 +597,12 @@ def process_pasa_rtc_bank_rail(
     )
     pacs_body = pacs_resp.get("body") if isinstance(pacs_resp.get("body"), dict) else {}
     pacs_data = pacs_body.get("data") if isinstance(pacs_body, dict) else {}
-    message_id = (pacs_data or {}).get("messageId", "") if isinstance(pacs_data, dict) else ""
-    pacs008_xml = (pacs_data or {}).get("xmlContent", "") if isinstance(pacs_data, dict) else ""
+    message_id = (
+        (pacs_data or {}).get("messageId", "") if isinstance(pacs_data, dict) else ""
+    )
+    pacs008_xml = (
+        (pacs_data or {}).get("xmlContent", "") if isinstance(pacs_data, dict) else ""
+    )
 
     if not pacs_resp.get("ok"):
         fail_gate(
@@ -738,7 +755,9 @@ def record_settlement_and_post_gl(
         execute_payload,
         use_lick=True,
     )
-    execute_body = execute_resp.get("body") if isinstance(execute_resp.get("body"), dict) else {}
+    execute_body = (
+        execute_resp.get("body") if isinstance(execute_resp.get("body"), dict) else {}
+    )
     execute_data = execute_body.get("data") if isinstance(execute_body, dict) else {}
     settlement_id = ""
     if isinstance(execute_data, dict):
@@ -763,7 +782,9 @@ def record_settlement_and_post_gl(
         {"uetr": uetr},
         use_lick=False,
     )
-    gl_body = gl_post_resp.get("body") if isinstance(gl_post_resp.get("body"), dict) else {}
+    gl_body = (
+        gl_post_resp.get("body") if isinstance(gl_post_resp.get("body"), dict) else {}
+    )
 
     if not gl_post_resp.get("ok"):
         # Legacy route on TransferExecutionController (SettlementController DI fails in prod).
@@ -776,7 +797,11 @@ def record_settlement_and_post_gl(
             use_lick=False,
         )
         gl_post_resp = fallback
-        gl_body = gl_post_resp.get("body") if isinstance(gl_post_resp.get("body"), dict) else {}
+        gl_body = (
+            gl_post_resp.get("body")
+            if isinstance(gl_post_resp.get("body"), dict)
+            else {}
+        )
 
     if not gl_post_resp.get("ok"):
         already_posted = (
@@ -960,7 +985,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
     try:
         if args.rectify:
-            from rectify_fnb_treasury_10k_bw_maiden_sovereign import main as rectify_main
+            from rectify_fnb_treasury_10k_bw_maiden_sovereign import (
+                main as rectify_main,
+            )
 
             rid = args.correlation_id or "SOV-FNB-BW-10K-REPAIR-ALL"
             rectify_argv = ["--correlation-id", rid]
@@ -980,14 +1007,23 @@ def main(argv: Optional[List[str]] = None) -> int:
             try_load_production_lick_key(REPO_ROOT)
             if production_mode:
                 auth_status = production_auth_env_status()
-                if not auth_status["lickKeyConfigured"] or not auth_status["jwtAvailable"]:
+                if (
+                    not auth_status["lickKeyConfigured"]
+                    or not auth_status["jwtAvailable"]
+                ):
                     fail_gate("AUTH_REQUIRED", auth_status)
-            use_sov = args.use_sovereign_stack or _env_truthy("KORENET_SOVEREIGN_STACK_OVERRIDE")
+            use_sov = args.use_sovereign_stack or _env_truthy(
+                "KORENET_SOVEREIGN_STACK_OVERRIDE"
+            )
             if use_sov:
                 os.environ.setdefault("KORENET_SOVEREIGN_STACK_OVERRIDE", "1")
                 os.environ.setdefault("FOURONE7_REQUIRE_SOVEREIGN_STACK", "1")
-            allow_override = use_sov or _env_truthy("KORENET_SOVEREIGN_OVERRIDE_ALLOWED")
-            headers = _headers(correlation_id, _jwt_token(), allow_override=allow_override)
+            allow_override = use_sov or _env_truthy(
+                "KORENET_SOVEREIGN_OVERRIDE_ALLOWED"
+            )
+            headers = _headers(
+                correlation_id, _jwt_token(), allow_override=allow_override
+            )
             api_base, probe = ensure_api_reachable(
                 resolve_api_base(args.api_base), headers, auto_port_forward=False
             )
@@ -1120,12 +1156,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             else {"skipped": True, "dryRun": True}
         )
 
-        gfo36 = run_gfo36(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
+        gfo36 = run_gfo36(
+            api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run
+        )
         if production_mode or not args.godmode_synthetic:
-            pasa = run_pasa_payment_via_api(api_base, headers, kore_id, uetr, dry_run=dry_run)
+            pasa = run_pasa_payment_via_api(
+                api_base, headers, kore_id, uetr, dry_run=dry_run
+            )
         else:
             pasa = run_pasa_payment_godmode(dry_run=dry_run)
-        kip = run_kip_workflow(api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run)
+        kip = run_kip_workflow(
+            api_base, headers, correlation_id, kore_id, uetr, dry_run=dry_run
+        )
 
         report = build_report(
             mode="dry-run" if dry_run else "execute",
@@ -1141,8 +1183,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         report["productionMode"] = production_mode
         report["syntheticGodmode"] = bool(args.godmode_synthetic)
         report["sovereignOverrideHeadersEnabled"] = (
-            (not production_mode) or allow_override_headers
-        )
+            not production_mode
+        ) or allow_override_headers
 
         if not dry_run:
             pasa_status = (pasa or {}).get("status", "")
@@ -1187,7 +1229,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "confirmationPhrase": CONFIRMATION_PHRASE,
                 "powershell": (
                     f'$env:KORENET_RUNBOOK_CONFIRMATION="{CONFIRMATION_PHRASE}"; '
-                    f'python Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py '
+                    f"python Scripts/execute_fnb_treasury_10k_zar_bw_maiden_pasa_gfo36_t0.py "
                     f"--execute --correlation-id {correlation_id}"
                 ),
             }
@@ -1207,7 +1249,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             payload = json.loads(str(exc))
         except Exception:
-            payload = {"success": False, "failGate": "UNKNOWN", "details": {"error": str(exc)}}
+            payload = {
+                "success": False,
+                "failGate": "UNKNOWN",
+                "details": {"error": str(exc)},
+            }
         print(json.dumps(payload, indent=2))
         return 2
     finally:

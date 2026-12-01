@@ -7,6 +7,8 @@ acquisition-bond:
 afri-commodity-nexus:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -285,6 +287,8 @@ afri-commodity-nexus:
 afri-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -826,6 +830,8 @@ africa-dashboard:
 alie:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -1600,6 +1606,8 @@ banking-module:
 benjii-allocation:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -1725,6 +1733,8 @@ benjii-allocation:
 benjii-commandcenter:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -2171,6 +2181,8 @@ benjii-frontend:
 binance:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -2298,6 +2310,8 @@ bitcoin-service:
 bitcoinservice:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -2585,6 +2599,8 @@ bitcoinservice:
 bonds:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3136,6 +3152,8 @@ bridge-bsc-polygon:
 bridge-deployment:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3261,6 +3279,8 @@ bridge-deployment:
 bridge-eth-btc:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3539,6 +3559,8 @@ bridge-eth-btc:
 bridge-tron-eth:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -3817,6 +3839,8 @@ bridge-tron-eth:
 bullion-backed-carbon:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -4095,6 +4119,8 @@ bullion-backed-carbon:
 carbon-credits:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -4373,6 +4399,8 @@ carbon-credits:
 cardcorrespondence:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -4629,6 +4657,8 @@ cardcorrespondence:
 cardprocessor:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -4911,6 +4941,8 @@ cardprocessor:
 cardtokenvault:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -5193,6 +5225,8 @@ cardtokenvault:
 certifications:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -5476,6 +5510,8 @@ certifications:
 chain-deployment:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -5872,6 +5908,8 @@ command-dashboard:
 community-projects-tax:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -6150,6 +6188,8 @@ community-projects-tax:
 deploy-job:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -6559,6 +6599,8 @@ dex2:
 diamond-certification:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -6837,6 +6879,8 @@ diamond-certification:
 digitalbridge:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -7120,6 +7164,8 @@ digitalbridge:
 emirates-islamic-bank-module:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -7395,6 +7441,8 @@ emirates-islamic-bank-module:
 energy-credits:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -8246,6 +8294,8 @@ extensions:
 flashloan-service:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -8624,6 +8674,8 @@ flashmint:
 form-43-101:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -8902,6 +8954,8 @@ form-43-101:
 frontliners:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -9185,6 +9239,8 @@ frontliners:
 fux-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -9467,6 +9523,8 @@ genesis-reconcile:
 gfv-tokens:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10003,6 +10061,8 @@ globalmesh-dashboard:
 globalpassport:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10286,6 +10346,8 @@ globalpassport:
 gold-tourism:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10564,6 +10626,8 @@ gold-tourism:
 governance-dashboard:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10674,6 +10738,8 @@ governance-dashboard:
 grafana-dashboard:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -10958,6 +11024,8 @@ grandmaster:
 green-bonds:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -11354,6 +11422,8 @@ gssc:
 help-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -12162,6 +12232,8 @@ inspectorgadget:
 iot-rfid-tracking:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -12440,6 +12512,8 @@ iot-rfid-tracking:
 itt:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -13000,6 +13074,8 @@ itt-dashboard:
 jurist:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -13283,6 +13359,8 @@ jurist:
 kcsa:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -13828,6 +13906,8 @@ kesf:
 kip:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -14335,7 +14415,6 @@ kore-jpm-simulator-multiverse:
     periodSeconds: 30
     successThreshold: 1
     timeoutSeconds: 1
-  nameOverride: praetor
   readinessProbe:
     failureThreshold: 3
     httpGet:
@@ -14429,6 +14508,8 @@ kbtcnode:
 korecardgateway:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -14940,6 +15021,8 @@ korecrm:
 koredex:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -15234,6 +15317,8 @@ koredex:
 koreexchange:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -15517,6 +15602,8 @@ koreexchange:
 korefleet:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -16050,6 +16137,8 @@ korepaymentmirror:
 korevirtualcardmanager:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -16306,6 +16395,8 @@ korevirtualcardmanager:
 kraken:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -16431,6 +16522,8 @@ kraken:
 morrison:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -16855,6 +16948,8 @@ network-token-service:
 nft:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -16980,6 +17075,8 @@ nft:
 nomfc-community:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -17257,6 +17354,8 @@ nomfc-community:
 nvidiaaifoundry-integration:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -17543,6 +17642,8 @@ nvidiaaifoundry-integration:
 okx:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -17930,6 +18031,8 @@ onofframp:
 payblockx:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -18451,6 +18554,8 @@ paylocksx:
 paystack:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -18734,6 +18839,8 @@ paystack:
 physical-storage-network:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -19012,6 +19119,8 @@ physical-storage-network:
 rememberme:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -19295,6 +19404,8 @@ rememberme:
 revolut:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -19578,6 +19689,8 @@ revolut:
 rrr:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -19872,6 +19985,8 @@ rrr:
 sahara:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -20155,6 +20270,8 @@ sahara:
 skr-issuance:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -20432,6 +20549,8 @@ skr-issuance:
 smartcity:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -20714,6 +20833,8 @@ smartcity:
 spot-commodity-exchange:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -20992,6 +21113,8 @@ spot-commodity-exchange:
 stablecoin:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -21282,6 +21405,8 @@ stripehook:
 sustainable-gold:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -21658,6 +21783,8 @@ toggle-management:
 token-launch:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -21783,6 +21910,8 @@ token-launch:
 tokenization:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -22183,6 +22312,8 @@ ual:
 ucc:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -22471,6 +22602,8 @@ ucc:
 ufg:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -22759,6 +22892,8 @@ ufg:
 usa:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -22884,6 +23019,8 @@ usa:
 vale:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:

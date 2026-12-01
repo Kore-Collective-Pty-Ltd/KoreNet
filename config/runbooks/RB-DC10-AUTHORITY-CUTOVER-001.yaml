@@ -1,0 +1,74 @@
+runbookId: RB-DC10-AUTHORITY-CUTOVER-001
+version: "1.0.0"
+status: ACTIVE
+amendedBy: owner-directive-2026-11-30  # coordinator bound; promoted from PENDING_IMPLEMENTATION
+title: DC10 Application Cutover - PG to SQL Authority Switch with Write Severance
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DC10-AUTHORITY-CUTOVER-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  mutatesWriterAuthority: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  failClosed: true
+  zeroAutomaticRetries: true
+  ambiguousOutcomeIsTerminal: true
+
+# Phased cutover of writer authority from POSTGRESQL:korenetprog to
+# SQL:korenet-sql for the declared domains, executed strictly through the
+# credentialed DC10 control endpoint. Every phase must return schema-valid
+# PASS evidence bound to tenantId + correlationId + the exact requested
+# domain set before the next phase is invoked.
+cutover:
+  controlEndpointEnv: DC10_CONTROL_ENDPOINT   # credential-free https URL
+  authorizationEnv: DC10_CONTROL_AUTHORIZATION
+  domains: [PAYMENT_LIFECYCLE, SETTLEMENT_STATE, LEDGER_ENTRIES, RECONCILIATION_STATE]
+  phases:
+    cutover: [validate, stage-rollback, freeze, final-sync, reconcile, flip, burn-in]
+    rollback: [validate, rollback-freeze, reverse-sync, reconcile, restore-authority, resume-postgres]
+  phaseGates:
+    validate: [authorizationVerified, pnrAllowed, killSwitchClear, backupVerified,
+               schemaVerified, phase2Verified, exclusiveLeaseHeld, durableCheckpointVerified]
+    freeze: [allWritersQuiesced, inFlightMutations==0, settleWindowSeconds>=60]
+    reconcile: [driftRows==0, unresolvedDifferences==0, financialReconciliationPassed]
+    burn-in: [observedSeconds>=burnInMinutes*60, dataLossFindings==0, postgresReadOnly, rollbackVerified]
+
+requiredParameters:
+  - tenantId
+  - correlationId
+  - idempotencyKey
+  - domains
+  - burnInMinutes
+  - backupEvidenceSha256
+  - schemaReadinessEvidenceSha256
+  - phase2SeveranceEvidenceId
+  - expectedRegistrySha256
+  - executionIntentObject
+
+optionalParameters:
+  - mode   # 'cutover' (default) or 'rollback'
+
+implementation:
+  executionPath: in-process-dc10-cutover-coordinator
+  modules:
+    - Tools/runbook-executor/src/dc10CutoverCoordinator.ts
+    - Tools/runbook-executor/src/dc10AuthorityCutoverRunbook.ts
+    - Tools/runbook-executor/src/dc10SqlWriterControl.ts
+    - Tools/runbook-executor/src/dc10FinalSync.ts
+  dispatcherBound: true
+
+failureHandling:
+  onAmbiguousMutation: TERMINAL_NO_RETRY_NO_AUTO_UNFREEZE
+  onHttpFailure: TERMINAL_REQUIRES_RECONCILIATION
+  onRedirect: PROHIBITED
+
+evidence:
+  emits:
+    - per-phase PASS records with evidenceSha256
+    - DC10_PHASE_REQUESTED / DC10_PHASE_VERIFIED audit events
+    - DC10_EXECUTION_UNRESOLVED on terminal failure

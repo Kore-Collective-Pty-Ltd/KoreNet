@@ -216,8 +216,24 @@ namespace PaymentFinality.Module.Services
 
             result.EntityFound = true;
             result.KoreId = entity.KoreId;
-            var evidence = BuildEvidence(input);
             var koreId = entity.KoreId;
+
+            // Terminal rows are the honest record of non-settlement. A terminal
+            // state is not part of the linear chain (Rank == -1), so without this
+            // guard the walk below would treat the row as pre-chain and resurrect
+            // it — fabricating progression on a payment that can never settle.
+            // Fail closed: never re-project a terminated payment.
+            if (PaymentFinalityStates.IsTerminalState(entity.CurrentState))
+            {
+                result.BlockReason = $"payment is terminated ({entity.CurrentState}) — terminal rows are never re-projected";
+                result.FinalState = entity.CurrentState;
+                _logger.LogWarning(
+                    "RTN finality projection refused for {KoreId}: row is in terminal state {State}",
+                    koreId, entity.CurrentState);
+                return result;
+            }
+
+            var evidence = BuildEvidence(input);
 
             // TRUTH CONTROL: RTN-observed evidence is recorded as independent
             // settlement-evidence facts — never collapsed into "settled".

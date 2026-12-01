@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Onofframp.cs \
+obj\Release\net10.0\Protos/OnofframpGrpc.cs: Protos/onofframp.proto

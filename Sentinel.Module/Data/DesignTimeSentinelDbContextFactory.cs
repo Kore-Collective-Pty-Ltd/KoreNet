@@ -11,7 +11,8 @@ public class DesignTimeSentinelDbContextFactory : IDesignTimeDbContextFactory<Se
         var optionsBuilder = new DbContextOptionsBuilder<SentinelDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("SENTINEL_MODULE_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseKoreDb(connectionString);
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel"));
         return new SentinelDbContext(optionsBuilder.Options);
     }
 }

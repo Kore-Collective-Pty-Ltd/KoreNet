@@ -95383,6 +95383,18 @@ items:
             value: /host-to-host/iso20022/status/{uetr}
           - name: StandardBankApi__UseSovereignStack
             value: "true"
+          - name: CAPITEC_ISO20022_LIVE
+            value: "true"
+          - name: CapitecApi__Iso20022Live
+            value: "true"
+          - name: CapitecApi__Iso20022Scope
+            value: payments accounts host_to_host
+          - name: CapitecApi__Iso20022InitiatePath
+            value: /host-to-host/iso20022/pain001
+          - name: CapitecApi__H2H__Pain001Path
+            value: /host-to-host/iso20022/pain001
+          - name: CapitecApi__Iso20022StatusPath
+            value: /host-to-host/iso20022/status/{uetr}
           - name: STANDARD_BANK_OPERATIONAL_TREASURY_ACCOUNT
             value: "051001645723"
           - name: FOURONE7_DISPATCH_CHANNEL

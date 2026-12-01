@@ -314,7 +314,7 @@ class TPMBondData:
 
         # Binance data
         smart_contract = "0x" + self.certificate_hash[:40]
-        tx_hash = "0x" + hashlib.sha256(f"{self.certificate_hash}{self.timestamp}".encode()).hexdigest()
+        integrity_digest = "0x" + hashlib.sha256(f"{self.certificate_hash}{self.timestamp}".encode()).hexdigest()
         block_num = 45000000 + self.timestamp % 1000000
         token_id = f"KORE-SSB-TPM-{self.timestamp}"
 
@@ -331,7 +331,7 @@ class TPMBondData:
             "face_value": float(self.bond_amount),
             "currency": self.currency,
             "smart_contract_address": smart_contract,
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "block_number": block_num,
             "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,

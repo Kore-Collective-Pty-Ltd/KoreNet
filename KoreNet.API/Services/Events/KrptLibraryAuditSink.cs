@@ -25,7 +25,7 @@ public sealed class KrptLibraryAuditSink(IEventPublisher publisher) : IKrptLibra
                 source = "krpt-library",
                 triggerId = audit.TriggerId,
                 organizationId = audit.OrganizationId,
-                itemReference = audit.SubjectReference,
+                itemReference = audit.ItemReference,
                 reportedBy = audit.SourceSystem,
                 severity = refused ? "MEDIUM" : "INFO",
                 status = audit.Status,

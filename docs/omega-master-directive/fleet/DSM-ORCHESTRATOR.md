@@ -43,6 +43,28 @@
 - 70 raised to floor-2; 195 singletons annotated; 1 quorum flag; 0 scale-to-zero
   or suspend-on-idle fields existed in the DSMs (verified — none present).
 
+## Campaign status — closeout (2026-11-29)
+
+**Status: closeout.** The DSM redundancy/singleton/instruction posture above is
+now part of a converged fleet rollout rather than a pending desired-state-only
+change. The campaign register is `CONSOLIDATED-GAPS.md`; its end-state split is
+authoritative. Current state relevant to DSM operations:
+
+- **Converged/closed:** omega-engine `0.2.0-full-caps` rollout with scale-control
+  wiring; payment-truth store volume wiring; wave30 fleet convergence at
+  337/337 deployments on the corrected digest with 0 CrashLoopBackOff; GitOps
+  re-enabled and final state `sync=Synced health=Healthy`.
+- **In-flight acceptance:** deployment evidence records the standalone module
+  images rebuilt net10 and rolled with 20/20 rollouts / 29/29 pods healthy, but
+  final owner acceptance/digest confirmation remains a closeout action.
+- **Still owner/external gated:** credential rotation + coordinated git-history
+  scrub; CSRB ZAR 1B re-attestation; production `settlement_transactions`
+  SPENDABLE-row review/signoff; real external bank transports/endpoints;
+  residual desk topology, agent-grant, and repair-scope decisions.
+
+This closeout does **not** relax the human-only scale-down marker, singleton
+annotations, or quorum/fencing requirements. Those controls remain binding.
+
 ## Unresolved / owner decisions
 - Bank agent-node singletons (32+3): uplift to 2 requires fencing design —
   flagged, not lifted.

@@ -4923,6 +4923,25 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY services/shared/omegafinal_product_fabric.v1.json ./services/shared/omegafinal_product_fabric.v1.json
 # COPY services/swift-gpi-oracle/k8s.yaml ./services/swift-gpi-oracle/k8s.yaml
 # COPY symbolic/core/koreid_display_service.py ./symbolic/core/koreid_display_service.py
+# COPY config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml ./config/runbooks/RB-K777-DEPLOY-CARD-CONTROL.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml ./config/runbooks/RB-K777-DEPLOY-CRM-CONTROL-CENTRE.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml ./config/runbooks/RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-KCM1.yaml ./config/runbooks/RB-K777-DEPLOY-KCM1.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-KCM2.yaml ./config/runbooks/RB-K777-DEPLOY-KCM2.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-NCD.yaml ./config/runbooks/RB-K777-DEPLOY-NCD.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-PAYROLL-WORKFLOW.yaml
+# COPY config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml ./config/runbooks/RB-K777-DEPLOY-TREASURY-WORKFLOW.yaml
+# COPY config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml ./config/runbooks/RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC.yaml
+# COPY config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml ./config/runbooks/RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL.yaml
+# COPY config/runbooks/RB-K777-PAYROLL-RELEASE.yaml ./config/runbooks/RB-K777-PAYROLL-RELEASE.yaml
+# COPY config/runbooks/RB-K777-PAYROLL-RESERVE.yaml ./config/runbooks/RB-K777-PAYROLL-RESERVE.yaml
+# COPY config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml ./config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml
+# COPY config/runbooks/RB-K777-ROLLBACK.yaml ./config/runbooks/RB-K777-ROLLBACK.yaml
+# COPY config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml ./config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml
+# COPY config/runbooks/RB-K777-TREASURY-RESERVE.yaml ./config/runbooks/RB-K777-TREASURY-RESERVE.yaml
+# COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
+# COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
+# COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -4948,7 +4967,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).

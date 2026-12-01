@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Data.SqlClient;
 
 using System.Globalization;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace KoreNet.Governance.Providers;
 
@@ -14,19 +13,11 @@ internal static class SqlGovernanceCompatibility
         string relation,
         CancellationToken ct = default)
     {
-        var cacheKey = SchemaCacheKey(connectionString, "rel", null, relation);
-        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
-        {
-            return cached;
-        }
-
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(ct);
-            var exists = await RelationExistsAsync(conn, relation, ct);
-            KoreDb.CacheSchemaCheck(cacheKey, exists);
-            return exists;
+            return await RelationExistsAsync(conn, relation, ct);
         }
         catch (Exception ex)
         {
@@ -34,13 +25,6 @@ internal static class SqlGovernanceCompatibility
             return false;
         }
     }
-
-    /// <summary>
-    /// Schema-check cache key for callers that hold only a connection string, so a cached
-    /// answer skips opening a connection. Failed checks are never cached.
-    /// </summary>
-    internal static string SchemaCacheKey(string connectionString, string kind, string? schema, string table, string? column = null)
-        => $"gov:{StringComparer.Ordinal.GetHashCode(connectionString):x8}|{kind}|{schema ?? "*"}|{table}|{column}";
 
     public static async Task<decimal> QueryVaultBalanceAsync(
         string connectionString,
@@ -51,7 +35,7 @@ internal static class SqlGovernanceCompatibility
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(ct);
 
             if (!await RelationExistsAsync(conn, "vault_balances", ct))
@@ -62,11 +46,11 @@ internal static class SqlGovernanceCompatibility
 
             var balanceExpression = await ResolveVaultBalanceExpressionAsync(conn, logger, ct);
             var orderColumn = await ResolveVaultBalanceOrderColumnAsync(conn, ct);
-            var sql = $"SELECT {balanceExpression} FROM vault_balances WHERE vault_id = @vaultId AND currency = @currency ORDER BY {orderColumn} DESC LIMIT 1";
+            var sql = $"SELECT TOP 1 {balanceExpression} FROM vault_balances WHERE vault_id = @vaultId AND currency = @currency ORDER BY {orderColumn} DESC";
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            cmd.AddParam("@vaultId", vaultId);
-            cmd.AddParam("@currency", currency);
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@vaultId", vaultId);
+            cmd.Parameters.AddWithValue("@currency", currency);
             var result = await cmd.ExecuteScalarAsync(ct);
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -86,7 +70,7 @@ internal static class SqlGovernanceCompatibility
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(ct);
 
             if (!await RelationExistsAsync(conn, "vault_balances", ct))
@@ -98,13 +82,8 @@ internal static class SqlGovernanceCompatibility
             var balanceExpression = await ResolveVaultBalanceExpressionAsync(conn, logger, ct);
             var sql = $"SELECT COALESCE(SUM({balanceExpression}), 0) FROM vault_balances WHERE currency = @currency";
 
-            var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
             var hasVaultType = vaultTypes is { Count: > 0 } && await ColumnExistsAsync(conn, "vault_balances", "vault_type", ct);
-            if (hasVaultType && isSqlServer)
-            {
-                sql += $" AND vault_type IN ({string.Join(", ", vaultTypes!.Select((_, i) => $"@vaultType{i}"))})";
-            }
-            else if (hasVaultType)
+            if (hasVaultType)
             {
                 sql += " AND vault_type = ANY(@vaultTypes)";
             }
@@ -113,16 +92,11 @@ internal static class SqlGovernanceCompatibility
                 logger.LogDebug("Governance compatibility: vault_balances.vault_type not found; skipping vault type filter");
             }
 
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            cmd.AddParam("@currency", currency);
-            if (hasVaultType && isSqlServer)
+            await using var cmd = new SqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("@currency", currency);
+            if (hasVaultType)
             {
-                var i = 0;
-                foreach (var vt in vaultTypes!) cmd.AddParam($"@vaultType{i++}", vt);
-            }
-            else if (hasVaultType)
-            {
-                cmd.AddParam("@vaultTypes", vaultTypes!.ToArray());
+                cmd.Parameters.AddWithValue("@vaultTypes", vaultTypes!.ToArray());
             }
 
             var result = await cmd.ExecuteScalarAsync(ct);
@@ -136,7 +110,7 @@ internal static class SqlGovernanceCompatibility
     }
 
     private static async Task<string> ResolveVaultBalanceExpressionAsync(
-        DbConnection conn,
+        SqlConnection conn,
         ILogger logger,
         CancellationToken ct)
     {
@@ -191,7 +165,7 @@ internal static class SqlGovernanceCompatibility
         return "0";
     }
 
-    private static async Task<string> ResolveVaultBalanceOrderColumnAsync(DbConnection conn, CancellationToken ct)
+    private static async Task<string> ResolveVaultBalanceOrderColumnAsync(SqlConnection conn, CancellationToken ct)
     {
         if (await ColumnExistsAsync(conn, "vault_balances", "updated_at", ct))
         {
@@ -211,63 +185,34 @@ internal static class SqlGovernanceCompatibility
         return "vault_id";
     }
 
-    private static Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
-        => KoreDb.RelationExistsAsync(conn, null, relation, ct);
-
-    private static Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
-        => KoreDb.ColumnExistsAsync(conn, null, table, column, ct);
-
-    /// <summary>
-    /// Extracts FROM/JOIN/INTO/UPDATE table refs from a SQL statement and returns
-    /// true when any of them is missing from the active database. Under SqlServer the
-    /// korenet_fabric schema map applies (public -> fabric, unqualified -> fabric);
-    /// unqualified names are checked across all schemas. Lets callers
-    /// fail closed quietly on tables that were never created/migrated.
-    /// </summary>
-    public static async Task<bool> MissingRelationAsync(
-        DbConnection conn, string sql, ILogger logger, CancellationToken ct = default)
+    private static async Task<bool> RelationExistsAsync(SqlConnection conn, string relation, CancellationToken ct)
     {
-        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
-        foreach (System.Text.RegularExpressions.Match m in
-                 System.Text.RegularExpressions.Regex.Matches(
-                     sql, @"(?:FROM|JOIN|INTO|UPDATE)\s+(?:(\w+)\.)?(\w+)",
-                     System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-        {
-            var schema = m.Groups[1].Success ? m.Groups[1].Value : null;
-            var table = m.Groups[2].Value;
-            if (string.Equals(schema, "information_schema", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(schema, "sys", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(schema, "pg_catalog", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+        await using var cmd = new SqlCommand("SELECT CASE WHEN OBJECT_ID(@relation) IS NOT NULL OR OBJECT_ID(@qualifiedRelation) IS NOT NULL THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END", conn);
+        cmd.Parameters.AddWithValue("@relation", relation);
+        cmd.Parameters.AddWithValue("@qualifiedRelation", $"dbo.{relation}");
+        var result = await cmd.ExecuteScalarAsync(ct);
+        return result is bool exists && exists;
+    }
 
-            string? checkSchema = !isSqlServer ? schema
-                : schema is null || string.Equals(schema, "public", StringComparison.OrdinalIgnoreCase)
-                    ? "fabric" : schema;
-            if (string.Equals(checkSchema, "pg_catalog", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(checkSchema, "information_schema", StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            if (!await KoreDb.RelationExistsAsync(conn, checkSchema, table, ct))
-            {
-                logger.LogDebug(
-                    "Governance compatibility: {Schema}.{Table} not found; returning safe default",
-                    checkSchema ?? "*", table);
-                return true;
-            }
-        }
-
-        return false;
+    private static async Task<bool> ColumnExistsAsync(SqlConnection conn, string table, string column, CancellationToken ct)
+    {
+        await using var cmd = new SqlCommand(
+            "SELECT CAST(CASE WHEN EXISTS (" +
+            "SELECT 1 FROM information_schema.columns " +
+            "WHERE table_name = @table AND column_name = @column " +
+            "AND table_schema <> 'information_schema') THEN 1 ELSE 0 END AS bit)",
+            conn);
+        cmd.Parameters.AddWithValue("@table", table);
+        cmd.Parameters.AddWithValue("@column", column);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        return result is bool exists && exists;
     }
 }
 
 /// <summary>
-/// Azure SQL-backed implementation of all governance data provider interfaces.
+/// PostgreSQL-backed implementation of all governance data provider interfaces.
 /// Queries real ledger, vault, treasury, corridor, compliance, exposure, and settlement data
-/// from the KoreNetProd Azure SQL database. No stubs — all queries hit real tables.
+/// from the KoreNet PostgreSQL database. No stubs — all queries hit real tables.
 /// Version 7.7.7 — Full production governance data providers.
 /// </summary>
 public sealed class SqlLiquidityProvider : ILiquidityProvider
@@ -293,7 +238,7 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
         var hqla = await SqlGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "HQLA" }, ct);
         var netOutflows = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM projected_outflows WHERE currency = @currency AND horizon_days <= 30",
-            ("@currency", currency));
+            new SqlParameter("@currency", currency));
         return netOutflows > 0 ? hqla / netOutflows : 1.0m;
     }
 
@@ -302,8 +247,8 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
         _logger.LogDebug("LiquidityProvider: Querying pool balance for {PoolId} {Currency}", poolId, currency);
         return await QueryDecimalAsync(
             "SELECT COALESCE(balance, 0) FROM liquidity_pools WHERE pool_id = @poolId AND currency = @currency",
-            ("@poolId", poolId),
-            ("@currency", currency));
+            new SqlParameter("@poolId", poolId),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<bool> IsLiquidityBandWithinThresholdAsync(string currency, decimal amount, CancellationToken ct = default)
@@ -313,18 +258,14 @@ public sealed class SqlLiquidityProvider : ILiquidityProvider
         return totalLiquidity > 0 && amount <= totalLiquidity * 0.10m;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -351,18 +292,18 @@ public sealed class SqlReserveProvider : IReserveProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(balance, 0) FROM reserve_pools WHERE pool_id = @poolId AND currency = @currency",
-            ("@poolId", reservePoolId),
-            ("@currency", currency));
+            new SqlParameter("@poolId", reservePoolId),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetReserveRatioAsync(string currency, CancellationToken ct = default)
     {
         var reserves = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(balance), 0) FROM reserve_pools WHERE currency = @currency",
-            ("@currency", currency));
+            new SqlParameter("@currency", currency));
         var obligations = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 1) FROM outstanding_obligations WHERE currency = @currency",
-            ("@currency", currency));
+            new SqlParameter("@currency", currency));
         return obligations > 0 ? reserves / obligations : 1.0m;
     }
 
@@ -371,8 +312,8 @@ public sealed class SqlReserveProvider : IReserveProvider
         var vaultBalance = await SqlGovernanceCompatibility.QueryVaultBalanceAsync(_connectionString, _logger, vaultId, currency, ct);
         var reserveBacking = await QueryDecimalAsync(
             "SELECT COALESCE(backing_amount, 0) FROM vault_reserve_backing WHERE vault_id = @vaultId AND currency = @currency",
-            ("@vaultId", vaultId),
-            ("@currency", currency));
+            new SqlParameter("@vaultId", vaultId),
+            new SqlParameter("@currency", currency));
         return reserveBacking >= vaultBalance;
     }
 
@@ -380,22 +321,18 @@ public sealed class SqlReserveProvider : IReserveProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(collateral_value, 0) FROM collateral_vaults WHERE vault_id = @vaultId AND currency = @currency",
-            ("@vaultId", collateralVaultId),
-            ("@currency", currency));
+            new SqlParameter("@vaultId", collateralVaultId),
+            new SqlParameter("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -427,33 +364,29 @@ public sealed class SqlTreasuryRulesProvider : ITreasuryRulesProvider
     public async Task<decimal> GetTreasuryLimitAsync(string operationType, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(max_amount, 0) FROM treasury_policy_limits WHERE operation_type = @opType AND currency = @currency AND is_active = true ORDER BY effective_from DESC LIMIT 1",
-            ("@opType", operationType),
-            ("@currency", currency));
+            "SELECT TOP 1 COALESCE(max_amount, 0) FROM treasury_policy_limits WHERE operation_type = @opType AND currency = @currency AND is_active = 1 ORDER BY effective_from DESC",
+            new SqlParameter("@opType", operationType),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<bool> IsStrategicCapitalUseAlignedAsync(string operationType, string currency, decimal amount, CancellationToken ct = default)
     {
         var aligned = await QueryDecimalAsync(
-            "SELECT COUNT(*) FROM strategic_capital_allocations WHERE operation_type = @opType AND currency = @currency AND allocated_amount >= @amount AND is_active = true",
-            ("@opType", operationType),
-            ("@currency", currency),
-            ("@amount", amount));
+            "SELECT COUNT(*) FROM strategic_capital_allocations WHERE operation_type = @opType AND currency = @currency AND allocated_amount >= @amount AND is_active = 1",
+            new SqlParameter("@opType", operationType),
+            new SqlParameter("@currency", currency),
+            new SqlParameter("@amount", amount));
         return aligned > 0;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -480,8 +413,8 @@ public sealed class SqlCorridorPolicyProvider : ICorridorPolicyProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND currency = @currency AND status = 'ACTIVE'",
-            ("@code", corridorCode),
-            ("@currency", currency));
+            new SqlParameter("@code", corridorCode),
+            new SqlParameter("@currency", currency));
         return count > 0;
     }
 
@@ -489,38 +422,34 @@ public sealed class SqlCorridorPolicyProvider : ICorridorPolicyProvider
     {
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND status = 'PAUSED'",
-            ("@code", corridorCode));
+            new SqlParameter("@code", corridorCode));
         return count > 0;
     }
 
     public async Task<bool> IsCorridorProtectedAsync(string corridorCode, CancellationToken ct = default)
     {
         var count = await QueryDecimalAsync(
-            "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND is_protected = true",
-            ("@code", corridorCode));
+            "SELECT COUNT(*) FROM corridors WHERE corridor_code = @code AND is_protected = 1",
+            new SqlParameter("@code", corridorCode));
         return count > 0;
     }
 
     public async Task<decimal> GetCorridorLimitAsync(string corridorCode, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(max_transaction_amount, 0) FROM corridors WHERE corridor_code = @code AND currency = @currency ORDER BY updated_at DESC LIMIT 1",
-            ("@code", corridorCode),
-            ("@currency", currency));
+            "SELECT TOP 1 COALESCE(max_transaction_amount, 0) FROM corridors WHERE corridor_code = @code AND currency = @currency ORDER BY updated_at DESC",
+            new SqlParameter("@code", corridorCode),
+            new SqlParameter("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -550,10 +479,10 @@ public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvide
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM sanctions_list WHERE " +
-            "(counterparty_id = @cpId OR bic_code = @bic OR country_code = @country) AND is_active = true",
-            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            ("@bic", (object?)counterpartyBic ?? DBNull.Value),
-            ("@country", (object?)counterpartyCountry ?? DBNull.Value));
+            "(counterparty_id = @cpId OR bic_code = @bic OR country_code = @country) AND is_active = 1",
+            new SqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            new SqlParameter("@bic", (object?)counterpartyBic ?? DBNull.Value),
+            new SqlParameter("@country", (object?)counterpartyCountry ?? DBNull.Value));
         return count > 0;
     }
 
@@ -561,8 +490,8 @@ public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvide
     {
         if (string.IsNullOrEmpty(corridorCode)) return false;
         var count = await QueryDecimalAsync(
-            "SELECT COUNT(*) FROM prohibited_corridors WHERE corridor_code = @code AND is_active = true",
-            ("@code", corridorCode));
+            "SELECT COUNT(*) FROM prohibited_corridors WHERE corridor_code = @code AND is_active = 1",
+            new SqlParameter("@code", corridorCode));
         return count > 0;
     }
 
@@ -572,9 +501,9 @@ public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvide
             return 0m;
 
         return await QueryDecimalAsync(
-            "SELECT COALESCE(risk_score, 0) FROM aml_risk_scores WHERE (counterparty_id = @cpId OR kore_id = @koreId) ORDER BY assessed_at DESC LIMIT 1",
-            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            ("@koreId", (object?)koreId ?? DBNull.Value));
+            "SELECT TOP 1 COALESCE(risk_score, 0) FROM aml_risk_scores WHERE (counterparty_id = @cpId OR kore_id = @koreId) ORDER BY assessed_at DESC",
+            new SqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            new SqlParameter("@koreId", (object?)koreId ?? DBNull.Value));
     }
 
     public async Task<bool> IsOnWatchlistAsync(string? counterpartyId, string? counterpartyName, CancellationToken ct = default)
@@ -583,24 +512,20 @@ public sealed class SqlSanctionsComplianceProvider : ISanctionsComplianceProvide
             return false;
 
         var count = await QueryDecimalAsync(
-            "SELECT COUNT(*) FROM watchlist_entries WHERE (counterparty_id = @cpId OR counterparty_name = @name) AND is_active = true",
-            ("@cpId", (object?)counterpartyId ?? DBNull.Value),
-            ("@name", (object?)counterpartyName ?? DBNull.Value));
+            "SELECT COUNT(*) FROM watchlist_entries WHERE (counterparty_id = @cpId OR counterparty_name = @name) AND is_active = 1",
+            new SqlParameter("@cpId", (object?)counterpartyId ?? DBNull.Value),
+            new SqlParameter("@name", (object?)counterpartyName ?? DBNull.Value));
         return count > 0;
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -627,30 +552,30 @@ public sealed class SqlExposureProvider : IExposureProvider
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 0) FROM active_exposures WHERE counterparty_id = @cpId AND currency = @currency",
-            ("@cpId", counterpartyId),
-            ("@currency", currency));
+            new SqlParameter("@cpId", counterpartyId),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetCounterpartyExposureLimitAsync(string counterpartyId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(max_exposure, 0) FROM counterparty_limits WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true",
-            ("@cpId", counterpartyId),
-            ("@currency", currency));
+            "SELECT COALESCE(max_exposure, 0) FROM counterparty_limits WHERE counterparty_id = @cpId AND currency = @currency AND is_active = 1",
+            new SqlParameter("@cpId", counterpartyId),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetSystemicExposureAsync(string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
             "SELECT COALESCE(SUM(amount), 0) FROM active_exposures WHERE currency = @currency",
-            ("@currency", currency));
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetSystemicExposureLimitAsync(string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(max_systemic_exposure, 0) FROM systemic_limits WHERE currency = @currency AND is_active = true",
-            ("@currency", currency));
+            "SELECT COALESCE(max_systemic_exposure, 0) FROM systemic_limits WHERE currency = @currency AND is_active = 1",
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetCapitalAdequacyRatioAsync(string currency, CancellationToken ct = default)
@@ -658,38 +583,34 @@ public sealed class SqlExposureProvider : IExposureProvider
         var capital = await SqlGovernanceCompatibility.QueryVaultBalanceSumAsync(_connectionString, _logger, currency, new[] { "CAPITAL", "TIER1", "TIER2" }, ct);
         var riskWeightedAssets = await QueryDecimalAsync(
             "SELECT COALESCE(SUM(risk_weighted_amount), 1) FROM risk_weighted_assets WHERE currency = @currency",
-            ("@currency", currency));
+            new SqlParameter("@currency", currency));
         return riskWeightedAssets > 0 ? capital / riskWeightedAssets : 1.0m;
     }
 
     public async Task<decimal> GetCreditLineAvailableAsync(string counterpartyId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(available_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true ORDER BY updated_at DESC LIMIT 1",
-            ("@cpId", counterpartyId),
-            ("@currency", currency));
+            "SELECT TOP 1 COALESCE(available_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = 1 ORDER BY updated_at DESC",
+            new SqlParameter("@cpId", counterpartyId),
+            new SqlParameter("@currency", currency));
     }
 
     public async Task<decimal> GetCreditLineLimitAsync(string counterpartyId, string currency, CancellationToken ct = default)
     {
         return await QueryDecimalAsync(
-            "SELECT COALESCE(max_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = true ORDER BY updated_at DESC LIMIT 1",
-            ("@cpId", counterpartyId),
-            ("@currency", currency));
+            "SELECT TOP 1 COALESCE(max_amount, 0) FROM credit_lines WHERE counterparty_id = @cpId AND currency = @currency AND is_active = 1 ORDER BY updated_at DESC",
+            new SqlParameter("@cpId", counterpartyId),
+            new SqlParameter("@currency", currency));
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -717,11 +638,11 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
         if (await RelationExistsAsync("public", "settlement_summary", ct))
         {
             var debits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(total_debits), 0) FROM public.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
-                ("@ledgerId", ledgerId));
+                "SELECT COALESCE(SUM(total_debits), 0) FROM dbo.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
+                new SqlParameter("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(total_credits), 0) FROM public.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
-                ("@ledgerId", ledgerId));
+                "SELECT COALESCE(SUM(total_credits), 0) FROM dbo.settlement_summary WHERE settlement_id = @ledgerId OR execution_id = @ledgerId",
+                new SqlParameter("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
 
@@ -733,11 +654,11 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
                 return true;
             }
             var debits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM ledger.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
-                ("@ledgerId", ledgerId));
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('DEBIT', 'DR') THEN amount ELSE 0 END), 0) FROM dbo.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
+                new SqlParameter("@ledgerId", ledgerId));
             var credits = await QueryDecimalAsync(
-                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM ledger.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
-                ("@ledgerId", ledgerId));
+                "SELECT COALESCE(SUM(CASE WHEN entry_type IN ('CREDIT', 'CR') THEN amount ELSE 0 END), 0) FROM dbo.ledger_entries WHERE transaction_id = @ledgerId OR correlation_id = @ledgerId",
+                new SqlParameter("@ledgerId", ledgerId));
             return Math.Abs(debits - credits) < 0.01m;
         }
 
@@ -754,8 +675,8 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM settlement_attempts WHERE transaction_id = @txId AND (uetr = @uetr OR @uetr IS NULL) GROUP BY transaction_id HAVING COUNT(*) > 1",
-            ("@txId", transactionId),
-            ("@uetr", (object?)uetr ?? DBNull.Value));
+            new SqlParameter("@txId", transactionId),
+            new SqlParameter("@uetr", (object?)uetr ?? DBNull.Value));
         return count > 0;
     }
 
@@ -769,7 +690,7 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
         // Check that debit and credit sides have the same settlement state
         var states = await QueryDecimalAsync(
             "SELECT COUNT(DISTINCT settlement_status) FROM transaction_legs WHERE transaction_id = @txId",
-            ("@txId", transactionId));
+            new SqlParameter("@txId", transactionId));
         return states <= 1; // All legs should have the same state
     }
 
@@ -785,7 +706,7 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
             "SELECT COUNT(*) FROM transaction_legs t1 INNER JOIN transaction_legs t2 ON t1.transaction_id = t2.transaction_id " +
             "WHERE t1.transaction_id = @txId AND t1.leg_type = 'DEBIT' AND t2.leg_type = 'CREDIT' " +
             "AND t1.settlement_status = 'SETTLED' AND t2.settlement_status = 'REJECTED'",
-            ("@txId", transactionId));
+            new SqlParameter("@txId", transactionId));
         return contradictions > 0;
     }
 
@@ -798,8 +719,8 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
         var count = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM execution_log WHERE transaction_id = @txId AND idempotency_key = @key AND status = 'COMPLETED'",
-            ("@txId", transactionId),
-            ("@key", idempotencyKey));
+            new SqlParameter("@txId", transactionId),
+            new SqlParameter("@key", idempotencyKey));
         return count > 0;
     }
 
@@ -807,7 +728,7 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
 
             var settlementViewStatus = await QueryOptionalStringAsync(
@@ -815,12 +736,12 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
                 "settlement",
                 "payment_status_view",
                 new[] { "settlement_status", "current_state", "payment_id", "kore_id", "refreshed_at" },
-                "SELECT COALESCE(settlement_status, current_state, 'UNKNOWN') " +
+                "SELECT TOP 1 COALESCE(settlement_status, current_state, 'UNKNOWN') " +
                 "FROM settlement.payment_status_view " +
-                "WHERE CAST(payment_id AS varchar(256)) = @txId OR CAST(kore_id AS varchar(256)) = @txId " +
-                "ORDER BY refreshed_at DESC LIMIT 1",
+                "WHERE CAST(payment_id AS nvarchar(max)) = @txId OR CAST(kore_id AS nvarchar(max)) = @txId " +
+                "ORDER BY refreshed_at DESC",
                 ct,
-                ("@txId", transactionId));
+                new SqlParameter("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(settlementViewStatus))
             {
                 return settlementViewStatus;
@@ -831,11 +752,11 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
                 null,
                 "settlement_transactions",
                 new[] { "status", "payment_id", "settlement_reference" },
-                "SELECT COALESCE(status, 'UNKNOWN') FROM settlement_transactions " +
+                "SELECT TOP 1 COALESCE(status, 'UNKNOWN') FROM settlement_transactions " +
                 "WHERE payment_id = @txId OR settlement_reference = @txId " +
-                "ORDER BY COALESCE(settled_at, posted_at, reconciled_at, created_at) DESC LIMIT 1",
+                "ORDER BY COALESCE(settled_at, posted_at, reconciled_at, created_at) DESC",
                 ct,
-                ("@txId", transactionId));
+                new SqlParameter("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(settlementTransactionStatus))
             {
                 return settlementTransactionStatus;
@@ -846,11 +767,11 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
                 "ledger_finality",
                 "transactions",
                 new[] { "CurrentState", "Id", "KoreId", "CreatedAt" },
-                "SELECT COALESCE(CAST(\"CurrentState\" AS varchar(256)), 'UNKNOWN') FROM ledger_finality.transactions " +
-                "WHERE CAST(\"Id\" AS varchar(256)) = @txId OR \"KoreId\" = @txId " +
-                "ORDER BY \"CreatedAt\" DESC LIMIT 1",
+                "SELECT TOP 1 COALESCE(CAST([CurrentState] AS nvarchar(max)), 'UNKNOWN') FROM ledger_finality.transactions " +
+                "WHERE CAST([Id] AS nvarchar(max)) = @txId OR [KoreId] = @txId " +
+                "ORDER BY [CreatedAt] DESC",
                 ct,
-                ("@txId", transactionId));
+                new SqlParameter("@txId", transactionId));
             if (!string.IsNullOrWhiteSpace(ledgerFinalityStatus))
             {
                 return NormalizeLedgerFinalityStatus(ledgerFinalityStatus);
@@ -867,19 +788,16 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
     private async Task<bool> RelationExistsAsync(string? schema, string relation, CancellationToken ct)
     {
-        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "rel", schema, relation);
-        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
-        {
-            return cached;
-        }
-
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
-            var exists = await KoreDb.RelationExistsAsync(conn, schema, relation, ct);
-            KoreDb.CacheSchemaCheck(cacheKey, exists);
-            return exists;
+            await using var cmd = new SqlCommand(
+                "SELECT CASE WHEN OBJECT_ID(@qualifiedName) IS NOT NULL THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END",
+                conn);
+            cmd.Parameters.AddWithValue("@qualifiedName", schema is null ? relation : $"{schema}.{relation}");
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return result is bool exists && exists;
         }
         catch (Exception ex)
         {
@@ -889,13 +807,13 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
     }
 
     private async Task<string?> QueryOptionalStringAsync(
-        DbConnection conn,
+        SqlConnection conn,
         string? schema,
         string relation,
         string[] requiredColumns,
         string sql,
         CancellationToken ct,
-        params (string Name, object? Value)[] parameters)
+        params SqlParameter[] parameters)
     {
         if (!await RelationExistsAsync(schema, relation, ct))
         {
@@ -915,10 +833,10 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
             }
         }
 
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-        foreach (var (name, value) in parameters)
+        await using var cmd = new SqlCommand(sql, conn);
+        foreach (var parameter in parameters)
         {
-            cmd.AddParam(name, value);
+            cmd.Parameters.Add(parameter);
         }
 
         var result = await cmd.ExecuteScalarAsync(ct);
@@ -945,19 +863,21 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
 
     private async Task<bool> ColumnExistsAsync(string? schema, string table, string column, CancellationToken ct)
     {
-        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "col", schema, table, column);
-        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
-        {
-            return cached;
-        }
-
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
-            var exists = await KoreDb.ColumnExistsAsync(conn, schema, table, column, ct);
-            KoreDb.CacheSchemaCheck(cacheKey, exists);
-            return exists;
+            await using var cmd = new SqlCommand(
+                "SELECT CAST(CASE WHEN EXISTS (SELECT 1 FROM information_schema.columns " +
+                "WHERE table_name = @table AND column_name = @column " +
+                "AND (@schema IS NULL OR table_schema = @schema) " +
+                "AND table_schema <> 'information_schema')",
+                conn);
+            cmd.Parameters.AddWithValue("@table", table);
+            cmd.Parameters.AddWithValue("@column", column);
+            cmd.Parameters.AddWithValue("@schema", (object?)schema ?? DBNull.Value);
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return result is bool exists && exists;
         }
         catch (Exception ex)
         {
@@ -966,18 +886,14 @@ public sealed class SqlLedgerIntegrityProvider : ILedgerIntegrityProvider
         }
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }
@@ -1004,8 +920,8 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
     {
         // Base risk from settlement method configuration
         var baseRisk = await QueryDecimalAsync(
-            "SELECT COALESCE(base_risk_score, 0.5) FROM settlement_methods WHERE method_code = @method AND is_active = true",
-            ("@method", settlementMethod));
+            "SELECT COALESCE(base_risk_score, 0.5) FROM settlement_methods WHERE method_code = @method AND is_active = 1",
+            new SqlParameter("@method", settlementMethod));
 
         // Amount-adjusted risk: higher amounts = higher risk
         var thresholdRisk = amount switch
@@ -1022,9 +938,9 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
     public async Task<bool> IsSettlementMethodSupportedAsync(string settlementMethod, string corridorCode, CancellationToken ct = default)
     {
         var count = await QueryDecimalAsync(
-            "SELECT COUNT(*) FROM corridor_settlement_methods WHERE settlement_method = @method AND corridor_code = @corridor AND is_active = true",
-            ("@method", settlementMethod),
-            ("@corridor", corridorCode));
+            "SELECT COUNT(*) FROM corridor_settlement_methods WHERE settlement_method = @method AND corridor_code = @corridor AND is_active = 1",
+            new SqlParameter("@method", settlementMethod),
+            new SqlParameter("@corridor", corridorCode));
         return count > 0;
     }
 
@@ -1038,40 +954,40 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
         // Check settlement integrity: all legs settled, no contradictions, audit complete
         var totalLegs = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM transaction_legs WHERE transaction_id = @txId",
-            ("@txId", transactionId));
+            new SqlParameter("@txId", transactionId));
         var settledLegs = await QueryDecimalAsync(
             "SELECT COUNT(*) FROM transaction_legs WHERE transaction_id = @txId AND settlement_status = 'SETTLED'",
-            ("@txId", transactionId));
+            new SqlParameter("@txId", transactionId));
         decimal auditComplete = 0m;
         if (await SqlGovernanceCompatibility.RelationExistsAsync(_connectionString, _logger, "audit_entries", ct)
             && await ColumnExistsInSchemaAsync("audit_entries", "entry_type", ct))
         {
             auditComplete = await QueryDecimalAsync(
                 "SELECT COUNT(*) FROM audit_entries WHERE transaction_id = @txId AND entry_type = 'SETTLEMENT_CONFIRMATION'",
-                ("@txId", transactionId));
+                new SqlParameter("@txId", transactionId));
         }
 
-        if (totalLegs == 0) return 100m;
+        if (totalLegs == 0) return 0m;
         var legScore = settledLegs / totalLegs;
         var auditScore = auditComplete > 0 ? 1.0m : 0.0m;
-        return ((legScore * 0.7m) + (auditScore * 0.3m)) * 100m;
+        return (legScore * 0.7m) + (auditScore * 0.3m);
     }
 
     private async Task<bool> ColumnExistsInSchemaAsync(string table, string column, CancellationToken ct)
     {
-        var cacheKey = SqlGovernanceCompatibility.SchemaCacheKey(_connectionString, "col", null, table, column);
-        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
-        {
-            return cached;
-        }
-
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
-            var exists = await KoreDb.ColumnExistsAsync(conn, null, table, column, ct);
-            KoreDb.CacheSchemaCheck(cacheKey, exists);
-            return exists;
+            await using var cmd = new SqlCommand(
+                "SELECT CAST(CASE WHEN EXISTS (SELECT 1 FROM information_schema.columns " +
+                "WHERE table_name = @table AND column_name = @column " +
+                "AND table_schema <> 'information_schema')",
+                conn);
+            cmd.Parameters.AddWithValue("@table", table);
+            cmd.Parameters.AddWithValue("@column", column);
+            var result = await cmd.ExecuteScalarAsync(ct);
+            return result is bool exists && exists;
         }
         catch (Exception ex)
         {
@@ -1080,18 +996,14 @@ public sealed class SqlSettlementRiskProvider : ISettlementRiskProvider
         }
     }
 
-    private async Task<decimal> QueryDecimalAsync(string sql, params (string Name, object? Value)[] parameters)
+    private async Task<decimal> QueryDecimalAsync(string sql, params SqlParameter[] parameters)
     {
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync();
-            if (await SqlGovernanceCompatibility.MissingRelationAsync(conn, sql, _logger))
-            {
-                return 0m;
-            }
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
-            foreach (var (name, value) in parameters) cmd.AddParam(name, value);
+            await using var cmd = new SqlCommand(sql, conn);
+            foreach (var p in parameters) cmd.Parameters.Add(p);
             var result = await cmd.ExecuteScalarAsync();
             return result != null && result != DBNull.Value ? Convert.ToDecimal(result) : 0m;
         }

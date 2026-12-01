@@ -1,4 +1,4 @@
-﻿using Fabric.Data.Entities;
+using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -26,7 +26,17 @@ namespace Fabric.Data.Data
 {
     public partial class FabricDbContext : DbContext
     {
+        // Direct FabricDbContext resolution must receive the generic options type:
+        // EF Core validates options.ContextType against the concrete context when
+        // multiple DbContext types are registered. Keep this public ctor for DI.
         public FabricDbContext(DbContextOptions<FabricDbContext> opts) : base(opts) { }
+
+        // Backward-compat module shims (LedgerDbContext, SentinelDbContext,
+        // PaymentFinalityDbContext, TeamsApprovalDbContext, ...) inherit this context
+        // and receive DbContextOptions<TShim>, which is not convertible to
+        // DbContextOptions<FabricDbContext>. Protected non-generic construction lets
+        // those shims compile without exposing an ambiguous ctor to DI.
+        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
@@ -496,6 +506,12 @@ namespace Fabric.Data.Data
 
         protected override void OnModelCreating(ModelBuilder model)
         {
+            // Module fold-in configurations (Data/Configuration/*Configurations.cs)
+            // carry keys, table mappings and indexes for the folded-in module
+            // entities. Without this the model fails to build — those entities are
+            // declared via DbSet on the FabricDbContext.* partials.
+            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
             // Azure SQL is the sole provider: JSON/array storage maps to
             // nvarchar(max) (EF serialises primitive collections); unqualified
             // entities land in the `fabric` schema rather than dbo.
@@ -3703,13 +3719,6 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.OccurredAt);
             });
-
-            // Migrated module domains contribute their entity configuration via
-            // IEntityTypeConfiguration<T> classes under Data/Configuration — one
-            // file set per module, discovered automatically so the shared context
-            // file is never edited for a fold-in. Must run before the SQL Server
-            // post-pass below so those entities' store types are rewritten too.
-            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
 
             // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
             // settlement schema so revalidation reads one consistent domain.
