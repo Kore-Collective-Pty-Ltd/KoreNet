@@ -52,11 +52,72 @@ namespace KoreNet.API.Controllers
             try
             {
                 var qh = await _orchestrator.ExecuteQuantumHandshakeAsync(operationId!, $"QH:{entityId}:{payload}", ct);
+
+                // Truth-wave doctrine: handshakeComplete may only be reported when REAL
+                // attestation evidence exists. A real attestation is a node ACK returned by
+                // the live mesh transport ("{node}:ACK"). Override soft-pass entries
+                // ("{node}:OVERRIDE_ACK") are NOT peer evidence and never count.
+                var realAckEvidence = qh.NodeResults?.Count(r => r.EndsWith(":ACK", StringComparison.Ordinal)) ?? 0;
+                var signaturePresent = !string.IsNullOrWhiteSpace(qh.LickSignature);
+                var evidenceAttested = qh.ThresholdMet
+                    && realAckEvidence >= qh.Threshold
+                    && signaturePresent;
+
                 if (!qh.ThresholdMet)
+                {
+                    if (realAckEvidence == 0)
+                    {
+                        // No node produced any real attestation evidence — the verification
+                        // substrate is absent/unreachable. Honest refusal, never fabricated success.
+                        _logger.LogWarning("[QUANTUM-HANDSHAKE-SOVEREIGN] no attestation evidence for session={SessionId}; refusing honestly", sessionId);
+                        return StatusCode(StatusCodes.Status501NotImplemented, new
+                        {
+                            success = false,
+                            failGated = true,
+                            sessionId,
+                            handshakeId = qh.HandshakeId,
+                            operationId,
+                            status = "NOT_READY",
+                            error = "quantum_mesh_unattested",
+                            detail = "No real mesh attestation evidence exists for this handshake; completion cannot be claimed.",
+                            handshakeComplete = false,
+                            acks = qh.Acks,
+                            totalNodes = qh.TotalNodes,
+                            threshold = qh.Threshold,
+                            nodeResults = qh.NodeResults
+                        });
+                    }
+
                     return SovereignFailGate.Gateway(
                         "QUANTUM_THRESHOLD_NOT_MET",
                         $"Handshake {qh.Acks}/{qh.TotalNodes} ACKs (required {qh.Threshold}); no session established",
                         new { qh.HandshakeId, qh.NodeResults });
+                }
+
+                if (!evidenceAttested)
+                {
+                    // Threshold claimed but evidence is absent or unverifiable (e.g. sovereign
+                    // override soft-pass, missing LICK signature). Honest refusal per the
+                    // truth-wave doctrine — never fabricated success.
+                    _logger.LogWarning("[QUANTUM-HANDSHAKE-SOVEREIGN] threshold claimed without verifiable evidence session={SessionId}; refusing honestly", sessionId);
+                    return StatusCode(StatusCodes.Status501NotImplemented, new
+                    {
+                        success = false,
+                        failGated = true,
+                        sessionId,
+                        handshakeId = qh.HandshakeId,
+                        operationId,
+                        status = "NOT_READY",
+                        error = "attestation_evidence_unverifiable",
+                        detail = "Handshake completion cannot be verified from real peer attestation evidence; refusing to claim completion.",
+                        handshakeComplete = false,
+                        realAckEvidence,
+                        acks = qh.Acks,
+                        totalNodes = qh.TotalNodes,
+                        threshold = qh.Threshold,
+                        nodeResults = qh.NodeResults
+                    });
+                }
 
                 return Ok(new
                 {
@@ -72,9 +133,10 @@ namespace KoreNet.API.Controllers
                     totalNodes = qh.TotalNodes,
                     threshold = qh.Threshold,
                     thresholdMet = qh.ThresholdMet,
+                    realAckEvidence,
                     lickSignature = qh.LickSignature,
                     nodeResults = qh.NodeResults,
-                    handshakeComplete = true,
+                    handshakeComplete = evidenceAttested,
                     establishedAt = qh.Timestamp
                 });
             }

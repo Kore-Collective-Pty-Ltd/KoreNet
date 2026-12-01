@@ -1,0 +1,15 @@
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\bin\Debug\net10.0\Kore.ISO20022.deps.json
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\bin\Debug\net10.0\Kore.ISO20022.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\bin\Debug\net10.0\Kore.ISO20022.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\bin\Debug\net10.0\Kore.ISO20022.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.csproj.AssemblyReference.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.GeneratedMSBuildEditorConfig.editorconfig
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.AssemblyInfoInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.AssemblyInfo.cs
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.csproj.CoreCompileInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.sourcelink.json
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\refint\Kore.ISO20022.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\Kore.ISO20022.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\src\Kore.ISO20022\obj\Debug\net10.0\ref\Kore.ISO20022.dll

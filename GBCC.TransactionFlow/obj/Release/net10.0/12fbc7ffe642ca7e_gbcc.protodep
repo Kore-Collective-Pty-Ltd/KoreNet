@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Gbcc.cs \
+obj\Release\net10.0\Protos/GbccGrpc.cs: Protos/gbcc.proto
