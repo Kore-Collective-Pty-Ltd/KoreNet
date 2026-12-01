@@ -20,6 +20,13 @@ public class PatternCorrelationServiceTests : IDisposable
     private readonly ILoggerFactory _loggerFactory;
     private readonly IConfiguration _configuration;
 
+    static PatternCorrelationServiceTests()
+    {
+        // Non-production evaluation with synthetic fixtures only.
+        // Production licence selection and entitlement are outside this test.
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+    }
+
     public PatternCorrelationServiceTests()
     {
         // These tests instantiate the reporting service without the API host's startup configuration.

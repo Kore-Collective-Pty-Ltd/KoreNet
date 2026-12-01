@@ -1,0 +1,338 @@
+[
+ {
+  "id": "RB-API-REDIS-ALIAS-RECONCILE-001",
+  "const": "API_REDIS_ALIAS_RUNBOOK_ID",
+  "module": "apiRedisAliasRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-ARKS-MICROSOFT-LEDGER-ADDENDUM-001",
+  "const": "ARKS_MICROSOFT_LEDGER_ADDENDUM_RUNBOOK_ID",
+  "module": "sourceDocumentVerificationRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-AUSTRALIAEAST-LEDGER-TRUTH-SERVICEACCOUNT-001",
+  "const": "LEDGER_TRUTH_ACCOUNT_RUNBOOK_ID",
+  "module": "ledgerTruthServiceAccountRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001",
+  "const": "BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID",
+  "module": "blockscoutDuplicateReleaseRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001",
+  "const": "BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID",
+  "module": "bobExecutorKeyvaultMountRegistration",
+  "has_seg": true,
+  "has_cat": false,
+  "has_imp": true
+ },
+ {
+  "id": "RB-BOFA-PROLOGIS-H2H-SUBMIT-001",
+  "const": "BOFA_PROLOGIS_H2H_RUNBOOK_ID",
+  "module": "bofaPrologisH2HRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-BRYAN-APPROVAL-TABLE-READER-001",
+  "const": "BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID",
+  "module": "bryanApprovalTableReaderRunbook",
+  "has_seg": true,
+  "has_cat": false,
+  "has_imp": true
+ },
+ {
+  "id": "RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1",
+  "const": "CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID",
+  "module": "clusterWorkloadRepairRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-CRM-PORTAL-ROLLOUT-001",
+  "const": "CRM_PORTAL_ROLLOUT_RUNBOOK_ID",
+  "module": "portalDeploymentRolloutRunbook",
+  "has_seg": false,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-DC10-AUTHORITY-CUTOVER-001",
+  "const": "DC10_AUTHORITY_CUTOVER_RUNBOOK_ID",
+  "module": "dc10AuthorityCutoverRunbook",
+  "has_seg": false,
+  "has_cat": false,
+  "has_imp": false
+ },
+ {
+  "id": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
+  "const": "DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID",
+  "module": "defaultKoreNetApiRolloutRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001",
+  "const": "INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID",
+  "module": "infrastructureFastApiRolloutRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-EXECUTOR-API-CONNECTIVITY-DIAGNOSTIC-001",
+  "const": "API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID",
+  "module": "apiConnectivityDiagnostic",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-FNB-4ONE7-R10M-001",
+  "const": "FNB_FOURONE7_R10M_RUNBOOK_ID",
+  "module": "fnbFourOne7R10mRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-FNB-BW-MAIDEN-ZAR1-EFT-TRIAL-001",
+  "const": "FNB_R1_EFT_RUNBOOK_ID",
+  "module": "fnbR1EftRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-GENESIS-BURN-500T-001",
+  "const": "GENESIS_BURN_RUNBOOK_ID",
+  "module": "genesisBurnRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-GENESIS-FINALIZATION-EXECUTE-001",
+  "const": "GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID",
+  "module": "genesisFinalizationExecuteRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-GENESIS-MASTER-SEQUENCE-001",
+  "const": "GENESIS_MASTER_SEQUENCE_RUNBOOK_ID",
+  "module": "genesisMasterSequenceRunbook",
+  "has_seg": true,
+  "has_cat": false,
+  "has_imp": true
+ },
+ {
+  "id": "RB-GLOBAL-VAULT-PAIR-MIRROR-001",
+  "const": "GLOBAL_VAULT_PAIR_MIRROR_RUNBOOK_ID",
+  "module": "globalVaultPairMirrorRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001",
+  "const": "INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID",
+  "module": "ingressAtomicRolloutRegistration",
+  "has_seg": true,
+  "has_cat": false,
+  "has_imp": true
+ },
+ {
+  "id": "RB-KCM2-CARDPORTAL-ROLLOUT-001",
+  "const": "KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID",
+  "module": "portalDeploymentRolloutRunbook",
+  "has_seg": false,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-KORE-TREASURY-MINT-001",
+  "const": "KORE_MINT_TREASURY_RUNBOOK_ID",
+  "module": "koreMintTreasuryRunbook",
+  "has_seg": false,
+  "has_cat": false,
+  "has_imp": false
+ },
+ {
+  "id": "RB-KORETRADEX-PLATFORM-ROLLOUT-001",
+  "const": "KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID",
+  "module": "portalDeploymentRolloutRunbook",
+  "has_seg": false,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-KORS-ARGO-MAINTENANCE-001",
+  "const": "ARGO_MAINTENANCE_RUNBOOK_ID",
+  "module": "argoMaintenanceRunbook",
+  "has_seg": false,
+  "has_cat": false,
+  "has_imp": false
+ },
+ {
+  "id": "RB-LIFE-KORENET-KORENATIONS-LAUNCH-001",
+  "const": "LIFE_KORENET_KORENATIONS_LAUNCH_RUNBOOK_ID",
+  "module": "sourceDocumentVerificationRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001",
+  "const": "MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID",
+  "module": "microsoftFabricMssqlRolloutRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001",
+  "const": "MLG_IOLTA_WF_ACH_RUNBOOK_ID",
+  "module": "mlgIoltaWfAchRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001",
+  "const": "NCD_PORTAL_ROLLOUT_RUNBOOK_ID",
+  "module": "ncdPortalRolloutRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-NCD-SIDECAR-PORT-REPAIR-001",
+  "const": "NCD_SIDECAR_REPAIR_RUNBOOK_ID",
+  "module": "ncdSidecarRepairRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": true
+ },
+ {
+  "id": "RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001",
+  "const": "BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID",
+  "module": "bridgeArenaLedgerLiveRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-OMEGAFINAL-FULL-PRODUCTION-LIVE-001",
+  "const": "OMEGAFINAL_FULL_PRODUCTION_LIVE_RUNBOOK_ID",
+  "module": "omegaFinalProductionLiveRunbookHandler",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-OMEGAPRIME-API-ROLLOUT-001",
+  "const": "OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID",
+  "module": "portalDeploymentRolloutRunbook",
+  "has_seg": false,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-OMEGAPRIME-WORKER-ROLLOUT-001",
+  "const": "OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID",
+  "module": "portalDeploymentRolloutRunbook",
+  "has_seg": false,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-PHASE0-EXECUTOR-BRINGUP-001",
+  "const": "PHASE_ZERO_EXECUTOR_BRINGUP_RUNBOOK_ID",
+  "module": "phaseZeroExecutorBringupRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-STDBANK-BW-MAIDEN-ZAR7777777-001",
+  "const": "STDBANK_BW_MAIDEN_R7_7M_RUNBOOK_ID",
+  "module": "stdbankBwMaidenZar7777777Runbook",
+  "has_seg": false,
+  "has_cat": false,
+  "has_imp": false
+ },
+ {
+  "id": "RB-TRUSTED-AUTHORITY-REGISTRY-SHAPE-RECOVER-001",
+  "const": "REGISTRY_SHAPE_RECOVERY_RUNBOOK_ID",
+  "module": "trustedAuthorityRegistryShapeRecovery",
+  "has_seg": false,
+  "has_cat": false,
+  "has_imp": false
+ },
+ {
+  "id": "RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001",
+  "const": "UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID",
+  "module": "universalNodeMeshOmegaFinalRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-UNIVERSAL-SOVEREIGN-CASCADE-001",
+  "const": "UNIVERSAL_SOVEREIGN_CASCADE_RUNBOOK_ID",
+  "module": "universalSovereignCascadeRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+  "const": "VECTOR_ZULU_PROPOSAL_RUNBOOK_ID",
+  "module": "vectorZuluProposalRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-VECTOR-ZULU-STANDARD-BANK-H2H-001",
+  "const": "VECTOR_ZULU_STANDARD_BANK_H2H_RUNBOOK_ID",
+  "module": "vectorZuluStandardBankH2HRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RB-ZERO-REPLICA-PIN-SCALE-001",
+  "const": "ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID",
+  "module": "zeroReplicaPinScaleRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ },
+ {
+  "id": "RUNBOOK-INST-WALLET-ACCESS-BRYAN-GOV-20260528",
+  "const": "INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID",
+  "module": "institutionalWalletAccessRunbook",
+  "has_seg": true,
+  "has_cat": true,
+  "has_imp": false
+ }
+]
