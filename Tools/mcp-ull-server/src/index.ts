@@ -98,11 +98,13 @@ function korenetRequest(path: string, correlationId: string, token: string): Pro
   });
 }
 
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+
 async function korenetGet(path: string, correlationId: string): Promise<unknown> {
   if (!KORENET_API_BASE_URL) throw new Error('KORENET_API_BASE_URL env var is required');
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  const response = await korenetRequest(path, correlationId, tokenResponse.token);
+  const token = KORENET_API_BEARER ?? (await credential.getToken(KORENET_API_SCOPE))?.token;
+  if (!token) throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  const response = await korenetRequest(path, correlationId, token);
   if (response.status < 200 || response.status >= 300) throw new Error(`KoreNet API error ${response.status} for ${path}: ${response.body}`);
   return JSON.parse(response.body) as unknown;
 }

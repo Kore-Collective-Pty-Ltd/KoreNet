@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate 4 NCDs with Clearstream/ISIN Registration
 ===================================================
@@ -754,7 +757,7 @@ def generate_ncd_certificate(ncd_data: dict, output_dir: Path, styles) -> str:
     verification_data = [
         ["Blockchain Anchor:", ncd_data['blockchain_anchor'][:32] + "..."],
         ["LICK Signature:", ncd_data['lick_signature']['signature_id']],
-        ["Validation Status:", "VERIFIED"],
+        ["Validation Status:", "UNVERIFIED"],
     ]
     story.append(create_info_table(verification_data))
     
@@ -853,7 +856,7 @@ def generate_isin_registration_certificate(ncd_data: dict, output_dir: Path, sty
         ["Blockchain Anchor:", ncd_data['blockchain_anchor'][:32] + "..."],
         ["LICK Signature ID:", ncd_data['lick_signature']['signature_id']],
         ["Auth Variant:", ncd_data['lick_signature']['auth_variant']],
-        ["Validation Status:", "VERIFIED"],
+        ["Validation Status:", "UNVERIFIED"],
     ]
     story.append(create_info_table(verification_data))
     story.append(Spacer(1, 20))
@@ -1051,7 +1054,7 @@ def generate_balance_sheet_confirmation(ncd_data: dict, output_dir: Path, styles
         ["Classification:", ncd_data['balance_sheet']['classification']],
         ["Account Code:", ncd_data['balance_sheet']['account_code']],
         ["Recognition Date:", ncd_data['balance_sheet']['recognition_date']],
-        ["Confirmation Status:", "CONFIRMED" if ncd_data['balance_sheet']['confirmed'] else "PENDING"],
+        ["Confirmation Status:", "UNCONFIRMED" if ncd_data['balance_sheet']['confirmed'] else "PENDING"],
         ["Confirmation Date:", ncd_data['balance_sheet']['confirmation_date'][:10]],
         ["Confirmation Reference:", ncd_data['balance_sheet']['confirmation_reference']],
     ]
@@ -1530,7 +1533,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles,
     # Transfer Status
     status_text = """
     <b>TRANSFER STATUS: COMPLETED</b><br/>
-    <b>CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED</b>
+    <b>NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED</b>
     """
     story.append(Paragraph(status_text, styles['BodyTextCustom']))
     story.append(Spacer(1, 15))
@@ -1544,7 +1547,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles,
         ["Transfer Date:", now.strftime("%Y-%m-%d")],
         ["Transfer Time:", now.strftime("%H:%M:%S UTC")],
         ["Settlement Method:", "Real-Time Gross Settlement (RTGS)"],
-        ["Settlement Status:", "SETTLED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["Value Date:", now.strftime("%Y-%m-%d")],
         ["Settlement Cycle:", "T+0 (Same Day)"],
     ]
@@ -1624,7 +1627,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles,
         ["CSD Reference:", ncd_data['clearstream']['csd_reference']],
         ["Previous Holder:", "Kore Collective Pty Ltd"],
         ["New Holder:", holder_name],
-        ["Registration Update:", "COMPLETED"],
+        ["Registration Update:", "NOT_EVIDENCED"],
         ["Update Timestamp:", now.isoformat()],
     ]
     story.append(create_info_table(clearstream_data))
@@ -1650,7 +1653,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles,
 
     aml_data = [
         ["AML Screening:", "PASSED"],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["Sanctions Check:", "CLEAR"],
         ["PEP Screening:", "CLEAR"],
         ["Risk Classification:", config.get('risk_classification', 'international').upper()],

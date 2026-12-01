@@ -1,0 +1,114 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                             FIRST NATIONAL BANK                              ║
+║                     A division of FirstRand Bank Limited                     ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                        LEDGER DEPOSIT CERTIFICATE
+                    COLLATERAL & RESERVE DOCUMENTATION
+
+===============================================================================
+
+DOCUMENT TYPE:           Ledger Deposit Certificate
+CERTIFICATE NUMBER:      KORE-LEDGER-FNB-63193789155
+KORE ID:                 KORE-LEDGER-DEP-FNB-20261104-ACCCA1FA
+UETR:                    12028ff6-9c3d-4696-a9ba-eb2d4c067d98
+ISSUE DATE:              4 November 2026
+ISSUE TIME:              23:22:53 UTC
+VALIDITY:                Perpetual (No Expiry)
+
+===============================================================================
+
+                            DEPOSITOR INFORMATION
+
+Entity Name:             Kore Collective Pty Ltd
+Registration Number:     2020/118214/07
+KoreID (Entity):         KORE-ENT-058F062B-0E5A
+Entity Type:             Proprietary Limited Company
+Jurisdiction:            Republic of South Africa
+Regulatory Status:       SARB Approved, FIC Compliant
+
+===============================================================================
+
+                    DESTINATION ACCOUNT (CREDIT SIDE)
+
+Bank Name:               First National Bank (FNB)
+Bank Registration:       1929/001225/06
+SWIFT/BIC Code:          FIRNZAJJ
+Branch Code:             250655
+Branch Name:             FNB Corporate Banking Centre
+Channel:                 FNB Online Banking Enterprise (OBE)
+
+Account Number:          63193789155  (ends 9155)
+Account Type:            ENTERPRISE ONLINE ACCOUNT - CORPORATE
+Account Holder:          Kore Collective Pty Ltd
+Account Status:          ACTIVE - VERIFIED (KYC VERIFIED / AML CLEAR)
+Vault Pairing:           FNB-ZAR-VAULT-TREASURY-627921
+Account SHA-256:         3231f69dc23ac78f6fe8a016cdf2e3d5c37cebb5c13010d78625ac56895c86af
+
+===============================================================================
+
+                      SOURCE ACCOUNT (DEBIT SIDE)
+
+Bank Name:               First National Bank (FNB)
+Account:                 FNB Treasury Account (Sovereign Treasury)
+Account Number:          62890547123
+Treasury Account ID:     SOV-FIRNZAJJ-62890547123
+Ledger Account ID:       FNB-TREASURY-ZAR
+GL Code:                 GL-FNB-CR-001
+Vault / Corridor:        FIRNZAJJ_CORRIDOR
+Liquidity Pool:          POOL-FIRNZAJJ
+Daily Limit:             R 2,000,000,000.00  (R1.0bn deposit within limit)
+
+===============================================================================
+
+                          LEDGER DEPOSIT DETAILS
+
+Primary Currency:        ZAR (South African Rand)
+Deposit Amount:          R 1,000,000,000.00
+Amount in Words:         ONE BILLION SOUTH AFRICAN RAND
+Transfer Type:           FNB INTERNAL BOOK TRANSFER (T+0)
+Payment Reference:       LEDGER-DEPOSIT-FNB-1B
+Narrative:               KORE COLLECTIVE TREASURY FUNDING
+
+USD Equivalent:          $ 54,054,054.05
+Exchange Rate:           1 USD = 18.50 ZAR (Indicative)
+
+===============================================================================
+
+                         LEDGER EFFECT (KORENET)
+
+Reserve Model:           reserve-before-instruction
+Commit Rule:             commit-on-credit-evidence
+Release Rule:            release-on-failure-evidence
+Ledger Sync Targets:     ULL / UBL / CoreLedger / KoreLedger / TreasuryLedger /
+                         BeneficiaryLedger / ComplianceLedger
+Record Endpoint:         /api/v1/fnb/iso20022/inbound/pacs002
+Visibility State:        SPENDABLE (post credit-evidence commit)
+
+===============================================================================
+
+                         PROOF OF RESERVES STATUS
+
+Reserve Type:            Tier 1 Capital Reserve
+Reserve Classification:  Unencumbered Liquid Assets
+Regulatory Treatment:    Basel III Compliant
+Risk Weight:             0% (Cash Equivalent)
+
+===============================================================================
+
+                        AUTHORISATION & GOVERNANCE
+
+Approved By:             Bryan Wayne Maiden (Custodian 1)
+Counter-Custodian:       Francis Hendrika van Heerden (Custodian 2)
+Approval Authority:      SOVEREIGN_TREASURY_OPS
+Settlement Mode:         MANUAL - dual approval, human-placed legs in FNB channel
+Evidence Required:       FNB debit advice (treasury) + FNB credit advice
+                         (enterprise account) + FNB transfer reference per leg
+
+This certificate records the instruction and ledger intent only. Money movement
+is executed by an authorised human in FNB's channel; KoreNet records the
+outcome. KoreNet transmits no bank instruction in this mode.
+
+===============================================================================

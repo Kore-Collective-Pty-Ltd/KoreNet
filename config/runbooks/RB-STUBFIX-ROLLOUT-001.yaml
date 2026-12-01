@@ -20,7 +20,9 @@ runbook:
   owner: bob-the-builder
   risk: HIGH
   failClosed: true
-  defaultMode: shadow                 # shadow = dryRun plan only, no live change
+  defaultMode: live
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   moneyMovement: false                # rollout only; no payment/settlement is executed
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STUBFIX-ROLLOUT-001"
 

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
 
@@ -26,12 +26,12 @@ namespace MLG.AnomalyHunt.Module.Dashboard
 
     public class CaseIndexDashboard : ICaseIndexDashboard
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<CaseIndexDashboard> _logger;
         private readonly MLGAnomalyHuntConfig _config;
 
         public CaseIndexDashboard(
-            MLGAnomalyHuntDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<CaseIndexDashboard> logger,
             MLGAnomalyHuntConfig config)
         {
@@ -42,7 +42,7 @@ namespace MLG.AnomalyHunt.Module.Dashboard
 
         public async Task<DashboardData> GetDashboardDataAsync(DashboardFilter? filter = null, CancellationToken ct = default)
         {
-            var query = _dbContext.Cases.AsNoTracking();
+            var query = _dbContext.MlgCases.AsNoTracking();
 
             if (filter != null)
             {

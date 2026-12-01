@@ -1,0 +1,12 @@
+# Q.U.E.S.T. evidence register. Validated by services/quest-console/quest_evidence.py.
+#
+# A spec claim may be marked VERIFIED only when its evidence_ref names a record
+# here that is APPROVED:
+#   - third-party document of an allowed doc_type for that claim (no internal
+#     ledger entries, no self-issued Kore/Livinci/Benjii attestations)
+#   - SHA-256 of the exact document reviewed
+#   - two APPROVED reviews from distinct reviewers, neither the submitter
+#   - not past expires_on
+# Add records with `python services/quest-console/quest_evidence.py submit|review`
+# and land them through a reviewed PR. Documents themselves are never committed.
+evidence: []

@@ -31,6 +31,8 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddScoped<IKoreTunnelService, KoreTunnelModuleService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IPerpetualSettlementService, PerpetualSettlementService>();
 
 // OpenTelemetry configured via Common.Fabric
 

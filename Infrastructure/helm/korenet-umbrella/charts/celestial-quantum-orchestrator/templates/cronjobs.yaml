@@ -1,4 +1,4 @@
-{{- if .Values.cronJobs.genesisMonitor.enabled }}
+{{- if (.Values.cronJobs | default dict).genesisMonitor.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -49,7 +49,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.healthAggregation.enabled }}
+{{- if (.Values.cronJobs | default dict).healthAggregation.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -98,7 +98,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.krptRetention.enabled }}
+{{- if (.Values.cronJobs | default dict).krptRetention.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -149,7 +149,7 @@ spec:
                   memory: 128Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.proofPackEmission.enabled }}
+{{- if (.Values.cronJobs | default dict).proofPackEmission.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -198,7 +198,7 @@ spec:
                   memory: 128Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.crossIntegrationSync.enabled }}
+{{- if (.Values.cronJobs | default dict).crossIntegrationSync.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -248,7 +248,7 @@ spec:
 {{- end }}
 ---
 # Phase 2 CronJobs - Portal Integration with Parallel 20 Concurrency
-{{- if .Values.cronJobs.portalHealthCheck.enabled }}
+{{- if (.Values.cronJobs | default dict).portalHealthCheck.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -297,7 +297,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.dashboardSync.enabled }}
+{{- if (.Values.cronJobs | default dict).dashboardSync.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -346,7 +346,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.portalCorrelation.enabled }}
+{{- if (.Values.cronJobs | default dict).portalCorrelation.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -395,7 +395,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.moduleIntegration.enabled }}
+{{- if (.Values.cronJobs | default dict).moduleIntegration.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -444,7 +444,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.unifiedStatus.enabled }}
+{{- if (.Values.cronJobs | default dict).unifiedStatus.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -495,7 +495,7 @@ spec:
 # Phase 4 CronJobs - Priority Service Orchestration with Parallel 20 Concurrency
 # Orchestrates the 13 priority KoreNet services: korehq, quest, one.korenet, quantum handshake,
 # korenow, hummingbird, korenation, koreguard, watchdog, koredoctor, sentinel, apikoremesh, globalesh
-{{- if .Values.cronJobs.priorityHealthAggregation.enabled }}
+{{- if (.Values.cronJobs | default dict).priorityHealthAggregation.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -547,7 +547,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.priorityServiceIntegration.enabled }}
+{{- if (.Values.cronJobs | default dict).priorityServiceIntegration.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -599,7 +599,7 @@ spec:
                   memory: 128Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.priorityServiceSync.enabled }}
+{{- if (.Values.cronJobs | default dict).priorityServiceSync.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -651,7 +651,7 @@ spec:
                   memory: 128Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.priorityUnifiedStatus.enabled }}
+{{- if (.Values.cronJobs | default dict).priorityUnifiedStatus.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -703,7 +703,7 @@ spec:
                   memory: 64Mi
 {{- end }}
 ---
-{{- if .Values.cronJobs.genesisPhase4Execution.enabled }}
+{{- if (.Values.cronJobs | default dict).genesisPhase4Execution.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -764,7 +764,7 @@ spec:
 
 # Military-Sovereign Health Aggregation CronJob
 # Aggregates health across blockchain bridges and compliance frameworks
-{{- if .Values.cronJobs.militaryHealth.enabled }}
+{{- if (.Values.cronJobs | default dict).militaryHealth.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -821,7 +821,7 @@ spec:
 
 # Blockchain Bridge Orchestration CronJob
 # Orchestrates all blockchain bridges with parallel 20 concurrency
-{{- if .Values.cronJobs.blockchainBridges.enabled }}
+{{- if (.Values.cronJobs | default dict).blockchainBridges.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -882,7 +882,7 @@ spec:
 
 # Compliance Orchestration CronJob
 # Orchestrates all compliance frameworks (Basel III, FATF, OFAC, etc.)
-{{- if .Values.cronJobs.complianceOrchestration.enabled }}
+{{- if (.Values.cronJobs | default dict).complianceOrchestration.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -939,7 +939,7 @@ spec:
 
 # Military Command Execution CronJob
 # Executes scheduled military commands (compliance-sweep, audit-cascade)
-{{- if .Values.cronJobs.militaryCommands.enabled }}
+{{- if (.Values.cronJobs | default dict).militaryCommands.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -997,7 +997,7 @@ spec:
 
 # Genesis Phase 5 Execution CronJob
 # Executes full Genesis Phase 5 orchestration workflow
-{{- if .Values.cronJobs.genesisPhase5Execution.enabled }}
+{{- if (.Values.cronJobs | default dict).genesisPhase5Execution.enabled }}
 ---
 apiVersion: batch/v1
 kind: CronJob

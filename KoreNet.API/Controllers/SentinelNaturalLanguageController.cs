@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Natural Language Controller — NLP analysis, SAR generation with full sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelNaturalLanguageController : ControllerBase
     {
         private readonly ILogger<SentinelNaturalLanguageController> _logger;

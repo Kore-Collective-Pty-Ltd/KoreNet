@@ -389,7 +389,7 @@ you control the dns
                         <option value="30m">30 minutes</option>
                     </select>
                 </div>
-                
+
                 <div class="form-group">
                     <label>Date Range:</label>
                     <input type="date" class="form-control" @bind="traceDateFrom" />
@@ -1254,12 +1254,12 @@ you control the dns
             {
                 var result = await response.Content.ReadFromJsonAsync<JsonElement>();
                 mt103TraceResults = result.GetProperty("trace").GetString() ?? "No trace data available";
-                
+
                 if (result.TryGetProperty("amount", out var amountProperty))
                 {
                     traceAmount = amountProperty.GetDecimal();
                 }
-                
+
                 await JSRuntime.InvokeVoidAsync("alert", "✅ Production MT103 trace retrieved successfully!");
             }
             else
@@ -1674,7 +1674,7 @@ SETTLEMENT ACCOUNT
             {
                 var fileBytes = await response.Content.ReadAsByteArrayAsync();
                 var fileName = $"MT103_Trace_{traceTransactionId}_{DateTime.UtcNow:yyyyMMdd}.pdf";
-                
+
                 var base64String = Convert.ToBase64String(fileBytes);
                 await JSRuntime.InvokeVoidAsync("downloadFile", fileName, base64String);
                 await JSRuntime.InvokeVoidAsync("alert", "✅ PDF downloaded successfully!");
@@ -1704,10 +1704,10 @@ SETTLEMENT ACCOUNT
             StateHasChanged();
 
             await JSRuntime.InvokeVoidAsync("alert", "🔍 Payment execution monitoring initiated. Real-time status tracking active.");
-            
+
             // Simulate monitoring workflow
             await Task.Delay(2000);
-            
+
             await JSRuntime.InvokeVoidAsync("alert", "✅ Payment execution monitoring active. Status: All payment workflows operational.");
         }
         catch (Exception ex)

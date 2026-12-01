@@ -4,9 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace KoreOracle.Module.Services;
 
-public sealed record OraclePriceSample(decimal Price, DateTime Timestamp, string Source);
-
-public sealed record OracleSourceFeed(string Source, IReadOnlyList<OraclePriceSample> Samples);
+public sealed record OraclePriceSample(decimal Price, DateTime Timestamp);
 
 public sealed record OracleMarketSnapshot(
     string Symbol,
@@ -26,7 +24,6 @@ public sealed class OracleProviderException(string message, Exception? innerExce
 public interface IOracleProviderClient
 {
     Task<IReadOnlyList<OraclePriceSample>> GetPriceSamplesAsync(string assetPair, CancellationToken cancellationToken);
-    Task<IReadOnlyList<OracleSourceFeed>> GetPriceSourceFeedsAsync(string assetPair, CancellationToken cancellationToken);
     Task<OraclePriceSample> GetHistoricalPriceAsync(string assetPair, DateTime timestamp, CancellationToken cancellationToken);
     Task<OracleMarketSnapshot> GetMarketDataAsync(string symbol, CancellationToken cancellationToken);
     Task<decimal> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken cancellationToken);
@@ -58,73 +55,6 @@ public sealed partial class OracleProviderClient : IOracleProviderClient
         }
 
         return rows.TakeLast(10).Select(ParseOhlcSample).ToArray();
-    }
-
-    public async Task<IReadOnlyList<OracleSourceFeed>> GetPriceSourceFeedsAsync(
-        string assetPair,
-        CancellationToken cancellationToken)
-    {
-        var feeds = new List<OracleSourceFeed>
-        {
-            new("Kraken", await GetKrakenTradeSamplesAsync(assetPair, cancellationToken))
-        };
-
-        IReadOnlyList<OraclePriceSample> coinbaseSamples = Array.Empty<OraclePriceSample>();
-        try
-        {
-            coinbaseSamples = await GetCoinbaseSpotSamplesAsync(assetPair, cancellationToken);
-        }
-        catch (Exception exception) when (exception is OracleProviderException or HttpRequestException or TaskCanceledException)
-        {
-            // Source preserved with no samples so the caller reports it as
-            // discarded rather than silently dropping the provider.
-        }
-        feeds.Add(new OracleSourceFeed("Coinbase", coinbaseSamples));
-
-        return feeds;
-    }
-
-    private async Task<IReadOnlyList<OraclePriceSample>> GetKrakenTradeSamplesAsync(
-        string assetPair,
-        CancellationToken cancellationToken)
-    {
-        var pair = NormalizeAssetPair(assetPair);
-        using var response = await _httpClientFactory.CreateClient(KrakenClientName)
-            .GetAsync($"Trades?pair={Uri.EscapeDataString(pair)}&count=10", cancellationToken);
-        using var document = await ReadProviderResponseAsync(response, "Kraken trades", cancellationToken);
-        var rows = GetKrakenResult(document.RootElement).EnumerateArray().ToArray();
-        if (rows.Length < 3)
-        {
-            throw new OracleProviderException($"Kraken returned only {rows.Length} trades for {assetPair}");
-        }
-
-        return rows.TakeLast(10).Select(ParseTradeSample).ToArray();
-    }
-
-    private async Task<IReadOnlyList<OraclePriceSample>> GetCoinbaseSpotSamplesAsync(
-        string assetPair,
-        CancellationToken cancellationToken)
-    {
-        var normalized = Uri.UnescapeDataString(assetPair).Trim().ToUpperInvariant();
-        if (!AssetPairPattern().IsMatch(normalized))
-        {
-            throw new ArgumentException("Asset pair must use BASE/QUOTE format", nameof(assetPair));
-        }
-        var pair = normalized.Replace('/', '-');
-        var samples = new List<OraclePriceSample>(3);
-        for (var index = 0; index < 3; index++)
-        {
-            using var response = await _httpClientFactory.CreateClient(CoinbaseClientName)
-                .GetAsync($"prices/{Uri.EscapeDataString(pair)}/spot", cancellationToken);
-            using var document = await ReadProviderResponseAsync(response, "Coinbase spot", cancellationToken);
-            var amount = ParseDecimal(document.RootElement.GetProperty("data").GetProperty("amount"));
-            if (amount <= 0)
-            {
-                throw new OracleProviderException("Coinbase returned a non-positive spot price");
-            }
-            samples.Add(new OraclePriceSample(amount, DateTime.UtcNow, "Coinbase"));
-        }
-        return samples;
     }
 
     public async Task<OraclePriceSample> GetHistoricalPriceAsync(
@@ -250,34 +180,7 @@ public sealed partial class OracleProviderClient : IOracleProviderClient
         }
         return new OraclePriceSample(
             ParseDecimal(row[4]),
-            DateTimeOffset.FromUnixTimeSeconds(unixSeconds).UtcDateTime,
-            "Kraken");
-    }
-
-    private static OraclePriceSample ParseTradeSample(JsonElement row)
-    {
-        if (row.GetArrayLength() < 3)
-        {
-            throw new OracleProviderException("Kraken returned a malformed trade sample");
-        }
-        return new OraclePriceSample(
-            ParseDecimal(row[0]),
-            DateTimeOffset.FromUnixTimeMilliseconds((long)(row[2].GetDouble() * 1000)).UtcDateTime,
-            "Kraken");
-    }
-
-    private static long ParseUnixSeconds(JsonElement element)
-    {
-        if (element.ValueKind == JsonValueKind.Number && element.TryGetInt64(out var value))
-        {
-            return value;
-        }
-        if (element.ValueKind == JsonValueKind.String &&
-            long.TryParse(element.GetString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
-        {
-            return value;
-        }
-        throw new OracleProviderException("Provider returned a non-numeric timestamp");
+            DateTimeOffset.FromUnixTimeSeconds(unixSeconds).UtcDateTime);
     }
 
     private static decimal ParseDecimal(JsonElement element)

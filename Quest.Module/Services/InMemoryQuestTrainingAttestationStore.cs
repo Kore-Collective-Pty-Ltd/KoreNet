@@ -5,8 +5,8 @@ namespace Quest.Module.Services;
 /// <summary>
 /// Process-local attestation store. Intended for unit tests and local
 /// development — production deployments must bind
-/// <see cref="KoreChainQuestTrainingAttestationStore"/> so attestations are
-/// anchored on the decision log.
+/// <see cref="EfQuestTrainingAttestationStore"/> so attestations are anchored
+/// on the decision log and projected durably for cross-replica coverage queries.
 ///
 /// Emits <c>null</c> signatures — the contract is that signature enrichment
 /// is the chain-backed implementation's responsibility.

@@ -37,7 +37,7 @@ public class MonitoringService : IMonitoringService
         new() { Id = "koreid", Name = "KoreID Service", Endpoint = "https://koreid.korenet.cloud/health", Priority = "HIGH" },
         new() { Id = "korepulse", Name = "KorePulse", Endpoint = "https://korepulse.korenet.cloud/health", Priority = "HIGH" },
         new() { Id = "koresettlement", Name = "KoreSettlement", Endpoint = "https://koresettlement.korenet.cloud/health", Priority = "HIGH" },
-        new() { Id = "quantum-handshake", Name = "Quantum Handshake", Endpoint = "https://quantum.korenet.cloud/health", Priority = "MEDIUM" },
+        new() { Id = "quantum-handshake", Name = "Quantum Handshake", Endpoint = "https://quantum-handshake.korenet.cloud/health", Priority = "MEDIUM" },
         new() { Id = "hummingbird", Name = "Hummingbird Tracing", Endpoint = "https://hummingbird.korenet.cloud/health", Priority = "MEDIUM" }
     };
 

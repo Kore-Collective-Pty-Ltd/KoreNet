@@ -1,0 +1,170 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "msteams": {
+    "width": "Full"
+  },
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "KoreNet Sovereign SAS - Release 777 GO LIVE",
+      "weight": "Bolder",
+      "size": "Large",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "EVIDENCE PAC | RECEIPT DEPENDENCIES | AUTOMATIC DISCOVERY",
+      "weight": "Bolder",
+      "color": "Accent",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "The backend discovers signed receipts and evaluates the machine-readable dependency matrix before reporting function eligibility. Only valid, current, runtime-matched PASS receipts unlock eligibility. Missing, stale, conflicting, revoked, unsigned, or synthetic evidence returns HOLD.",
+      "wrap": true
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Release class",
+          "value": "777"
+        },
+        {
+          "title": "Policy",
+          "value": "ALL REQUIRED RECEIPTS"
+        },
+        {
+          "title": "Failure mode",
+          "value": "FAIL CLOSED / HOLD"
+        },
+        {
+          "title": "Auto replay",
+          "value": "DISABLED"
+        },
+        {
+          "title": "Private SSH key",
+          "value": "NEVER EMBED / NEVER EXPORT"
+        },
+        {
+          "title": "Publication",
+          "value": "IMMUTABLE + DIGEST + RECEIPT"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "emphasis",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "Function activation",
+          "weight": "Bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Evidence PAC GO LIVE -> SFTP Reconcile -> Transaction Verify -> Authorized Upload -> Remote Verify -> SAS Receipt -> Transaction Complete -> Immutable Publication -> Release 777 GO LIVE",
+          "wrap": true
+        },
+        {
+          "type": "TextBlock",
+          "text": "This card evaluates evidence and prepares a governed handoff only. It never directly publishes, uploads, executes, or marks a release live.",
+          "wrap": true,
+          "color": "Warning"
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "Receipt evaluator",
+          "weight": "Bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "Required conditions: status=PASS; releaseClass=777; signed by an authorized LICK key; synthetic=false; revoked=false; runtimeMatch=true; conflictFree=true; evidence digest matches; receipt is current; correlation IDs agree. Each request receives a server-generated idempotency key.",
+          "wrap": true
+        }
+      ]
+    },
+    {
+      "type": "Container",
+      "style": "warning",
+      "items": [
+        {
+          "type": "TextBlock",
+          "text": "Transaction safety",
+          "weight": "Bolder"
+        },
+        {
+          "type": "TextBlock",
+          "text": "A VERIFY receipt does not prove upload. An UPLOAD receipt does not prove SAS processing. Ambiguous transfers are never automatically replayed. Each stage requires its own signed evidence. A PASS is eligibility only, not execution authority.",
+          "wrap": true
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "DISCOVER + EVALUATE RECEIPTS",
+      "verb": "korenet.sas.evidencepac.evaluate",
+      "data": {
+        "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+        "matrixVersion": "1.0.0",
+        "releaseClass": "777",
+        "discoverNewEvidence": true,
+        "reconcile": true,
+        "failClosed": true
+      }
+    },
+    {
+      "type": "Action.Execute",
+      "title": "GO LIVE - EVIDENCE PAC",
+      "verb": "korenet.sas.evidencepac.go_live",
+      "data": {
+        "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+        "matrixVersion": "1.0.0",
+        "releaseClass": "777",
+        "requireAllFunctionDependencies": true,
+        "publishNewVersionOnPass": true,
+        "immutablePublication": true,
+        "requirePublicationDigest": true,
+        "requireRuntimeReceipt": true,
+        "noSyntheticPass": true,
+        "failClosed": true
+      }
+    },
+    {
+      "type": "Action.Execute",
+      "title": "EXECUTE AUTHORIZED TRANSACTION",
+      "verb": "korenet.sas.transaction.execute",
+      "data": {
+        "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+        "matrixVersion": "1.0.0",
+        "releaseClass": "777",
+        "requireReceiptDependencies": true,
+        "rejectDuplicateTransactions": true,
+        "ambiguousTransferAutoReplay": false,
+        "failClosed": true
+      }
+    },
+    {
+      "type": "Action.Execute",
+      "title": "VERIFY PROCESSING + RECEIPT",
+      "verb": "korenet.sas.transaction.receipt",
+      "data": {
+        "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+        "matrixVersion": "1.0.0",
+        "releaseClass": "777",
+        "requireRuntimeReceipt": true,
+        "requireTransactionCorrelation": true,
+        "failClosed": true
+      }
+    }
+  ]
+}

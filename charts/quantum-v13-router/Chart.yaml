@@ -1,0 +1,6 @@
+apiVersion: v2
+name: quantum-v13-router
+description: KoreNet Quantum v13 settlement simulation router (stub — manifests in root templates/)
+type: application
+version: "13.0.0"
+appVersion: "13.0.0"

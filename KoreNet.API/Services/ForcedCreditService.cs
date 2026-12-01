@@ -311,16 +311,18 @@ namespace KoreNet.API.Services
                         "the outcome cannot be evidenced and must be reconciled before it is recorded as settled.");
                 }
 
+                // Internal KoreNet/ULL settlement only — no bank-originated credit
+                // evidence exists at this point, so the record must not claim SETTLED.
                 var settlementEntity = new SettlementTransactionEntity
                 {
                     PaymentId = request.RequestId,
-                    Status = "SETTLED",
+                    Status = "INTERNAL_SETTLED",
                     GlPosted = false,
                     Amount = request.TotalAmount,
                     Currency = request.Currency,
                     Description = $"FORCED_CREDIT - Priority: {request.Priority} - Mode: {request.SettlementMode}",
                     SettlementReference = settlementReference,
-                    SettledAt = DateTime.UtcNow,
+                    SettledAt = null,
                     Metadata = JsonSerializer.Serialize(new
                     {
                         priority = request.Priority,
@@ -339,7 +341,7 @@ namespace KoreNet.API.Services
                 return new ExecutionResult
                 {
                     Reference = settlementEntity.SettlementReference ?? "",
-                    Status = "SETTLED",
+                    Status = "INTERNAL_SETTLED",
                     Timestamp = DateTime.UtcNow.ToString("O")
                 };
             }

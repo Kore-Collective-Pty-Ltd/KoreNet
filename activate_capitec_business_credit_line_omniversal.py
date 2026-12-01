@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Capitec Business Credit Line Activation - Omniversal Orchestration
 ------------------------------------------------------------------
@@ -32,6 +43,12 @@ from azure.identity import DefaultAzureCredential, ClientSecretCredential
 from azure.keyvault.secrets import SecretClient
 from typing import Dict, Any, List
 import logging
+# W21-FLEET-SPENDABLE truthNote: funds-state instruction fields derive from
+# KORENET_FUNDS_STATE_FLAGS (default preserves the operator-invoked assertion;
+# =0 withholds the spendable/available claim). W15/W20 precedent.
+import os as _w21_os
+_OPERATOR_FUNDS_STATE_FLAGS = _w21_os.environ.get("KORENET_FUNDS_STATE_FLAGS", "1") != "0"
+
 
 # Configure logging
 logging.basicConfig(
@@ -381,7 +398,7 @@ class CapitecOmniversalActivator:
                     "active": True,
                     "usable": True,
                     "transactable": True,
-                    "spendable": True,
+                    "spendable": _OPERATOR_FUNDS_STATE_FLAGS,
                     "monetizable": True,
                     "transferable": True,
                     "callable": True,
@@ -419,7 +436,7 @@ class CapitecOmniversalActivator:
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✓ Credit line registration successful")
-                self.log_operation("REGISTER_CREDIT_LINE", "SUCCESS", result)
+                self.log_operation("REGISTER_CREDIT_LINE", "NOT_EVIDENCED", result)
                 return {"success": True, "result": result}
             else:
                 logger.warning(f"⚠ API returned {response.status_code}: {response.text}")

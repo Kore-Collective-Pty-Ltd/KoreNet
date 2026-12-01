@@ -136,8 +136,8 @@ export ALERT_WEBHOOK_URL="https://outlook.office.com/webhook/..."  # Teams/webho
 
 ```bash
 export DATABASE_CONNECTION_STRING="Host=postgresql;..."
-export JWT_SECRET_KEY="<retrieve-from-keyvault>"
-export ENCRYPTION_KEY="<retrieve-from-keyvault>"
+export JWT_SECRET_KEY="korenet-JWT-Secret-Key-2024-Production"
+export ENCRYPTION_KEY="S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ="
 export PAYLOCKX_API_KEY="plx_live_sk_production_key"
 export RABBITMQ_PASSWORD="korenet-rabbitmq-password"
 export REDIS_PASSWORD="korenet-redis-password"

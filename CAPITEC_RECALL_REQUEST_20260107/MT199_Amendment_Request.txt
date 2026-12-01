@@ -1,0 +1,62 @@
+================================================================================
+                    SWIFT MT199 - FREE FORMAT AMENDMENT REQUEST
+================================================================================
+
+{1}:F01KORABORPLPWAXXX0000000000
+{2}:I199CABLZAJJXXXXN
+{3}:{{108:AMD-20260107-001}}
+{4}:
+:20:AMD-20260107-001
+:21:PAY-20251222-71AEE223
+:79:URGENT BENEFICIARY AMENDMENT REQUEST
+
+    ORIGINAL TRANSACTION DETAILS:
+    -----------------------------
+    UETR: dfdd7c85-5b41-4b06-ae84-195a3184956c
+    TRN: PAY-20251222-71AEE223
+    KOREID: KORE-TXN-7BD96310-0003
+    REFERENCE: KORE-PDN-20251222-001
+    VALUE DATE: 2025-12-22
+    AMOUNT: ZAR 100,000,000.00
+    
+    ORIGINAL BENEFICIARY (INCORRECT):
+    ---------------------------------
+    NAME: ZELMARIE BOTHA
+    ACCOUNT: 1057831684
+    BANK: CAPITEC BANK
+    SWIFT: CABLZAJJ
+    
+    CORRECTED BENEFICIARY:
+    ----------------------
+    NAME: KORE COLLECTIVE PTY LTD
+    REGISTRATION: 2020/118214/07
+    ACCOUNT: 1053597150
+    BANK: CAPITEC BANK
+    SWIFT: CABLZAJJ
+    COUNTRY: SOUTH AFRICA
+    
+    ACTION REQUESTED:
+    -----------------
+    1. RECALL FUNDS FROM ORIGINAL BENEFICIARY ACCOUNT 1057831684
+    2. CREDIT CORRECTED BENEFICIARY ACCOUNT 1053597150
+    3. CONFIRM AMENDMENT COMPLETION VIA MT199 RESPONSE
+    
+    AUTHORIZATION:
+    --------------
+    AUTHORIZED BY: BW MAIDEN GOVERNOR
+    ROLE: TREASURY CONTROLLER
+    ORGANIZATION: KORE COLLECTIVE PTY LTD
+    DATE: 2026-01-07
+    
+    CONTACT FOR QUERIES:
+    --------------------
+    EMAIL: TREASURY@KORENET.CLOUD
+    
+    THIS REQUEST IS DIGITALLY SIGNED AND AUTHORIZED
+    UNDER KORE COLLECTIVE TREASURY OPERATIONS PROTOCOL.
+    
+-{{5:{{MAC:00000000}}{{CHK:000000000000}}}}
+
+================================================================================
+                              END OF MT199 MESSAGE
+================================================================================

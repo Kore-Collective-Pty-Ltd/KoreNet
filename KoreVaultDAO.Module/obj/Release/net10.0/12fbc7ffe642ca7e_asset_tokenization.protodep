@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/AssetTokenization.cs \
+obj\Release\net10.0\Protos/AssetTokenizationGrpc.cs: Protos/asset_tokenization.proto

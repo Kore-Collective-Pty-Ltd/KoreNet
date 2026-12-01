@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/kip")]
-    [AllowAnonymous]
+    [Authorize]
     public class KipSovereignWorkflowController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

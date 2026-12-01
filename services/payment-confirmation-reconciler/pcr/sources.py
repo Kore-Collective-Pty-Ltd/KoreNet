@@ -217,11 +217,21 @@ class DefaultSources:
         # confirms. Reject unscoped and mismatched records rather than attaching
         # unrelated ACK evidence to the requested payment.
         if ref and cap_uetr == uetr:
+            from .truth_labels import canonical_evidence_class
+
             return ConfirmationEvidence(
                 uetr=uetr,
                 bank_reference=ref,
                 source=cap.get("source") or "gbcc.captured_ack",
                 evidence_ref=cap.get("evidenceRef"),
+                # Propagate the upstream canonical label when present and
+                # permitted; otherwise derive from the source. Never upgrades.
+                evidence_class=canonical_evidence_class(
+                    cap.get("source") or "gbcc.captured_ack",
+                    cap.get("evidenceClass")
+                    or cap.get("canonicalEvidenceClass")
+                    or cap.get("evidence_class"),
+                ),
             )
         return None
 

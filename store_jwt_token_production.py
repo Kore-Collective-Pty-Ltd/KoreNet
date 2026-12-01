@@ -23,7 +23,7 @@ def store_jwt_in_devin_secrets(token: str) -> bool:
 
         print("✅ JWT token stored in Devin environment variables")
         print(f"   - KORENET_PROD_TOKEN: {token[:50]}...")
-        print(f"   - KORENET_JWT_SECRET: korenet-JWT-Secret-Key-2024-Production-Grade")
+        print(f"   - KORENET_JWT_SECRET: ${KORENET_JWT_SECRET}")
 
         return True
     except Exception as e:

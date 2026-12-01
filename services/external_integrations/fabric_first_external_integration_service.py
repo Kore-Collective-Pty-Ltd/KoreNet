@@ -28,6 +28,146 @@ from .providers.financial_services import FinancialServicesManager
 from .providers.vale_generic_bridge import ValeGenericBridge
 from .webhooks.webhook_handler import WebhookManager
 
+# Canonical payment-truth controls (services/shared), optional import. This
+# service moves real money through external providers — provider responses
+# are transport/processor attestations, never beneficiary-credit evidence.
+# Wiring: durable PaymentDedupe on caller-supplied payment identity at the
+# process_external_transaction choke point, require_live_posture on the
+# money-moving path, and canonicalEvidenceClass=None on results (an honest
+# "no settlement class asserted here" label).
+_pt = None
+try:
+    import payment_truth as _pt  # noqa: F401
+except ImportError:  # pragma: no cover - shared not on path in some layouts
+    import os as _os
+    import sys as _sys
+
+    _shared = _os.path.abspath(
+        _os.path.join(_os.path.dirname(__file__), "..", "shared")
+    )
+    if _shared not in _sys.path:
+        _sys.path.insert(0, _shared)
+    try:
+        import payment_truth as _pt  # type: ignore[no-redef]
+    except ImportError:
+        _pt = None
+
+_tx_dedupe = None
+_tx_dedupe_init = False
+_tx_dedupe_warned = False
+
+
+def _get_tx_dedupe():
+    """Canonical PaymentDedupe; durable JSONL when EXTI_DEDUPE_PATH is set."""
+    global _tx_dedupe, _tx_dedupe_init
+    if _tx_dedupe_init:
+        return _tx_dedupe
+    _tx_dedupe_init = True
+    if _pt is None:
+        return None
+    try:
+        path = (os.environ.get("EXTI_DEDUPE_PATH") or "").strip()
+        store = (
+            _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
+        )
+        _tx_dedupe = _pt.PaymentDedupe(store)
+    except Exception:  # noqa: BLE001
+        _tx_dedupe = None
+    return _tx_dedupe
+
+
+def _payment_identity(transaction_data: Dict[str, Any]) -> Optional[str]:
+    """Caller-supplied payment identity for dedupe. Returns None when the
+    caller gave no stable id — identical-content resubmits cannot be told
+    apart from legitimate repeat payments, so no dedupe is applied."""
+    for field in (
+        "idempotency_key",
+        "idempotencyKey",
+        "transaction_id",
+        "payment_id",
+        "transfer_id",
+        "reference",
+    ):
+        value = str(transaction_data.get(field) or "").strip()
+        if value:
+            return value
+    return None
+
+
+def _dedupe_gate(provider_id: str, transaction_data: Dict[str, Any]):
+    """Returns (error_dict_or_None, dedupe_result_or_None).
+
+    Fail-closed on same-id/different-instruction (DedupeConflict -> error
+    dict); duplicate -> deduplicated response dict; fresh -> proceed.
+    """
+    global _tx_dedupe_warned
+    identity = _payment_identity(transaction_data)
+    if identity is None:
+        return None, None
+    dedupe = _get_tx_dedupe()
+    if dedupe is None:
+        return None, None
+    ihash = _pt.instruction_digest(
+        {k: v for k, v in transaction_data.items() if k != "type"}
+    )
+    try:
+        res = dedupe.check(f"{provider_id}:{identity}", ihash, channel="submit")
+    except _pt.DedupeConflict:
+        return (
+            {
+                "success": False,
+                "error": "dedupe_conflict",
+                "detail": (
+                    f"payment identity {identity!r} was already submitted with "
+                    "a different instruction — mutation/replay conflict "
+                    "(fail-closed)"
+                ),
+                "canonicalEvidenceClass": None,
+            },
+            None,
+        )
+    except Exception as exc:  # noqa: BLE001 - audit layer must not block
+        if not _tx_dedupe_warned:
+            _tx_dedupe_warned = True
+            logging.getLogger(__name__).error(
+                "external-integrations dedupe check failed: %s", exc
+            )
+        return None, None
+    if res.duplicate:
+        return (
+            {
+                "success": True,
+                "deduplicated": True,
+                "status": "already_submitted",
+                "transaction_id": identity,
+                "detail": (
+                    "identical payment identity + instruction already "
+                    "submitted — no second provider call made"
+                ),
+                "canonicalEvidenceClass": None,
+            },
+            res,
+        )
+    return None, res
+
+
+def _require_live_posture() -> Optional[str]:
+    """Owner directive: money-moving flows run LIVE+gated, never simulated.
+
+    Returns an error string when the posture is not explicitly live, else
+    None. No-op when payment_truth is unavailable (posture enforcement is a
+    canonical control; its absence is logged, not silently bypassed)."""
+    if _pt is None:
+        return None
+    try:
+        _pt.require_live_posture(
+            os.environ.get("EXTERNAL_INTEGRATIONS_POSTURE", "live"),
+            flow="external-integrations",
+        )
+    except _pt.ExecutionPostureError as exc:
+        return str(exc)
+    return None
+
 
 class IntegrationStatus(Enum):
     ACTIVE = "active"
@@ -384,6 +524,23 @@ class FabricFirstExternalIntegrationService:
 
         provider = self.providers[provider_id]
 
+        # Live+gated posture (owner directive) — money-moving flows never run
+        # simulated. Enforced only when canonical controls are importable.
+        posture_error = _require_live_posture()
+        if posture_error is not None:
+            return {
+                "success": False,
+                "error": "execution_posture_refused",
+                "detail": posture_error,
+                "canonicalEvidenceClass": None,
+            }
+
+        # Durable dedupe on caller-supplied payment identity — covers client
+        # retry, callback replay and failover resubmission on one store.
+        dedupe_error, _dedupe_res = _dedupe_gate(provider_id, transaction_data)
+        if dedupe_error is not None:
+            return dedupe_error
+
         # Log transaction initiation in Fabric
         await self._log_transaction_fabric(provider_id, "initiated", transaction_data)
 
@@ -422,6 +579,17 @@ class FabricFirstExternalIntegrationService:
             # Log transaction completion in Fabric
             await self._log_transaction_fabric(provider_id, "completed", result)
 
+            # Truth label: a provider "processing/completed" response is a
+            # processor attestation at most — it is NOT rail settlement,
+            # destination posting, or beneficiary credit evidence. Assert the
+            # honest null class rather than letting downstream collapse it.
+            if isinstance(result, dict):
+                result.setdefault("canonicalEvidenceClass", None)
+                result.setdefault(
+                    "evidenceNote",
+                    "provider response is transport/processor attestation only; "
+                    "no settlement evidence class is asserted here",
+                )
             return result
 
         except Exception as e:

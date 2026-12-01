@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Payment PDF Generator
 Generate PDF documentation for all payments including BPER and vault transactions
@@ -90,15 +93,15 @@ class ComprehensivePaymentPDFGenerator:
 
         payment_data = [
             ["Payment Type", "Amount", "Beneficiary", "Status"],
-            ["BPER SEPA Transfer", "EUR 25,000.00", "RAVERA STEFANO", "✅ COMPLETED"],
+            ["BPER SEPA Transfer", "EUR 25,000.00", "RAVERA STEFANO", "✅ NOT_EVIDENCED"],
             [
                 "Equity Uganda Vault",
                 "USD 10,000,000,000.00",
                 "LENS ADVOCATES",
                 "✅ OPERATIONAL",
             ],
-            ["Escrow Deposit", "USD 20,000,000.00", "Joint Escrow", "✅ SETTLED"],
-            ["T+0 Release", "USD 10,000,000.00", "LENS ADVOCATES", "✅ COMPLETED"],
+            ["Escrow Deposit", "USD 20,000,000.00", "Joint Escrow", "✅ UNCONFIRMED"],
+            ["T+0 Release", "USD 10,000,000.00", "LENS ADVOCATES", "✅ NOT_EVIDENCED"],
         ]
 
         payment_table = Table(

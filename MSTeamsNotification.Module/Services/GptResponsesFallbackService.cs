@@ -1,5 +1,8 @@
 using System.Text;
+using System.Net.Http.Headers;
 using System.Text.Json;
+using Azure.Core;
+using Azure.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using OpenAI.Chat;
@@ -19,6 +22,10 @@ namespace MSTeamsNotification.Module.Services;
 ///   AzureOpenAI__FallbackResponsesModel   deployment name (default: gpt-5.4-pro)
 ///   AzureOpenAI__ResponsesApiVersion      api-version (default: 2025-03-01-preview; Responses API
 ///                                         requires 2025-03-01-preview or later)
+///   AzureAI__ProjectEndpoint              Foundry project endpoint. When set and the persona has a
+///                                         Foundry agent (foundry-agents.json), the call goes to that
+///                                         agent via agent_reference with an Entra token (workload
+///                                         identity). Any agent failure falls back to the model path.
 /// </summary>
 public sealed class GptResponsesFallbackService : IConversationalAIService
 {
@@ -28,7 +35,12 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
     private readonly string _endpoint;
     private readonly string _model;
     private readonly string _apiVersion;
+    private readonly string _apiKey;
     private readonly bool _configured;
+    private readonly string _projectEndpoint;
+    private readonly TokenCredential? _credential;
+
+    private static readonly string[] FoundryScopes = { "https://ai.azure.com/.default" };
 
     private const int MaxTransientRetries = 2;
 
@@ -36,7 +48,8 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
         ILogger<GptResponsesFallbackService> logger,
         IConversationMemoryService memory,
         IConfiguration configuration,
-        IHttpClientFactory httpClientFactory)
+        IHttpClientFactory httpClientFactory,
+        TokenCredential? credential = null)
     {
         _logger = logger;
         _memory = memory;
@@ -55,17 +68,23 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
             ?? configuration["AzureOpenAI:ResponsesApiVersion"]
             ?? "2025-03-01-preview";
 
-        var apiKey = configuration["AzureOpenAI__ApiKey"]
+        _apiKey = configuration["AzureOpenAI__ApiKey"]
             ?? configuration["AzureOpenAI:ApiKey"]
             ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
             ?? "";
 
-        _configured = !string.IsNullOrEmpty(_endpoint) && !string.IsNullOrEmpty(apiKey);
+        _configured = !string.IsNullOrEmpty(_endpoint) && !string.IsNullOrEmpty(_apiKey);
         if (_configured)
-        {
-            _http.DefaultRequestHeaders.Remove("api-key");
-            _http.DefaultRequestHeaders.Add("api-key", apiKey);
             _logger.LogInformation("GptResponsesFallbackService ready (endpoint {Endpoint}, model {Model})", _endpoint, _model);
+
+        _projectEndpoint = (configuration["AzureAI__ProjectEndpoint"]
+            ?? configuration["AzureAI:ProjectEndpoint"]
+            ?? Environment.GetEnvironmentVariable("FOUNDRY_PROJECT_ENDPOINT")
+            ?? "").TrimEnd('/');
+        if (!string.IsNullOrEmpty(_projectEndpoint))
+        {
+            _credential = credential ?? new DefaultAzureCredential();
+            _logger.LogInformation("GptResponsesFallbackService Foundry agents enabled (project {Project})", _projectEndpoint);
         }
         else
         {
@@ -82,6 +101,14 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
         AgentPersona persona, string userMessage, string userName,
         string conversationId, CancellationToken cancellationToken = default)
     {
+        var agentText = await TryFoundryAgentAsync(persona, userMessage, userName, conversationId, cancellationToken);
+        if (agentText is not null)
+        {
+            await _memory.AddMessageAsync(conversationId, persona.Name, "user", $"[{userName}]: {userMessage}");
+            await _memory.AddMessageAsync(conversationId, persona.Name, "assistant", agentText);
+            return agentText;
+        }
+
         if (!_configured)
         {
             _logger.LogWarning("[{Persona}] gpt-5.4-pro fallback not configured", persona.Name);
@@ -109,6 +136,7 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
                 {
                     Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
                 };
+                req.Headers.Add("api-key", _apiKey);
 
                 using var resp = await _http.SendAsync(req, cancellationToken);
                 var raw = await resp.Content.ReadAsStringAsync(cancellationToken);
@@ -154,6 +182,84 @@ public sealed class GptResponsesFallbackService : IConversationalAIService
         }
 
         return BuildErrorMessage(persona);
+    }
+
+    /// <summary>
+    /// Calls the persona's Foundry prompt agent. Returns null when no agent applies or the call
+    /// fails, so the caller falls back to the plain Responses API path.
+    /// </summary>
+    private async Task<string?> TryFoundryAgentAsync(
+        AgentPersona persona, string userMessage, string userName,
+        string conversationId, CancellationToken cancellationToken)
+    {
+        if (_credential is null || string.IsNullOrWhiteSpace(persona.FoundryAgentName))
+            return null;
+
+        try
+        {
+            var history = await _memory.GetConversationHistoryAsync(conversationId, persona.Name);
+            var input = new List<object>
+            {
+                new { type = "message", role = "developer", content = BuildAgentContext(persona) }
+            };
+            foreach (var m in history)
+            {
+                var (role, msgText) = MapMessage(m);
+                if (role is null || string.IsNullOrWhiteSpace(msgText)) continue;
+                input.Add(new { type = "message", role, content = msgText });
+            }
+            input.Add(new { type = "message", role = "user", content = $"[{userName}]: {userMessage}" });
+
+            var payload = new
+            {
+                agent_reference = new { type = "agent_reference", name = persona.FoundryAgentName },
+                input
+            };
+
+            var token = await _credential.GetTokenAsync(new TokenRequestContext(FoundryScopes), cancellationToken);
+            using var req = new HttpRequestMessage(HttpMethod.Post, $"{_projectEndpoint}/openai/v1/responses")
+            {
+                Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json")
+            };
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
+
+            using var resp = await _http.SendAsync(req, cancellationToken);
+            var raw = await resp.Content.ReadAsStringAsync(cancellationToken);
+            if (!resp.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("[{Persona}] Foundry agent {Agent} failed {Status}: {Body} — using model path",
+                    persona.Name, persona.FoundryAgentName, (int)resp.StatusCode, Truncate(raw, 300));
+                return null;
+            }
+
+            var text = ExtractText(raw);
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                _logger.LogWarning("[{Persona}] Foundry agent {Agent} returned empty content — using model path",
+                    persona.Name, persona.FoundryAgentName);
+                return null;
+            }
+
+            _logger.LogInformation("[{Persona}] Foundry agent {Agent} response: {Chars} chars",
+                persona.Name, persona.FoundryAgentName, text.Length);
+            return text;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "[{Persona}] Foundry agent {Agent} call failed — using model path",
+                persona.Name, persona.FoundryAgentName);
+            return null;
+        }
+    }
+
+    // Per-persona context the agent definition does not carry (its governance and rules do).
+    private static string BuildAgentContext(AgentPersona persona)
+    {
+        var commandList = string.Join("\n", persona.Commands
+            .Where(c => c.Name != "help" && c.Name != "status")
+            .Select(c => $"- {c.Name}: {c.Description}"));
+        return $"You are {persona.Name}, {persona.Title}. You have full memory of this conversation; " +
+               $"build on prior turns naturally.\n\nCapabilities:\n{commandList}";
     }
 
     public async Task ResetConversationAsync(

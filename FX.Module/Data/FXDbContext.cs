@@ -1,3 +1,4 @@
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace FX.Module.Data;
@@ -10,16 +11,16 @@ public class FXDbContext : DbContext
 {
     public FXDbContext(DbContextOptions<FXDbContext> options) : base(options) { }
 
-    public DbSet<QuoteEntity> Quotes { get; set; } = null!;
+    public DbSet<FXQuoteEntity> Quotes { get; set; } = null!;
     public DbSet<FXOrderEntity> Orders { get; set; } = null!;
-    public DbSet<HedgeEntity> Hedges { get; set; } = null!;
+    public DbSet<FXHedgeEntity> Hedges { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.HasDefaultSchema("fx");
 
-        modelBuilder.Entity<QuoteEntity>(entity =>
+        modelBuilder.Entity<FXQuoteEntity>(entity =>
         {
             entity.ToTable("quotes");
             entity.HasKey(e => e.QuoteId);
@@ -43,7 +44,7 @@ public class FXDbContext : DbContext
             entity.HasIndex(e => e.CreatedAt);
         });
 
-        modelBuilder.Entity<HedgeEntity>(entity =>
+        modelBuilder.Entity<FXHedgeEntity>(entity =>
         {
             entity.ToTable("hedges");
             entity.HasKey(e => e.HedgeId);

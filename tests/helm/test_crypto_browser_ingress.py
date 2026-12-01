@@ -76,7 +76,10 @@ def test_browser_login_and_api_validation_are_separate():
     observed = set()
     prefix = "nginx.ingress.kubernetes.io/"
     session_url = "http://dex-dashboard.default.svc.cluster.local:80/auth/ingress"
-    machine_url = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+    machine_url = (
+        "http://korenet-korenet-api.default.svc.cluster.local:8080"
+        "/api/v1/fleet/zero-trust/validate"
+    )
     for document in documents:
         assert document["kind"] == "Ingress"
         assert document["metadata"]["namespace"] == "default"
@@ -93,7 +96,9 @@ def test_browser_login_and_api_validation_are_separate():
         if path["path"] == "/auth(/|$)":
             assert prefix + "auth-url" not in annotations
             assert path["backend"]["service"]["name"] == "dex-dashboard"
-            assert annotations[prefix + "session-cookie-name"] == "KORENET_AUTH_AFFINITY"
+            assert (
+                annotations[prefix + "session-cookie-name"] == "KORENET_AUTH_AFFINITY"
+            )
             assert annotations[prefix + "session-cookie-path"] == "/auth"
         else:
             assert annotations[prefix + "session-cookie-name"] == "KORENET_AFFINITY"

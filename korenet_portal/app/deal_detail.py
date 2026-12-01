@@ -1,4 +1,14 @@
 """Deal detail, documents, audit trail, and M1 redemption for tenant portal hosts."""
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- the synthesised portal audit trail asserted
+# SETTLEMENT_CONFIRMED / TREASURY_BOOKING_POSTED / VISIBILITY_LIFT /
+# LICK_AUDIT_ANCHOR and defaulted missing status to SPENDABLE / FULLY_VISIBLE
+# with no evidence. Event labels and details relabelled to honest floors;
+# persisted audit rows are untouched.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 from __future__ import annotations
 
@@ -200,36 +210,37 @@ def build_audit_trail(
     baseline = [
         {
             "timestamp": ts,
-            "event": "SETTLEMENT_CONFIRMED",
+            "event": "SETTLEMENT_RECORDED",
             "actor": settlement.get("bank", "Treasury"),
             "detail": (
-                f"Payment settled for {settlement.get('beneficiary')} - "
-                f"{settlement.get('amount')} {settlement.get('currency')}"
+                f"Settlement record for {settlement.get('beneficiary')} - "
+                f"{settlement.get('amount')} {settlement.get('currency')} "
+                f"(settlement UNCONFIRMED)"
             ),
             "reference": str(uetr),
         },
         {
             "timestamp": ts,
-            "event": "TREASURY_BOOKING_POSTED",
+            "event": "TREASURY_BOOKING_UNCONFIRMED",
             "actor": "TreasuryBookingController",
-            "detail": "Posted to CustomerLedger, BeneficiaryLedger, CoreLedger, KoreLedger, ULL, GovernanceLedger, ComplianceLedger",
+            "detail": "Ledger postings claimed to CustomerLedger, BeneficiaryLedger, CoreLedger, KoreLedger, ULL, GovernanceLedger, ComplianceLedger - UNCONFIRMED",
             "reference": str(ref),
         },
         {
             "timestamp": ts,
-            "event": "VISIBILITY_LIFT",
+            "event": "VISIBILITY_STATE",
             "actor": "GlobalVisibilityBlanket",
             "detail": (
-                f"Portal visibility: {settlement.get('portalVisibility', 'FULLY_VISIBLE')} - "
-                f"APO: {settlement.get('status', 'SPENDABLE')}"
+                f"Portal visibility: {settlement.get('portalVisibility', 'UNVERIFIED')} - "
+                f"APO: {settlement.get('status', 'NOT_EVIDENCED')}"
             ),
             "reference": str(ref),
         },
         {
             "timestamp": ts,
-            "event": "LICK_AUDIT_ANCHOR",
+            "event": "LICK_AUDIT_RECORD",
             "actor": "KoreNet Sovereign Authority",
-            "detail": "Immutable LICK-signed audit record anchored for tenant portal read path",
+            "detail": "Locally generated audit record for tenant portal read path - LICK anchoring UNCONFIRMED",
             "reference": str(uetr),
         },
     ]

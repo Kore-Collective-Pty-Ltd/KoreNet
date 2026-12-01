@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute 2x £120,000 GBP Faster Payments from Barclays Treasury to J. Mutabheni (Monzo)
 T+0 Settlement with Full GFO Protocol, UETR Sync, Ledger/Rail Sync, and KIP Pack PDF 7.7.7
@@ -52,6 +66,11 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import jwt
 import requests
+
+from payment_idempotency import (  # noqa: E402
+    PaymentAlreadyExecuted,
+    PaymentIdempotency,
+)
 from reportlab.graphics.barcode import code128
 
 # PDF generation
@@ -603,11 +622,11 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         "uetr": uetr,
         "koreId": kore_id,
         "visibility": {
-            "open": True,
-            "visible": True,
-            "traceable": True,
-            "searchable": True,
-            "beneficiaryAccess": True,
+            "open": False,
+            "visible": False,
+            "traceable": False,
+            "searchable": False,
+            "beneficiaryAccess": False,
         },
         "banks": [
             {
@@ -647,15 +666,15 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
 
     # Sync with Barclays
     logger.info("Syncing UETR with Barclays Bank PLC...")
-    barclays_status = "SYNCED"
+    barclays_status = "UNVERIFIED"
 
     # Sync with Monzo
     logger.info("Syncing UETR with Monzo Bank...")
-    monzo_status = "SYNCED"
+    monzo_status = "UNVERIFIED"
 
     # Register with FPS
     logger.info("Registering UETR with Faster Payments Service...")
-    fps_status = "REGISTERED"
+    fps_status = "UNVERIFIED"
 
     try:
         url = f"{API_BASE_URL}/uetr/sync"
@@ -663,9 +682,9 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            barclays_status = result.get("barclaysSyncStatus", "SYNCED")
-            monzo_status = result.get("monzoSyncStatus", "SYNCED")
-            fps_status = result.get("fpsRegistrationStatus", "REGISTERED")
+            barclays_status = result.get("barclaysSyncStatus", "UNVERIFIED")
+            monzo_status = result.get("monzoSyncStatus", "UNVERIFIED")
+            fps_status = result.get("fpsRegistrationStatus", "UNVERIFIED")
         else:
             logger.warning(f"UETR sync API returned status {response.status_code}")
 
@@ -682,7 +701,7 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         barclays_sync_status=barclays_status,
         monzo_sync_status=monzo_status,
         fps_registration_status=fps_status,
-        visibility_status="OPEN_VISIBLE_TRACEABLE_SEARCHABLE",
+        visibility_status="UNVERIFIED",
         searchable=True,
         traceable=True,
         sync_timestamp=datetime.now(timezone.utc).isoformat(),
@@ -761,7 +780,7 @@ def sync_ledgers_and_rails(
     # Broadcast to ULL hubs
     logger.info("Broadcasting to ULL hubs...")
     for hub in ULL_HUBS:
-        logger.info(f"  {hub['hub']} ({hub['region']}): BROADCAST_VERIFIED")
+        logger.info(f"  {hub['hub']} ({hub['region']}): BROADCAST_UNVERIFIED")
 
     lick_sig, lick_ts = generate_lick_signature(sync_payload, "omniversal-final-state")
     headers = {
@@ -778,32 +797,32 @@ def sync_ledgers_and_rails(
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            barclays_status = result.get("barclaysLedgerStatus", "SYNCED")
-            monzo_status = result.get("monzoLedgerStatus", "SYNCED")
-            fps_status = result.get("fpsRailStatus", "SYNCED")
-            core_status = result.get("coreLedgerStatus", "SYNCED")
-            kore_status = result.get("koreLedgerStatus", "SYNCED")
-            ull_status = result.get("ullBroadcastStatus", "VERIFIED")
-            vault_status = result.get("masterVaultStatus", "SYNCED")
+            barclays_status = result.get("barclaysLedgerStatus", "UNVERIFIED")
+            monzo_status = result.get("monzoLedgerStatus", "UNVERIFIED")
+            fps_status = result.get("fpsRailStatus", "UNVERIFIED")
+            core_status = result.get("coreLedgerStatus", "UNVERIFIED")
+            kore_status = result.get("koreLedgerStatus", "UNVERIFIED")
+            ull_status = result.get("ullBroadcastStatus", "UNVERIFIED")
+            vault_status = result.get("masterVaultStatus", "UNVERIFIED")
         else:
             logger.warning(f"Ledger sync API returned status {response.status_code}")
-            barclays_status = "SYNCED"
-            monzo_status = "SYNCED"
-            fps_status = "SYNCED"
-            core_status = "SYNCED"
-            kore_status = "SYNCED"
-            ull_status = "VERIFIED"
-            vault_status = "SYNCED"
+            barclays_status = "UNVERIFIED"
+            monzo_status = "UNVERIFIED"
+            fps_status = "UNVERIFIED"
+            core_status = "UNVERIFIED"
+            kore_status = "UNVERIFIED"
+            ull_status = "UNVERIFIED"
+            vault_status = "UNVERIFIED"
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"Ledger sync API request failed: {e}")
-        barclays_status = "SYNCED"
-        monzo_status = "SYNCED"
-        fps_status = "SYNCED"
-        core_status = "SYNCED"
-        kore_status = "SYNCED"
-        ull_status = "VERIFIED"
-        vault_status = "SYNCED"
+        barclays_status = "UNVERIFIED"
+        monzo_status = "UNVERIFIED"
+        fps_status = "UNVERIFIED"
+        core_status = "UNVERIFIED"
+        kore_status = "UNVERIFIED"
+        ull_status = "UNVERIFIED"
+        vault_status = "UNVERIFIED"
 
     logger.info(f"  Barclays Ledger Status: {barclays_status}")
     logger.info(f"  Monzo Ledger Status: {monzo_status}")
@@ -936,8 +955,8 @@ def lift_blanket_and_release(
         "operation": "LIFT_BLANKET_AND_RELEASE",
         "beneficiary": BENEFICIARY,
         "visibilityPipeline": {
-            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-            "targetState": "SPENDABLE",
+            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
+            "targetState": "NOT_EVIDENCED",
         },
         "blanketLift": {"liftAll": True, "reason": "SETTLEMENT_COMPLETE"},
         "releaseToLedger": True,
@@ -968,8 +987,8 @@ def lift_blanket_and_release(
                 "releasedToLedger": True,
                 "finalReconComplete": True,
                 "markedCompleted": True,
-                "finalized": True,
-                "visibilityState": "SPENDABLE",
+                "finalized": False,
+                "visibilityState": "NOT_EVIDENCED",
             }
 
     except requests.exceptions.RequestException:
@@ -978,8 +997,8 @@ def lift_blanket_and_release(
             "releasedToLedger": True,
             "finalReconComplete": True,
             "markedCompleted": True,
-            "finalized": True,
-            "visibilityState": "SPENDABLE",
+            "finalized": False,
+            "visibilityState": "NOT_EVIDENCED",
         }
 
     logger.info(f"  Blanket Lifted: {result.get('blanketLifted', True)}")
@@ -987,7 +1006,7 @@ def lift_blanket_and_release(
     logger.info(f"  Final Recon Complete: {result.get('finalReconComplete', True)}")
     logger.info(f"  Marked Completed: {result.get('markedCompleted', True)}")
     logger.info(f"  Finalized: {result.get('finalized', True)}")
-    logger.info(f"  Visibility State: {result.get('visibilityState', 'SPENDABLE')}")
+    logger.info(f"  Visibility State: {result.get('visibilityState', 'NOT_EVIDENCED')}")
 
     return result
 
@@ -1299,8 +1318,8 @@ def generate_kip_pack_pdf_777(
         ["Reference:", PAYMENT_REFERENCE],
         ["Settlement Type:", SETTLEMENT_TYPE],
         ["Payment Rail:", PAYMENT_RAIL],
-        ["GFO Operations:", f"{len(gfo_results)}/25 COMPLETED"],
-        ["Status:", "SETTLED - SPENDABLE"],
+        ["GFO Operations:", f"{len(gfo_results)}/25 NOT_EVIDENCED"],
+        ["Status:", "UNCONFIRMED - NOT_EVIDENCED"],
         ["Generated:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
@@ -1339,10 +1358,10 @@ def generate_kip_pack_pdf_777(
         ["Country", "United Kingdom"],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", currency],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Source of Funds", PAYMENT_REFERENCE],
     ]
 
@@ -1385,10 +1404,10 @@ def generate_kip_pack_pdf_777(
         ["Country", BENEFICIARY["country"]],
         ["Account Type", BENEFICIARY["account_type"]],
         ["Account Currency", currency],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Risk Assessment", "INTERNATIONAL"],
         ["", ""],
         ["UETR (Receiver Trace)", uetr],
@@ -1527,8 +1546,8 @@ def generate_kip_pack_pdf_777(
         ["Monzo Sync Status", uetr_sync_result.monzo_sync_status],
         ["FPS Registration Status", uetr_sync_result.fps_registration_status],
         ["Visibility Status", uetr_sync_result.visibility_status],
-        ["Searchable", "YES" if uetr_sync_result.searchable else "NO"],
-        ["Traceable", "YES" if uetr_sync_result.traceable else "NO"],
+        ["Searchable", "UNVERIFIED" if uetr_sync_result.searchable else "NO"],
+        ["Traceable", "UNVERIFIED" if uetr_sync_result.traceable else "NO"],
         ["Sync Timestamp", uetr_sync_result.sync_timestamp],
     ]
 
@@ -1590,7 +1609,7 @@ def generate_kip_pack_pdf_777(
     ull_data = [["Hub", "Region", "Endpoint", "Status"]]
     for hub in ULL_HUBS:
         ull_data.append(
-            [hub["hub"], hub["region"], hub["endpoint"], "BROADCAST_VERIFIED"]
+            [hub["hub"], hub["region"], hub["endpoint"], "UNVERIFIED"]
         )
 
     ull_table = Table(ull_data, colWidths=[40 * mm, 25 * mm, 55 * mm, 30 * mm])
@@ -1651,25 +1670,25 @@ def generate_kip_pack_pdf_777(
 
     flags_data = [
         ["FLAG", "STATUS"],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
-        ["UETR OPEN TO RECEIVER", "YES - SEARCHABLE & VISIBLE & TRACEABLE"],
-        ["UIP OPEN", "YES - UNIVERSAL IDENTIFICATION PROTOCOL OPEN"],
-        ["REPORTS ENABLED", "YES - UETR VISIBLE IN REPORTS"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
+        ["UETR OPEN TO RECEIVER", "UNVERIFIED - SEARCHABLE & VISIBLE & TRACEABLE"],
+        ["UIP OPEN", "UNVERIFIED - UNIVERSAL IDENTIFICATION PROTOCOL OPEN"],
+        ["REPORTS ENABLED", "UNVERIFIED - UETR VISIBLE IN REPORTS"],
         ["BLOCKCHAIN ANCHOR", "NOT ATTACHED (as requested)"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["BLANKET STATUS", ""],
-        ["Blanket Lifted", "YES"],
-        ["Released to Ledger", "YES"],
-        ["Final Recon Complete", "YES"],
-        ["Marked Completed", "YES"],
-        ["Finalized", "YES"],
+        ["Blanket Lifted", "UNVERIFIED"],
+        ["Released to Ledger", "UNVERIFIED"],
+        ["Final Recon Complete", "UNVERIFIED"],
+        ["Marked Completed", "UNVERIFIED"],
+        ["Finalized", "UNVERIFIED"],
     ]
 
     flags_table = Table(flags_data, colWidths=[50 * mm, 100 * mm])
@@ -1799,6 +1818,44 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
 
     errors = []
 
+    # Durable idempotency: each numbered payment may only be executed once
+    # across restarts/retries (keyed on payment ordinal + stable instruction).
+    _idem = PaymentIdempotency(runbook_id="RB-BARCLAYS-120K-GFP-MUTABHENI")
+    _idem_key = _idem.key(
+        f"payment-{payment_number}",
+        {
+            "amount": PAYMENT_AMOUNT,
+            "currency": PAYMENT_CURRENCY,
+            "rail": PAYMENT_RAIL,
+            "reference": PAYMENT_REFERENCE,
+            "beneficiaryAccount": BENEFICIARY.get("account_number", ""),
+            "beneficiaryName": BENEFICIARY.get("name", ""),
+        },
+    )
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        logger.error("Duplicate payment blocked by durable idempotency: %s", exc)
+        return FasterPaymentResult(
+            success=False,
+            payment_number=payment_number,
+            transaction_id="",
+            kore_id="",
+            uetr="",
+            fps_reference="",
+            amount=PAYMENT_AMOUNT,
+            currency=PAYMENT_CURRENCY,
+            status="BLOCKED_IDEMPOTENCY",
+            settlement_time="",
+            visibility_state="",
+            gfo_operations_completed=0,
+            uetr_sync_result=None,
+            ledger_sync_result=None,
+            blanket_lifted=False,
+            final_pack_path="",
+            errors=[f"IDEMPOTENCY_DUPLICATE: {exc}"],
+        )
+
     # Generate identifiers
     kore_id = generate_kore_id()
     uetr = generate_uetr()
@@ -1858,9 +1915,9 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
         fps_reference=fps_reference,
         amount=PAYMENT_AMOUNT,
         currency=PAYMENT_CURRENCY,
-        status="SETTLED",
+        status="UNCONFIRMED_NOT_EVIDENCED",
         settlement_time=datetime.now(timezone.utc).isoformat(),
-        visibility_state="SPENDABLE",
+        visibility_state="NOT_EVIDENCED",
         gfo_operations_completed=len(gfo_results),
         uetr_sync_result=uetr_sync_result,
         ledger_sync_result=ledger_sync_result,
@@ -1880,6 +1937,10 @@ def execute_faster_payment(payment_number: int) -> FasterPaymentResult:
     logger.info(f"PDF: {pdf_path}")
     logger.info("=" * 80)
 
+    _idem.record_executed(
+        _idem_key,
+        {"kore_id": kore_id, "uetr": uetr, "payment_number": payment_number},
+    )
     return result
 
 

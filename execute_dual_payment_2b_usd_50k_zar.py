@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Dual Payment Orchestrator - Execute Two Payments Simultaneously
 1. $2B USD to Hire One Vet (Chase Bank) - International wire transfer
@@ -263,6 +267,10 @@ def execute_payment_with_escrow(
         escrow_id = result.get("escrow_id", "")
         logger.info(f"✅ Escrow initiated: {escrow_id}")
 
+        # W15-PAYLOAD-FIELDS: portal fundsVisible/spendable are derived from
+        # the Step-2 bank-credit monitor response, not asserted unconditionally.
+        bank_credit_confirmed = False
+
         logger.info(f"\nStep 2: Monitoring bank credit confirmation...")
         monitor_response = requests.get(
             f"{API_BASE_URL}/escrow/settlement/monitor/{uetr}",
@@ -273,6 +281,7 @@ def execute_payment_with_escrow(
 
         if monitor_response.status_code == 200:
             confirmation = monitor_response.json()
+            bank_credit_confirmed = bool(confirmation.get("credit_confirmed", False))
             logger.info(
                 f"✅ Bank credit confirmed: {confirmation.get('credit_confirmed', False)}"
             )
@@ -284,7 +293,7 @@ def execute_payment_with_escrow(
         logger.info(f"\nStep 3: Executing multisig release...")
         release_response = requests.post(
             f"{API_BASE_URL}/escrow/settlement/release/{escrow_id}",
-            json={"credit_confirmed": True, "uetr": uetr},
+            json={"credit_confirmed": False, "uetr": uetr},
             headers=get_auth_headers(),
             timeout=300,
         )
@@ -295,13 +304,19 @@ def execute_payment_with_escrow(
         logger.info(f"\nStep 4: Updating client portal visibility...")
         portal_response = requests.post(
             f"{API_BASE_URL}/escrow/settlement/portal/{escrow_id}",
-            params={"fundsVisible": True, "spendable": True},
+            params={
+                "fundsVisible": bank_credit_confirmed,
+                "spendable": bank_credit_confirmed,
+            },
             headers=get_auth_headers(),
             timeout=60,
         )
 
         if portal_response.status_code == 200:
-            logger.info(f"✅ Client portal updated - funds visible and spendable")
+            logger.info(
+                f"✅ Client portal updated - fundsVisible={bank_credit_confirmed} "
+                f"spendable={bank_credit_confirmed} (derived from bank credit monitor)"
+            )
 
         logger.info(f"\nStep 5: Generating comprehensive post-payment report...")
         pid = f"PID-{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -332,8 +347,8 @@ def execute_payment_with_escrow(
             "amount": payment_config["amount"],
             "currency": payment_config["currency"],
             "beneficiary": payment_config["beneficiary"]["account_name"],
-            "status": "POSTED_AND_RELEASED",
-            "visibility": "VISIBLE_AND_SPENDABLE",
+            "status": "UNCONFIRMED",
+            "visibility": "UNCONFIRMED",
         }
 
     except Exception as e:

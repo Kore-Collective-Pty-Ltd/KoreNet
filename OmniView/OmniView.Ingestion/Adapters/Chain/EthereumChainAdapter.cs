@@ -31,7 +31,9 @@ namespace OmniView.Ingestion.Adapters.Chain
         {
             _logger = logger;
             _config = config.Value.KoreNetSources.KoreChain.ChainIndexers
-                .Find(c => c.Name == "ETH_INDEXER") ?? new ChainIndexerConfig { Enabled = false };
+                .Where(c => c.Name == "ETH_INDEXER")
+                .OrderByDescending(c => !string.IsNullOrEmpty(c.RpcUrl) || !string.IsNullOrEmpty(c.ExpectedChainId))
+                .FirstOrDefault() ?? new ChainIndexerConfig { Enabled = false };
         }
 
         private Web3 GetWeb3()

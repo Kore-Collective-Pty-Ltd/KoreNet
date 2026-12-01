@@ -66,14 +66,10 @@ namespace Rtn.Module.Services
                 FROM settlement.bank_ack
                 WHERE ack_at > @since
                 """),
-            ("invariants.acknowledgement_events", """
-                SELECT CONVERT(nvarchar(40), id),
-                       ISNULL(CONVERT(nvarchar(40), uetr),''), ISNULL(ack_id,''), ISNULL(ack_type,''),
-                       ISNULL(CONVERT(nvarchar(40), correlation_id),''), ISNULL(CONVERT(nvarchar(40), kore_id),''),
-                       CONVERT(nvarchar(33), acknowledged_at, 127), ISNULL(LEFT(raw_payload_json,4000),'')
-                FROM invariants.acknowledgement_events
-                WHERE acknowledged_at > @since
-                """),
+            // NOTE: invariants.acknowledgement_events is intentionally NOT an
+            // input surface — it is this watcher's own canonical output table.
+            // Scanning it re-observes every row under a fresh dedupe key and
+            // self-amplifies inserts+publishes each sweep.
         };
 
         private sealed record WatchedRef(string Ref, string Uetr, string ReceiverBic,
@@ -173,8 +169,10 @@ namespace Rtn.Module.Services
 
             if (_watched.Count == 0) return;
 
-            // 2. scan inbound surfaces
-            var since = DateTimeOffset.UtcNow - TimeSpan.FromDays(30);
+            // 2. scan inbound surfaces — lookback is configurable so governed
+            // replays can widen the window without code changes.
+            var since = DateTimeOffset.UtcNow - TimeSpan.FromDays(
+                double.TryParse(_configuration["Rtn:AckWatch:LookbackDays"], out var lb) && lb > 0 ? lb : 30);
             foreach (var (name, sql) in AckSurfaces)
             {
                 var parts = name.Split('.');

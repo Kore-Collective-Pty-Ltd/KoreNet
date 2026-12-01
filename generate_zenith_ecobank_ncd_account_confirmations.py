@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Zenith Bank Nigeria & Ecobank Malawi - Account Confirmation PDFs
 ==================================================================
@@ -244,7 +247,7 @@ def derive_account_number(bank_cfg: Dict[str, Any], currency: str) -> Dict[str, 
         return {
             "account_number": account_no,
             "iban": "",
-            "source": "LICK-SEEDED-NUBAN-CBN-COMPLIANT",
+            "source": "LICK-SEEDED-NUBAN-CBN-UNVERIFIED",
         }
 
     if bank_cfg["account_format"] == "ECOBANK13":
@@ -502,7 +505,7 @@ def build_confirmation_pdf(
     ]
     if account_info.get("iban"):
         acct_data.append(["IBAN:", account_info["iban"]])
-    acct_data.append(["Account Status:", "ACTIVE - VERIFIED"])
+    acct_data.append(["Account Status:", "ACTIVE - UNVERIFIED"])
     acct_data.append(["Opened:", manifest["ncd_details"]["issue_date"]])
     acct_data.append(
         [

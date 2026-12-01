@@ -31,7 +31,7 @@
       },
       "sourceSystem": {
         "type": "string",
-        "defaultValue": "korenet-sql"
+        "defaultValue": "korenet-postgres"
       },
       "sourceColumnMap": {
         "type": "object",
@@ -197,7 +197,7 @@
         },
         "typeProperties": {
           "source": {
-            "type": "AzureSqlSource",
+            "type": "PostgreSqlV2Source",
             "queryTimeout": "0.01:00:00",
             "query": {
               "value": "@concat('SELECT ', pipeline().parameters.sourceColumnMap.payment_id, ' AS payment_id, ', pipeline().parameters.sourceColumnMap.uetr, ' AS uetr, ', pipeline().parameters.sourceColumnMap.kore_id, ' AS kore_id, ', pipeline().parameters.sourceColumnMap.rail, ' AS rail, ', pipeline().parameters.sourceColumnMap.amount, ' AS amount, ', pipeline().parameters.sourceColumnMap.currency, ' AS currency, ', pipeline().parameters.sourceColumnMap.payment_state, ' AS payment_state, ', pipeline().parameters.sourceColumnMap.created_at_utc, ' AS created_at_utc, ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' AS updated_at_utc, ', pipeline().parameters.sourceColumnMap.sender_institution, ' AS sender_institution, ', pipeline().parameters.sourceColumnMap.receiver_institution, ' AS receiver_institution, ', pipeline().parameters.sourceColumnMap.instruction_id, ' AS instruction_id, ', pipeline().parameters.sourceColumnMap.end_to_end_id, ' AS end_to_end_id, ', pipeline().parameters.sourceColumnMap.correlation_id, ' AS correlation_id FROM ', pipeline().parameters.canonicalStore, ' WHERE ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' > ''', variables('resolvedWatermarkStartUtc'), ''' AND ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' <= ''', pipeline().parameters.watermarkEndUtc, ''' ORDER BY ', pipeline().parameters.sourceColumnMap.updated_at_utc, ' ASC')",
@@ -290,10 +290,10 @@
               }
             ],
             "datasetSettings": {
-              "type": "AzureSqlTable",
+              "type": "PostgreSqlV2Table",
               "typeProperties": {},
               "externalReferences": {
-                "connection": "${SOURCE_SQL_CONNECTION_ID}"
+                "connection": "${SOURCE_POSTGRES_CONNECTION_ID}"
               },
               "annotations": [
                 "credential-source:key-vault-via-fabric-connection",
@@ -384,16 +384,16 @@
         },
         "typeProperties": {
           "source": {
-            "type": "AzureSqlSource",
+            "type": "PostgreSqlV2Source",
             "query": {
               "value": "@concat('SELECT ''', pipeline().RunId, ''' AS _lineage_pipeline_run_id, ''', pipeline().Pipeline, ''' AS _lineage_pipeline_name, ''', pipeline().parameters.sourceSystem, ''' AS _lineage_source_system, ''', pipeline().parameters.canonicalStore, ''' AS _lineage_source_store, ''', pipeline().parameters.canonicalStoreDecisionRef, ''' AS _lineage_source_store_decision_ref, ''', variables('resolvedWatermarkStartUtc'), ''' AS _lineage_watermark_start_utc, ''', pipeline().parameters.watermarkEndUtc, ''' AS _lineage_watermark_end_utc, ''', utcnow(), ''' AS _lineage_ingested_at_utc, ''', pipeline().parameters.correlationId, ''' AS _lineage_correlation_id, ''', pipeline().parameters.causationId, ''' AS _lineage_causation_id, ''', pipeline().parameters.definitionVersion, ''' AS _lineage_definition_version, ', string(activity('CopyCanonicalSettlementToLakehouse').output.rowsCopied), ' AS rows_landed, ''', pipeline().parameters.landingTable, ''' AS landing_table')",
               "type": "Expression"
             },
             "datasetSettings": {
-              "type": "AzureSqlTable",
+              "type": "PostgreSqlV2Table",
               "typeProperties": {},
               "externalReferences": {
-                "connection": "${SOURCE_SQL_CONNECTION_ID}"
+                "connection": "${SOURCE_POSTGRES_CONNECTION_ID}"
               }
             }
           },

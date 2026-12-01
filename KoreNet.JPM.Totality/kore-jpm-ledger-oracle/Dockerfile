@@ -8,12 +8,10 @@ EXPOSE 50051
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["KoreNet.JPM.Totality/kore-jpm-ledger-oracle/kore-jpm-ledger-oracle.csproj", "KoreNet.JPM.Totality/kore-jpm-ledger-oracle/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-RUN dotnet restore "KoreNet.JPM.Totality/kore-jpm-ledger-oracle/kore-jpm-ledger-oracle.csproj"
-COPY ["KoreNet.JPM.Totality/kore-jpm-ledger-oracle/", "KoreNet.JPM.Totality/kore-jpm-ledger-oracle/"]
-COPY ["KoreNet.Common/", "KoreNet.Common/"]
-WORKDIR "/src/KoreNet.JPM.Totality/kore-jpm-ledger-oracle"
+COPY ["kore-jpm-ledger-oracle.csproj", "."]
+RUN dotnet restore "./kore-jpm-ledger-oracle.csproj"
+COPY . .
+WORKDIR "/src/."
 RUN dotnet build "./kore-jpm-ledger-oracle.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
 FROM build AS publish

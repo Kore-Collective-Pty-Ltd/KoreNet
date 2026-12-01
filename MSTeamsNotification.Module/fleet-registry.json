@@ -544,7 +544,7 @@
     {
       "folder": "lord-vader",
       "botId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
-      "shortName": "Treasury Operations",
+      "shortName": "Lord Vader",
       "accentColor": "#1A1A2E",
       "errorTopics": [
         "korenet-payment-errors",
@@ -619,7 +619,7 @@
     },
     {
       "folder": "omegafinal-training-director",
-      "botId": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
+      "botId": "c6e7beab-471b-4b6f-b45f-4026b1521d57",
       "shortName": "OMEGAFINAL Training Director",
       "accentColor": "#00695C",
       "errorTopics": [

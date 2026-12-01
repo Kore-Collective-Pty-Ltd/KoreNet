@@ -7,10 +7,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["ExchangeLiquidity.Module/ExchangeLiquidity.Module.csproj", "ExchangeLiquidity.Module/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
-COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "NuGet.config", "global.json", "./"]
 RUN dotnet restore "ExchangeLiquidity.Module/ExchangeLiquidity.Module.csproj"
 COPY . .
 WORKDIR "/src/ExchangeLiquidity.Module"

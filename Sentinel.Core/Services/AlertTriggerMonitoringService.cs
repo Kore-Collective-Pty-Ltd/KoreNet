@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 using Sentinel.Core.Models;
 
 namespace Sentinel.Core.Services;
@@ -24,11 +24,11 @@ public interface IAlertTriggerMonitoringService
 public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
 {
     private readonly ILogger<AlertTriggerMonitoringService> _logger;
-    private readonly SentinelDbContext _context;
+    private readonly FabricDbContext _context;
 
     public AlertTriggerMonitoringService(
         ILogger<AlertTriggerMonitoringService> logger,
-        SentinelDbContext context)
+        FabricDbContext context)
     {
         _logger = logger;
         _context = context;
@@ -38,7 +38,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            return await _context.AlertDefinitions.ToListAsync();
+            return await _context.SentinelCoreAlertDefinitions.ToListAsync();
         }
         catch (Exception ex)
         {
@@ -51,7 +51,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            return await _context.AlertDefinitions
+            return await _context.SentinelCoreAlertDefinitions
                 .Where(a => a.IsActive)
                 .OrderByDescending(a => a.CreatedAt)
                 .ToListAsync();
@@ -71,7 +71,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
             alert.CreatedAt = DateTime.UtcNow;
             alert.IsActive = true;
 
-            _context.AlertDefinitions.Add(alert);
+            _context.SentinelCoreAlertDefinitions.Add(alert);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Created new alert: {Name} ({Type})", alert.Name, alert.AlertType);
@@ -88,7 +88,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            var existing = await _context.AlertDefinitions.FindAsync(alert.Id);
+            var existing = await _context.SentinelCoreAlertDefinitions.FindAsync(alert.Id);
             if (existing == null)
                 throw new InvalidOperationException("Alert not found"); // Production: operation guard
 
@@ -116,11 +116,11 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            var alert = await _context.AlertDefinitions.FindAsync(alertId);
+            var alert = await _context.SentinelCoreAlertDefinitions.FindAsync(alertId);
             if (alert == null)
                 return false;
 
-            _context.AlertDefinitions.Remove(alert);
+            _context.SentinelCoreAlertDefinitions.Remove(alert);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Deleted alert: {AlertId}", alertId);
@@ -137,7 +137,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            return await _context.TriggerDefinitions.ToListAsync();
+            return await _context.SentinelCoreTriggerDefinitions.ToListAsync();
         }
         catch (Exception ex)
         {
@@ -154,7 +154,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
             trigger.CreatedAt = DateTime.UtcNow;
             trigger.IsActive = true;
 
-            _context.TriggerDefinitions.Add(trigger);
+            _context.SentinelCoreTriggerDefinitions.Add(trigger);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Created new trigger: {Name} ({Type})", trigger.Name, trigger.TriggerType);
@@ -171,7 +171,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            var trigger = await _context.TriggerDefinitions.FindAsync(triggerId);
+            var trigger = await _context.SentinelCoreTriggerDefinitions.FindAsync(triggerId);
             if (trigger == null || !trigger.IsActive)
                 return false;
 
@@ -184,7 +184,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
                 Status = "COMPLETED"
             };
 
-            _context.TriggerExecutions.Add(execution);
+            _context.SentinelCoreTriggerExecutions.Add(execution);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Executed trigger: {TriggerId}", triggerId);
@@ -201,7 +201,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            var query = _context.AlertExecutions.AsQueryable();
+            var query = _context.SentinelCoreAlertExecutions.AsQueryable();
             
             if (alertId.HasValue)
                 query = query.Where(e => e.AlertId == alertId.Value);
@@ -222,7 +222,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            return await _context.WatchlistEntities
+            return await _context.SentinelCoreWatchlistEntities
                 .Where(e => e.IsActive)
                 .OrderByDescending(e => e.AddedAt)
                 .ToListAsync();
@@ -242,7 +242,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
             entity.AddedAt = DateTime.UtcNow;
             entity.IsActive = true;
 
-            _context.WatchlistEntities.Add(entity);
+            _context.SentinelCoreWatchlistEntities.Add(entity);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Added entity to watchlist: {Name} ({Type})", entity.Name, entity.EntityType);
@@ -259,7 +259,7 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     {
         try
         {
-            var entity = await _context.WatchlistEntities.FindAsync(entityId);
+            var entity = await _context.SentinelCoreWatchlistEntities.FindAsync(entityId);
             if (entity == null)
                 return false;
 
@@ -277,59 +277,3 @@ public class AlertTriggerMonitoringService : IAlertTriggerMonitoringService
     }
 }
 
-public class AlertDefinition
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string AlertType { get; set; } = string.Empty;
-    public List<string> Conditions { get; set; } = new();
-    public List<string> Actions { get; set; } = new();
-    public string Severity { get; set; } = string.Empty;
-    public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
-public class TriggerDefinition
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string TriggerType { get; set; } = string.Empty;
-    public List<string> Conditions { get; set; } = new();
-    public List<string> Actions { get; set; } = new();
-    public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
-public class AlertExecution
-{
-    public Guid Id { get; set; }
-    public Guid AlertId { get; set; }
-    public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
-    public string Context { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-}
-
-public class TriggerExecution
-{
-    public Guid Id { get; set; }
-    public Guid TriggerId { get; set; }
-    public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
-    public string Context { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-    public string TriggerName { get; set; } = string.Empty;
-    public string TriggeredBy { get; set; } = string.Empty;
-}
-
-public class WatchlistEntity
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string EntityType { get; set; } = string.Empty;
-    public string Identifier { get; set; } = string.Empty;
-    public string RiskLevel { get; set; } = string.Empty;
-    public string Reason { get; set; } = string.Empty;
-    public bool IsActive { get; set; } = true;
-    public DateTime AddedAt { get; set; } = DateTime.UtcNow;
-}

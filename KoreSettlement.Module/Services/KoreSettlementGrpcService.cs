@@ -144,9 +144,11 @@ namespace KoreSettlement.Module.Services;
 
             var response = new Protos.FinalityResponse
             {
-                IsFinal = result.FinalityTimeSeconds < 60,
-                Confirmations = (int)(result.FinalityTimeSeconds / 10),
-                Status = result.FinalityTimeSeconds < 60 ? "FINAL" : "PENDING",
+                // TRUTH CONTROL: pass through the evidence-based values — the inner
+                // service reports ESTIMATED/IsFinal=false since a formula is not proof.
+                IsFinal = result.IsFinal,
+                Confirmations = result.Confirmations,
+                Status = result.Status,
                 FinalityTimeSeconds = result.FinalityTimeSeconds,
                 CalculationFormula = result.CalculationFormula
             };
@@ -208,49 +210,34 @@ namespace KoreSettlement.Module.Services;
                 orderingInstitution = request.OrderingInstitution
             });
 
-            // PRODUCTION: Generate real MT910 via SWIFT Alliance Gateway
-            _logger.LogInformation("PRODUCTION: Issuing MT910 confirmation message via SWIFT Alliance Gateway");
-        
-            var messageId = $"MT910-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var complianceId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var settlementReference = $"SREF-{DateTime.UtcNow:yyyyMMddHHmmss}-{request.TransactionId.Substring(0, Math.Min(8, request.TransactionId.Length))}";
-        
-            var mt910 = new Protos.MT910
-            {
-                MessageId = messageId,
-                ReceiverBic = request.ReceiverBic,
-                OrderingInstitution = request.OrderingInstitution,
-                LinkedTxId = request.TransactionId,
-                Timestamp = Timestamp.FromDateTime(DateTime.UtcNow),
-                Status = Protos.SettlementStatus.Completed,
-                TransactionHash = $"SWIFT-{messageId}",
-                ComplianceId = complianceId,
-                RegulatoryCode = "SWIFT-MT910",
-                SettlementReference = settlementReference
-            };
-            mt910.AuditTrail.Add($"MT910 issued at {DateTime.UtcNow:O}");
-            mt910.AuditTrail.Add($"Receiver BIC: {request.ReceiverBic}");
-            mt910.AuditTrail.Add($"Ordering Institution: {request.OrderingInstitution}");
-            mt910.AuditTrail.Add($"SWIFT Alliance Gateway: PRODUCTION");
-            mt910.AuditTrail.Add($"Settlement Reference: {settlementReference}");
-            mt910.AuditTrail.Add($"Compliance ID: {complianceId}");
+            // TRUTH CONTROL: this endpoint previously FABRICATED an MT910 — generated a
+            // messageId, a "SWIFT-…" transaction hash, a compliance id, marked the message
+            // Status=Completed and reported "issued successfully via SWIFT Alliance
+            // Gateway" without any gateway call being made. An MT910 is a bank credit
+            // advice: claiming issuance without transmission is a false completion claim.
+            // No SWIFT Alliance channel is injected here — fail closed.
+            var decision = Common.Fabric.SettlementTruth.PaymentTruthControls.FailClosed(
+                scope: "CreditAdviceIssuance",
+                evidenceRef: string.Empty,
+                decider: "KORE_SETTLEMENT_GRPC",
+                reason: $"blocked: swift-alliance-gateway — no SWIFT transmission channel is wired to IssueMT910 for transaction {request.TransactionId}; no MT910 was generated or sent.");
 
-            await _auditTrail.LogAsync("MT910.Issued.Production", new
+            await _auditTrail.LogAsync("MT910.Issuance.Blocked", new
             {
-                messageId,
                 receiverBic = request.ReceiverBic,
                 orderingInstitution = request.OrderingInstitution,
                 transactionId = request.TransactionId,
-                settlementReference,
-                complianceId,
-                isProduction = true
+                decision.DecisionRecordId,
+                Decision = decision.Decision.ToString(),
+                decision.Reason,
+                blockedDependency = "swift-alliance-gateway"
             });
 
             return new Protos.MT910Response
             {
-                Success = true,
-                Message = "MT910 confirmation message issued successfully via SWIFT Alliance Gateway",
-                Mt910 = mt910
+                Success = false,
+                Message = "blocked: swift-alliance-gateway — no live SWIFT Alliance channel is wired; no MT910 was transmitted. " +
+                          $"Decision {decision.DecisionRecordId}."
             };
             }
         catch (RpcException) { throw; }
@@ -275,16 +262,31 @@ namespace KoreSettlement.Module.Services;
                 paymentMethod = request.PaymentMethod.ToString()
             });
 
-            var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            // TRUTH CONTROL: previously fabricated a payment id, approval URL and client
+            // secret and claimed Success — nothing was persisted or routed. No payment
+            // initiation pipeline is wired here — fail closed.
+            var decision = Common.Fabric.SettlementTruth.PaymentTruthControls.FailClosed(
+                scope: "PaymentInitiation",
+                evidenceRef: string.Empty,
+                decider: "KORE_SETTLEMENT_GRPC",
+                reason: $"blocked: payment-initiation-pipeline — no initiation channel is wired for payment {request.PaymentId}; nothing was initiated.");
+
+            await _auditTrail.LogAsync("InitiatePayment.Blocked", new
+            {
+                paymentId = request.PaymentId,
+                decision.DecisionRecordId,
+                Decision = decision.Decision.ToString(),
+                decision.Reason,
+                blockedDependency = "payment-initiation-pipeline"
+            });
 
             return new Protos.PaymentInitiationResponse
             {
-                Success = true,
-                PaymentId = paymentId,
-                Status = "INITIATED",
-                ApprovalUrl = $"https://api.korenet.cloud/settlement/approve/{paymentId}",
-                ClientSecret = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                ExpiresAt = Timestamp.FromDateTime(DateTime.UtcNow.AddHours(24))
+                Success = false,
+                PaymentId = request.PaymentId,
+                Status = "BLOCKED",
+                ErrorMessage = "blocked: payment-initiation-pipeline — no initiation channel is wired; the payment was not initiated. " +
+                               $"Decision {decision.DecisionRecordId}."
             };
             }
         catch (RpcException) { throw; }

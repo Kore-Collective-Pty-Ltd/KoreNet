@@ -27,12 +27,12 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 80
   grpc:
     port: 50051
     targetPort: 50051
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -364,7 +364,7 @@ secretRefs:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5
@@ -395,7 +395,7 @@ networkPolicy:
     - protocol: TCP
       port: 50051
     - protocol: TCP
-      port: 5432  # Azure Database for PostgreSQL (managed)
+      port: 1433  # Azure SQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP

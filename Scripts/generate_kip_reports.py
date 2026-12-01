@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import argparse
 import json
 import logging
@@ -5,23 +8,24 @@ import os
 from datetime import datetime, timezone
 from typing import Optional
 
-import pandas as pd
-import PyPDF2
-from openpyxl.styles import Font
-from openpyxl.utils import get_column_letter
-from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.lib.units import mm
 from reportlab.platypus import (
-    KeepTogether,
-    PageBreak,
-    Paragraph,
     SimpleDocTemplate,
-    Spacer,
     Table,
     TableStyle,
+    Paragraph,
+    Spacer,
+    PageBreak,
 )
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+import pandas as pd
+from openpyxl.utils import get_column_letter
+from openpyxl.styles import Font
+import PyPDF2
+from reportlab.platypus import KeepTogether
+
 
 # ===============================
 # 1. Define the Full JSON Payload
@@ -137,12 +141,12 @@ kip_workflow = {
                     "states": [
                         "INITIATED",
                         "VALIDATED",
-                        "SETTLED",
-                        "POSTED",
+                        "UNCONFIRMED",
+                        "NOT_POSTED",
                         "RECONCILED",
-                        "EXECUTED",
+                        "UNVERIFIED",
                         "INTEGRATED",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                     ],
                     "state_transitions": "Each layer must complete successfully before progressing to next",
                     "rollback_capability": "Atomic rollback to any previous state on failure",
@@ -509,8 +513,8 @@ def _post_process_pdf_add_bookmarks(pdf_path: str, section_titles):
                     pass
 
     # write back to file (atomic replace)
-    import shutil
     import tempfile
+    import shutil
 
     fd, tmpf = tempfile.mkstemp(suffix=".pdf")
     os.close(fd)

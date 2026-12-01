@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Activity, Server, Database, Wifi, AlertTriangle, CheckCircle, Clock, Brain, Cpu, RefreshCw, Route as RouteIcon, Zap, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { InsightsPanel } from './InsightsPanel';
+import { GridDetailDialog, type GridDetail } from './GridDetailDialog';
 import { mlApiClient, MLPredictions } from '../services/mlApiClient';
 import { configService } from '../services/configService';
 
@@ -44,6 +45,7 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
   onUserAction
 }) => {
   const navigate = useNavigate();
+  const [detail, setDetail] = useState<GridDetail | null>(null);
   const [services, setServices] = useState<ServiceStatus[]>([]);
   const [showInsights, setShowInsights] = useState(false);
   const [mlPredictions, setMlPredictions] = useState<MLPredictions | null>(null);
@@ -306,10 +308,14 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
             </div>
           )}
           {services.map(service => (
-            <div key={service.name} className="service-card">
+            <div key={service.name} className="service-card grid-detail-card">
               <div className="service-header">
                 <div className="service-info">
-                  <h4>{service.name}</h4>
+                  <h4><button type="button" className="grid-detail-trigger" onClick={() => setDetail({
+                    title: service.name,
+                    fields: [['Status', service.status], ['Uptime', service.uptime], ['Response time', `${service.responseTime} ms`],
+                      ['Last check', service.lastCheck.toLocaleString()]]
+                  })}>{service.name}</button></h4>
                   <div className={`service-status ${getStatusColor(service.status)}`}>
                     {getStatusIcon(service.status)}
                     <span>{service.status}</span>
@@ -338,6 +344,8 @@ export const SystemMonitoring: React.FC<SystemMonitoringProps> = ({
           ))}
         </div>
       </div>
+
+      {detail && <GridDetailDialog detail={detail} onClose={() => setDetail(null)} />}
 
       <div className="monitoring-alerts">
         <h3>⚠️ Active Alerts ({activeAlerts.length})</h3>

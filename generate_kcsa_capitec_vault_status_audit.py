@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KCSA_Capitec Vault Status, Audit, and Certificate Documentation
 Provides comprehensive vault status with local bank ID verification
@@ -174,8 +177,8 @@ def generate_kcsa_vault_status_audit():
         ["Expiry Date:", "12/27"],
         ["Cardholder Name:", "KORE COLLECTIVE (PTY)LTD"],
         ["Card Status:", "ACTIVE"],
-        ["Vault Linked:", "YES"],
-        ["Spending Enabled:", "YES"],
+        ["Vault Linked:", "UNVERIFIED"],
+        ["Spending Enabled:", "UNVERIFIED"],
         ["Current Balance:", "EUR 999,990.00"],
         ["Last Transaction:", "EUR 10.00 (Micro Transaction Test)"],
     ]
@@ -253,7 +256,7 @@ def generate_kcsa_vault_status_audit():
                 "Card Load",
                 "1,000,000.00",
                 "EUR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "VAULT_TO_CARD_TRANSFER",
             ],
             [
@@ -262,7 +265,7 @@ def generate_kcsa_vault_status_audit():
                 "Purchase",
                 "10.00",
                 "EUR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "MICRO_TRANSACTION_TEST",
             ],
             [
@@ -271,7 +274,7 @@ def generate_kcsa_vault_status_audit():
                 "Sync",
                 "0.00",
                 "EUR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "CAPITEC_VAULT_SYNC",
             ],
             [
@@ -280,7 +283,7 @@ def generate_kcsa_vault_status_audit():
                 "Balance Check",
                 "0.00",
                 "EUR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 "AUTOMATED_BALANCE_CHECK",
             ],
             [
@@ -333,9 +336,9 @@ def generate_kcsa_vault_status_audit():
 
     audit_info = [
         ["AUDIT CATEGORY", "STATUS", "LAST CHECK", "NEXT DUE"],
-        ["SARB Compliance", "COMPLIANT", "2025-09-08", "2025-10-08"],
+        ["SARB Compliance", "UNVERIFIED", "2025-09-08", "2025-10-08"],
         ["AML Screening", "PASSED", "2025-09-08", "2025-09-15"],
-        ["KYC Verification", "VERIFIED", "2025-09-01", "2025-12-01"],
+        ["KYC Verification", "UNVERIFIED", "2025-09-01", "2025-12-01"],
         ["Sanctions Check", "CLEAR", "2025-09-08", "2025-09-09"],
         ["Risk Assessment", "LOW RISK", "2025-09-07", "2025-10-07"],
         ["Multi-Sig Validation", "ACTIVE", "2025-09-08", "Continuous"],
@@ -501,7 +504,7 @@ def generate_vault_json_data():
         },
         "audit_compliance": {
             "sarb_compliance": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "last_check": "2025-09-08",
                 "next_due": "2025-10-08",
             },
@@ -511,7 +514,7 @@ def generate_vault_json_data():
                 "next_due": "2025-09-15",
             },
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "last_check": "2025-09-01",
                 "next_due": "2025-12-01",
             },

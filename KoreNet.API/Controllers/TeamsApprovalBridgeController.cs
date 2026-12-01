@@ -134,8 +134,12 @@ public sealed class TeamsApprovalBridgeController : ControllerBase
         // the required-group names. Some tenants emit display names in
         // `groups`, so both shapes are matched against RequiredGroups.
         var tokenGroups = User.FindAll("groups").Select(claim => claim.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var groupObjectIds = _configuration.GetSection("Teams:ApprovalBridge:GroupObjectIds").Get<Dictionary<string, string>>()
-            ?? new Dictionary<string, string>();
+        var groupObjectIds = ResolveGroupObjectIds(_configuration, out var rejectedGroupKeys);
+        if (rejectedGroupKeys > 0)
+        {
+            _logger.LogWarning("Approval bridge GroupObjectIds rejected: {Count} key(s) are not Entra object ids; object-id group mapping disabled; approvalId={ApprovalId}; correlationId={CorrelationId}",
+                rejectedGroupKeys, approvalId, correlationId);
+        }
         var actorGroup = approval.RequiredGroups.FirstOrDefault(group => tokenGroups.Contains(group))
             ?? groupObjectIds.Where(entry => tokenGroups.Contains(entry.Key))
                 .Select(entry => entry.Value)
@@ -169,6 +173,23 @@ public sealed class TeamsApprovalBridgeController : ControllerBase
                 approvalId, correlationId);
             return BridgeError(409, exception.Message);
         }
+    }
+
+    /// <summary>
+    /// Reads <c>Teams:ApprovalBridge:GroupObjectIds</c> (Entra group object id ->
+    /// approver group name). Every key must be a non-empty GUID; any other key
+    /// (for example an unreplaced <c>REPLACE_WITH_*</c> placeholder) disables the
+    /// whole mapping so a misconfigured map can never authorise an approver.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> ResolveGroupObjectIds(IConfiguration configuration, out int rejectedKeys)
+    {
+        var configured = configuration.GetSection("Teams:ApprovalBridge:GroupObjectIds").Get<Dictionary<string, string>>()
+            ?? new Dictionary<string, string>();
+        rejectedKeys = configured.Count(entry =>
+            !Guid.TryParse(entry.Key, out var objectId) || objectId == Guid.Empty || string.IsNullOrWhiteSpace(entry.Value));
+        return rejectedKeys > 0
+            ? new Dictionary<string, string>()
+            : new Dictionary<string, string>(configured, StringComparer.OrdinalIgnoreCase);
     }
 
     private async Task<IActionResult> ForwardToApexDecisionEndpoint(

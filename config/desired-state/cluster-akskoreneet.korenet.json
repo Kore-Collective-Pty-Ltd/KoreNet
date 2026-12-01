@@ -1,0 +1,155 @@
+{
+ "ManifestId": "dsm-region-akskoreneet-korenet-v1",
+ "Scope": "Region",
+ "ScopeKey": "akskoreneet",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-07T00:00:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-07",
+  "source": "kubectl akskoreneet get deploy -n default (verified live 2026-11-07)",
+  "provenanceField": "Baseline is documentation only \u00e2\u20ac\u201d ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "omega-engine",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
+   "Baseline": {
+    "role": "omega-orchestration",
+    "observedImage": "korenetsacr.azurecr.io/omega-engine:0.1.8@sha256:7f23b65d21e778a1d2e67d965e24218071bc70165bce3104dff41e338d46d5a8",
+    "observedReplicas": "1/1"
+   }
+  },
+  {
+   "Name": "payment-confirmation-fabric",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "payment-finality-vector",
+    "observedImage": "korenetsacr.azurecr.io/payment-confirmation-fabric:1.0.3@sha256:ff76d8c54de2403d47d4980c772e0399b91217f83b34bb5c3b48dc905b46c87f",
+    "observedReplicas": "2/2"
+   }
+  },
+  {
+   "Name": "omega10-autonomous-software-factory",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "omega10-intelligence",
+    "baselineSource": "global.core.v1 (verified 2026-11-07)"
+   }
+  },
+  {
+   "Name": "omega10-self-healing",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "omega10-intelligence",
+    "baselineSource": "global.core.v1 (verified 2026-11-07)"
+   }
+  },
+  {
+   "Name": "omega20-config-drift-intelligence",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "omega20-intelligence",
+    "baselineSource": "global.core.v1 (verified 2026-11-07)"
+   }
+  },
+  {
+   "Name": "omega30-recon-intelligence",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "omega30-intelligence",
+    "baselineSource": "global.core.v1 (verified 2026-11-07)"
+   }
+  },
+  {
+   "Name": "bank-acceptance-fabric",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "bank-acceptance-lifecycle",
+    "observedImage": "korenetsacr.azurecr.io/bank-acceptance-fabric:1.0.1@sha256:233d473af2ca444841610122bd7479714c0e048f77a2ff38c84d146bc7b40d86",
+    "observedReplicas": "2/2"
+   }
+  },
+  {
+   "Name": "observer-node",
+   "Kind": "Deployment",
+   "Namespace": "default",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "observer-evidence-tier",
+    "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.3@sha256:2efdaa96819406ad4976f1cbace8b6232977a4abb572fccdedf0591de9da989c",
+    "observedReplicas": "2/2"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:34.187684+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
+  }
+ ]
+}

@@ -1,3 +1,5 @@
+using Fabric.Data.Data.Models;
+
 namespace ALIE.Module.Models;
 
 public sealed record LiquidityStrategy
@@ -19,17 +21,7 @@ public sealed record LiquidityStrategy
     public List<StrategyTestResult> TestResults { get; init; } = new();
 }
 
-public enum StrategyType
-{
-    YieldOptimization,
-    TreasuryBalancing,
-    ReserveAllocation,
-    RoutingOptimization,
-    CapitalEfficiency,
-    ConcentrationReduction,
-    ContagionMitigation,
-    EmergencyLiquidity
-}
+// StrategyType moved to Fabric.Data.Data.Models alongside the persistence entities.
 
 public enum StrategyStatus
 {

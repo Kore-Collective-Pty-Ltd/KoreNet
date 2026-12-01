@@ -21,6 +21,15 @@ from .sources import Sources
 
 logger = logging.getLogger("pcr.loop")
 
+# Leader election: at replicas>1 every pod would run the reconcile cycle and,
+# in ACTIVE mode, (re)transmit signed MT199/pacs.028 messages to the bank in
+# parallel. Only the fencing-token holder may run a cycle. fencing.py is a
+# vendored copy of services/shared/fencing.py — keep it byte-identical.
+try:
+    import fencing
+except Exception:  # pragma: no cover - module absent in minimal builds
+    fencing = None
+
 
 class ReconcileLoop:
     def __init__(self, sources: Sources, settings: Settings) -> None:
@@ -28,6 +37,14 @@ class ReconcileLoop:
         self._settings = settings
         self._task: Optional[asyncio.Task] = None
         self._stop = asyncio.Event()
+        self._elector = (
+            fencing.elector_from_env(
+                "pcr-reconcile-loop",
+                ttl_s=max(30.0, float(settings.loop_interval_s) * 2),
+            )
+            if fencing is not None
+            else None
+        )
 
     @property
     def enabled(self) -> bool:
@@ -80,6 +97,23 @@ class ReconcileLoop:
         interval = max(30, self._settings.loop_interval_s)
         while not self._stop.is_set():
             correlation_id = str(uuid4())
+            if self._elector is not None and not self._elector.acquire_or_renew():
+                logger.info(
+                    json.dumps(
+                        {
+                            "eventType": "ReconcileCycleSkippedNotLeader",
+                            "correlationId": correlation_id,
+                            "source": "pcr.loop",
+                            "message": "another replica holds the reconcile "
+                            "lease; skipping this cycle",
+                        }
+                    )
+                )
+                try:
+                    await asyncio.wait_for(self._stop.wait(), timeout=interval)
+                except asyncio.TimeoutError:
+                    pass
+                continue
             try:
                 result = await run_reconcile_cycle(
                     sources=self._sources,

@@ -82,12 +82,20 @@ spec:
             secretKeyRef:
               name: servicebus-connection
               key: SERVICE_BUS_CONNECTION_STRING
-        - name: KORENET_SQL_CONNECTION_STRING
+        - name: POSTGRES_HOST
+          value: "korenet-postgresql.korenet-prod.svc.cluster.local"
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POSTGRES_DB
+          value: "korenet_fabric"
+        - name: POSTGRES_USER
+          value: "korenet"
+        - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
-              key: sql-connection-string
-              optional: false
+              name: korenet-backend-secrets
+              key: postgres-password
+              optional: true
         - name: REDIS_SSL
           value: "true"
         - name: KORENET_USE_LIVE_RATES

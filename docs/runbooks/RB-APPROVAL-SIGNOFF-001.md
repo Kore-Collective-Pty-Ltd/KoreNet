@@ -50,7 +50,7 @@ Section 5 — none of them may be reached by a bypass path:
 | `runbook-executor` | must pass gates |
 | `eventbus` | must pass gates |
 
-## 5) Approval Chain (ALL mandatory, in order)
+## 5) Approval Chain (ALL mandatory: AGENTS.md gating — signature/envelope/PNR/phrase ARE the state-change gate; roles: witness signers, quorum signers, envelope authority, operator as listed; resume automation: never — removing a link removes the gate, in order)
 
 1. **Registration** — runbook registered in the runbook-executor registry with
    its authority provenance.

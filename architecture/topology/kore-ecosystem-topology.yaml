@@ -38,13 +38,13 @@ domains:
   - {id: analytics, name: Microsoft Fabric Analytics, state: CODE_DEFINED, claim: CATALOG_DECLARATION_ONLY, sources: [config/fleet/ecosystem-fanout.v1.yaml]}
   - {id: control, name: Sovereign Control Plane, state: CODE_DEFINED, claim: CATALOG_DECLARATION_ONLY, sources: [config/fleet/sovereign-ecosystem-registry.yaml]}
 services:
-  - {id: entanglement, name: Existing KoreID pairing service, domain: identity, state: CODE_DEFINED, claim: IMPLEMENTATION_CANDIDATE, sources: [KoreID.Module/Services/KoreIdEntanglementService.cs, Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql]}
+  - {id: entanglement, name: Existing KoreID pairing service, domain: identity, state: CODE_DEFINED, claim: IMPLEMENTATION_CANDIDATE, sources: [KoreID.Module/Services/KoreIdEntanglementService.cs, Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.mssql.sql]}
   - {id: internal-certificates, name: Internal credential certification engine, domain: korenation, state: CODE_DEFINED, claim: INTERNAL_CREDENTIALS_NOT_RESOURCE_CERTIFICATION, sources: [services/shared/certification_engine.py]}
   - {id: krpt, name: Existing KRPT trigger adapter, domain: event-fabric, state: CODE_DEFINED, claim: IMPLEMENTATION_CANDIDATE, sources: [services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Services/KrptTriggerAdapter.cs]}
 resources: []
 databases:
   - {id: sql-journal-schema, name: Azure SQL journal schema candidate, domain: financial-core, state: CODE_DEFINED, claim: SCHEMA_DECLARATION_NOT_APPLIED_MIGRATION, sources: [src/KoreNet.AzureSql/Migrations/20260921030150_LedgerDoubleEntryJournal.cs, src/KoreNet.AzureSql/Migrations/20260921030714_LedgerPreventUnposting.cs]}
-  - {id: entanglement-schema, name: Existing PostgreSQL entanglement schema, domain: identity, state: CODE_DEFINED, claim: SCHEMA_DECLARATION_NOT_APPLIED_MIGRATION, sources: [Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql, Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql]}
+  - {id: entanglement-schema, name: Existing PostgreSQL entanglement schema, domain: identity, state: CODE_DEFINED, claim: SCHEMA_DECLARATION_NOT_APPLIED_MIGRATION, sources: [Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.mssql.sql, Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.mssql.sql]}
 events:
   - {id: event-contract, name: Existing ecosystem event contract, domain: event-fabric, state: CODE_DEFINED, claim: CONTRACT_NOT_DELIVERY_PROOF, sources: [config/fleet/eventbus-message-schema.v1.json]}
 agents: []

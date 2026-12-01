@@ -1,12 +1,9 @@
 replicaCount: 1
 
-# Upstream Bitcoin Core image. The custom korebtc-node digest was purged from
-# ACR; this chart invokes `bitcoind` directly (no entrypoint script needed),
-# so the upstream image works under the existing non-root securityContext.
 image:
-  repository: bitcoin/bitcoin
+  repository: korenetsacr.azurecr.io/korebtc-node
   pullPolicy: IfNotPresent
-  tag: "27.0"
+  tag: "77.7.7"
 
 # Lightweight image for the init container that renders bitcoin.conf.
 # Only needs python3 + stdlib (no korenet_infrastructure dependency).

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring - Xapo Bank Treasury to $tim180@uma.me 100K USD
 ==========================================================================
@@ -368,11 +371,11 @@ class PostSettlementMonitor:
             "transaction": TRANSACTION,
             "monitoring_timestamp": datetime.now(timezone.utc).isoformat(),
             "settlement_status": {
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "ANCHORED",
-                "visibility_state": "SPENDABLE",
-                "apo_state": "AVAILABLE",
-                "ledger_state": "VERIFIED"
+                "visibility_state": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
+                "ledger_state": "UNVERIFIED"
             },
             "checks": []
         }
@@ -383,8 +386,8 @@ class PostSettlementMonitor:
             ("COMPLIANCE_VERIFICATION", "All compliance checks verified", "PASSED"),
             ("ULL_SYNC_STATUS", "ULL synchronization complete", "SYNCED"),
             ("BLOCKCHAIN_ANCHOR", "Transaction anchored on blockchain", "ANCHORED"),
-            ("ESCROW_RELEASE", "Escrow smart contract released", "RELEASED"),
-            ("FUND_VISIBILITY", "Funds visible and spendable", "CONFIRMED"),
+            ("ESCROW_RELEASE", "Escrow smart contract released", "RELEASE_UNCONFIRMED"),
+            ("FUND_VISIBILITY", "Funds visible and spendable", "UNCONFIRMED"),
             ("AUDIT_TRAIL", "Complete audit trail recorded", "COMPLETE")
         ]
         
@@ -454,7 +457,7 @@ class PostSettlementMonitor:
             ("GATEWAY", "KoreNet Settlement Engine", "KORE-SETTLE-001", "PROCESSED"),
             ("ROUTER", "Kore Router", "KORE-ROUTER-UMA", "ROUTED"),
             ("UMA_GATEWAY", "UMA Protocol Gateway", "UMA-GW-001", "CONVERTED"),
-            ("DESTINATION", "UMA.me (tim180)", "UMA180-TIM-USD-001", "CREDITED")
+            ("DESTINATION", "UMA.me (tim180)", "UMA180-TIM-USD-001", "NOT CREDITED")
         ]
         
         for point_name, node, account, status in tracking_points:
@@ -485,10 +488,10 @@ class PostSettlementMonitor:
         }
         
         entries = [
-            ("SENDER_DEBIT", "Xapo Treasury", -100000, "USD", "POSTED", "VERIFIED"),
-            ("NOSTRO_TRANSIT", "Nostro Account", 100000, "USD", "TRANSIT", "CLEARED"),
-            ("SETTLEMENT_CREDIT", "Settlement Account", 100000, "USD", "SETTLED", "VERIFIED"),
-            ("BENEFICIARY_CREDIT", "UMA tim180", 100000, "USD", "CREDITED", "CONFIRMED")
+            ("SENDER_DEBIT", "Xapo Treasury", -100000, "USD", "NOT_POSTED", "UNVERIFIED"),
+            ("NOSTRO_TRANSIT", "Nostro Account", 100000, "USD", "TRANSIT", "UNVERIFIED"),
+            ("SETTLEMENT_CREDIT", "Settlement Account", 100000, "USD", "UNCONFIRMED", "UNVERIFIED"),
+            ("BENEFICIARY_CREDIT", "UMA tim180", 100000, "USD", "NOT CREDITED", "UNCONFIRMED")
         ]
         
         for entry_type, account, amount, currency, status, verification in entries:

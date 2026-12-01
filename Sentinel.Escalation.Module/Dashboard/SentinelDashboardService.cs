@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 using Sentinel.Escalation.Module.Config;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Escalation.Module.Services;
 using System.Security.Cryptography;
 
@@ -20,14 +20,14 @@ namespace Sentinel.Escalation.Module.Dashboard;
 public sealed class SentinelDashboardService
 {
     private readonly ILogger<SentinelDashboardService> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IArtifactStorageService _storageService;
     private readonly DashboardSchemaConfig _dashboardSchema;
     private readonly TimeSpan _signedUrlExpiry = TimeSpan.FromMinutes(15);
 
     public SentinelDashboardService(
         ILogger<SentinelDashboardService> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IArtifactStorageService storageService,
         SentinelConfigBundle config)
     {
@@ -145,7 +145,7 @@ public sealed class SentinelDashboardService
         Dictionary<string, object>? filters,
         CancellationToken cancellationToken)
     {
-        var baseQuery = _dbContext.Cases
+        var baseQuery = _dbContext.SentinelCases
             .Where(c => !c.IsTerminal);
         
         baseQuery = ApplyFilters(baseQuery, filters);
@@ -197,7 +197,7 @@ public sealed class SentinelDashboardService
         CancellationToken cancellationToken)
     {
         // Board view shows aggregated metrics and high-tier cases
-        var baseQuery = _dbContext.Cases
+        var baseQuery = _dbContext.SentinelCases
             .Where(c => c.CurrentTier >= 3 || c.Materiality == Materiality.HIGH);
         
         baseQuery = ApplyFilters(baseQuery, filters);
@@ -242,7 +242,7 @@ public sealed class SentinelDashboardService
         Dictionary<string, object>? filters,
         CancellationToken cancellationToken)
     {
-        var baseQuery = _dbContext.Cases
+        var baseQuery = _dbContext.SentinelCases
             .Where(c => !c.IsTerminal);
         
         baseQuery = ApplyFilters(baseQuery, filters);
@@ -277,7 +277,7 @@ public sealed class SentinelDashboardService
         Dictionary<string, object>? filters,
         CancellationToken cancellationToken)
     {
-        var baseQuery = _dbContext.Cases
+        var baseQuery = _dbContext.SentinelCases
             .Where(c => c.CurrentTier >= 3 || c.Materiality == Materiality.HIGH);
         
         baseQuery = ApplyFilters(baseQuery, filters);
@@ -308,7 +308,7 @@ public sealed class SentinelDashboardService
         CancellationToken cancellationToken)
     {
         // Regulator view includes all cases at Tier 3+
-        var query = _dbContext.Cases
+        var query = _dbContext.SentinelCases
             .Where(c => c.CurrentTier >= 3)
             .Include(c => c.Events)
             .OrderByDescending(c => c.CurrentTier)

@@ -74,6 +74,8 @@ namespace KoreNet.API.Services
                 request.Type, request.Currency, request.TargetId, request.Amount);
 
             var workflowId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
+            // Initiating boundary: one UETR for the whole workflow, passed downstream.
+            var uetr = Guid.NewGuid().ToString("D");
 
             var result = new ReleaseWorkflowResultModel
             {
@@ -109,7 +111,7 @@ namespace KoreNet.API.Services
                 await UpdateStepAsync(result, "sync_master_vault", "completed", "Master vault synchronized");
 
                 await AddStepAsync(result, "broadcast_ull", "in_progress", "Broadcasting to ULL");
-                var broadcastHash = await BroadcastToUllAsync(request, workflowId, ct);
+                var broadcastHash = await BroadcastToUllAsync(request, workflowId, uetr, ct);
                 result.UllBroadcastHash = broadcastHash;
                 await UpdateStepAsync(result, "broadcast_ull", "completed", $"Broadcasted to ULL: {broadcastHash}");
 
@@ -120,9 +122,9 @@ namespace KoreNet.API.Services
                 if (request.GenerateDocumentation)
                 {
                     await AddStepAsync(result, "generate_documentation", "in_progress", "Generating comprehensive documentation");
-                    var documentIds = await GenerateDocumentationAsync(request, workflowId, ct);
+                    var documentIds = await GenerateDocumentationAsync(request, workflowId, uetr, ct);
                     result.DocumentsGenerated.AddRange(documentIds);
-                    await UpdateStepAsync(result, "generate_documentation", "completed", 
+                    await UpdateStepAsync(result, "generate_documentation", "completed",
                         $"Generated {documentIds.Count} documents");
                 }
 
@@ -153,7 +155,7 @@ namespace KoreNet.API.Services
 
         private async Task ReleaseFundsAsync(ReleaseWorkflowRequestModel request, CancellationToken ct)
         {
-            _logger.LogInformation("Releasing funds: {Amount} {Currency} from {TargetId}", 
+            _logger.LogInformation("Releasing funds: {Amount} {Currency} from {TargetId}",
                 request.Amount, request.Currency, request.TargetId);
 
             await _auditTrail.LogAsync("VaultFundsReleased", new
@@ -201,18 +203,19 @@ namespace KoreNet.API.Services
             });
         }
 
-        private async Task<string> BroadcastToUllAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
+        private async Task<string> BroadcastToUllAsync(ReleaseWorkflowRequestModel request, string workflowId, string uetr, CancellationToken ct)
         {
             _logger.LogInformation("Broadcasting release to ULL: {WorkflowId}", workflowId);
 
             var broadcastRequest = new UllBroadcastRequestModel
             {
                 KoreId = workflowId,
-                BroadcastSystems = new List<string> 
-                { 
-                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter", 
-                    "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle", 
-                    "KoreOrchestrator", "ULL" 
+                Uetr = uetr,
+                BroadcastSystems = new List<string>
+                {
+                    "KoreNetwork", "KorePulse", "KoreGuard", "KoreRouter",
+                    "KoreSettlement", "BALKC", "KoreLedger", "KoreOracle",
+                    "KoreOrchestrator", "ULL"
                 },
                 TransactionData = new
                 {
@@ -249,9 +252,8 @@ namespace KoreNet.API.Services
 
         }
 
-        private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, CancellationToken ct)
+        private async Task<List<string>> GenerateDocumentationAsync(ReleaseWorkflowRequestModel request, string workflowId, string uetr, CancellationToken ct)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
             _logger.LogInformation("Generating documentation for release workflow: {WorkflowId}", workflowId);
 
             var documentIds = new List<string>();

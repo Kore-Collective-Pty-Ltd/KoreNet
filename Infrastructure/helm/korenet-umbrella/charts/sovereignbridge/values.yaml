@@ -237,7 +237,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5
@@ -540,11 +540,8 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+
+# Fleet identity (AGENTS.md uniform posture): CSI-projected RS256 verify key + LICK HMAC.
+# Disabled by default; enable per-cluster once the Key Vault objects exist.
 fleetIdentity:
-  # Projects the fleet RS256 verification key + LICK HMAC key from Key Vault.
-  # The service fails closed (503) on protected routes without them.
-  enabled: true
-  keyVaultName: koreconfigsa
-  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
-  jwtPublicKeySecret: korenet-jwt-public-key
-  lickKeySecret: KORE-LICK-HMAC-KEY
+  enabled: false

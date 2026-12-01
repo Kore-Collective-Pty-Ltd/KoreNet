@@ -262,14 +262,19 @@ def test_executor_registration_and_image_keep_candidate_disabled():
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
+    manifest = (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
+        encoding="utf-8"
+    )
     stager = (ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1").read_text(
         encoding="utf-8"
     )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
     for file in (
         "Scripts/rb_korekyc_entra_registration_001.py",
         "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml",
     ):
-        assert f"COPY {file} ./{file}" in dockerfile
+        assert f"{file}|{file}" in manifest.splitlines()
         assert f'Copy-RepoPath "{file}"' in stager
         assert (ROOT / file).exists()
 

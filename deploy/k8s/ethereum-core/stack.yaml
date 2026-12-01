@@ -4,6 +4,10 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   labels:
     app.kubernetes.io/instance: ethereum-core
     app.kubernetes.io/name: ethereum-core
@@ -125,6 +129,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   labels:
     app.kubernetes.io/instance: ethereum-core
     app.kubernetes.io/name: ethereum-beacon
@@ -220,6 +228,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   labels:
     app.kubernetes.io/instance: ethereum-core-2
     app.kubernetes.io/name: ethereum-core
@@ -341,6 +353,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   labels:
     app.kubernetes.io/instance: ethereum-core-2
     app.kubernetes.io/name: ethereum-beacon

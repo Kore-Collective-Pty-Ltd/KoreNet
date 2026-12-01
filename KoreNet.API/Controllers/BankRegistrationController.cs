@@ -154,7 +154,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpPost("register-bank-account")]
 
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> RegisterBankAccount([FromBody] RegisterBankAccountRequest request)
 
         {
@@ -390,8 +390,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -440,7 +440,7 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/BankRegistration/link-treasury-account
         /// </summary>
         [HttpPost("link-treasury-account")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> LinkTreasuryAccount([FromBody] LinkTreasuryAccountRequest request)
         {
             try
@@ -469,8 +469,8 @@ namespace KoreNet.API.Controllers
                     regulatoryCompliance = request.RegulatoryCompliance,
                     status = "ACTIVE",
                     linkedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "BankRegistration",
                     timestamp
                 });
@@ -486,7 +486,7 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/BankRegistration/pair-bank-account
         /// </summary>
         [HttpPost("pair-bank-account")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> PairBankAccount([FromBody] PairBankAccountRequest request)
         {
             if (request == null)
@@ -525,8 +525,8 @@ namespace KoreNet.API.Controllers
                     productionMode = request.ProductionMode,
                     status = sovereignOverride ? "PAIRED_SOVEREIGN_OVERRIDE" : "PAIRED",
                     pairedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "BankRegistration",
                     sovereignOverride,
                     timestamp
@@ -597,7 +597,7 @@ namespace KoreNet.API.Controllers
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", validatedAt = DateTime.UtcNow.ToString("O") });
         }
         /// <summary>
         /// List Supported Banks.

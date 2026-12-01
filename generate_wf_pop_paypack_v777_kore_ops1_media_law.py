@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ============================================================================
  PAY PACK V7.7.7 — OFFICIAL WELLS FARGO PROOF OF PAYMENT
@@ -342,7 +345,7 @@ def retrieve_wf_pop(execution_data: dict) -> dict:
             "action": "RELEASE",
             "releasedAt": escrow_release.get("releasedAt", ""),
             "releasedBy": escrow_release.get("releasedBy", ""),
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
         },
         "deepLedgerTraces": deep_ledger,
         "hummingbirdTraces": hb,
@@ -356,7 +359,7 @@ def retrieve_wf_pop(execution_data: dict) -> dict:
         "uvModes": UV_MODES,
         "omnivisionModes": OMNIVISION_MODES,
         "signatories": SIGNATORIES,
-        "status": "SETTLED — AUTHORISED",
+        "status": "UNCONFIRMED — AUTHORISED",
         "generatedAt": TIMESTAMP_ISO,
     }
 
@@ -552,7 +555,7 @@ def kore_nations_page_template(canvas_obj, doc_obj, tx_data=None):
     c.setFont("Helvetica", 5)
     c.drawCentredString(
         w / 2, 3.5 * mm,
-        f"Generated: {TIMESTAMP_DISPLAY}  |  KORE NATION SEAL VERIFIED  |  LICK: {LICK_PACK_SIG[:16].upper()}"
+        f"Generated: {TIMESTAMP_DISPLAY}  |  KORE NATION SEAL UNVERIFIED  |  LICK: {LICK_PACK_SIG[:16].upper()}"
     )
 
     # Kore Collective stamp (every page)
@@ -678,7 +681,7 @@ def generate_blackscreen(pop_data: dict) -> str:
     draw.text((20, y), "=" * 110, fill=gold, font=font_medium); y += 20
 
     # Status bar
-    draw.text((20, y), "--Status:------------AUTHORISED--SETTLED--" + "-" * 62, fill=green, font=font_medium); y += 18
+    draw.text((20, y), "--Status:------------AUTHORISED--UNCONFIRMED--" + "-" * 62, fill=green, font=font_medium); y += 18
 
     lines = [
         ("  TRANSACTION DETAILS", cyan),
@@ -761,7 +764,7 @@ def generate_blackscreen(pop_data: dict) -> str:
 
     lines += [
         ("", wht),
-        (f"  Status: SETTLED — AUTHORISED — KORE NATION SEAL VERIFIED", green),
+        (f"  Status: UNCONFIRMED — AUTHORISED — KORE NATION SEAL UNVERIFIED", green),
     ]
 
     for text, color in lines:
@@ -862,11 +865,11 @@ def generate_pop_pdf(pop_data: dict) -> str:
         ["Escrow ID", ids.get("escrowId", "")],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES — FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES — FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES — FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES — SETTLEMENT FINALITY ACHIEVED"],
-        ["STATUS", "SETTLED — AUTHORISED"],
+        ["NOT CREDITED", "UNVERIFIED — FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED — FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED — FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED — SETTLEMENT FINALITY UNVERIFIED"],
+        ["STATUS", "UNCONFIRMED — AUTHORISED"],
     ]
     table = Table(cover_data, colWidths=col_w)
     table.setStyle(kn_ts)
@@ -893,11 +896,11 @@ def generate_pop_pdf(pop_data: dict) -> str:
         ["ABA Routing Number", src.get("routing", "")],
         ["Account Type", src.get("accountType", "")],
         ["Account Currency", "USD"],
-        ["Account Status", "ACTIVE — VERIFIED"],
-        ["KYC Status", "VERIFIED — COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["OFAC Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE — UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED — UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["OFAC Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["", ""],
         ["BALANCE IMPACT", ""],
         ["Balance Before", f"USD {src.get('balanceBefore', '')}"],
@@ -930,10 +933,10 @@ def generate_pop_pdf(pop_data: dict) -> str:
         ["Firm Address", BENEFICIARY["address"]],
         ["Country", "United States"],
         ["Account Currency", "USD"],
-        ["Account Status", "ACTIVE — VERIFIED"],
-        ["KYC Status", "VERIFIED — COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE — UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED — UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
     ]
     table = Table(ben_data, colWidths=col_w)
     table.setStyle(green_ts)
@@ -1351,7 +1354,7 @@ def main():
             "blackscreen": os.path.basename(bs_path) if bs_path else "",
             "apiStatus": os.path.basename(api_status_file),
         },
-        "status": "SETTLED — AUTHORISED",
+        "status": "UNCONFIRMED — AUTHORISED",
     }
 
     manifest_path = str(OUTPUT_DIR / f"pop_manifest_{TIMESTAMP_STR}.json")

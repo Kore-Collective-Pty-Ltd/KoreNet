@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 """Preserve chain-coupled KoreNet data sources before any KoreChain reset.
 
-RB-KORENET-DATA-PRESERVE-001 — read-only export of every Azure SQL
-(KoreNetProd) record that references chain 7777, contract addresses,
-transaction hashes, wallet pairings, or evidence anchors, plus integrity
-digests of the high-volume vault/ledger tables. Emits a hash-addressed
-evidence document under KORENET_EVIDENCE_DIR.
+RB-KORENET-DATA-PRESERVE-001 — read-only export of every Postgres record that
+references chain 7777, contract addresses, transaction hashes, wallet pairings,
+or evidence anchors, plus integrity digests of the high-volume vault/ledger
+tables. Emits a hash-addressed evidence document under KORENET_EVIDENCE_DIR.
 
 A KoreChain reset is a chain replacement: transaction hashes, block numbers and
 contract addresses in the retiring history become unverifiable. This export is
-the durable link between KoreNetProd records and that history, so it must run —
+the durable link between Postgres records and that history, so it must run —
 and its digest must be bound — before RB-KORECHAIN-GENESIS-RESET-001 proceeds.
 
-Read-only against the database: SELECTs only. The `execute` parameter controls
-whether the evidence document is written.
+Read-only against the database: SELECTs inside a read-only transaction. The
+`execute` parameter controls whether the evidence document is written.
 """
 import hashlib
 import json
@@ -23,13 +22,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys as _sqle_sys
-import pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_errors)  # noqa: E402
+import psycopg2
+import psycopg2.extras
 
 RUNBOOK_ID = "RB-KORENET-DATA-PRESERVE-001"
 REQUESTED_ACTION = "PRESERVE_KORENET_DATA_SOURCES"
@@ -83,11 +77,11 @@ DIGEST_TABLES = (
     "ledger_accounts",
 )
 
-# The CRM estate is consolidated into the ``crm`` schema of KoreNetProd. Every
-# crm-schema table exports in full except framework-internal migration
-# bookkeeping. crm_payroll_employees carries the live employee field set; its
-# column fingerprint is recorded so genesis can never proceed on a stale
-# employee schema.
+# korenet_crm is a SEPARATE database (same server). The whole CRM estate is
+# in scope for preservation - every public table exports in full except
+# framework-internal migration bookkeeping. crm_payroll_employees carries the
+# live employee field set; its column fingerprint is recorded so genesis can
+# never proceed on a stale employee schema.
 CRM_INTERNAL_TABLES = (
     "__ef_migrations_history",
     "persistence_schema_migrations",
@@ -111,8 +105,27 @@ def digest_rows(rows) -> str:
     return hashlib.sha256(canonical(rows)).hexdigest()
 
 
-def connect_sql():
-    return _sql_connect(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    params = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in params.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("connection string is missing host, database, or user")
+    return psycopg2.connect(**parsed)
 
 
 def _col0(row):
@@ -122,20 +135,20 @@ def _col0(row):
 def resolve_table(cursor, name: str):
     cursor.execute(
         "SELECT table_schema FROM information_schema.tables "
-        "WHERE table_name = %s AND table_schema NOT IN ('sys', 'INFORMATION_SCHEMA') "
+        "WHERE table_name = %s AND table_schema NOT IN ('pg_catalog', 'information_schema') "
         "ORDER BY table_schema",
         (name,),
     )
     schemas = [_col0(row) for row in cursor.fetchall()]
-    return [f'[{schema}].[{name}]' for schema in schemas]
+    return [f'"{schema}"."{name}"' for schema in schemas]
 
 
 def marker_columns(cursor, qualified: str) -> list[str]:
-    schema, table = qualified.strip('[]').split('].[')
+    schema, table = qualified.strip('"').split('"."')
     cursor.execute(
         "SELECT column_name FROM information_schema.columns "
         "WHERE table_schema = %s AND table_name = %s",
-        (schema, table.strip('[]'),),
+        (schema, table.strip('"'),),
     )
     return [_col0(row) for row in cursor.fetchall() if _MARKER_COLUMN.search(_col0(row))]
 
@@ -145,17 +158,13 @@ def scan_table(cursor, qualified: str):
     if not markers:
         return {"status": "NO_CHAIN_COLUMNS", "rows": []}
     predicates = " OR ".join(
-        f"CAST([{col}] AS nvarchar(max)) LIKE '%7777%' "
-        f"OR CAST([{col}] AS nvarchar(max)) LIKE '%korechain%' "
-        f"OR CAST([{col}] AS nvarchar(max)) LIKE '%kore_chain%' "
-        f"OR PATINDEX('%0x[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]%', "
-        f"CAST([{col}] AS nvarchar(max))) > 0"
+        f"CAST(\"{col}\" AS text) ~* '(7777|korechain|0x[0-9a-f]{{6,}})'"
         for col in markers
     )
     cursor.execute(
-        f"SELECT t.* FROM {qualified} t WHERE {predicates}"
+        f"SELECT row_to_json(t) FROM {qualified} t WHERE {predicates}"
     )
-    rows = [dict(row) for row in cursor.fetchall()]
+    rows = [_col0(row) for row in cursor.fetchall()]
     return {
         "status": "EXPORTED",
         "markerColumns": sorted(markers),
@@ -179,8 +188,12 @@ def main() -> None:
     if any(intent.get(key) != value for key, value in expected_intent.items()):
         fail("executionIntentObject mismatch")
 
-    if not _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING"):
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
+    crm_connection = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+    if not crm_connection:
+        fail("KORENET_CRM_PG_CONNECTION_STRING is not configured - korenet_crm estate must be preserved too")
 
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     execute = parameters.get("execute") is True
@@ -194,7 +207,7 @@ def main() -> None:
         "correlationId": correlation_id,
         "capturedAt": datetime.now(timezone.utc).isoformat(),
         "purpose": (
-            "Pre-reset preservation of every KoreNetProd (Azure SQL) record carrying "
+            "Pre-reset preservation of every Postgres record carrying "
             "KoreChain-coupled references, plus integrity digests of "
             "authoritative vault/ledger tables"
         ),
@@ -205,17 +218,17 @@ def main() -> None:
         "crmEmployeeSnapshot": {},
     }
 
-    with connect_sql() as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.set_session(readonly=True)
-        with connection.dict_cursor() as cursor:
+        with connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
             for name in FULL_EXPORT_TABLES:
                 found = resolve_table(cursor, name)
                 if not found:
                     document["fullExports"][name] = {"status": "ABSENT"}
                     continue
                 for qualified in found:
-                    cursor.execute(f"SELECT t.* FROM {qualified} t")
-                    rows = [dict(row) for row in cursor.fetchall()]
+                    cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
+                    rows = [_col0(row) for row in cursor.fetchall()]
                     document["fullExports"][qualified] = {
                         "rowCount": len(rows),
                         "rowsSha256": digest_rows(rows),
@@ -238,67 +251,51 @@ def main() -> None:
                     document["integrityDigests"][name] = {"status": "ABSENT"}
                     continue
                 for qualified in found:
-                    cursor.execute(f"SELECT t.* FROM {qualified} t")
-                    rows = [dict(row) for row in cursor.fetchall()]
+                    cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
+                    rows = [_col0(row) for row in cursor.fetchall()]
                     document["integrityDigests"][qualified] = {
                         "rowCount": len(rows),
                         "rowsSha256": digest_rows(rows),
                     }
 
-    # Retry the whole CRM export when a schema migrator deadlock-victims it
-    # (SQL Server error 1205) — a short ALTER window eventually leaves a gap.
-    crm_done = False
-    for crm_attempt in range(1, 8):
-        try:
-            with connect_sql() as connection:
-                with connection.dict_cursor() as cursor:
-                    excluded = ",".join("?" for _ in CRM_INTERNAL_TABLES)
-                    cursor.execute(
-                        "SELECT table_name FROM information_schema.tables "
-                        "WHERE table_schema = 'crm' "
-                        f"AND table_name NOT IN ({excluded}) ORDER BY table_name",
-                        list(CRM_INTERNAL_TABLES),
-                    )
-                    crm_tables = [_col0(row) for row in cursor.fetchall()]
-                    for name in crm_tables:
-                        qualified = f'crm."{name}"'
-                        cursor.execute(
-                            f'SELECT t.* FROM [crm].[{name}] t'
-                        )
-                        rows = [dict(row) for row in cursor.fetchall()]
-                        document["crmExports"][qualified] = {
-                            "rowCount": len(rows),
-                            "rowsSha256": digest_rows(rows),
-                            "rows": rows,
-                        }
-                    cursor.execute(
-                        "SELECT column_name FROM information_schema.columns "
-                        "WHERE table_schema = 'crm' AND table_name = %s "
-                        "ORDER BY ordinal_position",
-                        (CRM_EMPLOYEE_TABLE,),
-                    )
-                    employee_columns = [_col0(row) for row in cursor.fetchall()]
-                    employee_export = document["crmExports"].get(
-                        f'crm."{CRM_EMPLOYEE_TABLE}"', {}
-                    )
-                    document["crmEmployeeSnapshot"] = {
-                        "table": CRM_EMPLOYEE_TABLE,
-                        "rowCount": employee_export.get("rowCount", 0),
-                        "columnCount": len(employee_columns),
-                        "columnsSha256": digest_rows(employee_columns),
-                        "columns": employee_columns,
-                    }
-            crm_done = True
-            break
-        except sql_errors.Error as exc:
-            if "1205" in str(exc) and crm_attempt < 7:
-                import time as _time
-
-                _time.sleep(min(2 ** crm_attempt, 30))
-                continue
-            raise
-    if not crm_done:
-        fail("crm export exhausted retries against deadlock")
+    with connect_postgres(crm_connection) as connection:
+        connection.set_session(readonly=True)
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_schema = 'public' "
+                "AND table_name <> ALL(%s) ORDER BY table_name",
+                (list(CRM_INTERNAL_TABLES),),
+            )
+            crm_tables = [_col0(row) for row in cursor.fetchall()]
+            for name in crm_tables:
+                qualified = f'korenet_crm.public."{name}"'
+                cursor.execute(
+                    f'SELECT row_to_json(t) FROM public."{name}" t'
+                )
+                rows = [_col0(row) for row in cursor.fetchall()]
+                document["crmExports"][qualified] = {
+                    "rowCount": len(rows),
+                    "rowsSha256": digest_rows(rows),
+                    "rows": rows,
+                }
+            cursor.execute(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema = 'public' AND table_name = %s "
+                "ORDER BY ordinal_position",
+                (CRM_EMPLOYEE_TABLE,),
+            )
+            employee_columns = [_col0(row) for row in cursor.fetchall()]
+            employee_export = document["crmExports"].get(
+                f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', {}
+            )
+            document["crmEmployeeSnapshot"] = {
+                "table": CRM_EMPLOYEE_TABLE,
+                "rowCount": employee_export.get("rowCount", 0),
+                "columnCount": len(employee_columns),
+                "columnsSha256": digest_rows(employee_columns),
+                "columns": employee_columns,
+            }
 
     digest = hashlib.sha256(canonical(document)).hexdigest()
     summary = {

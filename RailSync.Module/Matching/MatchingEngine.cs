@@ -181,7 +181,7 @@ namespace RailSync.Module.Matching
             if (tier2Matches.Any())
             {
                 var bestTier2 = tier2Matches.OrderByDescending(m => m.ConfidenceScore).First();
-
+                
                 if (bestTier2.ConfidenceScore >= 0.85m && tier2Matches.Count == 1)
                 {
                     result.IsMatched = true;
@@ -261,9 +261,8 @@ namespace RailSync.Module.Matching
             // Match on UETR (exact match, no hyphens per KoreNet requirements)
             if (externalEvent.Uetr.HasValue)
             {
-                var externalUetr = externalEvent.Uetr.Value.ToString("N");
-                var uetrMatch = candidates.FirstOrDefault(p =>
-                    p.Uetr != null && p.Uetr.Replace("-", "").Equals(externalUetr, StringComparison.OrdinalIgnoreCase));
+                var uetrMatch = candidates.FirstOrDefault(p => 
+                    p.Uetr.HasValue && p.Uetr.Value == externalEvent.Uetr.Value);
 
                 if (uetrMatch != null)
                 {

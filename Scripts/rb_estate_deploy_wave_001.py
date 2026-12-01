@@ -90,9 +90,9 @@ WAVE_UNITS: list[dict[str, Any]] = [
         "unit": "payment-confirmation-fabric",
         "namespace": "default",
         "manifest": "services/payment-confirmation-fabric/k8s.yaml",
-        "deployment": "payment-confirmation-fabric",
+        "deployment": "payment-confirmation-ledger-bridge",
         "imageRepo": "korenetsacr.azurecr.io/payment-confirmation-fabric",
-        "imageDigest": "sha256:98dd054b94a62c2ff5b266932ee012a6dd3c8c2c74b1bda2a0dd897b7bb50e88",
+        "imageDigest": "sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4",
     },
     {
         "unit": "swift-gpi-oracle",
@@ -164,8 +164,14 @@ WAVE_UNITS: list[dict[str, Any]] = [
 ]
 
 ALLOWED_KINDS = {
-    "ServiceAccount", "ConfigMap", "Deployment", "Service",
-    "PodDisruptionBudget", "NetworkPolicy", "Role", "RoleBinding",
+    "ServiceAccount",
+    "ConfigMap",
+    "Deployment",
+    "Service",
+    "PodDisruptionBudget",
+    "NetworkPolicy",
+    "Role",
+    "RoleBinding",
     "SecretProviderClass",
 }
 FORBIDDEN_KINDS = {"Ingress", "Secret", "Job", "CronJob", "DaemonSet"}
@@ -317,7 +323,9 @@ def verify_unit(unit: dict[str, Any], declared: dict[str, Any]) -> dict[str, Any
     text = raw.decode("utf-8")
     declared_sha = str(declared.get("manifestSha256", "")).strip().lower()
     if not SHA256_RE.match(declared_sha):
-        raise RunbookError(f"{unit['unit']}: manifestSha256 must be lowercase hex sha256")
+        raise RunbookError(
+            f"{unit['unit']}: manifestSha256 must be lowercase hex sha256"
+        )
     if actual_sha != declared_sha:
         raise RunbookError(
             f"{unit['unit']}: manifest hash mismatch "
@@ -336,10 +344,18 @@ def verify_unit(unit: dict[str, Any], declared: dict[str, Any]) -> dict[str, Any
 
 
 def existing_deployment(unit: dict[str, Any]) -> bool:
-    p = run([
-        "kubectl", "-n", unit["namespace"], "get", "deployment",
-        unit["deployment"], "-o", "name",
-    ])
+    p = run(
+        [
+            "kubectl",
+            "-n",
+            unit["namespace"],
+            "get",
+            "deployment",
+            unit["deployment"],
+            "-o",
+            "name",
+        ]
+    )
     return p.returncode == 0
 
 
@@ -347,9 +363,11 @@ def dry_run_unit(unit: dict[str, Any], rendered: str) -> dict[str, Any]:
     fd, tmp = None, None
     try:
         import tempfile
+
         fd, tmp = tempfile.mkstemp(suffix=".yaml", prefix="estate-wave-")
         os.write(fd, rendered.encode("utf-8"))
-        os.close(fd); fd = None
+        os.close(fd)
+        fd = None
         p = run(["kubectl", "apply", "--dry-run=server", "-f", tmp])
         mode = "server"
         if p.returncode != 0:
@@ -373,37 +391,58 @@ def apply_unit(unit: dict[str, Any], rendered: str) -> dict[str, Any]:
     fd, tmp = None, None
     try:
         import tempfile
+
         fd, tmp = tempfile.mkstemp(suffix=".yaml", prefix="estate-wave-")
         os.write(fd, rendered.encode("utf-8"))
-        os.close(fd); fd = None
+        os.close(fd)
+        fd = None
         p = run(["kubectl", "apply", "-f", tmp])
         if p.returncode != 0:
-            raise RunbookError(f"{unit['unit']}: apply failed: {p.stderr.strip()[:300]}")
+            raise RunbookError(
+                f"{unit['unit']}: apply failed: {p.stderr.strip()[:300]}"
+            )
         wait = run(
-            ["kubectl", "-n", unit["namespace"], "rollout", "status",
-             f"deployment/{unit['deployment']}",
-             f"--timeout={ROLLOUT_TIMEOUT_SECONDS}s"],
+            [
+                "kubectl",
+                "-n",
+                unit["namespace"],
+                "rollout",
+                "status",
+                f"deployment/{unit['deployment']}",
+                f"--timeout={ROLLOUT_TIMEOUT_SECONDS}s",
+            ],
             timeout=ROLLOUT_TIMEOUT_SECONDS + 60,
         )
         healthy = wait.returncode == 0
         restarts = 0
-        sel = run([
-            "kubectl", "-n", unit["namespace"], "get", "deployment",
-            unit["deployment"],
-            "-o", "jsonpath={.spec.selector.matchLabels}",
-        ])
+        sel = run(
+            [
+                "kubectl",
+                "-n",
+                unit["namespace"],
+                "get",
+                "deployment",
+                unit["deployment"],
+                "-o",
+                "jsonpath={.spec.selector.matchLabels}",
+            ]
+        )
         selector = ""
         if sel.returncode == 0 and sel.stdout.strip():
             try:
                 selector = ",".join(
-                    f"{k}={v}" for k, v in json.loads(sel.stdout).items())
+                    f"{k}={v}" for k, v in json.loads(sel.stdout).items()
+                )
             except json.JSONDecodeError:
                 selector = ""
         for _ in range(POD_PROBE_ATTEMPTS):
             args = ["kubectl", "-n", unit["namespace"], "get", "pods"]
             if selector:
                 args += ["-l", selector]
-            args += ["-o", "jsonpath={.items[*].status.containerStatuses[*].restartCount}"]
+            args += [
+                "-o",
+                "jsonpath={.items[*].status.containerStatuses[*].restartCount}",
+            ]
             pods = run(args)
             if pods.returncode == 0 and pods.stdout.strip():
                 restarts = max(int(x) for x in pods.stdout.split() if x.isdigit())
@@ -430,6 +469,7 @@ def apply_unit(unit: dict[str, Any], rendered: str) -> dict[str, Any]:
 def rollback_unit(unit: dict[str, Any], rendered: str) -> None:
     """First-deploy rollback: remove exactly the objects this wave applied."""
     import tempfile
+
     fd, tmp = tempfile.mkstemp(suffix=".yaml", prefix="estate-wave-rb-")
     try:
         os.write(fd, rendered.encode("utf-8"))
@@ -455,17 +495,25 @@ def main() -> int:
     if unknown:
         raise RunbookError(f"units outside wave scope rejected: {unknown}")
     execute = parameters.get("execute") is True
-    emit("info", "estate deploy wave start",
-         units=[u.get("name") for u in requested], execute=execute)
+    emit(
+        "info",
+        "estate deploy wave start",
+        units=[u.get("name") for u in requested],
+        execute=execute,
+    )
 
     verified: dict[str, dict[str, Any]] = {}
     for req in requested:
         name = req["name"]
         unit = by_name[name]
         verified[name] = verify_unit(unit, req)
-        emit("info", "unit bindings verified", unit=name,
-             manifestSha256=req["manifestSha256"][:16],
-             imageDigest=unit["imageDigest"][:24])
+        emit(
+            "info",
+            "unit bindings verified",
+            unit=name,
+            manifestSha256=req["manifestSha256"][:16],
+            imageDigest=unit["imageDigest"][:24],
+        )
 
     results = []
     failure = None
@@ -474,15 +522,24 @@ def main() -> int:
         unit = by_name[name]
         rendered = verified[name]["rendered"]
         if existing_deployment(unit):
-            emit("warning", "deployment already exists — skipping create",
-                 unit=name, namespace=unit["namespace"])
+            emit(
+                "warning",
+                "deployment already exists — skipping create",
+                unit=name,
+                namespace=unit["namespace"],
+            )
             results.append({"unit": name, "skipped": "deployment-exists", "ok": True})
             continue
         if not execute:
             res = dry_run_unit(unit, rendered)
             results.append(res)
-            emit("info" if res["ok"] else "error", "unit dry-run",
-                 unit=name, dryRunMode=res["dryRunMode"], ok=res["ok"])
+            emit(
+                "info" if res["ok"] else "error",
+                "unit dry-run",
+                unit=name,
+                dryRunMode=res["dryRunMode"],
+                ok=res["ok"],
+            )
             continue
         try:
             res = apply_unit(unit, rendered)
@@ -493,22 +550,36 @@ def main() -> int:
             break
         results.append(res)
         if not res["ok"]:
-            emit("error", "unit unhealthy — rolling back", unit=name,
-                 detail=res["detail"])
+            emit(
+                "error",
+                "unit unhealthy — rolling back",
+                unit=name,
+                detail=res["detail"],
+            )
             rollback_unit(unit, rendered)
             failure = res["detail"]
             break
-        emit("info", "unit deployed dormant", unit=name,
-             namespace=unit["namespace"], degraded=res.get("expectDegraded"))
+        emit(
+            "info",
+            "unit deployed dormant",
+            unit=name,
+            namespace=unit["namespace"],
+            degraded=res.get("expectDegraded"),
+        )
 
     summary = {
         "runbookId": RUNBOOK_ID,
         "execute": execute,
         "units": results,
-        "result": "FAIL" if failure or any(not r.get("ok") for r in results) else "PASS",
+        "result": (
+            "FAIL" if failure or any(not r.get("ok") for r in results) else "PASS"
+        ),
     }
-    emit("info" if summary["result"] == "PASS" else "error",
-         "estate deploy wave complete", **summary)
+    emit(
+        "info" if summary["result"] == "PASS" else "error",
+        "estate deploy wave complete",
+        **summary,
+    )
     if failure:
         raise RunbookError(f"wave halted fail-closed: {failure}")
     return 0 if summary["result"] == "PASS" else 1

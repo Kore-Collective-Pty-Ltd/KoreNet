@@ -2,8 +2,8 @@
   "version": "1.1.0",
   "description": "OmegaFinal ledger target schema. During genesis the Postgres estate is preserved (RB-KORENET-DATA-PRESERVE-001), then every record is migrated INTO these final structures. Postgres is demoted to historical evidence + read replica - never system of record again. v1.1: the korenet_crm database (separate DB on the same server) is fully in scope - every crm table maps to a structure; party_record carries employee/CRM party state including the pre-genesis field refresh.",
   "databases": {
-    "KoreNetProd": "env:KORENET_SQL_CONNECTION_STRING - monetary/ledger/vault/instrument estate",
-    "KoreNetProd.crm": "env:KORENET_CRM_SQL_CONNECTION_STRING - CRM + payroll employee estate (separate database, same server)"
+    "korenet_fabric": "env:KORENET_PG_CONNECTION_STRING - monetary/ledger/vault/instrument estate",
+    "korenet_crm": "env:KORENET_CRM_PG_CONNECTION_STRING - CRM + payroll employee estate (separate database, same server)"
   },
   "principle": "double-entry is only active when BOTH legs exist and reconcile; vault rows alone are NOT bank money and can never originate payment instructions",
   "structures": {

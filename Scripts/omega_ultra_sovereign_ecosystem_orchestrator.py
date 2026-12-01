@@ -36,18 +36,9 @@ from korenet_infrastructure.orchestration.omega_ultra_ecosystem_orchestrator imp
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Omega Ultra sovereign ecosystem orchestrator"
-    )
-    parser.add_argument(
-        "--parallel", type=int, default=50, help="Parallel worker count (default: 50)"
-    )
-    parser.add_argument(
-        "--repeat",
-        type=int,
-        default=5,
-        help="Repeat full 7-step cycle count (default: 5)",
-    )
+    parser = argparse.ArgumentParser(description="Omega Ultra sovereign ecosystem orchestrator")
+    parser.add_argument("--parallel", type=int, default=50, help="Parallel worker count (default: 50)")
+    parser.add_argument("--repeat", type=int, default=5, help="Repeat full 7-step cycle count (default: 5)")
     parser.add_argument(
         "--full-sovereign-stack",
         action="store_true",
@@ -108,16 +99,13 @@ def main() -> int:
         live_deploy=args.live_deploy,
         live_health_checks=args.live_health,
         evidence_dir=evidence_dir,
-        correlation_id=args.correlation_id
-        or f"omega-ultra-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
+        correlation_id=args.correlation_id or f"omega-ultra-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
     )
 
     print("=" * 80)
     print("OMEGA ULTRA SOVEREIGN ECOSYSTEM ORCHESTRATOR")
     print(f"Tier: {OMEGA_ULTRA_TIER} v{VERSION}")
-    print(
-        f"Profile: parallel={config.parallel} repeat={config.repeat} sovereign_stack={config.sovereign_stack}"
-    )
+    print(f"Profile: parallel={config.parallel} repeat={config.repeat} sovereign_stack={config.sovereign_stack}")
     print(f"Modules: {len(build_module_catalog())}")
     print(f"correlationId: {config.correlation_id}")
     print("=" * 80)
@@ -130,16 +118,12 @@ def main() -> int:
     print("-" * 40)
     print(f"execution_id:     {report['execution_id']}")
     print(f"success:            {report['success']}")
-    print(
-        f"cycles:             {report['cycles_completed']}/{report['cycles_requested']}"
-    )
+    print(f"cycles:             {report['cycles_completed']}/{report['cycles_requested']}")
     print(f"duration_seconds:   {report['duration_seconds']:.2f}")
     print(f"evidence_dir:       {evidence_dir}")
 
     if report.get("sovereign_stack_preflight"):
-        print(
-            f"sovereign_phases:   {len(report['sovereign_stack_preflight']['phases'])}"
-        )
+        print(f"sovereign_phases:   {len(report['sovereign_stack_preflight']['phases'])}")
 
     print("=" * 80)
 

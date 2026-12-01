@@ -1,0 +1,91 @@
+{
+  "country": "ZA",
+  "banks": {
+    "ABSA": {
+      "bank_name": "Absa Bank Limited",
+      "swift_code": "ABSAZAJJ",
+      "accounts": 6,
+      "vaults": 2,
+      "documents": 17
+    },
+    "AFRICAN_BANK": {
+      "bank_name": "African Bank Limited",
+      "swift_code": "AFRCZAJJ",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "BIDVEST": {
+      "bank_name": "Bidvest Bank Limited",
+      "swift_code": "BIDBZAJJ",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "CAPITEC": {
+      "bank_name": "Capitec Bank Limited",
+      "swift_code": "CABLZAJJ",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "CAPITEC_BUSINESS": {
+      "bank_name": "Capitec Business Bank",
+      "swift_code": "CABLZAJJ",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "FNB": {
+      "bank_name": "First National Bank",
+      "swift_code": "FIRNZAJJ",
+      "accounts": 7,
+      "vaults": 3,
+      "documents": 21
+    },
+    "INVESTEC": {
+      "bank_name": "Investec Bank Limited",
+      "swift_code": "IVESZAJJXXX",
+      "accounts": 5,
+      "vaults": 2,
+      "documents": 15
+    },
+    "ITHALA": {
+      "bank_name": "Ithala SOC Limited",
+      "swift_code": "ITHLZAJJ",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    },
+    "NEDBANK": {
+      "bank_name": "Nedbank Limited",
+      "swift_code": "NEDSZAJJ",
+      "accounts": 4,
+      "vaults": 1,
+      "documents": 11
+    },
+    "STANDARD_BANK": {
+      "bank_name": "Standard Bank of South Africa Limited",
+      "swift_code": "SBZAZAJJ",
+      "accounts": 5,
+      "vaults": 1,
+      "documents": 13
+    },
+    "RMB": {
+      "bank_name": "Rand Merchant Bank",
+      "swift_code": "FIRNZAJJ",
+      "accounts": 8,
+      "vaults": 1,
+      "documents": 19
+    },
+    "TYME": {
+      "bank_name": "TymeBank Limited",
+      "swift_code": "TYMEZAJJ",
+      "accounts": 4,
+      "vaults": 0,
+      "documents": 9
+    }
+  },
+  "zip": "ZA_Bank_Edge_Docs_20261030_100423.zip",
+  "total_documents": 150
+}

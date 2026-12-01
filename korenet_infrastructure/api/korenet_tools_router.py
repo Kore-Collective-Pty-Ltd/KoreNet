@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Tools settlement-observability endpoints for the FastAPI ``korenet-api``.
 
@@ -268,6 +273,7 @@ async def get_exception_summary(request: Request) -> dict[str, Any]:
                MIN(created_at) AS oldest_at, MAX(created_at) AS newest_at
         FROM settlement_transactions
         WHERE LOWER(status) IN ({exception_in})
+          AND reconciled_at IS NULL
         GROUP BY status
         ORDER BY count DESC
     """

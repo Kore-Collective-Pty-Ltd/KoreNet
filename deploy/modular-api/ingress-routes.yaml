@@ -1,0 +1,76 @@
+# Phase 2+ modular API: path-based routing to satellite API services.
+# Today everything routes to the monolith; as controller groups split into
+# their own deployments, only the `service.name` on each rule changes —
+# external paths stay stable, which is the whole point of the boundary.
+#
+# DO NOT APPLY YET: api.korenet.cloud is already served by the `korenet-api`
+# and `korenet-api-bank-doc-fastapi` ingresses (namespace `default`), whose
+# rules include a `/` Prefix catch-all. Applying this file now would create
+# conflicting same-host rules. Apply only when the first satellite service
+# exists; until then this is the mapping template.
+#
+# Path prefixes below are the real controller route attributes, so each
+# rule maps 1:1 to a controller group that can be lifted out:
+#   SettlementCallbacksController   api/settlement/callback
+#   UniversalSettlementController   api/universal
+#   EscrowSettlementController      api/escrow/ops
+#   BlockchainController            api/blockchain
+#   ValidatorController             api/validator
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-modular-api
+  namespace: korenet
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          # settlement boundary — highest blast radius, split LAST
+          - path: /api/settlement
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-settlement
+                port:
+                  number: 80
+          - path: /api/universal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-settlement
+                port:
+                  number: 80
+          - path: /api/escrow
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-settlement
+                port:
+                  number: 80
+          # DLT surface
+          - path: /api/blockchain
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-dlt
+                port:
+                  number: 80
+          - path: /api/validator
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api        # future: korenet-api-dlt
+                port:
+                  number: 80
+          # everything else stays on the monolith
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80

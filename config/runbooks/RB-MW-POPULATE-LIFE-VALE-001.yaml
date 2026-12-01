@@ -7,6 +7,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-LIFE-VALE-001"
 
 contract:
   movesMoney: true
+  observeOnly: false
   createsNonZeroBalance: true
   unlocksVault: false
   raisesLimits: false
@@ -14,13 +15,15 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: true
   notes: >-
     Source KUSDv2 is locked at origin escrow; fiat/crypto delivery executes
     through the VALE exchange-liquidity lane (Kraken-backed). Rollback returns
     source if the exchange leg fails before fulfilment.
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - denomination          # TOKENISED_FUNDS | M1_ETHEREUM_TOKENS

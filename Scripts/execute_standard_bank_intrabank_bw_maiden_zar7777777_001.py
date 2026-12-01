@@ -34,6 +34,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
+# W8-PACS008: durable idempotency for the pain.001 H2H dispatch leg.
+_SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
 RUNBOOK_ID = "RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 PLAN_DIR = "standard_bank_intrabank_bw_maiden_zar7777777"
@@ -237,21 +250,125 @@ def dispatch_live(
     }
 
     hmac_key = warmup_sovereign_api_auth()
-    status, body = api_post(
-        f"{API_V1}/standardbank/iso20022/h2h/liquidity-batch",
-        payload,
-        phase="standardbank-h2h-intrabank-bw-maiden",
-        lick_key=hmac_key,
-        use_lick=True,
-        require_ok=False,
-        extra_headers={
-            "X-Correlation-Id": correlation_id,
-            "X-Runbook-Id": RUNBOOK_ID,
-            "X-Dispatch-Channel": "STANDARD_BANK_H2H",
-        },
-    )
+
+    # W8-PACS008: durable idempotency on the pain.001 H2H dispatch leg.
+    # Claim on the hash-locked instruction identity — per-leg accountSha256
+    # (NEVER the raw account number), amount, currency, value date, fee
+    # bearer — so a rerun of the same approved batch dedupes while the
+    # volatile correlation id and timestamps stay out of the claim. A
+    # duplicate is refused (nothing re-sent); an indeterminate prior
+    # outcome fails closed for reconciliation, never auto-resubmit.
+    _guard = PaymentGuard() if PaymentGuard is not None else None
+    _stable_legs = [
+        {
+            "sequence": leg["sequence"],
+            "accountSha256": sha256_hex(str(leg["accountNumber"])),
+            "amount": str(leg["amount"]),
+            "currency": leg["currency"],
+            "accountType": leg["accountType"],
+            "purpose": leg["purpose"],
+        }
+        for leg in dispatch_legs
+    ]
+    _pid_instruction = {
+        "runbookId": RUNBOOK_ID,
+        "channel": "STANDARD_BANK_H2H",
+        "paymentType": "INTRA",
+        "messageFormat": "pain.001",
+        "sourceVaultId": source_vault_id,
+        "valueDate": value_date,
+        "feeBearer": fee_bearer,
+        "legs": _stable_legs,
+    }
+    _pid_digest = sha256_hex(
+        json.dumps(_pid_instruction, sort_keys=True, default=str)
+    )[:24]
+    _pid = f"{RUNBOOK_ID}:H2H:{_pid_digest}"
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _pid_instruction, channel="standardbank-h2h-api")
+        except Exception as exc:
+            raise RuntimeError(f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}") from exc
+        if _claim.status == "duplicate":
+            raise RuntimeError(
+                "ALREADY_DISPATCHED: identical pain.001 H2H batch was "
+                "acknowledged on a prior run — refusing duplicate dispatch"
+            )
+        if _claim.status == "indeterminate":
+            raise RuntimeError(
+                "IDEMPOTENCY_GUARD IndeterminateSubmission: prior pain.001 "
+                "H2H dispatch outcome unknown — reconcile the original "
+                "attempt, never auto-resubmit"
+            )
+
+    try:
+        status, body = api_post(
+            f"{API_V1}/standardbank/iso20022/h2h/liquidity-batch",
+            payload,
+            phase="standardbank-h2h-intrabank-bw-maiden",
+            lick_key=hmac_key,
+            use_lick=True,
+            require_ok=False,
+            extra_headers={
+                "X-Correlation-Id": correlation_id,
+                "X-Runbook-Id": RUNBOOK_ID,
+                "X-Dispatch-Channel": "STANDARD_BANK_H2H",
+            },
+        )
+    except Exception as exc:
+        if _guard is not None:
+            try:
+                _guard.finish(
+                    _pid, _pid_instruction, "indeterminate",
+                    detail=f"{type(exc).__name__}:{exc}",
+                )
+            except Exception:
+                pass
+        raise
 
     success = status < 400 and isinstance(body, dict) and bool(body.get("success"))
+    _dedupe_skipped = isinstance(body, dict) and bool(body.get("dedupeSkipped"))
+    if _guard is not None:
+        try:
+            # Definitive 4xx = rejected (safe to retry later); success or a
+            # dedupe-skip = acknowledged; timeouts/5xx/transport = ambiguous,
+            # recorded indeterminate — never auto-resubmit.
+            _outcome = (
+                "acknowledged"
+                if success
+                else "rejected"
+                if 400 <= status < 500
+                else "indeterminate"
+            )
+            _guard.finish(
+                _pid,
+                _pid_instruction,
+                _outcome,
+                detail=(
+                    f"http={status} "
+                    f"legs={body.get('completedLegs') if isinstance(body, dict) else '?'}"
+                    f"/{body.get('totalLegs') if isinstance(body, dict) else '?'}"
+                ),
+            )
+        except Exception:
+            pass
+        if success and not _dedupe_skipped and record_script_decision is not None:
+            record_script_decision(
+                scope=f"{RUNBOOK_ID}:{_pid_digest}",
+                decision="accept_for_purpose",
+                rule_id="PAIN001_H2H_BATCH_ACK",
+                evidence_ref=(
+                    f"h2h-ack:{correlation_id}:"
+                    f"{body.get('completedLegs') if isinstance(body, dict) else '?'}"
+                    f"/{body.get('totalLegs') if isinstance(body, dict) else '?'}-legs"
+                ),
+                next_authorised_action=(
+                    "await bank-issued pain.002/pacs.002 acknowledgement — "
+                    "the H2H batch API ack is instruction-acceptance "
+                    "evidence only, not settlement"
+                ),
+                service=RUNBOOK_ID,
+            )
     result = {
         "success": success,
         "http_status": status,

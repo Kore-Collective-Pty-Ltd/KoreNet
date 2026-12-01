@@ -2,7 +2,7 @@
 # not current deployment evidence and are never automatically selected.
 
 runbookId: RB-KRN-SPLIT-BRAIN-CONVERGE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 registrationOnly: false
 disabledForExecution: false
@@ -14,7 +14,9 @@ implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_split_brain_converge_001.py
 contract:
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   selectedTargetsOnly: true
   maximumTargetsPerInvocation: 10
   financialExecution: false

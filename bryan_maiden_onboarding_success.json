@@ -3,9 +3,9 @@
   "userId": "KORE-ENT-05D01CA4-0961",
   "koreId": "KORE-ENT-03FE14E5-1D92",
   "email": "bryan@korecollective.co.za",
-  "activationToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJLT1JFLUVOVC0wNUQwMUNBNC0wOTYxIiwiZW1haWwiOiJicnlhbkBrb3JlY29sbGVjdGl2ZS5jby56YSIsInB1cnBvc2UiOiJhY3RpdmF0ZV91c2VyIiwianRpIjoiS09SRS1FTlQtMDRGMzJFNDQtMjE1QiIsIm5iZiI6MTc2MzYwNTU3MSwiZXhwIjoxNzYzNjkxOTcxLCJpYXQiOjE3NjM2MDU1NzEsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.1vXwUpanApK3Tq_TNXZ0TZ3qandILKB-OWJS2z6r4Pc",
+  "activationToken": "W26-REDACTED-ROTATE",
   "tokenExpiresAt": "2025-11-21T02:26:11.9338283Z",
-  "activationUrl": "https://cards.korenet.cloud/activate?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJLT1JFLUVOVC0wNUQwMUNBNC0wOTYxIiwiZW1haWwiOiJicnlhbkBrb3JlY29sbGVjdGl2ZS5jby56YSIsInB1cnBvc2UiOiJhY3RpdmF0ZV91c2VyIiwianRpIjoiS09SRS1FTlQtMDRGMzJFNDQtMjE1QiIsIm5iZiI6MTc2MzYwNTU3MSwiZXhwIjoxNzYzNjkxOTcxLCJpYXQiOjE3NjM2MDU1NzEsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCJ9.1vXwUpanApK3Tq_TNXZ0TZ3qandILKB-OWJS2z6r4Pc",
+  "activationUrl": "W26-REDACTED-ROTATE",
   "linkedAccounts": [
     {
       "bank": "HSBC UK Bank plc",

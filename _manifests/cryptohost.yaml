@@ -1,0 +1,234 @@
+---
+# Source: cryptohost-service/templates/networkpolicy.yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cryptohost-service
+      app.kubernetes.io/instance: cryptohost
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+      - namespaceSelector:
+          matchLabels:
+            name: ingress-nginx
+      ports:
+      - port: 8080
+        protocol: TCP
+    - from:
+      - podSelector:
+          matchLabels:
+            app.kubernetes.io/name: korenet-api
+      ports:
+      - port: 8080
+        protocol: TCP
+---
+# Source: cryptohost-service/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+---
+# Source: cryptohost-service/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+---
+# Source: cryptohost-service/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cryptohost-service
+      app.kubernetes.io/instance: cryptohost
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: cryptohost-service
+        app.kubernetes.io/instance: cryptohost
+    spec:
+      imagePullSecrets:
+        - name: korenetsacr-secret
+      serviceAccountName: cryptohost-cryptohost-service
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: cryptohost-service
+          securityContext:
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: false
+            runAsNonRoot: true
+            runAsUser: 1001
+          image: "korenetsacr.azurecr.io/korenet/cryptohost-service:7.7.7"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "8080"
+            - name: LOG_LEVEL
+              value: info
+            - name: CRYPTOHOST_SUPERADMIN_PASSWORD_HASH
+              valueFrom:
+                secretKeyRef:
+                  key: superadmin-password-hash
+                  name: cryptohost-service-secrets
+            - name: RSA_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: rsa-private-key
+                  name: cryptohost-service-secrets
+            - name: ALLOWED_ORIGINS
+              value: https://cryptohost.korenet.cloud,https://korenet.cloud,https://devinapps.com
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+---
+# Source: cryptohost-service/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: cryptohost-cryptohost-service
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+---
+# Source: cryptohost-service/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cryptohost-cryptohost-service
+  labels:
+    helm.sh/chart: cryptohost-service-7.7.7
+    app.kubernetes.io/name: cryptohost-service
+    app.kubernetes.io/instance: cryptohost
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "cryptohost.korenet.cloud"
+      secretName: wildcardcloudcert
+  rules:
+    - host: "cryptohost.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cryptohost-cryptohost-service
+                port:
+                  number: 80

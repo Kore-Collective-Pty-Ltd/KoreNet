@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Sovereign Treasury Vault — Production-grade vault management for 54 African nations.
 
 Each vault holds $50B USD equivalent in local currency, with sovereign surety bond,
@@ -650,7 +655,7 @@ class SovereignTreasuryVault:
     custodial_cert: Optional[CustodialCertificate] = None
     credit_lines: List[CreditLine] = field(default_factory=list)
     liquidity_pools: List[LiquidityPool] = field(default_factory=list)
-    onboarding_status: str = "COMPLETED"
+    onboarding_status: str = "NOT_EVIDENCED"
     profile_status: str = "ACTIVATED"
     registration_status: str = "REGISTERED"
     integration_status: str = "FULLY_INTEGRATED"

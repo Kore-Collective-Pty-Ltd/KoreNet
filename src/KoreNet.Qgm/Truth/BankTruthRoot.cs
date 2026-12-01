@@ -23,10 +23,49 @@ public sealed class BankTruthRoot : IBankTruthRoot
 {
     private readonly ConcurrentDictionary<string, ConcurrentBag<BankTruthAssertion>> _assertions = new();
 
-    public Task RecordAssertionAsync(BankTruthAssertion assertion, CancellationToken ct = default)
+    /// <summary>
+    /// Optional event sink — (topic, payload) → publish. When present, assertion
+    /// and verdict events are emitted (<c>qgm.banktruth.assertion</c>,
+    /// <c>qgm.banktruth.candidate</c>, <c>qgm.banktruth.contradicted</c>,
+    /// <c>qgm.banktruth.evaluated</c>) so the unified settlement boundary can
+    /// consume them live. Kept dependency-free so hosts with or without a
+    /// message bus can wire it.
+    /// </summary>
+    private readonly Func<string, object, Task>? _eventSink;
+
+    public BankTruthRoot(Func<string, object, Task>? eventSink = null) => _eventSink = eventSink;
+
+    private async Task EmitAsync(string topic, object payload)
+    {
+        if (_eventSink == null)
+            return;
+        try
+        {
+            await _eventSink(topic, payload);
+        }
+        catch
+        {
+            // Event publication must never break truth recording / evaluation.
+        }
+    }
+
+    public async Task RecordAssertionAsync(BankTruthAssertion assertion, CancellationToken ct = default)
     {
         _assertions.GetOrAdd(assertion.KoreId, _ => new ConcurrentBag<BankTruthAssertion>()).Add(assertion);
-        return Task.CompletedTask;
+        if (_eventSink != null)
+        {
+            await EmitAsync("qgm.banktruth.assertion", new
+            {
+                assertion.AssertionId,
+                assertion.KoreId,
+                view = assertion.View.ToString(),
+                assertion.State,
+                assertion.EvidenceHash,
+                assertion.SourceSystem,
+                assertion.SourceReference,
+                observedAt = assertion.ObservedAt
+            });
+        }
     }
 
     public Task<IReadOnlyList<BankTruthAssertion>> AssertionsForAsync(string koreId, CancellationToken ct = default)
@@ -79,11 +118,38 @@ public sealed class BankTruthRoot : IBankTruthRoot
         if (posted.Length > 0 && notPosted.Length > 0)
             contradictions.Add("reconciliation-break:posted-vs-not-posted");
 
-        return new BankTruthCandidateResult
+        var result = new BankTruthCandidateResult
         {
             IsCandidate = missing.Count == 0 && contradictions.Count == 0,
             MissingConditions = missing,
             Contradictions = contradictions
         };
+
+        if (_eventSink != null)
+        {
+            await EmitAsync(
+                result.IsCandidate ? "qgm.banktruth.candidate" : "qgm.banktruth.evaluated",
+                new
+                {
+                    koreId,
+                    isCandidate = result.IsCandidate,
+                    missing = result.MissingConditions,
+                    contradictions = result.Contradictions,
+                    assertionCount = assertions.Count,
+                    evaluatedAt = DateTimeOffset.UtcNow
+                });
+
+            if (contradictions.Count > 0)
+            {
+                await EmitAsync("qgm.banktruth.contradicted", new
+                {
+                    koreId,
+                    contradictions,
+                    evaluatedAt = DateTimeOffset.UtcNow
+                });
+            }
+        }
+
+        return result;
     }
 }
