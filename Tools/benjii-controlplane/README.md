@@ -13,14 +13,15 @@ the Top-50 enhancement blueprint (see
 | `core/ports` | hexagonal interfaces | dependency inversion; app depends only on ports |
 | `application/services` | `QueryFleetService`, `RouteToAgentService` | queryFleet→getAgentStatus→routeToAgent ordering; failover; error events |
 | `security` | `LickSigner` | HMAC-SHA256 seal + freshness + tamper rejection |
-| `infrastructure` | `ErrorPublisher`, `PostgresMcpReadClient`, `FabricProxyWriteClient` | reads-only-via-postgres-mcp; writes-only-via-fabric-proxy-mcp (LICK-sealed); mapped error topics |
+| `infrastructure` | `ErrorPublisher`, `SqlMcpReadClient`, `FabricProxyWriteClient` | reads-only-via-sql-mcp; writes-only-via-fabric-proxy-mcp (LICK-sealed); mapped error topics |
 
 ## Non-negotiables baked in
 
 - `correlationId` on every context + envelope; `causationId` propagated on caused messages.
 - `RouteToAgentService` calls `getAgentStatus` **before** delegating and refuses
   to route to a non-`healthy` agent (fail-closed with an error event).
-- `PostgresMcpReadClient` rejects any non-`SELECT` statement.
+- `SqlMcpReadClient` (sql-mcp, `MCP_SQL_URL`) rejects any non-`SELECT`/`WITH`
+  statement and fails closed on tool errors, malformed or truncated results.
 - `FabricProxyWriteClient` requires a `LickSeal` and returns `{ok:false}` (never
   fabricated success) when the proxy is unreachable.
 - Errors route to `korenet-{category}-errors`; the structured log is the durable
