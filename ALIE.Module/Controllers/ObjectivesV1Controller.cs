@@ -1,5 +1,6 @@
 using System.Text.Json;
-using ALIE.Module.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,9 +16,9 @@ namespace ALIE.Module.Controllers;
 [Route("api/v1/objectives")]
 public sealed class ObjectivesV1Controller : ControllerBase
 {
-    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
 
-    public ObjectivesV1Controller(IDbContextFactory<AlieDbContext> dbFactory)
+    public ObjectivesV1Controller(IDbContextFactory<FabricDbContext> dbFactory)
     {
         _dbFactory = dbFactory;
     }
@@ -27,7 +28,7 @@ public sealed class ObjectivesV1Controller : ControllerBase
     public async Task<IActionResult> List(CancellationToken ct)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var rows = await db.Objectives
+        var rows = await db.AlieObjectives
             .OrderByDescending(o => o.RegisteredAt)
             .Select(o => new
             {
@@ -47,7 +48,7 @@ public sealed class ObjectivesV1Controller : ControllerBase
     public async Task<IActionResult> Get(string objectiveId, CancellationToken ct)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var row = await db.Objectives.FindAsync([objectiveId], ct);
+        var row = await db.AlieObjectives.FindAsync([objectiveId], ct);
         if (row is null)
         {
             return NotFound(new { error = $"objective '{objectiveId}' not registered" });
@@ -85,7 +86,7 @@ public sealed class ObjectivesV1Controller : ControllerBase
         var document = payload.GetRawText();
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var existing = await db.Objectives.FindAsync([objectiveId], ct);
+        var existing = await db.AlieObjectives.FindAsync([objectiveId], ct);
         if (existing is not null)
         {
             existing.Entity = entity;
@@ -106,7 +107,7 @@ public sealed class ObjectivesV1Controller : ControllerBase
             });
         }
 
-        db.Objectives.Add(new LiquidityObjectiveEntity
+        db.AlieObjectives.Add(new LiquidityObjectiveEntity
         {
             ObjectiveId = objectiveId,
             Entity = entity,
