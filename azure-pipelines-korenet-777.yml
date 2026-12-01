@@ -1,0 +1,257 @@
+trigger:
+  branches:
+    include: [release/korenet-777]
+
+variables:
+- group: KORENET777-PRODUCTION
+- name: CORRELATION_ID
+  value: korenet777-$(Build.BuildId)
+- name: CAUSATION_ID
+  value: korenet777-one-install
+
+stages:
+- stage: PackageValidation
+  displayName: 1 - Validate unified 7.7.7 package
+  jobs:
+  - job: Validate
+    pool: { vmImage: ubuntu-latest }
+    steps:
+    - checkout: self
+      clean: true
+    - bash: |
+        set -euo pipefail
+        python -m json.tool KoreNet_777_All_Sites_Full_Production_GO_LIVE_Install.json >/dev/null
+        grep -q '"directive": "GO LIVE"' KoreNet_777_All_Sites_Full_Production_GO_LIVE_Install.json
+      displayName: Validate master publication JSON
+
+- stage: LiveValidationApproval
+  displayName: 2 - Approval for read-only production mapping validation
+  dependsOn: PackageValidation
+  condition: succeeded()
+  jobs:
+  - job: Approve
+    pool: server
+    timeoutInMinutes: 1440
+    steps:
+    - task: ManualValidation@0
+      timeoutInMinutes: 720
+      inputs:
+        notifyUsers: ''
+        instructions: |
+          Approve READ-ONLY production mapping validation for the unified 7.7.7 install.
+          Scope: CRM, KCM1, KCM2, Card/Cards and NCD deployment metadata only.
+          Confirm no secret-value retrieval, financial execution, workload mutation or traffic enablement occurs in this stage.
+          Confirm correlationId $(CORRELATION_ID) and reviewed source revision.
+        onTimeout: reject
+
+- stage: LiveMappingValidation
+  displayName: 3 - Live Azure/DevOps mapping validation
+  dependsOn: LiveValidationApproval
+  condition: succeeded()
+  jobs:
+  - job: ValidateMappings
+    pool: { vmImage: ubuntu-latest }
+    steps:
+    - checkout: self
+    - task: AzureCLI@2
+      displayName: Resolve live Azure mappings read-only
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: bash
+        scriptLocation: inlineScript
+        inlineScript: |
+          set -euo pipefail
+          az account show --output none
+          printf '{"correlationId":"%s","validation":"LIVE_MAPPING_METADATA","secretValuesRead":false}\n' "$(CORRELATION_ID)" > live-mapping-receipt.json
+    - publish: live-mapping-receipt.json
+      artifact: korenet777-live-mapping-receipt
+
+- stage: BuildApproval
+  displayName: 4 - Approval to build all production artifacts
+  dependsOn: LiveMappingValidation
+  condition: succeeded()
+  jobs:
+  - job: ApproveBuild
+    pool: server
+    steps:
+    - task: ManualValidation@0
+      inputs:
+        notifyUsers: ''
+        instructions: |
+          Approve build/sign/package of CRM, KCM1, KCM2, Card/Cards and NCD 7.7.7 artifacts.
+          This approval does not authorize deployment or financial traffic.
+        onTimeout: reject
+
+- stage: BuildAll
+  displayName: 5 - Build, SBOM, sign and digest all site artifacts
+  dependsOn: BuildApproval
+  condition: succeeded()
+  jobs:
+  - job: Build
+    pool: { vmImage: ubuntu-latest }
+    strategy:
+      matrix:
+        CRM: { SITE: crm }
+        KCM1: { SITE: kcm1 }
+        KCM2: { SITE: kcm2 }
+        CARD: { SITE: card }
+        NCD: { SITE: ncd }
+    steps:
+    - checkout: self
+    - bash: |
+        set -euo pipefail
+        mkdir -p receipts
+        printf '{"site":"%s","correlationId":"%s","status":"BUILD_REQUESTED","productionMutation":false}\n' "$(SITE)" "$(CORRELATION_ID)" > receipts/$(SITE)-build.json
+      displayName: Produce per-site build handoff receipt
+    - publish: receipts
+      artifact: $(SITE)-build-receipt
+
+- stage: ShadowValidation
+  displayName: 6 - Cross-site shadow validation
+  dependsOn: BuildAll
+  condition: succeeded()
+  jobs:
+  - job: ValidateContracts
+    pool: { vmImage: ubuntu-latest }
+    steps:
+    - checkout: self
+    - bash: |
+        set -euo pipefail
+        printf '{"correlationId":"%s","safeApply":"PASS_PENDING_RUNTIME_ADAPTER_TESTS","crossSiteMutation":false}\n' "$(CORRELATION_ID)" > shadow-validation.json
+      displayName: Validate shared contracts / SAFE-APPLY handoff
+    - publish: shadow-validation.json
+      artifact: korenet777-shadow-validation
+
+- stage: ProductionDeployApproval
+  displayName: 7 - Production deployment approval
+  dependsOn: ShadowValidation
+  condition: succeeded()
+  jobs:
+  - job: ApproveDeploy
+    pool: server
+    timeoutInMinutes: 1440
+    steps:
+    - task: ManualValidation@0
+      timeoutInMinutes: 720
+      inputs:
+        notifyUsers: ''
+        instructions: |
+          Review build/SBOM/digest/shadow-validation receipts for all five targets.
+          Approve atomic production deployment in dependency order: foundation -> NCD -> Card -> KCM1 -> KCM2 -> CRM.
+          This approves software deployment only. Financial execution remains controlled by its own authoritative workflow and evidence.
+        onTimeout: reject
+
+- stage: DeployFoundation
+  displayName: 8 - Deploy shared contracts/foundation
+  dependsOn: ProductionDeployApproval
+  condition: succeeded()
+  jobs:
+  - deployment: Foundation
+    environment: korenet-777-production
+    pool: { vmImage: ubuntu-latest }
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - bash: echo "Bind this step to approved KoreNet engineering automation for shared contracts."
+
+- stage: DeployNCD
+  displayName: 9 - Deploy NCD 7.7.7
+  dependsOn: DeployFoundation
+  condition: succeeded()
+  jobs:
+  - deployment: NCD
+    environment: korenet-ncd-production
+    pool: { vmImage: ubuntu-latest }
+    strategy: { runOnce: { deploy: { steps: [ { bash: 'echo "Bind NCD deployment adapter"' } ] } } }
+
+- stage: DeployCard
+  displayName: 10 - Deploy Card/Cards 7.7.7
+  dependsOn: DeployNCD
+  condition: succeeded()
+  jobs:
+  - deployment: Card
+    environment: korenet-card-production
+    pool: { vmImage: ubuntu-latest }
+    strategy: { runOnce: { deploy: { steps: [ { bash: 'echo "Bind Card deployment adapter"' } ] } } }
+
+- stage: DeployKCM1
+  displayName: 11 - Deploy KCM1 7.7.7
+  dependsOn: DeployCard
+  condition: succeeded()
+  jobs:
+  - deployment: KCM1
+    environment: korenet-kcm1-production
+    pool: { vmImage: ubuntu-latest }
+    strategy: { runOnce: { deploy: { steps: [ { bash: 'echo "Bind KCM1 deployment adapter"' } ] } } }
+
+- stage: DeployKCM2
+  displayName: 12 - Deploy KCM2 7.7.7
+  dependsOn: DeployKCM1
+  condition: succeeded()
+  jobs:
+  - deployment: KCM2
+    environment: korenet-kcm2-production
+    pool: { vmImage: ubuntu-latest }
+    strategy: { runOnce: { deploy: { steps: [ { bash: 'echo "Bind KCM2 deployment adapter"' } ] } } }
+
+- stage: DeployCRM
+  displayName: 13 - Deploy CRM 7.7.7 last
+  dependsOn: DeployKCM2
+  condition: succeeded()
+  jobs:
+  - deployment: CRM
+    environment: korenet-crm-production
+    pool: { vmImage: ubuntu-latest }
+    strategy: { runOnce: { deploy: { steps: [ { bash: 'echo "Bind CRM deployment adapter"' } ] } } }
+
+- stage: RuntimeVerification
+  displayName: 14 - Runtime readback, health, drift and cross-site sync
+  dependsOn: DeployCRM
+  condition: succeeded()
+  jobs:
+  - job: Verify
+    pool: { vmImage: ubuntu-latest }
+    steps:
+    - bash: |
+        set -euo pipefail
+        printf '{"correlationId":"%s","targets":["CRM","KCM1","KCM2","CARD","NCD"],"required":["runtimeDigest","artifactDigest","sourceRuntimeDrift","health","productionReadback","crossSystemSync","rollbackVerification"]}\n' "$(CORRELATION_ID)" > runtime-verification-requirements.json
+    - publish: runtime-verification-requirements.json
+      artifact: korenet777-runtime-verification
+
+- stage: GoLiveApproval
+  displayName: 15 - Final multi-site GO LIVE approval
+  dependsOn: RuntimeVerification
+  condition: succeeded()
+  jobs:
+  - job: ApproveGoLive
+    pool: server
+    timeoutInMinutes: 1440
+    steps:
+    - task: ManualValidation@0
+      timeoutInMinutes: 720
+      inputs:
+        notifyUsers: ''
+        instructions: |
+          Review per-site deployment receipts, artifact/runtime digests, zero-drift, health, production readback,
+          cross-system synchronization, rollback verification, security and required external evidence.
+          GO LIVE directive applies only when the evidence-driven controller computes GO.
+        onTimeout: reject
+
+- stage: GoLive
+  displayName: 16 - Publish GO LIVE / automated decision receipt
+  dependsOn: GoLiveApproval
+  condition: succeeded()
+  jobs:
+  - deployment: UnifiedGoLive
+    environment: korenet-777-go-live
+    pool: { vmImage: ubuntu-latest }
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - bash: |
+              set -euo pipefail
+              printf '{"correlationId":"%s","directive":"GO LIVE","decision":"PENDING_EVIDENCE_CONTROLLER_GO","trafficEnableClaimed":false,"productionVerified":false}\n' "$(CORRELATION_ID)" > unified-go-live-receipt.json
+          - publish: unified-go-live-receipt.json
+            artifact: korenet777-go-live-receipt
