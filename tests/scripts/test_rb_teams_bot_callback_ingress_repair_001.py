@@ -220,6 +220,9 @@ def test_bridge_patches_only_bind_existing_non_secret_application_settings():
             "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
             "Teams__ApprovalBridge__OAuthConnectionName": "TeamsApprovalBridge",
             "Teams__ApprovalBridge__Endpoint": "https://teams.korenet.cloud/api/teams/approval-bridge/invoke",
+            "Teams__Release777__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            "Teams__Release777__OAuthConnectionName": "TeamsApprovalBridge",
+            "Teams__Release777__Endpoint": "https://api.korenet.cloud/api/korenet/orchestrator/release777/invoke",
         },
         {
             "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",

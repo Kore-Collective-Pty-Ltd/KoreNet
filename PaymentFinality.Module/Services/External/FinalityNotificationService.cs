@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -12,9 +12,9 @@ namespace PaymentFinality.Module.Services.External
     /// <summary>
     /// Real implementation of Finality Notification Service.
     /// Integrates with Azure Service Bus for production notifications.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
+
     /// </summary>
     public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable, IDisposable
     {
@@ -46,7 +46,7 @@ namespace PaymentFinality.Module.Services.External
                     _escalationSender = _serviceBusClient.CreateSender(EscalationQueueName);
                     _statusSender = _serviceBusClient.CreateSender(StatusQueueName);
                     _complianceSender = _serviceBusClient.CreateSender(ComplianceQueueName);
-                    
+
                     _logger.LogInformation("Azure Service Bus notification service initialized");
                 }
                 catch (Exception ex)
@@ -63,7 +63,7 @@ namespace PaymentFinality.Module.Services.External
         public async Task<NotificationResult> SendAlertAsync(AlertNotificationRequest request, CancellationToken ct = default)
         {
             var notificationId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            
+
             _logger.LogWarning("FINALITY ALERT [{Severity}]: {Title} for {KoreId}",
                 request.Severity, request.Title, request.KoreId);
 
@@ -113,7 +113,7 @@ namespace PaymentFinality.Module.Services.External
         public async Task<NotificationResult> SendEscalationNotificationAsync(EscalationNotificationRequest request, CancellationToken ct = default)
         {
             var notificationId = $"ESC-NOTIFY-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            
+
             _logger.LogWarning("ESCALATION NOTIFICATION: Tier {Tier} ({TierName}) for {KoreId}. Reason: {Reason}",
                 request.EscalationTier, request.TierName, request.KoreId, request.Reason);
 
@@ -164,7 +164,7 @@ namespace PaymentFinality.Module.Services.External
         public async Task<NotificationResult> SendStatusUpdateAsync(StatusUpdateNotificationRequest request, CancellationToken ct = default)
         {
             var notificationId = $"STATUS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            
+
             _logger.LogInformation("STATUS UPDATE: {KoreId} transitioned from {PreviousState} to {NewState}",
                 request.KoreId, request.PreviousState, request.NewState);
 
@@ -238,7 +238,7 @@ namespace PaymentFinality.Module.Services.External
         public async Task<NotificationResult> SendComplianceAlertAsync(ComplianceAlertRequest request, CancellationToken ct = default)
         {
             var notificationId = $"COMPLIANCE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}";
-            
+
             _logger.LogWarning("COMPLIANCE ALERT [{Severity}]: {AlertType} for {KoreId}. {Description}",
                 request.Severity, request.AlertType, request.KoreId, request.Description);
 
@@ -304,5 +304,6 @@ namespace PaymentFinality.Module.Services.External
             if (_disposed) return;
             DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
+
     }
 }

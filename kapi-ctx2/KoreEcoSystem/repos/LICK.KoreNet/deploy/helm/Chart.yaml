@@ -1,7 +1,0 @@
-apiVersion: v2
-name: lick.korenet
-description: Helm chart for LICK.KoreNet service
-type: application
-version: 7.7.7
-appVersion: "7.7.7"
-dependencies: []

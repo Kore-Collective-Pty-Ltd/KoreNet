@@ -1,7 +1,7 @@
 version: 1
 mode: option3
 strategy: hybrid
-updatedAt: 2026-06-03T00:00:00Z
+updatedAt: 2026-11-28T00:00:00Z
 description: >-
   Concrete service-adapter profiles for option 3. These profiles translate adapter hints
   into machine-readable verification, rollout, and remediation behavior.
@@ -25,6 +25,7 @@ profiles:
       - crypto
       - dex
       - exchange
+      - benjii
     probes:
       root:
         path: /
@@ -52,6 +53,7 @@ profiles:
       - koreoracle
       - kesf
       - stablecoin
+      - wise
     probes:
       root:
         path: /
@@ -102,6 +104,7 @@ profiles:
       - korerouter
       - smartcontracts
       - atomicswap
+      - kcm1
     probes:
       root:
         path: /

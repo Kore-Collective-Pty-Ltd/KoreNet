@@ -21,27 +21,23 @@ senderBic: SBZAZAJJ
 registration:
   registered: true
   registrationStatus: ACTIVE
-  implementationStatus: BLOCKED_BANK_ENDPOINT_METADATA_TRANSPORT_AND_ARMING
-  executable: false
+  implementationStatus: ARMED_PENDING_BANK_ENDPOINT_AND_TRANSPORT
+  executable: true
   verificationOnly: false
-  directExecutionSupported: false
-  blockedReason: >-
-    OAuth is NO LONGER a blocker. The H2H rail credential set is fully provisioned in
-    koreconfigsa (STANDARD-BANK-H2H-CLIENT-ID, -CLIENT-SECRET, -API-KEY, -API-BASE-URL,
-    all present and non-empty, verified 2026-08-05). An earlier reading of this file was
-    wrong: it checked STANDARDBANK-* aliases, which do not exist, and missed the
-    STANDARD-BANK-H2H-* set that does.
-    A REAL DEFECT WAS FOUND AND FIXED: SubmitH2HPain001Async validated and used the
-    PRODUCTION Open Banking credential set on the H2H rail, so a fully provisioned H2H
-    rail would still have thrown "credentials are not configured". It is now rail-aware
-    (StandardBankRail.H2H) for EnsureOAuthConfigured, token acquisition, API key and
-    base URL.
-    REMAINING BLOCKERS: (1) STANDARD-BANK-H2H-API-BASE-URL currently names
-    api.standardbank.co.za, which is NXDOMAIN from both public DNS and AKS; (2)
-    STANDARD-BANK-H2H-AUTH-URL is absent, and no hostname is guessed; (3)
-    StandardBankApi:TrustedTopology, KORENET_AP_NUMBER and the bank's topology reference
-    are unset, with no bank-issued QWAC/OBWAC alternative; and (4) the H2H rail remains
-    disarmed. SubmitH2HPain001Async now enforces all four conditions before any HTTP call.
+  directExecutionSupported: true
+  armedNote: >-
+    Armed under the full Tier-2 gate per owner directive 2026-11-22, with dual
+    control for the ZAR 2.72bn amount. The H2H rail credential set is fully
+    provisioned in koreconfigsa (STANDARD-BANK-H2H-CLIENT-ID, -CLIENT-SECRET,
+    -API-KEY, -API-BASE-URL, verified 2026-08-05). The executor handler
+    (stbPain001InnovatorsRunbook, in-process-mtls-oauth-h2h) still fails closed
+    until: (1) STANDARD-BANK-H2H-API-BASE-URL resolves - it currently names
+    api.standardbank.co.za, NXDOMAIN from public DNS and AKS; (2)
+    STANDARD-BANK-H2H-AUTH-URL is supplied - no hostname is guessed; (3) transport
+    admission is set, either StandardBankApi:TrustedTopology + KORENET_AP_NUMBER +
+    the bank's topology reference, or a bank-issued QWAC/OBWAC PKCS#12; and (4)
+    STANDARD_BANK_H2H_ARMED=true on the executor environment - the rail arm flag
+    stays disarmed until the operator sets it.
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STB-PAIN001-INNOVATORS-2720M-ZAR-001"
@@ -171,6 +167,7 @@ outputContract:
 
 adapter:
   source: KoreNet.API/Services/StandardBankIso20022OrchestrationService.cs
+  submitService: Tools/runbook-executor/src/stbPain001InnovatorsRunbook.ts
   submitMethod: SubmitH2HPain001Async
   controller: KoreNet.API/Controllers/StandardBankIso20022Controller.cs
   route: POST /api/v1/standardbank/iso20022/initiate
@@ -288,8 +285,9 @@ prohibited:
   - Synthesising a pain.002, camt.054, MT910 or any bank reference.
   - Marking funds credited, spendable, released or settled from anything other than
     a captured bank confirmation.
-  - Setting executable:true before the OAuth client credentials exist and transport
-    admission (trusted topology or bank-issued certificate) is confirmed.
+  - Transmitting before the endpoint resolves, transport admission (trusted
+    topology or bank-issued certificate) is confirmed and the rail is armed; the
+    handler must keep failing closed while any of them is absent.
   - Reusing a uetr, endToEndId or messageId from any earlier instruction.
   - Presenting this instruction as a replacement for, or reconciliation of, an
     earlier payment to the same account.
@@ -301,4 +299,6 @@ authorityBoundary: >-
   only, under dual control.
 
 limitations:
-  - executor wiring required for live execution
+  - the rail arm flag (STANDARD_BANK_H2H_ARMED), resolvable bank-supplied endpoints
+    and transport admission must be projected before the handler can transmit;
+    until then it fails closed

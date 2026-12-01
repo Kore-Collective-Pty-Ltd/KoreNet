@@ -104,6 +104,15 @@ jobs:
           echo "image_ref=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using image tag: ${TAG}"
 
+      - name: Free disk space
+        # The image layer set plus the gha cache export exceeds the default
+        # hosted-runner disk; builds were dying with ENOSPC in buildkit.
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Azure Login

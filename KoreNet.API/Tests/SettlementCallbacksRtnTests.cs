@@ -404,6 +404,64 @@ namespace KoreNet.API.Tests
             var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
             Assert.Contains("ledgerPostingError", payload);
         }
+        [Fact]
+        public async Task RegisterRtnTransfer_CreatesAndReplaysIdempotently()
+        {
+            var transfers = new StubTreasuryTransfers();
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+            var request = new RtnTransferRegistrationRequest
+            {
+                InstructionId = "NCD-ABSA-SB-BWMAIDEN-ZAR10001-001",
+                Uetr = "xng-mx02dmh8-727900bc",
+                BankCode = "ABSAZAJJ",
+                CounterpartyBankCode = "SBZAZAJJ",
+                Amount = 10001m,
+                Currency = "ZAR",
+                CorrelationId = "cid-reg"
+            };
+            var first = await sut.RegisterRtnTransfer(request);
+            var ok = Assert.IsType<OkObjectResult>(first);
+            Assert.Single(transfers.Registered);
+            Assert.Equal("RTN_BANK_CROSSING", transfers.Registered[0].TransferType);
+            Assert.Equal("DISPATCHED", transfers.Registered[0].MovementStatus);
+            var second = await sut.RegisterRtnTransfer(request);
+            Assert.IsType<OkObjectResult>(second);
+            Assert.Single(transfers.Registered); // replay did not duplicate
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnTransferRegistered");
+        }
+        [Fact]
+        public async Task RegisterRtnTransfer_RejectsMissingInstructionId()
+        {
+            var transfers = new StubTreasuryTransfers();
+            var sut = Build(transfers, new RecordingAudit(), out _, out _);
+            var result = await sut.RegisterRtnTransfer(new RtnTransferRegistrationRequest
+            {
+                Amount = 100m, Currency = "ZAR"
+            });
+            Assert.IsType<BadRequestObjectResult>(result);
+            Assert.Empty(transfers.Registered);
+        }
+        [Fact]
+        public async Task CreditEvidence_ResolvesByUetr_WhenIdsDoNotMatch()
+        {
+            var known = Transfer("INS-OTHER");
+            known.Uetr = "UETR-99";
+            var transfers = new StubTreasuryTransfers(known);
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out var proxy, out _);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "UNKNOWN-INS",
+                KoreId = "UNKNOWN-KORE",
+                Uetr = "uetr-99", // case-insensitive UETR fallback
+                CorrelationId = "cid-uetr"
+            });
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-OTHER", transfers.LastUpdatedId);
+            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
+        }
         // ---- stubs ---------------------------------------------------------------
         private sealed class StubTreasuryTransfers : ITreasuryTransferService
         {
@@ -415,6 +473,18 @@ namespace KoreNet.API.Tests
             public string? LastError { get; private set; }
             public Task<TreasuryTransfer?> GetTransferAsync(string transferId)
                 => Task.FromResult(_byId.TryGetValue(transferId, out var t) ? t : null);
+            public Task<TreasuryTransfer?> GetTransferByUetrAsync(string uetr, CancellationToken ct = default)
+                => Task.FromResult(_byId.Values.FirstOrDefault(
+                    t => string.Equals(t.Uetr, uetr, StringComparison.OrdinalIgnoreCase)));
+            public readonly List<TreasuryTransfer> Registered = new();
+            public Task<TreasuryTransfer> RegisterRtnTransferAsync(TreasuryTransfer transfer, CancellationToken ct = default)
+            {
+                if (_byId.TryGetValue(transfer.TransferId, out var existing))
+                    return Task.FromResult(existing);
+                _byId[transfer.TransferId] = transfer;
+                Registered.Add(transfer);
+                return Task.FromResult(transfer);
+            }
             public Task<TreasuryTransfer> UpdateTransferStatusAsync(
                 string transferId, string status, string? providerReference = null, string? errorMessage = null)
             {

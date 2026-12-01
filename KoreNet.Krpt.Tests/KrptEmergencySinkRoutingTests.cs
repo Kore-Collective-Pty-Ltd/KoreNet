@@ -16,6 +16,9 @@ public sealed class KrptEmergencySinkRoutingTests
         public List<string> Topics { get; } = [];
         public Func<string, Task>? OnPublish { get; init; }
 
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();

@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "6f631de67bedf136530629772be8b1d3f3bad02e88fe8593bae130560d5b79ff",
+  "evidence": {
+    "identity_class": "PASSPORT",
+    "identity_id": "11112605/05540001-348a-0a1b-03e8-000250002735",
+    "subject": "Passport: UBS Group AG",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "d98e1c2e909d9bfa9f0ce9b2f1480307d310d1cee278912768c1fb90e7d5b44e"
+}

@@ -1,0 +1,50 @@
+{
+  "eventType": "tenant.onboarding.request.documented",
+  "correlationId": "d9b23776-545e-4880-9e07-de8470b5cc91",
+  "causationId": "eib-welcome-pack",
+  "timestampUtc": "2026-11-11T21:19:38.202005+00:00",
+  "source": "eib-offline-console",
+  "severity": "INFO",
+  "tenantLabel": "Emirates Islamic Bank PJSC",
+  "applicationId": "TENANT-EIB",
+  "bankSlug": "eib",
+  "swiftCode": "MEBLAEAD",
+  "requestedOperator": {
+    "upn": "EIB@korenet.cloud",
+    "role": "tenant-operator",
+    "existenceVerified": false
+  },
+  "requestedStack": {
+    "rails": [
+      "realkore",
+      "h2h-sftp",
+      "h2h-api",
+      "swift-fin",
+      "uaefts-rtgs",
+      "aani-ipp",
+      "usettle-bridge"
+    ],
+    "currencies": [
+      "AED",
+      "USD",
+      "EUR",
+      "GBP",
+      "SAR",
+      "INR"
+    ],
+    "fundedBalance": null
+  },
+  "usettle": {
+    "membership": "FOUNDING_MEMBER",
+    "partnerScope": "UAE_FOUNDING_PARTNER",
+    "corridor": "MIDDLE_EAST",
+    "seatAccepted": false
+  },
+  "execute": false,
+  "provisioned": false,
+  "credentialDelivery": "SANDBOX_BUNDLE_IN_PACK + PRODUCTION_VIA_KEYVAULT",
+  "primaryDomain": "eib.korenet.cloud",
+  "adminDomain": "eibadmin.korenet.cloud",
+  "liveTenantId": null,
+  "operatorConsoleUrl": "https://eib.korenet.cloud/onboarding"
+}

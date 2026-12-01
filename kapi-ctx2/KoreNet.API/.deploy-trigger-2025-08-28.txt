@@ -1,3 +1,0 @@
-trigger: apply per-key app settings via deploy workflow
-timestamp: 2025-08-28T12:04:00Z
-reason: no-op change to trigger .github/workflows/korenet-api-appservice.yml on push to main

@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             xmlns:model="clr-namespace:KoreNetMobileApp.Models"
              x:Class="KoreNetMobileApp.Views.SettingsPage"
              x:DataType="viewmodel:SettingsViewModel"
              Title="Settings">
@@ -28,7 +29,25 @@
 
             <Frame Padding="15">
                 <VerticalStackLayout Spacing="10">
+                    <Label Text="Active Entity" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="Every action is recorded against the entity shown here." FontSize="11" TextColor="Gray" />
+                    <Label Text="{Binding ActiveEntity}" FontSize="16" FontAttributes="Bold" TextColor="#0066CC" />
+                    <Picker ItemsSource="{Binding Organisations}"
+                            ItemDisplayBinding="{Binding LegalName}"
+                            SelectedItem="{Binding SelectedOrganisation}"
+                            Title="Switch entity" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame Padding="15">
+                <VerticalStackLayout Spacing="10">
                     <Label Text="Application Information" FontSize="20" FontAttributes="Bold" />
+
+                    <Label Text="Environment" FontSize="12" TextColor="Gray" />
+                    <Label Text="{Binding Environment}" FontSize="16" />
+
+                    <Label Text="Device Integrity" FontSize="12" TextColor="Gray" />
+                    <Label Text="{Binding DeviceIntegrityText}" FontSize="13" />
                     
                     <Label Text="Version" FontSize="12" TextColor="Gray" />
                     <Label Text="{Binding AppVersion}" FontSize="16" />

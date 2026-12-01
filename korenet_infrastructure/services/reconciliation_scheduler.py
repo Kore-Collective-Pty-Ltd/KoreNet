@@ -73,6 +73,7 @@ class RunStatus(Enum):
     RUNNING = "RUNNING"
     COMPLETED = "COMPLETED"
     COMPLETED_WITH_DISCREPANCIES = "COMPLETED_WITH_DISCREPANCIES"
+    NOT_EVIDENCED = "NOT_EVIDENCED"
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
 
@@ -317,9 +318,11 @@ class ReconciliationSchedulerManager:
 
         if run.discrepancies:
             unresolved = [d for d in run.discrepancies if d.status == DiscrepancyStatus.PENDING_REVIEW]
-            run.status = RunStatus.COMPLETED_WITH_DISCREPANCIES if unresolved else RunStatus.COMPLETED
+            run.status = RunStatus.COMPLETED_WITH_DISCREPANCIES if unresolved else RunStatus.NOT_EVIDENCED
         else:
-            run.status = RunStatus.COMPLETED
+            # Truth-wave: the run finished processing but holds no real
+            # bank/ledger evidence, so it is not claimed COMPLETED.
+            run.status = RunStatus.NOT_EVIDENCED
 
         self._runs[run.run_id] = run
 

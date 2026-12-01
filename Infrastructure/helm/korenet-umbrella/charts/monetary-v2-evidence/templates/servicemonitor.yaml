@@ -1,0 +1,14 @@
+{{- if .Values.metrics.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "monetary-v2-evidence.fullname" . }}
+  labels: {{ include "monetary-v2-evidence.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{ include "monetary-v2-evidence.selectorLabels" . | nindent 6 }}
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+{{- end }}

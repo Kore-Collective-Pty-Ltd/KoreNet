@@ -7,15 +7,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-U
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: Citibank USD treasury operational account under the
   # CITIUS33_CORRIDOR pairing (bank officer / relationship manager:

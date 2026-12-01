@@ -35,6 +35,8 @@ gate_failures contains check if {
 	not input.gate_statuses[check] == expected
 }
 
+default gate_enabled := false
+
 gate_enabled if {
 	count(gate_failures) == 0
 }

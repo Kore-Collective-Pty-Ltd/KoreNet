@@ -1,0 +1,83 @@
+{
+  "payload": {
+    "depositId": "FNB-LEDGER-DEP-20261105-044AA26B",
+    "koreId": "KORE-LEDGER-DEP-FNB-20261105-FC16B3D9",
+    "uetr": "06c1d32e-806f-463c-9d54-0b43f64013d3",
+    "instructionType": "LEDGER_DEPOSIT_INTERNAL_BOOK_TRANSFER",
+    "settlementMode": "MANUAL",
+    "transmitsBankInstruction": false,
+    "requiresDualApproval": true,
+    "debit": {
+      "accountHolder": "FNB Treasury Account",
+      "accountNumber": "62890547123",
+      "accountId": "SOV-FIRNZAJJ-62890547123",
+      "ledgerAccountId": "FNB-TREASURY-ZAR",
+      "glCode": "GL-FNB-CR-001",
+      "vaultId": "FIRNZAJJ_CORRIDOR",
+      "liquidityPool": "POOL-FIRNZAJJ",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ"
+    },
+    "credit": {
+      "accountHolder": "Pro Hamms (Pty) Ltd",
+      "registrationNumber": "2018/556889/07",
+      "accountNumber": "63084167189",
+      "accountNumberLast4": "7189",
+      "accountType": "GOLD_BUSINESS_ACCOUNT",
+      "branchCode": "251505",
+      "branchName": "Pine Crest",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ",
+      "vaultId": "FNB-ZAR-VAULT-PRO-HAMMS-630841",
+      "beneficiaryId": "BEN-FNB-63084167189",
+      "accountNumberSha256": "3e9b98095489bfa8adf542dfb27ff46e1b973cea14e4dcb52c71f65cbd50e916"
+    },
+    "amount": 20000000.0,
+    "currency": "ZAR",
+    "reference": "LEDGER-DEPOSIT-FNB-20M-PROHAMMS",
+    "narrative": "KORE COLLECTIVE - PRO HAMMS FUNDING",
+    "valueDate": "2026-11-05",
+    "ledgerEffect": {
+      "reserveBeforeInstruction": true,
+      "commitOnCreditEvidence": true,
+      "releaseOnFailureEvidence": true,
+      "recordEndpoint": "/api/v1/fnb/iso20022/inbound/pacs002",
+      "syncTargets": [
+        "ULL",
+        "UBL",
+        "CoreLedger",
+        "KoreLedger",
+        "TreasuryLedger",
+        "BeneficiaryLedger",
+        "ComplianceLedger"
+      ]
+    },
+    "requiredEvidence": [
+      "FNB debit advice or statement line on the treasury account",
+      "FNB credit advice or statement line on the Pro Hamms account",
+      "FNB transfer reference for each leg"
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "side": "DEBIT_TREASURY",
+        "evidenceRequired": true
+      },
+      {
+        "leg": 2,
+        "side": "CREDIT_BENEFICIARY",
+        "evidenceRequired": true,
+        "blockedUntilPriorLegConfirmed": true
+      }
+    ],
+    "note": "Instruction pack only. Human executes both legs in FNB channel; KoreNet records outcome.",
+    "timestamp": "2026-11-05T07:15:16.708181+00:00"
+  },
+  "record": {
+    "certificateNumber": "KORE-LEDGER-FNB-63084167189",
+    "idempotencyKey": "7f830cd7-c41b-436f-963b-da9b8553ac44",
+    "approvalAuthority": "SOVEREIGN_TREASURY_OPS",
+    "approvedBy": "Bryan Wayne Maiden",
+    "correlationId": "5c3a2c0d-e349-4cc5-a58c-8f3fe17ceeb1"
+  }
+}

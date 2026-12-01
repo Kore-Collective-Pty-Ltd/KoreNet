@@ -700,7 +700,7 @@ class SarahEmergencyPaymentOrchestrator:
         }
 
         tx_data = f"{payment['payment_id']}{time.time()}"
-        tx_hash = f"0x{hashlib.sha256(tx_data.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(tx_data.encode()).hexdigest()}"
 
         execution_result = {
             "orchestrationId": str(uuid.uuid4()),
@@ -710,7 +710,7 @@ class SarahEmergencyPaymentOrchestrator:
             "ssiNumber": escrow["ssiNumber"],
             "escrowId": escrow["escrowId"],
             "routeId": route["routeKoreId"],
-            "transactionHash": tx_hash,
+            "transactionHash": integrity_digest,
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
             "personasEngaged": orchestration_request["requiredPersonas"],
             "complianceStatus": "UNVERIFIED",

@@ -62,6 +62,12 @@ spec:
               value: {{ required "approvalBridge.oauthConnectionName is required" .Values.approvalBridge.oauthConnectionName | quote }}
             - name: Teams__ApprovalBridge__Endpoint
               value: {{ required "approvalBridge.endpoint is required" .Values.approvalBridge.endpoint | quote }}
+            - name: Teams__Release777__TenantId
+              value: {{ required "release777.tenantId is required" .Values.release777.tenantId | quote }}
+            - name: Teams__Release777__OAuthConnectionName
+              value: {{ required "release777.oauthConnectionName is required" .Values.release777.oauthConnectionName | quote }}
+            - name: Teams__Release777__Endpoint
+              value: {{ required "release777.endpoint is required" .Values.release777.endpoint | quote }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
             # replaces the shared env list. Slot 101 is deliberately outside

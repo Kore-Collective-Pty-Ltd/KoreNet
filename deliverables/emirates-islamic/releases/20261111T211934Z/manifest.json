@@ -1,0 +1,323 @@
+{
+  "package": "KoreNation Emirates Islamic Bank Welcome Pack",
+  "version": "1.0",
+  "createdAt": "20261111T211934Z",
+  "execute": false,
+  "files": [
+    {
+      "path": "credentials/jwt/eib_sandbox.jwt",
+      "bytes": 792,
+      "sha256": "d237b2253c57f80b76f6df2c9f3180083dcd323497f34853e5ec8c8dc48ab240"
+    },
+    {
+      "path": "credentials/jwt/eib_sandbox_claims.json",
+      "bytes": 465,
+      "sha256": "438e6722eaab17bc618409f381da5cb5cf398d8270b8e1a0b5ffcf31c8e276c2"
+    },
+    {
+      "path": "credentials/jwt/eib_sandbox_signing.key",
+      "bytes": 1704,
+      "sha256": "da33134e40fb857cff288835fc3f9d4bb1bc9a7daf8b62eedaa08e8452a3bc21"
+    },
+    {
+      "path": "credentials/jwt/eib_sandbox_signing.pub",
+      "bytes": 451,
+      "sha256": "df98da8a3821837ad8a0852a8cbae9595b0b5c29e6b5f79994cdb90f7be7900e"
+    },
+    {
+      "path": "credentials/jwt/jwks.json",
+      "bytes": 650,
+      "sha256": "e2eba6b9b32d8910a9b54e32a845e0df073434789e823643ab8d91e3212f7916"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_3484_0a1b_03e8_00005000050a-c6a20f97f75d.json",
+      "bytes": 382,
+      "sha256": "2510f1ea6694c03b5fa51e77b5a3a0f23b8b25066b47913ddf4ce23eb2d5f7cf"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_3484_0a1b_03e8_00025000231d-17c3f7f1b9cc.json",
+      "bytes": 394,
+      "sha256": "2e411d0dd74f591860ae2b35004450e3b544fcf3c74cd339a92b358e61ab948f"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_3487_0a1b_03e8_000150001cff-77bd10134425.json",
+      "bytes": 396,
+      "sha256": "398121c6d8528e85ce65928b4aab76ede60c2e3127738907306a9aa271d0bb2a"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_348a_0a1b_03e8_000350003ae5-abe39793fb33.json",
+      "bytes": 386,
+      "sha256": "b4ba2ef5ffcbac7e80ccce554e76fd47a0bf9b628590c870310a82f631c16a53"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-3484-0a1b-03e8-00005000050a.json",
+      "bytes": 648,
+      "sha256": "62dc20df143539a772d43c1ea9da203e81eb553573e89ad644c6cf30cd941c78"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-3484-0a1b-03e8-00025000231d.json",
+      "bytes": 781,
+      "sha256": "752efe5435f214faa922c8ba20ac4f867c758783c9e8f61fb6f2236f8315ed6c"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-3487-0a1b-03e8-000150001cff.json",
+      "bytes": 778,
+      "sha256": "99521636a8a895b285c9697a966e9dd41bb1221da4b280fb51be8fb1d2f04f20"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-348a-0a1b-03e8-000350003ae5.json",
+      "bytes": 765,
+      "sha256": "f1e0ecf0c6c6886033bf0f20c17341fe8956d0bf1b59a15203dfab9a4c97b902"
+    },
+    {
+      "path": "credentials/korid.json",
+      "bytes": 3700,
+      "sha256": "0a823eba1559c6bc6efcf9e1379fe6700b1ea2b1c1f3fc9662e2595772dbb54d"
+    },
+    {
+      "path": "credentials/korpassport/EIB_KorePassport_20261111_211937.json",
+      "bytes": 2380,
+      "sha256": "d5f772914b3ff3d4014dd9bea560990540b2e6fc371b77902feae7f8cb3a5c0b"
+    },
+    {
+      "path": "credentials/lick/lick_key.json",
+      "bytes": 498,
+      "sha256": "d18f9ef7aec88ac988dd7e1a8a129c9346e489d528596309e35ac5e6348833d5"
+    },
+    {
+      "path": "credentials/mtls/ca/korenet-sandbox-issuing-ca.crt",
+      "bytes": 1931,
+      "sha256": "bd3b878d9a9b21280d36b75ea87c878c01e78e3a1b73577f6357e325df18a703"
+    },
+    {
+      "path": "credentials/mtls/client/eib_client.crt",
+      "bytes": 1663,
+      "sha256": "ba4c1d51d2c462be28966e5fa7edc416c268143269d021fbc0dc9c20e6d84a4d"
+    },
+    {
+      "path": "credentials/mtls/client/eib_client.key",
+      "bytes": 1704,
+      "sha256": "8c3c39ee16dddf4c31a30f58b93fc54b53cba2e547a56cbdcc9cabdfcc0d7fca"
+    },
+    {
+      "path": "credentials/mtls/client/eib_client.pfx",
+      "bytes": 4210,
+      "sha256": "09e88e4f5cf5bef0a7a99f280fdff8caeab1ca044f1995d313f2e662d90d1de9"
+    },
+    {
+      "path": "credentials/mtls/client/eib_client_chain.pem",
+      "bytes": 3594,
+      "sha256": "b5741f99f78a0b6c9108a71c0776b442cf967b5163534dff646aeaeb108d296c"
+    },
+    {
+      "path": "credentials/README.txt",
+      "bytes": 484,
+      "sha256": "a6738cc95e01a522dc3c819a081d61ef825a2452cae8093c44ceb4eabe94095e"
+    },
+    {
+      "path": "documents/00_START_HERE.pdf",
+      "bytes": 519880,
+      "sha256": "9d6bdfd2d1de1ea107abc61d18bd3b892105b12e5d580e10c91082609d44bc05"
+    },
+    {
+      "path": "documents/01_ONBOARDING_WIZARD.pdf",
+      "bytes": 533190,
+      "sha256": "d9410dc99e775f2b569ffafa47439a369e943ccf8917b51845b2436719f46af7"
+    },
+    {
+      "path": "documents/02_TENANT_HANDBOOK.pdf",
+      "bytes": 518742,
+      "sha256": "522db670a2f40a151599129fae8db057b1812fdf3d8f4222e64c257aaffa1ab6"
+    },
+    {
+      "path": "documents/03_USETTLE_FOUNDING_MEMBERSHIP.pdf",
+      "bytes": 519118,
+      "sha256": "cd32dc0ffaed1fe7db9142fb6f2f0c4c35106518a854d2cd44c7a1e70fb7da3b"
+    },
+    {
+      "path": "documents/04_BANK_STACK_REALKORE_H2H.pdf",
+      "bytes": 518396,
+      "sha256": "a270e02b0c0a549e1c5d4d3a22afa6b513885aa70043b5c8dffa37e5cb94d2df"
+    },
+    {
+      "path": "documents/05_H2H_CREDENTIAL_REQUIREMENTS.pdf",
+      "bytes": 518358,
+      "sha256": "7648710a6a808ece4fd57878765680b3f6471e1af49d77a169ecb22f7269ab66"
+    },
+    {
+      "path": "documents/06_TECHNICAL_BIBLE.pdf",
+      "bytes": 518601,
+      "sha256": "10ca54998bb1cdc4003f27b09a39823bbba0db04b7ab410f479c66297b9d15cb"
+    },
+    {
+      "path": "documents/07_SECURITY_CREDENTIALS_MTLS_JWT_LICK.pdf",
+      "bytes": 518975,
+      "sha256": "87e3f140bfea970d71e87a8725a919d1e49240a0db7afb541e3f9db4e8b34ddb"
+    },
+    {
+      "path": "documents/08_TENANT_ORCHESTRATOR.pdf",
+      "bytes": 516853,
+      "sha256": "17bc6eb9ebb2b51d4f96f46d6fdb8c8edfc4bccb71fe0a64aeb3a379d8252a54"
+    },
+    {
+      "path": "documents/09_TENANT_RUNBOOKS.pdf",
+      "bytes": 530766,
+      "sha256": "d094b0312c088034e1dcb680b3d74bf7670f90cbe9931505afa613303e52d48b"
+    },
+    {
+      "path": "documents/10_OPERATIONAL_PLAYBOOKS.pdf",
+      "bytes": 523531,
+      "sha256": "006e44fe1b4e5e70895e0a0f3e389a7aaac767042d58a61a624f9a0f5c27d95f"
+    },
+    {
+      "path": "documents/11_OPERATIONS_MANUAL.pdf",
+      "bytes": 518262,
+      "sha256": "390024ec5a1adddeb149d2dc2fc8154a1ae58ba276433382e4c708ebb8570a3f"
+    },
+    {
+      "path": "documents/12_TOOLS_AND_OPERATOR_CONSOLE.pdf",
+      "bytes": 517096,
+      "sha256": "7174e8f65d147287710c3962864c7cf5ce1f81e032bf025a03bc7ae06beb3e87"
+    },
+    {
+      "path": "documents/13_APPROVAL_AND_HANDOVER_FORMS.pdf",
+      "bytes": 518827,
+      "sha256": "b5d92f9e8ff84d03f7b2da6812266703c9cc8cd77b7d7f4db06612f8e49fc24f"
+    },
+    {
+      "path": "documents/14_EVIDENCE_AND_SOURCE_REGISTER.pdf",
+      "bytes": 519006,
+      "sha256": "41d8c67b91630204eaf7c41632ec793c7dd4ad94d40c69a742f9358c7a6fe419"
+    },
+    {
+      "path": "documents/15_RELEASE_VALIDATION.pdf",
+      "bytes": 514204,
+      "sha256": "2d04cb9e880759fbd903dfe42d080bf018680bfdbfa1b191bced28ca5ed219d9"
+    },
+    {
+      "path": "documents/16_KBOND_FOUNDING_SERIES.pdf",
+      "bytes": 517811,
+      "sha256": "db620685b4ded41f65ae4e5d590510bcb5f16d7549bf89cfdac73e8b8505cc32"
+    },
+    {
+      "path": "kbond/kbond_certificate.json",
+      "bytes": 1692,
+      "sha256": "2cda34f43e4fd8af4bce64ac6f160380eb7a7cdaa5dc719d58ec17717c84a0ac"
+    },
+    {
+      "path": "kbond/kbond_series_source.json",
+      "bytes": 538,
+      "sha256": "0b6e8e82587416c783480725599c8c7be8b867cfbaf56db417ec668848648cca"
+    },
+    {
+      "path": "onboarding/h2h-credential-capture.html",
+      "bytes": 6677,
+      "sha256": "eb2d1ef87a88a4436e0e344ba2aa75a956207d98f8f230e1b5585972e34e4e65"
+    },
+    {
+      "path": "onboarding/ONBOARDING_LINKS.md",
+      "bytes": 1419,
+      "sha256": "ae90b4823da1169b3d84e61d179be84fe241bc50aef9aaac3c9e28d7df925327"
+    },
+    {
+      "path": "rails/rails.production.yaml",
+      "bytes": 3549,
+      "sha256": "a6863a5df1569a71c8e3a6e0b252f756804344db78353977b5cc879bd0860343"
+    },
+    {
+      "path": "rails/rails.sandbox.yaml",
+      "bytes": 3602,
+      "sha256": "7b17047dcdc87e0ccd551c37f15efcf142acf04f042ae271f926004fe3e1afa1"
+    },
+    {
+      "path": "scripts/first_login.md",
+      "bytes": 1239,
+      "sha256": "66ff2e13a065bf557ffc5b28d62222e7441cb029b2f8b5945923f91697a11b32"
+    },
+    {
+      "path": "scripts/h2h_check.ps1",
+      "bytes": 723,
+      "sha256": "dfaacfa040193a43b34ed0eedd2d5d983c5d4823acf0dca2a44e4cc952a8704f"
+    },
+    {
+      "path": "scripts/h2h_check.sh",
+      "bytes": 861,
+      "sha256": "9be9362e474c5448112b3e86e7cc4782e611e8eae680c806b44586294b5ba7f9"
+    },
+    {
+      "path": "scripts/mtls_probe.ps1",
+      "bytes": 682,
+      "sha256": "584846731062bcfa727f32be7ebca8b64d57989f3f8cf67bd069d094105c150a"
+    },
+    {
+      "path": "scripts/mtls_probe.sh",
+      "bytes": 805,
+      "sha256": "f477f810f91f2998405ec8c09a1dd856430a66433c18ba889052ccca55646b5d"
+    },
+    {
+      "path": "templates/approval_register.csv",
+      "bytes": 657,
+      "sha256": "28084691aff30a31c5b1df4b0f8c3d45251a98abe1b41e0ba6ebb01f5511fa10"
+    },
+    {
+      "path": "templates/credential_references.json",
+      "bytes": 2675,
+      "sha256": "0198a91fab13e3728ecd0b4cd3f8d214f62af0ad42c32f1b4169f0bff94c03f2"
+    },
+    {
+      "path": "templates/h2h_intake.csv",
+      "bytes": 1229,
+      "sha256": "71b16afebac4c892acfbae930eac05843d691e9d0be1935a485f5541832c3b11"
+    },
+    {
+      "path": "templates/onboarding_state.json",
+      "bytes": 719,
+      "sha256": "becb613e1d19bdc8e5447f7e6d79bb0ab82be446a566138d2b6a90c60627166b"
+    },
+    {
+      "path": "templates/source_register.json",
+      "bytes": 1904,
+      "sha256": "67c46faff073f14a2c49f2a4b589d07063f6239738ab868664fa8b704acd0018"
+    },
+    {
+      "path": "templates/tenant_request.json",
+      "bytes": 1329,
+      "sha256": "13356602ebee84a4cc1065143bbf960fb6a34f5cb72ebfeef23b869091cbf661"
+    },
+    {
+      "path": "templates/trusted_topology.json",
+      "bytes": 2323,
+      "sha256": "39f0c9fbd0df89ebbcd90a65a99e21d9039747382870047398fea9e159d1bf9a"
+    },
+    {
+      "path": "tenant/tenant.dry-run.parameters.json",
+      "bytes": 342,
+      "sha256": "0174aa6dd831168e70a743e44a33da806d1bd739f1659ef1b0f8972e35b7fe76"
+    },
+    {
+      "path": "tenant/tenant.execute.parameters.json",
+      "bytes": 341,
+      "sha256": "fa5d59a1a5ee5fc322015691b43bb296138b8c2553167ea5ce05eb104fb0f806"
+    },
+    {
+      "path": "tooling/eib_console.py",
+      "bytes": 12167,
+      "sha256": "31d77df036efbe49cb0cc08cf7c8f5a53845c5e10db4c3c2e485ca84685680fd"
+    },
+    {
+      "path": "tooling/requirements.txt",
+      "bytes": 29,
+      "sha256": "85a5040f52edd6c8bca91f1bd50c5d4e34b34d56ca0d519c2006093d15a100b8"
+    },
+    {
+      "path": "tooling/test_eib.py",
+      "bytes": 8277,
+      "sha256": "21157144556a5be28eeac47c307e892bc112f5907e55796df2982eb7d016a3d2"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2479,
+      "sha256": "52647f37c65038eb379df16acaa247c77a8a0cda2b639a7c9b46774e6891bd35"
+    }
+  ]
+}

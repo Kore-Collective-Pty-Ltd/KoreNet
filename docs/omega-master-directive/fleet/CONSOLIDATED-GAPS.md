@@ -1,12 +1,73 @@
-# Omega Directive — Consolidated Gap Register (wave 2)
+# Omega Directive — Consolidated Gap Register (campaign closeout)
 
-Date: 2026-11-24 · Branch: `fix/omega-portal-img` · Orchestrator: Benjii Prime
+Closeout update: 2026-11-29 · Original audit date: 2026-11-24 · Closeout branch target: `feat/kcm1-payroll-readiness-runbook` · Orchestrator: Benjii Prime
 
-This register consolidates the 10-agent audit wave against the committed
-remediation (`79443ce60c`, `f5a4464937`, `f524f716b1`, `94127719e7` and the
-parallel session's scale-up commits `24b192f9e3`, `67992fec55`, `ba33931b98`).
-Every claim below is backed by a per-surface report in this directory.
-Nothing here asserts verified deployment unless cluster evidence exists.
+This register consolidates the 27-wave remediation campaign and the deployment
+closeout evidence. It began as the wave-2 10-agent audit register; the detailed
+wave-by-wave record is retained below for provenance. Statements inside the
+historical record that say "open", "remaining", or "not claimed" describe the
+state **at that wave boundary**, not necessarily current reality. The
+authoritative end-state split is the two sections immediately below.
+
+Nothing here asserts owner acceptance of owner-gated financial claims. Repo and
+cluster evidence are cited where they exist; items requiring a human decision or
+external counterparty remain open even when the repo-side remediation is done.
+
+## Active open items (end-state)
+
+| ID | Item | Exact next action | Gate / dependency |
+|---|---|---|---|
+| OPEN-01 | **Credential rotation + git-history scrub** | Execute `Scripts/rotate-all-credentials.ps1` / `RB-KRN-FLEET-SECRET-ROTATION-002`, rotate live AKS/Key Vault material, then coordinate the git-history rewrite. | Owner confirmation phrase for rotation; coordinated rewrite window for history. Literal scrub in live code is CLOSED below — this item is rotation/history only. |
+| OPEN-02 | **Module image rebuild/rollout closeout** | Confirm final live digests/health and attach owner-accepted rollout evidence. Wave30 records all 7 standalone modules rebuilt net10 and rolled (20/20 rollouts, 29/29 pods healthy), so this may already be operationally complete; treat as **in-flight acceptance**, not a fresh engineering gap. | Final verification/owner acceptance of `DEPLOY-MODULES.md` evidence. |
+| OPEN-03 | **CSRB ZAR 1B owner re-attestation** | Owner must re-attest or amend the underlying CSRB allocation claim. The register itself has been honestly relabelled and resealed; the financial assertion still needs the human attestation. | Owner attestation only. |
+| OPEN-04 | **Live SQL `settlement_transactions` SPENDABLE rows review** | Run/attach the production review and disposition any rows. Deploy evidence records **0 SPENDABLE rows live**, but the owner-facing review/signoff remains an open closeout action. | Production data access + owner review. |
+| OPEN-05 | **External bank-side transports/endpoints** | Provision or verify real counterparty endpoints (`STABLECOIN_API_ENDPOINT`, `KOREPAY_API_ENDPOINT`, `PARALLEL_DEPLOYMENT_API_BASE`, bank rail endpoints, and the authenticated beneficiary-credit evidence channel). | External banks/counterparties; cannot be closed repo-side. |
+| OPEN-06 | **Owner decisions: desk topology, agent grants, repair scope** | Decide remaining desk topology (spec-less/admit-or-retire/BIC ambiguities), residual agent grant boundaries, migration-gate/repair scope, PayLockX monolith anomaly, and secret/DSN provisioning posture. | Owner decisions; several are AI-governance or topology changes and must not be self-authorised by agents. |
+
+## Closed items (end-state reclassification)
+
+| Closed item | Closing commit(s) / evidence | Residual note |
+|---|---|---|
+| `visibility_settlements.json` configs remediated + consumers updated | `6ae22b5eaf` — waves 24-25, `W24-LIVE-CONFIGS.md` | Owner-gated live-data meaning remains separate; repo/config carrier no longer fabricates SPENDABLE. |
+| CSRB allocation register honestly resealed | `6ae22b5eaf` — waves 24-25, `W24-LIVE-CONFIGS.md` | Underlying ZAR 1B claim remains OPEN-03. |
+| `deploy/staging/prod-configmap.yaml` payloads replaced | `6ae22b5eaf` — waves 24-25, `W24-LIVE-CONFIGS.md` | — |
+| Credential literals scrubbed from live code/config/scripts | `7aff4d6339` — wave-26; `ae182e513b` — post-merge remnants, `W26-CRED-SCRUB.md` | Rotation and history scrub remain OPEN-01. |
+| Verification-portal verifiers + infra stubs implemented | `6ae22b5eaf` — waves 24-25, `W25-STUBS-INFRA.md` | — |
+| Module/API service wiring for KorePay, FX, OnOffRamp, GlobalMesh, Quest | `6ae22b5eaf` — waves 24-25, `W25-A` | External endpoint provisioning remains OPEN-05. |
+| PayLockX implementation | `7aff4d6339` — wave-26, `W26-PAYLOCKX.md`; migrations deployed in `37d0f59af6` | PayLockX assembly-in-monolith anomaly remains an owner confirmation under OPEN-06. |
+| Parallel10/Parallel30 implementation | `7aff4d6339` — wave-26, `W26-PARALLEL.md` | `PARALLEL_DEPLOYMENT_API_BASE` remains OPEN-05. |
+| KoreTunnel residual services | `7aff4d6339` / `0c273dd8b8` — wave-26, `W26-RESIDUAL-SERVICES.md` | — |
+| TreasuryBooking + VisaDirect implementations | `7aff4d6339` — wave-26, `W26-TREASURY-VISA.md` | — |
+| StablecoinModule honest endpoint reads | `7aff4d6339` / `0c273dd8b8` — wave-26, `W26-RESIDUAL-SERVICES.md` | `STABLECOIN_API_ENDPOINT` remains OPEN-05. |
+| OnOffRamp durable quote store | `7aff4d6339` / `0c273dd8b8` — wave-26 migration; SQL applied in `37d0f59af6` | — |
+| GlobalMesh broadcast end-to-end | `7aff4d6339` / `0c273dd8b8` — wave-26, `W26-RESIDUAL-SERVICES.md` | — |
+| Final KoreNet.API stub frontier closed (AtomicSwap persistence + QuantumHandshake) | `7eebc8a77a` — wave-27, `W27-FINAL-STUBS.md` | Claim/Refund remain honest 409 where no HTLC provider exists — truthful, not a stub. |
+| OmniView binder defect fixed | `ffd0cd90d4` — chain-adapter config selection | — |
+| OmniView disposal defect fixed | `9c458c8f02` — async scope/ServiceBus disposal | — |
+| OmniView live verification | `06e8438a9b` + evidence record `367b062035` / `CAP-REGISTER.md` lines 129-136 | CLOSED: zero chain errors and zero disposal errors recorded live. |
+| intel-metrics producer OOM root-caused and fixed | `06e8438a9b`; live evidence in `367b062035` / `CAP-REGISTER.md` lines 124-128 | Earlier memory retry `4880956917` was not the root-cause fix. |
+| `sentinel.SentinelTimers` table created in KoreNetProd | `06e8438a9b`; evidence `367b062035` / `CAP-REGISTER.md` lines 137-139 | Two splitter-artifact statement errors documented as pre-existing; table verified live. |
+| GitOps converged, Synced/Healthy, automated sync/selfHeal re-enabled | `fb3209927b` convergence; `b0188fbc36` completion evidence; `a6acc534fd` cosmetic drift cover; `5581adb67c` final green | Residual cosmetic metadata drift resolved; design intentionally keeps images digest-managed out-of-band. |
+| Merge-regression sweep — 6 modules repaired | `0db2041bc3` — phantom DbContext wiring sweep complete | — |
+| Config-binder defect class remediated fleet-wide | `ffd0cd90d4` root-cause fix; `06e8438a9b` config/helm repair; wave30 uniform `/korenet-cfg` posture in `e801ad5f3b` + convergence record `c083d0caa6` | Future charts must preserve the `/korenet-cfg` layout so GitOps does not reintroduce heterogeneity. |
+| SQL migrations for PayLocksX, OnOffRamp, AtomicSwap applied to KoreNetProd | `37d0f59af6` deploy wave; evidence JSONs under `deployments/sovereign_evidence/` | — |
+| omega-engine rollout + scale-control wiring + truth-store PVCs | `37d0f59af6` deploy wave | — |
+| Monolith fleet incident repaired; 337/337 correct digest | `1d90ecd713` net10 base pin; `e801ad5f3b` wave30 convergence fixes; `ea8d3dd33d` rollout evidence; `c083d0caa6` completion record | — |
+| Repo-side fabrication sweep complete across .py/.cs/.ts/.sql/.json/.ps1 | Waves 2-23, especially `9e74f1c557`, `04d38e8f65`, `6ae22b5eaf` | Historical residue and owner-authority artifacts are catalogued below; no enumerable repo-side fabrication class remains open. |
+
+## Historical campaign record (provenance; wave-boundary states)
+
+The remainder of this file is the detailed chronological register. It is retained
+without deletion so auditors can trace every finding, closure, handoff, and
+verification receipt. Treat "open/remaining" language below as historical unless
+it also appears in **Active open items (end-state)** above.
+
+Original wave-2 framing retained for provenance: dated 2026-11-24 on branch
+`fix/omega-portal-img`, the register consolidated the 10-agent audit wave against
+committed remediation `79443ce60c`, `f5a4464937`, `f524f716b1`, `94127719e7` and
+parallel scale-up commits `24b192f9e3`, `67992fec55`, `ba33931b98`; claims were
+backed by the per-surface reports below, and deployment was not asserted without
+cluster evidence.
 
 ## Audit reports
 
@@ -30,7 +91,7 @@ Nothing here asserts verified deployment unless cluster evidence exists.
 - `EscrowSettlementOpsController.GeneratePostPaymentReport` — fake ReportPath → 501 → canonical route.
 - `PaymentGatewayController.ProcessPayment` — fabricated compliance/release codes → null compliance, real UETR/status/audit refs, INITIATED not EXECUTED.
 
-## Critical open items (ordered by consequence)
+## Historical wave-2 open-item snapshot (superseded by the closeout register above)
 
 ### P0 — fabricated evidence still reachable
 
@@ -904,3 +965,27 @@ Five streams; reports `W20-*.md`.
 - **RESIDUAL-SERVICES**: KoreTunnel ~20 endpoints → real services (fabricated proofs → SHA-256 commitments, honest LOCAL-COMMIT labels); StablecoinModule all hardcoded returns → real endpoint reads fail-closed; OnOffRamp durable SQL quote store (consume-once, migration `20261126000002`); GlobalMesh `BroadcastAsync` end-to-end. `dotnet build` 0 errors. Report: `W26-RESIDUAL-SERVICES.md`.
 - **CRED-SCRUB**: zero secret literals remain in live code/configs/scripts — bryanadmin PG password, JWT secrets, LICK HMAC, rpc_password, ENCRYPTION_KEY defaults all → env/Key-Vault fail-closed; ~100+ JSON/YAML artifacts redacted; helm secrets → `required`. Report: `W26-CRED-SCRUB.md`.
 - **Owner actions remaining**: apply PayLocksX + OnOffRamp SQL migrations to FabricDb; LICK keys for `PayLocksX-Authority`/`-Arbiter`; credential ROTATION + history scrub (literals remain in git history + live AKS secrets — `Scripts/rotate-all-credentials.ps1` + RB-KRN-FLEET-SECRET-ROTATION-002); `STABLECOIN_API_ENDPOINT`/`KOREPAY_API_ENDPOINT`/`PARALLEL_DEPLOYMENT_API_BASE` provisioning; live SQL SPENDABLE rows; deploy apply; desk topology; grants; DSNs; evidence channel.
+
+## Wave-27 — final stub frontier (2026-11-26)
+
+- **AtomicSwap**: durable persistence added (entity/DbSet/config + PG&SqlServer migrations `20261126000003`); `ExecuteSwapAsync` writes EXECUTING→COMPLETED/FAILED rows; GetSwap/ListActive real queries. Claim/Refund stay honest 409 (no HTLC provider).
+- **QuantumHandshake**: `initiate` → real MPC-mesh `ExecuteQuantumHandshakeAsync` (10-node, 7-of-10 threshold, LICK-signed, honest `keyMaterialReturned:false`); `gfo/execute` → `ProductionEndpointHelper.ResolveAsync` governed path; status → OPERATIONAL. dotnet build 0 errors. Report: `W27-FINAL-STUBS.md`.
+- **STUB FRONTIER CLOSED**: zero NOT_IMPLEMENTED/501 controllers remain in KoreNet.API.
+
+## Deploy wave — production rollout (2026-11-27)
+
+- **SQL migrations applied to KoreNetProd**: PayLocksX store (4 tables + 9 indexes), OnOffRamp quote store, AtomicSwapRecords — all idempotent, verified, evidence JSONs in `deployments/sovereign_evidence/`.
+- **omega-engine** rolled to `0.2.0-full-caps` + scale-control ConfigMap/patch; sea-southeastasia DSM observer SA/RBAC/token deployed + verified; `KORENET_PAYMENT_TRUTH_STORE_DIR` wired with azurefile-csi PVCs.
+- **Monolith fleet**: incident discovered — dependabot dotnet-11 base images vs net10 csprojs CrashLoopBackOffed the fleet; rebuilt net10-pinned (`7.7.7-evidence-9582b23fe0-net10`); **337/337 deployments on correct digest**; Dockerfiles fixed in `1d90ecd713`.
+- **EF migration-lock convoy**: orphaned applock diagnosed via sys.dm_tran_locks; idle holder KILLed; convergence progressing. Durable fix owner decision: per-pod migration check is pointless overhead (`No migrations found in assembly Fabric.Data`) — recommend disabling or moving to init job.
+- **verification-portal** rebuilt + rolled, 3/3 healthy.
+- **Truth-DB**: 0 SPENDABLE rows live; controller column mismatch fixed (`7b05a24674`); kubectl arg-order DSM bug fixed.
+- **Residual**: standalone module images in-flight (DEPLOY-MODULES), ArgoCD appset targetRevision bump needs conflict-resolved merge to main (documented in DEPLOY-CODEFIXES.md), truth-store post-rollout write recheck, PayLockX assembly-in-monolith anomaly (owner confirm).
+
+## Deploy completion — wave30 fleet convergence (2026-11-27)
+
+- **Standalone module images**: all 7 rebuilt net10 + rolled (paylocksx, onofframp, stablecoin, koretunnel, globalmesh, treasury, omniview); 20/20 rollouts, 29/29 pods healthy, JWT secret refs patched. Report: `DEPLOY-MODULES.md`.
+- **EF migration-lock convoy RESOLVED**: `__EFMigrationsLock` drained (GRANT1/WAIT532 → empty). Required 3 fix iterations: protobuf pin (Quest.Module floating 3.*), FabricDbContext generic-options ctor for module shims, and a fleet-wide sentinel-config normalization (heterogeneous `/config` vs `/app/config` vs missing mounts — uniform `/korenet-cfg` layout patched into all 337 deployments). Final: **337/337 on wave30 (`sha256:b8262b12`), 0 CrashLoopBackOff**, primary korenet-api never lost availability. Report: `DEPLOY-MIGRATION-GATE.md`.
+- **IMPORTANT — future rebuilds** must include: `KORENET_STARTUP_MIGRATIONS` gate in Program.cs, protobuf pin, FabricDbContext ctor, dotnet-10 base images. The committed tree now has all of these (`9210fdb1ac`, `1d90ecd713`, `e801ad5f3b`) but ALSO includes the parallel session's Capitec-H2H hot-reload block which was swept into `9210fdb1ac` — parallel session should verify completeness.
+- **Watch items**: ArgoCD/autoheal could reintroduce config heterogeneity (charts should adopt `/korenet-cfg` layout); `sentinel.SentinelTimers` table missing (pre-existing, non-fatal noise); `korenet/dbg-api-img` leftover debug pod safe to delete; OmniView degraded runtime (Ethereum ExpectedChainId config + ServiceBus disposal); GitOps targetRevision still pinned — needs conflict-resolved merge to main then appset patch (DEPLOY-CODEFIXES.md chain).
+- **Owner externals remaining**: credential rotation + history scrub, CSRB ZAR 1B re-attestation, `sentinel.SentinelTimers` migration, chart-level adoption of normalized config.

@@ -7,16 +7,19 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-LIVE-TRANSACTION-EVIDENC
 
 contract:
   movesMoney: true
+  observeOnly: false
   createsNonZeroBalance: true
   unlocksVault: false
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   humanCrossRequired: true
   rollbackOnFailure: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 context: >-
   Gates requiring LIVE runtime receipts, all currently MISSING_LIVE_RECEIPT /
   MISSING_RUNTIME_RECEIPT: AUTHORIZATION (approved+declined test, network

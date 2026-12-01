@@ -1,9 +1,0 @@
-{
-  "triggers": [
-    {
-      "name": "krpt.visibility.repair.v2",
-      "description": "Raised when Omni-View v2 detects gaps and constructs a repair plan.",
-      "severity": "critical"
-    }
-  ]
-}
