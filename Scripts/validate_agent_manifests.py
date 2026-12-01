@@ -138,7 +138,9 @@ def main() -> int:
                 f"{name}: human-authority block missing (run propagate_agent_governance.py)"
             )
         elif human_count > 1:
-            failures.append(f"{name}: human-authority block duplicated {human_count} times")
+            failures.append(
+                f"{name}: human-authority block duplicated {human_count} times"
+            )
 
         model = re.search(r"^model:\s*(\S+)", fm.group(1), re.M)
         if not model:
