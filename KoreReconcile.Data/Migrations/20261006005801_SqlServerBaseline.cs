@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -180,7 +180,7 @@ namespace KoreReconcile.Data.Migrations
                         principalSchema: "reconcile",
                         principalTable: "reconcile_transaction",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_reconcile_duplicate_guard_reconcile_transaction_transaction_id",
                         column: x => x.transaction_id,
@@ -343,14 +343,14 @@ namespace KoreReconcile.Data.Migrations
                         principalSchema: "reconcile",
                         principalTable: "reconcile_leg",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_reconcile_evidence_reconcile_poll_run_poll_run_id",
                         column: x => x.poll_run_id,
                         principalSchema: "reconcile",
                         principalTable: "reconcile_poll_run",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_reconcile_evidence_reconcile_transaction_transaction_id",
                         column: x => x.transaction_id,
@@ -428,14 +428,14 @@ namespace KoreReconcile.Data.Migrations
                         principalSchema: "reconcile",
                         principalTable: "reconcile_evidence",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_reconcile_incident_reconcile_evidence_triggered_by_evidence_id",
                         column: x => x.triggered_by_evidence_id,
                         principalSchema: "reconcile",
                         principalTable: "reconcile_evidence",
                         principalColumn: "id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_reconcile_incident_reconcile_transaction_transaction_id",
                         column: x => x.transaction_id,

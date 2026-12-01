@@ -30,16 +30,27 @@ see and call.
 
 ## What ChatGPT can do through it
 
-Only tools in the `READ` tier of
-`services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml`: fleet discovery,
-service status/health, PNR status, identity/status inspection, bank
-connectivity overviews and settlement/liquidity observability reads.
+Every tool in a non-prohibited tier of
+`services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml` — owner decision
+2026-11-29 ("all") opened `READ`, `READ_SENSITIVE`, `MEMORY_READ`,
+`FEDERATION_QUERY` and `WORKFLOW_INITIATION`. That covers fleet discovery,
+service health, PNR status, treasury/bank/Fabric observability, knowledge
+graph, agent memory, GitHub development state, USETTL membership and Node
+Desk crossings, payroll planning, agent messaging (`agents.ask`/`benjii.ask`/
+`global_benjii.ask` + `agents.inbox`/command status), and Teams
+notifications (`teams.notify`/`nodedesk.teams_notify`). State-changing tools
+still require their own exact confirm phrases.
 
-Closed until the owner decides otherwise: transaction-level bank data, agent
-memory, prompts to external agents (General Benjii's external identity is not
-verified), and workflow initiation. Generic MCP pass-through and all financial
-execution are prohibited. Unknown or newly added tools are denied until they
-are classified. A missing or invalid policy makes the edge return 503.
+Still closed: generic MCP pass-through (`korenet.mcp_*`,
+`nodedesk.sovereign_call`/`controlplane_call`) and all financial execution —
+prohibited tiers that can never be exposed. Unknown or newly added tools are
+denied until classified. A missing or invalid policy makes the edge return
+503.
+
+The package ships three skills (`skills/`): `sovereign-bridge` (fleet,
+treasury, bank, Fabric, knowledge, memory, GitHub, messaging, notifications),
+`node-desk` (USETTL + crossings) and `payroll-operations` (gross preview,
+statutory draft reconcile, evidence checklist, roster/policy summaries).
 
 ## Installation (workspace administrator)
 
@@ -52,15 +63,17 @@ Blocked on the items below; do these in order once they are unblocked.
    ChatGPT shows when the connector is created (the workspace connector flow
    uses `https://chatgpt.com/connector_platform_oauth` and per-install
    `/connector/oauth/<id>` callbacks), and grant
-   `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation` admin consent.
-   The `mcp.json` auth block already declares this client (`mode: "provided"`),
-   the Entra authorize/token endpoints and the `user_impersonation` scope, so
+   `https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation` admin consent (the connector URL is the registered resource indicator — ChatGPT sends it as the Entra `resource` parameter; AADSTS9010010 results if scope and resource disagree).
+   The `plugin.json` `extensions.com.openai.mcpServers` block declares this
+   client (`mode: "provided"`), the Entra authorize/token endpoints and the
+   `user_impersonation` scope (`mcp.json` itself stays minimal — only
+   `type`/`url` are schema-legal per server), so
    the workspace connector prompts each member for the Entra login on first
    use. Enter the client secret in the ChatGPT connection form when prompted —
    it is never stored in the package.
-3. **Platform engineering:** build and push `mcp/entra-edge:0.3.0` from
-   `services/mcp-entra-edge/` and roll out `k8s.yaml` in an owner-approved
-   window. Confirm `GET /readyz` reports the policy version.
+3. **Platform engineering:** build and push `mcp/entra-edge` from
+   `services/mcp-entra-edge/` (currently `0.3.3`) and roll out `k8s.yaml` in
+   an owner-approved window. Confirm `GET /readyz` reports the policy version.
 4. **Workspace administrator:** publish the plugin to the workspace — in the
    ChatGPT desktop app the repo marketplace at `.agents/plugins/marketplace.json`
    exposes it under **KoreNet Workspace** (`installation: AVAILABLE`,
@@ -77,14 +90,61 @@ ChatGPT imports the package directly versus requiring the connector to be
 entered by hand in workspace settings is **NOT VERIFIED** — the URL, OAuth
 client and scopes in `mcp.json` are the values to enter either way.
 
+## v0.7.0 — Microsoft 365 surface
+
+Adds 20 read-only `m365.*` tools to the exposed surface (gateway `77.7.26`,
+edge `0.3.4`): Teams (teams/channels/messages/members/search), OneDrive,
+SharePoint and M365 Copilot document signals — all proxied through the
+gateway to the Work IQ fleet servers (`workiq-teams`, `workiq-onedrive`,
+`workiq-sharepoint`, `workiq-copilot`), so they inherit the same Entra
+edge, fail-closed policy and provenance envelope as every other tool.
+Content-bearing reads are `READ_SENSITIVE`; structural lists are `READ`.
+These run under the fleet's app-level Graph permissions — they are NOT the
+member's delegated M365 mail/files/teams (no `Mail.*` user scope exists on
+this connector). `msgraph.postTeamsMessage` and Graph subscription writers
+remain unexposed.
+
+## v0.6.1 — schema-valid connector manifest
+
+`mcp.json` previously carried a `com.openai` auth block inside the server
+entry, which violates the Agent Plugins `mcp.schema.json` (`additionalProperties:
+false` on server objects) and caused ChatGPT to drop the whole MCP server.
+`mcp.json` is now minimal (`type` + `url` only); the Entra `provided`-client
+OAuth declaration lives in `plugin.json` under
+`extensions.com.openai.mcpServers.korenet-sovereign.auth`, where extension
+namespaces are free-form.
+
+## v0.6.0 — Fabric read surface + messaging/notifications coverage
+
+Adds the three read-only Fabric tools (`fabric.query`, `fabric.health`,
+`fabric.repair`) to the exposed surface — gateway `77.7.25`, edge `0.3.3`.
+`fabric.repair` only diagnoses and proposes; `fabric.execute`,
+`fabric.sqlExecute` and `fabric.confirmRoute` remain unregistered/state-changing
+and are never exposed (FINANCIAL_EXECUTION posture). `sovereign-bridge` now
+documents the full two-way messaging loop (`agents.ask`/`benjii.ask`/
+`global_benjii.ask` out, `agents.inbox`/`command_status`/`command_history` back)
+and the Teams notification path (`teams.notify`/`nodedesk.teams_notify`) — the
+only popup/alert channel available, since ChatGPT cannot raise OS
+notifications itself. No stubs: every documented tool is registered in the
+gateway and classified in the fail-closed policy.
+
+## v0.5.0 — full exposed surface
+
+Restores the v0.4.0 package (full Entra `provided`-client OAuth, brand assets,
+payroll skill) after a merge regression reverted `main` to v0.2.0, and adds
+`skills/sovereign-bridge` + `skills/node-desk` so the package covers the whole
+non-prohibited tool surface. The edge also serves
+`/.well-known/ai-plugin.json` for legacy ChatGPT plugin discovery; OAuth is
+the same Entra v2.0 flow on every GPT version.
+
 ## v0.4.0 — payroll module and OAuth entrance
 
 This version preserves the existing plugin name, single MCP endpoint and Entra
 OAuth client configuration. It adds a payroll operating skill for the gateway's
 already registered payroll.gross_preview, payroll.reconcile_statutory_draft and
 payroll.evidence_checklist tools. payroll.roster_summary and payroll.policy_summary
-remain in the closed READ_SENSITIVE tier. No access policy is widened. No employee
-registration or preload is implemented by this package.
+were subsequently opened with the rest of the non-prohibited tiers (v0.5.0).
+No employee registration or preload is implemented by this package.
 
 Workspace members should connect via the host's Microsoft Entra sign-in flow.
 The provided client ID, tenant-specific authorization/token URLs and delegated

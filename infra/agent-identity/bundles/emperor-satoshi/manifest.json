@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/emperor-satoshi/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-emperor-satoshi",
-  "mtlsFingerprintSha256": "7A6DB383A2AE34C3D6DFD6B5B1DBAB158808C57569D163506F67775C369FEDE2",
+  "mtlsFingerprintSha256": "7D790260E8E80425CB4502405C0F043653EF9EC9BDF1BD73C039F08310152B2F",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

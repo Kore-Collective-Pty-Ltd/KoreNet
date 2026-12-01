@@ -1,0 +1,52 @@
+runbookId: RB-SOVEREIGN-BANK-INSTALL-777
+title: Sovereign Bank Connectivity Install / Reconcile 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-INSTALL-777"
+
+contract:
+  movesMoney: false
+  deploys: true
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_install_777.py
+  posture: executing
+  mutationSurface: authorized-orchestrator-only
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
+  supportedModes:
+    - validate
+    - reconcile
+    - reconcile-and-go-live
+
+requiredEvidence:
+  - authenticated external evidence references for every mutated component
+  - for reconcile-and-go-live: all production gates (sovereignPlane, organizationOV, bankPKI, apim, outboundMtls, inboundMtls, usettle, iso20022, uatCertification, bankApproval, externalCreditEvidence, reconciliation)
+  - registered rollback reference before any mutation
+  - deployed SHA/digest, zero-drift, health and readiness runtime readback
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+  discoverBeforeMutation: required
+  reuseHealthyComponents: required
+  noSyntheticPass: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  missingRollback: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false
