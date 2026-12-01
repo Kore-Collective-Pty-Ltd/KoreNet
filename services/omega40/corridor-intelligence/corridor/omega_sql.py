@@ -111,7 +111,7 @@ class Acquisition:
             if self.pool.closed:
                 raise RuntimeError("SQL Server pool is closed")
             self.connection = await asyncio.to_thread(
-                pyodbc.connect, self.pool.dsn, timeout=10, autocommit=False
+                pyodbc.connect, self.pool.dsn, timeout=45, autocommit=False
             )
             return SqlConnection(self.connection)
         except BaseException:

@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Sentinel.cs \
+obj\Debug\net10.0\Protos/SentinelGrpc.cs: Protos/sentinel.proto

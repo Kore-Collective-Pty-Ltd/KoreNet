@@ -1,0 +1,500 @@
+{
+  "version": "7.7.10-stable-routes",
+  "orchestrationTier": "primeval-grandmaster-omega-ultra-apex-sovereign-quantum-global-audit",
+  "authLayers": [
+    "m365-entra-jwt",
+    "kore-passport",
+    "lick-hmac",
+    "mtls"
+  ],
+  "auditTiers": [
+    "SYMBOLIC",
+    "OMEGA",
+    "ULTRA",
+    "INFINITY",
+    "MILITARY",
+    "GRANDMASTER",
+    "SOVEREIGN_GLOBAL",
+    "OMEGA_ULTRA_INFINITY",
+    "CELESTIAL",
+    "TRANSCENDENTAL"
+  ],
+  "modules": [
+    {
+      "id": "KoreNet",
+      "category": "core",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "lick"
+      ],
+      "capabilities": [
+        "gateway",
+        "orchestration",
+        "audit"
+      ]
+    },
+    {
+      "id": "KoreID",
+      "category": "identity",
+      "clusterHost": "koreid.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "passport",
+        "lick"
+      ],
+      "capabilities": [
+        "identity",
+        "kyc",
+        "cross-platform-id"
+      ]
+    },
+    {
+      "id": "KorePassport",
+      "category": "identity",
+      "clusterHost": "korepassport.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "passport"
+      ],
+      "capabilities": [
+        "passport",
+        "symbolic-id",
+        "compliance-tier"
+      ]
+    },
+    {
+      "id": "KoreRouter",
+      "category": "routing",
+      "clusterHost": "korerouter.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "intelligent-routing",
+        "ml-optimization",
+        "multi-hop"
+      ]
+    },
+    {
+      "id": "KoreOracle",
+      "category": "data",
+      "clusterHost": "koreoracle.korenet.svc",
+      "port": 8080,
+      "healthPath": "/healthz",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "oracle-feeds",
+        "predictions",
+        "market-data"
+      ]
+    },
+    {
+      "id": "KoreNext",
+      "category": "settlement",
+      "clusterHost": "korenext.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "lick"
+      ],
+      "capabilities": [
+        "next-gen-settlement",
+        "uetr-search"
+      ]
+    },
+    {
+      "id": "KoreNow",
+      "category": "settlement",
+      "clusterHost": "korenow.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "instant-settlement",
+        "genesis-orchestration"
+      ]
+    },
+    {
+      "id": "KorePulse",
+      "category": "monitoring",
+      "clusterHost": "korepulse.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "real-time-analytics",
+        "operational-pulse"
+      ]
+    },
+    {
+      "id": "KoreValues",
+      "category": "policy",
+      "clusterHost": "korevalues.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "tier-policies",
+        "value-governance"
+      ]
+    },
+    {
+      "id": "KoreISO",
+      "category": "messaging",
+      "clusterHost": "koreiso20022-module.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "lick"
+      ],
+      "capabilities": [
+        "iso20022",
+        "swift-bridge"
+      ]
+    },
+    {
+      "id": "KoreHQ",
+      "category": "command",
+      "clusterHost": "korehq.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "executive-command",
+        "fleet-sitrep",
+        "teams-orchestration"
+      ]
+    },
+    {
+      "id": "OneKore",
+      "category": "unification",
+      "clusterHost": "one-korenet.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "lick",
+        "passport"
+      ],
+      "capabilities": [
+        "unified-platform",
+        "cross-module-sync"
+      ]
+    },
+    {
+      "id": "KoreExchange",
+      "category": "markets",
+      "clusterHost": "koreexchange.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "exchange",
+        "uetr-search"
+      ]
+    },
+    {
+      "id": "KoreDex",
+      "category": "markets",
+      "clusterHost": "koredex.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "dex-pricing",
+        "liquidity-index"
+      ]
+    },
+    {
+      "id": "CryptoHost",
+      "category": "crypto",
+      "clusterHost": "cryptohostservice.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick",
+        "mtls"
+      ],
+      "capabilities": [
+        "crypto-hosting",
+        "vault-bridge"
+      ]
+    },
+    {
+      "id": "FlashLoan",
+      "category": "defi",
+      "clusterHost": "flashloan.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "flash-loan",
+        "defi-liquidity"
+      ]
+    },
+    {
+      "id": "KoreChain",
+      "category": "blockchain",
+      "clusterHost": "korechain-besu.korenet.svc",
+      "port": 8545,
+      "healthPath": "/liveness",
+      "auth": [
+        "lick",
+        "mtls"
+      ],
+      "capabilities": [
+        "besu",
+        "anchoring",
+        "validators"
+      ]
+    },
+    {
+      "id": "E2E",
+      "category": "monitoring",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/e2e/v1/metrics",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "e2e-transaction-monitor",
+        "sla-tracking"
+      ]
+    },
+    {
+      "id": "LIFE",
+      "category": "orchestration",
+      "clusterHost": "life-orchestrator.korenet-life.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "lane-orchestration",
+        "settlement-lanes"
+      ]
+    },
+    {
+      "id": "LifeBridge",
+      "category": "routing-bridges",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/api/v1/LifeBridge/health",
+      "auth": [
+        "lick",
+        "m365"
+      ],
+      "capabilities": [
+        "korechain-ethereum-bridge",
+        "vale-exchange",
+        "omega777-cross-integration",
+        "sovereign-stack"
+      ]
+    },
+    {
+      "id": "KoreOrchestrator",
+      "category": "orchestration",
+      "clusterHost": "koreorchestrator.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365",
+        "lick"
+      ],
+      "capabilities": [
+        "omega-orchestration",
+        "omniversal-integration"
+      ]
+    },
+    {
+      "id": "OmniView",
+      "category": "monitoring",
+      "clusterHost": "omniview.korenet.svc",
+      "port": 80,
+      "healthPath": "/health",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "omnivision",
+        "telemetry-ingestion"
+      ]
+    },
+    {
+      "id": "Symbolic",
+      "category": "reasoning",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/api/v1/omniversal/tiers",
+      "auth": [
+        "passport",
+        "lick"
+      ],
+      "capabilities": [
+        "symbolic-reasoning",
+        "knowledge-graph"
+      ]
+    },
+    {
+      "id": "Quest",
+      "category": "orchestration",
+      "clusterHost": "korenet-akskoreneet-quest.korenet.svc",
+      "port": 8080,
+      "healthPath": "/healthz",
+      "auth": [
+        "m365",
+        "lick"
+      ],
+      "capabilities": [
+        "quest-campaigns",
+        "decision-log",
+        "eventhub-bridge"
+      ]
+    },
+    {
+      "id": "WorldExpert",
+      "category": "reasoning",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/api/v1/world-expert/metrics",
+      "auth": [
+        "passport",
+        "lick"
+      ],
+      "capabilities": [
+        "world-expert",
+        "advanced-master"
+      ]
+    },
+    {
+      "id": "ApexSovereign",
+      "category": "sovereign",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/api/ApexSovereign/payment-rails/status",
+      "auth": [
+        "m365",
+        "lick",
+        "passport"
+      ],
+      "capabilities": [
+        "apex-sovereign",
+        "omega-ultra"
+      ]
+    },
+    {
+      "id": "Mass",
+      "category": "fleet",
+      "clusterHost": "korenet-api.korenet.svc",
+      "port": 80,
+      "healthPath": "/api/v1/fleet/agents",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "mass-orchestration",
+        "teams-broadcast"
+      ]
+    },
+    {
+      "id": "MCPControlPlane",
+      "category": "control-plane",
+      "healthPath": "/health",
+      "auth": [
+        "lick",
+        "mtls"
+      ],
+      "capabilities": [
+        "mcp",
+        "tool-routing"
+      ],
+      "clusterHost": "mcp-control-plane.korenet-copilot.svc",
+      "port": 8080
+    },
+    {
+      "id": "MicrosoftGraph",
+      "category": "control-plane",
+      "healthPath": "/health",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "graph",
+        "teams-messages"
+      ],
+      "clusterHost": "mcp-graph.korenet-copilot.svc",
+      "port": 8080
+    },
+    {
+      "id": "ServiceBus",
+      "category": "control-plane",
+      "healthPath": "/health",
+      "auth": [
+        "lick"
+      ],
+      "capabilities": [
+        "service-bus",
+        "event-hub"
+      ],
+      "clusterHost": "mcp-eventbus.korenet-copilot.svc",
+      "port": 8080
+    },
+    {
+      "id": "Fabric",
+      "category": "control-plane",
+      "healthPath": "/healthz",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "fabric",
+        "lakehouse"
+      ],
+      "clusterHost": "mcp-fabric-proxy.korenet-copilot.svc",
+      "port": 8080
+    },
+    {
+      "id": "TeamsBots",
+      "category": "control-plane",
+      "healthPath": "/health",
+      "auth": [
+        "m365"
+      ],
+      "capabilities": [
+        "teams-bots",
+        "copilot-agents"
+      ],
+      "clusterHost": "msteams-notification.default.svc",
+      "port": 8080
+    }
+  ]
+}
