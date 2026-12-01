@@ -4,14 +4,17 @@ using Fabric.Data.Data;
 using KoreNet.Sovereign.Core.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-// Persistence — all data access via the shared Fabric data layer (SQL Server).
-// AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
-// FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+// Consolidated persistence: the sovereign domain folded into the shared
+// FabricDbContext (schema "sovereign", see Fabric.Data/Data/Configuration/
+// SovereignConfigurations.cs). AddFabricData resolves the SQL Server
+// connection string from KORENET_SQL_CONNECTION_STRING / FabricSqlDb and
+// fails closed when none is configured - no localhost fallback.
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
@@ -32,35 +35,6 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DigitalAssetControlContextProvider>();
 
 var app = builder.Build();
-
-// Ensure the sovereign schema exists on startup (mirrors the AccountsOrchestrator module pattern).
-try
-{
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-    await dbContext.Database.MigrateAsync();
-    var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
-    startupLogger.LogInformation("Sovereign Core database migrations applied successfully");
-}
-catch (Exception ex)
-{
-    var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
-    startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
-
-    // Fallback: try to create the database if migrations fail
-    try
-    {
-        using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-        await dbContext.Database.EnsureCreatedAsync();
-        startupLogger.LogInformation("Sovereign Core database created successfully");
-    }
-    catch (Exception createEx)
-    {
-        startupLogger.LogError(createEx, "Failed to create database - sovereign records will not be persisted");
-    }
-}
-
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -145,6 +119,41 @@ app.MapPost("/api/v1/controls/validate/digital-asset-freeze",
             return Results.BadRequest(new { Error = "X-Correlation-Id and X-Causation-Id are required" });
         return Results.Ok(engine.Evaluate(request.Order, contextProvider.Create(correlationId, causationId)));
     }).RequireAuthorization();
+
+// Startup migration convoy fix (mirrors KoreNet.API): FabricDbContext carries
+// the shared-store baseline migration, which can never replay against
+// KoreNetProd - the database pre-dates the consolidation and already contains
+// the objects under module-private migration history, so MigrateAsync() aborts
+// on the first collision ("There is already an object named ...") without
+// creating anything. Schema application is out-of-band through the additive,
+// idempotent runner Scripts/_apply_module_ddl_sqlserver.py over
+// Fabric.Data/Migrations/SqlServer/*.sql. Startup therefore does NOT migrate
+// by default; the gate exists only for deliberately controlled, one-instance
+// migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
+{
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await dbContext.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
+}
 
 app.Run();
 

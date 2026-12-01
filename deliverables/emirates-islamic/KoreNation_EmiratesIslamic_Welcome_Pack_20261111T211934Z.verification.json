@@ -1,0 +1,20 @@
+{
+  "eventType": "bundle.independent.validation",
+  "correlationId": "65136dea-5ff7-499b-b25a-7515a2fc0687",
+  "causationId": "eib-welcome-pack",
+  "timestampUtc": "2026-11-11T21:19:52.682577+00:00",
+  "source": "eib-offline-console",
+  "severity": "INFO",
+  "archive": "KoreNation_EmiratesIslamic_Welcome_Pack_20261111T211934Z.zip",
+  "sha256": "489e2995ba90f875c7d51333cd1e8a44ddac514693e5423257698e3ec4c4d025",
+  "pdfCount": 17,
+  "pageCount": 105,
+  "h2hCaptureItems": 20,
+  "shippedTests": "10 PASSED",
+  "inventoryAndHashes": "PASS",
+  "sandboxCredentials": "GENERATED_AND_PINNED",
+  "productionCredentials": "NOT_ISSUED",
+  "allPageBounds": "PASS",
+  "liveProvisioning": false,
+  "runtime": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]"
+}

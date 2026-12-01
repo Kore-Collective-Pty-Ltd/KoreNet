@@ -1,0 +1,25 @@
+{
+  "agentSlug": "corridor-agent",
+  "botId": "dd0f2b56-ac6f-4de5-9980-ff3be2ffbb1e",
+  "displayName": "Corridor Agent",
+  "correlationId": "b3631913-da43-48f2-819d-6a083802e84d",
+  "provisionedAt": "2026-11-24T23:23:07.827177+00:00",
+  "lickSignerId": "corridor-agent",
+  "lickHmacKeyRef": "agents/corridor-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-corridor-agent",
+  "mtlsFingerprintSha256": "535838D6252FF068C0CB3F3F30F3FCE8A59B5C4D9463668E42BE0B3AC02652A0",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors"
+  ],
+  "domainTopics": [
+    "corridor.scored"
+  ]
+}

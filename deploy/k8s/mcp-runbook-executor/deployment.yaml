@@ -175,7 +175,7 @@ spec:
             # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
-              value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
+              value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
             # Emergency payroll re-enabled per owner directive 2026-11-26
             # ("enable all movement, rails, money, treasury payroll estate-wise").
             # This ENABLES ELIGIBILITY ONLY: every payroll runbook still requires

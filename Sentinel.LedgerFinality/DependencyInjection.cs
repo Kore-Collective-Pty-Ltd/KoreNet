@@ -113,6 +113,11 @@ public static class DependencyInjection
             await BaselinePreSqlServerMigrationsAsync(dbContext);
 
             // Apply any pending migrations
+            // Startup migrations serialize fleet-wide on the __EFMigrationsLock
+            // the queue wait during mass rollouts, which crashloops every pod
+            // and prolongs the convoy — give the lock wait a generous timeout.
+            dbContext.Database.SetCommandTimeout(TimeSpan.FromMinutes(10));
+
             await dbContext.Database.MigrateAsync();
         });
 
