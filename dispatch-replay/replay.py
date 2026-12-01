@@ -107,8 +107,37 @@ async def _post_event(client: httpx.AsyncClient, node_url: str, event: dict,
                 "response": f"{type(exc).__name__}: {exc}"}
 
 
+def _node_map_errors() -> List[str]:
+    """Validate the one dependency this service cannot function without: the
+    bank -> agent-node map. Every leg it replays is dispatched to a URL from
+    this map, so a malformed or empty map means the service answers 200 while
+    being able to replay nothing."""
+    errors = []
+    if not isinstance(BANK_NODE_MAP, dict) or not BANK_NODE_MAP:
+        errors.append("BANK_NODE_MAP empty or not a mapping")
+        return errors
+    for bank, url in BANK_NODE_MAP.items():
+        if not isinstance(url, str) or not url.startswith(("http://", "https://")):
+            errors.append(f"node url for {bank} is not a valid http(s) URL")
+    for leg in REPLAY_MANIFEST:
+        for key in ("fromBank", "toBank"):
+            bank = leg.get(key)
+            if bank and bank not in BANK_NODE_MAP:
+                errors.append(f"manifest leg {leg.get('crossingId')} references unmapped bank {bank}")
+    return errors
+
+
 @app.get("/healthz")
 async def healthz():
+    # Honest probe: replay depends entirely on its node map and manifest
+    # coherence. Report 503 when the configuration it dispatches from is
+    # broken — a 200 here must mean the service can actually replay.
+    errors = _node_map_errors()
+    if errors:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unhealthy", "service": "dispatch-replay", "errors": errors},
+        )
     return {"status": "ok", "service": "dispatch-replay",
             "manifestLegs": len(REPLAY_MANIFEST)}
 
