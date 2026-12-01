@@ -1,0 +1,12 @@
+{
+  "name": "the-scribe",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/the-scribe.agent.md",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "No k8s workload manifest; only .agent.md spec, Teams declarative manifest (MSTeamsNotification.Module/TeamsAgentManifests/the-scribe), identity bundle, and a botAgents slug in the shared teams-integration deployment."
+}

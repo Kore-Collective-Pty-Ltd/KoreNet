@@ -7,18 +7,18 @@ import argparse
 import glob
 from pathlib import Path
 
-
-def copy_sources(dockerfile: Path) -> list[str]:
-    sources: list[str] = []
-    for raw_line in dockerfile.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line.startswith("COPY ") or "--from=" in line:
-            continue
-        body = line.removeprefix("COPY ").strip()
-        if body.startswith("["):
-            continue
-        sources.append(body.split()[0])
-    return sources
+try:
+    from .stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
+except ImportError:
+    from stage_runbook_executor_context import (
+        StagingError,
+        copy_sources,
+        safe_relative_path,
+    )
 
 
 def main() -> int:
@@ -33,11 +33,15 @@ def main() -> int:
         print(f"missing Dockerfile: {args.dockerfile}")
         return 1
 
-    missing = [
-        source
-        for source in copy_sources(dockerfile)
-        if not glob.glob(str(context / source))
-    ]
+    try:
+        missing = [
+            source
+            for source in copy_sources(dockerfile)
+            if not glob.glob(str(context / safe_relative_path(source)))
+        ]
+    except (StagingError, ValueError) as error:
+        print(f"invalid build context: {error}")
+        return 1
     print(f"context={context}")
     print(f"dockerfile={args.dockerfile}")
     print(f"missing_copy_sources={len(missing)}")

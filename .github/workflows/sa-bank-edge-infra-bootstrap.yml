@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       terraformVariablesJson:
-        description: Reviewed RB-SA-BANK-EDGE-POSTGRES-INFRA-001 Terraform variables JSON
+        description: Reviewed RB-SA-BANK-EDGE-MSSQL-INFRA-001 Terraform variables JSON
         required: true
         type: string
       confirmationPhrase:
@@ -17,12 +17,12 @@ permissions:
   id-token: write
 
 env:
-  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001'
+  EXPECTED_CONFIRMATION: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001'
   RESOURCE_GROUP: korenetprod
   AKS_CLUSTER: akskoreneet
   NAMESPACE: korenet-copilot
   TERRAFORM_VERSION: 1.13.3
-  TF_WORKING_DIR: Infrastructure/edge-nodes/terraform
+  TF_WORKING_DIR: Infrastructure/edge-nodes/terraform-mssql
 
 jobs:
   bootstrap:
@@ -30,6 +30,11 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Validate confirmation and reviewed variables
         shell: bash
@@ -44,7 +49,7 @@ jobs:
           import os
           from pathlib import Path
 
-          from Scripts.rb_sa_bank_edge_postgres_infra_001 import validate_parameters
+          from Scripts.rb_sa_bank_edge_mssql_infra_001 import validate_parameters
 
           variables = json.loads(os.environ["TERRAFORM_VARIABLES_JSON"])
           validated, execute = validate_parameters(
@@ -146,7 +151,7 @@ jobs:
           import os
           from pathlib import Path
 
-          from Scripts.rb_sa_bank_edge_postgres_infra_001 import validate_plan
+          from Scripts.rb_sa_bank_edge_mssql_infra_001 import validate_plan
 
           plan = json.loads(
               (Path(os.environ["RUNNER_TEMP"]) / "reviewed-plan.json").read_text(
@@ -182,9 +187,9 @@ jobs:
               )
           )
           required = {
-              "postgres_server",
+              "sql_server",
               "observer_bindings",
-              "postgres_bootstrap_parameters",
+              "mssql_bootstrap_parameters",
               "executor_aks_authorization",
           }
           missing = sorted(required - set(outputs))

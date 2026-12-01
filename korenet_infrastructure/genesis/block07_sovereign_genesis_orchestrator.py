@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Block07 Sovereign Genesis Orchestrator
 ===============================================
 

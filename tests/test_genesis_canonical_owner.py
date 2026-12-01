@@ -65,6 +65,7 @@ def test_canonical_commitment_has_exactly_one_definition():
         for path in ROOT.rglob("*.py")
         if ".git" not in path.parts
         and "node_modules" not in path.parts
+        and not any(part.startswith("build-stage-") for part in path.parts)
         and re.search(
             r"^COMMITMENT_DOMAIN\s*=",
             path.read_text(encoding="utf-8", errors="ignore"),

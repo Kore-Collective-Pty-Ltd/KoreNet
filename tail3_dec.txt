@@ -1,0 +1,40 @@
+      PCEL: Checking for overdue executions to escalate
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@now='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT [h].[Id], [h].[ActionExecuted], [h].[ActionExecutedAt], [h].[ActionResult], [h].[ActionType], [h].[CreatedAt], [h].[Deadline], [h].[DeadlineReached], [h].[DeadlineReachedAt], [h].[HoursFromSettlement], [h].[IsActive], [h].[LickSignature], [h].[NoticeContent], [h].[NoticeSentAt], [h].[RecordHash], [h].[RegulatorBundleId], [h].[SlaMet], [h].[SlaMetAt], [h].[SlaTier], [h].[TargetContactEmail], [h].[TargetEntity], [h].[TransactionId], [h].[TreasuryInstructionId], [h].[UpdatedAt], [t].[Id], [t].[AccountType], [t].[AcknowledgedAt], [t].[AmountMinorUnits], [t].[AvailableAt], [t].[Corridor], [t].[CreatedAt], [t].[Currency], [t].[CurrentState], [t].[EscalationTier], [t].[FreezeReason], [t].[Imad], [t].[InitiatedAt], [t].[IsFrozen], [t].[IsInViolation], [t].[KoreId], [t].[LickSignature], [t].[LickSignedAt], [t].[Omad], [t].[PostedAt], [t].[PreviousState], [t].[RailType], [t].[ReceiverBankCode], [t].[SenderBankCode], [t].[SettledAt], [t].[SpendableAt], [t].[StateChainHash], [t].[StateVersion], [t].[Uetr], [t].[UpdatedAt], [t].[ViolationDetectedAt], [t].[ViolationType]
+      FROM [ledger_finality].[hard_sla_clock_entries] AS [h]
+      INNER JOIN [ledger_finality].[transactions] AS [t] ON [h].[TransactionId] = [t].[Id]
+      WHERE [h].[IsActive] = CAST(1 AS bit) AND [h].[SlaMet] = CAST(0 AS bit) AND [h].[ActionExecuted] = CAST(0 AS bit) AND [h].[Deadline] < @now
+      ORDER BY [h].[Deadline]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@now='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT [p].[Id], [p].[BankCode], [p].[BankName], [p].[BankSignature], [p].[CreatedAt], [p].[EscalationTriggeredAt], [p].[HasTriggeredEscalation], [p].[IssuerId], [p].[IssuerName], [p].[IssuerType], [p].[LastReminderAt], [p].[LickSignature], [p].[RawResponseJson], [p].[RecordHash], [p].[ReminderCount], [p].[RequestedAt], [p].[RespondedAt], [p].[SlaDeadline], [p].[Statement], [p].[Status], [p].[TransactionId], [p].[UpdatedAt], [p].[WithinSla], [t].[Id], [t].[AccountType], [t].[AcknowledgedAt], [t].[AmountMinorUnits], [t].[AvailableAt], [t].[Corridor], [t].[CreatedAt], [t].[Currency], [t].[CurrentState], [t].[EscalationTier], [t].[FreezeReason], [t].[Imad], [t].[InitiatedAt], [t].[IsFrozen], [t].[IsInViolation], [t].[KoreId], [t].[LickSignature], [t].[LickSignedAt], [t].[Omad], [t].[PostedAt], [t].[PreviousState], [t].[RailType], [t].[ReceiverBankCode], [t].[SenderBankCode], [t].[SettledAt], [t].[SpendableAt], [t].[StateChainHash], [t].[StateVersion], [t].[Uetr], [t].[UpdatedAt], [t].[ViolationDetectedAt], [t].[ViolationType]
+      FROM [ledger_finality].[posting_attestations] AS [p]
+      INNER JOIN [ledger_finality].[transactions] AS [t] ON [p].[TransactionId] = [t].[Id]
+      WHERE [p].[Status] = 0 AND [p].[SlaDeadline] < @now
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@now='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT [s].[Id], [s].[CompletedAt], [s].[CreatedAt], [s].[FailureCode], [s].[FailureReason], [s].[HasTriggeredViolation], [s].[InitiatedAt], [s].[LickSignature], [s].[RawResponseJson], [s].[RecordHash], [s].[Result], [s].[TestAmountMinorUnits], [s].[TestCurrency], [s].[TestReferenceId], [s].[TestType], [s].[TimeoutDeadline], [s].[TransactionId], [s].[UpdatedAt], [s].[ViolationTriggeredAt], [t].[Id], [t].[AccountType], [t].[AcknowledgedAt], [t].[AmountMinorUnits], [t].[AvailableAt], [t].[Corridor], [t].[CreatedAt], [t].[Currency], [t].[CurrentState], [t].[EscalationTier], [t].[FreezeReason], [t].[Imad], [t].[InitiatedAt], [t].[IsFrozen], [t].[IsInViolation], [t].[KoreId], [t].[LickSignature], [t].[LickSignedAt], [t].[Omad], [t].[PostedAt], [t].[PreviousState], [t].[RailType], [t].[ReceiverBankCode], [t].[SenderBankCode], [t].[SettledAt], [t].[SpendableAt], [t].[StateChainHash], [t].[StateVersion], [t].[Uetr], [t].[UpdatedAt], [t].[ViolationDetectedAt], [t].[ViolationType]
+      FROM [ledger_finality].[spendability_tests] AS [s]
+      INNER JOIN [ledger_finality].[transactions] AS [t] ON [s].[TransactionId] = [t].[Id]
+      WHERE [s].[Result] = 0 AND [s].[TimeoutDeadline] < @now
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (6ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [v].[Id], [v].[AcknowledgedAt], [v].[AcknowledgedBy], [v].[ActualState], [v].[AutoEscalationTriggeredAt], [v].[BreachedSla], [v].[CreatedAt], [v].[Description], [v].[DetectedAt], [v].[EscalationTierAtViolation], [v].[EvidenceJson], [v].[ExpectedState], [v].[HasRegulatorBundle], [v].[HasTriggeredAutoEscalation], [v].[IsAcknowledged], [v].[IsResolved], [v].[LickSignature], [v].[RecordHash], [v].[RegulatorBundleId], [v].[ResolutionDescription], [v].[ResolvedAt], [v].[ResponsibleBankCode], [v].[Severity], [v].[SlaDeadline], [v].[SlaOverage], [v].[TransactionId], [v].[ViolationCode], [v].[ViolationType], [t].[Id], [t].[AccountType], [t].[AcknowledgedAt], [t].[AmountMinorUnits], [t].[AvailableAt], [t].[Corridor], [t].[CreatedAt], [t].[Currency], [t].[CurrentState], [t].[EscalationTier], [t].[FreezeReason], [t].[Imad], [t].[InitiatedAt], [t].[IsFrozen], [t].[IsInViolation], [t].[KoreId], [t].[LickSignature], [t].[LickSignedAt], [t].[Omad], [t].[PostedAt], [t].[PreviousState], [t].[RailType], [t].[ReceiverBankCode], [t].[SenderBankCode], [t].[SettledAt], [t].[SpendableAt], [t].[StateChainHash], [t].[StateVersion], [t].[Uetr], [t].[UpdatedAt], [t].[ViolationDetectedAt], [t].[ViolationType]
+      FROM [ledger_finality].[violation_events] AS [v]
+      INNER JOIN [ledger_finality].[transactions] AS [t] ON [v].[TransactionId] = [t].[Id]
+      WHERE [v].[IsResolved] = CAST(0 AS bit) AND [v].[HasTriggeredAutoEscalation] = CAST(0 AS bit)
+info: Sentinel.LedgerFinality.Services.SentinelAutoExecutionService[0]
+      Processing 0 pending violations
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (2ms) [Parameters=[@p='?' (DbType = Int32), @now='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [t].[TransferId], [t].[Amount], [t].[AttemptCount], [t].[CompletedAt], [t].[CreatedAt], [t].[Currency], [t].[DestinationDetails], [t].[ErrorMessage], [t].[FailedAt], [t].[FromVaultId], [t].[InitiatedBy], [t].[LastError], [t].[Metadata], [t].[Method], [t].[MovementStatus], [t].[ProcessingLeaseUntil], [t].[Provider], [t].[ProviderReference], [t].[ReservationId], [t].[Status], [t].[ToRecipientCode], [t].[TransferType], [t].[Uetr], [t].[WebhookUrl]
+      FROM [fabric].[TreasuryTransfers] AS [t]
+      WHERE [t].[MovementStatus] IN (N'PENDING', N'PROCESSING') AND ([t].[ProcessingLeaseUntil] IS NULL OR [t].[ProcessingLeaseUntil] < @now)
+      ORDER BY [t].[CreatedAt]
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@p='?' (DbType = Int32), @cutoff='?' (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']
+      SELECT TOP(@p) [t].[TransferId], [t].[Amount], [t].[AttemptCount], [t].[CompletedAt], [t].[CreatedAt], [t].[Currency], [t].[DestinationDetails], [t].[ErrorMessage], [t].[FailedAt], [t].[FromVaultId], [t].[InitiatedBy], [t].[LastError], [t].[Metadata], [t].[Method], [t].[MovementStatus], [t].[ProcessingLeaseUntil], [t].[Provider], [t].[ProviderReference], [t].[ReservationId], [t].[Status], [t].[ToRecipientCode], [t].[TransferType], [t].[Uetr], [t].[WebhookUrl]
+      FROM [fabric].[TreasuryTransfers] AS [t]
+      WHERE [t].[MovementStatus] = N'DISPATCHED' AND [t].[CompletedAt] IS NOT NULL AND [t].[CompletedAt] < @cutoff
+      ORDER BY [t].[CompletedAt]

@@ -1,0 +1,580 @@
+=== ACB.Module :: ACB.Module\Services\AcbServices.cs
+  10: private readonly ConcurrentDictionary<string, ClearingResult> _store = new();
+  55: private readonly ConcurrentQueue<ClearingResult> _pending = new();
+  86: private readonly ConcurrentDictionary<string, CorridorLiquidityPosition> _positions = new();
+=== ApiKoreMesh.Module :: ApiKoreMesh.Module\Services\ApiMeshService.cs
+  10: private readonly ConcurrentDictionary<string, ServiceEndpoint> _endpoints = new();
+  11: private readonly ConcurrentDictionary<string, CircuitBreakerState> _circuitBreakers = new();
+  12: private readonly ConcurrentDictionary<string, RateLimitState> _rateLimits = new();
+  264: private ServiceEndpoint SelectEndpoint(List<ServiceEndpoint> endpoints)
+=== AzureAIFoundry.Module :: AzureAIFoundry.Module\Services\AzureAIService.cs
+  9: private readonly ConcurrentDictionary<string, ModelInfo> _models = new();
+  10: private readonly ConcurrentDictionary<string, TrainingJobStatus> _trainingJobs = new();
+=== AzureEventGrid.Integration.Module :: AzureEventGrid.Integration.Module\Services\AzureEventGridService.cs
+  18: private readonly ConcurrentDictionary<string, EventGridTopicInfo> _topics = new();
+  19: private readonly ConcurrentDictionary<string, EventSubscription> _subscriptions = new();
+  20: private readonly ConcurrentDictionary<string, EventDeliveryStatus> _deliveryStatuses = new();
+  21: private readonly ConcurrentDictionary<string, DeadLetterEvent> _deadLetters = new();
+=== Banks.Module :: Banks.Module\Services\BanksService.cs
+  162: private BankEntity MapToEntity(Dictionary<string, object> d) => new(
+  170: private static List<string> DeserializeSupportedRails(object? val)
+=== BitcoinService.Module :: BitcoinService.Module\Services\BitcoinService.cs
+  19: private readonly ConcurrentDictionary<string, WalletInfo> _wallets = new();
+  21: private readonly ConcurrentDictionary<string, WalletBalance> _balances = new();
+  22: private readonly ConcurrentDictionary<string, BitcoinTransaction> _transactions = new();
+  328: public async Task<TransactionResult> SendManyAsync(string walletId, Dictionary<string, decimal> recipients)
+  616: // TotalBalance is null unless the node answered: the in-memory dictionary only holds
+=== BridgeDeployment.Module :: BridgeDeployment.Module\Services\BridgeDeploymentService.cs
+  33: private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
+=== CardCorrespondence.Module :: CardCorrespondence.Module\Services\Production\EnterpriseNotificationService.cs
+  51: private readonly ConcurrentDictionary<string, NotificationStatus> _notificationStatus;
+  432: public List<NotificationResult> Results { get; set; } = new();
+=== ChainDeployment.Module :: ChainDeployment.Module\Services\ChainDeploymentService.cs
+  33: private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
+  79: public async Task<ChainDeployResult> ConfigureChainAsync(string chain, Dictionary<string, object> config, string lickSignature, CancellationToken ct = default)
+=== CoreBanking.Connectors.Module :: CoreBanking.Connectors.Module\Services\ConnectorObApiGatewayService.cs
+  20: private static readonly JsonSerializerOptions JsonOptions = new()
+  26: private static readonly Dictionary<string, string> ConnectorConfigKeys =
+  314: private static Dictionary<string, string> ParseQuery(string query)
+=== DeploymentOrchestrator.Module :: DeploymentOrchestrator.Module\Services\DeploymentOrchestratorService.cs
+  10: private static readonly JsonSerializerOptions PresetPlanSerializerOptions = new()
+  15: private static readonly JsonSerializerOptions AssetRegistrySerializerOptions = new()
+  440: private static Dictionary<string, object> CreateSummary(List<DeploymentStepResult> steps, DeploymentOrchestrationRequest request)
+  463: List<DeploymentStepResult> steps,
+=== DevinAI.Integration.Module :: DevinAI.Integration.Module\Services\DevinAI.IntegrationService.cs
+  32: private readonly ConcurrentDictionary<string, SessionMeta> _sessionMeta = new();
+  33: private readonly ConcurrentDictionary<string, TrackedTask> _tasks = new();
+=== DevinAI.Integration.Module :: DevinAI.Integration.Module\Services\DevinAIService.cs
+  23: private readonly ConcurrentDictionary<string, (string Purpose, DateTime CreatedAt)> _sessionMeta = new();
+  24: private readonly ConcurrentDictionary<string, (string SessionId, string TaskType, DateTime StartedAt)> _tasks = new();
+  25: private readonly ConcurrentDictionary<string, IntegrationConfig> _configs = new();
+=== Education.Module :: Education.Module\Services\EducationServices.cs
+  35: private readonly ConcurrentDictionary<string, EducationCredential> _credentials = new();
+  91: private readonly ConcurrentDictionary<string, LearningRecord> _records = new();
+  133: private readonly ConcurrentDictionary<string, EducationInstitution> _institutions = new();
+=== Extensions.Module :: Extensions.Module\Services\ExtensionService.cs
+  9: private readonly ConcurrentDictionary<string, ExtensionInfo> _extensions = new();
+  10: private readonly ConcurrentDictionary<string, ExtensionConfiguration> _configurations = new();
+  12: private readonly List<ExtensionHook> _availableHooks;
+  235: private List<ExtensionHook> InitializeHooks()
+=== GRU.Module :: GRU.Module\Services\GruServices.cs
+  30: private readonly ConcurrentQueue<OracleInput> _inputs = new();
+=== Genesys.Module :: Genesys.Module\Services\GenesysServices.cs
+  23: private static readonly Dictionary<string, (string Module, string Endpoint)> ChannelRoutes = new(StringComparer.OrdinalIgnoreCase)
+=== Healthcare.Module :: Healthcare.Module\Services\HealthcareServices.cs
+  32: private readonly ConcurrentDictionary<string, HealthcareClaim> _claims = new();
+  79: private readonly ConcurrentDictionary<string, HealthcareProvider> _providers = new();
+  107: private readonly ConcurrentDictionary<string, PatientIdentity> _identities = new();
+=== Hummingbird.Module :: Hummingbird.Module\TracingService.cs
+  123: private Dictionary<string, object> GenerateMetadata(int level, string mode)
+  142: public List<string> Tags { get; set; } = new();
+  151: public List<TraceHop> Hops { get; set; } = new();
+  166: public Dictionary<string, object> Metadata { get; set; } = new();
+=== Hummingbird.Module :: Hummingbird.Module\Services\HummingbirdService.cs
+  16: private readonly ConcurrentDictionary<string, TraceInfo> _traces = new(StringComparer.Ordinal);
+  17: private readonly ConcurrentDictionary<string, SpanInfo> _spans = new(StringComparer.Ordinal);
+  18: private readonly ConcurrentDictionary<string, ApiTraceInfo> _apiTraces = new(StringComparer.Ordinal);
+  19: private readonly ConcurrentDictionary<string, string> _apiSpanTraceIds = new(StringComparer.Ordinal);
+  20: private readonly ConcurrentDictionary<string, LevelTraceInfo> _levelTraces = new(StringComparer.Ordinal);
+  266: private static bool Update<T>(ConcurrentDictionary<string, T> store, string key, Func<T, T> change, out bool changed) where T : class
+  272: private static Dictionary<string, object> Copy(IReadOnlyDictionary<string, object>? source) => source is null ? new(StringComparer.OrdinalIgnoreCase) : new(sour
+  273: private static Dictionary<string, object> Merge(IReadOnlyDictionary<string, object> current, IReadOnlyDictionary<string, object>? additions, string? error)
+  275: private static int StatusCode(IReadOnlyDictionary<string, object> values) => values.TryGetValue("statusCode", out var value) && int.TryParse(value?.ToString(), 
+  296: private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+=== IFICH.Module :: IFICH.Module\Charter\InstitutionalContracts.cs
+  29: public static readonly string[] Rights = new[]
+  40: public static readonly string[] Obligations = new[]
+  50: public static readonly string[] Protocols = new[]
+  130: public static readonly string[] Rights = new[]
+  139: public static readonly string[] Obligations = new[]
+  215: public static readonly string[] Rights = new[]
+  224: public static readonly string[] Obligations = new[]
+  308: public static readonly string[] Rights = new[]
+  318: public static readonly string[] Obligations = new[]
+  394: public static readonly string[] Rights = new[]
+  403: public static readonly string[] Obligations = new[]
+  550: public static Dictionary<string, string> GetAllContracts()
+=== IFICH.Module :: IFICH.Module\Services\CapitalImpactService.cs
+  35: private static readonly ConcurrentDictionary<string, CapitalPosition> _positionsByParticipant = new();
+  36: private static readonly ConcurrentDictionary<string, Dictionary<string, decimal>> _reservationsByParticipant = new();
+  38: private static readonly object _hmacKeyLock = new();
+=== IFICH.Module :: IFICH.Module\Services\EvidenceRegistryService.cs
+  35: private static readonly ConcurrentDictionary<string, EvidenceRegistryEntry> _entriesById = new();
+  36: private static readonly ConcurrentDictionary<string, List<EvidenceRegistryEntry>> _entriesByKoreId = new();
+  37: private static readonly ConcurrentDictionary<long, EvidenceRegistryEntry> _entriesBySequence = new();
+  40: private static readonly object _sequenceLock = new();
+  219: List<string> entryIds,
+  349: private static string CalculateMerkleRoot(List<string> hashes)
+=== IFICH.Module :: IFICH.Module\Services\GuaranteeService.cs
+  35: private static readonly ConcurrentDictionary<string, GuaranteeRecord> _guaranteesById = new();
+  36: private static readonly ConcurrentDictionary<string, List<GuaranteeRecord>> _guaranteesByParticipant = new();
+=== IFICH.Module :: IFICH.Module\Services\LegalReplayService.cs
+  35: private static readonly ConcurrentDictionary<string, LegalReplayRequest> _requestsById = new();
+  36: private static readonly ConcurrentDictionary<string, CourtAdmissibleExport> _exportsById = new();
+  278: private static List<EvidenceRegistryEntry> FilterEntriesByRequest(
+  279: List<EvidenceRegistryEntry> entries,
+  304: List<EvidenceRegistryEntry> entries,
+  397: private static readonly object _hmacKeyLock = new();
+=== IFICH.Module :: IFICH.Module\Services\MessageNotarisationService.cs
+  35: private static readonly ConcurrentDictionary<string, NotarisedMessage> _messagesById = new();
+  36: private static readonly ConcurrentDictionary<string, List<NotarisedMessage>> _messagesByKoreId = new();
+  39: private static readonly object _hmacKeyLock = new();
+  54: private static readonly HashSet<string> SupportedMessageTypes = new()
+=== IFICH.Module :: IFICH.Module\Services\NettingEngineService.cs
+  37: private static readonly ConcurrentDictionary<string, NettingBatch> _batchesById = new();
+  38: private static readonly ConcurrentDictionary<string, List<NettingPosition>> _positionsByParticipant = new();
+  122: List<string> koreIds,
+  282: List<string> koreIds,
+=== IFICH.Module :: IFICH.Module\Services\RecognitionAuthorityService.cs
+  35: private static readonly ConcurrentDictionary<string, RecognitionEvent> _eventsByKoreId = new();
+  36: private static readonly ConcurrentDictionary<string, RecognitionEvent> _eventsByUetr = new();
+  37: private static readonly ConcurrentDictionary<string, SemaphoreSlim> _processingLocks = new();
+  40: private static readonly Dictionary<RecognitionState, RecognitionState[]> ValidTransitions = new()
+  54: private static readonly Dictionary<RecognitionState, TimeSpan> StateSlaLimits = new()
+=== InspectorGadget.Module :: InspectorGadget.Module\Services\OrchestrationService.cs
+  11: private static readonly string[] KoreNetModules = new[]
+  36: private static readonly HashSet<string> AllowedOperationTypes = new(StringComparer.OrdinalIgnoreCase)
+=== Integrations.Module :: Integrations.Module\Services\IntegrationService.cs
+  7: /// All methods require real Fabric.Data gRPC integration - no in-memory storage allowed
+  14: // PRODUCTION: In-memory storage removed - all data must be persisted via Fabric.Data gRPC
+=== KCSA.Module :: KCSA.Module\Services\KCSAService.cs
+  23: private readonly ConcurrentDictionary<string, SovereignEntity> _entities = new();
+  24: private readonly ConcurrentDictionary<string, AuthorityRecord> _authorities = new();
+  25: private readonly ConcurrentDictionary<string, SignatureRecord> _signatures = new();
+  26: private readonly ConcurrentDictionary<string, MultiSigRecord> _multiSigs = new();
+  27: private readonly ConcurrentDictionary<string, GovernanceRecord> _proposals = new();
+  28: private readonly ConcurrentDictionary<string, JurisdictionInfo> _jurisdictions = new();
+  29: private readonly ConcurrentDictionary<string, TreatyRecord> _treaties = new();
+  372: // uses. List<T> is not safe for concurrent read+write; iterating
+  402: private List<AuditEntry> SnapshotAudit(string entityId)
+  450: private record MultiSigRecord(string Id, string DocumentId, List<string> AuthorityIds,
+  451: int RequiredSignatures, List<string> CollectedSignatureIds, string Status);
+  452: private record TreatyRecord(TreatyInfo Info, string Description, Dictionary<string, object> Terms, DateTime? ExpirationDate);
+=== KMA.Module :: KMA.Module\Services\CryptoConversionService.cs
+  31: private readonly Dictionary<string, ExchangeConfig> _exchangeConfigs;
+  34: private static readonly Dictionary<string, decimal> CryptoUsdRates = new()
+  50: private static readonly Dictionary<string, decimal> FiatUsdRates = new()
+  558: public List<ExchangeOrderData> Data { get; set; } = new();
+=== KMA.Module :: KMA.Module\Services\GenesisCelestialOrchestrationService.cs
+  34: Task<GenesisOrchestrationResult> OrchestrateKMAOperationAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
+  35: Task<GenesisOrchestrationResult> OrchestrateKoreNowOperationAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
+  54: private static readonly List<string> IntegratedModules = new()
+  82: private static readonly Dictionary<string, int> IntegrationLevels = new()
+  196: Dictionary<string, object> parameters,
+  280: Dictionary<string, object> parameters,
+  592: private async Task ValidateOperationAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
+  605: private async Task<bool> NotifyKorePulseAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
+  612: private async Task<bool> OptimizeRoutingAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
+  619: private async Task<bool> EnrichWithOracleDataAsync(Dictionary<string, object> parameters, CancellationToken ct)
+  626: private async Task<bool> PrepareEscrowContractAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
+  633: private async Task<bool> MonitorWithSentinelAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct)
+=== KMA.Module :: KMA.Module\Services\KMAAddressRegistryService.cs
+  36: // In-memory cache for address lookups (in production, use Redis)
+  37: private static readonly ConcurrentDictionary<string, KMAAddress> AddressCache = new();
+  38: private static readonly ConcurrentDictionary<string, string> UsernameToAddressMap = new();
+  39: private static readonly ConcurrentDictionary<string, List<string>> KoreIdToAddressesMap = new();
+  42: private static readonly Regex UsernameRegex = new(@"^[a-zA-Z0-9][a-zA-Z0-9._-]{1,30}[a-zA-Z0-9]$", RegexOptions.Compiled);
+=== KMA.Module :: KMA.Module\Services\KMACardsOmniversalIntegrationOrchestrator.cs
+  68: Dictionary<string, object> parameters,
+  113: public static readonly string[] KMAComponents = new[]
+  123: public static readonly string[] CardsComponents = new[]
+  133: public static readonly string[] AllKoreNetModules = new[]
+  192: public static readonly string[] AllLickVariants = new[]
+  257: public static readonly string[] AllUVVariants = new[]
+  268: public static readonly string[] BlockchainNetworks = new[]
+  276: public static readonly string[] SettlementRails = new[]
+  283: public static readonly string[] ComplianceFrameworks = new[]
+  291: public static readonly string[] AllDashboards = new[]
+  306: public static readonly string[] AllPortals = new[]
+  668: Dictionary<string, object> parameters,
+=== KMA.Module :: KMA.Module\Services\KMAService.cs
+  36: private static readonly List<string> SupportedFiatCurrencies = new()
+  44: private static readonly List<string> SupportedCryptos = new()
+=== KMA.Module :: KMA.Module\Services\KMASwiftUniversalSettlementService.cs
+  68: private static readonly List<string> GlobalSettlementRails = new()
+  76: private static readonly List<string> CrossBorderCorridors = new()
+  84: private static readonly List<string> ComplianceFrameworks = new()
+  91: private static readonly List<string> BlockchainBridges = new()
+  98: private static readonly List<string> SecurityLayers = new()
+  105: private static readonly List<string> AIMLModels = new()
+  1282: public Dictionary<string, bool> ValidationPhases { get; set; } = new();
+  1283: public Dictionary<string, bool> PostSettlementPhases { get; set; } = new();
+  1377: public Dictionary<string, bool> ComponentHealth { get; set; } = new();
+  1406: public List<KMASwiftGenesisStepResult> StepResults { get; set; } = new();
+  1427: public List<string> Signers { get; set; } = new();
+=== KMA.Module :: KMA.Module\Services\MoneyVisibilityService.cs
+  31: private static readonly Dictionary<string, decimal> FiatToUsdRates = new()
+  75: private static readonly Dictionary<string, decimal> CryptoToUsdRates = new()
+  100: private static readonly Dictionary<string, decimal> TreasuryPulledAmounts = new();
+  103: private static readonly List<RecentActivity> RecentActivities = new();
+  106: private static readonly List<LinkedAccount> LinkedAccounts = new();
+  109: private static readonly Dictionary<string, Dictionary<string, decimal>> UserBalances = new();
+  112: private static readonly HashSet<string> InitializedUsers = new();
+  115: private static readonly List<KnownTreasuryConfig> KnownTreasuries = new()
+  872: private static readonly Dictionary<string, decimal> InfinityPulledAmounts = new();
+  875: private static readonly List<Models.HoldingVault> HoldingVaults = new();
+  956: public static List<Models.HoldingVault> GetHoldingVaults(string koreId)
+  1107: public static List<RecentActivity> GetRecentActivities(string koreId, int limit = 20)
+=== KMA.Module :: KMA.Module\Services\OmegaCelestialSovereignQuantumOrchestrator.cs
+  47: Task<OmegaOrchestrationResult> OrchestrateFullEcosystemAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct = default);
+  52: Task<OmegaOrchestrationResult> OrchestrateBlockchainEscrowAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  53: Task<OmegaOrchestrationResult> OrchestratePassportKoreIdAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  54: Task<OmegaOrchestrationResult> OrchestratePayLockxPayBlockxAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  55: Task<OmegaOrchestrationResult> OrchestrateKoreChainAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  56: Task<OmegaOrchestrationResult> OrchestratePasaComplianceAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  57: Task<OmegaOrchestrationResult> OrchestrateBankservAfricaAsync(string rail, Dictionary<string, object> parameters, CancellationToken ct = default);
+  59: Task<OmegaOrchestrationResult> ApplyQuantumHandshakeAsync(string targetModule, Dictionary<string, object> parameters, CancellationToken ct = default);
+  76: private static readonly List<string> AllKoreNetModules = new()
+  121: private static readonly Dictionary<string, int> OmegaIntegrationLevels = new()
+  141: private static readonly List<string> BlockchainNetworks = new()
+  149: private static readonly List<string> SettlementRails = new()
+=== KoreAI.Integration.Module :: KoreAI.Integration.Module\Services\KoreAI.IntegrationService.cs
+  18: private readonly ConcurrentDictionary<string, RegisteredModel> _models = new(StringComparer.OrdinalIgnoreCase);
+  19: private readonly ConcurrentDictionary<string, TrainingState> _trainingJobs = new(StringComparer.OrdinalIgnoreCase);
+  20: private readonly ConcurrentQueue<UsageEvent> _usageEvents = new();
+=== KoreAI.Integration.Module :: KoreAI.Integration.Module\Services\KoreAI.IntegrationService.Helpers.cs
+  13: internal ConcurrentDictionary<string, KoreAIIntegrationService.RegisteredModel> Models { get; } = new(StringComparer.OrdinalIgnoreCase);
+  14: internal ConcurrentDictionary<string, KoreAIIntegrationService.TrainingState> TrainingJobs { get; } = new(StringComparer.OrdinalIgnoreCase);
+  15: internal ConcurrentQueue<KoreAIIntegrationService.UsageEvent> UsageEvents { get; } = new();
+  21: private static readonly UTF8Encoding StrictUtf8 = new(false, true);
+  221: private static Dictionary<string, object> ParseTextDocument(string type, string text)
+  327: private static void AddRiskFactor(Dictionary<string, object> data, string key, decimal weight, string description,
+  335: private static bool TryDecimal(IReadOnlyDictionary<string, object> data, string key, out decimal value)
+=== KoreAI.Integration.Module :: KoreAI.Integration.Module\Services\KoreAiPlatformIntegrationState.cs
+  7: private readonly ConcurrentDictionary<string, FeatureHistory> _features = new(StringComparer.OrdinalIgnoreCase);
+  8: private readonly ConcurrentDictionary<string, PlatformModelRegistration> _models = new(StringComparer.OrdinalIgnoreCase);
+  9: private readonly ConcurrentDictionary<string, string> _modelKeys = new(StringComparer.OrdinalIgnoreCase);
+  10: private readonly ConcurrentQueue<PlatformUsageEvent> _usage = new();
+  11: private readonly ConcurrentDictionary<string, PredictionSnapshot> _predictions = new(StringComparer.OrdinalIgnoreCase);
+  117: internal static Dictionary<string, object> CopyObjects(IEnumerable<KeyValuePair<string, object>> source)
+  120: internal static Dictionary<string, string> CopyStrings(IEnumerable<KeyValuePair<string, string>> source)
+  126: IDictionary<string, object> dictionary => CopyObjects(
+  128: IReadOnlyDictionary<string, object> dictionary => CopyObjects(dictionary),
+  139: internal List<FeatureSnapshot> Snapshots { get; } = new();
+  144: internal sealed record FeatureSnapshot(long Version, DateTime TimestampUtc, IReadOnlyDictionary<string, object> Features)
+  158: IReadOnlyDictionary<string, string> Metadata)
+=== KoreCRM.Module :: KoreCRM.Module\Services\BusinessSuitePmoOrchestrator.cs
+  20: private static readonly string[] DefaultMilestones = { "Initiation", "Planning", "Execution", "Closure" };
+  26: private readonly ConcurrentDictionary<string, ProgramEntity> _programs = new();
+  27: private readonly ConcurrentDictionary<string, FanoutSubscription> _fanout = new();
+  28: private readonly List<PmoAuditEntryDto> _globalAudit = new();
+  306: private async Task<(bool valid, List<string> blockers, List<string> checks)> ValidateInternalAsync(ProgramEntity e, CancellationToken ct)
+  422: public List<string> Milestones { get; set; } = new();
+  428: public List<string> EligibleApprovers { get; set; } = new();
+  443: public List<string> EventTypes { get; set; } = new();
+=== KoreCRM.Module :: KoreCRM.Module\Services\KoreCRMService.cs
+  12: private readonly ConcurrentDictionary<string, ContactEntity> _contacts = new();
+  15: private readonly ConcurrentDictionary<string, RelationshipEntity> _relationships = new();
+  16: private readonly ConcurrentDictionary<string, BeneficiaryLinkEntity> _beneficiaryLinks = new();
+  17: private readonly List<AuditEntry> _auditTrail = new();
+  323: List<InteractionEntity> snapshot;
+  369: List<NoteEntity> noteSnapshot;
+  479: List<InteractionEntity> intSnapshot;
+  488: List<NoteEntity> noteSnap;
+  571: public List<string> Tags { get; set; } = new();
+=== KoreCardGateway.Module :: KoreCardGateway.Module\Services\AiEnhancedCardGateway.cs
+  20: private readonly ConcurrentDictionary<string, NetworkPerformanceMetrics> _networkMetrics;
+  274: public List<string> Factors { get; set; } = new();
+=== KoreCardGateway.Module :: KoreCardGateway.Module\Services\CardNetworkLickAuthenticationService.cs
+  63: public List<CardNetworkLickSignature> AllSignatures { get; set; } = new();
+  92: public Dictionary<string, string> ToDictionary()
+  153: private static readonly Dictionary<CardNetworkLickLevel, string> LickVariantNames = new()
+=== KorePraetor.Module :: KorePraetor.Module\Models\DuressState.cs
+  32: private static readonly Dictionary<DuressState, IReadOnlySet<DuressState>> _allowed = new()
+=== KoreS2SIBAN.Module :: KoreS2SIBAN.Module\Services\IBANValidationService.cs
+  25: private static readonly Dictionary<char, string> AlphaMap = new()
+=== KoreSshDelivery.Module :: KoreSshDelivery.Module\Services\SshDeliveryService.cs
+  19: private readonly ConcurrentDictionary<string, SshDeliveryRecord> _deliveryRecords = new();
+  20: private readonly ConcurrentDictionary<string, SshHostProfile> _hostProfiles = new();
+  391: public async Task<(bool Success, List<RemoteDirectoryEntry> Entries, string? ErrorMessage)> ListRemoteDirectoryAsync(SshConnectionConfig connection, string remo
+  608: public Task<SshHostProfile> CreateHostProfileAsync(string name, string host, int port, string username, string authMethod, string? keyVaultSecretName, string de
+  624: public Task<(List<SshHostProfile> Profiles, int TotalCount)> ListHostProfilesAsync(int pageSize, string? pageToken)
+  775: private List<RemoteDirectoryEntry> ListDirectory(SftpClient client, string path, bool recursive, string? pattern)
+=== LAURA.Module :: LAURA.Module\Services\LauraServices.cs
+  17: Task TriggerRulesForEventAsync(string eventType, IDictionary<string, string> eventData, CancellationToken ct);
+  23: Task<string> InvokeServiceAsync(string targetService, string endpoint, IDictionary<string, string> parameters, CancellationToken ct);
+  36: private readonly ConcurrentDictionary<string, WorkflowDefinition> _workflows = new();
+  37: private readonly ConcurrentDictionary<string, WorkflowExecutionResult> _executions = new();
+  140: private readonly ConcurrentBag<AutomationRule> _rules = new();
+  156: public async Task TriggerRulesForEventAsync(string eventType, IDictionary<string, string> eventData, CancellationToken ct)
+  180: private readonly ConcurrentBag<NotificationEvent> _log = new();
+=== MessagingRail.Adapters.Module :: MessagingRail.Adapters.Module\Services\MessagingRailObApiGatewayService.cs
+  23: private static readonly JsonSerializerOptions JsonOptions = new()
+  29: private static readonly Dictionary<string, string> RailConfigKeys =
+=== One.KoreNet.Module :: One.KoreNet.Module\Auth\M365SsoEndpoints.cs
+  178: private static List<Claim> ParseIdToken(string idToken)
+=== Quest.Module :: Quest.Module\Services\InMemoryQuestTrainingAttestationStore.cs
+  16: private readonly ConcurrentDictionary<(string Candidate, string Scenario), TrainingAttestation> _attestations = new();
+  46: IReadOnlyList<TrainingAttestation> snapshot = _attestations
+=== Quest.Module :: Quest.Module\Services\KoreChainQuestTrainingAttestationStore.cs
+  27: private static readonly JsonSerializerOptions CanonicalJsonOptions = new()
+  35: private readonly ConcurrentDictionary<(string Candidate, string Scenario), TrainingAttestation> _projection = new();
+  96: IReadOnlyList<TrainingAttestation> snapshot = _projection
+=== SignalR.Integration.Module :: SignalR.Integration.Module\Services\SignalRService.cs
+  9: private readonly ConcurrentDictionary<string, ConnectedClient> _connections = new();
+  11: private readonly ConcurrentDictionary<string, HubGroup> _groups = new();
+=== SmartContractDeployment.Module :: SmartContractDeployment.Module\Services\SmartContractDeploymentService.cs
+  33: private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
+  34: private static readonly string[] ContractTypes = { "ERC20", "ERC721", "ERC1155", "Escrow", "Bridge", "FlashLoan", "FlashMint", "AtomicSwap", "Governance", "Stak
+  97: private static readonly SemaphoreSlim _deploySemaphore = new(20, 20);
+=== SniffSniff.Module :: SniffSniff.Module\Services\SniffSniffService.cs
+  19: private readonly ConcurrentDictionary<string, TraceRecord> _traces = new();
+  20: private readonly ConcurrentDictionary<string, SpanRecord> _spans = new();
+  21: private readonly ConcurrentDictionary<string, RouteTrace> _routes = new();
+  22: private readonly ConcurrentDictionary<string, AlertRecord> _alerts = new();
+  233: public record TraceRecord(string TraceId, string ServiceName, string OperationName, string Status, DateTime StartTime, DateTime? EndTime, List<string> SpanIds);
+  234: public record SpanRecord(string SpanId, string TraceId, string? ParentSpanId, string OperationName, string Status, DateTime StartTime, DateTime? EndTime, List<S
+  236: public record RouteTrace(string RouteId, string RouteName, string SourceService, string DestinationService, string Status, DateTime CreatedAt, List<string> Hops
+=== SovereignGlobal.Module :: SovereignGlobal.Module\Services\SovereignGlobalServices.cs
+  38: private readonly ConcurrentDictionary<string, UnResolution> _resolutions = new();
+  70: private readonly ConcurrentDictionary<string, ImfDebtRecord> _records = new();
+  93: private readonly ConcurrentDictionary<string, BisAlignment> _alignments = new();
+  123: private readonly ConcurrentDictionary<string, CentralBankInteropRequest> _requests = new();
+=== Supersonic.Module :: Supersonic.Module\Services\SupersonicService.cs
+  33: private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
+=== Teams.Integration.Module :: Teams.Integration.Module\Controllers\TeamsWebhookController.cs
+  315: IReadOnlyList<TeamsCaseDto> cases;
+  445: private static string BuildCommandSummary(BotCommand command, List<TeamsMessageAttachmentDto> attachments)
+  460: private static List<TeamsMessageAttachmentDto> ExtractAttachments(JsonElement activity)
+=== TokenLaunch.Module :: TokenLaunch.Module\Services\TokenLaunchService.cs
+  33: private static readonly string[] SupportedChains = { "ethereum", "bitcoin", "tron", "polygon", "bsc", "avalanche", "arbitrum", "optimism", "base", "solana" };
+  151: private static decimal? ReadDecimal(Dictionary<string, object> d, string key)
+  153: private static int? ReadInt(Dictionary<string, object> d, string key)
+  155: private static DateTime? ReadDate(Dictionary<string, object> d, string key)
+=== Tokenization.Module :: Tokenization.Module\Services\TokenizationService.cs
+  25: private readonly ConcurrentDictionary<string, TokenState> _tokens = new();
+  26: private readonly ConcurrentDictionary<string, FractionState> _fractions = new(); // key: parent tokenId
+  27: private readonly ConcurrentDictionary<string, CustodyInfo> _custody = new();
+  28: private readonly ConcurrentDictionary<string, ContractInfo> _contracts = new();
+  431: public ConcurrentDictionary<string, decimal> Balances { get; } = new();
+  432: public ConcurrentDictionary<string, DateTime> AcquiredAt { get; } = new();
+  433: public ConcurrentDictionary<string, DateTime> LastTransferAt { get; } = new();
+  445: private readonly HashSet<string> _whitelist = new();
+  446: private readonly List<TransferRecord> _transfers = new();
+  447: private readonly List<ValuationHistory> _valuationHistory = new();
+  452: public List<string> WhitelistSnapshot() { lock (_lock) return _whitelist.ToList(); }
+  455: public List<TransferRecord> TransfersSnapshot(int limit) { lock (_lock) return _transfers.OrderByDescending(t => t.Timestamp).Take(limit).ToList(); }
+=== Treaty.Module :: Treaty.Module\Services\TreatyServices.cs
+  33: private readonly ConcurrentDictionary<string, TreatyRecord> _treaties = new();
+  91: private readonly ConcurrentDictionary<string, TreatyEnforcementRequest> _enforcements = new();
+  117: private readonly ConcurrentBag<TreatyAuditEvent> _events = new();
+=== UBI.Module :: UBI.Module\Services\UbiServices.cs
+  31: private readonly ConcurrentDictionary<string, UbiRecipient> _recipients = new();
+  66: private readonly ConcurrentDictionary<string, DistributionCycle> _cycles = new();
+  67: private readonly ConcurrentBag<UbiDisbursement> _disbursements = new();
+  132: private readonly ConcurrentDictionary<string, UbiContract> _contracts = new();
+=== UCC.Module :: UCC.Module\Services\UCCDeedService.cs
+  15: private static readonly ConcurrentDictionary<string, UCCDeedOfAssignment> _deeds = new();
+=== UFG.Module :: UFG.Module\Services\UFGService.cs
+  21: private readonly ConcurrentDictionary<string, PaymentRail> _rails = new();
+  22: private readonly ConcurrentDictionary<string, RailStatus> _railStatus = new();
+  23: private readonly ConcurrentDictionary<string, ExchangeRate> _rates = new(); // key: FROM/TO
+  24: private readonly ConcurrentDictionary<string, CorrespondentBank> _banks = new();
+  30: private readonly ConcurrentDictionary<string, GatewayTransactionInternal> _transactions = new();
+  31: private readonly ConcurrentDictionary<string, CrossBorderInternal> _crossBorder = new();
+  32: private readonly ConcurrentDictionary<string, SettlementInternal> _settlements = new();
+  33: private readonly ConcurrentDictionary<string, FXQuoteInternal> _fxQuotes = new();
+  34: private readonly ConcurrentDictionary<string, GatewayAlert> _alerts = new();
+  565: private List<PaymentLeg> BuildCorrespondentPath(string src, string dst, string currency)
+  657: private static List<SettlementWindow> BuildSettlementWindows(string railId)
+  670: DateTime InitiatedAt, DateTime? CompletedAt, List<StatusUpdate> Updates);
+=== UMA.Module :: UMA.Module\Models\FiatUMAModels.cs
+  73: public required List<string> SupportedCurrencies { get; init; }
+  175: public static readonly List<string> SupportedCurrencies = new()
+  180: public static readonly Dictionary<string, string> CurrencySymbols = new()
+  205: public List<string> SupportedCurrencies { get; init; } = new();
+  213: public static readonly FiatBankInfo FNB = new()
+  223: public static readonly FiatBankInfo ABSA = new()
+  233: public static readonly FiatBankInfo StandardBank = new()
+  243: public static readonly FiatBankInfo Nedbank = new()
+  253: public static readonly FiatBankInfo Capitec = new()
+  263: public static readonly FiatBankInfo Investec = new()
+=== UniversalBridges.Module :: UniversalBridges.Module\Services\UniversalBridgeTopologyService.cs
+  287: RouteHopDto hop, string assetSymbol, decimal amount, List<string> blocking)
+  414: IReadOnlyList<NetworkLinkDto> links, bool activeOnly)
+  451: private static List<UniversalRouteDto> EnumeratePaths(
+  500: private static string TerminalNetwork(string start, IReadOnlyList<NetworkLinkDto> path)
+  511: private static HashSet<string> VisitedNetworks(string start, IReadOnlyList<NetworkLinkDto> path)
+  524: private static UniversalRouteDto BuildRoute(string from, string to, IReadOnlyList<NetworkLinkDto> path)
+  550: private static string DeriveRouteId(string from, string to, IReadOnlyList<NetworkLinkDto> path)
+=== src/Explorer.ApiGateway :: src\Explorer.ApiGateway\Program.cs
+  68: // ── In-memory EVM state registries ──────────────────────────────────────────
+  74: // monotonically increasing block counter (in-memory, starts at 0)
+  78: // POST /internal/tx — register a transaction into the in-memory index
+  157: List<EtherscanTx> snapshot;
+  163: ConcurrentDictionary<(string contract, string holder), string> balances)
+=== src/Kore.ISO20022 :: src\Kore.ISO20022\Services\UetrService.cs
+  18: private readonly ConcurrentDictionary<Guid, UetrRegistration> _registrations = new();
+=== src/KoreNet.Activation :: src\KoreNet.Activation\Models\ActivationModels.cs
+  32: public Dictionary<string, object> Metadata { get; set; } = new();
+  45: public Dictionary<string, object> Metadata { get; set; } = new();
+  99: private static readonly Dictionary<ActivationState, List<ActivationState>> ValidTransitions = new()
+  113: public static List<ActivationState> GetValidTargetStates(ActivationState from)
+=== src/KoreNet.Api.Client :: src\KoreNet.Api.Client\Whitelist\InMemoryWhitelistService.cs
+  7: /// Thread-safe in-memory whitelist backed by a hash set.
+  12: private readonly ConcurrentDictionary<string, WhitelistEntry> _entries = new(StringComparer.OrdinalIgnoreCase);
+=== src/KoreNet.Config :: src\KoreNet.Config\Services\BankAccountRegistry.cs
+  16: private readonly ConcurrentDictionary<string, BankAccountProfile> _profilesByCode = new(StringComparer.OrdinalIgnoreCase);
+  17: private readonly ConcurrentDictionary<string, BankAccountProfile> _profilesBySwift = new(StringComparer.OrdinalIgnoreCase);
+  18: private readonly ConcurrentDictionary<string, LedgerAccountConfig> _accountsById = new(StringComparer.OrdinalIgnoreCase);
+  115: public IReadOnlyList<BankAccountProfile> GetAllProfiles()
+  138: public IReadOnlyList<BankAccountProfile> GetByCurrency(string currency)
+  149: public IReadOnlyList<BankAccountProfile> GetByLedgerModelType(string ledgerModelType)
+  169: public IReadOnlyList<LedgerAccountConfig> GetAccountsByClass(string accountClass)
+  180: public IReadOnlyList<LedgerAccountConfig> GetAccountsByType(string accountType)
+=== src/KoreNet.Config :: src\KoreNet.Config\Services\BankProfileRegistry.cs
+  16: private readonly ConcurrentDictionary<string, BankProfile> _profilesByCode = new(StringComparer.OrdinalIgnoreCase);
+  17: private readonly ConcurrentDictionary<string, BankProfile> _profilesBySwift = new(StringComparer.OrdinalIgnoreCase);
+  106: public IReadOnlyList<BankProfile> GetAllProfiles()
+  129: public IReadOnlyList<BankProfile> GetByRegion(string region)
+  140: public IReadOnlyList<BankProfile> GetByCountry(string countryCode)
+=== src/KoreNet.Messaging :: src\KoreNet.Messaging\Redis\RedisEventBus.cs
+  24: private readonly ConcurrentDictionary<string, ChannelMessageQueue> _subscriptions = new();
+=== src/KoreNet.Messaging :: src\KoreNet.Messaging\ServiceBus\ServiceBusEventBus.cs
+  18: private readonly ConcurrentDictionary<string, ServiceBusSender> _senders = new();
+  19: private readonly ConcurrentDictionary<string, ServiceBusProcessor> _processors = new();
+  356: public List<string> SubscribeOnStartup { get; set; } = new();
+=== src/KoreNet.Observability :: src\KoreNet.Observability\Metrics\KoreNetMetrics.cs
+  23: private readonly ConcurrentDictionary<string, double> _gaugeValues = new();
+=== src/KoreNet.Ops.Workers :: src\KoreNet.Ops.Workers\UvReconcilerWorker.cs
+  26: private static readonly JsonSerializerOptions JsonOptions = new()
+  166: private static List<UvVisibilityState> GetStateChain(UvVisibilityState target)
+  194: public required List<EvidenceItemDto> EvidenceItems { get; init; }
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Cognitive\CognitivePlane.cs
+  13: private static readonly TruthClassification[] CognitiveOnly =
+  39: IReadOnlyList<ModelGovernanceRecord> All { get; }
+  45: private readonly ConcurrentDictionary<string, ModelGovernanceRecord> _models = new();
+  49: public IReadOnlyList<ModelGovernanceRecord> All => _models.Values.ToArray();
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Cognitive\KoreCognitiveFeedbackFabric.cs
+  26: IReadOnlyList<CognitiveAssessment> AssessmentsFor(string koreId);
+  75: public IReadOnlyList<CognitiveAssessment> AssessmentsFor(string koreId)
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Entanglement\KoreEntanglementFabric.cs
+  36: private readonly ConcurrentDictionary<string, EntanglementRecord> _entanglements = new();
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Genesis\KoreInformationGenesisFabric.cs
+  37: private readonly ConcurrentDictionary<string, GenesisRecord> _records = new();
+  39: private readonly ConcurrentDictionary<string, string> _chainTip = new(); // koreId -> last record hash
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Identity\KoreIdFacetRegistry.cs
+  14: /// In-memory reference implementation; hosts may swap a durable store behind the
+  32: private readonly ConcurrentDictionary<string, string> _koreIds = new(); // koreId -> subjectType
+  33: private readonly ConcurrentDictionary<string, KoreIdFacet> _facets = new();
+  34: private readonly ConcurrentDictionary<(KoreIdFacetType, string), string> _facetIndex = new(); // (type,value) -> koreId
+  36: private readonly ConcurrentDictionary<(string, string), KoreIdAlias> _aliases = new(); // (canonical,scope) -> alias
+  37: private readonly ConcurrentDictionary<string, KoreIdAlias> _aliasIndex = new(); // aliasId -> alias
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Passport\KorePassportPolicyEngine.cs
+  35: public IReadOnlyList<KoreIdFacet> DisclosedFacets { get; init; } = Array.Empty<KoreIdFacet>();
+  36: public IReadOnlyList<KoreIdFacetType> DeniedFacetTypes { get; init; } = Array.Empty<KoreIdFacetType>();
+  54: IReadOnlyList<KorePassportDisclosureDecision> AccessEvidence { get; }
+  63: private readonly ConcurrentBag<KorePassportDisclosureDecision> _evidence = new();
+  66: private static readonly ISet<KoreIdFacetType> PublicFacets = new HashSet<KoreIdFacetType>
+  72: private static readonly TimeSpan DefaultRetention = TimeSpan.FromDays(30);
+  86: public IReadOnlyList<KorePassportDisclosureDecision> AccessEvidence => _evidence.ToArray();
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Presence\KoreObservabilityFabric.cs
+  52: private static readonly IReadOnlyDictionary<ObserverClass, ISet<KoreIdFacetType>> ObserverFacetProfiles =
+=== src/KoreNet.Qgm :: src\KoreNet.Qgm\Presence\KorePresenceFabric.cs
+  30: private readonly ConcurrentDictionary<(string, PresenceKind), PresenceRecord> _presence = new();
+=== src/KoreNet.Recognition :: src\KoreNet.Recognition\Engines\LedgerMappingEngine.cs
+  46: List<LedgerMappingEntry> mappings,
+  62: private readonly Dictionary<string, LedgerMappingEntry> _mappings;
+  65: private static readonly Dictionary<string, string> _glCodePrefixes = new()
+  78: private static readonly Dictionary<string, string> _currencySuffixes = new()
+  143: // FAIL-CLOSED: the mapping is only held in-memory here; no confirmed external
+  246: // FAIL-CLOSED: an in-memory update is not a confirmed external ledger sync; mark the
+  321: List<LedgerMappingEntry> mappings,
+=== src/KoreNet.Recognition :: src\KoreNet.Recognition\Engines\OpsPostingInstructionGenerator.cs
+  25: List<OpsPostingInstructionRequest> requests,
+  33: List<OpsPostingInstruction> instructions,
+  55: private static readonly Dictionary<string, BankOpsProfile> _bankOpsProfiles = new()
+  389: List<OpsPostingInstructionRequest> requests,
+  477: List<OpsPostingInstruction> instructions,
+  765: private List<string> DetermineRequiredApprovals(string executionFlag, decimal amount)
+  824: public List<string> SupportedOperations { get; set; } = new();
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\AmendmentEngine.cs
+  49: private readonly ConcurrentDictionary<string, AmendmentProposal> _proposals;
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\ConstitutionalEngine.cs
+  50: List<string> linkedArticleIds,
+  58: private readonly ConcurrentDictionary<string, ConstitutionalArticle> _articles;
+  245: List<string> linkedArticleIds,
+  306: private string ComputeManifestHash(List<ConstitutionalArticle> articles)
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\GenesisGlobalAuditEngine.cs
+  36: private readonly ConcurrentDictionary<string, GenesisAuditResult> _auditHistory;
+  42: private static readonly List<string> LickVariants = new()
+  48: private static readonly List<string> AuditDomains = new()
+  57: private static readonly List<string> ComplianceFrameworks = new()
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\MonetaryGuardrailEngine.cs
+  24: List<MonetaryGuardrail> GetAllGuardrails();
+  26: List<CanonBlock> ScanForViolations(string content);
+  40: private readonly ConcurrentDictionary<string, MonetaryGuardrail> _guardrails;
+  41: private readonly ConcurrentBag<CanonBlock> _canonBlocks;
+  43: private static readonly List<GuardrailPattern> _enforcementPatterns = new()
+  158: public List<MonetaryGuardrail> GetAllGuardrails()
+  163: public List<CanonBlock> ScanForViolations(string content)
+  302: public List<string> Patterns { get; set; } = new();
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\SovereignExemptionEngine.cs
+  50: private readonly ConcurrentDictionary<string, SovereignExemption> _exemptions;
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\SovereignMonitoringEngine.cs
+  30: private readonly ConcurrentDictionary<string, SovereignModuleHealth> _moduleHealthMap;
+  36: private static readonly List<string> MonitoredModules = new()
+  51: private static readonly List<string> SentinelTriggerConditions = new()
+  60: private static readonly List<string> LickVariants = new()
+=== src/KoreNet.Sovereign :: src\KoreNet.Sovereign\Engines\SovereignOrchestrationEngine.cs
+  17: Task<SovereignOrchestrationResult> OrchestrateFullEcosystemCrossIntegrationAsync(string operation, Dictionary<string, object> parameters, CancellationToken ct =
+  20: Task<SovereignOrchestrationResult> OrchestrateConstitutionalValidationAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  21: Task<SovereignOrchestrationResult> OrchestrateTerritorialRecognitionAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  22: Task<SovereignOrchestrationResult> OrchestrateTreasuryGrantAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  23: Task<SovereignOrchestrationResult> OrchestrateBlockchainEscrowIntegrationAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  24: Task<SovereignOrchestrationResult> OrchestrateKoreNationPassportAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  25: Task<SovereignOrchestrationResult> OrchestrateQuantumMeshSyncAsync(Dictionary<string, object> parameters, CancellationToken ct = default);
+  43: private static readonly List<string> AllKoreNetModules = new()
+  74: private static readonly List<string> LickVariants = new()
+  80: private static readonly Dictionary<string, int> IntegrationLevels = new()
+  89: private static readonly List<string> BlockchainNetworks = new()
+  96: private static readonly List<string> SettlementRails = new()
+=== src/KoreNet.Territorial :: src\KoreNet.Territorial\Engines\RecognitionEscalationEngine.cs
+  41: private static readonly List<DiplomaticPrinciple> _governingPrinciples = new()
+  151: private List<RecognitionMilestone> GenerateMilestones(DateTime baseline)
+  168: private List<RecognitionMilestone> CreatePhase1Milestones(DateTime baseline, ref int seq)
+  195: private List<RecognitionMilestone> CreatePhase2Milestones(DateTime baseline, ref int seq)
+  215: private List<RecognitionMilestone> CreatePhase3Milestones(DateTime baseline, ref int seq)
+  235: private List<RecognitionMilestone> CreatePhase4Milestones(DateTime baseline, ref int seq)
+  255: private List<RecognitionMilestone> CreatePhase5Milestones(DateTime baseline, ref int seq)
+  268: private List<RecognitionMilestone> CreatePhase6Milestones(DateTime baseline, ref int seq)
+  281: private List<RecognitionMilestone> CreatePhase7Milestones(DateTime baseline, ref int seq)
+  294: private List<RecognitionMilestone> CreatePhase8Milestones(DateTime baseline, ref int seq)
+  312: List<string> objectives,
+  313: List<string> deliverables,
+=== src/KoreNet.Territorial :: src\KoreNet.Territorial\Engines\TerritorialEngine.cs
+  22: List<string> prerequisites,
+  57: private readonly ConcurrentDictionary<string, AcquisitionPathway> _pathways;
+  58: private readonly ConcurrentDictionary<string, ConflictOfLawRule> _conflictRules;
+  77: List<string> prerequisites,
+=== src/KoreNet.Territorial :: src\KoreNet.Territorial\Engines\TreatyTemplateEngine.cs
+  36: private readonly ConcurrentDictionary<string, TreatyTemplate> _templates;
+=== src/KoreNet.TreasuryGrant :: src\KoreNet.TreasuryGrant\Engines\AllocationSegmentationEngine.cs
+  53: private readonly ConcurrentDictionary<string, AllocationBudget> _budgets;
+  54: private readonly ConcurrentDictionary<string, string> _periodToBudgetMap;
+  56: private static readonly Dictionary<AllocationSegment, double> DefaultPercentages = new()
+=== src/KoreNet.TreasuryGrant :: src\KoreNet.TreasuryGrant\Engines\CostOfCapitalEngine.cs
+  51: private readonly ConcurrentDictionary<string, CostOfCapitalResult> _calculations;
+=== src/KoreNet.TreasuryGrant :: src\KoreNet.TreasuryGrant\Engines\DevelopmentGrantEngine.cs
+  57: List<string> deliverables,
+  85: private readonly ConcurrentDictionary<string, Grant> _grants;
+  240: List<string> deliverables,
+=== src/KoreNet.Verification :: src\KoreNet.Verification\Clients\SwiftBicClient.cs
+  38: private static readonly Dictionary<string, KnownBicEntry> KnownBicDirectory = new(StringComparer.OrdinalIgnoreCase)
+  89: private static readonly HashSet<string> ValidCountryCodes = new(StringComparer.OrdinalIgnoreCase)
+  237: public List<SwiftBicRecord> SearchByInstitutionName(string institutionName)
+=== src/Liquidity.Oracle :: src\Liquidity.Oracle\Adapters\LiquidityAdapters.cs
+  62: /// In-memory wallet balance registry.
+  66: private static readonly ConcurrentDictionary<string, LiquidityPosition> _registry = new();
+  76: /// Register (or update) a known wallet position in the in-memory registry.
+  105: /// <summary>In-memory bridge inventory registry. Key: "{net}/{asset}" (lower-case).</summary>
+  106: private static readonly ConcurrentDictionary<string, LiquidityPosition> _registry = new();
+  137: /// In-memory mint cap registry. Key: "{net}/{asset}" (lower-case).
+  140: private static readonly ConcurrentDictionary<string, decimal> _caps = new();
+  171: /// In-memory KBTC reserve registry. Key: "{net}/{asset}" (lower-case).
+  174: private static readonly ConcurrentDictionary<string, decimal> _reserves = new();
+=== src/Settlement.RoutePlanner :: src\Settlement.RoutePlanner\Policies\BuiltInPolicies.cs
+  19: IReadOnlyList<RouteCandidate> candidates,
+  41: private static readonly HashSet<string> RestrictedRails =
+  46: IReadOnlyList<RouteCandidate> candidates,
+  74: IReadOnlyList<RouteCandidate> candidates,

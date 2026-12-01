@@ -1,6 +1,6 @@
 """Payment Bilateral Agreement - Round 33 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class BilateralAgreement:
 class PaymentBilateralAgreement:
     """Manages payment bilateral agreement."""
     def __init__(self) -> None:
-        self._store: Dict[str, BilateralAgreement] = {}
+        self._store = ScaffoldSharedDict("payment-bilateral-agreement", BilateralAgreement)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, party_a: str = "", party_b: str = "", agreement_type: str = "", effective_date: str = "", expiry_date: str = "", status: str = "", tenant_id: str = "") -> BilateralAgreement:
         item = BilateralAgreement(party_a=party_a, party_b=party_b, agreement_type=agreement_type, effective_date=effective_date, expiry_date=expiry_date, status=status, tenant_id=tenant_id)

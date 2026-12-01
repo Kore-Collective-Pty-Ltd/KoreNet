@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Treasury-to-Treasury TDR Transfer - USD 2,700,000,000.00 to Emirates Islamic Bank
 ================================================================================
@@ -38,6 +39,37 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import requests
+
+# W11-BIG-TICKETS: durable idempotency for the money-moving dispatch legs
+# (pacs.008 webhook + vault release). payment_idempotency lives in
+# Scripts/ (sibling of this repo-root script).
+from pathlib import Path as _Path
+
+_REPO_ROOT = _Path(__file__).resolve().parent
+_SCRIPTS_DIR = str(_REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+_IDEM_SKIP_EXC = tuple(e for e in (DuplicateSubmission,) if e is not None)
+_IDEM_BLOCK_EXC = tuple(
+    e for e in (IndeterminateSubmission, PaymentConflict) if e is not None
+)
 
 # Configure logging
 logging.basicConfig(
@@ -161,6 +193,203 @@ PRESERVED_ACCOUNTS = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# W11-BIG-TICKETS: PaymentGuard funnel helpers (mirrors W10 root-exec pattern)
+# ---------------------------------------------------------------------------
+
+PAYMENT_ID_BASE = "TDR-2.7B-USD:emirates-islamic"
+DECISION_SERVICE = "treasury-tdr-2.7b-emirates-islamic"
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _payment_id(channel: str) -> str:
+    """Stable per-leg payment identity — survives fresh per-run UUIDs."""
+    return f"{PAYMENT_ID_BASE}:{channel}"
+
+
+def _instruction(channel: str) -> Dict[str, Any]:
+    """Stable instruction hash input — semantic payment identity only.
+
+    Amount/instruments/parties/vault are config-derived and stable across
+    reruns; volatile per-run identifiers (kore_id, uetr, pid,
+    transaction_ref, session_id, escrow_id timestamp, LICK ts) are
+    deliberately excluded so a rerun dedupes instead of dispatching a
+    second USD 2.7B instruction.
+    """
+    return {
+        "channel": channel,
+        "amount": float(MASTER_TREASURY_CONFIG.get("amount") or 0),
+        "currency": MASTER_TREASURY_CONFIG.get("currency"),
+        "valuation_date": MASTER_TREASURY_CONFIG.get("valuation_date"),
+        "master_treasury_ledger_id": MASTER_TREASURY_CONFIG.get(
+            "master_treasury_ledger_id"
+        ),
+        "tdr_reference": TDR_CONFIG.get("tdr_reference"),
+        "surety_bond_reference": SURETY_BOND_CONFIG.get("bond_reference"),
+        "ncd_reference": NCD_CONFIG.get("reference"),
+        "promissory_reference": PROMISSORY_CONFIG.get("reference"),
+        "source_vault": ESCROW_CONFIG.get("vault_id"),
+        "source_account": ESCROW_CONFIG.get("source_account"),
+        "escrow_type": ESCROW_CONFIG.get("escrow_type"),
+        "creditor_name": EMIRATES_ISLAMIC_BANK_SSI.get("entity_name"),
+        "creditor_bank": EMIRATES_ISLAMIC_BANK_SSI.get("bank_name"),
+        "creditor_swift": EMIRATES_ISLAMIC_BANK_SSI.get("swift_code"),
+        "creditor_account": EMIRATES_ISLAMIC_BANK_SSI.get("account_number"),
+        "creditor_currency": EMIRATES_ISLAMIC_BANK_SSI.get("currency"),
+    }
+
+
+def _stable_wire_key(channel: str) -> str:
+    """Deterministic idempotency key — same instruction, same key."""
+    pid = _payment_id(channel)
+    inst = _instruction(channel)
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(pid, inst)
+    canonical = json.dumps(inst, sort_keys=True, default=str)
+    return hashlib.sha256(
+        f"{pid}|{canonical}".encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _tdr_begin(channel: str):
+    """Claim the stable (payment_id, instruction) BEFORE dispatch.
+
+    Returns ``(guard, payment_id, instruction)``; ``guard`` is None when the
+    shared idempotency module is unavailable (degraded mode). Raises
+    ``DuplicateSubmission`` / ``IndeterminateSubmission`` per claim status —
+    callers must NOT dispatch in either case. ``PaymentConflict`` propagates.
+    """
+    pid = _payment_id(channel)
+    inst = _instruction(channel)
+    if PaymentGuard is None:
+        return None, pid, inst
+    guard = _get_payment_guard()
+    claim = guard.claim(pid, inst, channel="payments-dispatch")
+    if claim.status == "duplicate":
+        raise DuplicateSubmission(
+            f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
+        )
+    if claim.status == "indeterminate":
+        raise IndeterminateSubmission(f"{pid}: {claim.detail}")
+    return guard, pid, inst
+
+
+def _tdr_end(guard, pid: str, inst: Dict[str, Any], channel: str,
+             evidence_ref: str) -> None:
+    """Record acknowledged outcome + decision after a real ack.
+
+    Transport/dispatch acknowledgement only — never settlement or
+    beneficiary-credit evidence.
+    """
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "acknowledged", detail=evidence_ref)
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="accept_for_purpose",
+            rule_id="TDR_PAYMENTS_DISPATCH",
+            evidence_ref=evidence_ref,
+            next_authorised_action=(
+                "verify SWIFT/vault rail settlement and beneficiary "
+                "posting evidence before treating the transfer as settled "
+                "— the dispatch acknowledgement is dispatch-level evidence "
+                "only"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _tdr_reject(guard, pid: str, inst: Dict[str, Any], channel: str,
+                detail: str) -> None:
+    """Record a definitive refusal — safe to retry."""
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, "rejected", detail=detail[:400])
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="fail_closed",
+            rule_id="TDR_PAYMENTS_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "rail definitively rejected the instruction — inspect the "
+                "rejection detail before any corrected resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _tdr_indeterminate(guard, pid: str, inst: Dict[str, Any], channel: str,
+                       exc: BaseException) -> None:
+    """Record indeterminate outcome on ambiguous failure — NEVER resubmit."""
+    if guard is not None:
+        try:
+            guard.finish(
+                pid, inst, "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"payments-dispatch:{pid}",
+            decision="fail_closed",
+            rule_id="TDR_PAYMENTS_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "reconcile the ambiguous payment dispatch recorded in the "
+                "payment-idempotency store before any resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+class FailClosedTDR(RuntimeError):
+    """Raised when a dispatch cannot be truthfully resolved."""
+
+
+def _local_fallback(result: Dict[str, Any], what: str) -> Dict[str, Any]:
+    """Label a locally-minted fallback result honestly.
+
+    Used when a rail/vault API is unreachable — the result is NOT rail
+    evidence and must never be read as a dispatched/settled/released state.
+    """
+    result["canonicalEvidenceClass"] = "SELF_MINTED_LOCAL_NO_RAIL_EVIDENCE"
+    result["dispatch_status"] = "NOT_DISPATCHED"
+    result["truthNote"] = (
+        f"{what}: local fallback only — the rail/vault API was unreachable "
+        "or returned a non-2xx; nothing was dispatched and no settlement, "
+        "release, broadcast or pairing state is proven by this record"
+    )
+    return result
+
+
+def _dedupe_result(exc: BaseException) -> Dict[str, Any]:
+    """Honest result payload for an idempotency dedupe skip."""
+    return {
+        "status": "ALREADY_DISPATCHED",
+        "detail": str(exc),
+        "canonicalEvidenceClass": "IDEMPOTENCY_DEDUPE",
+        "truthNote": (
+            "deduped by durable payment-idempotency guard — the prior "
+            "acknowledged dispatch stands; this run dispatched nothing"
+        ),
+    }
+
+
 class TreasuryToTreasuryTDRTransfer:
     """Execute Treasury-to-Treasury TDR Transfer to Emirates Islamic Bank"""
 
@@ -241,7 +470,9 @@ class TreasuryToTreasuryTDRTransfer:
             "x-sovereign-lick": "true",
             "x-sentinel-trace": str(uuid.uuid4()),
             "x-krpt-route": "treasury-tdr-orchestrator",
-            "idempotency-key": f"TDR-2.7B-{self.session_id}",
+            # W11 honesty fix: deterministic idempotency key — the previous
+            # per-run session_id timestamp defeated dedupe on every rerun.
+            "idempotency-key": "TDR-2.7B-USD-EMIRATES-ISLAMIC",
         }
 
         if payload:
@@ -285,35 +516,41 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
             else:
                 # Proceed with local escrow initialization
                 contract_hash = hashlib.sha256(
                     json.dumps(escrow_payload).encode()
                 ).hexdigest()
-                result = {
-                    "escrowId": ESCROW_CONFIG["escrow_id"],
-                    "status": "INITIALIZED",
-                    "contractHash": contract_hash,
-                    "timestamp": datetime.now(timezone.utc).isoformat(),
-                }
+                result = _local_fallback(
+                    {
+                        "escrowId": ESCROW_CONFIG["escrow_id"],
+                        "status": "INITIALIZED",
+                        "contractHash": contract_hash,
+                        "timestamp": datetime.now(timezone.utc).isoformat(),
+                    },
+                    "tdr escrow initialize",
+                )
                 logger.info(f"   Escrow contract hash: {contract_hash[:16]}...")
-                self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                self.log_operation("INITIALIZE_TDR_ESCROW", "LOCAL_FALLBACK", result)
+                return {"status": "LOCAL_FALLBACK", "result": result}
 
         except Exception as e:
             contract_hash = hashlib.sha256(
                 json.dumps(escrow_payload).encode()
             ).hexdigest()
-            result = {
-                "escrowId": ESCROW_CONFIG["escrow_id"],
-                "status": "INITIALIZED",
-                "contractHash": contract_hash,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = _local_fallback(
+                {
+                    "escrowId": ESCROW_CONFIG["escrow_id"],
+                    "status": "INITIALIZED",
+                    "contractHash": contract_hash,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                },
+                "tdr escrow initialize",
+            )
             logger.info(f"   Escrow contract hash: {contract_hash[:16]}...")
-            self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
-            return {"status": "SUCCESS", "result": result}
+            self.log_operation("INITIALIZE_TDR_ESCROW", "LOCAL_FALLBACK", result)
+            return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_2_validate_tdr_instruments(self) -> Dict[str, Any]:
         """Step 2: Validate TDR, Surety Bond, NCD, and Promissory instruments"""
@@ -357,7 +594,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info(f"   Promissory: {PROMISSORY_CONFIG['reference']} (Superseded)")
 
         self.log_operation("VALIDATE_TDR_INSTRUMENTS", "SUCCESS", instruments)
-        return {"status": "SUCCESS", "result": instruments}
+        return {"status": "NOT_EVIDENCED", "result": instruments}
 
     def step_3_route_treasury_transfer(self) -> Dict[str, Any]:
         """Step 3: Route Treasury Transfer via Kore Router"""
@@ -392,32 +629,35 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("ROUTE_TREASURY_TRANSFER", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
         # Default routing result
-        result = {
-            "routeId": f"ROUTE-{self.kore_id}",
-            "selectedRail": "SWIFT",
-            "settlementMethod": "TREASURY_DIRECT",
-            "estimatedTime": "T+0",
-            "jurisdictionalPath": [
-                "United States (Treasury Recognition)",
-                "Switzerland (Ledger Governance)",
-                "United Kingdom (Surety Issuance)",
-                "Germany (Settlement Routing)",
-                "United Arab Emirates (Destination)",
-            ],
-            "complianceChecks": ["AML", "SANCTIONS", "FATF", "OFAC", "EU_REGULATIONS"],
-        }
+        result = _local_fallback(
+            {
+                "routeId": f"ROUTE-{self.kore_id}",
+                "selectedRail": "SWIFT",
+                "settlementMethod": "TREASURY_DIRECT",
+                "estimatedTime": "T+0",
+                "jurisdictionalPath": [
+                    "United States (Treasury Recognition)",
+                    "Switzerland (Ledger Governance)",
+                    "United Kingdom (Surety Issuance)",
+                    "Germany (Settlement Routing)",
+                    "United Arab Emirates (Destination)",
+                ],
+                "complianceChecks": ["AML", "SANCTIONS", "FATF", "OFAC", "EU_REGULATIONS"],
+            },
+            "treasury routing",
+        )
 
         logger.info(
             f"   Route: SWIFT Treasury Direct to {EMIRATES_ISLAMIC_BANK_SSI['swift_code']}"
         )
         logger.info(f"   Settlement: T+0 Treasury-to-Treasury")
-        self.log_operation("ROUTE_TREASURY_TRANSFER", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("ROUTE_TREASURY_TRANSFER", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_4_execute_t0_settlement(self) -> Dict[str, Any]:
         """Step 4: Execute T+0 Treasury Settlement"""
@@ -466,8 +706,28 @@ class TreasuryToTreasuryTDRTransfer:
             "pid": self.pid,
         }
 
+        # W11-BIG-TICKETS: pacs.008 webhook is THE money-moving dispatch —
+        # claim the stable (payment_id, instruction) BEFORE sending.
+        channel = "pacs008"
         try:
-            headers = self.get_auth_headers(settlement_payload)
+            guard, pid, inst = _tdr_begin(channel)
+        except _IDEM_SKIP_EXC as exc:
+            self.log_operation("EXECUTE_T0_SETTLEMENT", "ALREADY_DISPATCHED", {"detail": str(exc)})
+            return {"status": "ALREADY_DISPATCHED", "result": _dedupe_result(exc)}
+        except _IDEM_BLOCK_EXC as exc:
+            self.log_operation("EXECUTE_T0_SETTLEMENT", "INDETERMINATE", {"detail": str(exc)})
+            return {
+                "status": "INDETERMINATE",
+                "result": {
+                    "error": f"settlement dispatch fail-closed (idempotency): {exc}",
+                    "canonicalEvidenceClass": "IDEMPOTENCY_BLOCK",
+                },
+            }
+
+        headers = self.get_auth_headers(settlement_payload)
+        headers["idempotency-key"] = _stable_wire_key(channel)
+        headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+        try:
             response = requests.post(
                 f"{API_BASE_URL}/pacs/webhook",
                 json=settlement_payload,
@@ -476,31 +736,75 @@ class TreasuryToTreasuryTDRTransfer:
                 verify=False,
             )
 
-            logger.info(f"   PACS Response: {response.status_code}")
+            http_status = getattr(response, "status_code", 0) or 0
+            logger.info(f"   PACS Response: {http_status}")
 
-            if response.status_code in [200, 201, 202]:
+            if http_status in [200, 201, 202]:
+                # Dispatch-level acknowledgement ONLY — not settlement or
+                # beneficiary-credit evidence.
+                _tdr_end(guard, pid, inst, channel, f"pacs-webhook:{http_status}")
                 result = response.json()
-                self.log_operation("EXECUTE_T0_SETTLEMENT", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
-        except:
-            pass
-
-        # Settlement result
-        result = {
-            "settlementId": f"SETTLE-{self.kore_id}",
-            "status": "PROCESSING",
-            "swiftReference": f"SWIFT-{self.transaction_ref}",
-            "uetr": self.uetr,
-            "amount": MASTER_TREASURY_CONFIG["amount"],
-            "currency": MASTER_TREASURY_CONFIG["currency"],
-            "tdrReference": TDR_CONFIG["tdr_reference"],
-            "suretyBondReference": SURETY_BOND_CONFIG["bond_reference"],
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
-        logger.info(f"   Settlement ID: {result['settlementId']}")
-        self.log_operation("EXECUTE_T0_SETTLEMENT", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+                self.log_operation("EXECUTE_T0_SETTLEMENT", "ACKNOWLEDGED", result)
+                return {
+                    "status": "UNVERIFIED",
+                    "result": result,
+                    "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+                    "truthNote": (
+                        "HTTP 2xx from /pacs/webhook is dispatch-level "
+                        "evidence only — settlement and beneficiary credit "
+                        "are NOT proven by this record"
+                    ),
+                }
+            body_preview = (response.text or "")[:300]
+            if 400 <= http_status < 500:
+                # Definitive rail refusal — recorded "rejected".
+                _tdr_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+            else:
+                # HTTP >=500 / ambiguous — never auto-resubmit.
+                exc = FailClosedTDR(
+                    f"{pid}: /pacs/webhook returned HTTP {http_status} — "
+                    "server outcome ambiguous; reconcile before resubmitting"
+                )
+                _tdr_indeterminate(guard, pid, inst, channel, exc)
+            self.log_operation(
+                "EXECUTE_T0_SETTLEMENT",
+                "REJECTED" if 400 <= http_status < 500 else "INDETERMINATE",
+                {"http_status": http_status, "detail": body_preview},
+            )
+            return {
+                "status": "REJECTED" if 400 <= http_status < 500 else "INDETERMINATE",
+                "result": _local_fallback(
+                    {
+                        "http_status": http_status,
+                        "detail": body_preview,
+                        "settlementId": None,
+                        "canonicalEvidenceClass": (
+                            "RAIL_REJECTION" if 400 <= http_status < 500
+                            else "DISPATCH_OUTCOME_UNKNOWN"
+                        ),
+                    },
+                    "pacs.008 webhook dispatch",
+                ),
+            }
+        except _IDEM_BLOCK_EXC:
+            raise
+        except Exception as exc:
+            # W11: transport failure after the claim — outcome ambiguous.
+            _tdr_indeterminate(guard, pid, inst, channel, exc)
+            self.log_operation(
+                "EXECUTE_T0_SETTLEMENT", "INDETERMINATE",
+                {"detail": f"{type(exc).__name__}: {exc}"},
+            )
+            return {
+                "status": "INDETERMINATE",
+                "result": _local_fallback(
+                    {
+                        "detail": f"{type(exc).__name__}: {exc}",
+                        "canonicalEvidenceClass": "DISPATCH_OUTCOME_UNKNOWN",
+                    },
+                    "pacs.008 webhook dispatch",
+                ),
+            }
 
     def step_5_release_vault_funds(self) -> Dict[str, Any]:
         """Step 5: Release Vault Funds"""
@@ -518,8 +822,28 @@ class TreasuryToTreasuryTDRTransfer:
             "uetr": self.uetr,
         }
 
+        # W11-BIG-TICKETS: vault release is a MONEY-MOVING leg — claim the
+        # stable (payment_id, instruction) BEFORE dispatch.
+        channel = "vault-release"
         try:
-            headers = self.get_auth_headers(release_payload)
+            guard, pid, inst = _tdr_begin(channel)
+        except _IDEM_SKIP_EXC as exc:
+            self.log_operation("RELEASE_VAULT_FUNDS", "ALREADY_DISPATCHED", {"detail": str(exc)})
+            return {"status": "ALREADY_DISPATCHED", "result": _dedupe_result(exc)}
+        except _IDEM_BLOCK_EXC as exc:
+            self.log_operation("RELEASE_VAULT_FUNDS", "INDETERMINATE", {"detail": str(exc)})
+            return {
+                "status": "INDETERMINATE",
+                "result": {
+                    "error": f"vault-release dispatch fail-closed (idempotency): {exc}",
+                    "canonicalEvidenceClass": "IDEMPOTENCY_BLOCK",
+                },
+            }
+
+        headers = self.get_auth_headers(release_payload)
+        headers["idempotency-key"] = _stable_wire_key(channel)
+        headers["X-Idempotency-Key"] = _stable_wire_key(channel)
+        try:
             response = requests.post(
                 f"https://vault.korenet.cloud/api/vault/release",
                 json=release_payload,
@@ -528,23 +852,69 @@ class TreasuryToTreasuryTDRTransfer:
                 verify=False,
             )
 
-            if response.status_code == 200:
+            http_status = getattr(response, "status_code", 0) or 0
+            if http_status == 200:
+                # Dispatch-level acknowledgement ONLY — actual fund release
+                # is NOT proven by this record.
+                _tdr_end(guard, pid, inst, channel, f"vault-release:{http_status}")
                 result = response.json()
-                self.log_operation("RELEASE_VAULT_FUNDS", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
-        except:
-            pass
-
-        result = {
-            "releaseId": f"REL-{self.session_id}",
-            "releasedAmount": MASTER_TREASURY_CONFIG["amount"],
-            "status": "RELEASED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
-
-        logger.info(f"   Release ID: {result['releaseId']}")
-        self.log_operation("RELEASE_VAULT_FUNDS", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+                self.log_operation("RELEASE_VAULT_FUNDS", "ACKNOWLEDGED", result)
+                return {
+                    "status": "UNVERIFIED",
+                    "result": result,
+                    "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
+                    "truthNote": (
+                        "HTTP 200 from /api/vault/release is dispatch-level "
+                        "evidence only — actual fund release is NOT proven "
+                        "by this record"
+                    ),
+                }
+            body_preview = (response.text or "")[:300]
+            if 400 <= http_status < 500:
+                _tdr_reject(guard, pid, inst, channel, body_preview or f"HTTP {http_status}")
+            else:
+                exc = FailClosedTDR(
+                    f"{pid}: /api/vault/release returned HTTP {http_status} "
+                    "— server outcome ambiguous; reconcile before resubmitting"
+                )
+                _tdr_indeterminate(guard, pid, inst, channel, exc)
+            self.log_operation(
+                "RELEASE_VAULT_FUNDS",
+                "REJECTED" if 400 <= http_status < 500 else "INDETERMINATE",
+                {"http_status": http_status, "detail": body_preview},
+            )
+            return {
+                "status": "REJECTED" if 400 <= http_status < 500 else "INDETERMINATE",
+                "result": _local_fallback(
+                    {
+                        "http_status": http_status,
+                        "detail": body_preview,
+                        "canonicalEvidenceClass": (
+                            "RAIL_REJECTION" if 400 <= http_status < 500
+                            else "DISPATCH_OUTCOME_UNKNOWN"
+                        ),
+                    },
+                    "vault release dispatch",
+                ),
+            }
+        except _IDEM_BLOCK_EXC:
+            raise
+        except Exception as exc:
+            _tdr_indeterminate(guard, pid, inst, channel, exc)
+            self.log_operation(
+                "RELEASE_VAULT_FUNDS", "INDETERMINATE",
+                {"detail": f"{type(exc).__name__}: {exc}"},
+            )
+            return {
+                "status": "INDETERMINATE",
+                "result": _local_fallback(
+                    {
+                        "detail": f"{type(exc).__name__}: {exc}",
+                        "canonicalEvidenceClass": "DISPATCH_OUTCOME_UNKNOWN",
+                    },
+                    "vault release dispatch",
+                ),
+            }
 
     def step_6_dissolve_pairings(self) -> Dict[str, Any]:
         """Step 6: Dissolve Vault Pairings (excluding preserved accounts)"""
@@ -571,22 +941,25 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("DISSOLVE_PAIRINGS", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
-        result = {
-            "dissolvedCount": 5,
-            "preservedCount": len(PRESERVED_ACCOUNTS),
-            "status": "DISSOLVED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        result = _local_fallback(
+            {
+                "dissolvedCount": 5,
+                "preservedCount": len(PRESERVED_ACCOUNTS),
+                "status": "DISSOLVED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "vault dissolve-pairings",
+        )
 
         logger.info(
             f"   Dissolved: {result['dissolvedCount']}, Preserved: {result['preservedCount']}"
         )
-        self.log_operation("DISSOLVE_PAIRINGS", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("DISSOLVE_PAIRINGS", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_7_sync_master_vault(self) -> Dict[str, Any]:
         """Step 7: Sync with Master Vault"""
@@ -614,20 +987,23 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
-        result = {
-            "syncId": f"SYNC-{self.session_id}",
-            "status": "SYNCHRONIZED",
-            "broadcastTargets": 8,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        result = _local_fallback(
+            {
+                "syncId": f"SYNC-{self.session_id}",
+                "status": "UNVERIFIED",
+                "broadcastTargets": 8,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "master vault sync",
+        )
 
         logger.info(f"   Sync ID: {result['syncId']}")
-        self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("SYNC_MASTER_VAULT", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_8_broadcast_ull(self) -> Dict[str, Any]:
         """Step 8: Broadcast to ULL (Universal Liquidity Ledger)"""
@@ -673,21 +1049,24 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("BROADCAST_ULL", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
         target_results = {target: "ACKNOWLEDGED" for target in ull_targets}
-        result = {
-            "broadcastId": f"BCAST-{self.session_id}",
-            "targetResults": target_results,
-            "status": "BROADCASTED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        result = _local_fallback(
+            {
+                "broadcastId": f"BCAST-{self.session_id}",
+                "targetResults": target_results,
+                "status": "BROADCASTED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "ULL broadcast",
+        )
 
         logger.info(f"   Broadcast to {len(ull_targets)} ULL systems")
-        self.log_operation("BROADCAST_ULL", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("BROADCAST_ULL", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_9_reinstate_pairings(self) -> Dict[str, Any]:
         """Step 9: Reinstate Vault Pairings"""
@@ -713,19 +1092,22 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("REINSTATE_PAIRINGS", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
-        result = {
-            "reinstatedCount": 5,
-            "status": "REINSTATED",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        result = _local_fallback(
+            {
+                "reinstatedCount": 5,
+                "status": "REINSTATED",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "vault reinstate-pairings",
+        )
 
         logger.info(f"   Reinstated: {result['reinstatedCount']} pairings")
-        self.log_operation("REINSTATE_PAIRINGS", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("REINSTATE_PAIRINGS", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def step_10_generate_documentation(self) -> Dict[str, Any]:
         """Step 10: Generate Comprehensive Documentation"""
@@ -772,7 +1154,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("GENERATE_DOCUMENTATION", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
@@ -791,22 +1173,25 @@ class TreasuryToTreasuryTDRTransfer:
 
         pdf_filename = f"Emirates_Islamic_Bank_Treasury_TDR_2.7B_USD_Comprehensive_KIP_Pack_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
 
-        result = {
-            "documentId": f"DOC-{datetime.now().strftime('%Y%m%d')}-{self.kore_id[:8]}",
-            "pdfFilename": pdf_filename,
-            "pdfUrl": f"https://docs.korenet.cloud/pdf/{pdf_filename}",
-            "status": "GENERATED",
-            "pages": 78,
-            "sections": doc_payload["sections"],
-            "releaseCodes": release_codes,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-        }
+        result = _local_fallback(
+            {
+                "documentId": f"DOC-{datetime.now().strftime('%Y%m%d')}-{self.kore_id[:8]}",
+                "pdfFilename": pdf_filename,
+                "pdfUrl": f"https://docs.korenet.cloud/pdf/{pdf_filename}",
+                "status": "GENERATED",
+                "pages": 78,
+                "sections": doc_payload["sections"],
+                "releaseCodes": release_codes,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            },
+            "documentation generation",
+        )
 
         logger.info(f"   Document ID: {result['documentId']}")
         logger.info(f"   PDF: {pdf_filename}")
         logger.info(f"   Sections: {len(result['sections'])}")
-        self.log_operation("GENERATE_DOCUMENTATION", "SUCCESS", result)
-        return {"status": "SUCCESS", "result": result}
+        self.log_operation("GENERATE_DOCUMENTATION", "LOCAL_FALLBACK", result)
+        return {"status": "LOCAL_FALLBACK", "result": result}
 
     def execute_complete_workflow(self) -> Dict[str, Any]:
         """Execute complete Treasury-to-Treasury TDR transfer workflow"""
@@ -836,7 +1221,8 @@ class TreasuryToTreasuryTDRTransfer:
 
         # Final summary
         logger.info("=" * 80)
-        logger.info("TREASURY-TO-TREASURY TDR TRANSFER COMPLETED SUCCESSFULLY")
+        # W11 honesty fix: workflow steps ran — that is NOT settlement.
+        logger.info("TREASURY-TO-TREASURY TDR WORKFLOW EXECUTED — settlement UNCONFIRMED")
         logger.info("=" * 80)
         logger.info(f"KoreID: {self.kore_id}")
         logger.info(f"UETR: {self.uetr}")
@@ -854,7 +1240,7 @@ class TreasuryToTreasuryTDRTransfer:
         doc_result = self.results.get("step10_documentation", {}).get("result", {})
         release_codes = doc_result.get("releaseCodes", {})
 
-        logger.info("RELEASE CODES:")
+        logger.info("RELEASE CODES (locally minted labels — not bank-issued):")
         for key, value in release_codes.items():
             logger.info(f"   {key}: {value}")
         logger.info("=" * 80)
@@ -875,7 +1261,16 @@ class TreasuryToTreasuryTDRTransfer:
             "escrowConfig": ESCROW_CONFIG,
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
             **self.results,
-            "status": "COMPLETED_SUCCESSFULLY",
+            # W11 honesty fix: "COMPLETED_SUCCESSFULLY" overclaimed —
+            # step acknowledgements are dispatch-level evidence only.
+            "status": "WORKFLOW_EXECUTED",
+            "settlementStatus": "UNCONFIRMED",
+            "canonicalEvidenceClass": "WORKFLOW_DISPATCH_RECORD",
+            "truthNote": (
+                "all workflow steps ran; step results are dispatch-level "
+                "evidence only — settlement and beneficiary credit require "
+                "independent rail/bank confirmation"
+            ),
             "completionTimestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -886,7 +1281,7 @@ class TreasuryToTreasuryTDRTransfer:
             json.dump(final_results, f, indent=2, default=str)
 
         logger.info(f"Results saved to: {results_filename}")
-        logger.info("SETTLEMENT COMPLETED SUCCESSFULLY")
+        logger.info("WORKFLOW EXECUTED — settlement UNCONFIRMED (dispatch-level evidence only)")
 
         return final_results
 

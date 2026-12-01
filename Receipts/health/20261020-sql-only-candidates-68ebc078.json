@@ -1,0 +1,107 @@
+{
+  "schema": "korenet.sql-only-candidate-verification/v1",
+  "correlationId": "68ebc078-f9d5-4a53-93f1-cdc6303439d1",
+  "generatedAtUtc": "2026-10-20T10:57:50.284546+00:00",
+  "status": "CANDIDATE_BUILD_AND_OFFLINE_CHECKS_PASS",
+  "productionReady": false,
+  "productionModified": false,
+  "baseSourceSha": "6d94a06f6847fc93bb3440ceb503d525000810d9",
+  "sourceKind": "tracked baseline plus hash-recorded uncommitted remediation; no git commit created",
+  "receiptRoot": "C:\\Users\\BryanMaiden\\AppData\\Local\\Temp\\sql-only-candidates-9b27a874815a49c18e2306554ea7133b",
+  "scope": "GlobalPipeline and PCF candidates only; not an estate-wide PostgreSQL absence assertion",
+  "builds": [
+    {
+      "service": "globalpipelines",
+      "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+      "sourceSnapshot": "snapshot-sha256-8c560f40cf615ad079c6e6216429654e9e096191603fd7cb95945ab56904b877",
+      "postgresqlFree": "PASS",
+      "odbc18": "PASS",
+      "runtimeImports": "PASS",
+      "pipCheck": "PASS",
+      "inspectionUser": "1000:1000",
+      "configuredImageUser": "1000:1000",
+      "network": "none",
+      "readOnly": true,
+      "deployed": false
+    },
+    {
+      "service": "pcf",
+      "image": "korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:5713b78b8534b8c51e47cd7bcbf07f58e8f06c71677abe50941434778498f8d8",
+      "sourceSnapshot": "snapshot-sha256-ddd2edc0e292463a47b5505207846e3a1cf821248c48dcd68c103873177b4230",
+      "postgresqlFree": "PASS",
+      "odbc18": "PASS",
+      "runtimeImports": "PASS",
+      "pipCheck": "PASS",
+      "inspectionUser": "1000:1000",
+      "configuredImageUser": null,
+      "network": "none",
+      "readOnly": true,
+      "deployed": false
+    }
+  ],
+  "tests": [
+    {
+      "receipt": "C:\\Temp\\globalpipeline-sql-only-recovery-after.xml",
+      "passed": 32,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "independentCountValidation": "PASS"
+    },
+    {
+      "receipt": "C:\\Temp\\globalpipeline-orchestration-sql-only.xml",
+      "passed": 42,
+      "skipped": 1,
+      "failures": 0,
+      "errors": 0,
+      "independentCountValidation": "PASS"
+    },
+    {
+      "receipt": "C:\\Temp\\pcf-sql-only-rebuild-a9bb12719894.xml",
+      "passed": 127,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "independentCountValidation": "PASS"
+    }
+  ],
+  "passedTests": 201,
+  "skippedTests": 1,
+  "skipReason": "Evidence builder is present; builder-unavailable path is not reachable",
+  "remediations": [
+    "Reject PostgreSQL DSNs and retired database alias for GlobalPipeline persistence",
+    "Exclude PostgreSQL drivers from service-scoped GlobalPipeline dependencies",
+    "Recover read-only SQL health/latest queries once after connection-class SQLSTATE errors",
+    "Acquire SQL connection locks only inside worker threads",
+    "Never replay an uncertain SQL persistence commit",
+    "Rebuild existing durable Azure SQL PCF implementation"
+  ],
+  "ciRun64": {
+    "verdict": "NOT_CERTIFIED",
+    "productionReady": false,
+    "imageAssuranceErrors": [
+      "Image evidence must cover the exact build inventory without duplicates"
+    ],
+    "notRunChecks": [
+      "SECURITY",
+      "CRYPTO",
+      "POLICY",
+      "AUTHORIZATION",
+      "RECONCILIATION",
+      "FAILURE",
+      "CHAOS",
+      "RECOVERY",
+      "AUDIT"
+    ],
+    "artifactSource": "Azure DevOps KoreNet/KoreNet run 64 artifact omegafinal-product-fabric, certification/OMEGA_CERTIFICATION.json",
+    "gateBypassed": false
+  },
+  "remainingBlockers": [
+    "Production rollout requires approved runbooks, exact confirmations, fresh signed envelopes and passing PNR preflight",
+    "PCF production durable-state activation requires schema, dedicated operational SQL writer, actual tenant binding and state-parity/migration evidence",
+    "Bank-edge readiness faults and other recorded replica deficits are not remediated by these image builds",
+    "Three cluster contexts remained unverified in the earlier estate audit",
+    "CI certification evidence remains incomplete; no certification result was amended"
+  ],
+  "estateAuditReceipt": "Receipts/health/20261020-bank-edge-pipeline-c84b43a6.json"
+}

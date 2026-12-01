@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Vault & Payment Confirmation Packs
 Creates PDF confirmation packs on Kore Collective letterhead with PACS.008 XML, UETR, KoreID, and QR seals
@@ -264,7 +267,7 @@ class VaultPaymentConfirmationGenerator:
                 },
             },
             "processingStatus": {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "transactionId": f"TXN-{datetime.datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
                 "routingPath": "KoreNet Primary Settlement Node",
                 "processingTime": "T+0 Settlement",
@@ -464,7 +467,7 @@ class VaultPaymentConfirmationGenerator:
                 "Processing Date",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
             ],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         transfer_table = Table(transfer_details, colWidths=[2 * inch, 4 * inch])
@@ -647,13 +650,13 @@ class VaultPaymentConfirmationGenerator:
                 "Uganda Vault Certificate",
                 vault_data["complianceInfo"]["koreid"],
                 vault_data["creditTransferInfo"]["paymentId"]["endToEndId"],
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "FNB Liquidity Certificate",
                 fnb_data["complianceInfo"]["koreid"],
                 fnb_data["creditTransferInfo"]["paymentId"]["endToEndId"],
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
         ]
 

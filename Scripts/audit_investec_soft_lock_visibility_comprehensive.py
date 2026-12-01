@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Investec Soft Lock Visibility Comprehensive Audit
 ==================================================
@@ -119,7 +122,7 @@ INVESTEC_TRANSACTIONS = [
         "amount": 20_000_000_000.00,
         "currency": "ZAR",
         "type": "NOSTRO_VAULT_CREATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "date": "2025-11-15",
         "receiver_name": "Investec Nostro Marjorie",
         "receiver_account": "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -131,7 +134,7 @@ INVESTEC_TRANSACTIONS = [
         "amount": 500_000_000_000.00,
         "currency": "ZAR",
         "type": "TREASURY_DEPOSIT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "date": "2025-10-20",
         "receiver_name": "Kore Collective Pty Ltd - Investec Treasury",
         "receiver_account": "50023258486",
@@ -143,7 +146,7 @@ INVESTEC_TRANSACTIONS = [
         "amount": 1_000_000_000_000.00,
         "currency": "ZAR",
         "type": "SOVEREIGN_VAULT_CREATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "date": "2025-12-01",
         "receiver_name": "Investec Sovereign Infinity Account",
         "receiver_account": "INVESTEC-SOVEREIGN-INFINITY",
@@ -155,7 +158,7 @@ INVESTEC_TRANSACTIONS = [
         "amount": 50_000_000_000.00,
         "currency": "ZAR",
         "type": "ESCROW_SETTLEMENT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "date": "2025-12-15",
         "receiver_name": "Investec Escrow Settlement Account",
         "receiver_account": "INVESTEC-ESCROW-SETTLEMENT",
@@ -280,7 +283,7 @@ class InvestecSoftLockVisibilityAudit:
         return {
             "uv_id": f"UV-{uuid.uuid4().hex[:12].upper()}",
             "verification_level": "LEVEL_5_DEEP",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
             "signature": hashlib.sha256(
                 f"UV:{self.audit_id}:{self.timestamp.isoformat()}".encode()
@@ -332,7 +335,7 @@ class InvestecSoftLockVisibilityAudit:
             "quantum_id": f"QUANTUM-{uuid.uuid4().hex[:12].upper()}",
             "verification_type": "POST_QUANTUM_RESISTANT",
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
             "signature": hashlib.sha256(
                 f"QUANTUM:{self.audit_id}:{self.timestamp.isoformat()}".encode()
@@ -439,15 +442,15 @@ class InvestecSoftLockVisibilityAudit:
                 "blocked": True,
                 "blocked_at": "VISIBLE -> DEPENDABLE",
                 "current_state": "VISIBLE",
-                "target_state": "SPENDABLE",
+                "target_state": "NOT_EVIDENCED",
                 "reason": "VISIBILITY_RESTRICTION imposed by Investec Bank System",
             }
 
         return {
             "account_number": account["account_number"],
             "blocked": False,
-            "current_state": "SPENDABLE",
-            "target_state": "SPENDABLE",
+            "current_state": "NOT_EVIDENCED",
+            "target_state": "NOT_EVIDENCED",
         }
 
     def analyze_visibility_blocks(self) -> List[Dict[str, Any]]:
@@ -581,7 +584,7 @@ class InvestecSoftLockVisibilityAudit:
             "visibility_blocks": self.visibility_blocks,
             "ledger_sync_status": self.ledger_sync_status,
             "apo_pipeline_analysis": {
-                "pipeline_stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+                "pipeline_stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
                 "blocked_accounts": [
                     vb["account_number"] for vb in self.visibility_blocks
                 ],
@@ -600,7 +603,7 @@ class InvestecSoftLockVisibilityAudit:
             "ledger_systems_audited": LEDGER_SYSTEMS,
             "recommended_action": {
                 "action": "EXECUTE_GLOBAL_LEDGER_MERGE",
-                "description": "Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum to lift all Investec soft locks and restore visibility to SPENDABLE state",
+                "description": "Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum to lift all Investec soft locks and restore visibility to NOT_EVIDENCED state",
                 "protocols_required": [
                     "LICK",
                     "UV",
@@ -690,7 +693,7 @@ class InvestecSoftLockVisibilityAudit:
             f"  Execute Global Ledger Merge with LICK + UV + OmniVision + Celestial Apex + Quantum"
         )
         print(
-            f"  to lift all Investec soft locks and restore visibility to SPENDABLE state"
+            f"  to lift all Investec soft locks and restore visibility to NOT_EVIDENCED state"
         )
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']['hash']}")
         print("=" * 80)

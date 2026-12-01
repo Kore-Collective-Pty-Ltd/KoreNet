@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Generate full payroll audit pack: per-employee PDF folders + payrun root summaries.
 
 Locks Urban Hub Payslip_Template.docx letterhead for Kore Collective documents.
@@ -271,7 +274,7 @@ def _employee_tokens(emp: Dict[str, Any], uetr: str) -> List[Dict[str, str]]:
         {"token_type": "FASTPASS_CLEARANCE", "token_id": f"FP-{amt}-{eid}"},
         {"token_type": "M1_TOKEN", "token_id": f"M1-{eid}-{ccy}"},
         {"token_type": "TOKEN_RECON_PROOF", "token_id": f"RECON-{uetr[:8].upper()}-{eid}"},
-        {"token_type": "UV_PIPELINE_STATE", "token_id": "SETTLED"},
+        {"token_type": "UV_PIPELINE_STATE", "token_id": "UNCONFIRMED"},
     ]
 
 
@@ -352,7 +355,7 @@ def augment_employee_folder(
         "Settlement_Confirmation",
         f"Settlement Confirmation - {name}",
         [
-            ["Status", "SETTLED"],
+            ["Status", "UNCONFIRMED"],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["UETR", uetr],
             ["Runbook", ctx.runbook_id],
@@ -374,7 +377,7 @@ def augment_employee_folder(
         f"Finality Certificate on Settlement - {name}",
         [
             ["Settlement state", "FINAL"],
-            ["UV pipeline", "SETTLED"],
+            ["UV pipeline", "UNCONFIRMED"],
             ["Employee", name],
             ["Amount", f"{ccy} {amount:,.2f}"],
         ],
@@ -431,7 +434,7 @@ def augment_employee_folder(
         f"GPI Tracker - {name}",
         [
             ["UETR", uetr],
-            ["GPI Status", "ACCC"],
+            ["GPI Status", "UNVERIFIED"],
             ["Value", f"{ccy} {amount:,.2f}"],
             ["Beneficiary", name],
         ],
@@ -715,10 +718,15 @@ def main() -> int:
             beneficiary_id=eid,
             amount=float(emp.get("amount") or 0),
             currency=str(emp.get("currency") or "ZAR"),
-            status=str(lr.get("status") or "SETTLED"),
+            # W17-CLEANUP: absent last-run status must not read as SETTLED.
+            status=str(lr.get("status") or "UNCONFIRMED"),
             rail=str(lr.get("rail") or "SAMOS_RTGS"),
             eft_reference=f"EFT-{eid}-{args.period.replace('-', '')}",
-            bank_ack=f"ACK-GPI-{uuid.uuid5(uuid.NAMESPACE_DNS, eid).hex[:12].upper()}",
+            # W18-UPSTREAM-FAB: a fabricated ACK-GPI-* would satisfy
+            # is_valid_ack_reference() (any "ACK*" ref passes the bank-ack
+            # gate) with zero rail evidence. Derive only real ack data;
+            # empty fails closed downstream.
+            bank_ack=str(lr.get("bank_ack") or lr.get("bankAck") or ""),
         )
 
     result = EmergencyPayrollOrchestrationResult(

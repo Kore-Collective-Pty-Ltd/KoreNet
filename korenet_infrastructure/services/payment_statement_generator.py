@@ -1,6 +1,6 @@
 """Payment Statement Generator - Round 29 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class PaymentStatement:
 class PaymentStatementGenerator:
     """Manages payment statement generator."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentStatement] = {}
+        self._store = ScaffoldSharedDict("payment-statement-generator", PaymentStatement)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, tenant_id: str = "", period_start: str = "", period_end: str = "", total_debits_zar: float = 0.0, total_credits_zar: float = 0.0, balance_zar: float = 0.0, status: str = "") -> PaymentStatement:
         item = PaymentStatement(tenant_id=tenant_id, period_start=period_start, period_end=period_end, total_debits_zar=total_debits_zar, total_credits_zar=total_credits_zar, balance_zar=balance_zar, status=status)

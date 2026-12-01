@@ -251,8 +251,8 @@
           },
           {
             "statusCode": 503,
-            "name": "postgres-mcp",
-            "url": "https://mcp-postgres.korenet.cloud/mcp",
+            "name": "sql-mcp",
+            "url": "https://mcp-sql.korenet.cloud/mcp",
             "reachable": true
           },
           {

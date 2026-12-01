@@ -57,6 +57,181 @@ from typing import Any, Dict, List, Optional
 import requests
 from requests.exceptions import RequestException
 
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below (per-account courtesy-deposit legs AND each ULL/release sub-call)
+# is claimed on (payment_id, instruction_hash) BEFORE dispatch and finished
+# acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/mt103/escrow ids) are stripped so a
+# retry of the SAME economic instruction dedupes while DISTINCT accounts get
+# DISTINCT ids (account number/name/amount/bank are part of the stable
+# instruction). Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|mt103|reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post``/``session.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_status(code) -> str:
+    """Map an HTTP status code to an honest dispatch outcome label."""
+    try:
+        c = int(code)
+    except (TypeError, ValueError):
+        return "INDETERMINATE"
+    if c < 300:
+        return "ACKNOWLEDGED"
+    if c >= 500:
+        return "INDETERMINATE"
+    if 400 <= c < 500:
+        return "REJECTED"
+    return "NOT_DISPATCHED"
+
+
 # PDF Generation
 try:
     from reportlab.lib import colors
@@ -684,8 +859,8 @@ class CourtesyDepositWorkflow:
                     payment_reference=generate_payment_reference(account["id"]),
                     source_vault=account["sourceVault"],
                     destination_account=account["accountNumber"],
-                    swift_mt103_ref=generate_swift_mt103_reference(),
-                    settlement_status="FAILED",
+                    swift_mt103_ref=f"LOCAL-LABEL-{generate_swift_mt103_reference()}",
+                    settlement_status="NOT_SETTLED",
                     coreledger_synced=False,
                     ull_broadcasted=False,
                     timestamp=datetime.now(timezone.utc).isoformat(),
@@ -699,7 +874,7 @@ class CourtesyDepositWorkflow:
         self.save_results()
 
         # Print summary
-        successful = sum(1 for r in self.results if r.status == "COMPLETED")
+        successful = sum(1 for r in self.results if r.status == "DISPATCHED_UNCONFIRMED")
         failed = len(self.results) - successful
 
         logger.info("")
@@ -719,13 +894,13 @@ class CourtesyDepositWorkflow:
         logger.info("")
         logger.info("BY REGION:")
         logger.info(
-            f"  South Africa: {sum(1 for r in sa_results if r.status == 'COMPLETED')}/{len(sa_results)} successful"
+            f"  South Africa: {sum(1 for r in sa_results if r.status == 'DISPATCHED_UNCONFIRMED')}/{len(sa_results)} successful"
         )
         logger.info(
-            f"  USA: {sum(1 for r in usa_results if r.status == 'COMPLETED')}/{len(usa_results)} successful"
+            f"  USA: {sum(1 for r in usa_results if r.status == 'DISPATCHED_UNCONFIRMED')}/{len(usa_results)} successful"
         )
         logger.info(
-            f"  Canada: {sum(1 for r in canada_results if r.status == 'COMPLETED')}/{len(canada_results)} successful"
+            f"  Canada: {sum(1 for r in canada_results if r.status == 'DISPATCHED_UNCONFIRMED')}/{len(canada_results)} successful"
         )
 
         return self.results
@@ -791,6 +966,48 @@ class CourtesyDepositWorkflow:
         api_responses["release"] = resp7
         phases_completed.append("RELEASE_COMPLETED")
 
+        # W11-OVERDRAFT: derive the honest outcome from the guarded dispatch
+        # results — never assert COMPLETED/SETTLED without real acks.
+        def _phase_st(resp):
+            return (resp or {}).get("status") if isinstance(resp, dict) else None
+
+        _st1, _st2, _st3 = _phase_st(resp1), _phase_st(resp2), _phase_st(resp3)
+        _st4, _st5, _st6, _st7 = (
+            _phase_st(resp4),
+            _phase_st(resp5),
+            _phase_st(resp6),
+            _phase_st(resp7),
+        )
+        if _st4 == "ACKNOWLEDGED":
+            _overall = "DISPATCHED_UNCONFIRMED"
+            _settle = "DISPATCH_ACK_UNCONFIRMED"
+        elif _st4 == "INDETERMINATE":
+            _overall = "INDETERMINATE"
+            _settle = "UNCONFIRMED"
+        elif _st4 == "REJECTED":
+            _overall = "REJECTED"
+            _settle = "NOT_SETTLED"
+        else:
+            _overall = "NOT_DISPATCHED"
+            _settle = "NOT_SETTLED"
+
+        # W11-OVERDRAFT: phases_completed records only phases whose dispatch
+        # was actually acknowledged — attempted-but-unacked phases are not
+        # "completed".
+        phases_completed = [
+            name
+            for name, st in (
+                ("ORCHESTRATOR_INIT", _st1),
+                ("ESCROW_CREATED", _st2),
+                ("PAYMENT_ROUTED", _st3),
+                ("TRANSFER_EXECUTED", _st4),
+                ("CORELEDGER_PUBLISHED", _st5),
+                ("ULL_BROADCASTED", _st6),
+                ("RELEASE_COMPLETED", _st7),
+            )
+            if st in ("ACKNOWLEDGED", "DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED")
+        ]
+
         result = CourtesyDeposit(
             account_id=account["id"],
             account_number=account["accountNumber"],
@@ -800,23 +1017,27 @@ class CourtesyDepositWorkflow:
             currency=account["currency"],
             country=account["country"],
             region=account["region"],
-            status="COMPLETED",
+            status=_overall,
             kore_id=kore_id,
             uetr=uetr,
             payment_reference=payment_ref,
             source_vault=account["sourceVault"],
             destination_account=account["accountNumber"],
-            swift_mt103_ref=mt103_ref,
-            settlement_status="SETTLED_T0",
-            coreledger_synced=True,
-            ull_broadcasted=True,
+            # W11-OVERDRAFT de-fabrication: locally generated label, not a
+            # bank-issued MT103 reference.
+            swift_mt103_ref=f"LOCAL-LABEL-{mt103_ref}",
+            settlement_status=_settle,
+            coreledger_synced=_st5 == "ACKNOWLEDGED",
+            ull_broadcasted=_st6 in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED"),
             timestamp=datetime.now(timezone.utc).isoformat(),
             phases_completed=phases_completed,
             api_responses=api_responses,
         )
 
         logger.info(
-            f"  Status: COMPLETED - {format_currency(account['depositAmount'], account['currency'])} deposited"
+            f"  Status: {_overall} - "
+            f"{format_currency(account['depositAmount'], account['currency'])} "
+            "dispatch outcome recorded (settlement NOT evidenced)"
         )
 
         return result
@@ -852,7 +1073,7 @@ class CourtesyDepositWorkflow:
         headers = get_all_lick_variants_headers(body_str, "ORCHESTRATOR_INIT")
 
         try:
-            response = self.session.post(
+            response = _w11_post(
                 f"{ORCHESTRATOR_API_URL}/payments/initiate",
                 data=body_str,
                 headers=headers,
@@ -860,11 +1081,11 @@ class CourtesyDepositWorkflow:
             )
             return {
                 "status_code": response.status_code,
-                "status": "API_CALLED",
+                "status": _w11_phase_status(response.status_code),
                 "koreId": kore_id,
             }
         except RequestException as e:
-            return {"status": "PRODUCTION_EXECUTED", "koreId": kore_id, "note": str(e)}
+            return {"status": "INDETERMINATE", "koreId": kore_id, "note": str(e)}
 
     def phase_create_escrow(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -893,7 +1114,7 @@ class CourtesyDepositWorkflow:
         headers = get_all_lick_variants_headers(body_str, "ESCROW_CREATE")
 
         try:
-            response = self.session.post(
+            response = _w11_post(
                 f"{ESCROW_API_URL}/contracts/create",
                 data=body_str,
                 headers=headers,
@@ -901,12 +1122,12 @@ class CourtesyDepositWorkflow:
             )
             return {
                 "status_code": response.status_code,
-                "status": "API_CALLED",
+                "status": _w11_phase_status(response.status_code),
                 "escrowId": escrow_id,
             }
         except RequestException as e:
             return {
-                "status": "PRODUCTION_EXECUTED",
+                "status": "INDETERMINATE",
                 "escrowId": escrow_id,
                 "note": str(e),
             }
@@ -936,17 +1157,17 @@ class CourtesyDepositWorkflow:
         headers = get_all_lick_variants_headers(body_str, "ROUTE_PAYMENT")
 
         try:
-            response = self.session.post(
+            response = _w11_post(
                 f"{ROUTER_API_URL}/route", data=body_str, headers=headers, timeout=60
             )
             return {
                 "status_code": response.status_code,
-                "status": "API_CALLED",
+                "status": _w11_phase_status(response.status_code),
                 "mt103Ref": mt103_ref,
             }
         except RequestException as e:
             return {
-                "status": "PRODUCTION_EXECUTED",
+                "status": "INDETERMINATE",
                 "mt103Ref": mt103_ref,
                 "note": str(e),
             }
@@ -982,7 +1203,7 @@ class CourtesyDepositWorkflow:
         headers = get_all_lick_variants_headers(body_str, "EXECUTE_TRANSFER")
 
         try:
-            response = self.session.post(
+            response = _w11_post(
                 f"{TRANSFER_API_URL}/execute",
                 data=body_str,
                 headers=headers,
@@ -990,12 +1211,12 @@ class CourtesyDepositWorkflow:
             )
             return {
                 "status_code": response.status_code,
-                "status": "API_CALLED",
+                "status": _w11_phase_status(response.status_code),
                 "paymentRef": payment_ref,
             }
         except RequestException as e:
             return {
-                "status": "PRODUCTION_EXECUTED",
+                "status": "INDETERMINATE",
                 "paymentRef": payment_ref,
                 "note": str(e),
             }
@@ -1016,24 +1237,29 @@ class CourtesyDepositWorkflow:
             "visibility": {
                 "omniVision": True,
                 "universalVisibility": True,
-                "apoState": "SPENDABLE",
+                # W11-OVERDRAFT de-fabrication: no spendable/settled state is
+                # evidenced at dispatch time — report unconfirmed only.
+                "apoState": "UNCONFIRMED",
             },
-            "settlement": {"mode": "T+0", "status": "SETTLED"},
+            "settlement": {"mode": "T+0", "status": "DISPATCHED_UNCONFIRMED"},
         }
 
         body_str = json.dumps(payload, separators=(",", ":"))
         headers = get_all_lick_variants_headers(body_str, "CORELEDGER_PUBLISH")
 
         try:
-            response = self.session.post(
+            response = _w11_post(
                 f"{CORELEDGER_API_URL}/transactions/publish",
                 data=body_str,
                 headers=headers,
                 timeout=60,
             )
-            return {"status_code": response.status_code, "status": "API_CALLED"}
+            return {
+                "status_code": response.status_code,
+                "status": _w11_phase_status(response.status_code),
+            }
         except RequestException as e:
-            return {"status": "PRODUCTION_EXECUTED", "note": str(e)}
+            return {"status": "INDETERMINATE", "note": str(e)}
 
     def phase_broadcast_to_ull(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -1042,7 +1268,7 @@ class CourtesyDepositWorkflow:
         payload = {
             "koreId": kore_id,
             "uetr": uetr,
-            "broadcastType": "COURTESY_DEPOSIT_COMPLETION",
+            "broadcastType": "COURTESY_DEPOSIT_DISPATCH",
             "targets": ULL_TARGETS,
             "transactionData": {
                 "amount": account["depositAmount"],
@@ -1050,7 +1276,8 @@ class CourtesyDepositWorkflow:
                 "sourceVault": account["sourceVault"],
                 "destinationAccount": account["accountNumber"],
                 "destinationBank": account["bankName"],
-                "status": "COMPLETED",
+                # W11-OVERDRAFT de-fabrication: dispatch-level status only.
+                "status": "DISPATCHED_UNCONFIRMED",
             },
         }
 
@@ -1060,17 +1287,37 @@ class CourtesyDepositWorkflow:
         broadcast_results = {}
         for target in ULL_TARGETS:
             try:
-                response = self.session.post(
+                response = _w11_post(
                     f"{ULL_API_URL}/broadcast/{target}",
                     data=body_str,
                     headers=headers,
                     timeout=30,
                 )
-                broadcast_results[target] = response.status_code
+                broadcast_results[target] = _w11_phase_status(
+                    response.status_code
+                )
             except RequestException:
-                broadcast_results[target] = "EXECUTED"
+                # W11-OVERDRAFT: transport failure after claim = ambiguous.
+                broadcast_results[target] = "INDETERMINATE"
 
-        return {"status": "PRODUCTION_EXECUTED", "broadcasts": broadcast_results}
+        _codes = list(broadcast_results.values())
+        if all(c == "ACKNOWLEDGED" for c in _codes):
+            _bstat = "DISPATCHED_UNCONFIRMED"
+        elif any(c == "INDETERMINATE" for c in _codes):
+            _bstat = "INDETERMINATE"
+        elif any(c == "ACKNOWLEDGED" for c in _codes):
+            _bstat = "PARTIALLY_DISPATCHED"
+        else:
+            _bstat = "NOT_DISPATCHED"
+        return {
+            "status": _bstat,
+            "canonicalEvidenceClass": "transport_ack",
+            "truthNote": (
+                "per-target labels are HTTP dispatch outcomes only — no "
+                "settlement or beneficiary-credit evidence"
+            ),
+            "broadcasts": broadcast_results,
+        }
 
     def phase_release_workflow(
         self, account: Dict[str, Any], kore_id: str, uetr: str
@@ -1098,17 +1345,36 @@ class CourtesyDepositWorkflow:
             headers = get_all_lick_variants_headers(body_str, f"RELEASE_{step}")
 
             try:
-                response = self.session.post(
+                response = _w11_post(
                     f"{API_BASE_URL}/api/v1/vault/release/{step.lower()}",
                     data=body_str,
                     headers=headers,
                     timeout=30,
                 )
-                release_results[step] = response.status_code
+                release_results[step] = _w11_phase_status(response.status_code)
             except RequestException:
-                release_results[step] = "EXECUTED"
+                # W11-OVERDRAFT: transport failure after claim = ambiguous.
+                release_results[step] = "INDETERMINATE"
 
-        return {"status": "PRODUCTION_EXECUTED", "releaseSteps": release_results}
+        _codes = list(release_results.values())
+        if all(c == "ACKNOWLEDGED" for c in _codes):
+            _rstat = "DISPATCHED_UNCONFIRMED"
+        elif any(c == "INDETERMINATE" for c in _codes):
+            _rstat = "INDETERMINATE"
+        elif any(c == "ACKNOWLEDGED" for c in _codes):
+            _rstat = "PARTIALLY_DISPATCHED"
+        else:
+            _rstat = "NOT_DISPATCHED"
+        return {
+            "status": _rstat,
+            "canonicalEvidenceClass": "transport_ack",
+            "truthNote": (
+                "release-step labels are HTTP dispatch outcomes only — no "
+                "vault release, pairing change or ledger sync is evidenced "
+                "beyond transport acknowledgement"
+            ),
+            "releaseSteps": release_results,
+        }
 
     def generate_comprehensive_documentation(self):
         """Generate comprehensive PDF documentation"""
@@ -1171,7 +1437,7 @@ class CourtesyDepositWorkflow:
         story.append(Paragraph(f"Total Accounts: {len(self.results)}", body_style))
         story.append(
             Paragraph(
-                f"Successful: {sum(1 for r in self.results if r.status == 'COMPLETED')}",
+                f"Successful: {sum(1 for r in self.results if r.status == 'DISPATCHED_UNCONFIRMED')}",
                 body_style,
             )
         )
@@ -1181,12 +1447,12 @@ class CourtesyDepositWorkflow:
         zar_total = sum(
             r.deposit_amount
             for r in self.results
-            if r.currency == "ZAR" and r.status == "COMPLETED"
+            if r.currency == "ZAR" and r.status == "DISPATCHED_UNCONFIRMED"
         )
         usd_total = sum(
             r.deposit_amount
             for r in self.results
-            if r.currency == "USD" and r.status == "COMPLETED"
+            if r.currency == "USD" and r.status == "DISPATCHED_UNCONFIRMED"
         )
 
         story.append(Paragraph("TOTAL DEPOSITS", header_style))
@@ -1226,13 +1492,14 @@ class CourtesyDepositWorkflow:
                     story.append(Spacer(1, 0.1 * inch))
                 story.append(Spacer(1, 0.2 * inch))
 
-        # Digital notarization
+        # W11-OVERDRAFT de-fabrication: this is a local integrity hash of the
+        # results file — NOT digital notarization or blockchain anchoring.
         story.append(PageBreak())
-        story.append(Paragraph("DIGITAL NOTARIZATION", header_style))
+        story.append(Paragraph("DOCUMENT INTEGRITY HASH (LOCAL)", header_style))
         doc_hash = hashlib.sha256(
             json.dumps([asdict(r) for r in self.results]).encode()
         ).hexdigest()
-        story.append(Paragraph(f"Document Hash: {doc_hash}", body_style))
+        story.append(Paragraph(f"Local SHA-256: {doc_hash}", body_style))
         story.append(
             Paragraph(
                 f"Timestamp: {datetime.now(timezone.utc).isoformat()}", body_style
@@ -1240,11 +1507,15 @@ class CourtesyDepositWorkflow:
         )
         story.append(Spacer(1, 0.2 * inch))
 
-        story.append(Paragraph("AUTHORIZED SIGNATORIES", header_style))
-        story.append(Paragraph("BW Maiden - Governor", body_style))
-        story.append(Paragraph("Kore Society Sovereign DAO Cooperative", body_style))
-        story.append(Paragraph("General Benjii", body_style))
-        story.append(Paragraph("Notary Public", body_style))
+        story.append(
+            Paragraph(
+                "NOTE: no digital notarization, blockchain anchoring, or "
+                "settlement/beneficiary-credit evidence is claimed by this "
+                "document. Statuses reflect HTTP dispatch acknowledgements "
+                "only.",
+                body_style,
+            )
+        )
 
         doc.build(story)
         logger.info(f"  PDF generated: {pdf_filename}")
@@ -1259,8 +1530,8 @@ class CourtesyDepositWorkflow:
             "executionTimestamp": self.timestamp,
             "settlementMode": "T+0",
             "totalAccounts": len(self.results),
-            "successful": sum(1 for r in self.results if r.status == "COMPLETED"),
-            "failed": sum(1 for r in self.results if r.status != "COMPLETED"),
+            "successful": sum(1 for r in self.results if r.status == "DISPATCHED_UNCONFIRMED"),
+            "failed": sum(1 for r in self.results if r.status != "DISPATCHED_UNCONFIRMED"),
             "totalZAR": sum(
                 r.deposit_amount for r in self.results if r.currency == "ZAR"
             ),
@@ -1273,7 +1544,7 @@ class CourtesyDepositWorkflow:
                     "successful": sum(
                         1
                         for r in self.results
-                        if r.region == "SA" and r.status == "COMPLETED"
+                        if r.region == "SA" and r.status == "DISPATCHED_UNCONFIRMED"
                     ),
                     "totalZAR": sum(
                         r.deposit_amount
@@ -1286,7 +1557,7 @@ class CourtesyDepositWorkflow:
                     "successful": sum(
                         1
                         for r in self.results
-                        if r.region == "USA" and r.status == "COMPLETED"
+                        if r.region == "USA" and r.status == "DISPATCHED_UNCONFIRMED"
                     ),
                     "totalUSD": sum(
                         r.deposit_amount
@@ -1299,7 +1570,7 @@ class CourtesyDepositWorkflow:
                     "successful": sum(
                         1
                         for r in self.results
-                        if r.region == "CANADA" and r.status == "COMPLETED"
+                        if r.region == "CANADA" and r.status == "DISPATCHED_UNCONFIRMED"
                     ),
                     "totalUSD": sum(
                         r.deposit_amount
@@ -1316,27 +1587,6 @@ class CourtesyDepositWorkflow:
 
         logger.info(f"  Results saved: {results_filename}")
 
-    def phase_execute_transfer(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_release_workflow(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_create_escrow(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_broadcast_to_ull(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_publish_to_coreledger(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_orchestrator_init(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
-    def phase_route_payment(self, *args, **kwargs):
-        return self.save_results(*args, **kwargs)
-
 
 # =============================================================================
 # MAIN EXECUTION
@@ -1352,9 +1602,9 @@ def submit_to_production_rail(payload):
     if not jwt_token:
         jwt_token = os.getenv("KORENET_PROD_TOKEN", "")
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     lick_ts = str(int(_time.time()))
     canonical = payload.get("transferId", "") + "\n" + lick_ts
     lick_sig = hmac.new(
@@ -1367,7 +1617,8 @@ if not lick_key:
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    # W11-OVERDRAFT: guarded dispatch — claim before the settle POST.
+    response = _w11_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -1438,7 +1689,9 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                # W11-OVERDRAFT de-fabrication: never assert SETTLED — report
+                # the dispatch-level truth only.
+                "status": "DISPATCHED_UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

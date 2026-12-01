@@ -3,6 +3,12 @@
 Chase Business 980k KIP Resync Workflow with PDF Report Generation
 Comprehensive KIP integration with enhanced tracing and PDF documentation
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import json
 import uuid
@@ -188,7 +194,7 @@ class ChaseBusinessKIPResyncWorkflow:
                 # "resync_workflow": resync_data,
                 # "post_verification": verification_data,
                 # "integration_status": "FULLY_SYNCHRONIZED",
-                # "spendable_confirmation": "ACTIVE"
+                # "spendable_confirmation": "UNCONFIRMED"
             # },
             # "compliance_summary": {
                 # "aml_status": "PASSED",

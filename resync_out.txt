@@ -1,0 +1,57 @@
+=== SZL RESYNC  2026-10-08T16:44:01Z
+health: after 0 tries
+--- LEG DLAMINI-NF uetr=de97ae67-8fd8-55a3-9344-978fbb8e0776
+/tmp/resync_szl_pod.sh: 7: curl: not found
+sovereignty_assert SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+omnivision_activate SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+gbcc_launch SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+gfo_execute SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+orchestrator_execute SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_sync SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_merge SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_broadcast SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+kip_resync SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+qgm_cross_integration SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ull_broadcast_settlement SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+full_orchestration SIGN_FAIL
+/tmp/resync_szl_pod.sh: 182: curl: not found
+
+--- LEG SIBUKO-ACRES uetr=1ec87c6e-bb98-55ff-a71d-e79dca389fa3
+/tmp/resync_szl_pod.sh: 7: curl: not found
+sovereignty_assert SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+omnivision_activate SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+gbcc_launch SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+gfo_execute SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+orchestrator_execute SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_sync SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_merge SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ledger_broadcast SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+kip_resync SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+qgm_cross_integration SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+ull_broadcast_settlement SIGN_FAIL
+/tmp/resync_szl_pod.sh: 7: curl: not found
+full_orchestration SIGN_FAIL
+/tmp/resync_szl_pod.sh: 343: curl: not found
+
+=== DONE  2026-10-08T16:44:02Z

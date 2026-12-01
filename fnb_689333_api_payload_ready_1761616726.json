@@ -50,6 +50,6 @@
     "audit-tags": "org=KORE,env=prod,team=payments",
     "X-KoreNet-Client": "production-transfer/v2.0"
   },
-  "jwt_token_preview": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJic...",
+  "jwt_token_preview": "W26-REDACTED",
   "timestamp": "2025-10-28T01:58:46.491177+00:00"
 }

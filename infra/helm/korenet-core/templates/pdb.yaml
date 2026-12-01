@@ -1,0 +1,29 @@
+{{- /* HELM-SCALE: PodDisruptionBudgets for rendered deployments.
+       Floors: korenet-api/fabric-data/treasury = 3 (HPA-documented target),
+       sentinel = 2 (stateless). minAvailable = floor - 1 preserves quorum/HA
+       through drains and rollouts. */ -}}
+{{- range $pair := list (list "korenetApi" "korenet-api" "api" 2) (list "fabricData" "fabric-data" "data" 2) (list "treasury" "treasury" "treasury" 2) (list "sentinel" "sentinel" "sentinel" 1) }}
+{{- $key := index $pair 0 -}}
+{{- $name := index $pair 1 -}}
+{{- $component := index $pair 2 -}}
+{{- $minav := index $pair 3 -}}
+{{- if (index $.Values $key).enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  labels:
+    {{- include "korenet-core.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+  annotations:
+    korenet.io/approved-replicas: "{{ add $minav 1 }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ (index $.Values $key).pdbMinAvailable | default $minav }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+      {{- include "korenet-core.selectorLabels" $ | nindent 6 }}
+{{- end }}
+{{- end }}

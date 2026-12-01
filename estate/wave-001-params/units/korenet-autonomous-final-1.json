@@ -1,0 +1,14 @@
+{
+  "name": "korenet_autonomous_final (1)",
+  "kind": "module",
+  "registerPath": "korenet_autonomous_final (1)",
+  "manifestPath": "korenet_autonomous_final (1)/korenet/k8s/deployment.yaml",
+  "hasK8s": true,
+  "manifestSha256": "f9ad4e686f41142340140aa747b9331d555953d3c45f5865d13a3eb4563261ac",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-autonomous-shadow-monitor:1.0.0"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Authored manifest deploys korenet-autonomous-shadow-monitor (Deployment/Service/ConfigMap/PVC); dir name carries '(1)' copy suffix so treat as possible duplicate. ACR lookup: repository 'korenet-autonomous-shadow-monitor' not found in korenetsacr, so imageDigest null. | korenet-autonomous-shadow-monitor:1.0.0 absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

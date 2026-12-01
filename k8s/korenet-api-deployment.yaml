@@ -114,6 +114,11 @@ spec:
               value: "true"
             - name: LICK__ValidityHours
               value: "24"
+            - name: KoreChain__SignerKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: korechain-deployer-key
             - name: PayLockX__ApiKey
               valueFrom:
                 secretKeyRef:

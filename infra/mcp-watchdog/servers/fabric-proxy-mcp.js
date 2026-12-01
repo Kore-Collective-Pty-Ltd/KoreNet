@@ -2,7 +2,7 @@
 /**
  * KoreNet Fabric Proxy MCP Server — port 9101
  * Mandatory write/execute gate: all mutating operations route through Fabric internal API.
- * Tools: fabric.query, fabric.execute, fabric.confirmRoute, fabric.postgresExecute
+ * Tools: fabric.query, fabric.execute, fabric.confirmRoute, fabric.sqlExecute
  */
 'use strict';
 const http = require('http');
@@ -36,7 +36,7 @@ const TOOLS = [
       type: 'object',
       required: ['operation', 'entityId'],
       properties: {
-        operation: { type: 'string', description: 'Operation name e.g. postgres.write, vault.transition' },
+        operation: { type: 'string', description: 'Operation name e.g. sql.write, vault.transition' },
         entityId: { type: 'string', description: 'Target entity identifier' },
         payload: { type: 'object', description: 'Operation payload (no secrets/PII)' },
         correlationId: { type: 'string', description: 'Correlation ID (generated if omitted)' },
@@ -58,7 +58,7 @@ const TOOLS = [
     }
   },
   {
-    name: 'fabric.postgresExecute',
+    name: 'fabric.sqlExecute',
     description: 'Execute write-only SQL through Fabric gateway (SELECT not allowed)',
     inputSchema: {
       type: 'object',
@@ -147,15 +147,15 @@ async function handleToolCall(name, args) {
       }, correlationId);
       return { correlationId, timestamp: ts, routeId, fabricResponse: res.body, httpStatus: res.status };
     }
-    case 'fabric.postgresExecute': {
+    case 'fabric.sqlExecute': {
       const sql = (args.sql || '').trim();
       if (!sql) throw new Error('sql is required');
       const upper = sql.toUpperCase();
       if (upper.startsWith('SELECT')) {
-        throw new Error('postgresExecute is write-only; use direct postgres MCP or fabric.query for reads');
+        throw new Error('sqlExecute is write-only; use the sql MCP or fabric.query for reads');
       }
       const res = await apiRequest('POST', '/internal/fabric/execute', {
-        operation: 'postgres.execute',
+        operation: 'sql.execute',
         entityId: args.agentId || 'unknown',
         payload: { sql, parameters: args.parameters || [] },
         correlationId,

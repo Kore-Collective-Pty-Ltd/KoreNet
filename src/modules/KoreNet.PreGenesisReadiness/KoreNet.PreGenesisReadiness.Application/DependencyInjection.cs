@@ -26,7 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IReadinessValidator, PaymentRemediationValidator>();
         services.AddScoped<IReadinessValidator, ApiReadinessValidator>();
         services.AddScoped<IReadinessValidator, BackgroundWorkerReadinessValidator>();
-        services.AddScoped<IReadinessValidator, PostgreSqlReadinessValidator>();
+        services.AddScoped<IReadinessValidator, AzureSqlReadinessValidator>();
         services.AddScoped<IReadinessValidator, AzureInfrastructureValidator>();
         services.AddScoped<IReadinessValidator, KeyVaultSecretReadinessValidator>();
         services.AddScoped<IReadinessValidator, TelemetryObservabilityValidator>();

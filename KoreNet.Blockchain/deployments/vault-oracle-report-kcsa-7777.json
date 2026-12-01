@@ -1,0 +1,17 @@
+{
+  "event": "vault_oracle_report_published",
+  "chainId": 7777,
+  "oracle": "0x574794091cF674317a5b276C499b5Bca9084B370",
+  "vaultId": "kcsa",
+  "vaultType": "KCSA_MASTER",
+  "custody": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8",
+  "custodyLabel": "CSRB reserve / KoreTimelock (LOCKED_SOVEREIGN_RESERVE leg)",
+  "measuredKusdM1": "2000000000000000000000",
+  "koreChainValueUsd6": "2000000000000000000000",
+  "ethereumValueUsd6": "0",
+  "reportTxHash": "0x7d12d4c0acb89eac7027e772b47eba85bb29d795be1ddacee02458f5826e678d",
+  "block": 1042,
+  "reporter": "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1",
+  "verified": "custodyM1Balance(keccak256(kcsa)) returned 2e21 onchain",
+  "completedAt": "2026-10-11T21:08:41.780Z"
+}

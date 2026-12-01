@@ -34,7 +34,6 @@ SKIP_DIR_NAMES = {
     "output_pdfs", "welcome-packs", "signed_transactions", "transfer_artifacts",
     "payment_artifacts", "runbook_artifacts", "_publish", "_rollback", "_manifests",
     "Quarantine", "archive", "kn-purge", ".tmp-nf", ".tmp_az_shim", ".az-utf8-shim",
-    ".acr", "korenet-fresh",
 }
 
 SKIP_DIR_PATTERNS = [
@@ -42,7 +41,6 @@ SKIP_DIR_PATTERNS = [
     re.compile(r"_\d{8}_\d{6}$"),                      # foo_20260102_140138
     re.compile(r"_\d{10}$"),                           # foo_1764769745
     re.compile(r"^\.tmp"),
-    re.compile(r"^\.buildctx"),
 ]
 
 BUILD_MANIFESTS = {

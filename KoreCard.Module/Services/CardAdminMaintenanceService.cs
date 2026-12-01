@@ -265,7 +265,8 @@ namespace KoreCard.Module.Services
 
                 var query = _dbContext.CardTransactions
                     .Where(t => t.TransactionType == "LOAD")
-                    .Where(t => t.TransactionStatus != "APPROVED" || t.SettlementStatus != "SETTLED");
+                    .Where(t => t.TransactionStatus != "APPROVED" ||
+                                (t.SettlementStatus != "SETTLED" && t.SettlementStatus != "INTERNAL_SETTLED"));
 
                 if (!string.IsNullOrEmpty(request.VaultId))
                 {
@@ -311,7 +312,7 @@ namespace KoreCard.Module.Services
                         }
 
                         var needsStatusUpdate = load.TransactionStatus != "APPROVED";
-                        var needsSettlementUpdate = load.SettlementStatus != "SETTLED";
+                        var needsSettlementUpdate = load.SettlementStatus != "SETTLED" && load.SettlementStatus != "INTERNAL_SETTLED";
 
                         var existingLoadTransactions = await _dbContext.CardTransactions
                             .Where(t => t.CardId == load.CardId && t.TransactionType == "LOAD" && t.TransactionStatus == "APPROVED" && t.Id != load.Id)
@@ -336,9 +337,9 @@ namespace KoreCard.Module.Services
 
                             if (needsSettlementUpdate)
                             {
-                                load.SettlementStatus = "SETTLED";
+                                load.SettlementStatus = "INTERNAL_SETTLED";
                                 load.SettledAt = DateTime.UtcNow;
-                                detail.ActionsPerformed.Add($"SETTLEMENT_UPDATED:{detail.OriginalSettlementStatus}->SETTLED");
+                                detail.ActionsPerformed.Add($"SETTLEMENT_UPDATED:{detail.OriginalSettlementStatus}->INTERNAL_SETTLED");
                             }
 
                             if (needsBalanceUpdate)

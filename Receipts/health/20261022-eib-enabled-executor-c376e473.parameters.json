@@ -1,0 +1,23 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:1c7f4764d72df42721a530a833afb72d39d63bd41d687ede0e5dd8ec818be13a",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "movesMoney": false,
+    "expectedCurrentImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c302f356d786651c6bce939e42a873f86a25ac4982b0c8cc6aa78406fda87448",
+    "expectedDeploymentUid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "enablesRunbook": "RB-EIB-INTEGRATION-ROLLOUT-001",
+    "eibExecutionEnabledInImage": true,
+    "nonEibAstParity": "PASS",
+    "nonEibCatalogFullRowParity": "PASS",
+    "sourceBinding": "serving-base-plus-isolated-EIB-overlay-not-reviewed-main",
+    "bankAuthenticationVerified": false,
+    "bankServiceInstalled": false,
+    "financialExecution": false
+  }
+}

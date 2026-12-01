@@ -110,14 +110,22 @@ WHERE id = 1
 FOR SHARE
 """
 
+# MSSQL equivalent — UPDLOCK+HOLDLOCK is the serializable-duration row lock.
+_READ_SQL_MSSQL = """
+SELECT state, changed_at_utc, changed_by, reason
+FROM kore_control.autonomy_latch WITH (UPDLOCK, HOLDLOCK)
+WHERE id = 1
+"""
 
-def read_latch(cursor: _Cursor) -> AutonomyLatch:
+
+def read_latch(cursor: _Cursor, dialect: str = "postgres") -> AutonomyLatch:
     """Read the latch inside the caller's transaction.
 
     Pass the cursor already used for the work being gated. Reading on a separate
-    connection reintroduces the race this is built to close.
+    connection reintroduces the race this is built to close. ``dialect`` selects
+    the locking read: ``postgres`` (FOR SHARE) or ``mssql`` (UPDLOCK, HOLDLOCK).
     """
-    cursor.execute(_READ_SQL)
+    cursor.execute(_READ_SQL_MSSQL if dialect == "mssql" else _READ_SQL)
     row = cursor.fetchone()
     if row is None:
         # No row means the control plane is not provisioned. Treat as halted:
@@ -139,8 +147,10 @@ def read_latch(cursor: _Cursor) -> AutonomyLatch:
     )
 
 
-def require_autonomy(cursor: _Cursor, action: str) -> AutonomyLatch:
+def require_autonomy(
+    cursor: _Cursor, action: str, dialect: str = "postgres"
+) -> AutonomyLatch:
     """Read the latch and refuse unless ARMED. The call every gated path makes."""
-    latch = read_latch(cursor)
+    latch = read_latch(cursor, dialect)
     latch.assert_may_act(action)
     return latch

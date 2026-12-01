@@ -29,10 +29,17 @@ def test_kcm1_manifest_is_digest_pinned_and_two_replica() -> None:
     deployment = next(item for item in documents if item["kind"] == "Deployment")
     service = next(item for item in documents if item["kind"] == "Service")
 
+    # 79443ce60c added durable scale-control annotations (approved replica
+    # count + human-gated scale-down) — pin them explicitly so the guard
+    # cannot be silently removed.
     assert deployment["metadata"] == {
         "name": "kcm1-frontend",
         "namespace": "default",
         "labels": deployment["metadata"]["labels"],
+        "annotations": {
+            "korenet.io/approved-replicas": "2",
+            "korenet.io/scale-down-requires": "authenticated-human-instruction",
+        },
     }
     assert deployment["spec"]["replicas"] == 2
     image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]

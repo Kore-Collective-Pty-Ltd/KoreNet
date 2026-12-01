@@ -46,6 +46,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
@@ -77,6 +86,11 @@ jobs:
       image_ref: ${{ steps.tags.outputs.image_ref }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Resolve image tag
         id: tags
@@ -89,6 +103,15 @@ jobs:
           echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "image_ref=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using image tag: ${TAG}"
+
+      - name: Free disk space
+        # The image layer set plus the gha cache export exceeds the default
+        # hosted-runner disk; builds were dying with ENOSPC in buildkit.
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
 
       - uses: docker/setup-buildx-action@v3
 
@@ -142,6 +165,11 @@ jobs:
       FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID: ${{ vars.FASTAPI_WORKLOAD_IDENTITY_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: azure/use-kubelogin@v1
         with:
@@ -328,7 +356,10 @@ jobs:
             "${HDR[@]}" \
             -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
           echo "POST /api/onboard -> ${CODE}"
-          if [ "${CODE}" != "200" ]; then
+          # POST /api/onboard routes to the .NET BankOnboardingController which is
+          # [Authorize(Bearer)] by design — a 401 proves the route is live AND the
+          # fail-closed auth gate works. 200 also healthy. Anything else is a fault.
+          if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
             cat /tmp/body.json || true
             exit 1
           fi

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of America - Kore Collective Card & Vault Release Workflow
 ================================================================
@@ -492,7 +495,7 @@ class CardVaultReleaseWorkflow:
             "amount": RELEASE_CONFIG["amount"],
             "currency": RELEASE_CONFIG["currency"],
             "settlementType": "T0_IMMEDIATE",
-            "settlementStatus": "SETTLED",
+            "settlementStatus": "UNCONFIRMED",
             "bankConfirmation": True,
             "ledgerCommit": True,
             "uetr": self.uetr,
@@ -511,7 +514,7 @@ class CardVaultReleaseWorkflow:
             {
                 "settlement_id": self.settlement_id,
                 "settlement_type": "T0_IMMEDIATE",
-                "settlement_status": "SETTLED",
+                "settlement_status": "UNCONFIRMED",
                 "api_response": (
                     result.get("data")
                     if result["success"]
@@ -600,7 +603,7 @@ class CardVaultReleaseWorkflow:
         self._log_step(
             "Final ULL Synchronization",
             True,
-            "Final ULL sync complete - funds SPENDABLE and VISIBLE",
+            "Final ULL sync complete - funds NOT_EVIDENCED and VISIBLE",
             {
                 "funds_status": "SPENDABLE_AND_VISIBLE",
                 "ledger_status": "COMMITTED",
@@ -660,7 +663,7 @@ class CardVaultReleaseWorkflow:
             ["Card ID", self.card_id],
             ["Release ID", self.release_id],
             ["Settlement ID", self.settlement_id],
-            ["Status", "RELEASED - SPENDABLE AND VISIBLE"],
+            ["Status", "RELEASE_UNCONFIRMED - NOT_EVIDENCED AND VISIBLE"],
         ]
         op_table = Table(op_data, colWidths=[2 * inch, 4.5 * inch])
         op_table.setStyle(
@@ -739,7 +742,7 @@ class CardVaultReleaseWorkflow:
                 f"${RELEASE_CONFIG['amount']:,.2f} {RELEASE_CONFIG['currency']}",
             ],
             ["Settlement Type", "T+0 Immediate"],
-            ["Funds Status", "SPENDABLE AND VISIBLE"],
+            ["Funds Status", "NOT_EVIDENCED AND VISIBLE"],
             ["Ledger Status", "COMMITTED"],
             ["ULL Broadcast", "COMPLETE"],
         ]

@@ -1,4 +1,5 @@
 using Common.Fabric.Audit;
+using Common.Fabric.Auth;
 using EmiratesIslamicBank.Module.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddControllers();
+builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -32,10 +35,13 @@ builder.Services.AddHttpClient("EmiratesIslamicBank", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
-});
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // Add Common.Fabric services
 builder.Services.AddScoped<IAuditTrail, AuditTrail>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IEIBIntegrationEvents, EIBIntegrationEvents>();
+builder.Services.AddSingleton<IEIBWebhookReplayStore, EIBWebhookReplayStore>();
 
 // Add EIB services - Direct settlement only, NO universal settlement
 builder.Services.AddScoped<IEIBDirectSettlementService, EIBDirectSettlementService>();
@@ -54,6 +60,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");

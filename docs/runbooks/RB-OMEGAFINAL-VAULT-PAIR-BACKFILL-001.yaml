@@ -1,0 +1,96 @@
+runbookId: RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001
+title: OMEGAFINAL vault_pair Mirror Gap Backfill (Stage A unblock)
+version: 1.0.0
+status: REGISTERED
+registeredAt: 2026-11-21
+risk: HIGH
+mode: shadowMode
+failClosed: true
+movesMoney: false
+setsCustomerVisible: false
+demoted: false
+executeMode: false
+
+implementsStage: A_RECONCILE
+
+intent:
+  description: >
+    Backfill public."Vaults" rows missing from omegafinal.vault_pair
+    (KoreNetLedgerDb, koresql0001) — the 32-row structural drift reported by
+    the Stage A daily verdict. These vaults predate or bypassed the Stage C
+    DualWrite path (live 2026-09-29, commit 8a5d6d98e1). The mirror gap must
+    be closed before the Stage A >=7 consecutive-MATCH window can begin, and
+    therefore before RB-OMEGAFINAL-VAULT-DEMOTE-001 (Stage D) is reachable.
+  requestedAction: BACKFILL_VAULT_PAIR_MIRROR
+  approval:
+    required: true
+    envelope: RS256 single-use approval envelope (executor-enforced)
+    confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001"
+
+modes:
+  plan: >
+    Default (parameters.execute absent/false). Computes the missing set,
+    resolves every projected row (bankLegRef, dualwrite sourceRowSha256,
+    status), writes a BACKFILL_PLAN_*.json evidence file. No mirror writes.
+  execute: >
+    parameters.execute=true AND intent.executeMode=true. Single transaction:
+    INSERT missing rows only, verify every inserted row field-for-field,
+    verify missing set empty and zero extras, commit. Any failure rolls the
+    whole batch back. Writes BACKFILL_RECORD_*.json evidence.
+
+writeContract:
+  table: omegafinal.vault_pair
+  authority: KoreNet.API/Services/OmegaFinalVaultMirrorInterceptor.cs
+  mergeKey: (vaultPairId, korenetVaultRef)
+  korenetVaultRef: '"public"."Vaults"'
+  sourceRowSha256: sha256('dualwrite|public.Vaults|{id}|{ccy}|{bal:0.########}')
+  packSha: equal to sourceRowSha256 (live-mirror row identity, not pack-loaded)
+  bankLegRef: resolved from active dbo."BankAccountPairings" (IsNostroAccount
+    first, then LastModified desc; NostroAccountReference -> AccountNumber -> Id)
+  status: ACTIVE when a bank leg resolves, else ORPHAN
+
+gates:
+  onAnyGateFail: FAIL_CLOSED
+  sequence:
+    - id: env-and-intent
+      description: KORENET_RUNBOOK_ID match, exact confirmation phrase,
+        executionIntentObject keys/values validated, movesMoney must be false.
+    - id: source-readable
+      description: KORENET_SQL_CONNECTION_STRING set and dbo."Vaults" +
+        dbo."BankAccountPairings" readable; zero source rows refuses.
+    - id: mirror-identity
+      description: >
+        Mirror DSN resolved (OMEGAFINAL_SQL_CONNECTION_STRING, else canonical
+        DSN rewritten via OMEGAFINAL_SQL_SERVER/OMEGAFINAL_SQL_DATABASE) and
+        SELECT DB_NAME() must equal the expected database — refuse to write
+        any other database.
+    - id: no-mirror-extras
+      description: Mirror rows with no source row refuse the run.
+    - id: no-currency-drift
+      description: Currency drift on existing rows refuses — drift is
+        reported, never silently repaired.
+    - id: allowlist-cover
+      description: When parameters.vaultIds is supplied, the computed missing
+        set must be a subset of it — bounds blast radius to the approved set.
+    - id: pnr-armed
+      description: live PNR preflight state=Armed at execution time
+        (executor-enforced).
+    - id: kill-switch
+      description: killSwitchArmed=false — refuse otherwise, always
+        (executor-enforced).
+
+constraints:
+  - INSERT only. Never UPDATE, never DELETE mirror rows.
+  - No financial execution; no money movement; no bank instructions.
+  - No customer-visible state change — mirror ledger index only.
+  - Idempotent: re-run after success is a no-op (ALREADY_CONVERGED).
+  - Every refusal emits omegafinal.vault.pair.backfill.refused with detail;
+    every rollback emits omegafinal.vault.pair.backfill.rolled_back.
+
+evidence: >
+  BACKFILL_PLAN_RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001_<ts>.json (plan mode)
+  and BACKFILL_RECORD_RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001_<ts>.json
+  (execute mode) in KORENET_SOVEREIGN_EVIDENCE_DIR or
+  deployments/sovereign_evidence — per-row projected values, dualwrite
+  hashes, planSha256 / recordSha256. Post-execution proof: re-run
+  omegafinal-stage-a-daily-verdict and require verdict=MATCH, drift=0.

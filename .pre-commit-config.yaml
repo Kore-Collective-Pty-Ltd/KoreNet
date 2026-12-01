@@ -3,10 +3,13 @@ repos:
     rev: v4.5.0
     hooks:
       - id: end-of-file-fixer
+        # Generated ARM artifacts must stay byte-identical to `az bicep build`
+        # output — CI cmp's them against a fresh build.
+        exclude: '^Infrastructure/apim/korenet-api-gateway/generated/'
       - id: trailing-whitespace
       - id: check-yaml
         args: ['--allow-multiple-documents']
-        exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml)$'
+        exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml|.*\.template\.yaml)$'
 
   - repo: local
     hooks:

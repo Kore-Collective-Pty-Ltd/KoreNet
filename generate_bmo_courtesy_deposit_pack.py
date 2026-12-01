@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BMO Courtesy Deposit Documentation Generator
 Generates comprehensive PDF pack for 1.3B USD collateral transfer to activate credit line
@@ -500,7 +503,7 @@ class BMOCourtesyDepositGenerator:
         elements.append(Spacer(1, 10))
         
         compliance_data = [
-            ["KYC Status:", "VERIFIED - CIS Document Attached"],
+            ["KYC Status:", "UNVERIFIED - CIS Document Attached"],
             ["AML Screening:", "PENDING - To be completed upon execution"],
             ["Risk Classification:", "INTERNATIONAL TRANSFER"],
             ["Enhanced Due Diligence:", "Required for transfers > USD 1,000,000"],
@@ -524,7 +527,7 @@ class BMOCourtesyDepositGenerator:
         # Important notice
         elements.append(Paragraph(
             "<b>IMPORTANT:</b> This is a DRAFT instruction document. The transfer has NOT been executed. "
-            "Bank confirmation and settlement evidence will be required to upgrade this document to CONFIRMED status. "
+            "Bank confirmation and settlement evidence will be required to upgrade this document to UNCONFIRMED status. "
             "No funds have been transferred until bank-side confirmation is received.",
             self.styles['ImportantNote']
         ))
@@ -717,7 +720,7 @@ class BMOCourtesyDepositGenerator:
             "lick_signature": self.lick_signature,
             "blockchain_anchor": self.blockchain_anchor,
             "compliance": {
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "aml_screening": "PENDING",
                 "risk_classification": "INTERNATIONAL",
                 "source_of_funds": "Kore Collective Treasury"

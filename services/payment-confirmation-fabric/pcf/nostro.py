@@ -166,3 +166,151 @@ def match(
         return MatchState.PARTIAL_MATCH, e  # UETR matched, direction differs
 
     return MatchState.MATCHED, e
+
+
+# ---------------------------------------------------------------------------
+# §11 Nostro position reconciliation — expected (KoreNet) vs bank-reported
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class NostroPosition:
+    """One nostro account position. Every figure is Decimal; `source` says
+    whose view it is (KORENET_EXPECTED or BANK_REPORTED)."""
+
+    account_id: str
+    currency: str
+    source: str
+    opening_balance: Decimal = Decimal(0)
+    debits: Decimal = Decimal(0)
+    credits: Decimal = Decimal(0)
+    pending_entries: int = 0
+    unmatched_entries: int = 0
+    intraday_balance: Optional[Decimal] = None
+    available_balance: Optional[Decimal] = None
+    reserved_balance: Decimal = Decimal(0)
+    closing_balance: Optional[Decimal] = None
+    authority_level: int = 0
+
+    @property
+    def computed_closing(self) -> Decimal:
+        return self.opening_balance + self.credits - self.debits
+
+    def as_dict(self) -> Dict[str, Any]:
+        def s(v):
+            return None if v is None else str(v)
+
+        return {
+            "accountId": self.account_id,
+            "currency": self.currency,
+            "source": self.source,
+            "openingBalance": s(self.opening_balance),
+            "debits": s(self.debits),
+            "credits": s(self.credits),
+            "pendingEntries": self.pending_entries,
+            "unmatchedEntries": self.unmatched_entries,
+            "intradayBalance": s(self.intraday_balance),
+            "availableBalance": s(self.available_balance),
+            "reservedBalance": s(self.reserved_balance),
+            "closingBalance": s(self.closing_balance if self.closing_balance is not None else self.computed_closing),
+            "authorityLevel": self.authority_level,
+        }
+
+
+def position_from_entries(
+    account_id: str,
+    currency: str,
+    source: str,
+    opening: Any,
+    entries: List[Dict[str, Any]],
+    *,
+    closing: Any = None,
+    intraday: Any = None,
+    available: Any = None,
+    reserved: Any = "0",
+    authority_level: int = 0,
+) -> NostroPosition:
+    d = c = Decimal(0)
+    pending = 0
+    for e in entries:
+        amt = _num(e.get("amount")) or Decimal(0)
+        if str(e.get("status") or "BOOKED").upper() in ("PENDING", "PDNG"):
+            pending += 1
+            continue
+        if str(e.get("credit_debit") or e.get("dc") or "D").upper().startswith("C"):
+            c += amt
+        else:
+            d += amt
+    return NostroPosition(
+        account_id=account_id,
+        currency=currency.upper(),
+        source=source,
+        opening_balance=_num(opening) or Decimal(0),
+        debits=d,
+        credits=c,
+        pending_entries=pending,
+        intraday_balance=_num(intraday),
+        available_balance=_num(available),
+        reserved_balance=_num(reserved) or Decimal(0),
+        closing_balance=_num(closing),
+        authority_level=authority_level,
+    )
+
+
+def reconcile_position(
+    expected: NostroPosition,
+    reported: Optional[NostroPosition],
+    materiality: Any = "0.01",
+    *,
+    unmatched_expected: int = 0,
+    unmatched_reported: int = 0,
+) -> Dict[str, Any]:
+    """NOSTRO_BREAK when |expected closing − bank closing| > materiality.
+
+    No bank report → NOSTRO_UNOBSERVED (never BALANCED). A bank report below
+    BANK_AUTHORITATIVE_LEDGER_EVENT (6) can only yield PROVISIONALLY_BALANCED.
+    """
+    mat = _num(materiality) or Decimal("0.01")
+    if reported is None:
+        return {
+            "state": "NOSTRO_UNOBSERVED",
+            "expected": expected.as_dict(),
+            "reported": None,
+            "difference": None,
+            "materiality": str(mat),
+            "break": False,
+            "detail": "no bank-reported position — expected balance is not evidence",
+        }
+    if reported.currency != expected.currency:
+        return {
+            "state": "NOSTRO_BREAK",
+            "breakType": "CURRENCY_MISMATCH",
+            "expected": expected.as_dict(),
+            "reported": reported.as_dict(),
+            "difference": None,
+            "materiality": str(mat),
+            "break": True,
+        }
+    exp_close = expected.closing_balance if expected.closing_balance is not None else expected.computed_closing
+    rep_close = reported.closing_balance if reported.closing_balance is not None else reported.computed_closing
+    diff = rep_close - exp_close
+    is_break = abs(diff) > mat
+    reported.unmatched_entries = unmatched_reported
+    expected.unmatched_entries = unmatched_expected
+    if is_break:
+        state = "NOSTRO_BREAK"
+    elif reported.authority_level < 6:
+        state = "PROVISIONALLY_BALANCED"
+    elif unmatched_expected or unmatched_reported:
+        state = "BALANCED_WITH_UNMATCHED_ENTRIES"
+    else:
+        state = "BALANCED"
+    return {
+        "state": state,
+        "expected": expected.as_dict(),
+        "reported": reported.as_dict(),
+        "difference": str(diff),
+        "materiality": str(mat),
+        "break": is_break,
+        "openingDifference": str(reported.opening_balance - expected.opening_balance),
+    }

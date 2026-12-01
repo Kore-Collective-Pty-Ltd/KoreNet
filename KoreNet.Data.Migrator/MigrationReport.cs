@@ -12,7 +12,6 @@ public class MigrationReport
     public string? VerificationScope { get; set; }
     public Services.LedgerTableDef[] ComparedMappings { get; set; } = [];
     public string SqlServerConnectionHash { get; set; } = "";
-    public string PostgresConnectionHash { get; set; } = "";
     public PreFlightResult? PreFlightResult { get; set; }
     public MigrationApplyResult? MigrationResult { get; set; }
     public DataMigrationResult? DataMigrationResult { get; set; }
@@ -40,9 +39,9 @@ public class MigrationReport
         {
             sb.AppendLine("## Phase 1: Pre-Flight Validation");
             sb.AppendLine($"- Passed: {PreFlightResult.Passed}");
-            sb.AppendLine($"- PostgreSQL Accessible: {PreFlightResult.PostgresAccessible}");
-            sb.AppendLine($"- PostgreSQL Table Count: {PreFlightResult.PostgresTableCount}");
-            sb.AppendLine($"- PostgreSQL Exact Total Rows: {PreFlightResult.PostgresTotalRows}");
+            sb.AppendLine($"- SQL Server Accessible: {PreFlightResult.SqlServerAccessible}");
+            sb.AppendLine($"- SQL Server Table Count: {PreFlightResult.SqlServerTableCount}");
+            sb.AppendLine($"- SQL Server Exact Total Rows: {PreFlightResult.SqlServerTotalRows}");
             foreach (var t in PreFlightResult.TableRowCounts)
                 sb.AppendLine($"  - {t.Key}: {t.Value:N0} rows");
             sb.AppendLine();
@@ -82,7 +81,7 @@ public class MigrationReport
             sb.AppendLine("| Table | Source Hash | Target Hash | Match |");
             sb.AppendLine("|-------|----------|---------|-------|");
             foreach (var h in HashValidationResult.TableHashes)
-                sb.AppendLine($"| {h.TableName} | {h.SqlServerHash[..12]}... | {h.PostgresHash[..12]}... | {h.Match} |");
+                sb.AppendLine($"| {h.TableName} | {h.SqlServerHash[..12]}... | {h.TargetSchemaHash[..12]}... | {h.Match} |");
             sb.AppendLine();
         }
 
@@ -113,12 +112,9 @@ public class PreFlightResult
 {
     public bool Passed { get; set; }
     public bool SqlServerAccessible { get; set; }
-    public bool PostgresAccessible { get; set; }
     public bool NoActiveMigrationJob { get; set; }
     public int SqlServerTableCount { get; set; }
     public long SqlServerTotalRows { get; set; }
-    public int PostgresTableCount { get; set; }
-    public long PostgresTotalRows { get; set; }
     public Dictionary<string, long> TableRowCounts { get; set; } = new();
     public string? Error { get; set; }
 }
@@ -160,7 +156,7 @@ public class TableHashResult
 {
     public string TableName { get; set; } = "";
     public string SqlServerHash { get; set; } = "";
-    public string PostgresHash { get; set; } = "";
+    public string TargetSchemaHash { get; set; } = "";
     public bool Match { get; set; }
     public long RowCount { get; set; }
 }

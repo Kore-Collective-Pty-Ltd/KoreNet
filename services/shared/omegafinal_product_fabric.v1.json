@@ -60,16 +60,16 @@
     "softwareInventory": {
       "status": "OBSERVED_LIVE_SNAPSHOT",
       "scope": "SOFTWARE_AND_LOGICAL_CLOUD_INFRASTRUCTURE_ONLY",
-      "capturedAtUtc": "2026-08-17T19:26:55.611267+00:00",
+      "capturedAtUtc": "2026-11-08T23:01:42.550907+00:00",
       "sourceType": "KUBERNETES_API_READ",
       "inventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-      "payloadSha256": "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758",
+      "payloadSha256": "18c8139e39f90d59c2daebf0416342f9f0a8bfe76dc23953d2661c0d91167ddb",
       "counts": {
-        "workloads": 1573,
-        "images": 1073,
-        "ingresses": 1030,
-        "cloudNodes": 308,
-        "namespaces": 33
+        "workloads": 15397,
+        "images": 1697,
+        "ingresses": 3997,
+        "cloudNodes": 981,
+        "namespaces": 104
       },
       "cloudNodeBoundary": "LOGICAL_CLOUD_NODE_NOT_PHYSICAL_ASSET_EVIDENCE",
       "continuousFreshnessClaimed": false
@@ -179,7 +179,7 @@
         },
         "fabric": {
           "primary": "fabric-proxy-mcp",
-          "fallback": "postgres-mcp-read-only",
+          "fallback": "sql-mcp-read-only",
           "contract": "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
         },
         "koremesh": {
@@ -317,7 +317,7 @@
         "pipelines/go-live-elite-apex-mesh.yml",
         "pipelines/go-live-teams-apps.yml",
         "Scripts/deploy/verify-production-readiness.sh",
-        "Scripts/v777/verify-fabric.ps1",
+        "Scripts/v777/validate_fabric_spec.py",
         "Scripts/validate_control_plane_contract.py",
         "Scripts/verify_fleet_option3_profiles.py"
       ],

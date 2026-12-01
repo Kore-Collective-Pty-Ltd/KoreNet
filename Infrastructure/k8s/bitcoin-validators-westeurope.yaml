@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-validator
   namespace: korenet-validators
   labels:
@@ -44,3 +47,17 @@ metadata:
 type: kubernetes.io/dockerconfigjson
 data:
   .dockerconfigjson: eyJhdXRocyI6eyJrb3JlbmV0c2Fjci5henVyZWNyLmlvIjp7InVzZXJuYW1lIjoia29yZW5ldHNhY3IiLCJwYXNzd29yZCI6IkJLZzJhRGtxZXdYcHBhcFhwZlBhZzNiUGhQRjZJYlhOYWNxMUJGNGFTTStBQ1JDZnhPMmEiLCJhdXRoIjoiYTI5eVpXNWxkSE5oWTNJNlFrdG5NbUZFT1hGbGQxaHdjR0Z3V0hCbVVHRm5NMkpRYUZCR05rbGlXRTVoWTNFeFFrWTBZVk5OSzBGRFVrTm1lRTh5WVE9PSJ9fX0=
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-validator-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: bitcoin-validator

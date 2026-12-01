@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Governed ABN AMRO Business Account Insight API and route rollout.
 
 This runbook is dry-run by default and cannot move money. It mutates only the
@@ -449,7 +454,7 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
     }
     if not execute:
         emit(
-            "COMPLETED",
+            "NOT_EVIDENCED",
             correlation_id,
             "ABN AMRO Account Information rollout dry-run completed",
             mode="DRY_RUN",
@@ -520,7 +525,7 @@ def main() -> int:  # noqa: C901 - explicit linear gate and rollback path
         return 15
 
     emit(
-        "COMPLETED",
+        "NOT_EVIDENCED",
         correlation_id,
         "ABN AMRO Account Information rollout completed and verified",
         mode="EXECUTE",

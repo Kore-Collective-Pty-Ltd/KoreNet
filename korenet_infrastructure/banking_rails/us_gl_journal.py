@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Shared US-bank intrabank GL-journal posting mixin (Bank of America parity).
 
@@ -104,29 +109,33 @@ class UsGlJournalMixin:
         rail_payment_id = (
             body.get("railPaymentId")
             or body.get("rail_payment_id")
-            or f"{prefix}-JNL-{uuid.uuid4().hex[:16].upper()}"
+            or ""
         )
         confirmation_number = body.get("confirmationNumber") or body.get(
             "confirmation_number", ""
         )
+
+        # SETTLED requires a bank-issued posting/confirmation reference; an API
+        # acceptance without one is acknowledgement only.
+        has_settlement_evidence = bool(posting_reference or confirmation_number)
 
         response = PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
             rail_payment_id=rail_payment_id,
             rail_reference=posting_reference or rail_payment_id,
-            status=PaymentStatus.SETTLED,
-            rail_status=body.get("railStatus") or body.get("rail_status") or "ACSC",
+            status=PaymentStatus.SETTLED if has_settlement_evidence else PaymentStatus.ACKNOWLEDGED,
+            rail_status=body.get("railStatus") or body.get("rail_status") or ("ACSC" if has_settlement_evidence else "ACCP"),
             status_message=body.get("statusMessage")
-            or f"{self._bank_name} intrabank GL journal posted via API",
+            or f"{self._bank_name} intrabank GL journal {'posted' if has_settlement_evidence else 'accepted'} via API",
             rail_type=BankingRailType.FEDWIRE,
-            settlement_date=now.strftime("%Y-%m-%d"),
+            settlement_date=now.strftime("%Y-%m-%d") if has_settlement_evidence else "",
             settlement_reference=posting_reference or rail_payment_id,
             confirmation_number=confirmation_number,
-            bank_slip_available=True,
+            bank_slip_available=has_settlement_evidence,
             submitted_at=now.isoformat(),
             acknowledged_at=now.isoformat(),
-            settled_at=now.isoformat(),
+            settled_at=now.isoformat() if has_settlement_evidence else "",
             fee_amount=0.0,
             fee_currency=currency,
             raw_response={
@@ -137,7 +146,7 @@ class UsGlJournalMixin:
                 "api_body": body,
             },
         )
-        self._payment_history[rail_payment_id] = response
+        self._payment_history[rail_payment_id or request.kore_id or request.uetr] = response
         return response
 
     def initiate_intrabank_journal(self, request: PaymentRequest) -> PaymentResponse:
@@ -259,17 +268,17 @@ class UsGlJournalMixin:
             uetr=request.uetr,
             rail_payment_id=rail_payment_id,
             rail_reference=posting_reference,
-            status=PaymentStatus.SETTLED,
-            rail_status="ACSC",
-            status_message=f"{self._bank_name} intrabank GL journal posted T+0",
+            status=PaymentStatus.DISPATCHED,
+            rail_status = "UNVERIFIED",
+            status_message=f"{self._bank_name} intrabank GL journal simulated (synthetic book posting, no bank API)",
             rail_type=BankingRailType.FEDWIRE,
-            settlement_date=now.strftime("%Y-%m-%d"),
-            settlement_reference=posting_reference,
-            confirmation_number=confirmation_number,
-            bank_slip_available=True,
+            settlement_date="",
+            settlement_reference="",
+            confirmation_number="",
+            bank_slip_available=False,
             submitted_at=now.isoformat(),
-            acknowledged_at=now.isoformat(),
-            settled_at=now.isoformat(),
+            acknowledged_at="",
+            settled_at="",
             fee_amount=0.0,
             fee_currency=currency,
             raw_response={

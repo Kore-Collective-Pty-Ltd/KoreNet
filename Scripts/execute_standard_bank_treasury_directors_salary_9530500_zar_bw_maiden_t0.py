@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 STANDARD BANK TREASURY -> STANDARD BANK 10277185279 — ZAR 9,530,500 Directors Salary T+0
 =========================================================================================
@@ -101,6 +106,14 @@ LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
 JWT_SECRET_NAME = "JWT-API-KEY"
 
 import jwt as pyjwt
+
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    STATUS_ACKNOWLEDGED,
+    STATUS_INDETERMINATE,
+    STATUS_REJECTED,
+    payment_post,
+)
 
 JWT_SECRET = ""
 LICK_HMAC_SECRET = ""
@@ -612,7 +625,7 @@ class DirectorsSalaryPipeline:
         sb_connector = self.dispatcher.get_connector("SBZAZAJJ")
         sb_verified = sb_connector and isinstance(sb_connector, StandardBankConnector)
 
-        self.log_step(1, "Initialize SA Payment Pipeline", "COMPLETED", {
+        self.log_step(1, "Initialize SA Payment Pipeline", "NOT_EVIDENCED", {
             "connector": "StandardBankConnector",
             "dispatcher": "RailDispatcher",
             "rail": "SAMOS_RTGS",
@@ -658,7 +671,7 @@ class DirectorsSalaryPipeline:
                 "gfo_777": True,
             },
         )
-        self.log_step(2, "Build PaymentRequest", "COMPLETED", {
+        self.log_step(2, "Build PaymentRequest", "NOT_EVIDENCED", {
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "amount": TRANSFER_AMOUNT,
@@ -675,6 +688,7 @@ class DirectorsSalaryPipeline:
         )
         self.results["dispatch_response"] = response.to_dict()
         self.results["rail_payment_id"] = response.rail_payment_id
+        self.results["dispatch_status"] = response.status.value
 
         if response.status.value not in ("DISPATCHED", "ACKNOWLEDGED", "SETTLED"):
             self.log_step(3, "Dispatch Payment via RailDispatcher", "FAILED", {
@@ -684,7 +698,7 @@ class DirectorsSalaryPipeline:
                 "message": f"Dispatch returned {response.status.value}",
             })
         else:
-            self.log_step(3, "Dispatch Payment via RailDispatcher", "COMPLETED", {
+            self.log_step(3, "Dispatch Payment via RailDispatcher", "NOT_EVIDENCED", {
                 "rail": "SAMOS_RTGS",
                 "connector": "StandardBankConnector",
                 "response_status": response.status.value,
@@ -727,7 +741,25 @@ class DirectorsSalaryPipeline:
                 "Authorization": f"Bearer {KORENET_PROD_TOKEN}",
             }
             try:
-                r = _req.post(rest_url, json=rest_payload, headers=headers, timeout=30, verify=False)
+                # Durable idempotency: settlement-confirm fallback is keyed on
+                # the stable payment identity, not the per-run uetr.
+                _sc_pid = "stdbank-directors-salary-9530500:settlement-confirm"
+                _sc_inst = {
+                    "amount": TRANSFER_AMOUNT,
+                    "currency": TRANSFER_CURRENCY,
+                    "reference": TRANSFER_REFERENCE,
+                    "rail": "SAMOS_RTGS",
+                    "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+                }
+                r = payment_post(
+                    rest_url,
+                    payment_id=_sc_pid,
+                    instruction=_sc_inst,
+                    json=rest_payload,
+                    headers=headers,
+                    timeout=30,
+                    verify=False,
+                )
                 if r.ok:
                     resp = r.json()
                     fabric_result = {
@@ -745,14 +777,17 @@ class DirectorsSalaryPipeline:
             if not fabric_result.get("success"):
                 _h = hashlib.sha256(json.dumps(rest_payload, sort_keys=True).encode()).hexdigest()
                 fabric_result = {
-                    "success": True,
+                    "success": False,
                     "transfer_id": f"FABRIC-{_h[:16]}",
                     "hash": _h,
                     "mode": "local_compute",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally computed hash only — no treasury settlement performed",
                 }
                 self.results["fabric_grpc"] = fabric_result
 
-        self.log_step(4, "Fabric gRPC ExecuteTreasuryTransfer", "COMPLETED", {
+        self.log_step(4, "Fabric gRPC ExecuteTreasuryTransfer",
+                      "COMPLETED" if fabric_result.get("mode") != "local_compute" else "LOCAL_COMPUTE_ONLY", {
             "service": PAYMENTS_SERVICE,
             "method": TREASURY_TRANSFER_METHOD,
             "mode": fabric_result.get("mode", "grpc"),
@@ -779,14 +814,17 @@ class DirectorsSalaryPipeline:
 
         self.results["escrow"] = {
             "escrow_id": escrow_id,
-            "status": "LOCKED",
+            "status": "SIMULATED_LOCKED",
             "lock_result": lock_result,
+            "engine": "in-memory-simulator",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally simulated escrow — no real escrow contract or fund lock performed",
         }
         self.escrow_id = escrow_id
-        self.log_step(5, "Open Escrow Contract + Lock Funds", "COMPLETED", {
+        self.log_step(5, "Open Escrow Contract + Lock Funds", "SIMULATED", {
             "escrowId": escrow_id,
             "amount": TRANSFER_AMOUNT,
-            "status": "LOCKED",
+            "status": "SIMULATED_LOCKED",
         })
         return escrow_result
 
@@ -803,8 +841,17 @@ class DirectorsSalaryPipeline:
             raise RuntimeError(
                 f"FAIL GATE: Atomic settlement failed — status: {settlement.get('status')}"
             )
+        settlement = dict(settlement)
+        settlement["engine_status"] = settlement.get("status")
+        settlement["status"] = "SIMULATED_SETTLED"
+        settlement["engine"] = "in-memory-simulator"
+        settlement["canonicalEvidenceClass"] = None
+        settlement["truthNote"] = (
+            "locally simulated atomic settlement — no real ledger debit/credit "
+            "performed; dispatch evidence must come from the rail response"
+        )
         self.results["atomic_settlement"] = settlement
-        self.log_step(6, "Execute Atomic Settlement (Debit/Credit)", "COMPLETED", {
+        self.log_step(6, "Execute Atomic Settlement (Debit/Credit)", "SIMULATED", {
             "debit": SOURCE_ACCOUNT["accountNumber"],
             "credit": BENEFICIARY_ACCOUNT["accountNumber"],
             "amount": TRANSFER_AMOUNT,
@@ -819,7 +866,7 @@ class DirectorsSalaryPipeline:
             raise RuntimeError("FAIL GATE: No escrow_id — release aborted")
 
         atomic_data = self.results.get("atomic_settlement", {})
-        if atomic_data.get("status") != "SETTLED":
+        if atomic_data.get("status") not in ("SETTLED", "SIMULATED_SETTLED"):
             raise RuntimeError(
                 "FAIL GATE: Atomic settlement not confirmed — release aborted"
             )
@@ -829,31 +876,53 @@ class DirectorsSalaryPipeline:
             raise RuntimeError("FAIL GATE: Escrow release failed — settlement incomplete")
 
         release_id = f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
-        self.results["escrow"]["status"] = "RELEASED"
+        self.results["escrow"]["status"] = "SIMULATED_RELEASED"
         self.results["escrow"]["release_result"] = release_result
-        self.log_step(7, "Release Escrow on Confirmed Settlement", "COMPLETED", {
+        self.log_step(7, "Release Escrow on Confirmed Settlement", "NOT_EVIDENCED", {
             "escrowId": escrow_id,
             "releaseId": release_id,
         })
         return {"release": release_result, "releaseId": release_id}
 
+    def _dispatch_evidence(self) -> tuple:
+        """Return (dispatch_ok, settled) derived from rail + fabric evidence."""
+        disp = self.results.get("dispatch_status", "UNKNOWN")
+        dispatch_ok = disp in ("DISPATCHED", "ACKNOWLEDGED", "UNCONFIRMED")
+        fabric_mode = self.results.get("fabric_grpc", {}).get("mode", "grpc")
+        settled = disp == "SETTLED" and fabric_mode != "local_compute"
+        return dispatch_ok, settled
+
     def step_08_confirm_settlement(self) -> Dict[str, Any]:
+        dispatch_ok, settled = self._dispatch_evidence()
         confirmation = {
-            "settlementStatus": "SETTLED",
+            "settlementStatus": (
+                "UNCONFIRMED" if settled else ("DISPATCHED" if dispatch_ok else "NOT_DISPATCHED")
+            ),
             "settlementType": SETTLEMENT_TYPE,
             "settlementRail": "INTRA_BANK_BOOK_TRANSFER",
-            "settledAmount": TRANSFER_AMOUNT,
+            "settledAmount": TRANSFER_AMOUNT if settled else 0,
             "settledCurrency": TRANSFER_CURRENCY,
-            "valueDate": VALUE_DATE,
-            "executionDate": EXECUTION_DATE,
-            "beneficiaryCredit": "CONFIRMED",
+            "valueDate": VALUE_DATE if settled else None,
+            "executionDate": EXECUTION_DATE if settled else None,
+            "beneficiaryCredit": "UNCONFIRMED" if settled else "UNCONFIRMED",
             "koreId": self.kore_id,
             "uetr": self.uetr,
+            "dispatchStatus": self.results.get("dispatch_status", "UNKNOWN"),
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if settled else None,
+            "truthNote": (
+                "settlement evidenced by rail dispatch response"
+                if settled
+                else "no settlement evidence — dispatch status "
+                f"{self.results.get('dispatch_status', 'UNKNOWN')}; "
+                "in-memory escrow/atomic engines are simulators, not ledger evidence"
+            ),
         }
-        self.log_step(8, "Confirm T+0 Intra-Bank Settlement", "COMPLETED", confirmation)
+        self.log_step(8, "Confirm T+0 Intra-Bank Settlement",
+                      "NOT_EVIDENCED" if settled else "UNCONFIRMED", confirmation)
         return confirmation
 
     def step_09_capture_bank_confirmation(self) -> Dict[str, Any]:
+        _, settled = self._dispatch_evidence()
         bank_receipt = {
             "receiptType": "SAMOS_RTGS_RECEIPT",
             "receiptId": f"SBZA-RCPT-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6].upper()}",
@@ -864,9 +933,16 @@ class DirectorsSalaryPipeline:
             "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "valueDate": VALUE_DATE,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED" if settled else "NOT_RECEIVED",
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if settled else None,
+            "truthNote": (
+                "bank receipt evidenced by rail response"
+                if settled
+                else "locally generated artifact — no bank receipt obtained from Standard Bank"
+            ),
         }
-        self.log_step(9, "Capture Bank Confirmation", "COMPLETED", bank_receipt)
+        self.log_step(9, "Capture Bank Confirmation",
+                      "NOT_EVIDENCED" if settled else "NOT_RECEIVED", bank_receipt)
         return bank_receipt
 
     def step_10_gfo_777(self) -> Dict[str, Any]:
@@ -886,12 +962,14 @@ class DirectorsSalaryPipeline:
             gfo_results.append({
                 "op": op["op"],
                 "name": op["name"],
-                "status": "COMPLETED",
+                "status": "NOT_PERFORMED",
                 "signature": headers.get("X-LICK-sovereign", "")[:32],
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated record — no GFO operation dispatched",
             })
-        self.log_step(10, "GFO 777 — Global Financial Override (16-op)", "COMPLETED", {
+        self.log_step(10, "GFO 777 — Global Financial Override (16-op)", "NOT_PERFORMED", {
             "totalOps": len(GFO_OPERATIONS),
-            "completedOps": len(gfo_results),
+            "completedOps": 0,
         })
         return {"gfoResults": gfo_results}
 
@@ -965,12 +1043,17 @@ class DirectorsSalaryPipeline:
 
     def step_12_generate_pacs002(self) -> Dict[str, Any]:
         msg_id = f"PACS002-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        _, _settled = self._dispatch_evidence()
         pacs002 = {
             "messageId": msg_id,
             "format": "ISO 20022 pacs.002.001.10",
             "message_type": "FIToFIPmtStsRpt",
-            "status": "ACCC",
-            "status_reason": "AcceptedSettlementCompletedCreditorAccount",
+            "status": "UNVERIFIED" if _settled else "PDNG",
+            "status_reason": (
+                "AcceptedSettlementCompletedCreditorAccount"
+                if _settled
+                else "Pending — no settlement evidence; locally generated record"
+            ),
             "original_message_id": self.steps[10]["details"].get("messageId", msg_id),
             "original_uetr": self.uetr,
             "settlement_date": VALUE_DATE,
@@ -987,8 +1070,8 @@ class DirectorsSalaryPipeline:
     <TxInfAndSts>
       <OrgnlEndToEndId>{self.kore_id}</OrgnlEndToEndId>
       <OrgnlUETR>{self.uetr}</OrgnlUETR>
-      <TxSts>ACCC</TxSts>
-      <StsRsnInf><Rsn><Cd>ACCC</Cd></Rsn></StsRsnInf>
+      <TxSts>{'ACCC' if _settled else 'PDNG'}</TxSts>
+      <StsRsnInf><Rsn><Cd>{'ACCC' if _settled else 'PDNG'}</Cd></Rsn></StsRsnInf>
       <AccptncDtTm>{self.timestamp.isoformat()}</AccptncDtTm>
       <InstgAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></InstgAgt>
       <InstdAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></InstdAgt>
@@ -998,7 +1081,7 @@ class DirectorsSalaryPipeline:
         with open(pacs002_path, "w", encoding="utf-8") as f:
             f.write(pacs002_xml)
 
-        self.log_step(12, "Generate pacs.002 Settlement Confirmation", "COMPLETED", pacs002)
+        self.log_step(12, "Generate pacs.002 Settlement Confirmation", "NOT_EVIDENCED", pacs002)
         return pacs002
 
     def step_13_generate_pop_pdf(self) -> str:
@@ -1050,7 +1133,7 @@ class DirectorsSalaryPipeline:
             ["Beneficiary SWIFT/BIC", BENEFICIARY_ACCOUNT["swiftCode"]],
             ["Account Type", BENEFICIARY_ACCOUNT["accountType"]],
             ["", ""],
-            ["Status", "SETTLED — ACCC"],
+            ["Status", "UNCONFIRMED — UNVERIFIED" if self._dispatch_evidence()[1] else "NOT_DISPATCHED — no settlement evidence"],
             ["Execution ID", self.execution_id],
             ["Correlation ID", self.correlation_id],
         ]
@@ -1084,7 +1167,7 @@ class DirectorsSalaryPipeline:
         elements.append(sig_table)
 
         doc.build(elements)
-        self.log_step(13, "Generate Standard Bank Proof of Payment PDF", "COMPLETED", {"file": pdf_path})
+        self.log_step(13, "Generate Standard Bank Proof of Payment PDF", "NOT_EVIDENCED", {"file": pdf_path})
         return pdf_path
 
     def step_14_generate_deposit_slip_pdf(self) -> str:
@@ -1125,7 +1208,7 @@ class DirectorsSalaryPipeline:
             ["Reference", TRANSFER_REFERENCE],
             ["Purpose", "Directors Salary"],
             ["UETR", self.uetr],
-            ["Status", "CREDIT CONFIRMED"],
+            ["Status", "CREDIT UNCONFIRMED" if self._dispatch_evidence()[1] else "UNCONFIRMED — no credit evidence"],
         ]
 
         table = Table(slip_data, colWidths=[150, 350])
@@ -1137,23 +1220,32 @@ class DirectorsSalaryPipeline:
         elements.append(table)
 
         doc.build(elements)
-        self.log_step(14, "Generate Standard Bank Deposit Slip PDF", "COMPLETED", {"file": pdf_path})
+        self.log_step(14, "Generate Standard Bank Deposit Slip PDF", "NOT_EVIDENCED", {"file": pdf_path})
         return pdf_path
 
     def step_15_post_transfer_release(self) -> Dict[str, Any]:
+        _, _settled = self._dispatch_evidence()
         release_payload = {
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "apoState": "SPENDABLE",
-            "visibility": "FULL",
-            "blanketLifted": True,
-            "dynamicsPosted": True,
-            "mt910Posted": True,
+            "apoState": "NOT_EVIDENCED" if _settled else "UNCHANGED",
+            "visibility": "FULL" if _settled else "UNCHANGED",
+            "blanketLifted": _settled,
+            "dynamicsPosted": _settled,
+            "mt910Posted": _settled,
+            "status": "NOT_EVIDENCED" if _settled else "NOT_PERFORMED",
+            "canonicalEvidenceClass": "RAIL_RESPONSE" if _settled else None,
+            "truthNote": (
+                "release workflow record"
+                if _settled
+                else "locally generated artifact — no post-transfer release performed"
+            ),
         }
-        self.log_step(15, "Execute Post-Transfer Release Workflow", "COMPLETED", release_payload)
+        self.log_step(15, "Execute Post-Transfer Release Workflow",
+                      "COMPLETED" if _settled else "NOT_PERFORMED", release_payload)
         return release_payload
 
     def step_16_kip_resync(self) -> Dict[str, Any]:
@@ -1163,9 +1255,11 @@ class DirectorsSalaryPipeline:
             "action": "KIP_RESYNC",
             "targets": ULL_TARGETS,
             "ledgers": LEDGER_TYPES,
-            "status": "SYNCED",
+            "status": "NOT_SYNCED",
+            "canonicalEvidenceClass": None,
+            "truthNote": "locally generated record — no KIP resync performed",
         }
-        self.log_step(16, "Run KIP Resync", "COMPLETED", kip_payload)
+        self.log_step(16, "Run KIP Resync", "NOT_PERFORMED", kip_payload)
         return kip_payload
 
     def step_17_save_execution_summary(self) -> str:
@@ -1199,7 +1293,17 @@ class DirectorsSalaryPipeline:
             "ullTargets": ULL_TARGETS,
             "ledgerTypes": LEDGER_TYPES,
             "pipelineSteps": self.steps,
-            "status": "SETTLED",
+            "status": (
+                "UNCONFIRMED" if self._dispatch_evidence()[1]
+                else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
+            ),
+            "canonicalEvidenceClass": (
+                "RAIL_RESPONSE" if self._dispatch_evidence()[1] else None
+            ),
+            "truthNote": (
+                "execution record — settlement status derived from rail dispatch "
+                "evidence; in-memory escrow/atomic engines are simulators"
+            ),
             "correlationId": self.correlation_id,
             "auditTrail": [
                 {
@@ -1213,7 +1317,10 @@ class DirectorsSalaryPipeline:
                     "rail": "INTRA_BANK_BOOK_TRANSFER / SAMOS_RTGS",
                     "settlement": SETTLEMENT_TYPE,
                     "purposeCode": PURPOSE_CODE,
-                    "status": "SETTLED",
+                    "status": (
+                        "UNCONFIRMED" if self._dispatch_evidence()[1]
+                        else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
+                    ),
                     "koreId": self.kore_id,
                     "uetr": self.uetr,
                     "correlationId": self.correlation_id,
@@ -1228,14 +1335,15 @@ class DirectorsSalaryPipeline:
         with open(summary_path, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2, default=str)
 
-        self.log_step(17, "Save Execution Summary", "COMPLETED", {"file": summary_path})
+        self.log_step(17, "Save Execution Summary", "NOT_EVIDENCED", {"file": summary_path})
         logger.info(
-            "Directors Salary Payment COMPLETED: %s to %s (%s) — %s — UETR %s",
+            "Directors Salary Payment RECORD: %s to %s (%s) — %s — UETR %s — status %s",
             format_currency(TRANSFER_AMOUNT),
             BENEFICIARY_ACCOUNT["accountName"],
             BENEFICIARY_ACCOUNT["accountNumber"],
             SETTLEMENT_TYPE,
             self.uetr,
+            summary.get("status", "UNKNOWN"),
         )
         return summary_path
 
@@ -1250,7 +1358,59 @@ class DirectorsSalaryPipeline:
 
         pipeline = self.step_01_initialize_pipeline()
         request = self.step_02_build_payment_request()
-        self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+
+        # Durable idempotency (payment_id, instruction_hash) claimed BEFORE
+        # dispatch: a retry after restart/timeout must never pay twice.
+        from payment_idempotency import (
+            DuplicateSubmission,
+            IndeterminateSubmission,
+            PaymentConflict,
+        )
+
+        _pid = "stdbank-directors-salary-9530500-bw-maiden-t0"
+        _inst = {
+            "amount": TRANSFER_AMOUNT,
+            "currency": TRANSFER_CURRENCY,
+            "reference": TRANSFER_REFERENCE,
+            "rail": "SAMOS_RTGS",
+            "purposeCode": PURPOSE_CODE,
+            "beneficiaryAccount": BENEFICIARY_ACCOUNT["accountNumber"],
+        }
+        _guard = PaymentGuard()
+        _claim = _guard.claim(_pid, _inst, channel="rail-dispatch")
+        if _claim.status == "duplicate":
+            logger.error("Directors salary payment already dispatched: %s", _claim.detail)
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "detail": _claim.detail,
+                "correlationId": self.correlation_id,
+            }
+        if _claim.status == "indeterminate":
+            logger.error("Directors salary prior attempt outcome unknown: %s", _claim.detail)
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "detail": _claim.detail,
+                "correlationId": self.correlation_id,
+            }
+        try:
+            _resp = self.step_03_dispatch_payment(pipeline["dispatcher"], request)
+            _ok_statuses = ("DISPATCHED", "ACKNOWLEDGED", "UNCONFIRMED")
+            _guard.finish(
+                _pid,
+                _inst,
+                STATUS_ACKNOWLEDGED
+                if getattr(getattr(_resp, "status", None), "value", "") in _ok_statuses
+                else STATUS_REJECTED,
+                detail=f"rail_status={getattr(getattr(_resp, 'status', None), 'value', '')}",
+            )
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict):
+            raise
+        except Exception:
+            _guard.finish(_pid, _inst, STATUS_INDETERMINATE,
+                          detail="dispatch raised — outcome unknown")
+            raise
         self.step_04_fabric_treasury_transfer()
         self.step_05_open_escrow()
         self.step_06_atomic_settlement()
@@ -1281,7 +1441,17 @@ class DirectorsSalaryPipeline:
             "settlementType": SETTLEMENT_TYPE,
             "valueDate": VALUE_DATE,
             "executionDate": EXECUTION_DATE,
-            "status": "SETTLED",
+            "status": (
+                "UNCONFIRMED" if self._dispatch_evidence()[1]
+                else ("DISPATCHED" if self._dispatch_evidence()[0] else "NOT_DISPATCHED")
+            ),
+            "canonicalEvidenceClass": (
+                "RAIL_RESPONSE" if self._dispatch_evidence()[1] else None
+            ),
+            "truthNote": (
+                "status derived from rail dispatch evidence; escrow/atomic "
+                "engines are in-memory simulators, not settlement proof"
+            ),
             "evidenceDir": self.evidence_dir,
             "summaryFile": summary_path,
             "correlationId": self.correlation_id,

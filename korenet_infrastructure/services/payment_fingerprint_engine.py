@@ -1,6 +1,6 @@
 """Payment Fingerprint Engine - Round 20 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class PaymentFingerprint:
 class PaymentFingerprintEngine:
     """Manages payment fingerprint engine."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentFingerprint] = {}
+        self._store = ScaffoldSharedDict("payment-fingerprint-engine", PaymentFingerprint)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", fingerprint_hash: str = "", pattern_type: str = "", confidence: float = 0.0, anomaly_detected: bool = False, tenant_id: str = "") -> PaymentFingerprint:
         item = PaymentFingerprint(kore_id=kore_id, fingerprint_hash=fingerprint_hash, pattern_type=pattern_type, confidence=confidence, anomaly_detected=anomaly_detected, tenant_id=tenant_id)

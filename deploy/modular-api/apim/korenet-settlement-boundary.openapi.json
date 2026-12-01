@@ -1,0 +1,71 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "KoreNet Settlement Boundary",
+    "description": "External partner-facing settlement evidence + finality surface. Partner banks submit RTN/USETTL evidence and query finality status; all calls require a fleet JWT (korenet-fleet audience) plus the per-partner LICK HMAC signature.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    { "url": "https://api.korenet.cloud" }
+  ],
+  "paths": {
+    "/api/settlement/callback/rtn": {
+      "post": {
+        "operationId": "submit-rtn-evidence",
+        "summary": "Submit RTN settlement evidence",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Evidence accepted into the finality boundary" },
+          "400": { "description": "Malformed evidence" },
+          "401": { "description": "Missing/invalid JWT or LICK signature" }
+        }
+      }
+    },
+    "/api/settlement/callback/usettle": {
+      "post": {
+        "operationId": "submit-usettle-evidence",
+        "summary": "Submit USETTL settlement evidence",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Evidence accepted into the finality boundary" },
+          "400": { "description": "Malformed evidence" },
+          "401": { "description": "Missing/invalid JWT or LICK signature" }
+        }
+      }
+    },
+    "/api/settlement/finality/{instructionId}": {
+      "get": {
+        "operationId": "finality-status",
+        "summary": "Query finality status for an instruction",
+        "parameters": [
+          {
+            "name": "instructionId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Finality state for the instruction" },
+          "401": { "description": "Missing/invalid JWT or LICK signature" },
+          "404": { "description": "Instruction not tracked" }
+        }
+      }
+    }
+  }
+}

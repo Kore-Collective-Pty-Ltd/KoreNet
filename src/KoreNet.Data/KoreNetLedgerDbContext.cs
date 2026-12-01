@@ -73,22 +73,18 @@ namespace KoreNet.Data
             modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration());
             modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration());
 
-            ConfigurePostgresConcurrency<LedgerAccountEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<LedgerEntryEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<AccountBalanceEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<LiquidityStateEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<EvidenceBundleEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LedgerAccountEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LedgerEntryEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<AccountBalanceEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LiquidityStateEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<EvidenceBundleEntity>(modelBuilder);
         }
 
-        private static void ConfigurePostgresConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
+        private void ConfigureSqlServerConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
         {
-            modelBuilder.Entity<TEntity>().Property<byte[]>("RowVersion")
-                .HasColumnType("bytea")
-                .ValueGeneratedNever()
-                .IsConcurrencyToken(false);
-            modelBuilder.Entity<TEntity>().Property<uint>("PostgresVersion")
-                .HasColumnName("xmin")
-                .IsRowVersion();
+            var entity = modelBuilder.Entity<TEntity>();
+            // SQL Server: native rowversion for optimistic concurrency.
+            entity.Property<byte[]>("RowVersion").IsRowVersion();
         }
 
         /// <summary>

@@ -31,8 +31,8 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         for path in (REPO / ".github" / "agents").glob("*.agent.md")
     }
 
-    assert runtime["productionCount"] == 53
-    assert runtime["candidateCount"] == 11
+    assert runtime["productionCount"] == 56
+    assert runtime["candidateCount"] == 15
     assert set(records) == manifests
     for slug in {
         "builder-agent",
@@ -41,6 +41,9 @@ def test_runtime_contract_covers_every_manifest_without_fabricated_identity() ->
         "csob-sk-bank",
         "csob-sk-edge",
         "csob-sk-rail",
+        "efg-lu-bank",
+        "efg-lu-edge",
+        "efg-lu-rail",
     }:
         assert records[slug]["lifecycle"] == "candidate"
         assert records[slug]["identityRegistered"] is False

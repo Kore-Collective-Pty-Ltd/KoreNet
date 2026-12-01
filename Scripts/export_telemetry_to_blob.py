@@ -1,52 +1,41 @@
 #!/usr/bin/env python3
-"""Export PostgreSQL telemetry/readiness planes to append-only Parquet in blob storage.
+"""Export SQL Server (KoreNetProd) telemetry/readiness planes to append-only Parquet in blob storage.
 
-Streams each in-scope table via a server-side cursor, writes Parquet part files
+Streams each in-scope table in chunks, writes Parquet part files
 (~part_rows each), uploads to koreconfigsa/telemetry-archive, and emits a
 per-table manifest.json with part digests + row counts. Resumable: tables whose
 manifest already exists in the container are skipped. Source sessions are
 read-only; no DDL, no deletes, no authority change.
 """
 import argparse, hashlib, io, json, os, sys, tempfile, time, uuid, datetime
-import psycopg2, urllib.parse
 import pyarrow as pa, pyarrow.parquet as pq
 from azure.identity import DefaultAzureCredential
 from azure.storage.blob import BlobServiceClient, ContainerClient, ContentSettings
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _sql_env import connect, sql_connection_string
 
 ACCOUNT = "koreconfigsa"
 CONTAINER = "telemetry-archive"
 PART_ROWS = 2_000_000
 FETCH = 50_000
+DATABASE = "KoreNetProd"
 
+# (logical plane label, schema, table) — all planes consolidated into KoreNetProd.
 TABLES = [
-    ("korenet_fabric", "public", "bank_deployments"),
-    ("korenet_fabric", "readiness_audit", "readiness_audit_entries"),
-    ("korenet_fabric", "readiness_core", "__ef_migrations_history"),
-    ("korenet_fabric", "readiness_core", "domain_readiness_results"),
-    ("korenet_fabric", "readiness_core", "readiness_check_results"),
-    ("korenet_fabric", "readiness_core", "readiness_runs"),
-    ("korenet_fabric", "readiness_exceptions", "remediation_records"),
-    ("korenet_fabric", "readiness_reports", "readiness_reports"),
+    ("fabric", "dbo", "bank_deployments"),
+    ("fabric", "readiness_audit", "readiness_audit_entries"),
+    ("fabric", "readiness_core", "__ef_migrations_history"),
+    ("fabric", "readiness_core", "domain_readiness_results"),
+    ("fabric", "readiness_core", "readiness_check_results"),
+    ("fabric", "readiness_core", "readiness_runs"),
+    ("fabric", "readiness_exceptions", "remediation_records"),
+    ("fabric", "readiness_reports", "readiness_reports"),
 ]
 
 
-def pg_connect(raw, dbname):
-    if "://" in raw:
-        u = urllib.parse.urlparse(raw)
-        host, port = u.hostname, u.port or 5432
-        user = urllib.parse.unquote(u.username) if u.username else None
-        password = urllib.parse.unquote(u.password) if u.password else None
-    else:
-        kv = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
-        host = kv.get("Host") or kv.get("Server")
-        port = int(kv.get("Port") or 5432)
-        user = kv.get("Username") or kv.get("User Id") or kv.get("UserId")
-        password = kv.get("Password")
-    c = psycopg2.connect(host=host, port=port,
-                         user=user,
-                         password=password,
-                         dbname=dbname, sslmode="require",
-                         connect_timeout=30)
+def sql_connect_db(raw, dbname):
+    c = connect(raw, database=dbname)
     c.set_session(readonly=True)
     return c
 
@@ -67,23 +56,22 @@ def norm(v):
     return v
 
 
-def export_table(pg, blobs, db, schema, table, scratch):
-    prefix = f"telemetry/{db}/{schema}.{table}"
+def export_table(db_conn, blobs, plane, schema, table, scratch):
+    prefix = f"telemetry/{DATABASE}/{schema}.{table}"
     # resume check
     try:
         if blobs.get_blob_client(f"{prefix}/manifest.json").exists():
-            return {"table": f"{db}.{schema}.{table}", "status": "ALREADY_EXPORTED"}
+            return {"table": f"{DATABASE}.{schema}.{table}", "status": "ALREADY_EXPORTED"}
     except Exception:
         pass
 
-    cur = pg.cursor(name=f"exp_{schema}_{table}".replace("-", "_")[:60])
-    cur.itersize = FETCH
-    cur.execute(f'SELECT * FROM "{schema}"."{table}"')
+    cur = db_conn.cursor()
+    cur.execute(f"SELECT * FROM [{schema}].[{table}]")
     chunk = cur.fetchmany(FETCH)
     if not chunk:
         cur.close()
-        return {"table": f"{db}.{schema}.{table}", "status": "EMPTY"}
-    cols = [d.name for d in cur.description]
+        return {"table": f"{DATABASE}.{schema}.{table}", "status": "EMPTY"}
+    cols = [d[0] for d in cur.description]
 
     parts, total, part_no = [], 0, 0
     buf = {c: [] for c in cols}
@@ -117,7 +105,7 @@ def export_table(pg, blobs, db, schema, table, scratch):
             content_settings=ContentSettings(content_type="application/octet-stream"))
         parts.append({"name": name, "sha256": sha, "rows": n, "bytes": len(data)})
         part_no += 1
-        print(json.dumps({"table": f"{db}.{schema}.{table}", "part": part_no,
+        print(json.dumps({"table": f"{DATABASE}.{schema}.{table}", "part": part_no,
                           "rowsSoFar": total}), flush=True)
         os.remove(path)
         for c in cols:
@@ -133,11 +121,12 @@ def export_table(pg, blobs, db, schema, table, scratch):
         chunk = cur.fetchmany(FETCH)
     flush()
     cur.close()
-    pg.rollback()
+    db_conn.rollback()
 
     manifest = {
-        "table": f"{db}.{schema}.{table}",
-        "source": f"postgres://{db}/{schema}.{table}",
+        "table": f"{DATABASE}.{schema}.{table}",
+        "source": f"sqlserver://{DATABASE}/{schema}.{table}",
+        "plane": plane,
         "exportedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "rowCount": total,
         "partRows": PART_ROWS,
@@ -151,7 +140,7 @@ def export_table(pg, blobs, db, schema, table, scratch):
     blobs.get_blob_client(f"{prefix}/manifest.json").upload_blob(
         json.dumps(manifest, indent=1).encode(), overwrite=False,
         content_settings=ContentSettings(content_type="application/json"))
-    return {"table": f"{db}.{schema}.{table}", "status": "EXPORTED",
+    return {"table": f"{DATABASE}.{schema}.{table}", "status": "EXPORTED",
             "rows": total, "parts": len(parts)}
 
 
@@ -159,11 +148,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--progress-file", default="deployments/sovereign_evidence/telemetry-export-progress.json")
     ap.add_argument("--table", action="append", default=None,
-                    help="db.schema.table to export; repeatable. Default: the telemetry TABLES list.")
+                    help="schema.table to export; repeatable. Default: the telemetry TABLES list.")
     ap.add_argument("--nonempty-only", action="store_true",
-                    help="Skip tables reporting pg_class.reltuples <= 0.")
+                    help="Skip tables reporting zero estimated rows in sys.partitions.")
     args = ap.parse_args()
-    raw = os.environ["KORENET_PG_CONNECTION_STRING"]
+    raw = sql_connection_string()
     stor_cs = os.environ.get("KORENET_STORAGE_CONNECTION_STRING")
     if stor_cs:
         blobs = ContainerClient.from_connection_string(stor_cs, CONTAINER)
@@ -174,31 +163,32 @@ def main():
     scratch = tempfile.mkdtemp(prefix="telemetry-export-")
     tables = TABLES
     if args.table:
-        tables = [tuple(t.split(".")) for t in args.table]
+        tables = [("cli",) + tuple(t.split(".", 1)) for t in args.table]
         if args.nonempty_only:
             keep = []
-            for db, schema, table in tables:
-                pg = pg_connect(raw, db)
-                cur = pg.cursor()
-                cur.execute("""SELECT COALESCE(c.reltuples,0) FROM pg_class c
-                               JOIN pg_namespace n ON n.oid = c.relnamespace
-                               WHERE n.nspname = %s AND c.relname = %s""",
+            for plane, schema, table in tables:
+                db_conn = sql_connect_db(raw, DATABASE)
+                cur = db_conn.cursor()
+                cur.execute("""SELECT COALESCE(SUM(p.rows), 0) FROM sys.partitions p
+                               JOIN sys.tables t ON p.object_id = t.object_id
+                               JOIN sys.schemas s ON t.schema_id = s.schema_id
+                               WHERE s.name = ? AND t.name = ? AND p.index_id IN (0,1)""",
                             (schema, table))
                 row = cur.fetchone()
-                pg.close()
+                db_conn.close()
                 if row and row[0] > 0:
-                    keep.append((db, schema, table))
+                    keep.append((plane, schema, table))
             tables = keep
             print(json.dumps({"selected": tables}), flush=True)
     results = []
-    for db, schema, table in tables:
+    for plane, schema, table in tables:
         t0 = time.time()
         try:
-            pg = pg_connect(raw, db)
-            r = export_table(pg, blobs, db, schema, table, scratch)
-            pg.close()
+            db_conn = sql_connect_db(raw, DATABASE)
+            r = export_table(db_conn, blobs, plane, schema, table, scratch)
+            db_conn.close()
         except Exception as e:
-            r = {"table": f"{db}.{schema}.{table}", "status": "ERROR", "error": repr(e)}
+            r = {"table": f"{DATABASE}.{schema}.{table}", "status": "ERROR", "error": repr(e)}
         r["seconds"] = round(time.time() - t0, 1)
         results.append(r)
         with open(args.progress_file, "w") as f:

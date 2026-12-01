@@ -13,14 +13,15 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.1" PrivateAssets="all" />
     <PackageReference Include="Moq" Version="4.20.72" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Core/Entities/*.cs" Link="Runtime/Entities/%(Filename)%(Extension)" />
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Core/Enums/*.cs" Link="Runtime/Enums/%(Filename)%(Extension)" />
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Core/Interfaces/*.cs" Link="Runtime/Interfaces/%(Filename)%(Extension)" />
-    <Compile Include="../../src/KoreNet.Persistence.Postgres/Abstractions/*.cs" Link="Runtime/Abstractions/%(Filename)%(Extension)" />
-    <Compile Include="../../src/KoreNet.Persistence.Postgres/Conventions/SnakeCaseNamingConvention.cs" Link="Runtime/SnakeCaseNamingConvention.cs" />
+    <Compile Include="../../src/KoreNet.Persistence.SqlServer/Abstractions/*.cs" Link="Runtime/Abstractions/%(Filename)%(Extension)" />
+    <Compile Include="../../src/KoreNet.Persistence.SqlServer/Conventions/SqlServerNamingConvention.cs" Link="Runtime/SqlServerNamingConvention.cs" />
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Infrastructure/Persistence/GenesisDbContext.cs" Link="Runtime/GenesisDbContext.cs" />
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Infrastructure/Evidence/ShadowLedgerEvidenceProvider.cs" Link="Runtime/ShadowLedgerEvidenceProvider.cs" />
     <Compile Include="$(GenesisRoot)/KoreNet.GenesisFinalization.Application/Executors/S13_LedgerReconciliationExecutor.cs" Link="Runtime/S13.cs" />

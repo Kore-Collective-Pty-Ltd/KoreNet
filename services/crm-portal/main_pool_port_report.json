@@ -1,0 +1,3076 @@
+{
+  "ported": [
+    {
+      "line": 2309,
+      "owner": "migration_status",
+      "method": "fetch",
+      "source": "\"SELECT batch, status, COUNT(*) AS cnt FROM crm_schema_migrations GROUP BY batch, status ORDER BY batch, status\"",
+      "plan": "CRM_2309"
+    },
+    {
+      "line": 2312,
+      "owner": "migration_status",
+      "method": "fetch",
+      "source": "f\"SELECT id, batch, stmt_index, fingerprint, status, error_msg, applied_at \"\n                f\"FROM crm_schema_migrations WHERE {where} ORDER BY batch, stmt_index LIMIT ${i}\"",
+      "plan": "CRM_2312"
+    },
+    {
+      "line": 2351,
+      "owner": "rerun_failed_migrations",
+      "method": "fetch",
+      "source": "\"SELECT batch, stmt_index, fingerprint FROM crm_schema_migrations WHERE status='failed' ORDER BY batch, stmt_index\"",
+      "plan": "CRM_2351"
+    },
+    {
+      "line": 2369,
+      "owner": "rerun_failed_migrations",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_schema_migrations WHERE status='failed'\"",
+      "plan": "CRM_2369"
+    },
+    {
+      "line": 2392,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_contacts\"",
+      "plan": "CRM_2392"
+    },
+    {
+      "line": 2393,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_beneficiaries\"",
+      "plan": "CRM_2393"
+    },
+    {
+      "line": 2396,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_accounts\"",
+      "plan": "CRM_2396"
+    },
+    {
+      "line": 2397,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_bank_entities\"",
+      "plan": "CRM_2397"
+    },
+    {
+      "line": 2398,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_institutions\"",
+      "plan": "CRM_2398"
+    },
+    {
+      "line": 2399,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_corridor_links\"",
+      "plan": "CRM_2399"
+    },
+    {
+      "line": 2400,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_instruments\"",
+      "plan": "CRM_2400"
+    },
+    {
+      "line": 2401,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payments\"",
+      "plan": "CRM_2401"
+    },
+    {
+      "line": 2402,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_pipeline_deals WHERE status='OPEN'\"",
+      "plan": "CRM_2402"
+    },
+    {
+      "line": 2405,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_revenue_records\"",
+      "plan": "CRM_2405"
+    },
+    {
+      "line": 2408,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COALESCE(SUM(amount),0) FROM crm_revenue_records WHERE status='RECOGNIZED'\"",
+      "plan": "CRM_2408"
+    },
+    {
+      "line": 2411,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_essl_records\"",
+      "plan": "CRM_2411"
+    },
+    {
+      "line": 2412,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_liquidity_positions\"",
+      "plan": "CRM_2412"
+    },
+    {
+      "line": 2415,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_m365_users\"",
+      "plan": "CRM_2415"
+    },
+    {
+      "line": 2424,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_vaults\"",
+      "plan": "CRM_2424"
+    },
+    {
+      "line": 2425,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_wallets\"",
+      "plan": "CRM_2425"
+    },
+    {
+      "line": 2426,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_cards\"",
+      "plan": "CRM_2426"
+    },
+    {
+      "line": 2427,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_crypto_transactions\"",
+      "plan": "CRM_2427"
+    },
+    {
+      "line": 2430,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_nostro_accounts\"",
+      "plan": "CRM_2430"
+    },
+    {
+      "line": 2432,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_banking_accounts\"",
+      "plan": "CRM_2432"
+    },
+    {
+      "line": 2433,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_vostro_accounts\"",
+      "plan": "CRM_2433"
+    },
+    {
+      "line": 2435,
+      "owner": "dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_banking_accounts\"",
+      "plan": "CRM_2435"
+    },
+    {
+      "line": 2498,
+      "owner": "list_contacts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_contacts WHERE {where}\"",
+      "plan": "CRM_2498"
+    },
+    {
+      "line": 2501,
+      "owner": "list_contacts",
+      "method": "fetch",
+      "source": "f\"SELECT * FROM crm_contacts WHERE {where} ORDER BY created_at DESC LIMIT ${i} OFFSET ${i+1}\"",
+      "plan": "CRM_2501"
+    },
+    {
+      "line": 2528,
+      "owner": "create_contact",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_contacts (name, email, phone, company, contact_type, m365_user_id, notes)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *\"\"\"",
+      "plan": "CRM_2528"
+    },
+    {
+      "line": 2711,
+      "owner": "_add_case_event",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_case_events (case_id, event_type, body, actor, meta)\n           VALUES ($1,$2,$3,$4,$5::jsonb)\"\"\"",
+      "plan": "CRM_2711"
+    },
+    {
+      "line": 2724,
+      "owner": "_resolve_case_row",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_cases WHERE id=$1\"",
+      "plan": "CRM_2724"
+    },
+    {
+      "line": 2728,
+      "owner": "_resolve_case_row",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_cases WHERE reference=$1\"",
+      "plan": "CRM_2728"
+    },
+    {
+      "line": 2964,
+      "owner": "_cases_list",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_cases WHERE {where}\"",
+      "plan": "CRM_2964"
+    },
+    {
+      "line": 2967,
+      "owner": "_cases_list",
+      "method": "fetch",
+      "source": "f\"SELECT * FROM crm_cases WHERE {where} ORDER BY \"\n                f\"CASE status WHEN 'OPEN' THEN 0 WHEN 'IN_PROGRESS' THEN 1 WHEN 'ON_HOLD' THEN 2 \"\n                f\"ELSE 3 END, created_at DESC LIMIT ${i} OFFSET ${i+1}\"",
+      "plan": "CRM_2967"
+    },
+    {
+      "line": 3020,
+      "owner": "_cases_create",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_cases\n                   (reference, kind, desk, subject, description, category, priority, severity,\n                    status, contact_id, requester_email, requester_name, assignee_email,\n                    desk_email, correlation_id, source, tags, sla_due_at, created_by)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'OPEN',$9,$10,$11,$12,$13,$14,$15,$16,\n                           NOW() + ($17 || ' hours')::interval, $18)\n                   RETURNING *\"\"\"",
+      "plan": "CRM_3020"
+    },
+    {
+      "line": 3324,
+      "owner": "_case_get",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_case_events WHERE case_id=$1 ORDER BY created_at ASC\"",
+      "plan": "CRM_3324"
+    },
+    {
+      "line": 3368,
+      "owner": "_case_patch",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_cases SET {', '.join(sets)} WHERE id=${i} RETURNING *\"",
+      "plan": "CRM_3368"
+    },
+    {
+      "line": 3404,
+      "owner": "_case_comment",
+      "method": "execute",
+      "source": "\"UPDATE crm_cases SET updated_at=NOW() WHERE id=$1\"",
+      "plan": "CRM_3404"
+    },
+    {
+      "line": 3407,
+      "owner": "_case_comment",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_cases WHERE id=$1\"",
+      "plan": "CRM_3407"
+    },
+    {
+      "line": 3441,
+      "owner": "_case_assign",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_cases SET assignee_email=$1, desk=$2, desk_email=$3,\n                   status=$4, updated_at=NOW() WHERE id=$5 RETURNING *\"\"\"",
+      "plan": "CRM_3441"
+    },
+    {
+      "line": 3500,
+      "owner": "_case_status",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_cases SET status=$1, {resolved_set} {closed_set} {reopen_clear} \"\n                f\"updated_at=NOW() WHERE id=$2 RETURNING *\"",
+      "plan": "CRM_3500"
+    },
+    {
+      "line": 3550,
+      "owner": "_case_escalate",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_cases SET priority=$1, desk=$2, desk_email=$3,\n                   sla_due_at = NOW() + ($4 || ' hours')::interval,\n                   status = CASE WHEN status IN ('RESOLVED','CLOSED','CANCELLED') THEN status ELSE 'IN_PROGRESS' END,\n                   updated_at=NOW() WHERE id=$5 RETURNING *\"\"\"",
+      "plan": "CRM_3550"
+    },
+    {
+      "line": 3589,
+      "owner": "_case_close",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_cases SET status='CLOSED', closed_at=NOW(),\n                   resolved_at = COALESCE(resolved_at, NOW()), updated_at=NOW()\n                   WHERE id=$1 RETURNING *\"\"\"",
+      "plan": "CRM_3589"
+    },
+    {
+      "line": 3622,
+      "owner": "api_desks_summary",
+      "method": "fetch",
+      "source": "\"SELECT desk, status, COUNT(*) AS n FROM crm_cases GROUP BY desk, status\"",
+      "plan": "CRM_3622"
+    },
+    {
+      "line": 3625,
+      "owner": "api_desks_summary",
+      "method": "fetch",
+      "source": "\"SELECT desk, COUNT(*) AS n FROM crm_cases \"\n                \"WHERE status NOT IN ('RESOLVED','CLOSED','CANCELLED') AND sla_due_at < NOW() GROUP BY desk\"",
+      "plan": "CRM_3625"
+    },
+    {
+      "line": 3769,
+      "owner": "get_contact",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_contacts WHERE id=$1\"",
+      "plan": "CRM_3769"
+    },
+    {
+      "line": 3775,
+      "owner": "get_contact",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_beneficiaries WHERE contact_id=$1 ORDER BY created_at DESC LIMIT 20\"",
+      "plan": "CRM_3775"
+    },
+    {
+      "line": 3809,
+      "owner": "update_contact",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_contacts SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *\"",
+      "plan": "CRM_3809"
+    },
+    {
+      "line": 3825,
+      "owner": "delete_contact",
+      "method": "fetchrow",
+      "source": "\"DELETE FROM crm_contacts WHERE id=$1 RETURNING id\"",
+      "plan": "CRM_3825"
+    },
+    {
+      "line": 3884,
+      "owner": "list_beneficiaries",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_beneficiaries b WHERE {where}\"",
+      "plan": "CRM_3884"
+    },
+    {
+      "line": 3887,
+      "owner": "list_beneficiaries",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT b.*, c.name AS contact_name, c.email AS contact_email\n                    FROM crm_beneficiaries b\n                    LEFT JOIN crm_contacts c ON c.id = b.contact_id\n                    WHERE {where}\n                    ORDER BY b.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_3887"
+    },
+    {
+      "line": 3945,
+      "owner": "create_beneficiary",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                   (beneficiary_id, contact_id, name, account_number, bic, swift_code, bank_name,\n                    routing_number, branch_code, beneficiary_type, status, country, currency,\n                    email, phone, reference, tenant_id, screening_status,\n                    legal_name, trading_name, registration_number, vat_number, lei_code,\n                    company_type, incorporation_country, incorporation_date,\n                    registered_address, registered_city, registered_postcode, registered_country,\n                    first_name, last_name, id_number, id_type, date_of_birth, nationality,\n                    secondary_email, secondary_phone, website,\n                    contact_person, contact_person_email, contact_person_phone, contact_person_role,\n                    beneficial_holder)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,\n                       $19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,\n                       $31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41,$42,$43,$44)\n                   RETURNING *\"\"\"",
+      "plan": "CRM_3945"
+    },
+    {
+      "line": 4018,
+      "owner": "get_beneficiary",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT b.*, c.name AS contact_name, c.email AS contact_email\n                   FROM crm_beneficiaries b\n                   LEFT JOIN crm_contacts c ON c.id = b.contact_id\n                   WHERE b.id=$1 OR b.beneficiary_id=$2\"\"\"",
+      "plan": "CRM_4018"
+    },
+    {
+      "line": 4030,
+      "owner": "get_beneficiary",
+      "method": "fetch",
+      "source": "\"\"\"SELECT a.*, be.name AS bank_name, be.swift_bic\n                   FROM crm_accounts a\n                   LEFT JOIN crm_bank_entities be ON be.id = a.bank_entity_id\n                   WHERE a.beneficiary_id=$1\"\"\"",
+      "plan": "CRM_4030"
+    },
+    {
+      "line": 4039,
+      "owner": "get_beneficiary",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_payments WHERE beneficiary_id=$1 ORDER BY created_at DESC LIMIT 10\"",
+      "plan": "CRM_4039"
+    },
+    {
+      "line": 4140,
+      "owner": "update_beneficiary",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2\"",
+      "plan": "CRM_4140"
+    },
+    {
+      "line": 4147,
+      "owner": "update_beneficiary",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_beneficiaries SET {', '.join(set_clauses)}, updated_at=NOW() \"\n                f\"WHERE id=${len(vals)+1} RETURNING *\"",
+      "plan": "CRM_4147"
+    },
+    {
+      "line": 4165,
+      "owner": "delete_beneficiary",
+      "method": "fetchrow",
+      "source": "\"DELETE FROM crm_beneficiaries WHERE id=$1 OR beneficiary_id=$2 RETURNING beneficiary_id\"",
+      "plan": "CRM_4165"
+    },
+    {
+      "line": 4200,
+      "owner": "resolve_beneficiary",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_beneficiaries WHERE registration_number=$1 AND status='ACTIVE'\"",
+      "plan": "CRM_4200"
+    },
+    {
+      "line": 4212,
+      "owner": "resolve_beneficiary",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_beneficiaries WHERE account_number=$1 AND bic=$2 AND status='ACTIVE'\"",
+      "plan": "CRM_4212"
+    },
+    {
+      "line": 4225,
+      "owner": "resolve_beneficiary",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_beneficiaries WHERE account_number=$1 AND status='ACTIVE'\"",
+      "plan": "CRM_4225"
+    },
+    {
+      "line": 4237,
+      "owner": "resolve_beneficiary",
+      "method": "fetch",
+      "source": "\"\"\"SELECT * FROM crm_beneficiaries\n                       WHERE (name ILIKE $1 OR legal_name ILIKE $1 OR trading_name ILIKE $1)\n                       AND status='ACTIVE' LIMIT 5\"\"\"",
+      "plan": "CRM_4237"
+    },
+    {
+      "line": 4296,
+      "owner": "list_accounts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_accounts a LEFT JOIN crm_beneficiaries b ON b.id=a.beneficiary_id LEFT JOIN crm_bank_entities be ON be.id=a.bank_entity_id WHERE {where}\"",
+      "plan": "CRM_4296"
+    },
+    {
+      "line": 4300,
+      "owner": "list_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT a.*, b.name AS beneficiary_name, be.name AS bank_name, be.swift_bic\n                    FROM crm_accounts a\n                    LEFT JOIN crm_beneficiaries b ON b.id=a.beneficiary_id\n                    LEFT JOIN crm_bank_entities be ON be.id=a.bank_entity_id\n                    WHERE {where}\n                    ORDER BY a.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_4300"
+    },
+    {
+      "line": 4333,
+      "owner": "create_account",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_accounts\n                   (beneficiary_id, account_number, account_type, currency, bank_entity_id,\n                    iban, bic, routing_number, is_primary)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *\"\"\"",
+      "plan": "CRM_4333"
+    },
+    {
+      "line": 4394,
+      "owner": "list_banks",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_bank_entities WHERE {where}\"",
+      "plan": "CRM_4394"
+    },
+    {
+      "line": 4397,
+      "owner": "list_banks",
+      "method": "fetch",
+      "source": "f\"SELECT * FROM crm_bank_entities WHERE {where} ORDER BY name ASC LIMIT ${i} OFFSET ${i+1}\"",
+      "plan": "CRM_4397"
+    },
+    {
+      "line": 4419,
+      "owner": "get_bank",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_bank_entities WHERE id=$1 OR swift_bic=$2\"",
+      "plan": "CRM_4419"
+    },
+    {
+      "line": 4428,
+      "owner": "get_bank",
+      "method": "fetchval",
+      "source": "\"\"\"SELECT COUNT(*) FROM crm_beneficiaries WHERE bic=$1\"\"\"",
+      "plan": "CRM_4428"
+    },
+    {
+      "line": 4433,
+      "owner": "get_bank",
+      "method": "fetch",
+      "source": "\"\"\"SELECT * FROM crm_corridor_links\n                   WHERE source_bank_id=$1 OR dest_bank_id=$1\n                   ORDER BY created_at DESC LIMIT 20\"\"\"",
+      "plan": "CRM_4433"
+    },
+    {
+      "line": 4457,
+      "owner": "create_bank",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_bank_entities\n                   (name, short_name, swift_bic, country, region, tier, license_number,\n                    regulatory_body, entity_type, rails, contact_email, contact_phone, website)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *\"\"\"",
+      "plan": "CRM_4457"
+    },
+    {
+      "line": 4508,
+      "owner": "list_institutions",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT i.*,\n                           COUNT(DISTINCT b.id)  AS branch_count,\n                           COUNT(DISTINCT be.id) AS linked_banks\n                    FROM crm_institutions i\n                    LEFT JOIN crm_institution_branches b  ON b.institution_id = i.id\n                    LEFT JOIN crm_bank_entities be ON lower(be.regulatory_body) = lower(i.name)\n                    WHERE {where}\n                    GROUP BY i.id\n                    ORDER BY i.name ASC\"\"\"",
+      "plan": "CRM_4508"
+    },
+    {
+      "line": 4535,
+      "owner": "create_institution",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_institutions (name, institution_type, country, region, website, contact_email, bic)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7)\n                   ON CONFLICT (lower(name)) DO UPDATE\n                       SET institution_type = EXCLUDED.institution_type,\n                           country          = COALESCE(EXCLUDED.country, crm_institutions.country),\n                           region           = COALESCE(EXCLUDED.region,  crm_institutions.region),\n                           website          = COALESCE(EXCLUDED.website,  crm_institutions.website),\n                           contact_email    = COALESCE(EXCLUDED.contact_email, crm_institutions.contact_email),\n                           bic              = COALESCE(EXCLUDED.bic,      crm_institutions.bic)\n                   RETURNING *\"\"\"",
+      "plan": "CRM_4535"
+    },
+    {
+      "line": 4563,
+      "owner": "list_institution_branches",
+      "method": "fetch",
+      "source": "\"\"\"SELECT * FROM crm_institution_branches\n                   WHERE institution_id=$1::uuid ORDER BY branch_name ASC\"\"\"",
+      "plan": "CRM_4563"
+    },
+    {
+      "line": 4582,
+      "owner": "create_institution_branch",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_institution_branches\n                       (institution_id, branch_name, branch_code, bic, country, address, contact_email, contact_phone)\n                   VALUES ($1::uuid,$2,$3,$4,$5,$6,$7,$8)\n                   ON CONFLICT (institution_id, lower(branch_name)) DO UPDATE\n                       SET branch_code    = COALESCE(EXCLUDED.branch_code,    crm_institution_branches.branch_code),\n                           bic            = COALESCE(EXCLUDED.bic,            crm_institution_branches.bic),\n                           country        = COALESCE(EXCLUDED.country,        crm_institution_branches.country),\n                           address        = COALESCE(EXCLUDED.address,        crm_institution_branches.address),\n                           contact_email  = COALESCE(EXCLUDED.contact_email,  crm_institution_branches.contact_email),\n                           contact_phone  = COALESCE(EXCLUDED.contact_phone,  crm_institution_branches.contact_phone)\n                   RETURNING *\"\"\"",
+      "plan": "CRM_4582"
+    },
+    {
+      "line": 4612,
+      "owner": "delete_institution_branch",
+      "method": "execute",
+      "source": "\"DELETE FROM crm_institution_branches WHERE id=$1::uuid AND institution_id=$2::uuid\"",
+      "plan": "CRM_4612"
+    },
+    {
+      "line": 4660,
+      "owner": "list_corridors",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_corridor_links WHERE {where}\"",
+      "plan": "CRM_4660"
+    },
+    {
+      "line": 4663,
+      "owner": "list_corridors",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT cl.*, sb.name AS source_bank_name, sb.swift_bic AS source_bic,\n                           db.name AS dest_bank_name, db.swift_bic AS dest_bic\n                    FROM crm_corridor_links cl\n                    LEFT JOIN crm_bank_entities sb ON sb.id=cl.source_bank_id\n                    LEFT JOIN crm_bank_entities db ON db.id=cl.dest_bank_id\n                    WHERE {where}\n                    ORDER BY cl.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_4663"
+    },
+    {
+      "line": 4698,
+      "owner": "create_corridor",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_corridor_links\n                   (corridor_id, source_region, dest_region, source_bank_id, dest_bank_id,\n                    correspondent_chain, corridor_status, currency_pairs, settlement_type, cut_off_time)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *\"\"\"",
+      "plan": "CRM_4698"
+    },
+    {
+      "line": 4781,
+      "owner": "list_instruments",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_instruments i WHERE {where}\"",
+      "plan": "CRM_4781"
+    },
+    {
+      "line": 4784,
+      "owner": "list_instruments",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT i.*, be.name AS issuer_name, o.name AS owner_name,\n                        b.name AS beneficiary_name,\n                        (COALESCE(i.is_archived, false) OR i.status IN ('CANCELLED','MATURED')\n                         OR (i.maturity_date IS NOT NULL AND i.maturity_date < CURRENT_DATE)) AS _is_archived\n                    FROM crm_instruments i\n                    LEFT JOIN crm_bank_entities be ON be.id=i.issuer_entity_id\n                    LEFT JOIN crm_beneficiaries o ON o.id=i.owner_id\n                    LEFT JOIN crm_beneficiaries b ON b.id=i.beneficiary_id\n                    WHERE {where}\n                    ORDER BY i.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_4784"
+    },
+    {
+      "line": 4894,
+      "owner": "create_instrument",
+      "method": "fetchval",
+      "source": "f\"SELECT 1 FROM crm_instruments \"\n                    f\"WHERE upper({col}) = $1 AND COALESCE(status,'') <> 'CANCELLED' \"\n                    f\"LIMIT 1\"",
+      "plan": "CRM_4894"
+    },
+    {
+      "line": 4907,
+      "owner": "create_instrument",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                   (instrument_id, name, instrument_type, issuer_entity_id, owner_id,\n                    beneficiary_id, currency, face_value, maturity_date, isin, cusip, cins,\n                    status, kbond_token_address)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *\"\"\"",
+      "plan": "CRM_4907"
+    },
+    {
+      "line": 4946,
+      "owner": "cancel_instrument",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_instruments SET status='CANCELLED', updated_at=NOW()\n                   WHERE instrument_id=$1 RETURNING *\"\"\"",
+      "plan": "CRM_4946"
+    },
+    {
+      "line": 4967,
+      "owner": "archive_instrument",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_instruments SET is_archived=true, updated_at=NOW()\n                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived\"\"\"",
+      "plan": "CRM_4967"
+    },
+    {
+      "line": 4990,
+      "owner": "unarchive_instrument",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_instruments SET is_archived=false, updated_at=NOW()\n                   WHERE instrument_id=$1 RETURNING instrument_id, name, status, is_archived\"\"\"",
+      "plan": "CRM_4990"
+    },
+    {
+      "line": 5021,
+      "owner": "generate_black_screens",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT instrument_id, name, isin, cusip, currency, face_value,\n                          maturity_date, issue_date, issuer, status, bloomberg_ticker,\n                          euroclear_isin, clearstream_isin, notes, omega777_id\n                   FROM crm_instruments WHERE instrument_id=$1\"\"\"",
+      "plan": "CRM_5021"
+    },
+    {
+      "line": 5294,
+      "owner": "export_entity",
+      "method": "fetch",
+      "source": "f\"SELECT {','.join(cols)} FROM {table} ORDER BY created_at DESC LIMIT 10000\"",
+      "plan": "CRM_5294"
+    },
+    {
+      "line": 5368,
+      "owner": "list_payments",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_payments p LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id WHERE {where}\"",
+      "plan": "CRM_5368"
+    },
+    {
+      "line": 5372,
+      "owner": "list_payments",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT p.*, b.name AS beneficiary_name, b.account_number\n                    FROM crm_payments p\n                    LEFT JOIN crm_beneficiaries b ON b.id=p.beneficiary_id\n                    WHERE {where}\n                    ORDER BY p.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_5372"
+    },
+    {
+      "line": 5422,
+      "owner": "create_payment",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE id=$1\"",
+      "plan": "CRM_5422"
+    },
+    {
+      "line": 5428,
+      "owner": "create_payment",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_payments\n                   (payment_ref, beneficiary_id, instrument_id, corridor_id, amount, currency,\n                    status, payment_type, value_date, settlement_date, narrative,\n                    uetr, message_type, wrap_mt103, purpose_code)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *\"\"\"",
+      "plan": "CRM_5428"
+    },
+    {
+      "line": 5455,
+      "owner": "create_payment",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_beneficiaries\n                   SET payment_count = payment_count + 1,\n                       total_paid_zar = total_paid_zar + $1,\n                       last_payment_at = NOW(), updated_at = NOW()\n                   WHERE id = $2\"\"\"",
+      "plan": "CRM_5455"
+    },
+    {
+      "line": 5479,
+      "owner": "update_payment",
+      "method": "fetchrow",
+      "source": "\"SELECT id, narrative FROM crm_payments WHERE id=$1\"",
+      "plan": "CRM_5479"
+    },
+    {
+      "line": 5500,
+      "owner": "update_payment",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_payments SET {', '.join(fields)} WHERE id=${i} RETURNING *\"",
+      "plan": "CRM_5500"
+    },
+    {
+      "line": 5532,
+      "owner": "list_pipeline_stages",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_pipeline_stages ORDER BY pipeline_name, position ASC\"",
+      "plan": "CRM_5532"
+    },
+    {
+      "line": 5586,
+      "owner": "list_deals",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_pipeline_deals d WHERE {where}\"",
+      "plan": "CRM_5586"
+    },
+    {
+      "line": 5589,
+      "owner": "list_deals",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT d.*, s.name AS stage_name, s.stage_type,\n                           c.name AS contact_name, b.name AS beneficiary_name\n                    FROM crm_pipeline_deals d\n                    JOIN crm_pipeline_stages s ON s.id=d.stage_id\n                    LEFT JOIN crm_contacts c ON c.id=d.contact_id\n                    LEFT JOIN crm_beneficiaries b ON b.id=d.beneficiary_id\n                    WHERE {where}\n                    ORDER BY d.updated_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_5589"
+    },
+    {
+      "line": 5629,
+      "owner": "create_deal",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_pipeline_deals\n                   (deal_ref, title, contact_id, beneficiary_id, stage_id, value, currency,\n                    probability, expected_close, owner_m365_id, status, notes)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *\"\"\"",
+      "plan": "CRM_5629"
+    },
+    {
+      "line": 5684,
+      "owner": "update_deal",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_pipeline_deals SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *\"",
+      "plan": "CRM_5684"
+    },
+    {
+      "line": 5723,
+      "owner": "list_revenue",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_revenue_records r WHERE {where}\"",
+      "plan": "CRM_5723"
+    },
+    {
+      "line": 5726,
+      "owner": "list_revenue",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT r.*, b.name AS beneficiary_name, d.title AS deal_title\n                    FROM crm_revenue_records r\n                    LEFT JOIN crm_beneficiaries b ON b.id=r.beneficiary_id\n                    LEFT JOIN crm_pipeline_deals d ON d.id=r.deal_id\n                    WHERE {where}\n                    ORDER BY r.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_5726"
+    },
+    {
+      "line": 5766,
+      "owner": "create_revenue",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_revenue_records\n                   (revenue_ref, deal_id, contact_id, beneficiary_id, amount, currency,\n                    revenue_type, period_start, period_end, recognition_date, status, notes)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *\"\"\"",
+      "plan": "CRM_5766"
+    },
+    {
+      "line": 5793,
+      "owner": "revenue_summary",
+      "method": "fetch",
+      "source": "\"\"\"SELECT revenue_type, currency, status,\n                          COUNT(*) AS record_count, SUM(amount) AS total_amount\n                   FROM crm_revenue_records\n                   GROUP BY revenue_type, currency, status\n                   ORDER BY total_amount DESC\"\"\"",
+      "plan": "CRM_5793"
+    },
+    {
+      "line": 5853,
+      "owner": "list_essl",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_essl_records e WHERE {where}\"",
+      "plan": "CRM_5853"
+    },
+    {
+      "line": 5856,
+      "owner": "list_essl",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT e.*, b.name AS beneficiary_name, ins.name AS instrument_name\n                    FROM crm_essl_records e\n                    LEFT JOIN crm_beneficiaries b ON b.id=e.beneficiary_id\n                    LEFT JOIN crm_instruments ins ON ins.id=e.instrument_id\n                    WHERE {where}\n                    ORDER BY e.created_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_5856"
+    },
+    {
+      "line": 5897,
+      "owner": "create_essl",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE id=$1\"",
+      "plan": "CRM_5897"
+    },
+    {
+      "line": 5903,
+      "owner": "create_essl",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_essl_records\n                   (essl_ref, instrument_id, beneficiary_id, corridor_id, lifecycle_stage,\n                    settlement_type, trade_date, settlement_date, amount, currency,\n                    counterparty_bic, csd_reference, status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *\"\"\"",
+      "plan": "CRM_5903"
+    },
+    {
+      "line": 5954,
+      "owner": "update_essl",
+      "method": "fetchrow",
+      "source": "f\"UPDATE crm_essl_records SET {', '.join(set_clauses)}, updated_at=NOW() WHERE id=${len(params)} RETURNING *\"",
+      "plan": "CRM_5954"
+    },
+    {
+      "line": 6002,
+      "owner": "list_liquidity",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_liquidity_positions lp WHERE {where}\"",
+      "plan": "CRM_6002"
+    },
+    {
+      "line": 6006,
+      "owner": "list_liquidity",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT lp.*, be.name AS bank_name, be.swift_bic,\n                           b.name AS beneficiary_name\n                    FROM crm_liquidity_positions lp\n                    LEFT JOIN crm_bank_entities be ON be.id=lp.bank_entity_id\n                    LEFT JOIN crm_beneficiaries b ON b.id=lp.beneficiary_id\n                    WHERE {where}\n                    ORDER BY lp.as_at DESC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_6006"
+    },
+    {
+      "line": 6038,
+      "owner": "create_liquidity_position",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_liquidity_positions\n                   (position_ref, bank_entity_id, corridor_id, beneficiary_id, currency,\n                    nostro_balance, vostro_balance, available_credit, intraday_limit,\n                    utilization_pct, position_type)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *\"\"\"",
+      "plan": "CRM_6038"
+    },
+    {
+      "line": 6073,
+      "owner": "liquidity_summary",
+      "method": "fetch",
+      "source": "\"\"\"SELECT currency, position_type,\n                          COUNT(*) AS positions,\n                          SUM(nostro_balance) AS total_nostro,\n                          SUM(vostro_balance) AS total_vostro,\n                          SUM(available_credit) AS total_available,\n                          AVG(utilization_pct) AS avg_utilization\n                   FROM crm_liquidity_positions\n                   GROUP BY currency, position_type\n                   ORDER BY currency, position_type\"\"\"",
+      "plan": "CRM_6073"
+    },
+    {
+      "line": 6189,
+      "owner": "preview_payroll_compliance_settlement",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id\"",
+      "plan": "CRM_6189"
+    },
+    {
+      "line": 6201,
+      "owner": "preview_payroll_compliance_settlement",
+      "method": "fetchrow",
+      "source": "PAYROLL_CARD_VAULT_SQL",
+      "plan": "CRM_6201"
+    },
+    {
+      "line": 6299,
+      "owner": "list_payroll_employees",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_payroll_employees WHERE {where}\"",
+      "plan": "CRM_6299"
+    },
+    {
+      "line": 6302,
+      "owner": "list_payroll_employees",
+      "method": "fetchval",
+      "source": "f\"SELECT COALESCE(SUM(salary_usd), 0) FROM crm_payroll_employees WHERE {where} AND status = 'ACTIVE'\"",
+      "plan": "CRM_6302"
+    },
+    {
+      "line": 6306,
+      "owner": "list_payroll_employees",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT * FROM crm_payroll_employees\n                    WHERE {where}\n                    ORDER BY employee_id ASC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_6306"
+    },
+    {
+      "line": 6332,
+      "owner": "get_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_6332"
+    },
+    {
+      "line": 6371,
+      "owner": "create_payroll_employee",
+      "method": "fetchval",
+      "source": "\"SELECT 1 FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_6371"
+    },
+    {
+      "line": 6375,
+      "owner": "create_payroll_employee",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*)::int FROM crm_payroll_employees\"",
+      "plan": "CRM_6375"
+    },
+    {
+      "line": 6387,
+      "owner": "create_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_payroll_employees\n                   (employee_id, full_name, position, department, salary_usd, currency,\n                    email, username, status, start_date, notes, recovery_email, physical_address,\n                    account_number, bank_name, branch_code, swift_bic, beneficial_holder, kore_id)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)\n                   ON CONFLICT (employee_id) DO UPDATE\n                   SET full_name=$2, position=$3, department=$4, salary_usd=$5,\n                       currency=$6, email=$7, username=$8, status=$9, start_date=$10,\n                       notes=$11, recovery_email=$12, physical_address=$13,\n                       account_number=COALESCE(EXCLUDED.account_number, crm_payroll_employees.account_number),\n                       bank_name=COALESCE(EXCLUDED.bank_name, crm_payroll_employees.bank_name),\n                       branch_code=COALESCE(EXCLUDED.branch_code, crm_payroll_employees.branch_code),\n                       swift_bic=COALESCE(EXCLUDED.swift_bic, crm_payroll_employees.swift_bic),\n                       beneficial_holder=COALESCE(EXCLUDED.beneficial_holder, crm_payroll_employees.beneficial_holder),\n                       kore_id=COALESCE(EXCLUDED.kore_id, crm_payroll_employees.kore_id),\n                       updated_at=NOW()\n                   RETURNING *\"\"\"",
+      "plan": "CRM_6387"
+    },
+    {
+      "line": 6428,
+      "owner": "create_payroll_employee",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_users\n                   (m365_user_id, display_name, email, job_title, department, account_enabled)\n                   VALUES ($1,$2,$3,$4,$5,TRUE)\n                   ON CONFLICT (m365_user_id) DO NOTHING\"\"\"",
+      "plan": "CRM_6428"
+    },
+    {
+      "line": 6440,
+      "owner": "create_payroll_employee",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_contacts (name, email, company, contact_type, status)\n                   SELECT $1,$2,'KoreNet','INDIVIDUAL','ACTIVE'\n                   WHERE NOT EXISTS (SELECT 1 FROM crm_contacts WHERE email=$2)\"\"\"",
+      "plan": "CRM_6440"
+    },
+    {
+      "line": 6452,
+      "owner": "create_payroll_employee",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_employee_benefits (employee_id, scheme_code)\n                       SELECT $1, s.scheme_code\n                       FROM crm_benefit_schemes s\n                       WHERE s.eligibility = 'ALL'\n                         AND s.status = 'ACTIVE'\n                       ON CONFLICT (employee_id, scheme_code) DO NOTHING\"\"\"",
+      "plan": "CRM_6452"
+    },
+    {
+      "line": 6461,
+      "owner": "create_payroll_employee",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n                           (load_ref, employee_id, card_scheme, amount_usd, currency,\n                            load_type, status, loaded_by, notes)\n                       VALUES ('LOAD-INIT-' || $1, $1, 'KOREONE-BLACK',\n                               5000000.00, 'USD', 'CREDIT', 'ACTIVE',\n                               'KoreNet Treasury',\n                               'Initial $5,000,000 USD sovereign credit allocation - Black Series Global KoreOne')\n                       ON CONFLICT (load_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_6461"
+    },
+    {
+      "line": 6494,
+      "owner": "update_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_6494"
+    },
+    {
+      "line": 6499,
+      "owner": "update_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_payroll_employees\n                   SET full_name=COALESCE($2, full_name),\n                       position=COALESCE($3, position),\n                       department=COALESCE($4, department),\n                       salary_usd=COALESCE($5, salary_usd),\n                       currency=COALESCE($6, currency),\n                       email=COALESCE($7, email),\n                       status=COALESCE($8, status),\n                       notes=COALESCE($9, notes),\n                       username=COALESCE($10, username),\n                       m365_object_id=COALESCE($11, m365_object_id),\n                       recovery_email=COALESCE($12, recovery_email),\n                       physical_address=COALESCE($13, physical_address),\n                       account_number=COALESCE($14, account_number),\n                       bank_name=COALESCE($15, bank_name),\n                       branch_code=COALESCE($16, branch_code),\n                       swift_bic=COALESCE($17, swift_bic),\n                       beneficial_holder=COALESCE($18, beneficial_holder),\n                       kore_id=COALESCE($19, kore_id),\n                       updated_at=NOW()\n                   WHERE employee_id=$1 RETURNING *\"\"\"",
+      "plan": "CRM_6499"
+    },
+    {
+      "line": 6610,
+      "owner": "update_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE email=$1\"",
+      "plan": "CRM_6610"
+    },
+    {
+      "line": 6616,
+      "owner": "update_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                           (beneficiary_id, name, beneficial_holder, account_number, bank_name,\n                            branch_code, bic, swift_code, currency, beneficiary_type, status, email,\n                            first_name, last_name)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)\n                           ON CONFLICT (beneficiary_id) DO UPDATE\n                           SET name=EXCLUDED.name,\n                               beneficial_holder=EXCLUDED.beneficial_holder,\n                               account_number=EXCLUDED.account_number,\n                               bank_name=EXCLUDED.bank_name,\n                               branch_code=EXCLUDED.branch_code,\n                               bic=EXCLUDED.bic,\n                               swift_code=EXCLUDED.swift_code,\n                               updated_at=NOW()\n                           RETURNING id\"\"\"",
+      "plan": "CRM_6616"
+    },
+    {
+      "line": 6654,
+      "owner": "update_payroll_employee",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_beneficiaries\n                           SET beneficial_holder=$2, account_number=$3, bank_name=$4,\n                               branch_code=$5, bic=$6, swift_code=$7, updated_at=NOW()\n                           WHERE id=$1\"\"\"",
+      "plan": "CRM_6654"
+    },
+    {
+      "line": 6667,
+      "owner": "update_payroll_employee",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET beneficiary_id=$2 WHERE employee_id=$1\"",
+      "plan": "CRM_6667"
+    },
+    {
+      "line": 6685,
+      "owner": "delete_payroll_employee",
+      "method": "fetchrow",
+      "source": "\"\"\"DELETE FROM crm_payroll_employees\n                   WHERE employee_id=$1\n                   RETURNING employee_id, full_name\"\"\"",
+      "plan": "CRM_6685"
+    },
+    {
+      "line": 6712,
+      "owner": "update_payroll_bank",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_6712"
+    },
+    {
+      "line": 6718,
+      "owner": "update_payroll_bank",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE email=$1\"",
+      "plan": "CRM_6718"
+    },
+    {
+      "line": 6723,
+      "owner": "update_payroll_bank",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                       (beneficiary_id, name, beneficial_holder, account_number, bank_name, branch_code,\n                        bic, swift_code, currency, beneficiary_type, status, email,\n                        first_name, last_name)\n                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,'INDIVIDUAL','ACTIVE',$10,$11,$12)\n                       ON CONFLICT (beneficiary_id) DO UPDATE\n                       SET account_number=EXCLUDED.account_number,\n                           beneficial_holder=EXCLUDED.beneficial_holder,\n                           bank_name=EXCLUDED.bank_name,\n                           branch_code=EXCLUDED.branch_code,\n                           bic=EXCLUDED.bic,\n                           swift_code=EXCLUDED.swift_code,\n                           updated_at=NOW()\n                       RETURNING id\"\"\"",
+      "plan": "CRM_6723"
+    },
+    {
+      "line": 6758,
+      "owner": "update_payroll_bank",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_beneficiaries\n                       SET beneficial_holder=$2, account_number=$3, bank_name=$4, branch_code=$5,\n                           bic=$6, swift_code=$7, currency=$8, updated_at=NOW()\n                       WHERE id=$1\"\"\"",
+      "plan": "CRM_6758"
+    },
+    {
+      "line": 6777,
+      "owner": "update_payroll_bank",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_payroll_employees\n                   SET account_number=$2, bank_name=$3, branch_code=$4,\n                       swift_bic=$5, iban=$6, beneficiary_id=$7, currency=$8, updated_at=NOW()\n                   WHERE employee_id=$1 RETURNING *\"\"\"",
+      "plan": "CRM_6777"
+    },
+    {
+      "line": 6792,
+      "owner": "update_payroll_bank",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_accounts\n                          SET is_primary=FALSE\n                        WHERE beneficiary_id=$1\n                          AND upper(coalesce(currency,'')) <> $2\"\"\"",
+      "plan": "CRM_6792"
+    },
+    {
+      "line": 6800,
+      "owner": "update_payroll_bank",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT id FROM crm_accounts\n                        WHERE beneficiary_id=$1 AND account_number=$2\n                        LIMIT 1\"\"\"",
+      "plan": "CRM_6800"
+    },
+    {
+      "line": 6808,
+      "owner": "update_payroll_bank",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_accounts\n                              SET currency=$2, is_primary=TRUE, status='ACTIVE'\n                            WHERE id=$1\"\"\"",
+      "plan": "CRM_6808"
+    },
+    {
+      "line": 6816,
+      "owner": "update_payroll_bank",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_accounts\n                               (beneficiary_id, account_number, account_type, currency, status, is_primary)\n                           VALUES ($1,$2,'CURRENT',$3,'ACTIVE',TRUE)\"\"\"",
+      "plan": "CRM_6816"
+    },
+    {
+      "line": 6918,
+      "owner": "run_payroll",
+      "method": "fetchrow",
+      "source": "PAYROLL_CARD_VAULT_SQL",
+      "plan": "CRM_6918"
+    },
+    {
+      "line": 6922,
+      "owner": "run_payroll",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_wallets WHERE label=$1 ORDER BY created_at DESC LIMIT 1\"",
+      "plan": "CRM_6922"
+    },
+    {
+      "line": 6931,
+      "owner": "run_payroll",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_wallets\n                           (wallet_address, wallet_type, network, currency, balance, label, status)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7)\n                           RETURNING *\"\"\"",
+      "plan": "CRM_6931"
+    },
+    {
+      "line": 6944,
+      "owner": "run_payroll",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id\"",
+      "plan": "CRM_6944"
+    },
+    {
+      "line": 6957,
+      "owner": "run_payroll",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE email=$1\"",
+      "plan": "CRM_6957"
+    },
+    {
+      "line": 6963,
+      "owner": "run_payroll",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET beneficiary_id=$1 WHERE employee_id=$2\"",
+      "plan": "CRM_6963"
+    },
+    {
+      "line": 7131,
+      "owner": "run_payroll",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                           (payment_ref, beneficiary_id, amount, currency, status,\n                            payment_type, value_date, narrative, uetr, message_type,\n                            wrap_mt103, payroll_run_ref, payroll_employee_id, purpose_code,\n                            payslip_template, from_account, to_account,\n                            sovereign_registration_number, destination_kore_id)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)\n                           ON CONFLICT (payment_ref) DO UPDATE\n                           SET beneficiary_id = EXCLUDED.beneficiary_id,\n                               amount = EXCLUDED.amount,\n                               currency = EXCLUDED.currency,\n                               status = CASE\n                                   WHEN crm_payments.status IN ('SETTLED','COMPLETED','CONFIRMED')\n                                   THEN crm_payments.status\n                                   ELSE EXCLUDED.status\n                               END,\n                               payment_type = EXCLUDED.payment_type,\n                               value_date = EXCLUDED.value_date,\n                               narrative = EXCLUDED.narrative,\n                               uetr = EXCLUDED.uetr,\n                               message_type = EXCLUDED.message_type,\n                               wrap_mt103 = EXCLUDED.wrap_mt103,\n                               payroll_run_ref = EXCLUDED.payroll_run_ref,\n                               payroll_employee_id = EXCLUDED.payroll_employee_id,\n                               purpose_code = EXCLUDED.purpose_code,\n                               payslip_template = EXCLUDED.payslip_template,\n                               from_account = EXCLUDED.from_account,\n                               to_account = EXCLUDED.to_account,\n                               sovereign_registration_number = EXCLUDED.sovereign_registration_number,\n                               destination_kore_id = EXCLUDED.destination_kore_id,\n                               updated_at = NOW()\"\"\"",
+      "plan": "CRM_7131"
+    },
+    {
+      "line": 7184,
+      "owner": "run_payroll",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_payments\n                                  SET settlement_date = COALESCE(settlement_date, CURRENT_DATE),\n                                      updated_at = NOW()\n                                WHERE payment_ref = $1\"\"\"",
+      "plan": "CRM_7184"
+    },
+    {
+      "line": 7202,
+      "owner": "run_payroll",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_crypto_transactions\n                               (tx_hash, tx_type, wallet_address, asset, currency, amount, network,\n                                counterparty_address, beneficiary_id, payment_ref, notes, status)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)\n                               ON CONFLICT (tx_hash) DO NOTHING\"\"\"",
+      "plan": "CRM_7202"
+    },
+    {
+      "line": 7281,
+      "owner": "run_payroll",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payroll_runs\n                       (run_ref, period_label, value_date, total_employees, total_paid_usd,\n                        skipped, status, run_by, notes)\n                       VALUES ($1,$2,$3,$4,$5,$6,'COMPLETED',$7,$8)\n                       ON CONFLICT (run_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_7281"
+    },
+    {
+      "line": 7558,
+      "owner": "crm_pnr_go_live_status",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_pnr_go_live_state WHERE id=1\"",
+      "plan": "CRM_7558"
+    },
+    {
+      "line": 7591,
+      "owner": "crm_pnr_go_live_status",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_pnr_go_live_state\n                       (id, go_live_status, correlation_id, source, metadata, updated_at)\n                   VALUES\n                       (1, $1, $2, $3, $4::jsonb, NOW())\n                   ON CONFLICT (id) DO UPDATE SET\n                       go_live_status = EXCLUDED.go_live_status,\n                       correlation_id = EXCLUDED.correlation_id,\n                       source = EXCLUDED.source,\n                       metadata = EXCLUDED.metadata,\n                       updated_at = NOW()\"\"\"",
+      "plan": "CRM_7591"
+    },
+    {
+      "line": 7607,
+      "owner": "crm_pnr_go_live_status",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_pnr_go_live_state WHERE id=1\"",
+      "plan": "CRM_7607"
+    },
+    {
+      "line": 7655,
+      "owner": "_sync_crm_payroll_payments_from_rows",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_payments p\n                  SET status = $1,\n                      uetr = COALESCE($2, p.uetr),\n                      settlement_date = COALESCE(p.settlement_date, CURRENT_DATE),\n                      updated_at = NOW()\n                WHERE p.status NOT IN ('SETTLED', 'COMPLETED', 'CONFIRMED')\n                  AND (\n                        p.payroll_run_ref = $3\n                     OR p.payment_ref = $4\n                     OR p.payment_ref LIKE $5\n                     OR p.payroll_employee_id IN (\n                            SELECT e.id\n                              FROM crm_payroll_employees e\n                             WHERE e.employee_id = $6\n                        )\n                  )\"\"\"",
+      "plan": "CRM_7655"
+    },
+    {
+      "line": 7700,
+      "owner": "_upsert_emergency_payroll_case",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_emergency_payroll_cases\n                   (case_id, ticket_id, correlation_id, payload, execution_status)\n                   VALUES ($1, $2, $3, $4::jsonb, $5)\n                   ON CONFLICT (ticket_id) DO UPDATE SET\n                     payload = EXCLUDED.payload,\n                     execution_status = EXCLUDED.execution_status,\n                     correlation_id = EXCLUDED.correlation_id,\n                     updated_at = NOW()\"\"\"",
+      "plan": "CRM_7700"
+    },
+    {
+      "line": 7755,
+      "owner": "update_emergency_payroll_case",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1\"",
+      "plan": "CRM_7755"
+    },
+    {
+      "line": 7776,
+      "owner": "update_emergency_payroll_case",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_emergency_payroll_cases\n                   SET payload=$2::jsonb, execution_status=$3, updated_at=NOW()\n                   WHERE case_id=$1\"\"\"",
+      "plan": "CRM_7776"
+    },
+    {
+      "line": 7863,
+      "owner": "approve_emergency_payroll_case",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_emergency_payroll_cases WHERE case_id=$1 OR ticket_id=$1\"",
+      "plan": "CRM_7863"
+    },
+    {
+      "line": 7880,
+      "owner": "approve_emergency_payroll_case",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_emergency_payroll_cases\n                   SET payload=$2::jsonb, execution_status='APPROVED', updated_at=NOW()\n                   WHERE case_id=$1\"\"\"",
+      "plan": "CRM_7880"
+    },
+    {
+      "line": 7911,
+      "owner": "export_payroll_roster_for_sovereign",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payroll_employees WHERE status=$1\"",
+      "plan": "CRM_7911"
+    },
+    {
+      "line": 7915,
+      "owner": "export_payroll_roster_for_sovereign",
+      "method": "fetch",
+      "source": "\"\"\"SELECT * FROM crm_payroll_employees\n                   WHERE status=$1 ORDER BY employee_id ASC LIMIT $2 OFFSET $3\"\"\"",
+      "plan": "CRM_7915"
+    },
+    {
+      "line": 7949,
+      "owner": "backfill_payroll_benefits_and_cards",
+      "method": "fetchval",
+      "source": "\"\"\"WITH ins AS (\n                       INSERT INTO crm_employee_benefits (employee_id, scheme_code)\n                       SELECT e.employee_id, s.scheme_code\n                       FROM crm_payroll_employees e\n                       CROSS JOIN crm_benefit_schemes s\n                       WHERE s.eligibility = 'ALL'\n                         AND s.status = 'ACTIVE'\n                         AND e.status = 'ACTIVE'\n                       ON CONFLICT (employee_id, scheme_code) DO NOTHING\n                       RETURNING 1\n                   )\n                   SELECT COUNT(*)::int FROM ins\"\"\"",
+      "plan": "CRM_7949"
+    },
+    {
+      "line": 7963,
+      "owner": "backfill_payroll_benefits_and_cards",
+      "method": "fetchval",
+      "source": "\"\"\"WITH ins AS (\n                       INSERT INTO crm_card_loads\n                           (load_ref, employee_id, card_scheme, amount_usd, currency,\n                            load_type, status, loaded_by, notes)\n                       SELECT\n                           'LOAD-INIT-' || e.employee_id,\n                           e.employee_id,\n                           'KOREONE-BLACK',\n                           5000000.00,\n                           'USD',\n                           'CREDIT',\n                           'ACTIVE',\n                           'KoreNet Treasury',\n                           'Initial $5,000,000 USD sovereign credit allocation - Black Series Global KoreOne'\n                       FROM crm_payroll_employees e\n                       WHERE e.status = 'ACTIVE'\n                       ON CONFLICT (load_ref) DO NOTHING\n                       RETURNING 1\n                   )\n                   SELECT COUNT(*)::int FROM ins\"\"\"",
+      "plan": "CRM_7963"
+    },
+    {
+      "line": 7985,
+      "owner": "backfill_payroll_benefits_and_cards",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*)::int FROM crm_payroll_employees WHERE status='ACTIVE'\"",
+      "plan": "CRM_7985"
+    },
+    {
+      "line": 7988,
+      "owner": "backfill_payroll_benefits_and_cards",
+      "method": "fetchval",
+      "source": "\"\"\"SELECT COUNT(*)::int FROM crm_payroll_employees e\n                   WHERE e.status='ACTIVE'\n                     AND NOT EXISTS (\n                           SELECT 1 FROM crm_employee_benefits eb\n                           WHERE eb.employee_id = e.employee_id\n                             AND eb.status='ACTIVE'\n                       )\"\"\"",
+      "plan": "CRM_7988"
+    },
+    {
+      "line": 7997,
+      "owner": "backfill_payroll_benefits_and_cards",
+      "method": "fetchval",
+      "source": "\"\"\"SELECT COUNT(*)::int FROM crm_payroll_employees e\n                   WHERE e.status='ACTIVE'\n                     AND NOT EXISTS (\n                           SELECT 1 FROM crm_card_loads c\n                           WHERE c.employee_id = e.employee_id\n                             AND c.card_scheme = 'KOREONE-BLACK'\n                       )\"\"\"",
+      "plan": "CRM_7997"
+    },
+    {
+      "line": 8050,
+      "owner": "list_payroll_runs",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_payroll_runs WHERE status <> 'DELETED' ORDER BY created_at DESC LIMIT 50\"",
+      "plan": "CRM_8050"
+    },
+    {
+      "line": 8063,
+      "owner": "get_payroll_run_detail",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT *\n                   FROM crm_payroll_runs\n                   WHERE run_ref=$1 AND status <> 'DELETED'\"\"\"",
+      "plan": "CRM_8063"
+    },
+    {
+      "line": 8081,
+      "owner": "get_payroll_run_detail",
+      "method": "fetch",
+      "source": "f\"\"\"WITH latest_dispatch AS (\n                       SELECT DISTINCT ON (run_ref, employee_id)\n                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,\n                              api_status, api_response, raw_mt199, narrative,\n                              sovereign_compensated, stubs_emitted, created_at\n                         FROM crm_payroll_mt199_log\n                        WHERE run_ref = $1\n                        ORDER BY run_ref, employee_id, created_at DESC, id DESC\n                   )\n                   SELECT p.payment_ref, p.amount, p.currency, p.status,\n                          p.payment_type, p.value_date, p.settlement_date,\n                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,\n                          p.created_at, p.updated_at,\n                          e.employee_id, e.full_name, e.position, e.department,\n                          e.email, e.bank_name, e.branch_code, e.swift_bic,\n                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,\n                          l.api_status AS dispatch_status, l.api_response,\n                          l.raw_mt199 AS supporting_document,\n                          l.narrative AS audit_narrative,\n                          l.sovereign_compensated, l.stubs_emitted,\n                          l.created_at AS audit_created_at\n                   FROM crm_payments p\n                   LEFT JOIN crm_payroll_employees e\n                     ON e.id = p.payroll_employee_id\n                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)\n                   LEFT JOIN latest_dispatch l\n                     ON l.run_ref = $1\n                    AND l.employee_id = e.employee_id\n                   WHERE p.payroll_run_ref = $1\n                      {legacy_payment_filter}\n                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC\"\"\"",
+      "plan": "CRM_8081"
+    },
+    {
+      "line": 8165,
+      "owner": "delete_payroll_run",
+      "method": "fetchrow",
+      "source": "\"\"\"UPDATE crm_payroll_runs\n                   SET status='DELETED',\n                       notes=CONCAT(COALESCE(notes, ''), CASE WHEN notes IS NULL OR notes = '' THEN '' ELSE E'\\n' END, 'Deleted from CRM Payroll Run History')\n                   WHERE run_ref=$1\n                     AND status <> 'DELETED'\n                   RETURNING run_ref\"\"\"",
+      "plan": "CRM_8165"
+    },
+    {
+      "line": 8203,
+      "owner": "get_payroll_funding_account",
+      "method": "fetchrow",
+      "source": "PAYROLL_CARD_VAULT_SQL",
+      "plan": "CRM_8203"
+    },
+    {
+      "line": 8204,
+      "owner": "get_payroll_funding_account",
+      "method": "fetchval",
+      "source": "\"SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'\"",
+      "plan": "CRM_8204"
+    },
+    {
+      "line": 8239,
+      "owner": "set_payroll_funding_account",
+      "method": "execute",
+      "source": "\"UPDATE crm_vaults SET vault_type='VAULT_FIAT' WHERE vault_type='VAULT_PAYROLL'\"",
+      "plan": "CRM_8239"
+    },
+    {
+      "line": 8242,
+      "owner": "set_payroll_funding_account",
+      "method": "fetchrow",
+      "source": "\"UPDATE crm_vaults SET vault_type='VAULT_PAYROLL', updated_at=NOW() \"\n                \"WHERE (vault_id=$1 OR id::text=$1) AND status='ACTIVE' RETURNING *\"",
+      "plan": "CRM_8242"
+    },
+    {
+      "line": 8267,
+      "owner": "list_benefit_schemes",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_benefit_schemes ORDER BY category, name\"",
+      "plan": "CRM_8267"
+    },
+    {
+      "line": 8285,
+      "owner": "create_benefit_scheme",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_benefit_schemes\n                   (scheme_code, name, category, description, value_type,\n                    value_usd, pct_salary, token_amount, eligibility, taxable, status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'ACTIVE')\n                   ON CONFLICT (scheme_code) DO UPDATE\n                   SET name=$2, category=$3, description=$4, value_type=$5,\n                       value_usd=$6, pct_salary=$7, token_amount=$8, eligibility=$9, taxable=$10\n                   RETURNING *\"\"\"",
+      "plan": "CRM_8285"
+    },
+    {
+      "line": 8314,
+      "owner": "get_employee_benefits",
+      "method": "fetch",
+      "source": "\"\"\"SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,\n                          bs.value_usd AS scheme_value_usd, bs.pct_salary,\n                          bs.token_amount, bs.taxable,\n                          COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd\n                   FROM crm_employee_benefits eb\n                   JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code\n                   WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'\n                   ORDER BY bs.category, bs.name\"\"\"",
+      "plan": "CRM_8314"
+    },
+    {
+      "line": 8326,
+      "owner": "get_employee_benefits",
+      "method": "fetchrow",
+      "source": "\"SELECT salary_usd FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_8326"
+    },
+    {
+      "line": 8361,
+      "owner": "enroll_employee_benefit",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_employee_benefits (employee_id, scheme_code, override_value, notes)\n                   VALUES ($1,$2,$3,$4)\n                   ON CONFLICT (employee_id, scheme_code) DO UPDATE\n                   SET status='ACTIVE', override_value=EXCLUDED.override_value,\n                       notes=EXCLUDED.notes, enrolled_at=NOW()\n                   RETURNING *\"\"\"",
+      "plan": "CRM_8361"
+    },
+    {
+      "line": 8386,
+      "owner": "unenroll_employee_benefit",
+      "method": "execute",
+      "source": "\"UPDATE crm_employee_benefits SET status='INACTIVE' WHERE employee_id=$1 AND scheme_code=$2\"",
+      "plan": "CRM_8386"
+    },
+    {
+      "line": 8402,
+      "owner": "benefit_whitepaper",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_benefit_schemes WHERE scheme_code=$1\"",
+      "plan": "CRM_8402"
+    },
+    {
+      "line": 8639,
+      "plan": "CRM_REMAINING_8639",
+      "owner": "_sync_payroll_card_loads_to_fabric",
+      "method": "fetch",
+      "source": "\"\"\"\n            SELECT cl.*, e.full_name, e.email, e.username\n              FROM crm_card_loads cl\n              JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id\n             WHERE cl.employee_id = ANY($1::text[])\n               AND upper(COALESCE(cl.status, '')) = 'ACTIVE'\n             ORDER BY cl.employee_id, cl.card_form\n            \"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9406,
+      "owner": "benefits_summary",
+      "method": "fetch",
+      "source": "\"\"\"SELECT bs.category, bs.name, bs.scheme_code, bs.value_type,\n                          bs.value_usd, bs.pct_salary, bs.token_amount, bs.eligibility,\n                          COUNT(eb.employee_id) AS enrolled_count,\n                          CASE WHEN bs.value_type NOT IN ('SERVICE','TOKEN_GRANT')\n                               THEN COUNT(eb.employee_id) * bs.value_usd ELSE 0 END AS monthly_cost_usd\n                   FROM crm_benefit_schemes bs\n                   LEFT JOIN crm_employee_benefits eb\n                          ON eb.scheme_code = bs.scheme_code AND eb.status='ACTIVE'\n                   WHERE bs.status = 'ACTIVE'\n                   GROUP BY bs.id, bs.category, bs.name, bs.scheme_code,\n                            bs.value_type, bs.value_usd, bs.pct_salary, bs.token_amount, bs.eligibility\n                   ORDER BY bs.category, bs.name\"\"\"",
+      "plan": "CRM_9406"
+    },
+    {
+      "line": 9414,
+      "plan": "CRM_REMAINING_9414",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency,\n                                email, phone, reference, tenant_id)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,\n                                 status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9421,
+      "owner": "benefits_summary",
+      "method": "fetchval",
+      "source": "\"SELECT COALESCE(SUM(salary_usd),0) FROM crm_payroll_employees WHERE status='ACTIVE'\"",
+      "plan": "CRM_9421"
+    },
+    {
+      "line": 9445,
+      "plan": "CRM_REMAINING_9445",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency,\n                                email, phone, reference, tenant_id)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,\n                                 status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9476,
+      "plan": "CRM_REMAINING_9476",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency,\n                                email, phone, reference, tenant_id)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, bank_name=EXCLUDED.bank_name,\n                                 updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9495,
+      "owner": "_build_employee_profile_data",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_9495"
+    },
+    {
+      "line": 9502,
+      "owner": "_build_employee_profile_data",
+      "method": "fetch",
+      "source": "\"\"\"SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,\n                          bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,\n                          bs.taxable, bs.eligibility,\n                          COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd\n                   FROM crm_employee_benefits eb\n                   JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code\n                   WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'\n                   ORDER BY bs.category, bs.name\"\"\"",
+      "plan": "CRM_9502"
+    },
+    {
+      "line": 9508,
+      "plan": "CRM_REMAINING_9508",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9513,
+      "owner": "_build_employee_profile_data",
+      "method": "fetch",
+      "source": "\"\"\"SELECT cl.* FROM crm_card_loads cl\n                   WHERE cl.employee_id = $1\n                   ORDER BY cl.loaded_at DESC LIMIT 10\"\"\"",
+      "plan": "CRM_9513"
+    },
+    {
+      "line": 9520,
+      "owner": "_build_employee_profile_data",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_wallets WHERE label ILIKE $1 LIMIT 10\"",
+      "plan": "CRM_9520"
+    },
+    {
+      "line": 9524,
+      "owner": "_build_employee_profile_data",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_vaults WHERE name ILIKE $1 ORDER BY created_at DESC LIMIT 10\"",
+      "plan": "CRM_9524"
+    },
+    {
+      "line": 9528,
+      "owner": "_build_employee_profile_data",
+      "method": "fetchrow",
+      "source": "PAYROLL_CARD_VAULT_SQL",
+      "plan": "CRM_9528"
+    },
+    {
+      "line": 9554,
+      "plan": "CRM_REMAINING_9554",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               SELECT * FROM unnest(\n                                 $1::text[], $2::text[], $3::text[], $4::text[], $5::text[],\n                                 $6::text[], $7::text[], $8::text[], $9::text[], $10::text[]\n                               )\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, bic=EXCLUDED.bic, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9583,
+      "plan": "CRM_REMAINING_9583",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9612,
+      "plan": "CRM_REMAINING_9612",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9641,
+      "plan": "CRM_REMAINING_9641",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, bic=EXCLUDED.bic, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9667,
+      "plan": "CRM_REMAINING_9667",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9696,
+      "plan": "CRM_REMAINING_9696",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9724,
+      "plan": "CRM_REMAINING_9724",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9751,
+      "plan": "CRM_REMAINING_9751",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9777,
+      "plan": "CRM_REMAINING_9777",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                               (beneficiary_id, name, account_number, bic, bank_name,\n                                branch_code, beneficiary_type, status, country, currency)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                               ON CONFLICT (beneficiary_id) DO UPDATE SET\n                                 name=EXCLUDED.name, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9800,
+      "plan": "CRM_REMAINING_9800",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries LIMIT 1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9813,
+      "plan": "CRM_REMAINING_9813",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9842,
+      "plan": "CRM_REMAINING_9842",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE account_number=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9848,
+      "plan": "CRM_REMAINING_9848",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                                       (beneficiary_id, name, account_number, bic, bank_name,\n                                        branch_code, beneficiary_type, status, country, currency)\n                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                                       ON CONFLICT (beneficiary_id) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9865,
+      "plan": "CRM_REMAINING_9865",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9873,
+      "plan": "CRM_REMAINING_9873",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9878,
+      "owner": "_send_welcome_background",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1\"",
+      "plan": "CRM_9878"
+    },
+    {
+      "line": 9901,
+      "plan": "CRM_REMAINING_9901",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE account_number=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9907,
+      "owner": "_fetch_payroll_funding_for_payslip",
+      "method": "fetchrow",
+      "source": "PAYROLL_CARD_VAULT_SQL",
+      "plan": "CRM_9907"
+    },
+    {
+      "line": 9907,
+      "plan": "CRM_REMAINING_9907",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                                       (beneficiary_id, name, account_number, bic, bank_name,\n                                        branch_code, beneficiary_type, status, country, currency)\n                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                                       ON CONFLICT (beneficiary_id) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9924,
+      "plan": "CRM_REMAINING_9924",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9936,
+      "plan": "CRM_REMAINING_9936",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 9967,
+      "plan": "CRM_REMAINING_9967",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10008,
+      "plan": "CRM_REMAINING_10008",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE account_number=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10015,
+      "plan": "CRM_REMAINING_10015",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                                               (beneficiary_id, name, account_number, bic, bank_name,\n                                                branch_code, beneficiary_type, status, country, currency)\n                                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                                               ON CONFLICT (beneficiary_id) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10032,
+      "plan": "CRM_REMAINING_10032",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10041,
+      "plan": "CRM_REMAINING_10041",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10067,
+      "plan": "CRM_REMAINING_10067",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE account_number=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10073,
+      "plan": "CRM_REMAINING_10073",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                                       (beneficiary_id, name, account_number, bic, bank_name,\n                                        branch_code, beneficiary_type, status, country, currency)\n                                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                                       ON CONFLICT (beneficiary_id) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10090,
+      "plan": "CRM_REMAINING_10090",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10101,
+      "plan": "CRM_REMAINING_10101",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10128,
+      "plan": "CRM_REMAINING_10128",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10156,
+      "plan": "CRM_REMAINING_10156",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10181,
+      "plan": "CRM_REMAINING_10181",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10212,
+      "plan": "CRM_REMAINING_10212",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10237,
+      "plan": "CRM_REMAINING_10237",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10263,
+      "plan": "CRM_REMAINING_10263",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, maturity_date, isin, status)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 face_value=EXCLUDED.face_value, status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10295,
+      "plan": "CRM_REMAINING_10295",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, isin, status)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10320,
+      "plan": "CRM_REMAINING_10320",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10343,
+      "plan": "CRM_REMAINING_10343",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, maturity_date, status)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 face_value=EXCLUDED.face_value, status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10366,
+      "plan": "CRM_REMAINING_10366",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10380,
+      "owner": "generate_all_payslips",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT * FROM crm_payroll_employees\n                        WHERE status=$1 AND employee_id = ANY($2::text[])\n                        ORDER BY employee_id\"\"\"",
+      "plan": "CRM_10380"
+    },
+    {
+      "line": 10386,
+      "plan": "CRM_REMAINING_10386",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10388,
+      "owner": "generate_all_payslips",
+      "method": "fetch",
+      "source": "f\"SELECT * FROM crm_payroll_employees WHERE status=$1 ORDER BY employee_id\"",
+      "plan": "CRM_10388"
+    },
+    {
+      "line": 10406,
+      "plan": "CRM_REMAINING_10406",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10426,
+      "plan": "CRM_REMAINING_10426",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10446,
+      "plan": "CRM_REMAINING_10446",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10466,
+      "plan": "CRM_REMAINING_10466",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10486,
+      "plan": "CRM_REMAINING_10486",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10506,
+      "plan": "CRM_REMAINING_10506",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10518,
+      "owner": "send_welcome_email_route",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET welcome_sent_at=NOW() WHERE employee_id=$1\"",
+      "plan": "CRM_10518"
+    },
+    {
+      "line": 10526,
+      "plan": "CRM_REMAINING_10526",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10534,
+      "owner": "provision_m365_user",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_10534"
+    },
+    {
+      "line": 10546,
+      "plan": "CRM_REMAINING_10546",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10566,
+      "plan": "CRM_REMAINING_10566",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET status=EXCLUDED.status\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10570,
+      "owner": "provision_m365_user",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2\"",
+      "plan": "CRM_10570"
+    },
+    {
+      "line": 10575,
+      "owner": "provision_m365_user",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_users\n                   (m365_user_id, display_name, email, job_title, department, account_enabled)\n                   VALUES ($1,$2,$3,$4,$5,TRUE)\n                   ON CONFLICT (m365_user_id) DO UPDATE\n                   SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()\"\"\"",
+      "plan": "CRM_10575"
+    },
+    {
+      "line": 10586,
+      "plan": "CRM_REMAINING_10586",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10606,
+      "plan": "CRM_REMAINING_10606",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10608,
+      "owner": "list_m365_status",
+      "method": "fetch",
+      "source": "\"\"\"SELECT employee_id, full_name, email, m365_object_id,\n                          welcome_sent_at, position, department\n                   FROM crm_payroll_employees\n                   ORDER BY full_name\"\"\"",
+      "plan": "CRM_10608"
+    },
+    {
+      "line": 10626,
+      "plan": "CRM_REMAINING_10626",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10646,
+      "plan": "CRM_REMAINING_10646",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10659,
+      "owner": "sync_m365_ids",
+      "method": "fetch",
+      "source": "\"\"\"SELECT employee_id, full_name, email, m365_object_id\n                   FROM crm_payroll_employees\n                   WHERE email IS NOT NULL AND email <> ''\n                   ORDER BY full_name\"\"\"",
+      "plan": "CRM_10659"
+    },
+    {
+      "line": 10668,
+      "plan": "CRM_REMAINING_10668",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET face_value=EXCLUDED.face_value\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10688,
+      "plan": "CRM_REMAINING_10688",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10708,
+      "plan": "CRM_REMAINING_10708",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10710,
+      "owner": "sync_m365_ids",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2\"",
+      "plan": "CRM_10710"
+    },
+    {
+      "line": 10715,
+      "owner": "sync_m365_ids",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_users\n                       (m365_user_id, display_name, email, job_title, department, account_enabled)\n                       VALUES ($1,$2,$3,$4,$5,TRUE)\n                       ON CONFLICT (m365_user_id) DO UPDATE\n                       SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()\"\"\"",
+      "plan": "CRM_10715"
+    },
+    {
+      "line": 10728,
+      "plan": "CRM_REMAINING_10728",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10748,
+      "plan": "CRM_REMAINING_10748",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency, face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET name=EXCLUDED.name\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10762,
+      "owner": "bulk_provision_m365",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE m365_object_id IS NULL AND email IS NOT NULL AND email <> ''\"",
+      "plan": "CRM_10762"
+    },
+    {
+      "line": 10771,
+      "plan": "CRM_REMAINING_10771",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_beneficiaries\n                                   (beneficiary_id, name, account_number, bic, bank_name,\n                                    branch_code, beneficiary_type, status, country, currency)\n                                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)\n                                   ON CONFLICT (beneficiary_id) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10788,
+      "plan": "CRM_REMAINING_10788",
+      "owner": "import_korenet_data",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10800,
+      "plan": "CRM_REMAINING_10800",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10818,
+      "owner": "bulk_provision_m365",
+      "method": "execute",
+      "source": "\"UPDATE crm_payroll_employees SET m365_object_id=$1 WHERE employee_id=$2\"",
+      "plan": "CRM_10818"
+    },
+    {
+      "line": 10824,
+      "owner": "bulk_provision_m365",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_users\n                           (m365_user_id, display_name, email, job_title, department, account_enabled)\n                           VALUES ($1,$2,$3,$4,$5,TRUE)\n                           ON CONFLICT (m365_user_id) DO UPDATE\n                           SET display_name=EXCLUDED.display_name, account_enabled=TRUE, synced_at=NOW()\"\"\"",
+      "plan": "CRM_10824"
+    },
+    {
+      "line": 10826,
+      "plan": "CRM_REMAINING_10826",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10853,
+      "plan": "CRM_REMAINING_10853",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO NOTHING\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10881,
+      "plan": "CRM_REMAINING_10881",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, status=EXCLUDED.status, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10896,
+      "owner": "assign_m365_license",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payroll_employees WHERE employee_id=$1\"",
+      "plan": "CRM_10896"
+    },
+    {
+      "line": 10916,
+      "plan": "CRM_REMAINING_10916",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10951,
+      "plan": "CRM_REMAINING_10951",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 10981,
+      "plan": "CRM_REMAINING_10981",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments\n                               (payment_ref, beneficiary_id, amount, currency, status,\n                                payment_type, value_date, narrative)\n                               VALUES ($1,$2,$3,$4,$5,$6,$7,$8)\n                               ON CONFLICT (payment_ref) DO UPDATE SET\n                                 amount=EXCLUDED.amount, updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 11049,
+      "plan": "CRM_REMAINING_11049",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 face_value=EXCLUDED.face_value,\n                                 status=EXCLUDED.status,\n                                 name=EXCLUDED.name,\n                                 updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 11079,
+      "owner": "m365_portal_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payroll_employees\"",
+      "plan": "CRM_11079"
+    },
+    {
+      "line": 11080,
+      "owner": "m365_portal_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payroll_employees WHERE m365_object_id IS NOT NULL\"",
+      "plan": "CRM_11080"
+    },
+    {
+      "line": 11083,
+      "owner": "m365_portal_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payroll_employees WHERE welcome_sent_at IS NOT NULL\"",
+      "plan": "CRM_11083"
+    },
+    {
+      "line": 11087,
+      "plan": "CRM_REMAINING_11087",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 face_value=EXCLUDED.face_value,\n                                 status=EXCLUDED.status,\n                                 name=EXCLUDED.name,\n                                 updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 11115,
+      "owner": "list_card_loads",
+      "method": "fetch",
+      "source": "\"\"\"SELECT cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,\n                          cl.card_number, cl.rail_type,\n                          cl.amount_usd, cl.currency, cl.load_type, cl.status,\n                          cl.loaded_by, cl.notes, cl.loaded_at,\n                          COALESCE(e.full_name, 'External') AS full_name,\n                          COALESCE(e.position, '') AS position,\n                          COALESCE(e.department, '') AS department,\n                          COALESCE(e.physical_address, '') AS delivery_address,\n                          COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='CREDIT' AND cl2.status='ACTIVE'), 0)\n                          - COALESCE(SUM(cl2.amount_usd) FILTER (WHERE cl2.load_type='DEBIT' AND cl2.status='ACTIVE'), 0)\n                          AS current_balance\n                   FROM crm_card_loads cl\n                   LEFT JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id\n                   LEFT JOIN crm_card_loads cl2 ON cl2.employee_id = cl.employee_id\n                                                AND cl2.card_scheme = cl.card_scheme\n                                                AND cl2.currency = cl.currency\n                   WHERE cl.load_type = 'CREDIT' AND cl.status = 'ACTIVE'\n                   GROUP BY cl.id, cl.load_ref, cl.employee_id, cl.card_scheme,\n                            cl.card_number, cl.rail_type,\n                            cl.amount_usd, cl.currency, cl.load_type, cl.status,\n                            cl.loaded_by, cl.notes, cl.loaded_at,\n                            e.full_name, e.position, e.department, e.physical_address\n                   ORDER BY e.full_name NULLS LAST\"\"\"",
+      "plan": "CRM_11115"
+    },
+    {
+      "line": 11119,
+      "plan": "CRM_REMAINING_11119",
+      "owner": "import_korenet_data",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                               (instrument_id, name, instrument_type, currency,\n                                face_value, status)\n                               VALUES ($1,$2,$3,$4,$5,$6)\n                               ON CONFLICT (instrument_id) DO UPDATE SET\n                                 face_value=EXCLUDED.face_value,\n                                 name=EXCLUDED.name,\n                                 updated_at=NOW()\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 11140,
+      "owner": "list_card_loads",
+      "method": "fetch",
+      "source": "\"\"\"SELECT currency,\n                          COALESCE(SUM(CASE WHEN load_type='CREDIT' THEN amount_usd ELSE -amount_usd END), 0) AS total\n                     FROM crm_card_loads\n                    WHERE status='ACTIVE' AND card_scheme='KOREONE-BLACK'\n                    GROUP BY currency\"\"\"",
+      "plan": "CRM_11140"
+    },
+    {
+      "line": 11328,
+      "owner": "_link_payroll_cards_to_crm_views",
+      "method": "fetch",
+      "source": "\"\"\"\n        SELECT cl.*, e.full_name, e.email, e.username\n          FROM crm_card_loads cl\n          JOIN crm_payroll_employees e ON e.employee_id = cl.employee_id\n         WHERE cl.employee_id = ANY($1::text[])\n         ORDER BY cl.employee_id, cl.card_form\n        \"\"\"",
+      "plan": "CRM_11328"
+    },
+    {
+      "line": 11350,
+      "owner": "_link_payroll_cards_to_crm_views",
+      "method": "execute",
+      "source": "\"\"\"\n            INSERT INTO crm_cards (\n                payroll_load_ref, employee_id, holder_name, card_type, network,\n                last_four, card_number, card_cvv, card_expiry_mmyy, card_bin,\n                currency, credit_limit, available_balance,\n                expiry_month, expiry_year, status,\n                billing_address, billing_city, billing_postcode, billing_country,\n                address_source, address_synced_at,\n                activated_at, activated_by, sovereign_stack_ref, sovereign_lick_signature,\n                card_issued_at, updated_at\n            ) VALUES (\n                $1,$2,$3,$4,'KOREONE',$5,$6,$7,$8,$9,\n                'USD',$10,$10,$11,$12,'ACTIVE',\n                $13,$14,$15,$16,$17,$18,\n                $18,$19,$20,$21,$18,$18\n            )\n            ON CONFLICT (payroll_load_ref) DO UPDATE SET\n                employee_id=EXCLUDED.employee_id,\n                holder_name=EXCLUDED.holder_name,\n                card_type=EXCLUDED.card_type,\n                network=EXCLUDED.network,\n                last_four=EXCLUDED.last_four,\n                card_number=COALESCE(EXCLUDED.card_number, crm_cards.card_number),\n                card_cvv=COALESCE(EXCLUDED.card_cvv, crm_cards.card_cvv),\n                card_expiry_mmyy=COALESCE(EXCLUDED.card_expiry_mmyy, crm_cards.card_expiry_mmyy),\n                card_bin=COALESCE(EXCLUDED.card_bin, crm_cards.card_bin),\n                credit_limit=EXCLUDED.credit_limit,\n                available_balance=EXCLUDED.available_balance,\n                expiry_month=COALESCE(EXCLUDED.expiry_month, crm_cards.expiry_month),\n                expiry_year=COALESCE(EXCLUDED.expiry_year, crm_cards.expiry_year),\n                status='ACTIVE',\n                billing_address=COALESCE(EXCLUDED.billing_address, crm_cards.billing_address),\n                billing_city=COALESCE(EXCLUDED.billing_city, crm_cards.billing_city),\n                billing_postcode=COALESCE(EXCLUDED.billing_postcode, crm_cards.billing_postcode),\n                billing_country=COALESCE(EXCLUDED.billing_country, crm_cards.billing_country),\n                address_source=COALESCE(EXCLUDED.address_source, crm_cards.address_source),\n                address_synced_at=EXCLUDED.address_synced_at,\n                activated_at=COALESCE(crm_cards.activated_at, EXCLUDED.activated_at),\n                activated_by=COALESCE(crm_cards.activated_by, EXCLUDED.activated_by),\n                sovereign_stack_ref=EXCLUDED.sovereign_stack_ref,\n                sovereign_lick_signature=EXCLUDED.sovereign_lick_signature,\n                updated_at=EXCLUDED.updated_at\n            \"\"\"",
+      "plan": "CRM_11350"
+    },
+    {
+      "line": 11533,
+      "owner": "_ensure_koreone_card_pair",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd\n           FROM crm_card_loads\n           WHERE employee_id=$1 AND card_scheme=$2 AND card_form='PHYSICAL' AND status='ACTIVE'\n           ORDER BY loaded_at DESC LIMIT 1\"\"\"",
+      "plan": "CRM_11533"
+    },
+    {
+      "line": 11552,
+      "owner": "_ensure_koreone_card_pair",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,\n                card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)\n               VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD','CREDIT','ACTIVE',$8,$9)\n               ON CONFLICT (load_ref) DO UPDATE SET\n                 card_number=EXCLUDED.card_number,\n                 card_cvv=EXCLUDED.card_cvv,\n                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy\"\"\"",
+      "plan": "CRM_11552"
+    },
+    {
+      "line": 11572,
+      "owner": "_ensure_koreone_card_pair",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT load_ref, card_number, card_cvv, card_expiry_mmyy, amount_usd\n           FROM crm_card_loads\n           WHERE employee_id=$1 AND card_form='VIRTUAL' AND status='ACTIVE'\n           ORDER BY loaded_at DESC LIMIT 1\"\"\"",
+      "plan": "CRM_11572"
+    },
+    {
+      "line": 11594,
+      "owner": "_ensure_koreone_card_pair",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n               (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,\n                card_form, parent_load_ref, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)\n               VALUES ($1,$2,$3,$4,$5,$6,'VIRTUAL',$7,'KOREONE',$8,'USD','CREDIT','ACTIVE',$9,$10)\n               ON CONFLICT (load_ref) DO UPDATE SET\n                 card_number=EXCLUDED.card_number,\n                 card_cvv=EXCLUDED.card_cvv,\n                 card_expiry_mmyy=EXCLUDED.card_expiry_mmyy,\n                 parent_load_ref=EXCLUDED.parent_load_ref\"\"\"",
+      "plan": "CRM_11594"
+    },
+    {
+      "line": 11662,
+      "owner": "provision_koreone_cards",
+      "method": "fetch",
+      "source": "\"SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'\"",
+      "plan": "CRM_11662"
+    },
+    {
+      "line": 11667,
+      "owner": "provision_koreone_cards",
+      "method": "fetch",
+      "source": "\"SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id\"",
+      "plan": "CRM_11667"
+    },
+    {
+      "line": 11725,
+      "owner": "activate_payroll_koreone_sovereign_stack",
+      "method": "fetch",
+      "source": "\"\"\"\n                    SELECT\n                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,\n                      cl.card_scheme, cl.card_number, cl.status,\n                      e.physical_address AS emp_address,\n                      e.full_name        AS emp_full_name\n                    FROM crm_card_loads cl\n                    LEFT JOIN crm_payroll_employees e\n                           ON e.employee_id = cl.employee_id\n                    WHERE cl.employee_id = ANY($1::text[])\n                    ORDER BY cl.employee_id, cl.card_form\n                    \"\"\"",
+      "plan": "CRM_11725"
+    },
+    {
+      "line": 11773,
+      "owner": "activate_payroll_koreone_sovereign_stack",
+      "method": "execute",
+      "source": "\"\"\"\n                        UPDATE crm_card_loads SET\n                          status='ACTIVE',\n                          delivery_address=$1,\n                          delivery_city=$2,\n                          delivery_postcode=$3,\n                          delivery_country=$4,\n                          address_source=$5,\n                          address_synced_at=$6,\n                          activated_at=COALESCE(activated_at, $6),\n                          activated_by=COALESCE(activated_by, $7),\n                          sovereign_stack_ref=$8,\n                          sovereign_lick_signature=$9\n                        WHERE id=$10::uuid\n                        \"\"\"",
+      "plan": "CRM_11773"
+    },
+    {
+      "line": 11894,
+      "owner": "issue_card_load",
+      "method": "fetch",
+      "source": "\"SELECT employee_id, full_name FROM crm_payroll_employees WHERE employee_id = ANY($1) AND status='ACTIVE'\"",
+      "plan": "CRM_11894"
+    },
+    {
+      "line": 11899,
+      "owner": "issue_card_load",
+      "method": "fetch",
+      "source": "\"SELECT employee_id, full_name FROM crm_payroll_employees WHERE status='ACTIVE' ORDER BY employee_id\"",
+      "plan": "CRM_11899"
+    },
+    {
+      "line": 11922,
+      "owner": "issue_card_load",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n                       (load_ref, employee_id, card_scheme, card_number, card_cvv, card_expiry_mmyy,\n                        card_form, rail_type, amount_usd, currency, load_type, status, loaded_by, notes)\n                       VALUES ($1,$2,$3,$4,$5,$6,'PHYSICAL','KOREONE',$7,'USD',$8,'ACTIVE',$9,$10)\n                       ON CONFLICT (load_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_11922"
+    },
+    {
+      "line": 11982,
+      "owner": "issue_visa_direct",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n                   (load_ref, employee_id, card_scheme, card_number, rail_type,\n                    amount_usd, currency, load_type, status, loaded_by, notes)\n                   VALUES ($1, 'EXTERNAL', 'VISA-DIRECT', $2, 'VISA_DIRECT',\n                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)\n                   ON CONFLICT (load_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_11982"
+    },
+    {
+      "line": 12031,
+      "owner": "issue_mc_send",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_card_loads\n                   (load_ref, employee_id, card_scheme, card_number, rail_type,\n                    amount_usd, currency, load_type, status, loaded_by, notes)\n                   VALUES ($1, 'EXTERNAL', 'MASTERCARD-SEND', $2, 'MC_SEND',\n                           $3, $4, 'CREDIT', 'ACTIVE', $5, $6)\n                   ON CONFLICT (load_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_12031"
+    },
+    {
+      "line": 12080,
+      "owner": "list_crm_users",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_m365_users WHERE {where}\"",
+      "plan": "CRM_12080"
+    },
+    {
+      "line": 12083,
+      "owner": "list_crm_users",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT u.*, c.name AS contact_name\n                    FROM crm_m365_users u\n                    LEFT JOIN crm_contacts c ON c.id=u.contact_id\n                    WHERE {where}\n                    ORDER BY u.display_name ASC LIMIT ${i} OFFSET ${i+1}\"\"\"",
+      "plan": "CRM_12083"
+    },
+    {
+      "line": 12117,
+      "owner": "sync_m365_users",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_users\n                       (m365_user_id, display_name, email, job_title, department, office_location, account_enabled, synced_at)\n                       VALUES ($1,$2,$3,$4,$5,$6,$7,NOW())\n                       ON CONFLICT (m365_user_id) DO UPDATE\n                       SET display_name=EXCLUDED.display_name,\n                           email=EXCLUDED.email,\n                           job_title=EXCLUDED.job_title,\n                           department=EXCLUDED.department,\n                           office_location=EXCLUDED.office_location,\n                           account_enabled=EXCLUDED.account_enabled,\n                           synced_at=NOW()\"\"\"",
+      "plan": "CRM_12117"
+    },
+    {
+      "line": 12138,
+      "owner": "sync_m365_users",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_m365_sync_log (sync_type, status, records_synced, started_at, finished_at)\n                   VALUES ('USERS', 'OK', $1, $2, NOW())\"\"\"",
+      "plan": "CRM_12138"
+    },
+    {
+      "line": 13718,
+      "plan": "CRM_REMAINING_13718",
+      "owner": "_reconcile_crypto_transactions_from_fabric",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_crypto_transactions\n                          SET status=$1,\n                              block_number=COALESCE($2, block_number),\n                              confirmed_at=CASE\n                                  WHEN $1 IN ('CONFIRMED', 'COMPLETED')\n                                  THEN COALESCE($3, confirmed_at, NOW())\n                                  ELSE confirmed_at\n                              END\n                        WHERE (tx_hash=$4 OR payment_ref=$5)\n                          AND (status IS DISTINCT FROM $1\n                               OR block_number IS DISTINCT FROM COALESCE($2, block_number)\n                               OR ($1 IN ('CONFIRMED', 'COMPLETED') AND confirmed_at IS NULL))\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 13739,
+      "plan": "CRM_REMAINING_13739",
+      "owner": "_reconcile_crypto_transactions_from_fabric",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_payments\n                          SET status=$1, updated_at=NOW()\n                        WHERE payment_ref=$2\n                          AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE')\n                          AND status IS DISTINCT FROM $1\"\"\"",
+      "receiver": "crm_conn"
+    },
+    {
+      "line": 14187,
+      "owner": "import_korenet_bank_accounts",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_bank_entities (name, swift_bic, country, entity_type, status)\n                       VALUES ($1,$2,$3,'BANK','ACTIVE')\n                       ON CONFLICT (swift_bic) DO NOTHING\"\"\"",
+      "plan": "CRM_14187"
+    },
+    {
+      "line": 15059,
+      "owner": "put_contact",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_contacts WHERE id=$1::uuid\"",
+      "plan": "CRM_15059"
+    },
+    {
+      "line": 15064,
+      "owner": "put_contact",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_contacts SET name=$1,email=$2,phone=$3,company=$4,\n                   contact_type=$5,notes=$6,updated_at=NOW() WHERE id=$7::uuid\"\"\"",
+      "plan": "CRM_15064"
+    },
+    {
+      "line": 15101,
+      "owner": "put_beneficiary",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id=$1::uuid\"",
+      "plan": "CRM_15101"
+    },
+    {
+      "line": 15107,
+      "owner": "put_beneficiary",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_beneficiaries SET\n                   name=$1,account_number=$2,bic=$3,swift_code=$4,bank_name=$5,routing_number=$6,branch_code=$7,\n                   country=$8,currency=$9,email=$10,phone=$11,status=$12,\n                   contact_person=$13,contact_person_email=$14,website=$15,\n                   vat_number=$16,registration_number=$17,beneficial_holder=$18,updated_at=NOW()\n                   WHERE id=$19\"\"\"",
+      "plan": "CRM_15107"
+    },
+    {
+      "line": 15149,
+      "owner": "get_instrument",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1\"",
+      "plan": "CRM_15149"
+    },
+    {
+      "line": 15171,
+      "owner": "put_instrument",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_instruments WHERE id::text=$1 OR instrument_id=$1\"",
+      "plan": "CRM_15171"
+    },
+    {
+      "line": 15179,
+      "owner": "put_instrument",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_instruments SET\n                   name=$1,instrument_type=$2,owner_id=$3,beneficiary_id=$4,face_value=$5,\n                   currency=$6,isin=$7,maturity_date=$8,status=$9,updated_at=NOW()\n                   WHERE id=$10\"\"\"",
+      "plan": "CRM_15179"
+    },
+    {
+      "line": 15217,
+      "owner": "_resolve_instrument_parties",
+      "method": "fetchrow",
+      "source": "\"SELECT name, swift_bic FROM crm_bank_entities WHERE id::text=$1\"",
+      "plan": "CRM_15217"
+    },
+    {
+      "line": 15226,
+      "owner": "_resolve_instrument_parties",
+      "method": "fetchrow",
+      "source": "\"SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1\"",
+      "plan": "CRM_15226"
+    },
+    {
+      "line": 15233,
+      "owner": "_resolve_instrument_parties",
+      "method": "fetchrow",
+      "source": "\"SELECT name, bic FROM crm_beneficiaries WHERE id::text=$1\"",
+      "plan": "CRM_15233"
+    },
+    {
+      "line": 15509,
+      "owner": "lookup_beneficiaries",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, beneficiary_id, name, beneficiary_type, status\n                       FROM crm_beneficiaries\n                       WHERE name ILIKE $1 OR beneficiary_id ILIKE $1 OR email ILIKE $1\n                       ORDER BY name ASC LIMIT $2\"\"\"",
+      "plan": "CRM_15509"
+    },
+    {
+      "line": 15518,
+      "owner": "lookup_beneficiaries",
+      "method": "fetch",
+      "source": "\"SELECT id, beneficiary_id, name, beneficiary_type, status FROM crm_beneficiaries ORDER BY name ASC LIMIT $1\"",
+      "plan": "CRM_15518"
+    },
+    {
+      "line": 15545,
+      "owner": "lookup_banks",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, name, swift_bic, country, region, entity_type\n                       FROM crm_bank_entities\n                       WHERE name ILIKE $1 OR swift_bic ILIKE $1 OR short_name ILIKE $1\n                       ORDER BY name ASC LIMIT $2\"\"\"",
+      "plan": "CRM_15545"
+    },
+    {
+      "line": 15554,
+      "owner": "lookup_banks",
+      "method": "fetch",
+      "source": "\"SELECT id, name, swift_bic, country, region, entity_type FROM crm_bank_entities ORDER BY name ASC LIMIT $1\"",
+      "plan": "CRM_15554"
+    },
+    {
+      "line": 15581,
+      "owner": "lookup_instruments",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, instrument_id, name, instrument_type, currency, status\n                       FROM crm_instruments\n                       WHERE name ILIKE $1 OR instrument_id ILIKE $1 OR isin ILIKE $1\n                       ORDER BY name ASC LIMIT $2\"\"\"",
+      "plan": "CRM_15581"
+    },
+    {
+      "line": 15590,
+      "owner": "lookup_instruments",
+      "method": "fetch",
+      "source": "\"SELECT id, instrument_id, name, instrument_type, currency, status FROM crm_instruments ORDER BY name ASC LIMIT $1\"",
+      "plan": "CRM_15590"
+    },
+    {
+      "line": 15617,
+      "owner": "lookup_corridors",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, corridor_id, source_region, dest_region, corridor_status\n                       FROM crm_corridor_links\n                       WHERE source_region ILIKE $1 OR dest_region ILIKE $1 OR corridor_id ILIKE $1\n                       ORDER BY source_region, dest_region LIMIT $2\"\"\"",
+      "plan": "CRM_15617"
+    },
+    {
+      "line": 15626,
+      "owner": "lookup_corridors",
+      "method": "fetch",
+      "source": "\"SELECT id, corridor_id, source_region, dest_region, corridor_status FROM crm_corridor_links ORDER BY source_region LIMIT $1\"",
+      "plan": "CRM_15626"
+    },
+    {
+      "line": 15652,
+      "owner": "lookup_vaults",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, vault_id, name, vault_type, currency, status\n                       FROM crm_vaults\n                       WHERE name ILIKE $1 OR vault_id ILIKE $1 OR currency ILIKE $1\n                       ORDER BY name ASC LIMIT $2\"\"\"",
+      "plan": "CRM_15652"
+    },
+    {
+      "line": 15661,
+      "owner": "lookup_vaults",
+      "method": "fetch",
+      "source": "\"SELECT id, vault_id, name, vault_type, currency, status FROM crm_vaults ORDER BY name ASC LIMIT $1\"",
+      "plan": "CRM_15661"
+    },
+    {
+      "line": 15719,
+      "owner": "get_banking_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT ba.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref\n                    FROM crm_banking_accounts ba\n                    LEFT JOIN crm_beneficiaries b ON b.id::text=ba.beneficiary_id\n                    WHERE {where}\n                    ORDER BY ba.bank_name, ba.currency LIMIT ${i}\"\"\"",
+      "plan": "CRM_15719"
+    },
+    {
+      "line": 15741,
+      "owner": "create_banking_account",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_banking_accounts\n                   (account_number,iban,bank_name,account_type,currency,balance,\n                    swift_bic,beneficiary_id,purpose,status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id\"\"\"",
+      "plan": "CRM_15741"
+    },
+    {
+      "line": 15767,
+      "owner": "get_banking_account",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_banking_accounts WHERE id=$1::uuid\"",
+      "plan": "CRM_15767"
+    },
+    {
+      "line": 15784,
+      "owner": "put_banking_account",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_banking_accounts SET\n                   account_number=$1,iban=$2,bank_name=$3,account_type=$4,currency=$5,\n                   balance=$6,status=$7,purpose=$8,updated_at=NOW() WHERE id=$9::uuid\"\"\"",
+      "plan": "CRM_15784"
+    },
+    {
+      "line": 15838,
+      "owner": "get_treasuries",
+      "method": "fetch",
+      "source": "f\"SELECT * FROM crm_treasuries WHERE {where} ORDER BY name ASC LIMIT ${i}\"",
+      "plan": "CRM_15838"
+    },
+    {
+      "line": 15856,
+      "owner": "create_treasury",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_treasuries\n                   (name,bank_name,treasury_type,currency,total_value,\n                    available_balance,counterparty_bic,status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id,treasury_id\"\"\"",
+      "plan": "CRM_15856"
+    },
+    {
+      "line": 15880,
+      "owner": "get_treasury",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_treasuries WHERE id=$1::uuid OR treasury_id=$1\"",
+      "plan": "CRM_15880"
+    },
+    {
+      "line": 15897,
+      "owner": "put_treasury",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_treasuries SET\n                   name=$1,treasury_type=$2,currency=$3,total_value=$4,\n                   available_balance=$5,status=$6,updated_at=NOW()\n                   WHERE id=$7::uuid OR treasury_id=$7\"\"\"",
+      "plan": "CRM_15897"
+    },
+    {
+      "line": 15922,
+      "owner": "get_rails",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_rails ORDER BY name\"",
+      "plan": "CRM_15922"
+    },
+    {
+      "line": 15948,
+      "owner": "create_rail",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_rails\n                   (name,rail_type,region,settlement_type,supported_currencies,\n                    cut_off_time,max_transaction_amount,fee_basis_points,is_enabled,is_live)\n                   VALUES ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9,$10) RETURNING id,rail_id\"\"\"",
+      "plan": "CRM_15948"
+    },
+    {
+      "line": 15974,
+      "owner": "get_rail",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_rails WHERE id=$1::uuid OR rail_id=$1\"",
+      "plan": "CRM_15974"
+    },
+    {
+      "line": 16000,
+      "owner": "put_rail",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_rails SET\n                   name=$1,rail_type=$2,region=$3,settlement_type=$4,\n                   supported_currencies=$5::jsonb,max_transaction_amount=$6,\n                   fee_basis_points=$7,is_enabled=$8,is_live=$9,updated_at=NOW()\n                   WHERE id=$10::uuid OR rail_id=$10\"\"\"",
+      "plan": "CRM_16000"
+    },
+    {
+      "line": 16029,
+      "owner": "patch_rail",
+      "method": "execute",
+      "source": "\"UPDATE crm_rails SET is_enabled=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2\"",
+      "plan": "CRM_16029"
+    },
+    {
+      "line": 16035,
+      "owner": "patch_rail",
+      "method": "execute",
+      "source": "\"UPDATE crm_rails SET is_live=$1,updated_at=NOW() WHERE id=$2::uuid OR rail_id=$2\"",
+      "plan": "CRM_16035"
+    },
+    {
+      "line": 16052,
+      "owner": "get_toggles",
+      "method": "fetch",
+      "source": "'SELECT * FROM crm_toggles ORDER BY \"group\",name'",
+      "plan": "CRM_16052"
+    },
+    {
+      "line": 16078,
+      "owner": "create_toggle",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_toggles\n                   (toggle_key,name,description,\"group\",affected_services,is_on)\n                   VALUES ($1,$2,$3,$4,$5::jsonb,$6) RETURNING id\"\"\"",
+      "plan": "CRM_16078"
+    },
+    {
+      "line": 16101,
+      "owner": "patch_toggle",
+      "method": "execute",
+      "source": "\"UPDATE crm_toggles SET is_on=$1,changed_at=NOW() WHERE id=$2::uuid\"",
+      "plan": "CRM_16101"
+    },
+    {
+      "line": 16115,
+      "owner": "toggles_all_off",
+      "method": "execute",
+      "source": "\"UPDATE crm_toggles SET is_on=FALSE,changed_at=NOW()\"",
+      "plan": "CRM_16115"
+    },
+    {
+      "line": 16130,
+      "owner": "get_crm_vaults",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_vaults ORDER BY vault_type,name LIMIT $1\"",
+      "plan": "CRM_16130"
+    },
+    {
+      "line": 16147,
+      "owner": "create_crm_vault",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_vaults\n                   (name,vault_type,currency,balance,instrument_id,beneficiary_id,\n                    paired_vault_id,is_tokenised,status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,vault_id\"\"\"",
+      "plan": "CRM_16147"
+    },
+    {
+      "line": 16172,
+      "owner": "get_crm_vault",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_vaults WHERE id::text=$1 OR vault_id=$1\"",
+      "plan": "CRM_16172"
+    },
+    {
+      "line": 16189,
+      "owner": "put_crm_vault",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_vaults SET\n                   name=$1,currency=$2,balance=$3,status=$4,\n                   paired_vault_id=$5,is_tokenised=$6,updated_at=NOW()\n                   WHERE id::text=$7 OR vault_id=$7\"\"\"",
+      "plan": "CRM_16189"
+    },
+    {
+      "line": 16217,
+      "owner": "pair_vaults",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1\"",
+      "plan": "CRM_16217"
+    },
+    {
+      "line": 16220,
+      "owner": "pair_vaults",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_vaults WHERE vault_id=$1 OR id::text=$1\"",
+      "plan": "CRM_16220"
+    },
+    {
+      "line": 16225,
+      "owner": "pair_vaults",
+      "method": "execute",
+      "source": "\"UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2\"",
+      "plan": "CRM_16225"
+    },
+    {
+      "line": 16230,
+      "owner": "pair_vaults",
+      "method": "execute",
+      "source": "\"UPDATE crm_vaults SET paired_vault_id=$1,updated_at=NOW() WHERE id=$2\"",
+      "plan": "CRM_16230"
+    },
+    {
+      "line": 16273,
+      "owner": "get_wallets",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT w.*, b.name AS beneficiary_name, b.beneficiary_id AS beneficiary_ref\n                    FROM crm_wallets w\n                    LEFT JOIN crm_beneficiaries b ON b.id::text = w.beneficiary_id\n                    WHERE {where}\n                    ORDER BY w.created_at DESC LIMIT ${i}\"\"\"",
+      "plan": "CRM_16273"
+    },
+    {
+      "line": 16301,
+      "owner": "create_wallet",
+      "method": "fetchrow",
+      "source": "\"SELECT id FROM crm_beneficiaries WHERE beneficiary_id=$1 OR name ILIKE $2 LIMIT 1\"",
+      "plan": "CRM_16301"
+    },
+    {
+      "line": 16308,
+      "owner": "create_wallet",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_wallets\n                   (wallet_address,wallet_type,network,currency,balance,beneficiary_id,label)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id\"\"\"",
+      "plan": "CRM_16308"
+    },
+    {
+      "line": 16330,
+      "owner": "get_wallet",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_wallets WHERE id=$1::uuid\"",
+      "plan": "CRM_16330"
+    },
+    {
+      "line": 16347,
+      "owner": "put_wallet",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_wallets SET\n                   wallet_type=$1,network=$2,currency=$3,balance=$4,\n                   status=$5,label=$6,updated_at=NOW() WHERE id=$7::uuid\"\"\"",
+      "plan": "CRM_16347"
+    },
+    {
+      "line": 16370,
+      "owner": "delete_wallet",
+      "method": "execute",
+      "source": "\"DELETE FROM crm_wallets WHERE id=$1::uuid\"",
+      "plan": "CRM_16370"
+    },
+    {
+      "line": 16425,
+      "owner": "get_cards",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT c.*,\n                           b.name AS beneficiary_name,\n                           b.beneficiary_id AS beneficiary_ref,\n                           e.employee_id AS employee_id,\n                           e.full_name AS employee_full_name,\n                           e.physical_address AS delivery_address\n                    FROM crm_cards c\n                    LEFT JOIN crm_beneficiaries b ON b.id::text=c.beneficiary_id\n                    LEFT JOIN LATERAL (\n                        SELECT e2.employee_id, e2.full_name, e2.physical_address\n                          FROM crm_payroll_employees e2\n                         WHERE c.holder_name IS NOT NULL\n                           AND e2.full_name = c.holder_name\n                         ORDER BY e2.created_at DESC NULLS LAST\n                         LIMIT 1\n                    ) e ON TRUE\n                    WHERE {where}\n                    ORDER BY c.created_at DESC LIMIT ${i}\"\"\"",
+      "plan": "CRM_16425"
+    },
+    {
+      "line": 16460,
+      "owner": "create_card",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_cards\n                   (card_type,network,holder_name,beneficiary_id,account_id,currency,\n                    credit_limit,expiry_month,expiry_year,status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id\"\"\"",
+      "plan": "CRM_16460"
+    },
+    {
+      "line": 16486,
+      "owner": "get_card",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_cards WHERE id=$1::uuid\"",
+      "plan": "CRM_16486"
+    },
+    {
+      "line": 16615,
+      "owner": "put_card",
+      "method": "execute",
+      "source": "sql",
+      "plan": "CRM_16615"
+    },
+    {
+      "line": 16971,
+      "owner": "activate_all_sovereign_cards",
+      "method": "fetch",
+      "source": "\"SELECT employee_id, full_name, physical_address \"\n                    \"FROM crm_payroll_employees \"\n                    \"ORDER BY created_at ASC NULLS LAST\"",
+      "plan": "CRM_16971"
+    },
+    {
+      "line": 16980,
+      "owner": "activate_all_sovereign_cards",
+      "method": "fetch",
+      "source": "\"\"\"\n                    SELECT\n                      c.id, c.holder_name, c.status, c.card_type, c.network,\n                      c.last_four, c.card_number, c.card_cvv, c.card_expiry_mmyy,\n                      c.expiry_month, c.expiry_year, c.beneficiary_id,\n                      b.registered_address    AS ben_address,\n                      b.registered_city       AS ben_city,\n                      b.registered_postcode   AS ben_postcode,\n                      b.registered_country    AS ben_country,\n                      b.country               AS ben_country_fallback\n                    FROM crm_cards c\n                    LEFT JOIN crm_beneficiaries b\n                           ON b.id::text = c.beneficiary_id\n                          OR b.beneficiary_id = c.beneficiary_id\n                    \"\"\"",
+      "plan": "CRM_16980"
+    },
+    {
+      "line": 17094,
+      "owner": "activate_all_sovereign_cards",
+      "method": "execute",
+      "source": "\"\"\"\n                        UPDATE crm_cards SET\n                          status='ACTIVE',\n                          billing_address=$1,\n                          billing_city=$2,\n                          billing_postcode=$3,\n                          billing_country=$4,\n                          address_source=$5,\n                          address_synced_at=$6,\n                          activated_at=COALESCE(activated_at, $6),\n                          activated_by=COALESCE(activated_by, $7),\n                          sovereign_stack_ref=$8,\n                          sovereign_lick_signature=$9,\n                          card_number=COALESCE(card_number, $10),\n                          card_cvv=COALESCE(card_cvv, $11),\n                          card_expiry_mmyy=COALESCE(card_expiry_mmyy, $12),\n                          card_bin=COALESCE(card_bin, $13),\n                          last_four=COALESCE(last_four, $14),\n                          expiry_month=COALESCE(expiry_month, $15),\n                          expiry_year=COALESCE(expiry_year, $16),\n                          card_issued_at=COALESCE(card_issued_at, $6),\n                          updated_at=$6\n                        WHERE id=$17::uuid\n                        \"\"\"",
+      "plan": "CRM_17094"
+    },
+    {
+      "line": 17159,
+      "owner": "activate_all_sovereign_cards",
+      "method": "fetch",
+      "source": "\"\"\"\n                    SELECT\n                      cl.id, cl.load_ref, cl.employee_id, cl.card_form,\n                      cl.card_scheme, cl.card_number, cl.status,\n                      e.physical_address AS emp_address,\n                      e.full_name        AS emp_full_name\n                    FROM crm_card_loads cl\n                    LEFT JOIN crm_payroll_employees e\n                           ON e.employee_id = cl.employee_id\n                    \"\"\"",
+      "plan": "CRM_17159"
+    },
+    {
+      "line": 17216,
+      "owner": "activate_all_sovereign_cards",
+      "method": "execute",
+      "source": "\"\"\"\n                        UPDATE crm_card_loads SET\n                          status='ACTIVE',\n                          delivery_address=$1,\n                          delivery_city=$2,\n                          delivery_postcode=$3,\n                          delivery_country=$4,\n                          address_source=$5,\n                          address_synced_at=$6,\n                          activated_at=COALESCE(activated_at, $6),\n                          activated_by=COALESCE(activated_by, $7),\n                          sovereign_stack_ref=$8,\n                          sovereign_lick_signature=$9\n                        WHERE id=$10::uuid\n                        \"\"\"",
+      "plan": "CRM_17216"
+    },
+    {
+      "line": 17439,
+      "owner": "fund_card_via_pasa",
+      "method": "fetchrow",
+      "source": "\"SELECT id, holder_name, currency, available_balance, status \"\n                    \"FROM crm_cards WHERE id=$1::uuid FOR UPDATE\"",
+      "plan": "CRM_17439"
+    },
+    {
+      "line": 17469,
+      "owner": "fund_card_via_pasa",
+      "method": "fetchrow",
+      "source": "\"SELECT id, vault_id, name, currency, balance, status \"\n                            \"FROM crm_vaults WHERE id=$1::uuid FOR UPDATE\"",
+      "plan": "CRM_17469"
+    },
+    {
+      "line": 17477,
+      "owner": "fund_card_via_pasa",
+      "method": "fetchrow",
+      "source": "\"SELECT id, vault_id, name, currency, balance, status \"\n                            \"FROM crm_vaults WHERE vault_id=$1 FOR UPDATE\"",
+      "plan": "CRM_17477"
+    },
+    {
+      "line": 17483,
+      "owner": "fund_card_via_pasa",
+      "method": "fetchrow",
+      "source": "\"SELECT id, vault_id, name, currency, balance, status \"\n                        \"FROM crm_vaults WHERE name ILIKE $1 AND currency=$2 \"\n                        \"ORDER BY created_at ASC LIMIT 1 FOR UPDATE\"",
+      "plan": "CRM_17483"
+    },
+    {
+      "line": 17532,
+      "owner": "fund_card_via_pasa",
+      "method": "execute",
+      "source": "\"UPDATE crm_vaults SET balance=balance-$1, updated_at=NOW() WHERE id=$2\"",
+      "plan": "CRM_17532"
+    },
+    {
+      "line": 17539,
+      "owner": "fund_card_via_pasa",
+      "method": "execute",
+      "source": "\"UPDATE crm_cards SET available_balance=COALESCE(available_balance,0)+$1, \"\n                    \"updated_at=NOW() WHERE id=$2::uuid\"",
+      "plan": "CRM_17539"
+    },
+    {
+      "line": 17587,
+      "owner": "fund_card_via_pasa",
+      "method": "execute",
+      "source": "\"\"\"\n                    INSERT INTO crm_card_fund_settlements (\n                        uetr, settlement_ref, card_id, source_vault_id, source_vault_ref,\n                        amount, currency,\n                        pasa_rail_crossed, pasa_crossing_timestamp, node_desk_status,\n                        apo_state, apo_visible_at, apo_dependable_at,\n                        apo_available_at, apo_spendable_at,\n                        sovereign_stack_ref, sovereign_lick_signature, korechain_anchor,\n                        correlation_id, actor, notes, metadata\n                    ) VALUES (\n                        $1, $2, $3::uuid, $4::uuid, $5,\n                        $6, $7,\n                        TRUE, $8, 'FINAL',\n                        'SPENDABLE', $9, $10,\n                        $11, $12,\n                        $13, $14, $15,\n                        $16, $17, $18, $19::jsonb\n                    )\n                    \"\"\"",
+      "plan": "CRM_17587"
+    },
+    {
+      "line": 17717,
+      "owner": "get_overdrafts",
+      "method": "fetch",
+      "source": "\"\"\"SELECT o.*, COALESCE(o.beneficiary_name, b.name) AS beneficiary_name\n                   FROM crm_overdrafts o\n                   LEFT JOIN crm_beneficiaries b ON b.id::text = o.beneficiary_id\n                   ORDER BY o.created_at DESC LIMIT $1\"\"\"",
+      "plan": "CRM_17717"
+    },
+    {
+      "line": 17745,
+      "owner": "create_overdraft",
+      "method": "fetchrow",
+      "source": "\"SELECT name FROM crm_beneficiaries WHERE beneficiary_id=$1 OR id::text=$1 LIMIT 1\"",
+      "plan": "CRM_17745"
+    },
+    {
+      "line": 17751,
+      "owner": "create_overdraft",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_overdrafts\n                   (beneficiary_id,beneficiary_name,account_id,currency,approved_limit,\n                    interest_rate,review_date,expiry_date,notes,status)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,overdraft_ref\"\"\"",
+      "plan": "CRM_17751"
+    },
+    {
+      "line": 17777,
+      "owner": "get_overdraft",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_overdrafts WHERE overdraft_ref=$1 OR id::text=$1\"",
+      "plan": "CRM_17777"
+    },
+    {
+      "line": 17799,
+      "owner": "put_overdraft",
+      "method": "execute",
+      "source": "\"\"\"UPDATE crm_overdrafts SET\n                   currency=$1,approved_limit=$2,utilized_amount=$3,\n                   interest_rate=$4,status=$5,expiry_date=$6,notes=$7,updated_at=NOW()\n                   WHERE overdraft_ref=$8 OR id::text=$8\"\"\"",
+      "plan": "CRM_17799"
+    },
+    {
+      "line": 17848,
+      "owner": "list_nostro_accounts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_nostro_accounts WHERE {where}\"",
+      "plan": "CRM_17848"
+    },
+    {
+      "line": 17851,
+      "owner": "list_nostro_accounts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_banking_accounts WHERE {where}\"",
+      "plan": "CRM_17851"
+    },
+    {
+      "line": 17856,
+      "owner": "list_nostro_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT id::text, nostro_ref, account_number, bank_name, swift_bic,\n                           currency, balance, credit_line, account_type, status, notes, created_at\n                    FROM crm_nostro_accounts WHERE {where}\n                    ORDER BY bank_name, currency LIMIT ${i}\"\"\"",
+      "plan": "CRM_17856"
+    },
+    {
+      "line": 17865,
+      "owner": "list_nostro_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT id::text,\n                           COALESCE(iban, account_number) AS nostro_ref,\n                           account_number, bank_name, swift_bic,\n                           currency, balance, 0::numeric AS credit_line,\n                           account_type, status, purpose AS notes, created_at\n                    FROM crm_banking_accounts WHERE {where}\n                    ORDER BY bank_name, currency LIMIT ${i}\"\"\"",
+      "plan": "CRM_17865"
+    },
+    {
+      "line": 17898,
+      "owner": "create_nostro_account",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_nostro_accounts\n                   (nostro_ref, account_number, bank_name, swift_bic, currency,\n                    balance, credit_line, account_type, correspondent_bank,\n                    beneficiary_id, bank_entity_id, relationship_manager, status, notes)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)\n                   ON CONFLICT (nostro_ref) DO NOTHING RETURNING *\"\"\"",
+      "plan": "CRM_17898"
+    },
+    {
+      "line": 17962,
+      "owner": "list_vostro_accounts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_vostro_accounts WHERE {where}\"",
+      "plan": "CRM_17962"
+    },
+    {
+      "line": 17965,
+      "owner": "list_vostro_accounts",
+      "method": "fetchval",
+      "source": "f\"SELECT COUNT(*) FROM crm_banking_accounts WHERE {where}\"",
+      "plan": "CRM_17965"
+    },
+    {
+      "line": 17970,
+      "owner": "list_vostro_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT id::text, vostro_ref, account_number, bank_name, swift_bic,\n                           currency, balance, credit_line, account_type, status, notes, created_at\n                    FROM crm_vostro_accounts WHERE {where}\n                    ORDER BY bank_name, currency LIMIT ${i}\"\"\"",
+      "plan": "CRM_17970"
+    },
+    {
+      "line": 17979,
+      "owner": "list_vostro_accounts",
+      "method": "fetch",
+      "source": "f\"\"\"SELECT id::text,\n                           COALESCE(iban, account_number) AS vostro_ref,\n                           account_number, bank_name, swift_bic,\n                           currency, balance, 0::numeric AS credit_line,\n                           account_type, status, purpose AS notes, created_at\n                    FROM crm_banking_accounts WHERE {where}\n                    ORDER BY bank_name, currency LIMIT ${i}\"\"\"",
+      "plan": "CRM_17979"
+    },
+    {
+      "line": 18012,
+      "owner": "create_vostro_account",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_vostro_accounts\n                   (vostro_ref, account_number, bank_name, swift_bic, currency,\n                    balance, credit_line, account_type, correspondent_bank,\n                    beneficiary_id, bank_entity_id, relationship_manager, status, notes)\n                   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)\n                   ON CONFLICT (vostro_ref) DO NOTHING RETURNING *\"\"\"",
+      "plan": "CRM_18012"
+    },
+    {
+      "line": 18068,
+      "owner": "get_crypto_transactions",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_crypto_transactions ORDER BY created_at DESC LIMIT $1\"",
+      "plan": "CRM_18068"
+    },
+    {
+      "line": 18102,
+      "owner": "create_crypto_transaction",
+      "method": "fetchrow",
+      "source": "\"\"\"INSERT INTO crm_crypto_transactions\n                   (tx_hash,tx_type,wallet_address,from_address,asset,currency,amount,\n                    network,counterparty_address,gas_fee,beneficiary_id,vault_id,\n                  payment_ref,notes,status)\n                 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)\n                   ON CONFLICT (tx_hash) DO NOTHING RETURNING id\"\"\"",
+      "plan": "CRM_18102"
+    },
+    {
+      "line": 18348,
+      "owner": "import_instruments_from_isin_registry",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                           (instrument_id, name, instrument_type, currency,\n                            face_value, maturity_date, isin, status,\n                            cusip, euroclear_isin, clearstream_isin,\n                            bloomberg_ticker, is_globally_searchable)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)\n                           ON CONFLICT (instrument_id) DO UPDATE SET\n                             name = EXCLUDED.name,\n                             face_value = EXCLUDED.face_value,\n                             status = EXCLUDED.status,\n                             maturity_date = EXCLUDED.maturity_date,\n                             cusip = EXCLUDED.cusip,\n                             euroclear_isin = EXCLUDED.euroclear_isin,\n                             clearstream_isin = EXCLUDED.clearstream_isin,\n                             bloomberg_ticker = EXCLUDED.bloomberg_ticker\"\"\"",
+      "plan": "CRM_18348"
+    },
+    {
+      "line": 18981,
+      "owner": "_crm_upsert_ncd_instruments",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_instruments\n                       (instrument_id, instrument_type, name, isin, currency,\n                        face_value, coupon_rate, maturity_date, issuer,\n                        cusip, cins, status, sovereign_certified, omega777_id,\n                        is_globally_searchable, notes, created_at, updated_at)\n                       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,NOW(),NOW())\n                       ON CONFLICT (instrument_id) DO UPDATE SET\n                         name=EXCLUDED.name,\n                         isin=EXCLUDED.isin,\n                         currency=EXCLUDED.currency,\n                         face_value=EXCLUDED.face_value,\n                         coupon_rate=EXCLUDED.coupon_rate,\n                         maturity_date=EXCLUDED.maturity_date,\n                         issuer=EXCLUDED.issuer,\n                         cusip=EXCLUDED.cusip,\n                         cins=EXCLUDED.cins,\n                         status=EXCLUDED.status,\n                         sovereign_certified=EXCLUDED.sovereign_certified,\n                         omega777_id=EXCLUDED.omega777_id,\n                         is_globally_searchable=EXCLUDED.is_globally_searchable,\n                         notes=EXCLUDED.notes,\n                         updated_at=NOW()\"\"\"",
+      "plan": "CRM_18981"
+    },
+    {
+      "line": 19150,
+      "owner": "_fetch_payroll_linked_accounts",
+      "method": "fetch",
+      "source": "\"\"\"SELECT account_number, currency, is_primary, status\n             FROM crm_accounts\n            WHERE beneficiary_id=$1 AND status='ACTIVE'\n            ORDER BY is_primary DESC NULLS LAST, created_at DESC\"\"\"",
+      "plan": "CRM_19150"
+    },
+    {
+      "line": 19640,
+      "owner": "_log_mt199_to_db",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payroll_mt199_log\n           (run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,\n            amount, currency, value_date, raw_mt199, narrative,\n            api_status, api_response, purpose_code, sovereign_compensated, stubs_emitted)\n           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,TRUE,FALSE)\n           ON CONFLICT (mt199_ref) DO NOTHING\"\"\"",
+      "plan": "CRM_19640"
+    },
+    {
+      "line": 20030,
+      "owner": "api_enterprise_passport_beneficiary",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT b.*, array_agg(DISTINCT a.account_number) FILTER (WHERE a.id IS NOT NULL) AS account_numbers\n                   FROM crm_beneficiaries b\n                   LEFT JOIN crm_accounts a ON a.beneficiary_id = b.id\n                   WHERE b.id=$1::uuid GROUP BY b.id\"\"\"",
+      "plan": "CRM_20030"
+    },
+    {
+      "line": 20116,
+      "owner": "api_enterprise_passport_contact",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_contacts WHERE id=$1::uuid\"",
+      "plan": "CRM_20116"
+    },
+    {
+      "line": 20174,
+      "owner": "api_enterprise_passport_institution",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_institutions WHERE id=$1::uuid\"",
+      "plan": "CRM_20174"
+    },
+    {
+      "line": 20288,
+      "owner": "_fetch_crm_subject",
+      "method": "fetchrow",
+      "source": "f\"SELECT * FROM {table} WHERE {key}::text=$1 LIMIT 1\"",
+      "plan": "CRM_20288"
+    },
+    {
+      "line": 20292,
+      "owner": "_fetch_crm_subject",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_payments WHERE payment_ref=$1 LIMIT 1\"",
+      "plan": "CRM_20292"
+    },
+    {
+      "line": 20549,
+      "owner": "api_crm_onekore_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_beneficiaries\"",
+      "plan": "CRM_20549"
+    },
+    {
+      "line": 20550,
+      "owner": "api_crm_onekore_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_contacts\"",
+      "plan": "CRM_20550"
+    },
+    {
+      "line": 20551,
+      "owner": "api_crm_onekore_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_institutions\"",
+      "plan": "CRM_20551"
+    },
+    {
+      "line": 20552,
+      "owner": "api_crm_onekore_status",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payments\"",
+      "plan": "CRM_20552"
+    },
+    {
+      "line": 20591,
+      "owner": "api_onekore_entity_summary",
+      "method": "fetch",
+      "source": "\"SELECT id, name, beneficiary_id, bic, country, currency, screening_status, payment_count FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT $2\"",
+      "plan": "CRM_20591"
+    },
+    {
+      "line": 20596,
+      "owner": "api_onekore_entity_summary",
+      "method": "fetch",
+      "source": "\"SELECT id, name, email, company, m365_user_id FROM crm_contacts WHERE name ILIKE $1 OR email ILIKE $1 LIMIT $2\"",
+      "plan": "CRM_20596"
+    },
+    {
+      "line": 20601,
+      "owner": "api_onekore_entity_summary",
+      "method": "fetch",
+      "source": "\"SELECT id, name, swift_bic, country, tier FROM crm_institutions WHERE name ILIKE $1 OR swift_bic ILIKE $1 LIMIT $2\"",
+      "plan": "CRM_20601"
+    },
+    {
+      "line": 20654,
+      "owner": "api_onekore_sync_beneficiaries",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_beneficiaries ORDER BY created_at ASC\"",
+      "plan": "CRM_20654"
+    },
+    {
+      "line": 20905,
+      "owner": "api_sync_full_registry",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, instrument_name, bank_name, country_name,\n                                  currency, face_value_usd, maturity_date, isin,\n                                  status, created_at, is_archived\n                             FROM public.ncd_issuances\"\"\"",
+      "plan": "CRM_20905"
+    },
+    {
+      "line": 21004,
+      "owner": "api_ncd_passport_proxy",
+      "method": "fetchrow",
+      "source": "\"SELECT * FROM crm_beneficiaries WHERE name ILIKE $1 LIMIT 1\"",
+      "plan": "CRM_21004"
+    },
+    {
+      "line": 21034,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_beneficiaries\"",
+      "plan": "CRM_21034"
+    },
+    {
+      "line": 21035,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_beneficiaries WHERE status='ACTIVE'\"",
+      "plan": "CRM_21035"
+    },
+    {
+      "line": 21038,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_contacts\"",
+      "plan": "CRM_21038"
+    },
+    {
+      "line": 21039,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_institutions\"",
+      "plan": "CRM_21039"
+    },
+    {
+      "line": 21040,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_payments\"",
+      "plan": "CRM_21040"
+    },
+    {
+      "line": 21041,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COALESCE(SUM(amount),0) FROM crm_payments WHERE status IN ('SETTLED','COMPLETED','CONFIRMED')\"",
+      "plan": "CRM_21041"
+    },
+    {
+      "line": 21045,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT COUNT(*) FROM crm_vaults\"",
+      "plan": "CRM_21045"
+    },
+    {
+      "line": 21046,
+      "owner": "api_apex_dashboard",
+      "method": "fetchval",
+      "source": "\"SELECT EXISTS(SELECT FROM information_schema.tables WHERE table_name='crm_vaults')\"",
+      "plan": "CRM_21046"
+    },
+    {
+      "line": 21106,
+      "owner": "api_apex_compliance_report",
+      "method": "fetch",
+      "source": "\"SELECT * FROM crm_beneficiaries LIMIT 200\"",
+      "plan": "CRM_21106"
+    },
+    {
+      "line": 21217,
+      "owner": "api_apex_omega777_score",
+      "method": "fetchrow",
+      "source": "f\"SELECT * FROM {table} WHERE id=$1::uuid\"",
+      "plan": "CRM_21217"
+    }
+  ],
+  "refused": [
+    {
+      "line": 20744,
+      "owner": "api_onekore_sync_payments",
+      "method": "execute",
+      "source": "\"\"\"INSERT INTO crm_payments (payment_id, amount, currency, status,\n                           beneficiary_ref, reference, payment_date, notes, created_at)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())\n                           ON CONFLICT (payment_id) DO UPDATE SET\n                           status=EXCLUDED.status, amount=EXCLUDED.amount\"\"\"",
+      "reason": "Owner mapping decisions pending (CRM_SQL_MAPPING_REVIEW.md D5): legacy payment_id identity key, beneficiary_ref resolution, reference/payment_date/notes targets and conflict update policy for crm.crm_payments",
+      "plan": "CRM_20744"
+    }
+  ],
+  "archived": [
+    {
+      "line": 1572,
+      "owner": "_ensure_tracking_table",
+      "method": "execute",
+      "source": "stmt"
+    },
+    {
+      "line": 1589,
+      "owner": "_record_migration",
+      "method": "execute",
+      "source": "\"\"\"\n                INSERT INTO crm_schema_migrations\n                    (batch, stmt_index, fingerprint, status, error_msg, applied_at)\n                VALUES ($1, $2, $3, $4, $5, NOW())\n                ON CONFLICT (batch, fingerprint) DO UPDATE\n                    SET status    = EXCLUDED.status,\n                        error_msg = EXCLUDED.error_msg,\n                        applied_at = NOW()\n                \"\"\""
+    },
+    {
+      "line": 1651,
+      "owner": "_run_schema",
+      "method": "execute",
+      "source": "stmt"
+    },
+    {
+      "line": 7504,
+      "owner": "_ensure_pnr_go_live_table",
+      "method": "execute",
+      "source": "\"\"\"CREATE TABLE IF NOT EXISTS crm_pnr_go_live_state (\n               id             SMALLINT PRIMARY KEY,\n               go_live_status TEXT NOT NULL,\n               correlation_id TEXT,\n               source         TEXT,\n               metadata       JSONB DEFAULT '{}'::jsonb,\n               updated_at     TIMESTAMPTZ DEFAULT NOW()\n           )\"\"\""
+    },
+    {
+      "line": 15001,
+      "owner": "_run_schema_extensions",
+      "method": "execute",
+      "source": "stmt"
+    }
+  ]
+}

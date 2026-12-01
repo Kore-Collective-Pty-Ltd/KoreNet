@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ksscp-feeds-catalog
+  labels:
+    app.kubernetes.io/name: ksscp-functions
+data:
+  feeds.v1.json: |
+{{ .Files.Get "files/feeds.v1.json" | indent 4 }}

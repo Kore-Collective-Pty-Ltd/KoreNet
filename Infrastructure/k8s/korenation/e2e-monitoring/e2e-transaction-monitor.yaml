@@ -128,6 +128,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: e2e-monitor
   namespace: e2e-monitoring
   labels:
@@ -358,3 +361,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: e2e-monitor-pdb
+  namespace: e2e-monitoring
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: e2e-monitor

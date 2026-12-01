@@ -13,11 +13,14 @@ sovereign rails to an onboarded beneficiary. It deliberately does NOT move money
   * ``assert_delivery_authorized`` [byte 0x97] FAIL-CLOSED gate. It refuses unless delivery
     is explicitly enabled AND the confirmation phrase + PNR preflight + beneficiary
     onboarding checks are all satisfied. Default posture is DISABLED.
-  * ``SovereignRailPayoutAdapter.deliver`` [byte 0x97] never performs a network send; it
-    enforces the gate and then defers to the governed runbook executor.
+  * ``SovereignRailPayoutAdapter.deliver`` [byte 0x97] never performs a network send
+    itself; it enforces the full gate and then delegates to a wired
+    ``GovernedPayoutExecutor`` (the governed runbook/dispatcher path). With no
+    executor wired it fails closed; dry-run instructions are staged, not sent.
 
-Actual settlement happens only through the gated runbook executor with a human
-operator confirmation phrase + PNR preflight [byte 0x97] never from this module.
+Actual settlement happens only through the wired governed executor with a human
+operator confirmation phrase + PNR preflight + LICK-signed audit [byte 0x97]
+never ungated from this module.
 """
 
 from __future__ import annotations
@@ -133,6 +136,21 @@ def assert_valid(instruction: SovereignPayoutInstruction) -> None:
 
 
 @runtime_checkable
+class GovernedPayoutExecutor(Protocol):
+    """The governed settlement path this adapter delegates to AFTER the gate
+    passes — e.g. a ``RailDispatcher`` wired to live bank connectors, invoked
+    only by a runbook executor that has already verified the operator
+    confirmation phrase, PNR preflight, LICK signature and approval quorum.
+
+    Implementations perform the real dispatch and return the rail's
+    ``PaymentResponse`` verbatim. Nothing is fabricated: a rail rejection or
+    an unwired connector surfaces as the response status / an exception.
+    """
+
+    def dispatch_payment(self, request: PaymentRequest, **kwargs: Any) -> Any: ...
+
+
+@runtime_checkable
 class BeneficiaryResolver(Protocol):
     """Resolves an onboarding/vault-mapping reference to an onboarded record.
 
@@ -220,11 +238,13 @@ class SovereignRailPayoutAdapter:
         self,
         rail_type: BankingRailType,
         resolver: Optional[BeneficiaryResolver] = None,
+        executor: Optional[GovernedPayoutExecutor] = None,
     ) -> None:
         self._rail_type = rail_type
         self._resolver: BeneficiaryResolver = (
             resolver or UnconfiguredBeneficiaryResolver()
         )
+        self._executor: Optional[GovernedPayoutExecutor] = executor
 
     @property
     def rail_type(self) -> BankingRailType:
@@ -276,18 +296,84 @@ class SovereignRailPayoutAdapter:
         self,
         instruction: SovereignPayoutInstruction,
         gate: GatePreconditions,
-    ) -> None:
-        """Delivery is intentionally NOT implemented in this plumbing.
+    ) -> Dict[str, Any]:
+        """Deliver an approved payout through the governed executor.
 
-        Even with a fully-satisfied gate, real settlement is performed only by
-        the governed runbook executor (confirmation phrase + PNR preflight +
-        LICK-signed audit). This method enforces the gate and then refuses to
-        send directly, so this module can never move money on its own.
+        The full fail-closed gate is enforced first (confirmation phrase, PNR
+        preflight, kill-switch, onboarding, approval ticket — see
+        :func:`assert_delivery_authorized`). Only then:
+
+        * ``dry_run`` instructions are STAGED — a real, validated
+          ``PaymentRequest`` is built and returned with ``executed: False``;
+          nothing is dispatched.
+        * Live instructions are dispatched through the wired
+          ``GovernedPayoutExecutor`` (the governed runbook/dispatcher path —
+          e.g. ``RailDispatcher`` bound to live connectors) and the rail's
+          real ``PaymentResponse`` is surfaced verbatim.
+        * With no executor wired, delivery fails closed — this module never
+          moves money on its own and never fabricates a settlement result.
         """
         assert_delivery_authorized(instruction, gate)
-        raise NotImplementedError(
-            "Direct delivery is disabled in sovereign_rail_payout plumbing. "
-            "Route the approved instruction through the governed runbook "
-            "executor (RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001) with operator "
-            "confirmation phrase + PNR preflight."
+        request = self.build_payment_request(instruction)
+
+        if instruction.dry_run:
+            return {
+                "delivered": False,
+                "executed": False,
+                "status": "STAGED",
+                "uetr": instruction.uetr,
+                "kore_id": instruction.kore_id,
+                "correlation_id": instruction.correlation_id,
+                "idempotency_key": instruction.idempotency_key,
+                "rail_type": self._rail_type.value,
+                "detail": "Gate satisfied; instruction staged (dry_run). "
+                "Clear dry_run through the governed runbook to execute.",
+            }
+
+        if self._executor is None:
+            logger.error(
+                "FAIL-CLOSED [SovereignRailPayout]: gate satisfied for uetr=%s "
+                "but no governed payout executor is wired — refusing delivery",
+                instruction.uetr,
+            )
+            raise DeliveryNotAuthorized(
+                "Gate satisfied but no GovernedPayoutExecutor is wired to this "
+                "adapter. Wire the governed runbook/dispatcher path (e.g. "
+                "RailDispatcher bound to live rail connectors) before "
+                "requesting live delivery."
+            )
+
+        response = self._executor.dispatch_payment(
+            request, rail_override=self._rail_type
         )
+        status = getattr(response, "status", None)
+        status_value = status.value if hasattr(status, "value") else str(status or "")
+        success_statuses = {
+            PaymentStatus.DISPATCHED.value,
+            PaymentStatus.SETTLED.value,
+            PaymentStatus.ACKNOWLEDGED.value,
+            PaymentStatus.PROCESSING.value,
+            PaymentStatus.SUBMITTED.value,
+            PaymentStatus.COMPLETED.value,
+        }
+        ack = (
+            getattr(response, "confirmation_number", None)
+            or getattr(response, "sarb_reference", None)
+            or getattr(response, "settlement_reference", None)
+            or ""
+        )
+        return {
+            "delivered": status_value in success_statuses,
+            "executed": True,
+            "status": status_value,
+            "uetr": getattr(response, "uetr", "") or instruction.uetr,
+            "kore_id": getattr(response, "kore_id", "") or instruction.kore_id,
+            "rail_payment_id": getattr(response, "rail_payment_id", "") or "",
+            "bankAck": ack,
+            "correlation_id": instruction.correlation_id,
+            "idempotency_key": instruction.idempotency_key,
+            "rail_type": self._rail_type.value,
+            "error_code": getattr(response, "error_code", "") or "",
+            "error_message": getattr(response, "error_message", "") or "",
+            "status_message": getattr(response, "status_message", "") or "",
+        }

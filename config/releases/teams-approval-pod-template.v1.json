@@ -46,10 +46,10 @@
             }
           },
           {
-            "name": "ConnectionStrings__PostgresConnection",
+            "name": "ConnectionStrings__FabricSqlDb",
             "valueFrom": {
               "secretKeyRef": {
-                "key": "postgres-connection-string",
+                "key": "sql-connection-string",
                 "name": "korenet-secrets"
               }
             }

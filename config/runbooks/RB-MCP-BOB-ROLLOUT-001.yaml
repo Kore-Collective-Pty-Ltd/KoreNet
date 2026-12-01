@@ -1,6 +1,6 @@
 runbookId: RB-MCP-BOB-ROLLOUT-001
 title: Bob MCP Immutable Image Upgrade
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-BOB-ROLLOUT-001"
@@ -11,7 +11,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableImageRequired: true
   rollbackOnFailure: true
   existingDeploymentRequired: true

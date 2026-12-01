@@ -18,7 +18,7 @@ def test_bootstrap_is_manual_oidc_confirmed_and_pnr_gated():
     assert "pull_request" not in trigger
     assert workflow["permissions"] == {"contents": "read", "id-token": "write"}
     assert (
-        "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001"
+        "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001"
         in text
     )
     assert "check_pnr_preflight" in text
@@ -46,9 +46,9 @@ def test_bootstrap_requires_complete_non_secret_outputs_and_cleans_inputs():
     text = WORKFLOW.read_text(encoding="utf-8")
 
     for output in (
-        "postgres_server",
+        "sql_server",
         "observer_bindings",
-        "postgres_bootstrap_parameters",
+        "mssql_bootstrap_parameters",
         "executor_aks_authorization",
     ):
         assert output in text

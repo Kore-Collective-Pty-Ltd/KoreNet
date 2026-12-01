@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 execute_wf_ach_gfo_16_regions_mlg_iolta_t0.py
 
@@ -56,12 +57,34 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+# W10-ROOT-EXEC: reuse the W9-fenced GFO-777 funnel helpers so this 16-op
+# variant shares the SAME durable (payment_id, instruction) identity — a
+# payment dispatched via either protocol variant dedupes against the other.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
+    _gfo777_begin,
+    _gfo777_end,
+    _gfo777_fail,
+    _stable_wire_prefix,
+    _IDEM_BLOCK_EXC,
+    _IDEM_SKIP_EXC,
+)
+
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
 
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 JWT_PATH_PRIMARY = "/tmp/session_jwt.txt"
 JWT_PATH_FALLBACK = "/tmp/superadmin_jwt.txt"
@@ -97,7 +120,7 @@ GFO_OPERATIONS: List[Tuple[int, str, str, Dict[str, Any]]] = [
         4,
         "FORCED_ACKNOWLEDGE",
         f"{API_V1}/acknowledgment/force-ack",
-        {"ackType": "ACH_ACK", "ackSource": "BANK_SYSTEM", "ackStatus": "POSITIVE"},
+        {"ackType": "ACH_ACK", "ackSource": "BANK_SYSTEM", "ackStatus": "UNVERIFIED"},
     ),
     (
         5,
@@ -118,7 +141,11 @@ GFO_OPERATIONS: List[Tuple[int, str, str, Dict[str, Any]]] = [
         7,
         "FORCED_VISIBILITY",
         f"{API_V1}/visibility/lift-blanket",
-        {"visibilityBlanket": "LIFT", "fundsVisible": True, "fundsSpendable": True},
+        {
+            "visibilityBlanket": "LIFT",
+            "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+            "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
+        },
     ),
     (
         8,
@@ -225,10 +252,10 @@ UV_OMNIVISION_FLAGS: Dict[str, Any] = {
     "sovereignAuthority": True,
     "superadminOverride": True,
     "quantumHandshake": True,
-    "fundsVisible": True,
-    "fundsDependable": True,
-    "fundsAvailable": True,
-    "fundsSpendable": True,
+    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsDependable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsAvailable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
 }
 
 # Two payments.
@@ -484,6 +511,7 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
             "responderId": "WellsFargo.ACHGateway",
             **body,
         },
+        idempotency_key=f"{_stable_wire_prefix(txn)}-QH",
     )
     resp = rec["response_body"]
     qid = (
@@ -497,6 +525,37 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
 
 
 def _run_gfo_16_for_txn(
+    client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
+) -> Dict[str, Any]:
+    """Idempotency-guarded funnel for one GFO-16 payment dispatch.
+
+    W10-ROOT-EXEC: claims the stable (payment_id, instruction) — shared with
+    the 777-op variant — BEFORE the quantum handshake / 16 ops / tracker;
+    finishes acknowledged on full success, indeterminate on any failure
+    (ambiguous — never auto-resubmit). Duplicate/indeterminate prior claims
+    raise before any dispatch.
+    """
+    guard, pid, inst = _gfo777_begin(txn)
+    try:
+        result = _run_gfo_16_for_txn_dispatch(client, txn, out_dir)
+    except Exception as exc:
+        _gfo777_fail(guard, pid, inst, txn, exc)
+        raise
+    _gfo777_end(
+        guard,
+        pid,
+        inst,
+        txn,
+        out_dir=out_dir,
+        detail=(
+            f"gfo16-dispatch:{txn['slug']}:"
+            f"{result.get('gfo_operations') and len(result['gfo_operations'])}ops-2xx"
+        ),
+    )
+    return result
+
+
+def _run_gfo_16_for_txn_dispatch(
     client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
 ) -> Dict[str, Any]:
     """Run the 16-op slice of the GFO protocol for a single payment. Fail-closed."""
@@ -538,7 +597,7 @@ def _run_gfo_16_for_txn(
             url,
             payload,
             quantum_handshake_id=qh_id,
-            idempotency_key=f"{txn['transactionId']}-OP{n:02d}",
+            idempotency_key=f"{_stable_wire_prefix(txn)}-OP{n:02d}",
         )
         rec["operation_number"] = n
         rec["operation_name"] = name
@@ -552,7 +611,11 @@ def _run_gfo_16_for_txn(
     uetr_tracker_url = f"{API_V1}/uetr/search/{txn['uetr']}"
     try:
         body = {"uetr": txn["uetr"], "transactionId": txn["transactionId"]}
-        rec = client.post(uetr_tracker_url, body)
+        rec = client.post(
+            uetr_tracker_url,
+            body,
+            idempotency_key=f"{_stable_wire_prefix(txn)}-UETR-TRACKER",
+        )
         (out_dir / "99_UETR_TRACKER.json").write_text(
             json.dumps(rec, indent=2, default=str)
         )
@@ -885,6 +948,41 @@ def main() -> int:
                 }
             )
             print(f"   -> EXECUTED; Pay Pack v7.7.7: {pdf_path}", flush=True)
+        except _IDEM_SKIP_EXC as e:
+            # W10-ROOT-EXEC: already dispatched + acknowledged in a prior
+            # run (either protocol variant) — dedupe skip. NOT a failure
+            # and NOT a redispatch.
+            overall["transactions"].append(
+                {
+                    "slug": txn["slug"],
+                    "status": "ALREADY_DISPATCHED",
+                    "detail": str(e),
+                    "canonicalEvidenceClass": None,
+                    "truthNote": (
+                        "deduped by durable payment-idempotency guard — "
+                        "the prior acknowledged dispatch stands; this run "
+                        "dispatched nothing"
+                    ),
+                }
+            )
+            (sub / "ALREADY_DISPATCHED.json").write_text(
+                json.dumps(overall["transactions"][-1], indent=2, default=str)
+            )
+            print(f"   -> SKIP already dispatched: {e}", flush=True)
+        except _IDEM_BLOCK_EXC as e:
+            # W10-ROOT-EXEC: prior outcome unknown / instruction mutated —
+            # fail closed, never auto-resubmit.
+            _write_delivery_failed(sub, txn, e)
+            overall["transactions"].append(
+                {
+                    "slug": txn["slug"],
+                    "status": "INDETERMINATE",
+                    "error": str(e),
+                    "canonicalEvidenceClass": None,
+                }
+            )
+            exit_code = 1
+            print(f"   -> FAIL-CLOSED: {e}", flush=True)
         except FailClosed as e:
             _write_delivery_failed(sub, txn, e)
             overall["transactions"].append(

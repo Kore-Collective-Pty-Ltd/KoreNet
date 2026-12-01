@@ -1,6 +1,6 @@
 """Payment Trace Logger - Round 32 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class TraceEntry:
 class PaymentTraceLogger:
     """Manages payment trace logger."""
     def __init__(self) -> None:
-        self._store: Dict[str, TraceEntry] = {}
+        self._store = ScaffoldSharedDict("payment-trace-logger", TraceEntry)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", span_name: str = "", duration_ms: float = 0.0, status: str = "", parent_trace_id: str = "", tenant_id: str = "") -> TraceEntry:
         item = TraceEntry(kore_id=kore_id, span_name=span_name, duration_ms=duration_ms, status=status, parent_trace_id=parent_trace_id, tenant_id=tenant_id)

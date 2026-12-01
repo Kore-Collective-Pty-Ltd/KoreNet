@@ -53,13 +53,23 @@ public interface IKoreNowService
 public record InstantPaymentRequest(string FromWalletId, string ToWalletId, decimal Amount, string Currency, string? Reference = null, string? Memo = null);
 public record RealTimeTransferRequest(string FromWalletId, string ToAccount, string ToBankCode, decimal Amount, string Currency, string BeneficiaryName, string? Reference = null);
 public record PaymentResult(bool Success, string? PaymentId, string? TransactionRef, decimal? Fee, DateTime Timestamp, string? ErrorMessage);
-public record PaymentStatus(string PaymentId, string Status, decimal Amount, string Currency, DateTime InitiatedAt, DateTime? CompletedAt, string? FailureReason);
+// Status is the upstream-reported convergence/state label only — it is NOT a
+// settlement claim. EvidenceClass names the highest Common.Fabric
+// SettlementTruth.SettlementEvidenceClass honestly supported by recorded
+// evidence (TransportAck/RailSettlement/DestinationPosting/BeneficiaryCredit/
+// EndToEndCompletion, or "UNOBSERVED"). BeneficiaryCredit is "VERIFIED" only
+// when an authenticated, authoritative beneficiary-credit evidence fact exists
+// in the settlement-evidence register; otherwise "UNVERIFIED".
+public record PaymentStatus(string PaymentId, string Status, decimal? Amount, string? Currency, DateTime? InitiatedAt, DateTime? CompletedAt, string? FailureReason,
+    string? SettlementFinal = null, string? BankReceived = null, string? BankAccepted = null,
+    System.Text.Json.JsonElement? Evidence = null, string? CorrelationId = null,
+    string? EvidenceClass = null, string? BeneficiaryCredit = null);
 public record PaymentInfo(string PaymentId, string FromWalletId, string ToWalletId, decimal Amount, string Currency, string Status, DateTime Timestamp);
 
 // Settlement Types
 public record SettlementRequest(string PaymentId, string SettlementRail, bool Expedited = false);
 public record SettlementResult(bool Success, string? SettlementId, DateTime? SettledAt, string? ErrorMessage);
-public record SettlementStatus(string SettlementId, string Status, string Rail, DateTime InitiatedAt, DateTime? CompletedAt);
+public record SettlementStatus(string SettlementId, string Status, string? Rail, DateTime? InitiatedAt, DateTime? CompletedAt);
 public record SettlementInfo(string SettlementId, string PaymentId, decimal Amount, string Currency, string Status, DateTime InitiatedAt);
 
 // Notification Types

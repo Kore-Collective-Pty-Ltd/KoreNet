@@ -128,11 +128,35 @@
       }
     }
   },
+  "event_bus": {
+    "type": "azure_service_bus",
+    "topic": "korenet-events",
+    "connection_secret": "korenet-secrets/azure-servicebus-connection-string",
+    "required_fields": ["correlationId", "causationId", "timestampUtc", "eventType"],
+    "policy": "all_errors_and_decisions_must_emit_events_no_silent_operation",
+    "teams_fallback": "@Microsoft.KeyVault(SecretUri=https://koreconfigsa.vault.azure.net/secrets/TEAMS-WEBHOOK-NOSTRO)"
+  },
+  "governance": {
+    "execution_mode_env": "EXECUTION_MODE",
+    "default_mode": "propose",
+    "deployed_mode": "armed",
+    "deployed_suspend": true,
+    "modes": {
+      "propose": "Gated actions emit nostro.gated.proposed events + Teams approval cards; no financial state change.",
+      "armed": "Gated actions execute only when ARM_ENVELOPE (issued by the governed runbook path after confirmation phrase + PNR preflight) is present; fail closed otherwise."
+    },
+    "arm_envelope_env": "ARM_ENVELOPE",
+    "gated_actions": ["force_settle_if_reconciled", "re-send_swift_message", "fx_auto_release"],
+    "ungated_actions": ["detect", "reconcile", "log", "alert", "notify_compliance_if_flagged"],
+    "kill_switch": "owner_supreme",
+    "note": "Money movement, settlement/ledger mutation and bank-side instructions are owner-gated per AGENTS.md. KoreOps grant is non-financial."
+  },
   "jobs": {
     "k8s_cron_reconcile": {
       "type": "kubernetes_cronjob",
       "name": "nostro-reconcile-za",
       "schedule": "*/5 * * * *",
+      "suspend": true,
       "image": "korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0",
       "imagePullSecrets": ["acr-credentials"],
       "env": [
@@ -155,48 +179,100 @@
           }
         },
         { "name": "LOG_LEVEL", "value": "info" },
-        { "name": "REGION", "value": "ZA" }
+        { "name": "REGION", "value": "ZA" },
+        {
+          "name": "SERVICEBUS_CONNECTION_STRING",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "korenet-secrets",
+              "key": "azure-servicebus-connection-string"
+            }
+          }
+        },
+        {
+          "name": "TEAMS_WEBHOOK_URL",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "teams-webhook-url"
+            }
+          }
+        },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "COMPONENT_NAME", "value": "nostro-reconcile" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        {
+          "name": "ARM_ENVELOPE",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "arm-envelope"
+            }
+          }
+        }
       ],
-      "resources": { 
-        "limits": { "cpu": "500m", "memory": "512Mi" }, 
-        "requests": { "cpu": "200m", "memory": "256Mi" } 
+      "resources": {
+        "limits": { "cpu": "500m", "memory": "512Mi" },
+        "requests": { "cpu": "200m", "memory": "256Mi" }
       }
     },
     "k8s_cron_fx_monitor": {
       "type": "kubernetes_cronjob",
       "name": "fx-auto-release-za",
       "schedule": "*/2 * * * *",
+      "suspend": true,
       "image": "korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.0",
       "imagePullSecrets": ["acr-credentials"],
       "env": [
-        { 
-          "name": "KAFKA_BOOTSTRAP", 
+        {
+          "name": "SERVICEBUS_CONNECTION_STRING",
           "valueFrom": {
             "secretKeyRef": {
-              "name": "kafka-secrets",
-              "key": "bootstrap-servers"
+              "name": "korenet-secrets",
+              "key": "azure-servicebus-connection-string"
             }
           }
         },
-        { 
-          "name": "KAFKA_SASL_USERNAME", 
+        { "name": "QUEUE_NAME", "value": "fx.queue.za" },
+        {
+          "name": "API_TOKEN",
           "valueFrom": {
             "secretKeyRef": {
-              "name": "kafka-secrets",
-              "key": "sasl-username"
+              "name": "nostro-secrets",
+              "key": "nostro-api-token"
             }
           }
         },
-        { 
-          "name": "KAFKA_SASL_PASSWORD", 
+        {
+          "name": "TEAMS_WEBHOOK_URL",
           "valueFrom": {
             "secretKeyRef": {
-              "name": "kafka-secrets",
-              "key": "sasl-password"
+              "name": "nostro-secrets",
+              "key": "teams-webhook-url"
             }
           }
         },
-        { "name": "KAFKA_TOPIC", "value": "fx.queue.za" },
+        {
+          "name": "LICK_HMAC_KEY",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "lick-hmac-key"
+            }
+          }
+        },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "COMPONENT_NAME", "value": "fx-monitor" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        {
+          "name": "ARM_ENVELOPE",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "arm-envelope"
+            }
+          }
+        },
         { "name": "AUTO_RELEASE_THRESHOLD", "value": "0.01" }
       ],
       "resources": { 
@@ -208,16 +284,56 @@
       "type": "kubernetes_job",
       "name": "nostro-stuck-retry",
       "schedule_trigger": "on_demand_or_every_15m",
+      "suspend": true,
       "image": "korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.0",
       "imagePullSecrets": ["acr-credentials"],
       "env": [
         { "name": "API_GATEWAY", "value": "https://sentinelapi.korenet.cloud/v1" },
-        { 
-          "name": "API_TOKEN", 
+        {
+          "name": "API_TOKEN",
           "valueFrom": {
             "secretKeyRef": {
               "name": "nostro-secrets",
               "key": "nostro-api-token"
+            }
+          }
+        },
+        {
+          "name": "SERVICEBUS_CONNECTION_STRING",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "korenet-secrets",
+              "key": "azure-servicebus-connection-string"
+            }
+          }
+        },
+        {
+          "name": "TEAMS_WEBHOOK_URL",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "teams-webhook-url"
+            }
+          }
+        },
+        {
+          "name": "LICK_HMAC_KEY",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "lick-hmac-key"
+            }
+          }
+        },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "COMPONENT_NAME", "value": "nostro-stuck-retry" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        {
+          "name": "ARM_ENVELOPE",
+          "valueFrom": {
+            "secretKeyRef": {
+              "name": "nostro-secrets",
+              "key": "arm-envelope"
             }
           }
         },

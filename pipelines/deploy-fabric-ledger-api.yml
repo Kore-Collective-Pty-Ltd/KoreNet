@@ -1,0 +1,230 @@
+# Azure DevOps Pipeline - Build and deploy the Fabric Ledger API sidecar (Azure SQL, schema fabric)
+#
+# ADO pipeline name: fabric-ledger-api-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connection: azure   Environment: korenet-production
+#
+# The ledger API runs as the fabric-ledger-api sidecar in korenet/fabric-data, as defined by
+# Infrastructure/helm/korenet-umbrella/charts/fabric-data (ledgerApi.*). The live fabric-data
+# deployment carries a kubectl-set image that differs from the chart values, so this pipeline
+# patches only the sidecar container and the ledger service port instead of running a Helm
+# upgrade that would also roll the fabric-data container.
+#
+# The sidecar is ready only when /health reaches Azure SQL. A failed rollout is undone.
+# The API creates the five fabric.* ledger/topology tables at startup and copies no data.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (roll out existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  imageRepo: korenet/fabric-ledger-api
+  namespace: korenet
+  deploymentName: fabric-data
+  azureServiceConnection: azure
+  # ProjectReference closure of Fabric.LedgerApi (+ tests). Root Directory.*.props,
+  # global.json and NuGet.config come with cone-mode sparse checkout.
+  ledgerSources: Common.Fabric Fabric.Data Fabric.LedgerApi config/edge-routing KoreChain.Validators KoreLedger.Module KoreNet.Common RailSync.Contracts src/KoreNet.Messaging
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Unit tests
+    jobs:
+      - job: UnitTests
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: ${{ variables.ledgerSources }} Fabric.LedgerApi.Tests
+          - task: UseDotNet@2
+            inputs:
+              version: '10.0.x'
+          - script: dotnet test Fabric.LedgerApi.Tests/Fabric.LedgerApi.Tests.csproj --configuration Release
+            displayName: dotnet test Fabric.LedgerApi.Tests
+
+  - stage: Deploy
+    displayName: Build and roll out Fabric Ledger API
+    dependsOn: Test
+    jobs:
+      - deployment: RolloutFabricLedgerApi
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: ${{ variables.ledgerSources }}
+
+                - task: AzureCLI@2
+                  displayName: ACR build fabric-ledger-api
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  env:
+                    IMAGE_TAG: ${{ parameters.imageTag }}
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${IMAGE_TAG}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      [[ "${TAG}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || { echo "invalid imageTag"; exit 1; }
+                      az acr build --registry "$(registryName)" --image "$(imageRepo):${TAG}" \
+                        --file Fabric.LedgerApi/Dockerfile .
+
+                - task: AzureCLI@2
+                  displayName: Patch fabric-ledger-api sidecar and roll out
+                  env:
+                    IMAGE_TAG: ${{ parameters.imageTag }}
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${IMAGE_TAG}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      [[ "${TAG}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ ]] || { echo "invalid imageTag"; exit 1; }
+                      DIGEST="$(az acr repository show -n "$(registryName)" --image "$(imageRepo):${TAG}" --query digest -o tsv)"
+                      test -n "${DIGEST}" || { echo "image $(imageRepo):${TAG} not found in $(registryName)"; exit 1; }
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo)@${DIGEST}"
+                      echo "Rolling out ${IMAGE}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "${{ parameters.clusterTarget }}" --overwrite-existing
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
+
+                      NS="$(namespace)"; DEP="$(deploymentName)"
+                      kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.volumes[*].name}' | tr ' ' '\n' | grep -qx tmp \
+                        || { echo "deployment ${DEP} has no tmp volume for the read-only sidecar"; exit 1; }
+                      BEFORE="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.metadata.generation}')"
+
+                      cat > /tmp/ledger-sidecar.yaml <<PATCH
+                      spec:
+                        template:
+                          spec:
+                            containers:
+                              - name: fabric-ledger-api
+                                image: ${IMAGE}
+                                imagePullPolicy: IfNotPresent
+                                securityContext:
+                                  allowPrivilegeEscalation: false
+                                  capabilities:
+                                    drop: ["ALL"]
+                                  readOnlyRootFilesystem: true
+                                  runAsNonRoot: true
+                                  runAsUser: 1654
+                                  seccompProfile:
+                                    type: RuntimeDefault
+                                ports:
+                                  - name: ledger-api
+                                    containerPort: 8081
+                                    protocol: TCP
+                                env:
+                                  - name: ASPNETCORE_ENVIRONMENT
+                                    value: Production
+                                  - name: ConnectionStrings__FabricDb
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: korenet-secrets
+                                        key: database-connection-string
+                                  - name: JWT__SecretKey
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: korenet-secrets
+                                        key: jwt-secret
+                                  - name: AZURE_SERVICEBUS_CONNECTION_STRING
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: korenet-secrets
+                                        key: SERVICEBUS_CONNECTION_STRING
+                                  - name: Encryption__Key
+                                    valueFrom:
+                                      secretKeyRef:
+                                        name: korenet-secrets
+                                        key: encryption-key
+                                readinessProbe:
+                                  httpGet: {path: /health, port: ledger-api}
+                                  initialDelaySeconds: 10
+                                  periodSeconds: 10
+                                  timeoutSeconds: 5
+                                  failureThreshold: 6
+                                startupProbe:
+                                  httpGet: {path: /health, port: ledger-api}
+                                  periodSeconds: 5
+                                  timeoutSeconds: 5
+                                  failureThreshold: 24
+                                livenessProbe:
+                                  httpGet: {path: /health, port: ledger-api}
+                                  initialDelaySeconds: 30
+                                  periodSeconds: 20
+                                  timeoutSeconds: 5
+                                  failureThreshold: 3
+                                resources:
+                                  requests: {cpu: 100m, memory: 128Mi}
+                                  limits: {cpu: 250m, memory: 512Mi}
+                                volumeMounts:
+                                  - name: tmp
+                                    mountPath: /tmp
+                      PATCH
+                      kubectl patch deployment "${DEP}" -n "${NS}" --type strategic --patch-file /tmp/ledger-sidecar.yaml
+                      AFTER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.metadata.generation}')"
+
+                      if ! kubectl rollout status deployment/"${DEP}" -n "${NS}" --timeout=600s; then
+                        kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data -o wide || true
+                        kubectl logs -n "${NS}" -l app.kubernetes.io/name=fabric-data -c fabric-ledger-api --tail=80 || true
+                        if [ "${AFTER}" != "${BEFORE}" ]; then kubectl rollout undo deployment/"${DEP}" -n "${NS}"; fi
+                        echo "fabric-ledger-api rollout failed; deployment rolled back"; exit 1
+                      fi
+
+                      if ! kubectl patch service "${DEP}" -n "${NS}" --type strategic \
+                        -p '{"spec":{"ports":[{"name":"ledger","port":8081,"targetPort":"ledger-api","protocol":"TCP"}]}}'; then
+                        if [ "${AFTER}" != "${BEFORE}" ]; then kubectl rollout undo deployment/"${DEP}" -n "${NS}"; fi
+                        echo "ledger Service port patch failed; deployment rolled back"; exit 1
+                      fi
+
+                - task: AzureCLI@2
+                  displayName: Verify sidecar image and readiness
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      NS="$(namespace)"
+                      kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data \
+                        -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{range .status.containerStatuses[*]}  {.name} ready={.ready} {.imageID}{"\n"}{end}{end}'
+                      # Terminating pods (deletionTimestamp set) still report phase Running; skip them.
+                      STATES="$(kubectl get pods -n "${NS}" -l app.kubernetes.io/name=fabric-data --field-selector=status.phase=Running \
+                        -o jsonpath='{range .items[*]}{.metadata.deletionTimestamp}|{range .status.containerStatuses[?(@.name=="fabric-ledger-api")]}{.ready}{end}{"\n"}{end}' \
+                        | awk -F'|' '$1==""')"
+                      PODS="$(printf '%s\n' "${STATES}" | grep -c '^|' || true)"
+                      READY="$(printf '%s\n' "${STATES}" | grep -cx '|true' || true)"
+                      echo "fabric-ledger-api ready in ${READY}/${PODS} running fabric-data pods"
+                      [ "${PODS}" -gt 0 ] && [ "${READY}" = "${PODS}" ] || { echo "fabric-ledger-api not ready in every running fabric-data pod"; exit 1; }

@@ -14,6 +14,11 @@ SSH_KEY=""
 DRY_RUN=0
 POD_DATA_DIR="/data"
 
+# W26 credential scrub: Bitcoin RPC credentials must come from the
+# environment — never inline. Fail closed when unset.
+BITCOIN_RPC_USER="${BITCOIN_RPC_USERNAME:?BITCOIN_RPC_USERNAME env var is required (W26 — no hardcoded fallback)}"
+BITCOIN_RPC_PASSWORD="${BITCOIN_RPC_PASSWORD:?BITCOIN_RPC_PASSWORD env var is required (W26 — no hardcoded fallback)}"
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --pod) POD="$2"; shift 2;;
@@ -59,7 +64,7 @@ if ! $SSH_CMD "$REMOTE" "echo 2>/dev/null" &>/dev/null; then
 fi
 
 echo "[*] Stopping bitcoind in pod..."
-kubectl exec -n "$NAMESPACE" "$POD" -- /bin/sh -c "bitcoin-cli -rpcuser=bryanadmin -rpcpassword='S!exy123!@#' stop || true" || true
+kubectl exec -n "$NAMESPACE" "$POD" -- /bin/sh -c "bitcoin-cli -rpcuser='$BITCOIN_RPC_USER' -rpcpassword='$BITCOIN_RPC_PASSWORD' stop || true" || true
 sleep 10
 
 BACKUP_TIMESTAMP=$(date +%F-%H%M%S)
@@ -117,8 +122,8 @@ kubectl exec -n "$NAMESPACE" "$POD" -- /bin/sh -c "
 echo "[*] Starting bitcoind in pod..."
 kubectl exec -n "$NAMESPACE" "$POD" -- /bin/sh -c "
   bitcoind -daemon \
-    -rpcuser=bryanadmin \
-    -rpcpassword='S!exy123!@#' \
+    -rpcuser="$BITCOIN_RPC_USER" \
+    -rpcpassword="$BITCOIN_RPC_PASSWORD" \
     -rpcallowip=0.0.0.0/0 \
     -rpcbind=0.0.0.0 \
     -datadir=/data \
@@ -128,7 +133,7 @@ kubectl exec -n "$NAMESPACE" "$POD" -- /bin/sh -c "
 
 sleep 15
 echo "[*] Checking blockchain info after fast sync..."
-kubectl exec -n "$NAMESPACE" "$POD" -- bitcoin-cli -rpcuser=bryanadmin -rpcpassword='S!exy123!@#' getblockchaininfo
+kubectl exec -n "$NAMESPACE" "$POD" -- bitcoin-cli -rpcuser="$BITCOIN_RPC_USER" -rpcpassword="$BITCOIN_RPC_PASSWORD" getblockchaininfo
 
 echo "[✅] Fast sync booster completed!"
 echo "[!] Monitor verificationprogress until it reaches 1.0"

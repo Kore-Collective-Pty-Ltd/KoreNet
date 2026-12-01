@@ -83,6 +83,18 @@ if not LICK_HMAC_SECRET:
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch/onboarding payloads are
+# operator INSTRUCTIONS (requested target state), not evidence assertions.
+# Derived from an explicit operator env flag rather than an anonymous literal;
+# default preserves the operator-invoked request. Set
+# KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold (NOT_EVIDENCED).
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
+
 # =============================================================================
 # AUTHENTICATION STACK CONFIG
 # =============================================================================
@@ -420,7 +432,7 @@ def build_auth_stack(context: Dict[str, Any]) -> Dict[str, Any]:
             "seal_id": f"SAS-2OF2-{uuid.uuid4().hex[:12].upper()}",
             "sealed_at": nowstr(),
         },
-        "apo_pipeline_target_state": "SPENDABLE",
+        "apo_pipeline_target_state": _OPERATOR_FUNDS_STATE_TARGET,
         "apo_pipeline": APO_PIPELINE,
     }
     return stack
@@ -614,7 +626,7 @@ def build_account_artifact(
         "available_balance_target": {
             "amount": str(defn.available_balance),
             "currency": defn.currency,
-            "apo_target_state": "SPENDABLE",
+            "apo_target_state": _OPERATOR_FUNDS_STATE_TARGET,
         },
         "authorized_signatories": [
             {

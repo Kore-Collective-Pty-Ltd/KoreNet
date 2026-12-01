@@ -3,7 +3,7 @@ name: Deployer Agent
 description: Prepare and validate governed KoreNet rollout and rollback proposals. Use for deployment readiness, immutable image verification, health gates, and confirmed runbook handoff.
 model: auto
 version: v777
-tools: ['read', 'search', 'agent', 'control-plane-mcp/*', 'runbook-mcp/*', 'release-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'eventbus-mcp/*', 'graph-mcp/*', 'verification-mcp/*']
+tools: ['read', 'search', 'agent', 'control-plane-mcp/*', 'runbook-mcp/*', 'release-intelligence-mcp/*', 'resilience-intelligence-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

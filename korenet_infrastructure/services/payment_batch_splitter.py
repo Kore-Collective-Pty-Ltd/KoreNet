@@ -1,6 +1,6 @@
 """Payment Batch Splitter - Round 28 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class BatchSplit:
 class PaymentBatchSplitter:
     """Manages payment batch splitter."""
     def __init__(self) -> None:
-        self._store: Dict[str, BatchSplit] = {}
+        self._store = ScaffoldSharedDict("payment-batch-splitter", BatchSplit)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, original_batch_id: str = "", sub_batch_count: int = 0, total_amount_zar: float = 0.0, split_strategy: str = "", status: str = "", tenant_id: str = "") -> BatchSplit:
         item = BatchSplit(original_batch_id=original_batch_id, sub_batch_count=sub_batch_count, total_amount_zar=total_amount_zar, split_strategy=split_strategy, status=status, tenant_id=tenant_id)

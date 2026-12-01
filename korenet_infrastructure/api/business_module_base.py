@@ -3,8 +3,8 @@
 Powers the HR, Workflow, and Public Transport Ticketing subsystems on top of
 the existing KoreNet persistence + sovereign-stack primitives. There are no
 stubs here: every helper is a real implementation wired to the production
-persistence layer (PostgreSQL audit-trail event store, with the AGENTS.md dev
-volatile fallback when ``KORENET_PG_CONNECTION_STRING`` is unset) and to the
+persistence layer (Azure SQL audit-trail event store, with the AGENTS.md dev
+volatile fallback when ``KORENET_SQL_CONNECTION_STRING`` is unset) and to the
 Omega777 eternal-godmode sovereign seal.
 """
 
@@ -100,7 +100,7 @@ def get_fabric_db():
 
 
 def storage_backend(module: str = "") -> str:
-    """Return ``postgresql`` or ``dev_volatile`` for the shared fabric store."""
+    """Return the backend name (e.g. ``sql`` or ``dev_volatile``) for the store."""
     return get_fabric_db().backend
 
 

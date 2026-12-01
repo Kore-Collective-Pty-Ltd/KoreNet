@@ -1,5 +1,5 @@
 runbookId: RB-KCM-HOST-SWAP-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: KCM Host Swap - KCM2 to CardPortal (KCM1-to-CRM route retired 2026-08-15)
 risk: HIGH
@@ -18,7 +18,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   manifestHashesRequired: true
   rollbackOnFailure: true
 

@@ -455,7 +455,7 @@ namespace RailSync.Module.Tests
             // Arrange - Two payments with same amount, one statement line
             var statementLines = new List<StatementLine>
             {
-                new StatementLine { LineIndex = 0, Amount = 50000m, Currency = "EUR", Reference = "AMBIGUOUS" }
+                new StatementLine { LineIndex = 0, Amount = 50000m, Currency = "EUR", Reference = "" }
             };
 
             var payments = new List<CanonicalPaymentEntity>
@@ -470,7 +470,26 @@ namespace RailSync.Module.Tests
             // Assert - Should create break for ambiguous allocation
             Assert.Single(allocations);
             Assert.True(allocations[0].IsAmbiguous);
+            Assert.Null(allocations[0].Payment);
             Assert.Equal(2, allocations[0].CandidatePayments.Count);
+        }
+
+        [Fact]
+        public void BatchStatement_UnknownReference_DoesNotFallbackToAmount()
+        {
+            var lines = new List<StatementLine>
+            {
+                new StatementLine { LineIndex = 0, Amount = 50000m, Currency = "EUR", Reference = "UNKNOWN" }
+            };
+            var payments = new List<CanonicalPaymentEntity>
+            {
+                new CanonicalPaymentEntity { Id = Guid.NewGuid(), ExpectedNetAmount = 50000m, Currency = "EUR", Trn = "OTHER" }
+            };
+
+            var allocation = Assert.Single(AllocateStatementLines(lines, payments));
+            Assert.Null(allocation.Payment);
+            Assert.False(allocation.IsAmbiguous);
+            Assert.Empty(allocation.CandidatePayments);
         }
 
         private List<StatementAllocation> AllocateStatementLines(

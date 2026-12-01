@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.53-vaultpair"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -27,7 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 8080
-    targetPort: 8080
+    targetPort: 8081
   grpc:
     port: 50051
     targetPort: 50051

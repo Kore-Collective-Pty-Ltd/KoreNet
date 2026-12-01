@@ -182,7 +182,12 @@ def gate_confirmation() -> None:
     print(f"  Beneficiary: {BENEFICIARY['accountName']} (acct {mask_account(BENEFICIARY['accountNumber'])})")
     print(f"  Role:        {BENEFICIARY['role']}")
     print(f"\n  Confirm with:\n    {CONFIRMATION_PHRASE}\n")
-    user_input = sys.argv[1].strip() if len(sys.argv) > 1 else input("  > ").strip()
+    env_phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "").strip()
+    user_input = (
+        env_phrase
+        if env_phrase
+        else (sys.argv[1].strip() if len(sys.argv) > 1 else input("  > ").strip())
+    )
     if user_input != CONFIRMATION_PHRASE:
         raise RuntimeError(
             f"Confirmation mismatch.\n  Expected: {CONFIRMATION_PHRASE}\n  Got:      {user_input}"

@@ -1,6 +1,6 @@
 """Payment Notification Scheduler - Round 23 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class ScheduledNotification:
 class PaymentNotificationScheduler:
     """Manages payment notification scheduler."""
     def __init__(self) -> None:
-        self._store: Dict[str, ScheduledNotification] = {}
+        self._store = ScaffoldSharedDict("payment-notification-scheduler", ScheduledNotification)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", notification_type: str = "", channel: str = "", scheduled_at: str = "", sent: bool = False, recipient: str = "", tenant_id: str = "") -> ScheduledNotification:
         item = ScheduledNotification(kore_id=kore_id, notification_type=notification_type, channel=channel, scheduled_at=scheduled_at, sent=sent, recipient=recipient, tenant_id=tenant_id)

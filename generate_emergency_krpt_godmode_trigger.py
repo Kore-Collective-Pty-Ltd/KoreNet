@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 EMERGENCY GOD MODE KRPT TRIGGER - 48 HOURS
 Sovereign Authority Level - KoreNet Cloud
@@ -140,7 +143,7 @@ def generate_all_uv_authentications():
             "uv_timestamp": timestamp.isoformat(),
             "uv_authority": f"KoreNet Universal Visibility Service - {uv_mode['mode']}",
             "uv_broadcast_status": "BROADCAST_COMPLETE",
-            "uv_verification": "VERIFIED",
+            "uv_verification": "UNVERIFIED",
             "uv_integrity_hash": hashlib.sha256(f"{uv_mode['mode']}-{timestamp.isoformat()}".encode()).hexdigest(),
             "uv_scope": "GLOBAL",
             "enabled": True
@@ -154,7 +157,7 @@ def generate_all_uv_authentications():
         "primary_timestamp": timestamp.isoformat(),
         "primary_authority": "KoreNet Universal Visibility Service - EMERGENCY MODE",
         "primary_broadcast_status": "EMERGENCY_BROADCAST_COMPLETE",
-        "primary_verification": "VERIFIED - ALL UV MODES ACTIVE",
+        "primary_verification": "UNVERIFIED - ALL UV MODES ACTIVE",
         "primary_integrity_hash": hashlib.sha256(f"UV-ALL-MODES-{timestamp.isoformat()}".encode()).hexdigest(),
         "primary_priority": "CRITICAL",
         "primary_scope": "GLOBAL",
@@ -193,7 +196,7 @@ def generate_all_lick_authentications():
             "lick_signature": lick_signature,
             "lick_timestamp": timestamp.isoformat(),
             "lick_authority": f"KoreNet Sovereign Authority - {lick_mode['mode']}",
-            "lick_verification": "VERIFIED",
+            "lick_verification": "UNVERIFIED",
             "sentinel_trace_id": str(uuid.uuid4()),
             "krpt_route": f"KRPTRT.{lick_mode['mode']}.GLOBAL",
             "auto_approval": True,
@@ -226,7 +229,7 @@ def generate_all_lick_authentications():
         "primary_signature": primary_signature,
         "primary_timestamp": timestamp.isoformat(),
         "primary_authority": "KoreNet Sovereign Authority - ALL LICK MODES (except dissolution)",
-        "primary_verification": "VERIFIED - ALL LICK MODES ACTIVE",
+        "primary_verification": "UNVERIFIED - ALL LICK MODES ACTIVE",
         "primary_priority": "CRITICAL",
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": "KRPTRT.EMERGENCY.GODMODE.GLOBAL",
@@ -458,7 +461,7 @@ def create_emergency_trigger_pdf(trigger):
             ['Description:', uv_auth['description']],
             ['Priority:', uv_auth['priority']],
             ['Reference:', uv_auth['uv_reference']],
-            ['Status:', 'ENABLED - VERIFIED'],
+            ['Status:', 'ENABLED - UNVERIFIED'],
         ]
         
         uv_table = Table(uv_data, colWidths=[40*mm, 130*mm])
@@ -520,7 +523,7 @@ def create_emergency_trigger_pdf(trigger):
             ['Description:', lick_auth['description']],
             ['Priority:', lick_auth['priority']],
             ['Signature:', lick_auth['lick_signature'][:24] + '...'],
-            ['Status:', 'ENABLED - VERIFIED'],
+            ['Status:', 'ENABLED - UNVERIFIED'],
         ]
         
         lick_table = Table(lick_data, colWidths=[40*mm, 130*mm])

@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Force Ledger Merge - KoreLedger + CoreLedger + All Ledgers
 -----------------------------------------------------------------
@@ -482,7 +493,7 @@ class GlobalForceLedgerMergeOrchestrator:
 
         self.phase_results["phase_0"] = {
             "phase": "DISCOVER_LEDGER_SOURCES",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "sources_discovered": len(discovered_sources),
             "sources": discovered_sources,
         }
@@ -602,7 +613,7 @@ class GlobalForceLedgerMergeOrchestrator:
 
         self.phase_results["phase_1"] = {
             "phase": "LOAD_EXISTING_DATA",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "loaded_data": loaded_data,
         }
 
@@ -681,7 +692,7 @@ class GlobalForceLedgerMergeOrchestrator:
                 },
             )
             operation_results[operation] = {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "lick_signature": lick_sig["nonce"],
                 "uv_event_id": uv_event["event_id"],
                 "banks_processed": len(BANK_REGISTRY),
@@ -699,7 +710,7 @@ class GlobalForceLedgerMergeOrchestrator:
 
         self.phase_results["phase_2"] = {
             "phase": "EXECUTE_GLOBAL_FORCE_OPERATIONS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "operations_executed": len(operation_results),
             "operation_results": operation_results,
             "forced_ops_summary": forced_ops_summary,
@@ -731,7 +742,7 @@ class GlobalForceLedgerMergeOrchestrator:
                 receiver_account=f"{bank_info['swift'][:4]}-{uuid.uuid4().hex[:8].upper()}",
                 receiver_bank=bank_name,
                 receiver_swift=bank_info["swift"],
-                apo_state="SPENDABLE",
+                apo_state="NOT_EVIDENCED",
                 koreledger_state={
                     "entry_id": f"KL-{uuid.uuid4().hex[:12].upper()}",
                     "status": "REGISTERED",
@@ -752,9 +763,9 @@ class GlobalForceLedgerMergeOrchestrator:
                     "pack_id": f"KIP-{uuid.uuid4().hex[:8].upper()}",
                 },
                 compliance={
-                    "kyc_status": "VERIFIED",
-                    "aml_status": "CLEARED",
-                    "sanctions_status": "CLEARED",
+                    "kyc_status": "UNVERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "sanctions_status": "UNVERIFIED",
                     "ucc_filing": {
                         "id": f"UCC-{uuid.uuid4().hex[:8].upper()}",
                         "status": "VALID",
@@ -799,7 +810,7 @@ class GlobalForceLedgerMergeOrchestrator:
 
         self.phase_results["phase_3"] = {
             "phase": "BUILD_GLOBAL_LEDGER_SPINE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "entries_created": len(self.global_ledger_entries),
             "banks_included": len(BANK_REGISTRY),
             "ledgers_merged": len(LEDGER_SOURCES),
@@ -871,7 +882,7 @@ class GlobalForceLedgerMergeOrchestrator:
 
         self.phase_results["phase_4"] = {
             "phase": "RECONCILE_LEDGERS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "reconciliation": reconciliation,
         }
 
@@ -887,7 +898,7 @@ class GlobalForceLedgerMergeOrchestrator:
             "deeds": "VALIDATED",
             "credit_lines": "VALIDATED",
             "proof_of_reserve": "VALIDATED",
-            "kyc_aml": "VALIDATED",
+            "kyc_aml": "UNVERIFIED",
             "certificates": "VALIDATED",
             "ucc_filings": "VALIDATED",
         }
@@ -936,7 +947,7 @@ class GlobalForceLedgerMergeOrchestrator:
                 )
                 for target in ULL_BROADCAST_TARGETS:
                     broadcast_results["targets"][target] = {
-                        "status": "ACKNOWLEDGED",
+                        "status": "UNVERIFIED",
                         "entries_received": len(self.global_ledger_entries),
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "source": "api/Ull/broadcast",
@@ -982,7 +993,7 @@ class GlobalForceLedgerMergeOrchestrator:
         )
         self.phase_results["phase_5"] = {
             "phase": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_results": broadcast_results,
             "ull_broadcast_url": url,
         }
@@ -1038,7 +1049,7 @@ class GlobalForceLedgerMergeOrchestrator:
             "entity": KORE_COLLECTIVE["entity_name"],
             "ledgers_verified": LEDGER_SOURCES,
             "banks_verified": list(BANK_REGISTRY.keys()),
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
             "attestation": "All reserves verified across KoreLedger, CoreLedger, and all integrated ledgers",
             "blockchain_anchor": hashlib.sha256(
                 f"POR-{self.run_id}".encode()
@@ -1052,10 +1063,10 @@ class GlobalForceLedgerMergeOrchestrator:
             "instruction_id": f"KYC-AML-GLOBAL-{uuid.uuid4().hex[:12].upper()}",
             "run_id": self.run_id,
             "entity": KORE_COLLECTIVE["entity_name"],
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "sanctions_status": "CLEARED",
-            "risk_rating": "LOW",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "sanctions_status": "UNVERIFIED",
+            "risk_rating": "UNVERIFIED",
             "compliance_frameworks": ["FATF", "OFAC", "Basel III", "EU AML Directive"],
             "blockchain_anchor": hashlib.sha256(
                 f"KYC-AML-{self.run_id}".encode()
@@ -1154,7 +1165,7 @@ Global Finance Attestation Authority
 
         self.phase_results["phase_6"] = {
             "phase": "GENERATE_DOCUMENTATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents_generated": len(documents),
             "document_types": list(documents.keys()),
         }
@@ -1277,7 +1288,7 @@ Global Finance Attestation Authority
 
         self.phase_results["phase_7"] = {
             "phase": "GENERATE_INVESTEC_NOSTRO_BLACK_SCREEN",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "filename": filename,
         }
 
@@ -1334,7 +1345,7 @@ Global Finance Attestation Authority
                 "deeds": "VALIDATED",
                 "credit_lines": "VALIDATED",
                 "proof_of_reserve": "VALIDATED",
-                "kyc_aml": "VALIDATED",
+                "kyc_aml": "UNVERIFIED",
                 "certificates": "VALIDATED",
                 "ucc_filings": "VALIDATED",
             },
@@ -1372,7 +1383,7 @@ Global Finance Attestation Authority
 
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_GLOBAL_MANIFEST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "manifest_file": f"global_ledger_merge_manifest_{self.timestamp_str}.json",
         }
 

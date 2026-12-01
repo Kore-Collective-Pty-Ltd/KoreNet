@@ -243,7 +243,7 @@ namespace KoreNet.API.Controllers
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} memory.retrieve", correlationId);
-            var result = await _gateway.PostAsync("vectormesh", "/api/memory/retrieve", body, correlationId, ct);
+            var result = await _gateway.PostAsync("vectormesh", "/api/memory/retrieve", body, correlationId, ct, SovereignSurfaceKind.Memory);
             return result.ToResponse(correlationId);
         }
 
@@ -254,7 +254,7 @@ namespace KoreNet.API.Controllers
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} memory.write", correlationId);
-            var result = await _gateway.PostAsync("vectormesh", "/api/memory/write", body, correlationId, ct);
+            var result = await _gateway.PostAsync("vectormesh", "/api/memory/write", body, correlationId, ct, SovereignSurfaceKind.Memory);
             return result.ToResponse(correlationId);
         }
     }
@@ -281,14 +281,17 @@ namespace KoreNet.API.Controllers
             return Ok(new { correlationId, mcpServers = items, timestamp = DateTime.UtcNow });
         }
 
-        /// <summary>Forward a JSON-RPC request to a named MCP server (deny-by-default).</summary>
+        /// <summary>Forward a JSON-RPC request to a named MCP server (deny-by-default).
+        /// Kind-gated: only registry entries of kind <see cref="SovereignSurfaceKind.Mcp"/>
+        /// may be invoked — ControlPlane/Mesh/Memory keys get a 403 naming the kind
+        /// restriction, so a ControlPlane upstream can never receive a tool-call POST.</summary>
         [HttpPost("{server}/invoke")]
         public async Task<IActionResult> Invoke(string server, CancellationToken ct)
         {
             var correlationId = GatewayHttp.CorrelationId(Request);
             var body = await GatewayHttp.ReadBodyAsync(Request, ct);
             _logger.LogInformation("{CorrelationId} mcp.invoke server={Server}", correlationId, server);
-            var result = await _gateway.PostAsync(server, string.Empty, body, correlationId, ct);
+            var result = await _gateway.PostAsync(server, string.Empty, body, correlationId, ct, SovereignSurfaceKind.Mcp);
             return result.ToResponse(correlationId);
         }
     }

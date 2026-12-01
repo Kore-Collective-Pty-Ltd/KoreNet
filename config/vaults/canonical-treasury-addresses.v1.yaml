@@ -1,0 +1,121 @@
+# KoreNet Canonical Treasury & Contract Addresses — v1
+# Audited 2026-10-20 by full registry sweep + on-chain verification.
+#
+# RULE: Fund ONLY addresses in `safe_to_fund`. Every address in
+# `burned_sim` is a hardhat-simulation artifact — no private key exists,
+# anything sent there is permanently unrecoverable.
+
+safe_to_fund:
+
+  ethereum:
+    kusdv2_multisig:
+      address: "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5"
+      role: "KUSDv2 treasury multisig (admin + Bryan + Guy, 2-of-N)"
+      holdings: "~9,999,999,400 KUSDv2 (99.4% of supply)"
+      verified: "on-chain code + balances, 2026-10-20"
+    treasury_hot:
+      address: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+      role: "Treasury operational hot wallet (key in Key Vault: ETHEREUM-PRIVATE-KEY)"
+      holdings: "387,200 kKUSD + ~0.00016 ETH"
+      verified: "on-chain, 2026-10-20"
+    master_wallet_tf1:
+      address: "0xE428530DeE9925f697a2BF59A24cAB882AbA709e"
+      role: "MasterWallet — tokenised funds (multisig-owned)"
+      holdings: "0"
+      verified: "on-chain, 2026-10-20"
+    master_wallet_m1e:
+      address: "0x7c32038230BD38Bcc075498b21542D30CeE9775D"
+      role: "MasterWallet — M1 Ethereum tokens (multisig-owned)"
+      holdings: "0"
+      verified: "on-chain, 2026-10-20"
+    kusdv2_token:
+      address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
+      role: "KUSDv2 ERC-20 (6 decimals)"
+      holdings: "totalSupply ~10.06B"
+      verified: "on-chain, 2026-10-20"
+    kkusd_token_v2:
+      address: "0x155867CB8B5dFA9e8904BDe9888341923ac5aC53"
+      role: "kKUSD WrappedAsset ERC-20 — anchored to CURRENT chain (originToken = M1 KUSDv2 0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9 on chain 7777)"
+      holdings: "totalSupply 0 — awaiting bridge-mint against escrow"
+      verified: "deployed 2026-10-21, tx 0x04c3f761152af7c0283b21d2816f21a67feddd2841cfdc8d27864206d6d10b9a, block 26231386, admin = KUSDv2 multisig"
+    kkusd_token_legacy:
+      address: "0x144319b2c2c150DC1702086ec591c171Bcd487bB"
+      role: "LEGACY kKUSD WrappedAsset — origin points at retired chain (0xe7f1…0512 has no code on chain 7777); supply unbacked"
+      holdings: "totalSupply ~387,600 (treasury 387,200 + owner wallet 400)"
+      verified: "on-chain, 2026-10-20"
+    lockmint_bridge_eth:
+      address: "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4"
+      role: "LockMintBridge (ethereum side)"
+      holdings: "0"
+      verified: "on-chain code, 2026-10-20"
+    escrow_vault_eth:
+      address: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
+      role: "EscrowVault"
+      holdings: "0"
+      verified: "on-chain code, 2026-10-20"
+    owner_wallet:
+      address: "0xaAC15c77540e62dB653AbEBEe2852E2f4C00567f"
+      role: "Owner's destination wallet"
+      holdings: "400 kKUSD + 600 KUSDv2"
+      verified: "on-chain, 2026-10-20"
+
+  cosignatories:
+    bryan_maiden:
+      address: "0xfded8728b1FD7518Be6E0945F14beF342C242721"
+      role: "KoreSafe cosigner (keystore recovered, verified working)"
+    guy_vandal:
+      address: "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+      role: "KoreSafe cosigner (keystore recovered, verified working)"
+
+  korechain_7777:
+    deployer:
+      address: "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90"
+      role: "Chain deployer (KORECHAIN_DEPLOYER_KEY), holds all initial supplies"
+      holdings: "999,999.99 native gas + all deployed token supplies"
+    ecosystem_deployment:
+      reference: "KoreNet.Blockchain/deployments/ecosystem-serial-korechain.json"
+      contracts: 14
+      note: "AFRI, FUX, HELP, KoreCoin, KoreSilver, KoreSovereignCoin, KoreStable(kUSD), PMIR, KorePaymentMirror, KoreBond, KoreUBI, KoreCard, KoreTimelock, KoreDAO — all live 2026-10-20"
+    escrow_vault_v2:
+      address: "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff"
+      role: "EscrowVault — controlled stack (admin kcd, signers Ed15+treasury, threshold 2, KUSDv2 enabled)"
+      verified: "deployed 2026-10-22"
+    lockmint_bridge_v2:
+      address: "0x6D22cF6113CeEaF32631a66C2ca0d0471F53E88F"
+      role: "LockMintBridge — controlled stack (admin kcd, signers Ed15+treasury, relayer treasury, threshold 2)"
+      verified: "deployed 2026-10-22"
+    escrow_vault_legacy:
+      address: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
+      role: "LEGACY EscrowVault — admin 0xF20C…ffc4, key absent from estate, unusable"
+    lockmint_bridge_legacy:
+      address: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
+      role: "LEGACY LockMintBridge — admin 0xF20C…ffc4, key absent from estate, unusable"
+
+  dragon_vaults:
+    reference: "config/vaults/royal-dragon-vault-cluster-addresses.v1.yaml"
+    note: "13 EVM + 1 BTC address, provisioned 2026-10-20, keys sealed in Key Vault, all unfunded"
+
+burned_sim:
+  # Addresses that appear in deployment files as 'Production'/'treasury'/
+  # wallet labels but are hardhat CREATE slots or test EOAs.
+  # NO KEY EXISTS. SENDING FUNDS = PERMANENT LOSS.
+  warning: "NEVER send ETH/tokens to any of these."
+  trapped: "~54.4 ETH + 500,000 KUSDv2 already burned across 16 of them (as of 2026-10-20)"
+  list_reference: "KoreNet.Blockchain/deployments/contract-registry.json -> BURNED_SIM_ADDRESSES"
+
+unidentified_funded:
+  # Real EOAs in estate files that hold ETH but are not recognised KoreNet
+  # wallets — do not fund, do not assume control.
+  note: "Balances observed 2026-10-20; owners unknown"
+  addresses:
+    "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4": "0.0182 ETH (MasterWallet feeRecipient)"
+    "0xe905f24afb6cba5d507570adbfd77aaceca29473": "0.0153 ETH"
+    "0x189e68461cde198755291c35933a2191ac7915d0": "0.0020 ETH"
+    "0xed157efd7bba38db1e615409ad0125124d6ee49e": "0.0005 ETH"
+    "0xa740da846888838acd00ca184658dbde40d20e3b": "0.0005 ETH"
+    "0x26411491ddec84ae663decafe922200129055480": "dust"
+    "0xf655502509fec2d7d15bf7a361f990a037850a28": "50,250,000 KUSDv2 (contract — holder, not a wallet)"
+
+declared_unverified:
+  reference: "config/vaults/sovereign-vault-wallets.v1.yaml"
+  note: "411k BTC / 23.7M ETH / 377B USDT etc. are DECLARED figures with no addresses, keys or on-chain evidence. Not custodial. Do not fund against them."

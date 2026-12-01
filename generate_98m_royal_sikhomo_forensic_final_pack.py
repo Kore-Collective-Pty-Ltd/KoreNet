@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Forensic Final Pack PDF for R98,756,766 ZAR Royal Sikhomo Group Transaction
 -------------------------------------------------------------------------------------
@@ -428,7 +431,7 @@ class ForensicFinalPackGenerator:
             ["Beneficiary account 101-866-707-35 at Standard Bank Constantia was CLOSED."],
             ["Funds R98,756,766.00 ZAR NEVER ARRIVED at beneficiary despite system status SETTLED_CREDITED_SPENDABLE."],
             ["PASA rails did NOT cross node desk - APO state progression recorded without PASA rail confirmation."],
-            ["Sentinel Escalation: AUTO-TRIGGERED - STATE: POSTED, spendable=false, legal_hold=null"],
+            ["Sentinel Escalation: AUTO-TRIGGERED - STATE: NOT_POSTED, spendable=false, legal_hold=null"],
         ]
         alert_table = Table([[row[0]] for row in alert_data], colWidths=[6.5 * inch])
         alert_table.setStyle(TableStyle([
@@ -553,7 +556,7 @@ class ForensicFinalPackGenerator:
                 "vault": self.src['vaultId'],
                 "pool": "STANDARD-BANK-15B-ZAR-POOL",
                 "balance_before": "ZAR 5,000,000,000.00",
-                "status": "VERIFIED - Source authenticated via LICK sovereign chain",
+                "status": "UNVERIFIED - Source authenticated via LICK sovereign chain",
                 "timestamp": "2026-01-22T18:47:22.903709+00:00",
             },
             {
@@ -566,7 +569,7 @@ class ForensicFinalPackGenerator:
                 "available_liquidity": "ZAR 5,000,000,000.00",
                 "requested_amount": "ZAR 98,756,766.00",
                 "sufficiency": "PASSED (1.97% of available liquidity)",
-                "status": "VERIFIED - Sufficient backing in institutional pool",
+                "status": "UNVERIFIED - Sufficient backing in institutional pool",
                 "timestamp": "2026-01-22T18:47:22.903709+00:00",
             },
             {
@@ -581,7 +584,7 @@ class ForensicFinalPackGenerator:
                 "fic": self.r['compliance']['regulatoryCompliance']['fic'],
                 "risk_score": f"{self.r['compliance']['riskScore']}/100 (LOW)",
                 "digital_sig": self.r['compliance']['digitalSignature'][:32] + "...",
-                "status": "VERIFIED - All compliance gates passed",
+                "status": "UNVERIFIED - All compliance gates passed",
                 "timestamp": "2026-01-22T18:47:22.903709+00:00",
             },
             {
@@ -699,10 +702,10 @@ class ForensicFinalPackGenerator:
                 "ledger_balance_after": "ZAR 4,901,243,234.00",
                 "vault_pairing": "Dissolved (preserved: Vault_BOC_Institutional, Investec Nostro 50023258486)",
                 "escrow_contract": self.e['escrowAddress'],
-                "escrow_status": "RELEASED",
-                "posting_status": "POSTED",
+                "escrow_status": "RELEASE_UNCONFIRMED",
+                "posting_status": "NOT_POSTED",
                 "pasa_confirmation": "NOT APPLICABLE (vault internal)",
-                "downstream_status": "COMPLETED",
+                "downstream_status": "NOT_EVIDENCED",
             },
             {
                 "node": "L4-NODE-2: INTERNAL CLEARING ENGINE",
@@ -715,7 +718,7 @@ class ForensicFinalPackGenerator:
                 "settlement_account": "SBZA-INTERNAL-CLEARING-ZAR",
                 "posting_status": "PROCESSED",
                 "pasa_confirmation": "NOT CONFIRMED - Internal clearing recorded but PASA rail not crossed",
-                "downstream_status": "COMPLETED (system) / UNCONFIRMED (PASA)",
+                "downstream_status": "NOT_EVIDENCED (system) / UNCONFIRMED (PASA)",
             },
             {
                 "node": "L4-NODE-3: DESTINATION BRANCH LEDGER",
@@ -811,7 +814,7 @@ class ForensicFinalPackGenerator:
             ["Movement", f"-ZAR {da['amount']:,.2f}"],
             ["Value Date", da['valueDate']],
             ["Narrative", da['narrative']],
-            ["Ledger Status", "DEBIT POSTED - CONFIRMED"],
+            ["Ledger Status", "DEBIT NOT_POSTED - UNCONFIRMED"],
             ["Fund Disposition", "DEBITED - Funds left source but did not arrive at beneficiary"],
         ]
         table = Table(l5n1, colWidths=[2.5 * inch, 4 * inch])
@@ -902,10 +905,10 @@ class ForensicFinalPackGenerator:
         apo = self.r['monitoring']['apoStatus']
         apo_data = [
             ["APO State", "System Value", "Actual Value", "Discrepancy"],
-            ["VISIBLE", str(apo['visible']), "N/A - Account Closed", "YES"],
-            ["DEPENDABLE", str(apo['dependable']), "N/A - Account Closed", "YES"],
-            ["AVAILABLE", str(apo['available']), "FALSE - Funds not available", "YES"],
-            ["SPENDABLE", str(apo['spendable']), "FALSE - Funds not spendable", "YES"],
+            ["VISIBLE", str(apo['visible']), "N/A - Account Closed", "UNVERIFIED"],
+            ["DEPENDABLE", str(apo['dependable']), "N/A - Account Closed", "UNVERIFIED"],
+            ["AVAILABLE", str(apo['available']), "FALSE - Funds not available", "UNVERIFIED"],
+            ["NOT_EVIDENCED", str(apo['spendable']), "FALSE - Funds not spendable", "UNVERIFIED"],
         ]
         table = Table(apo_data, colWidths=[1.5 * inch, 1.5 * inch, 2 * inch, 1.5 * inch])
         table.setStyle(create_alert_table_style())
@@ -913,7 +916,7 @@ class ForensicFinalPackGenerator:
         story.append(Spacer(1, 0.15 * inch))
 
         story.append(Paragraph(
-            "FORENSIC NOTE: The APO state pipeline progressed to SPENDABLE without verifying that "
+            "FORENSIC NOTE: The APO state pipeline progressed to NOT_EVIDENCED without verifying that "
             "PASA rails had crossed the node desk. Per KoreNet policy, funds must NOT be marked as "
             "credited, posted, or available until PASA rail settlement has completed through the node desk. "
             "The premature APO state update is a critical architectural discrepancy.",
@@ -953,7 +956,7 @@ class ForensicFinalPackGenerator:
         story.append(Spacer(1, 0.1 * inch))
 
         story.append(Paragraph(
-            "Per Sentinel policy: When a transaction has STATE: POSTED AND spendable = false AND "
+            "Per Sentinel policy: When a transaction has STATE: NOT_POSTED AND spendable = false AND "
             "legal_hold = null, an automatic Sentinel escalation is triggered. This condition is met: "
             "funds are posted (debited from source) but NOT spendable at beneficiary (account closed), "
             "with no legal hold in place.",
@@ -963,8 +966,8 @@ class ForensicFinalPackGenerator:
 
         sentinel_data = [
             ["SENTINEL ESCALATION STATUS", ""],
-            ["Trigger Condition", "STATE: POSTED, spendable=false, legal_hold=null"],
-            ["Condition Met", "YES - Funds debited but not spendable at beneficiary"],
+            ["Trigger Condition", "STATE: NOT_POSTED, spendable=false, legal_hold=null"],
+            ["Condition Met", "UNVERIFIED - Funds debited but not spendable at beneficiary"],
             ["Current Tier", "TIER 0 (OBSERVATION) - Auto-triggered"],
             ["Sentinel Trace ID", self.r['monitoring']['sentinelTraceId']],
             ["Actions", "start_ack_timer, correlate_ids, passive_poll_external"],
@@ -1051,8 +1054,8 @@ class ForensicFinalPackGenerator:
 
         hop_data = [["Hop", "Entity", "Status (System)", "Actual Status", "Timestamp"]]
         actual_statuses = [
-            "CONFIRMED - Funds debited",
-            "CONFIRMED - Internal clearing processed",
+            "UNCONFIRMED - Funds debited",
+            "UNCONFIRMED - Internal clearing processed",
             "UNCONFIRMED - Branch received but account closed",
             "FAILED - Account closed, credit rejected",
             "FAILED - Funds not spendable, account closed",
@@ -1077,9 +1080,9 @@ class ForensicFinalPackGenerator:
         story.append(Spacer(1, 0.15 * inch))
 
         story.append(Paragraph(
-            "FINDING: The system recorded all 5 hops as completed with final status SPENDABLE. However, "
+            "FINDING: The system recorded all 5 hops as completed with final status NOT_EVIDENCED. However, "
             "the beneficiary account 101-866-707-35 was closed at the time of credit attempt. Hops 4 and 5 "
-            "(Royal Sikhomo Group Account CREDITED and SPENDABLE) are erroneous entries. The actual fund "
+            "(Royal Sikhomo Group Account NOT CREDITED and NOT_EVIDENCED) are erroneous entries. The actual fund "
             "path terminates at Hop 3 (Standard Bank Constantia Branch) where the credit was rejected "
             "due to account closure (AC04).",
             self.styles['ForensicNote']
@@ -1110,7 +1113,7 @@ class ForensicFinalPackGenerator:
             ["ESCROW DETAILS", ""],
             ["Escrow ID", self.e['escrowId']],
             ["Contract Address", self.e['escrowAddress']],
-            ["Escrow Status", "RELEASED (system) - REQUIRES INVESTIGATION (forensic)"],
+            ["Escrow Status", "RELEASE_UNCONFIRMED (system) - REQUIRES INVESTIGATION (forensic)"],
             ["Amount", "ZAR 98,756,766.00"],
         ]
         table = Table(escrow_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1246,7 +1249,7 @@ class ForensicFinalPackGenerator:
         sender_ledger = [
             ["Date", "Account", "Type", "Amount", "Balance", "Status"],
             ["2026-01-22", self.src['accountNumber'], "Opening", "", "ZAR 5,000,000,000.00", ""],
-            ["2026-01-22", self.src['accountNumber'], "DEBIT", "-ZAR 98,756,766.00", "ZAR 4,901,243,234.00", "POSTED"],
+            ["2026-01-22", self.src['accountNumber'], "DEBIT", "-ZAR 98,756,766.00", "ZAR 4,901,243,234.00", "NOT_POSTED"],
         ]
         table = Table(sender_ledger, colWidths=[1 * inch, 1.8 * inch, 0.8 * inch, 1.3 * inch, 1.5 * inch, 0.7 * inch])
         table.setStyle(create_table_style())
@@ -1278,7 +1281,7 @@ class ForensicFinalPackGenerator:
         disposition_data = [
             ["FUND FLOW ANALYSIS", ""],
             ["Amount", "ZAR 98,756,766.00"],
-            ["Source Debit", "CONFIRMED - Funds left Standard Bank Treasury"],
+            ["Source Debit", "UNCONFIRMED - Funds left Standard Bank Treasury"],
             ["Internal Clearing", "PROCESSED - Passed through internal clearing engine"],
             ["Branch Credit Attempt", "REJECTED - Account 101-866-707-35 is CLOSED (AC04)"],
             ["Beneficiary Credit", "NOT COMPLETED - No funds received"],
@@ -1301,7 +1304,7 @@ class ForensicFinalPackGenerator:
             ["1", "Locate R98,756,766.00 in Standard Bank suspense account (branch 025309 or head office)", "CRITICAL"],
             ["2", "Request Standard Bank statement showing rejection/return of credit to account 101-866-707-35", "CRITICAL"],
             ["3", "Verify if funds were returned to source (STANDARD-BANK-TREASURY-ZAR-001) or held in suspense", "HIGH"],
-            ["4", "Investigate premature APO SPENDABLE status without PASA rail confirmation", "HIGH"],
+            ["4", "Investigate premature APO NOT_EVIDENCED status without PASA rail confirmation", "HIGH"],
             ["5", "Re-reconcile nostro account - credit side falsely reported as MATCHED", "HIGH"],
             ["6", "Determine when account 101-866-707-35 was closed relative to transfer timestamp", "MEDIUM"],
             ["7", "Review whether Sentinel T0 escalation was actioned within 24h SLA", "MEDIUM"],
@@ -1342,7 +1345,7 @@ class ForensicFinalPackGenerator:
             ["Notarization Hash", notarization_hash],
             ["Original Notarization", self.r['release_workflow']['digitalNotarization']['notarizationHash']],
             ["Chain", "KoreChain"],
-            ["Finality", "CONFIRMED"],
+            ["Finality", "UNCONFIRMED"],
             ["ULL Anchor", self.r['ull_broadcast']['broadcastId']],
         ]
         table = Table(anchor_data, colWidths=[2.5 * inch, 4 * inch])

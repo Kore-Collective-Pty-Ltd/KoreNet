@@ -10,8 +10,9 @@ public class DesignTimeBankservDbContextFactory : IDesignTimeDbContextFactory<Ba
     public BankservDbContext CreateDbContext(string[] args)
     {
         var cs = Environment.GetEnvironmentVariable("Bankserv_SA_DB_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Bankserv_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Bankserv_SA_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<BankservDbContext>()
             .UseKoreDb(cs)
             .Options;

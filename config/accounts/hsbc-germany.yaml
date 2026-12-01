@@ -17,7 +17,7 @@ accounts:
     glCode: "GL-HSBC-DE-CR-001"
     status: "ACTIVE"
     koreId: "KORE-HSBC-DE-TREASURY-EUR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets:
       - "ULL"
       - "UBL"
@@ -29,8 +29,8 @@ accounts:
     overdraftLimit: 25000000
     minimumBalance: 10000
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-SETTLEMENT-EUR"
     accountName: "HSBC Germany Settlement Account"
@@ -52,8 +52,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-CORRESPONDENT-EUR"
     accountName: "HSBC Germany Correspondent Account"
@@ -75,8 +75,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-SUSPENSE-EUR"
     accountName: "HSBC Germany Suspense Account"
@@ -96,8 +96,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 200000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-ESCROW-EUR"
     accountName: "HSBC Germany Escrow Account"
@@ -117,8 +117,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 200000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-FEE-EUR"
     accountName: "HSBC Germany Fee Collection Account"
@@ -138,8 +138,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 50000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-CORRESPONDENT-USD"
     accountName: "HSBC Germany Correspondent USD Account"
@@ -161,8 +161,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 250000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "HSBC-DE-CORRESPONDENT-GBP"
     accountName: "HSBC Germany Correspondent GBP Account"
@@ -184,8 +184,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 250000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets:
   - "ULL"
@@ -196,7 +196,7 @@ ledgerSyncTargets:
   - "EUComplianceLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

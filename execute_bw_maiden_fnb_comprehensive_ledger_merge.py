@@ -1,6 +1,10 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import requests
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 BW Maiden FNB Account - Comprehensive Ledger Merge
 ===================================================
@@ -385,7 +389,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             except Exception:
                 pass  # Graceful handling of HTTP errors
             return {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "data": response.json() if response.text else {},
             }
         except requests.RequestException as e:
@@ -442,7 +446,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_1"] = {
             "phase": "INITIALIZE_LEDGER_MERGE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "account": BW_MAIDEN_FNB_ACCOUNT["accountNumber"],
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -506,7 +510,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_2"] = {
             "phase": "SYNC_KORELEDGER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "koreledger_data": koreledger_data,
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -576,7 +580,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_3"] = {
             "phase": "SYNC_CORELEDGER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "coreledger_data": coreledger_data,
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -638,7 +642,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             self.ledger_entries.append(entry)
 
             ledger_sync_results[ledger_source] = {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "lick_signatures": lick_sigs,
                 "uv_events": uv_events,
             }
@@ -647,7 +651,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_4"] = {
             "phase": "SYNC_ALL_LEDGERS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledgers_synced": len(ALL_LEDGER_SOURCES),
             "ledger_sync_results": ledger_sync_results,
         }
@@ -670,7 +674,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
         for ledger_source in ALL_LEDGER_SOURCES:
             # Check reconciliation
             reconciliation["ledger_coverage"][ledger_source] = {
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
                 "entries": len(
                     [e for e in self.ledger_entries if e.ledger_source == ledger_source]
                 ),
@@ -701,7 +705,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_5"] = {
             "phase": "RECONCILE_ALL_LEDGERS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "reconciliation": reconciliation,
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -753,7 +757,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_6"] = {
             "phase": "MERGE_KORELEDGER_CORELEDGER",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "merge_data": merge_data,
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -785,7 +789,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
                 "account_number": BW_MAIDEN_FNB_ACCOUNT["accountNumber"],
                 "account_holder": BW_MAIDEN_FNB_ACCOUNT["accountHolder"],
                 "ledger_entries": len(self.ledger_entries),
-                "reconciled": True,
+                "reconciled": False,
                 "audit_mode": "PRODUCTION_AUDITABLE",
                 "run_id": self.run_id,
             }
@@ -797,7 +801,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             )
 
             broadcast_results["targets"][target] = {
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "entries_received": len(self.ledger_entries),
                 "audit_mode": "PRODUCTION_AUDITABLE",
                 "lick_signatures": lick_sigs,
@@ -817,7 +821,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_7"] = {
             "phase": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_results": broadcast_results,
             "uv_events": uv_events,
         }
@@ -946,7 +950,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             "lick_signatures_count": len(self.lick_signatures),
             "uv_events_count": len(self.uv_events),
             "ledger_entries_count": len(self.ledger_entries),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
         with open(results_path, "w") as f:
             json.dump(results_data, f, indent=2, default=str)
@@ -1006,7 +1010,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
                 f.write(f"  - {sig['name']} ({sig['title']}): [DIGITALLY SIGNED]\n")
             f.write("\n")
             f.write("=" * 80 + "\n")
-            f.write("STATUS: COMPLETED - PRODUCTION AUDITABLE\n")
+            f.write("STATUS: NOT_EVIDENCED - PRODUCTION AUDITABLE\n")
             f.write("=" * 80 + "\n")
         documents["summary_txt"] = summary_path
         print(f"  Generated: {os.path.basename(summary_path)}")
@@ -1028,7 +1032,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         self.phase_results["phase_8"] = {
             "phase": "GENERATE_DOCUMENTATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents": documents,
             "lick_signatures": lick_sigs,
             "uv_events": uv_events,
@@ -1073,7 +1077,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
 
         return {
             "run_id": self.run_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "audit_mode": "PRODUCTION_AUDITABLE",
             "account": BW_MAIDEN_FNB_ACCOUNT,
             "ledger_sources": ALL_LEDGER_SOURCES,

@@ -1,0 +1,32 @@
+# AvalancheGo C/X/P full node — Tier 1
+chain: avalanche
+tier: tier1
+replicaCount: 1
+image:
+  repository: avaplatform/avalanchego
+  tag: "v1.13.5"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:d3d6025ef7148647f3ccb13a296c1a876f9bdab2d572dc4bd8f5f329ad7a8839"
+args:
+  - --network-id=mainnet
+  - --data-dir=/data
+  - --http-host=0.0.0.0 --http-port=9650
+  - --staking-port=9651
+  - --state-sync-enabled=on
+  - --pruning-enabled=true
+  - --index-enabled=true
+  - --api-admin-enabled=false
+  - --metrics-enabled --metrics-port=9640
+service:
+  ports:
+    - { name: rpc, port: 9650 }
+    - { name: staking, port: 9651 }
+    - { name: metrics, port: 9640 }
+persistence: { size: 2Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: http, port: rpc, httpPath: /ext/health }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

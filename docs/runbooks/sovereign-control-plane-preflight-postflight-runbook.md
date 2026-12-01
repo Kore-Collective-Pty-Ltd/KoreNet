@@ -93,6 +93,9 @@ If `dotnet` is unavailable in the current shell, use a build agent or developer 
 ## Deployment handoff
 
 Deployment is outside the scope of this runbook unless the human operator explicitly confirms the state-changing runbook to execute.
+*(mandatory: AGENTS.md confirmation gate — a deploy is a separate governed
+runbook with its own phrase; role: authorized operator; resume automation:
+never.)*
 
 Typical gated next steps are:
 

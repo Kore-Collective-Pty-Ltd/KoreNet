@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Omega Governance Layer 2 — Cross-Rail Risk Arbitration
 
 Layer 2 of the Omega Governance stack handles:

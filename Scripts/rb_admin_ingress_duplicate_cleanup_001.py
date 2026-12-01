@@ -14,6 +14,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scale_instruction_gate import (  # noqa: E402
+    ScaleInstructionError,
+    assert_target_allowed,
+    load_instruction,
+)
+
 RUNBOOK_ID = "RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 STALE_NAMESPACE = "korenet-umbrella"
@@ -200,6 +207,26 @@ def main() -> int:
                 plan=plan,
             )
             return 0
+        # Owner directive (SCRIPTS remediation): deleting an ingress removes
+        # traffic routing — requires an authenticated human instruction
+        # artifact (config/scale-control/instructions/<id>.json, action
+        # "reclaim" or "decommission") covering this ingress.
+        try:
+            instruction = load_instruction(parameters.get("instructionId"))
+            if instruction["action"] not in {"reclaim", "decommission"}:
+                raise ScaleInstructionError(
+                    f"instruction action {instruction['action']!r} does not "
+                    "authorise ingress removal"
+                )
+            assert_target_allowed(
+                instruction,
+                kind="ingress",
+                namespace=STALE_NAMESPACE,
+                name=INGRESS_NAME,
+            )
+        except ScaleInstructionError as error:
+            raise RunbookError(f"scale-control instruction refused: {error}") from error
+        plan["instructionId"] = instruction["instructionId"]
         with tempfile.TemporaryDirectory(prefix="admin-ingress-cleanup-") as directory:
             snapshot = Path(directory) / "stale-ingress.json"
             try:

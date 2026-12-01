@@ -1,6 +1,6 @@
 """Payment Priority Queue - Round 33 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class PriorityQueueItem:
 class PaymentPriorityQueue:
     """Manages payment priority queue."""
     def __init__(self) -> None:
-        self._store: Dict[str, PriorityQueueItem] = {}
+        self._store = ScaffoldSharedDict("payment-priority-queue", PriorityQueueItem)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", priority: int = 0, queue_name: str = "", status: str = "", enqueued_at: str = "", tenant_id: str = "") -> PriorityQueueItem:
         item = PriorityQueueItem(kore_id=kore_id, priority=priority, queue_name=queue_name, status=status, enqueued_at=enqueued_at, tenant_id=tenant_id)

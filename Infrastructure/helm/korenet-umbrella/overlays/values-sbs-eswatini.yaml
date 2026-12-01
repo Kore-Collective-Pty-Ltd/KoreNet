@@ -1,0 +1,82 @@
+# KoreNet Bank Overlay - SBS Bank Eswatini
+# Version: 7.7.7
+# Region: AFRICA (Kingdom of Eswatini)
+# Status: ONBOARDING - investment-partner proposal issued 2026-10-04;
+# bank-confirmed accounts, credentials and endpoints pending
+
+global:
+  bankProfile: SBS_SZ
+  region: AFRICA
+  timezone: Africa/Mbabane
+
+bankConfig:
+  bankCode: SBS_SZ
+  bankName: "SBS Bank Eswatini (formerly Swaziland Building Society)"
+  swiftCode: SBSWSZMB
+  jurisdiction:
+    country: SZ
+    regulator: CBE
+    region: AFRICA
+    timezone: Africa/Mbabane
+    complianceFrameworks:
+      - CBE
+      - FSRA
+      - ESAAMLG
+  ledgerModel:
+    type: NOSTRO_VOSTRO
+    accountingStandard: IFRS
+    baseCurrency: SZL
+    supportedCurrencies:
+      - SZL
+      - ZAR
+      - USD
+      - EUR
+      - GBP
+    reconciliationMode: EOD
+  postingSLA:
+    domesticPayments:
+      standardSLA: P1D
+      expressSLA: PT4H
+      cutoffTime: "15:00"
+    internationalPayments:
+      standardSLA: P2D
+      expressSLA: P1D
+  sentinelThresholds:
+    transactionLimits:
+      singleTransaction: 50000000
+      dailyAggregate: 250000000
+    alertThresholds:
+      tier1: 250000
+      tier2: 2500000
+      tier3: 12500000
+      tier4: 50000000
+    velocityLimits:
+      maxTransactionsPerHour: 50
+      maxTransactionsPerDay: 250
+  paymentRails:
+    - type: EFT
+      enabled: true
+      priority: 1
+      maxAmount: 25000000
+    - type: RTGS
+      enabled: true
+      priority: 2
+      maxAmount: 999999999999
+    - type: SWIFT
+      enabled: true
+      priority: 3
+      maxAmount: 999999999999
+
+recognition:
+  packGenerator:
+    enabled: true
+    outputPath: /data/artifacts/sbs-eswatini
+    templates:
+      letterhead: sbs-letterhead
+      disclaimer: sbs-legal-disclaimer
+
+sentinel:
+  bankSpecificRules:
+    enabled: true
+    cbeReporting: true
+    esaamlgCompliance: true

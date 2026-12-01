@@ -1,4 +1,8 @@
 #!/bin/bash
+# RETIRED (PostgreSQL retirement): PG-era remediation tooling targeting a decommissioned
+# in-cluster PostgreSQL. KoreNetProd (Azure SQL) is authoritative; provenance only - do not run.
+echo "RETIRED: PostgreSQL-era tool - provenance only, cannot run." >&2
+exit 13
 
 # KIP Database Optimization and Recovery Script
 # Optimizes database performance, resolves connection issues, and ensures data integrity

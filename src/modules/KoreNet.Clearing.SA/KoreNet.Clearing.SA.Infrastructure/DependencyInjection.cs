@@ -1,7 +1,7 @@
 using KoreNet.Clearing.SA.Core.Interfaces;
 using KoreNet.Clearing.SA.Infrastructure.Persistence;
 using KoreNet.Clearing.SA.Infrastructure.Repositories;
-using KoreNet.Persistence.Postgres.Extensions;
+using KoreNet.Persistence.SqlServer.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +12,7 @@ public static class DependencyInjection
     public static IServiceCollection AddClearingSaInfrastructure(
         this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddKoreNetPostgres<ClearingDbContext>(configuration);
+        services.AddKoreNetSqlServer<ClearingDbContext>(configuration);
         services.AddScoped<IClearingReconciliationRepository, ClearingReconciliationRepository>();
         services.AddScoped<IMismatchCaseRepository, MismatchCaseRepository>();
         return services;

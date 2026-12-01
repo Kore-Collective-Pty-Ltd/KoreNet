@@ -50,14 +50,14 @@ public static class ApprovalMessageDispatcher
             {
                 throw new ArgumentException("Approve message requires 'decidedBy'.");
             }
-            await approvals.ApproveAsync(dec.ApprovalId, dec.DecidedBy, dec.Actor ?? ConsumerActor, ct);
+            await approvals.ApproveAsync(dec.ApprovalId, dec.DecidedBy, dec.Actor ?? ConsumerActor, null, ct);
             return true;
         }
 
         if (type.Equals(ApprovalMessageTypes.Reject, StringComparison.OrdinalIgnoreCase))
         {
             var dec = RequireDecision(envelope);
-            await approvals.RejectAsync(dec.ApprovalId, dec.Actor ?? ConsumerActor, ct);
+            await approvals.RejectAsync(dec.ApprovalId, dec.Actor ?? ConsumerActor, null, ct);
             return true;
         }
 

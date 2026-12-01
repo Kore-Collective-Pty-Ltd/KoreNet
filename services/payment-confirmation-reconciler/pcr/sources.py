@@ -70,8 +70,8 @@ class DefaultSources:
     Resolution order (all READ-ONLY, all fail-closed):
       1. Configured in-cluster HTTP endpoints (``PENDING_SOURCE_URL`` /
          ``EVIDENCE_SOURCE_URL``) — an optional override path.
-      2. Read-only PostgreSQL against the authoritative settlement tables
-         (``POSTGRES_CONNECTION_STRING``) — the production path.
+        2. Read-only SQL Server against the authoritative settlement tables
+            (``SQL_CONNECTION_STRING``) — the production path.
       3. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
          local/dev fallback, imported lazily and best-effort.
       4. Empty / ``None`` — never fabricated.
@@ -217,11 +217,21 @@ class DefaultSources:
         # confirms. Reject unscoped and mismatched records rather than attaching
         # unrelated ACK evidence to the requested payment.
         if ref and cap_uetr == uetr:
+            from .truth_labels import canonical_evidence_class
+
             return ConfirmationEvidence(
                 uetr=uetr,
                 bank_reference=ref,
                 source=cap.get("source") or "gbcc.captured_ack",
                 evidence_ref=cap.get("evidenceRef"),
+                # Propagate the upstream canonical label when present and
+                # permitted; otherwise derive from the source. Never upgrades.
+                evidence_class=canonical_evidence_class(
+                    cap.get("source") or "gbcc.captured_ack",
+                    cap.get("evidenceClass")
+                    or cap.get("canonicalEvidenceClass")
+                    or cap.get("evidence_class"),
+                ),
             )
         return None
 

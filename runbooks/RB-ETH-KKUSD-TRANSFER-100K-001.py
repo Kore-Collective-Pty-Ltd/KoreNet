@@ -56,6 +56,7 @@ RAIL = "ERC20-MAINNET"
 
 DEFAULT_TREASURY = "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
 
+
 # Key Vault may store hex (64 chars) or base64-wrapped hex
 def _normalize_private_key(raw: str) -> str:
     import base64
@@ -99,19 +100,12 @@ def _resolved_hot_wallet_key() -> str:
     return _normalize_private_key(candidates[0] if candidates else "")
 
 
-HOT_WALLET_KEY = _resolved_hot_wallet_key()
-
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 LICK_KEY = os.environ.get("LICK_HMAC_KEY", "").encode()
 INFURA_API_KEY = os.environ.get("INFURA_API_KEY", "")
 ETH_RPC_URL = os.environ.get(
     "ETH_RPC_URL",
     f"https://mainnet.infura.io/v3/{INFURA_API_KEY}" if INFURA_API_KEY else "",
-)
-HOT_WALLET_KEY = (
-    os.environ.get("KORENET_HOT_WALLET_KEY", "")
-    or os.environ.get("OPERATOR_PRIVATE_KEY", "")
-    or os.environ.get("ETHEREUM_TREASURY_PRIVATE_KEY", "")
 )
 
 ERC20_ABI = [
@@ -159,7 +153,9 @@ def load_parameters() -> Dict[str, Any]:
     try:
         params = json.loads(raw) if raw.strip() else {}
     except json.JSONDecodeError as exc:
-        raise RunbookGateError(f"Invalid KORENET_RUNBOOK_PARAMETERS JSON: {exc}") from exc
+        raise RunbookGateError(
+            f"Invalid KORENET_RUNBOOK_PARAMETERS JSON: {exc}"
+        ) from exc
     if not isinstance(params, dict):
         raise RunbookGateError("KORENET_RUNBOOK_PARAMETERS must be a JSON object")
     return params
@@ -170,7 +166,8 @@ def resolve_transfer_fields(params: Dict[str, Any]) -> Dict[str, Any]:
     amount_raw = params.get("amount_kkusd", DEFAULT_AMOUNT)
     amount = Decimal(str(amount_raw))
     corr_id = str(params.get("correlationId") or correlation_id())
-    dry_run = bool(params.get("dryRun", False))
+    # Fail-closed: broadcast only when dryRun is explicitly false.
+    dry_run = params.get("dryRun") is not False
     return {
         "to_address": to_address,
         "amount": amount,
@@ -210,7 +207,9 @@ async def gate_pnr_preflight() -> None:
     import urllib.request
 
     headers = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get("SENTINEL_BEARER", "")
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
@@ -271,8 +270,10 @@ async def gate_balance(amount: Decimal, *, dry_run: bool) -> str:
     if not w3.is_connected():
         raise RunbookGateError("Cannot connect to Ethereum RPC")
 
-    account = w3.eth.account.from_key(HOT_WALLET_KEY)
-    token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
+    account = w3.eth.account.from_key(hot_key)
+    token = w3.eth.contract(
+        address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI
+    )
     balance_raw = token.functions.balanceOf(account.address).call()
     balance = Decimal(balance_raw) / Decimal(10**KKUSD_DECIMALS)
     eth_balance = w3.eth.get_balance(account.address)
@@ -352,8 +353,10 @@ async def execute_transfer(
     from web3 import Web3
 
     w3 = Web3(Web3.HTTPProvider(ETH_RPC_URL))
-    account = w3.eth.account.from_key(HOT_WALLET_KEY)
-    token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
+    account = w3.eth.account.from_key(hot_key)
+    token = w3.eth.contract(
+        address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI
+    )
 
     amount_raw = int(amount * Decimal(10**KKUSD_DECIMALS))
     dest = Web3.to_checksum_address(to_address)
@@ -367,7 +370,7 @@ async def execute_transfer(
             "chainId": CHAIN_ID,
         }
     )
-    signed = w3.eth.account.sign_transaction(tx, HOT_WALLET_KEY)
+    signed = w3.eth.account.sign_transaction(tx, hot_key)
     tx_hash = w3.eth.send_raw_transaction(signed.raw_transaction)
     tx_hash_hex = tx_hash.hex()
 

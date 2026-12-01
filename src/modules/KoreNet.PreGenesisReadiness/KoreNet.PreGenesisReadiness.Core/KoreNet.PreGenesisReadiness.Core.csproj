@@ -13,6 +13,6 @@
     <Description>KoreNet Pre-Genesis Readiness - Core Domain Layer - Entities, Enums, Interfaces for all 22 readiness domains</Description>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../../KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj" />
+    <ProjectReference Include="../../../KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj" />
   </ItemGroup>
 </Project>

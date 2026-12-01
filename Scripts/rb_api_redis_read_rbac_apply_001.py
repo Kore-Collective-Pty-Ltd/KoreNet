@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Install only the approved Redis verification reads through a dedicated workflow."""
 
 from __future__ import annotations
@@ -119,7 +126,7 @@ def apply_grants(documents: list[dict], run=kubectl, preflight=None) -> dict:
         permissions = verify_permissions(run)
     except Exception as error:
         raise RuntimeError("Grant result unverified; reconcile retained exact-scope objects before retrying") from error
-    return {"status": "COMPLETED", "createdObjects": created, "permissions": permissions}
+    return {"status": "COMPLETED_LOCAL", "createdObjects": created, "permissions": permissions}
 
 
 def dispatch(parameters: dict, correlation_id: str) -> dict:
@@ -157,7 +164,7 @@ def main() -> int:
         if sys.argv[1:] not in ([], ["--workflow-apply"]):
             raise ValueError("Unsupported execution mode")
         if not parameters.get("execute", False):
-            event.update(status="COMPLETED", mode="OFFLINE_VALIDATION_ONLY")
+            event.update(status="COMPLETED_LOCAL", mode="OFFLINE_VALIDATION_ONLY")
         elif sys.argv[1:] == ["--workflow-apply"]:
             from pnr_preflight_check import check_pnr_preflight
 

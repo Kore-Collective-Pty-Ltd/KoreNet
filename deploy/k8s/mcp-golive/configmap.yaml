@@ -8,18 +8,12 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp
 data:
   # KoreNet API backend (in-cluster) — read-only deployment / rollout status.
-  KORENET_API_BASE_URL: "http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080"
+  KORENET_API_BASE_URL: "http://korenet-akskoreneet-korenet-api.default.svc.cluster.local:8080"
   # Entra scope for the Workload Identity token (inherited mcp-korenet-sa).
   # Defaults to ${KORENET_API_BASE_URL}/.default if unset.
   KORENET_API_SCOPE: "api://korenet-production/.default"
 
-  # Deployment-status source. 'k8s' reads the in-cluster Kubernetes API via the
-  # pod service account (authoritative — the KoreNet API fleet/deployments
-  # endpoint is not implemented). 'api' = HTTP only, 'auto' = API then fallback.
-  GOLIVE_DEPLOYMENT_STATUS_SOURCE: "k8s"
-
-  # Read-tool API paths (retargetable without rebuild; only used when the
-  # source is 'api' or the 'auto' fallback attempts the API first).
+  # Read-tool API paths (retargetable without rebuild).
   GOLIVE_DEPLOYMENT_STATUS_PATH: "/api/v1/fleet/deployments"
   GOLIVE_ROLLOUT_HEALTH_PATH: "/api/v1/fleet/deployments"
 

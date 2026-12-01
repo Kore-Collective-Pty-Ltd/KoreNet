@@ -24,6 +24,7 @@ def register_business_suite(app: FastAPI, auth_dependency: Optional[Any] = None)
     from .driver_router import router as driver_router
     from .finance_router import router as finance_router
     from .fleet_router import router as fleet_router
+    from .fleet_router import zero_trust_router
     from .hr_router import router as hr_router
     from .intranet_router import router as intranet_router
     from .neobank_router import router as neobank_router
@@ -46,6 +47,10 @@ def register_business_suite(app: FastAPI, auth_dependency: Optional[Any] = None)
 
     for r in routers:
         app.include_router(r, dependencies=dependencies)
+
+    # The nginx auth_request gate cannot sit behind auth_dependency — it IS the
+    # auth check. Mount it unauthenticated or every gated ingress deadlocks.
+    app.include_router(zero_trust_router)
 
     logger.info("Business Suite mounted: %d routers", len(routers))
     return len(routers)

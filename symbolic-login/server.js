@@ -2,7 +2,7 @@
  * KoreNet Symbolic Login Authentication System
  * 
  * Complete JWT-based authentication microservice with:
- * - PostgreSQL database integration with connection pooling
+ * - Azure SQL / SQL Server database integration with connection pooling
  * - Role-based access control (admin, user)
  * - Security features: rate limiting, account lockout, audit logging
  * - KoreNet 7-layer architecture integration
@@ -18,7 +18,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { Pool } = require('pg');
+const sql = require('mssql');
 const winston = require('winston');
 
 // Initialize Express app
@@ -43,13 +43,84 @@ const logger = winston.createLogger({
   ]
 });
 
-// Database connection pool
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || `postgresql://${process.env.DB_USER}:${process.env.DB_PASS}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+// Database connection pool — Azure SQL / SQL Server (KoreNetProd authoritative).
+// DATABASE_URL may be an ADO string ("Server=host,1433;Database=...;User Id=...;Password=...;Encrypt=true")
+// or an mssql:// URL. PostgreSQL DSNs are rejected — fail closed.
+function buildSqlConfig() {
+  const url = process.env.DATABASE_URL || '';
+  if (/^postgres(ql)?:\/\//i.test(url)) {
+    throw new Error('PostgreSQL DSN rejected — Azure SQL/SQL Server only');
+  }
+  if (url) {
+    return url;
+  }
+  return {
+    server: process.env.DB_HOST || '',
+    port: parseInt(process.env.DB_PORT || '1433', 10),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    database: process.env.DB_NAME || 'KoreNetProd',
+    options: { encrypt: true, trustServerCertificate: false },
+    pool: { max: 20, idleTimeoutMillis: 30000 },
+    connectionTimeout: 15000,
+    requestTimeout: 30000,
+  };
+}
+
+const poolPromise = sql.connect(buildSqlConfig());
+poolPromise.catch((err) => {
+  logger.error('SQL Server pool connection failed:', err);
 });
+
+// Minimal PostgreSQL-flavoured SQL -> T-SQL translation for the queries below.
+function toTsql(text) {
+  let t = text;
+
+  // RETURNING a, b, ... -> OUTPUT INSERTED.a, INSERTED.b (T-SQL placement differs
+  // per statement type: INSERT puts OUTPUT before VALUES, UPDATE before WHERE).
+  const ret = /\bRETURNING\s+([a-zA-Z0-9_,.\s*]+?)\s*;?\s*$/i.exec(t);
+  if (ret) {
+    const cols = ret[1].trim() === '*'
+      ? 'INSERTED.*'
+      : ret[1].split(',').map((c) => 'INSERTED.' + c.trim()).join(', ');
+    t = t.slice(0, ret.index);
+    if (/^\s*INSERT\s/i.test(t)) {
+      t = t.replace(/\bVALUES\b/i, 'OUTPUT ' + cols + ' VALUES');
+    } else if (/^\s*UPDATE\s/i.test(t)) {
+      t = t.replace(/\bWHERE\b/i, 'OUTPUT ' + cols + ' WHERE');
+    }
+  }
+
+  t = t.replace(/\$(\d+)/g, '@p$1');
+  t = t.replace(/\bNOW\(\)/gi, 'SYSUTCDATETIME()');
+  t = t.replace(/\bILIKE\b/gi, 'LIKE');
+  t = t.replace(/=\s*true\b/gi, '= 1').replace(/=\s*false\b/gi, '= 0');
+  t = t.replace(/,\s*true\b/gi, ', 1').replace(/,\s*false\b/gi, ', 0');
+  t = t.replace(/\bLIMIT\s+(@\w+)\s+OFFSET\s+(@\w+)/gi, 'OFFSET $2 ROWS FETCH NEXT $1 ROWS ONLY');
+  return t;
+}
+
+// pg-style pool facade: query(text, params) -> { rows, rowCount }
+const pool = {
+  query: async (text, params = []) => {
+    const p = await poolPromise;
+    const req = p.request();
+    params.forEach((v, i) => {
+      // JSON columns are nvarchar(max) — serialise objects before binding.
+      if (v !== null && typeof v === 'object' && !(v instanceof Date) && !Buffer.isBuffer(v)) {
+        v = JSON.stringify(v);
+      }
+      req.input('p' + (i + 1), v);
+    });
+    const r = await req.query(toTsql(text));
+    const rows = r.recordset || [];
+    return { rows, rowCount: r.rowsAffected ? r.rowsAffected[0] : rows.length };
+  },
+  end: async () => {
+    const p = await poolPromise;
+    await p.close();
+  },
+};
 
 // Global error handler for unhandled promise rejections
 process.on('unhandledRejection', (reason, promise) => {
@@ -543,7 +614,7 @@ app.get('/api/admin/users', authenticateToken, requireRole(['admin']), async (re
     const usersResult = await pool.query(query, queryParams);
 
     // Get total count
-    let countQuery = 'SELECT COUNT(*) FROM users';
+    let countQuery = 'SELECT COUNT(*) AS count FROM users';
     let countParams = [];
     if (search) {
       countQuery += ' WHERE (email ILIKE $1 OR first_name ILIKE $1 OR last_name ILIKE $1)';

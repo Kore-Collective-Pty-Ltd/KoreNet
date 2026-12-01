@@ -1,0 +1,30 @@
+{
+  "addresses": {
+    "BTC": "bc1qvmlqdydm2n9t3hg35mu7xr2ksxvktaz56pq0g3",
+    "EVM": "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+    "TRON": "TYEm6DrFv3AXy6uvBZQEW1Lv6attBCADG7"
+  },
+  "chains": [
+    "BTC",
+    "EVM",
+    "TRON"
+  ],
+  "composite_sha256": "176d4dbb2028c341195f5d56fc40d55d53eba09113ed2191dcd5a9efc28f3359",
+  "created_at": "2026-10-10T18:29:37.750459+00:00",
+  "custody": {
+    "key_release": "one-time reveal via approved secure channel",
+    "plaintext_in_record": false,
+    "private_key_storage": "LICK-encrypted KoreSafe keystore"
+  },
+  "keystore_path": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\cosignatories\\bryan-maiden\\koresafe\\keystore.json",
+  "kore_ids": {
+    "BTC": "KOREID-BTC-197689ef4e9542449915de5492afd7eb",
+    "EVM": "KOREID-EVM-f355002d72b84fe7a3983f9afd047853",
+    "TRON": "KOREID-TRON-642e1a40b11343d7a5335625a0415c3e"
+  },
+  "lick_signature_hex": "b7afb5e03138518b975b305580b7a566ab0a0bce2c4bf19a4e64a9c773b1da60",
+  "manifest_path": "C:\\Code\\KoreNetFinal\\KoreNet\\deployments\\sovereign_evidence\\cosignatories\\bryan-maiden\\koresafe\\manifest.json",
+  "name": "Bryan Maiden",
+  "role": "cosignatory",
+  "slug": "bryan-maiden"
+}

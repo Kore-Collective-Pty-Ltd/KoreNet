@@ -1,0 +1,39 @@
+{{- if and .Values.staticPV .Values.staticPV.enabled }}
+# Adopted live object: static Azure Files PV backing the genesis-reconcile
+# evidence PVC in the default namespace. Reclaim Retain — charting it records
+# ownership; it does not move or rebind the volume.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: genesis-reconcile-evidence-pv
+spec:
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 5Gi
+  claimRef:
+    apiVersion: v1
+    kind: PersistentVolumeClaim
+    name: genesis-reconcile-evidence
+    namespace: default
+  csi:
+    driver: file.csi.azure.com
+    nodeStageSecretRef:
+      name: azure-storage-account-faa6c0f3c19b74c5690e5dc-secret
+      namespace: default
+    volumeAttributes:
+      shareName: pvc-c81888c1-8396-4f36-a84d-9a4d992cefb9
+    volumeHandle: genesis-reconcile-evidence-static
+  mountOptions:
+    - dir_mode=0777
+    - file_mode=0777
+    - uid=0
+    - gid=0
+    - mfsymlinks
+    - cache=strict
+    - actimeo=30
+    - nosharesock
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: runbook-evidence-retain
+  volumeMode: Filesystem
+{{- end }}

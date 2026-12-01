@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
 
@@ -25,12 +25,12 @@ namespace MLG.AnomalyHunt.Module.Detectors
 
     public class IOLTALimboDetector : IIOLTALimboDetector
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<IOLTALimboDetector> _logger;
         private readonly MLGAnomalyHuntConfig _config;
 
         public IOLTALimboDetector(
-            MLGAnomalyHuntDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<IOLTALimboDetector> logger,
             MLGAnomalyHuntConfig config)
         {
@@ -49,7 +49,7 @@ namespace MLG.AnomalyHunt.Module.Detectors
 
             _logger.LogInformation("Starting IOLTA Limbo detection for window {Start} to {End}", windowStart, windowEnd);
 
-            var query = _dbContext.Transactions
+            var query = _dbContext.MlgTransactions
                 .Include(t => t.Credits)
                 .Include(t => t.Rejections)
                 .Include(t => t.StatusEvents)

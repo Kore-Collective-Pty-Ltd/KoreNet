@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Escalation.Module.Data.Entities;
 
 namespace Sentinel.Escalation.Module.Services;
@@ -58,9 +58,9 @@ public sealed class SentinelTimerService : BackgroundService
     private async Task RehydratePendingTimersAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-        var pendingTimers = await dbContext.Timers
+        var pendingTimers = await dbContext.SentinelTimers
             .Where(t => !t.IsProcessed && !t.IsCancelled)
             .CountAsync(cancellationToken);
 
@@ -70,13 +70,13 @@ public sealed class SentinelTimerService : BackgroundService
     private async Task ProcessDueTimersAsync(CancellationToken cancellationToken)
     {
         using var scope = _scopeFactory.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var workflowService = scope.ServiceProvider.GetRequiredService<SentinelWorkflowService>();
 
         var now = DateTimeOffset.UtcNow;
 
         // Get all due timers
-        var dueTimers = await dbContext.Timers
+        var dueTimers = await dbContext.SentinelTimers
             .Include(t => t.Case)
             .Where(t => !t.IsProcessed && !t.IsCancelled && t.DueAtUtc <= now)
             .OrderBy(t => t.DueAtUtc)
@@ -109,7 +109,7 @@ public sealed class SentinelTimerService : BackgroundService
     private async Task ProcessTimerAsync(
         SentinelTimerEntity timer,
         SentinelWorkflowService workflowService,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         CancellationToken cancellationToken)
     {
         if (timer.Case == null)

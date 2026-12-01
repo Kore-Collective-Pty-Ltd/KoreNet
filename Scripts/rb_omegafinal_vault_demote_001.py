@@ -294,7 +294,7 @@ def gate_stage_a_window() -> Tuple[bool, str]:
 
 OMEGAFINAL_READ_URL = os.getenv(
     "OMEGAFINAL_READ_URL",
-    "http://korenet-akskoreneet-korenet-api.korenet:8080/internal/omegafinal/read",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/internal/omegafinal/read",
 )
 
 
@@ -312,10 +312,14 @@ def _omegafinal_read(
                 "agentId": "rb-omegafinal-vault-demote-001",
             }
         ).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        token = os.getenv("OMEGAFINAL_READ_TOKEN")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         req = urllib.request.Request(
             OMEGAFINAL_READ_URL,
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers=headers,
             method="POST",
         )
         with urllib.request.urlopen(req, timeout=60) as resp:
@@ -358,19 +362,33 @@ def gate_stage_c_reconciliation(correlation_id: str) -> Tuple[bool, str]:
       3. Full structural scan: every public."Vaults" id exists in
          vault_pair (korenetVaultRef='public.Vaults') with matching currency
     """
-    pg_cs = os.getenv("KORENET_PG_CONNECTION_STRING")
+    pg_cs = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not pg_cs:
         return (
             False,
-            "KORENET_PG_CONNECTION_STRING unset — cannot reconcile (fail-closed)",
+            "KORENET_SQL_CONNECTION_STRING unset — cannot reconcile (fail-closed)",
         )
 
     try:
-        import psycopg2
+        import pathlib as _sqle_plib
+        import sys as _sqle_sys
 
-        pg = psycopg2.connect(pg_cs)
+        for _sqle_d in [
+            *_sqle_plib.Path(__file__).resolve().parents,
+            _sqle_plib.Path.cwd(),
+        ]:
+            if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+                break
+        from _sql_env import connect as _sql_connect  # noqa: E402
+        from _sql_env import sql_cmd as _sql_cmd
+        from _sql_env import sql_connection_string as _sql_connstr
+        from _sql_env import sql_errors as _sql_errors
+        from _sql_env import try_sql_connection_string as _sql_connstr_opt
+
+        pg = _sql_connect(pg_cs)
         cur = pg.cursor()
-        cur.execute('SELECT "Id", "Currency", "Balance" FROM public."Vaults"')
+        cur.execute('SELECT "Id", "Currency", "Balance" FROM dbo."Vaults"')
         pg_rows = {str(r[0]): (r[1], r[2]) for r in cur.fetchall()}
         pg.close()
     except Exception as exc:

@@ -271,3 +271,4 @@ internal sealed class FakeAuditTrail : IAuditTrail
     public Task LogVaultOperationAsync(string vaultId, string operation, object details) => Task.CompletedTask;
     public Task LogComplianceEventAsync(string complianceType, object data) => Task.CompletedTask;
 }
+

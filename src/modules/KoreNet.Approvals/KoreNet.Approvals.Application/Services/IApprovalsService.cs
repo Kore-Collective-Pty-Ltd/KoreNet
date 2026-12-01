@@ -11,8 +11,8 @@ public interface IApprovalsService
         string? correlationId = null, DateTime? expiresAt = null,
         string actor = "system", CancellationToken ct = default);
 
-    Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, CancellationToken ct = default);
-    Task<Approval> RejectAsync(Guid id, string actor, CancellationToken ct = default);
+    Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, string? reason = null, CancellationToken ct = default);
+    Task<Approval> RejectAsync(Guid id, string actor, string? reason = null, CancellationToken ct = default);
     Task<Approval> CancelAsync(Guid id, string actor, CancellationToken ct = default);
 
     Task<Approval?> GetByIdAsync(Guid id, CancellationToken ct = default);

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreNation / KORS / GBCC / Sentinel / Watchdog Genesis Orchestrator
 =============================================================================
 

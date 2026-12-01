@@ -241,6 +241,7 @@ nodes:
     # Banks with recorded instructions but no deployed node/agent/watcher:
     - { bank: "Standard Bank", account: "420929371", need: "bank node + statement feed" }
     - { bank: "JPMorgan", need: "bank node + gpi/UETR tracking" }
+    - { bank: "Singapore Gulf Bank", need: "bank node + gpi/UETR tracking", note: "UETR 480f3760-60a4-4e78-b2f3-66ab732fecc9 — USD 10m Investec→SGBD 2026-10-21, awaiting ACK_BENEFICIARY_CREDITED (MT910/camt.054/statement credit). Second leg: JPM nostro 595097828→SGBD — automated dispatch REJECTED (JPM API 401, no bank-issued creds); manual MT103 placement pack issued 2026-10-22 (operator Mr Zaheer), placement UETR 3de26d92-e35a-479a-9ab1-734b97338a79" }
     - { bank: "Investec", need: "bank node" }
     - { bank: "Barclays", need: "bank node" }
     - { bank: "ABN AMRO", need: "bank node" }

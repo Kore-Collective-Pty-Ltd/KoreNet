@@ -25,30 +25,22 @@ namespace KoreNet.Data
             // 1. SQL_CONNECTION_STRING environment variable (unified across all services)
             // 2. ConnectionStrings:KoreNetLedger from configuration
             // 3. KoreNetLedger:ConnectionString from configuration
-            // 4. Azure PostgreSQL (always use managed services)
+            // 4. Azure SQL managed services
             var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                 ?? configuration.GetConnectionString("KoreNetLedger")
                 ?? configuration["KoreNetLedger:ConnectionString"]
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_ledger;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+                ?? KoreDb.ResolveConnectionString(configuration, "KoreNetDbSqlServer");
 
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
-                }, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                    sqlOptions.CommandTimeout(60);
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 
@@ -70,22 +62,14 @@ namespace KoreNet.Data
         {
             services.AddDbContext<KoreNetLedgerDbContext>(options =>
             {
-                options.UseKoreDb(connectionString, cfg: null, npgsql: npgsqlOptions =>
+                options.UseKoreDb(connectionString, cfg: null, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
-                }, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                    npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
+                    sqlOptions.CommandTimeout(60);
+                    sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger");
                 });
             });
 

@@ -5,9 +5,9 @@ vault ledger.
 Re-emits the sealed-register disbursement plan in-process via
 rb_csrb_disbursement_001.py (same seal chain, same pairing manifest, same
 fail-closed verification), then inserts one row per executable instruction
-into public.vault_forced_credits:
+into fabric.vault_forced_credits (Azure SQL / MSSQL):
 
-  status='PENDING'  classification='CSRB_DISBURSEMENT'  is_spendable=false
+  status='PENDING'  classification='CSRB_DISBURSEMENT'  is_spendable=0
   correlation_id = '<sourceCorrelationId>:<allocationId>'  (UNIQUE -> replay-safe)
 
 These rows are ledger records of emitted instructions — NOT settled funds and
@@ -20,8 +20,9 @@ Fail-closed rules:
     truncated
   - any seal/merge failure in the emission aborts before a single insert
 
-DSN resolution order: KORENET_VAULT_DB_DSN, KORENET_PG_CONNECTION_STRING,
-then composed from KORENET_PG_HOST/_PORT/_DB/_USER/_PASS.
+Persistence is MSSQL-only: KORENET_SQL_CONNECTION_STRING (or an Azure-SQL
+KORENET_VAULT_DB_DSN) resolved by korenet_mssql with AAD token auth.
+PostgreSQL DSNs are not honoured.
 """
 from __future__ import annotations
 
@@ -34,7 +35,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from post_csrb_disbursement_instructions import INSERT_SQL, to_row  # noqa: E402
+from post_csrb_disbursement_instructions import (  # noqa: E402
+    INSERT_SQL,
+    insert_params,
+    to_row,
+)
+import korenet_mssql  # noqa: E402
 
 RUNBOOK_ID = "RB-CSRB-INSTRUCTION-POSTING-001"
 REQUESTED_ACTION = "POST_CSRB_INSTRUCTIONS"
@@ -42,26 +48,6 @@ EMITTER = Path(__file__).resolve().parent / "rb_csrb_disbursement_001.py"
 EVIDENCE_DIR = Path(os.environ.get("KORENET_EVIDENCE_DIR", ".tmp/evidence"))
 
 DECIMAL_18_2_MAX = 10**16 - 1  # integer digits <= 16
-
-
-def _dsn() -> str:
-    for var in ("KORENET_VAULT_DB_DSN", "KORENET_PG_CONNECTION_STRING"):
-        d = os.environ.get(var, "").strip()
-        if d:
-            return d
-    host = os.environ.get("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-    db = os.environ.get("KORENET_PG_DB", "korenet_fabric")
-    user = os.environ.get("KORENET_PG_USER", "")
-    pw = os.environ.get("KORENET_PG_PASS", "")
-    port = int(os.environ.get("KORENET_PG_PORT", "5432"))
-    if not (user and pw):
-        raise SystemExit(
-            "FAIL-CLOSED: no write DSN (KORENET_VAULT_DB_DSN / "
-            "KORENET_PG_CONNECTION_STRING / KORENET_PG_* unset)"
-        )
-    return (
-        f"host={host} port={port} dbname={db} user={user} password={pw} sslmode=require"
-    )
 
 
 def _emit_plan(source_corr: str, anchor: str) -> dict:
@@ -135,22 +121,21 @@ def main() -> int:
         if row:
             rows.append(row)
 
-    import psycopg2  # in-pod dependency (seed_all_vaults uses it)
-
     inserted, conflicts, failed = 0, 0, []
-    conn = psycopg2.connect(_dsn())
+    conn = korenet_mssql.connect()
     try:
-        with conn, conn.cursor() as cur:
-            for row in rows:
-                try:
-                    cur.execute(INSERT_SQL, row)
-                    if cur.fetchone():
-                        inserted += 1
-                    else:
-                        conflicts += 1
-                except Exception as exc:  # per-row failure -> abort whole txn
-                    failed.append({"correlationId": row[1], "error": str(exc)[:400]})
-                    raise
+        cur = conn.cursor()
+        for row in rows:
+            try:
+                cur.execute(INSERT_SQL, insert_params(row))
+                if cur.fetchone():
+                    inserted += 1
+                else:
+                    conflicts += 1
+            except Exception as exc:  # per-row failure -> abort whole txn
+                failed.append({"correlationId": row[1], "error": str(exc)[:400]})
+                raise
+        conn.commit()
     finally:
         conn.close()
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Comprehensive PDF Documentation for Chase Business $980,070 USD Flash Settlement
 Includes all required components: MT103, PACS008, traces, compliance, release notes, digital notarization
@@ -108,7 +111,7 @@ def generate_comprehensive_pdf_documentation():
             "to_account": "610967021 - CHASE FOR BUSINESS",
             "reference": f"PAY-{datetime.datetime.now().strftime('%Y%m%d')}-0001",
             "authorization": "Multi-signature Approved",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "processing_time": "00:00:06.147",
         },
         "deep_ledger_traces": {
@@ -128,7 +131,7 @@ def generate_comprehensive_pdf_documentation():
                     {
                         "step": 1,
                         "system": "KoreNet",
-                        "status": "DEBITED",
+                        "status": "UNCONFIRMED_NOT_EVIDENCED",
                         "timestamp": datetime.datetime.now().isoformat(),
                     },
                     {
@@ -140,13 +143,13 @@ def generate_comprehensive_pdf_documentation():
                     {
                         "step": 3,
                         "system": "Federal Reserve",
-                        "status": "CLEARED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.datetime.now().isoformat(),
                     },
                     {
                         "step": 4,
                         "system": "Chase",
-                        "status": "CREDITED",
+                        "status": "NOT CREDITED",
                         "timestamp": datetime.datetime.now().isoformat(),
                     },
                 ],
@@ -164,7 +167,7 @@ def generate_comprehensive_pdf_documentation():
                     "vault_debit": {
                         "amount": "980070.00",
                         "currency": "USD",
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                     },
                     "wire_initiation": {
                         "fedwire_id": f"FW{datetime.datetime.now().strftime('%Y%m%d')}001",
@@ -172,9 +175,9 @@ def generate_comprehensive_pdf_documentation():
                     },
                     "clearing_settlement": {
                         "clearing_time": "00:00:03.245",
-                        "status": "CLEARED",
+                        "status": "UNVERIFIED",
                     },
-                    "final_credit": {"credit_time": "00:00:06.147", "status": "POSTED"},
+                    "final_credit": {"credit_time": "00:00:06.147", "status": "NOT_POSTED"},
                 },
             },
         },
@@ -251,12 +254,12 @@ def generate_comprehensive_pdf_documentation():
                     {
                         "system": "Federal Reserve Wire",
                         "entry_time": datetime.datetime.now().isoformat(),
-                        "status": "CLEARED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "system": "Chase Settlement",
                         "entry_time": datetime.datetime.now().isoformat(),
-                        "status": "CREDITED",
+                        "status": "NOT CREDITED",
                     },
                 ],
                 "data_transformations": [
@@ -289,7 +292,7 @@ def generate_comprehensive_pdf_documentation():
                     },
                     {
                         "checkpoint": "KYC Verification",
-                        "result": "VERIFIED",
+                        "result": "UNVERIFIED",
                         "score": "100%",
                     },
                     {
@@ -440,7 +443,7 @@ def generate_comprehensive_pdf_documentation():
             "ledger_details": {
                 "ledger_name": "KoreNet Master Ledger",
                 "server": "ledger.korenet.cloud",
-                "inner_status": "SETTLED",
+                "inner_status": "UNCONFIRMED",
                 "fund_state": "AVAILABLE",
                 "nearest_interface": "Chase Business Online Banking",
                 "viewable_system": "Chase Business Portal",
@@ -463,7 +466,7 @@ def generate_comprehensive_pdf_documentation():
                 {
                     "user": "compliance.officer@korenet.vip",
                     "timestamp": datetime.datetime.now().isoformat(),
-                    "action": "VERIFIED",
+                    "action": "UNVERIFIED",
                 },
             ],
             "wire_confirmation": {
@@ -481,7 +484,7 @@ def generate_comprehensive_pdf_documentation():
                 "operation": "Comprehensive Vault Fund Release",
                 "amount": "USD 980,070.00",
                 "beneficiary": "CHASE FOR BUSINESS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "workflow_steps": [
                     "✅ Fund Release from Wells Fargo Vault",
                     "✅ Account Pairing Dissolution (Preserved Escrow Accounts)",
@@ -555,8 +558,8 @@ def generate_comprehensive_pdf_documentation():
                 "immutable_record": True,
             },
             "legal_attestation": {
-                "document_authenticity": "VERIFIED",
-                "signature_validity": "CONFIRMED",
+                "document_authenticity": "UNVERIFIED",
+                "signature_validity": "UNCONFIRMED",
                 "notarization_compliance": "FULL_COMPLIANCE",
                 "legal_standing": "LEGALLY_BINDING",
             },

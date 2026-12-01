@@ -1,0 +1,94 @@
+runbookId: RB-SYLVESTER-TENANT-ONBOARD-001
+version: "1.1.0"
+status: ACTIVE
+title: Sylvester Tenant and Rails Onboarding
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SYLVESTER-TENANT-ONBOARD-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  failClosed: true
+  autoRollbackOnFailure: true
+
+target:
+  applicationId: TENANT-SYLVESTER
+  institutionName: Sylvester
+  bankSlug: sylvester
+  primaryDomain: sylvester.korenet.cloud
+  adminDomain: sylvester-admin.korenet.cloud
+  namespace: default
+  deployment: sylvester-gateway
+
+requiredParameters:
+  - applicationId
+  - institutionName
+  - bankSlug
+  - operatorEmail
+  - workloadIdentityClientId
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - apiBaseUrl
+  - execute
+
+authentication:
+  source: Azure Workload Identity
+  tokenScope: api://korenet-production/.default
+  tokenAlgorithm: RS256
+  tokenPersistence: none
+  tokenLogging: forbidden
+  mtlsMaterialSource: koreconfigsa
+  mtlsObjects:
+    - sylvester-mtls-client-cert
+    - sylvester-mtls-client-key
+    - sylvester-mtls-client-ca
+
+rails:
+  - banking
+  - messaging
+  - settlement
+  - vector-zulu-compatibility
+  - payments-payshap
+  - tenant-platform
+  - settlement-control
+
+verification:
+  - tenantApiSuccessTrue
+  - tenantIdPresent
+  - persistedApplicationIdExact
+  - persistedInstitutionNameExact
+  - persistedBankSlugExact
+  - persistedOperatorEmailExact
+  - persistedDomainsExact
+  - manifestSha256Exact
+  - workloadIdentityClientIdUuid
+  - rs256TokenHeaderExact
+  - gatewayImageDigestExact
+  - gatewayServiceAccountExact
+  - gatewayReadyReplicasTwo
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sylvester_tenant_onboard_001.py
+  manifestPath: deploy/k8s/sylvester-tenant.yaml
+
+outOfScope:
+  - legalEntityAssertion
+  - bicAssignment
+  - accountCreation
+  - corridorActivation
+  - currencyOrLimitAssignment
+  - keyVaultSecretMutation
+  - certificateIssuance
+  - paymentExecution
+  - settlementExecution
+  - ledgerMutation

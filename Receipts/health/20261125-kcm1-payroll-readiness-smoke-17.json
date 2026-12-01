@@ -1,0 +1,78 @@
+{
+  "runbookId": "RB-KCM1-PAYROLL-READINESS-001",
+  "mode": "READINESS_VERIFICATION_ONLY",
+  "moneyMoved": false,
+  "payrollExecuted": false,
+  "correlationId": "smoke-1795600569",
+  "ranAt": "2026-11-25T09:56:10.379130+00:00",
+  "verdict": "BLOCKED",
+  "blockingDependencies": [
+    "payroll-dependency",
+    "payroll-package",
+    "employee-records",
+    "benefits-links",
+    "insurance-verification",
+    "mailer-readiness",
+    "audit-receipt-chain"
+  ],
+  "dependencies": {
+    "kcm1-health": {
+      "readyCondition": "KCM1 reachable AND not returning 503",
+      "status": "READY",
+      "detail": "GET https://kcm1.korenet.cloud/health -> 200",
+      "stopOnFailure": true
+    },
+    "payroll-dependency": {
+      "readyCondition": "KCM1 payroll dependency check passes OR approved contingency exists",
+      "status": "NOT_READY",
+      "detail": "CRM service key unset",
+      "stopOnFailure": true
+    },
+    "payroll-package": {
+      "readyCondition": "payroll package/paperwork prepared and validated; taxes calculated/pending",
+      "status": "NOT_EVALUATED",
+      "detail": "config probe unavailable",
+      "stopOnFailure": true
+    },
+    "employee-records": {
+      "readyCondition": "employee record checker passes for the payroll set",
+      "status": "NOT_EVALUATED",
+      "detail": "roster probe unavailable",
+      "stopOnFailure": true
+    },
+    "benefits-links": {
+      "readyCondition": "benefits link checker passes; benefits verified before payroll",
+      "status": "NOT_EVALUATED",
+      "detail": "benefits probe unavailable",
+      "stopOnFailure": true
+    },
+    "insurance-verification": {
+      "readyCondition": "insurance verified before payroll where applicable",
+      "status": "NOT_EVALUATED",
+      "detail": "no insurance signal in benefits summary; no dedicated endpoint",
+      "stopOnFailure": true
+    },
+    "mailer-readiness": {
+      "readyCondition": "mailer readiness validated before payroll communication",
+      "status": "NOT_EVALUATED",
+      "detail": "M365 status probe unavailable",
+      "stopOnFailure": true
+    },
+    "audit-receipt-chain": {
+      "readyCondition": "audit, receipts, and correlation IDs generated for payroll workflow records",
+      "status": "NOT_EVALUATED",
+      "detail": "runs probe unavailable",
+      "stopOnFailure": true
+    },
+    "fabric-reporting-backend": {
+      "readyCondition": "Fabric reporting backbone verified when relied upon",
+      "status": "NOT_EVALUATED",
+      "detail": "no unauthenticated Fabric health probe configured; warn-only per spec",
+      "stopOnFailure": false
+    }
+  },
+  "stopCondition": {
+    "kcm1UnavailableOr503": false,
+    "rule": "KCM1 unavailable or 503 => payroll readiness BLOCKED until restore or approved contingency"
+  }
+}

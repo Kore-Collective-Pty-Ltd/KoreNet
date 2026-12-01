@@ -140,9 +140,9 @@ global:
 
   database:
 
-    host: "korenetprog.postgres.database.azure.com"
+    host: "korenet-sql-san-prod.database.windows.net"
 
-    port: 5432
+    port: 1433
 
     name: "korenet"
 
@@ -1177,9 +1177,9 @@ postgresql:
 
   external:
 
-    host: "korenetprog.postgres.database.azure.com"
+    host: "korenet-sql-san-prod.database.windows.net"
 
-    port: 5432
+    port: 1433
 
     database: "korenet"
 

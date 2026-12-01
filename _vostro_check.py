@@ -10,3 +10,7 @@ async def main():
     for r in by_type: print(" ", r["account_type"], "->", r["count"])
     await conn.close()
 asyncio.run(main())
+
+
+
+

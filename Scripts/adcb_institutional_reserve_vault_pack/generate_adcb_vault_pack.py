@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ADCB Institutional & Reserve Vault Comprehensive Pack Generator
 ================================================================
@@ -611,10 +614,10 @@ def _cert_body(S, currency, amount, vault_id, uetr, account):
     items += [
         Spacer(1, 0.15 * inch),
         Paragraph("COMPLIANCE STATUS", S["SectionHead"]),
-        Paragraph("KYC Status: VERIFIED", S["Body"]),
-        Paragraph("AML Status: COMPLIANT", S["Body"]),
-        Paragraph("OFAC Status: CLEARED", S["Body"]),
-        Paragraph("CBUAE Compliance: APPROVED", S["Body"]),
+        Paragraph("KYC Status: UNVERIFIED", S["Body"]),
+        Paragraph("AML Status: UNVERIFIED", S["Body"]),
+        Paragraph("OFAC Status: UNVERIFIED", S["Body"]),
+        Paragraph("CBUAE Compliance: UNVERIFIED", S["Body"]),
         Paragraph("FATCA/CRS: COMPLIANT", S["Body"]),
         Paragraph("Universal LICK: ACTIVE", S["Body"]),
         Spacer(1, 0.15 * inch),
@@ -732,8 +735,8 @@ def sec_blackscreen_pof(S, currency, amount, vault_id, account):
         (f"Available:          {amount:>30,.2f} {currency}", g),
         ("---", w),
         (f"## COMPLIANCE", c),
-        ("KYC/FICA: VERIFIED  |  AML/CTF: COMPLIANT  |  OFAC: CLEARED", g),
-        ("CBUAE: APPROVED  |  FATCA/CRS: COMPLIANT  |  LICK: ACTIVE", g),
+        ("KYC/FICA: UNVERIFIED  |  AML/CTF: UNVERIFIED  |  OFAC: UNVERIFIED", g),
+        ("CBUAE: UNVERIFIED  |  FATCA/CRS: UNVERIFIED  |  LICK: ACTIVE", g),
         ("---", w),
         (f"## GOVERNANCE", c),
         (
@@ -795,12 +798,12 @@ def sec_enhanced_blackscreen(S):
         (f"Vostro AED: {VOSTRO_ACCOUNT_AED}  50,000,000,000.00 AED", g),
         ("---", w),
         ("## CREDIT LINES", c),
-        (f"Revolving Credit:   10,000,000,000.00 USD  |  APPROVED", g),
+        (f"Revolving Credit:   10,000,000,000.00 USD  |  UNVERIFIED", g),
         (f"Standby LC:         5,000,000,000.00 USD   |  ACTIVE", g),
         (f"Trade Finance:      3,000,000,000.00 AED   |  ACTIVE", g),
         ("---", w),
         ("## SYSTEM STATUS", c),
-        ("LICK: ALL 6 FORMS ACTIVE  |  UV: SPENDABLE  |  Quantum: SYNCED", g),
+        ("LICK: ALL 6 FORMS ACTIVE  |  UV: NOT_EVIDENCED  |  Quantum: SYNCED", g),
         ("Sentinel: MONITORING  |  OmniView: CELESTIAL  |  ULL: BROADCAST OK", g),
     ]
     img_path = _make_blackscreen_image("ADCB ENHANCED MONITORING DASHBOARD", lines)
@@ -948,7 +951,7 @@ def sec_verifiable_ledger(S):
                 ],
                 ["LICK Authentication", lick[:48] + "..."],
                 ["Auditor Access", f"{VAULT_ENDPOINT}/ledger/verify"],
-                ["Status", "VERIFIED - BANK CONFIRMED"],
+                ["Status", "UNVERIFIED - BANK UNCONFIRMED"],
             ]
         ),
         PageBreak(),
@@ -1120,7 +1123,7 @@ def sec_credit_lines(S):
                     "15,000,000,000.00",
                     "0.00",
                     "15,000,000,000.00",
-                    "APPROVED",
+                    "UNVERIFIED",
                 ],
                 [
                     "Bank Guarantee",
@@ -1462,7 +1465,7 @@ def sec_uv_matrix(S):
         ("VISIBLE", "Funds visible on ledger, not yet cleared", "Ledger"),
         ("DEPENDABLE", "Funds cleared, available for internal ops", "CoreLedger + ULL"),
         ("AVAILABLE", "Funds available for external settlement", "SWIFT/RTGS"),
-        ("SPENDABLE", "Funds fully cleared and spendable", "All Systems"),
+        ("NOT_EVIDENCED", "Funds fully cleared and spendable", "All Systems"),
     ]
     items = [
         Paragraph("UV (UNIVERSAL VISIBILITY) STATE MATRIX", S["VaultTitle"]),
@@ -1470,7 +1473,7 @@ def sec_uv_matrix(S):
         Paragraph(
             "Universal Visibility (UV) tracks asset state from deposit to spendability "
             "across the KoreNet ecosystem. The ADCB vault cluster operates at "
-            "<b>SPENDABLE</b> state for both USD and AED facilities.",
+            "<b>NOT_EVIDENCED</b> state for both USD and AED facilities.",
             S["Body"],
         ),
         Spacer(1, 0.1 * inch),
@@ -1484,21 +1487,21 @@ def sec_uv_matrix(S):
         Paragraph("CURRENT UV STATUS", S["SectionHead"]),
         _kv_table(
             [
-                ["USD Vault", "SPENDABLE"],
-                ["AED Vault", "SPENDABLE"],
-                ["Reserve Vault", "SPENDABLE"],
-                ["Treasury Account", "SPENDABLE"],
-                ["Nostro USD", "SPENDABLE"],
-                ["Nostro AED", "SPENDABLE"],
-                ["Vostro USD", "SPENDABLE"],
-                ["Vostro AED", "SPENDABLE"],
+                ["USD Vault", "NOT_EVIDENCED"],
+                ["AED Vault", "NOT_EVIDENCED"],
+                ["Reserve Vault", "NOT_EVIDENCED"],
+                ["Treasury Account", "NOT_EVIDENCED"],
+                ["Nostro USD", "NOT_EVIDENCED"],
+                ["Nostro AED", "NOT_EVIDENCED"],
+                ["Vostro USD", "NOT_EVIDENCED"],
+                ["Vostro AED", "NOT_EVIDENCED"],
             ]
         ),
         Spacer(1, 0.1 * inch),
         Paragraph("UV MODIFIERS", S["SubSection"]),
         Paragraph("APO Visibility Pipeline: ACTIVE", S["Body"]),
         Paragraph("Deferred Posting Override: ENABLED", S["Body"]),
-        Paragraph("Visibility-as-Settlement-Proof: ACCEPTED", S["Body"]),
+        Paragraph("Visibility-as-Settlement-Proof: UNVERIFIED", S["Body"]),
         Paragraph("Real-Time UV Broadcast to ULL: ACTIVE", S["Body"]),
         Paragraph("Sentinel UV Monitoring: ENABLED", S["Body"]),
         PageBreak(),
@@ -1573,7 +1576,7 @@ def sec_quantum_handshake(S):
         Paragraph("QUANTUM HANDSHAKE STATUS", S["SubSection"]),
         _kv_table(
             [
-                ["Status", "SYNCED - BILATERAL CONFIRMED"],
+                ["Status", "SYNCED - BILATERAL UNCONFIRMED"],
                 ["Last Handshake", TIMESTAMP_STR],
                 [
                     "Next Rotation",
@@ -1806,7 +1809,7 @@ def sec_ops_handbook(S):
         ),
         Paragraph("2. Review Sentinel monitoring alerts", S["Body"]),
         Paragraph(
-            "3. Confirm UV state for all accounts (target: SPENDABLE)", S["Body"]
+            "3. Confirm UV state for all accounts (target: NOT_EVIDENCED)", S["Body"]
         ),
         Paragraph("4. Check credit line utilization", S["Body"]),
         Paragraph("5. Review pending settlements", S["Body"]),

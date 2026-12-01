@@ -60,28 +60,83 @@ NDJSON_INPUTS = frozenset({"bic_directory_raw.json"})
 # Scripts/omega_gap_matrix/discover.py so both scanners agree on what a
 # first-party file is.
 PRUNE_DIR_NAMES = {
-    ".git", ".vs", ".vscode", ".idea", ".github-cache", "node_modules",
-    "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "bin", "obj",
-    "dist", "build", "out", "venv", ".venv", "env", "site-packages", "packages",
-    "TestResults", "coverage", ".nuget", "vendor", "third_party",
-    "__blobstorage__", ".artifacts", "artifacts", "evidence", "evidence_archive",
-    "audit_packs", "deliverables", "Deliverables_Final", "Deliverables_Real",
-    "documentation_output", "forensic_packages", "kip_reports", "payment_pdfs",
-    "output_pdfs", "welcome-packs", "signed_transactions", "transfer_artifacts",
-    "payment_artifacts", "runbook_artifacts", "_publish", "_rollback",
-    "_manifests", "Quarantine", "archive", "kn-purge", "Receipts", "receipts",
-    "Migrations", "migrations", "migrations-sql",
-    ".acr", "korenet-fresh",
+    ".git",
+    ".vs",
+    ".vscode",
+    ".idea",
+    ".github-cache",
+    "node_modules",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    "bin",
+    "obj",
+    "dist",
+    "build",
+    "out",
+    "venv",
+    ".venv",
+    "env",
+    "site-packages",
+    "packages",
+    "TestResults",
+    "coverage",
+    ".nuget",
+    "vendor",
+    "third_party",
+    "__blobstorage__",
+    ".artifacts",
+    "artifacts",
+    "evidence",
+    "evidence_archive",
+    "audit_packs",
+    "deliverables",
+    "Deliverables_Final",
+    "Deliverables_Real",
+    "documentation_output",
+    "forensic_packages",
+    "kip_reports",
+    "payment_pdfs",
+    "output_pdfs",
+    "welcome-packs",
+    "signed_transactions",
+    "transfer_artifacts",
+    "payment_artifacts",
+    "runbook_artifacts",
+    "_publish",
+    "_rollback",
+    "_manifests",
+    "Quarantine",
+    "archive",
+    # retired/ is the verbatim dead-archive tree the owner declared
+    # guard-allowlisted when retiring the PG-dialect migrations there
+    # (afcf0a38f1); scanning immutable historical files for live drift is
+    # meaningless, same class as archive/ above.
+    "retired",
+    "kn-purge",
+    "Receipts",
+    "receipts",
+    "Migrations",
+    "migrations",
+    "migrations-sql",
+    ".acr",
+    # generated ACR/build-context mirrors — declared never-source in .gitignore
+    ".vp-ctx",
+    ".wave26-ctx",
+    ".wave27-modctx",
+    "korenet-fresh",
 }
 
 PRUNE_DIR_PATTERNS = [
-    re.compile(r"^_?\d{2,}[a-z_]*_\d{6,}$"),   # 100m_usdt_..._20251226
-    re.compile(r"_\d{8}_\d{6}$"),               # foo_20260102_140138
-    re.compile(r"_\d{10}$"),                    # foo_1764769745
+    re.compile(r"^_?\d{2,}[a-z_]*_\d{6,}$"),  # 100m_usdt_..._20251226
+    re.compile(r"_\d{8}_\d{6}$"),  # foo_20260102_140138
+    re.compile(r"_\d{10}$"),  # foo_1764769745
     re.compile(r"^\.tmp"),
     re.compile(r"^\.az"),
     re.compile(r"^\.buildctx"),
     re.compile(r"^\.acr$"),
+    re.compile(r"^\.wt-"),
 ]
 
 # The detectors' own pattern vocabulary is not repository drift. Excluded by
@@ -121,13 +176,16 @@ def iter_files(
 
     def walk_error(exc: OSError) -> None:
         path = Path(exc.filename) if exc.filename is not None else root
-        report.unreadable(relpath(path, Path(report.root)),
-                          f"directory traversal failed: {exc.__class__.__name__}")
+        report.unreadable(
+            relpath(path, Path(report.root)),
+            f"directory traversal failed: {exc.__class__.__name__}",
+        )
 
     for dirpath, dirnames, filenames in os.walk(root, onerror=walk_error):
         here = Path(dirpath)
         dirnames[:] = sorted(
-            name for name in dirnames
+            name
+            for name in dirnames
             if not _prune(name)
             and not is_self_excluded(relpath(here / name, Path(report.root)) + "/")
         )
@@ -226,12 +284,17 @@ class DriftReport:
 # Reading
 # --------------------------------------------------------------------------
 
+
 def _reject_json_constant(value: str):
     raise ValueError("Nonstandard JSON numeric constant")
 
 
 def read_text(
-    path: Path, report: DriftReport, rel: str, *, max_bytes: int = MAX_INPUT_BYTES,
+    path: Path,
+    report: DriftReport,
+    rel: str,
+    *,
+    max_bytes: int = MAX_INPUT_BYTES,
 ) -> str | None:
     """Decode a source file, reporting rather than skipping on failure.
 
@@ -283,7 +346,9 @@ def read_text(
                 for line in text.splitlines():
                     if not line.strip():
                         continue
-                    if not isinstance(json.loads(line, parse_constant=_reject_json_constant), dict):
+                    if not isinstance(
+                        json.loads(line, parse_constant=_reject_json_constant), dict
+                    ):
                         raise ValueError("NDJSON record must be an object")
                     records += 1
                 if not records:
@@ -380,6 +445,7 @@ def metadata_name(doc: str) -> str | None:
 # Baseline ratchet
 # --------------------------------------------------------------------------
 
+
 def baseline_path(detector: str) -> Path:
     return BASELINE_DIR / f"{detector}.txt"
 
@@ -416,17 +482,22 @@ def write_baseline(detector: str, keys: Iterable[str], *, header: str = "") -> P
     return path
 
 
-def ratchet(report: DriftReport, baseline: set[str] | None) -> tuple[list[str], list[str]]:
+def ratchet(
+    report: DriftReport, baseline: set[str] | None
+) -> tuple[list[str], list[str]]:
     """Return ``(new, stale)`` keys; incomplete scans cannot prove keys stale."""
     if baseline is None:
         return sorted(report.keys), []
     found = report.keys
-    return sorted(found - baseline), sorted(baseline - found) if report.scan_complete else []
+    return sorted(found - baseline), (
+        sorted(baseline - found) if report.scan_complete else []
+    )
 
 
 # --------------------------------------------------------------------------
 # Evidence + CLI
 # --------------------------------------------------------------------------
+
 
 def evidence(
     report: DriftReport,
@@ -481,12 +552,19 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
     try:
         report = scan(Path(args.root).resolve())
     except Exception as exc:  # noqa: BLE001 — a crashed detector must not read as clean
-        print(json.dumps({
-            "source": f"drift/{detector}", "eventType": "drift.scan.failed",
-            "correlationId": correlation_id, "severity": "CRITICAL",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "error": f"{exc.__class__.__name__}: {exc}",
-        }), file=sys.stderr)
+        print(
+            json.dumps(
+                {
+                    "source": f"drift/{detector}",
+                    "eventType": "drift.scan.failed",
+                    "correlationId": correlation_id,
+                    "severity": "CRITICAL",
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "error": f"{exc.__class__.__name__}: {exc}",
+                }
+            ),
+            file=sys.stderr,
+        )
         return EXIT_ERROR
 
     if args.update_baseline and report.scan_complete:
@@ -496,8 +574,13 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
 
     baseline = read_baseline(detector)
     new, stale = ratchet(report, baseline)
-    payload = evidence(report, new, stale, baseline_present=baseline is not None,
-                       correlation_id=correlation_id)
+    payload = evidence(
+        report,
+        new,
+        stale,
+        baseline_present=baseline is not None,
+        correlation_id=correlation_id,
+    )
 
     if args.json_out:
         out = Path(args.json_out)
@@ -507,12 +590,16 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
     print(json.dumps({k: v for k, v in payload.items() if k != "findings"}, indent=2))
 
     if not report.scan_complete:
-        print("\nFAIL: incomplete scan; baseline acceptance cannot make it clean.",
-              file=sys.stderr)
+        print(
+            "\nFAIL: incomplete scan; baseline acceptance cannot make it clean.",
+            file=sys.stderr,
+        )
         return EXIT_DRIFT
     if baseline is None:
-        print(f"\nFAIL: no baseline at {baseline_path(detector)} — fail-closed.",
-              file=sys.stderr)
+        print(
+            f"\nFAIL: no baseline at {baseline_path(detector)} — fail-closed.",
+            file=sys.stderr,
+        )
         return EXIT_DRIFT
     if new:
         print(f"\nFAIL: {len(new)} new {detector} drift finding(s):", file=sys.stderr)
@@ -520,8 +607,10 @@ def run_cli(detector: str, scan: ScanFn, argv: Sequence[str] | None = None) -> i
             print(f"  {key}", file=sys.stderr)
         return EXIT_DRIFT
     if stale:
-        print(f"\nFAIL: {len(stale)} stale baseline entr(ies) — remove them:",
-              file=sys.stderr)
+        print(
+            f"\nFAIL: {len(stale)} stale baseline entr(ies) — remove them:",
+            file=sys.stderr,
+        )
         for key in stale:
             print(f"  {key}", file=sys.stderr)
         return EXIT_DRIFT

@@ -42,6 +42,56 @@ from korenet_infrastructure.sovereign.emergency_payroll_rails import (  # noqa: 
 )
 from korenet_infrastructure.uetr import canonical_uetr, is_canonical_uetr  # noqa: E402
 
+# W6-PY-EXEC: durable dedupe on /api/v1/transfers/execute dispatches.
+# payment_id keys on (runbook, beneficiary, uetr) — all stable per payroll
+# line — so a rerun cannot double-execute a transfer; an ambiguous prior
+# attempt fails closed as INDETERMINATE.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _guarded_transfer_execute(url: str, body: dict, headers: dict,
+                              payment_id: str, instruction: dict) -> dict:
+    """Claim -> POST transfers/execute -> finish. Returns _http()-shaped dict;
+    on guard refusal returns a synthetic failure probe (fail closed)."""
+    try:
+        claim = _get_payment_guard().claim(
+            payment_id, instruction, channel="transfers/execute")
+    except Exception as exc:
+        return {"ok": False, "http": 0,
+                "body": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}
+    if claim.status == "duplicate":
+        return {"ok": True, "http": 200,
+                "body": {"status": "ALREADY_DISPATCHED",
+                         "note": "identical instruction already executed "
+                                 "and acknowledged — not resubmitted"}}
+    if claim.status == "indeterminate":
+        return {"ok": False, "http": 0,
+                "body": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                        "attempt outcome unknown — reconcile, never "
+                        "auto-resubmit"}
+    resp = _http("POST", url, body=body, headers=headers)
+    code = resp.get("http") or 0
+    outcome = ("acknowledged" if 200 <= code < 300
+               else "rejected" if 400 <= code < 500 else "indeterminate")
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome,
+                                    detail=f"HTTP {code}")
+    except Exception:
+        pass
+    return resp
+
 
 def _deterministic_uetr_v4(seed: str) -> str:
     digest = hashlib.sha256(seed.encode("utf-8")).digest()
@@ -338,11 +388,17 @@ def main() -> int:
                 "settlementRail": "SWIFT_MX",
                 "trn": f"TRN-{runbook}-{bid}",
             }
-            probes["transfer_execute"] = _http(
-                "POST",
+            probes["transfer_execute"] = _guarded_transfer_execute(
                 "https://bank-api.korenet.cloud/api/v1/transfers/execute",
-                body=exec_body,
-                headers=headers,
+                exec_body, headers,
+                payment_id=f"{runbook}:swift:{bid}:{uetr}",
+                instruction={
+                    "runbook": runbook, "beneficiaryId": bid, "uetr": uetr,
+                    "amount": exec_body.get("amount"),
+                    "currency": exec_body.get("currency"),
+                    "beneficiaryAccount": exec_body.get("beneficiaryAccount"),
+                    "bankSwift": exec_body.get("bankSwift"),
+                },
             )
             probes["transfer_track"] = _http(
                 "GET",
@@ -546,11 +602,17 @@ def _confirm_paypack_settlements(
                 "settlementRail": settlement_rail,
                 "trn": trn,
             }
-            probes["transfer_execute"] = _http(
-                "POST",
+            probes["transfer_execute"] = _guarded_transfer_execute(
                 f"{bank_api}/api/v1/transfers/execute",
-                body=exec_body,
-                headers=headers,
+                exec_body, headers,
+                payment_id=f"{pack_dir.name}:paypack:{bid}:{uetr}",
+                instruction={
+                    "runbook": pack_dir.name, "beneficiaryId": bid, "uetr": uetr,
+                    "amount": exec_body.get("amount"),
+                    "currency": exec_body.get("currency"),
+                    "beneficiaryAccount": exec_body.get("beneficiaryAccount"),
+                    "bankSwift": exec_body.get("bankSwift"),
+                },
             )
             probes["transfer_track"] = _http(
                 "GET", f"{bank_api}/api/v1/transfers/track?uetr={uetr}", headers=headers
@@ -596,17 +658,35 @@ def _confirm_paypack_settlements(
         )
 
     out = pack_dir / "paypack_confirmed_settlements.json"
+    _confirmed = sum(1 for r in rows if r["confirmed"])
     payload = {
         "runbook_id": pack_dir.name,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "transfer-track probes and execute acknowledgements are "
+            "transport/rail-status evidence only — beneficiary credit and "
+            "end-to-end completion require destination-posting evidence"),
         "confirmed_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "summary": {
             "paypack_count": len(rows),
-            "confirmed_count": sum(1 for r in rows if r["confirmed"]),
+            "confirmed_count": _confirmed,
         },
         "settlements": rows,
     }
     out.write_text(json.dumps(payload, indent=2, default=str), encoding="utf-8")
     payload["report_path"] = str(out)
+    record_script_decision(
+        scope=f"paypack-confirm:{pack_dir.name}",
+        decision="accept_for_purpose" if execute and _confirmed == len(rows)
+        and rows else "fail_closed",
+        rule_id="EMERGENCY_PAYROLL_SETTLEMENT_CONFIRM",
+        evidence_ref=f"evidence:{out.name}" if rows else "",
+        next_authorised_action=(
+            "obtain destination-posting / beneficiary-credit evidence before "
+            "treating payroll settlements as complete"
+        ),
+        service="confirm_emergency_payroll_swift_uetr",
+    )
     return payload
 
 

@@ -4,8 +4,9 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY gadget-portal/package.json gadget-portal/package-lock.json* ./
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY gadget-portal/ ./
+COPY shared/omegafinal_product_fabric.v1.json ../shared/omegafinal_product_fabric.v1.json
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine
