@@ -156,13 +156,17 @@ def main(apply: bool) -> int:
         if not re.search(r"^version:\s*\S+", new_fm, re.M):
             if re.search(r"^model:\s*\S+", new_fm, re.M):
                 new_fm = re.sub(
-                    r"^(model:\s*\S+)$", rf"\1\nversion: {TARGET_VERSION}", new_fm, count=1, flags=re.M
+                    r"^(model:\s*\S+)$",
+                    rf"\1\nversion: {TARGET_VERSION}",
+                    new_fm,
+                    count=1,
+                    flags=re.M,
                 )
             else:
                 new_fm = new_fm.rstrip("\n") + f"\nversion: {TARGET_VERSION}"
             bumped_ver += 1
 
-        body = work[m.end():]
+        body = work[m.end() :]
         if MARKER not in body:
             body = GOVERNANCE + "\n" + body
             added_gov += 1
