@@ -16,6 +16,7 @@ Additional integrity rules (fail-closed):
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import models
@@ -389,3 +390,125 @@ class MissionRegistry:
                 correlationId=req.correlationId,
             ),
         )
+
+    # ---------------------------------------------------------- fleet control
+
+    @staticmethod
+    def _counts(rows: List[Dict[str, Any]], key: str) -> Dict[str, int]:
+        out: Dict[str, int] = {}
+        for r in rows:
+            k = str(r.get(key) or "UNKNOWN")
+            out[k] = out.get(k, 0) + 1
+        return out
+
+    def fleet_overview(self, stale_seconds: int = 90) -> Dict[str, Any]:
+        """Wave 003 read-model: one aggregate snapshot of the universal agent
+        fleet — registry agents, kernel workers (with heartbeat staleness),
+        durable work items, dead letters, missions and the approval backlog.
+        Read-only; mutating control stays on the gated paths."""
+        agents = self._s.list_agents()
+        workers = self._s.list_workers()
+        items = self._s.list_work_items()
+        missions = self._s.list_missions()
+        dead = self._s.list_dead_letters()
+        now = datetime.now(timezone.utc)
+
+        def _age_seconds(ts: Any) -> Optional[float]:
+            if not ts:
+                return None
+            try:
+                t = ts if isinstance(ts, datetime) else datetime.fromisoformat(
+                    str(ts).replace("Z", "+00:00")
+                )
+                if t.tzinfo is None:
+                    t = t.replace(tzinfo=timezone.utc)
+                return (now - t).total_seconds()
+            except (TypeError, ValueError):
+                return None
+
+        worker_rows = []
+        for w in workers:
+            age = _age_seconds(w.get("lastHeartbeatAt"))
+            worker_rows.append(
+                {
+                    "workerId": w.get("workerId"),
+                    "lastHeartbeatAt": w.get("lastHeartbeatAt"),
+                    "heartbeatAgeSeconds": (
+                        round(age, 1) if age is not None else None
+                    ),
+                    "state": (
+                        "STALE"
+                        if age is None or age > stale_seconds
+                        else "ACTIVE"
+                    ),
+                }
+            )
+
+        return {
+            "generatedAt": now.isoformat(),
+            "agents": {
+                "total": len(agents),
+                "byStatus": self._counts(agents, "status"),
+                "byKind": self._counts(agents, "agentKind"),
+                "byAuthorityTier": self._counts(agents, "authorityTier"),
+            },
+            "workers": {
+                "total": len(worker_rows),
+                "active": sum(1 for w in worker_rows if w["state"] == "ACTIVE"),
+                "stale": sum(1 for w in worker_rows if w["state"] == "STALE"),
+                "staleAfterSeconds": stale_seconds,
+                "detail": worker_rows,
+            },
+            "workItems": {
+                "total": len(items),
+                "byStatus": self._counts(items, "status"),
+            },
+            "deadLetters": {"total": len(dead)},
+            "missions": {
+                "total": len(missions),
+                "byStatus": self._counts(missions, "executionStatus"),
+            },
+            "approvals": {
+                "awaiting": len(self._s.list_missions(status="AWAITING_APPROVAL"))
+            },
+            "programs": self._s.global_status(),
+        }
+
+    def fleet_agent_detail(self, agent_id: str) -> Dict[str, Any]:
+        """Per-agent drill-down: registry record, missions assigned to the
+        agent or its fleet identity, and outcomes across those missions."""
+        agent = self.get_agent(agent_id)
+        missions = self._s.list_missions(assigned_agent=agent_id)
+        fleet_missions = [
+            m for m in self._s.list_missions()
+            if (m.get("assignedFleet") or "").lower() == agent_id.lower()
+        ]
+        seen = {m["missionId"] for m in missions}
+        merged = missions + [m for m in fleet_missions if m["missionId"] not in seen]
+
+        outcomes: List[Dict[str, Any]] = []
+        for m in merged:
+            outcomes.extend(self._s.list_outcomes(m["missionId"]))
+
+        return {
+            "agent": agent,
+            "missions": {
+                "assigned": len(missions),
+                "fleetScoped": len(fleet_missions),
+                "total": len(merged),
+                "byStatus": self._counts(merged, "executionStatus"),
+                "items": [
+                    {
+                        "missionId": m["missionId"],
+                        "missionName": m["missionName"],
+                        "executionStatus": m["executionStatus"],
+                        "assignedAgent": m.get("assignedAgent"),
+                        "assignedFleet": m.get("assignedFleet"),
+                        "priority": m.get("priority"),
+                        "updatedAt": m.get("updatedAt"),
+                    }
+                    for m in merged
+                ],
+            },
+            "outcomes": outcomes,
+        }
