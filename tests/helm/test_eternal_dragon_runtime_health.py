@@ -42,7 +42,7 @@ def test_eternal_dragon_alone_uses_database_health_timeout() -> None:
     ][0]
     assert eternal_dragon["image"] == (
         "korenetsacr.azurecr.io/eternal-dragon@"
-        "sha256:3b508ca36d0732363819d5622513051919aef3e5fff67a4f0fddf82d92ab55ef"
+        "sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56"
     )
     assert eternal_dragon["readinessProbe"]["timeoutSeconds"] == 20
     assert eternal_dragon["livenessProbe"]["timeoutSeconds"] == 20
