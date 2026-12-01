@@ -2,9 +2,9 @@
 banking profiles, vault pairings, and credit lines.
 
 Mirrors the DDL in
-``Fabric.Data/Migrations/20260523000001_AddEntitiesSchema.sql`` so the
-Python orchestrator and the .NET ``KoreNet.Data.Migrator`` converge on
-the same physical schema in the ``korenet_entities`` Azure PostgreSQL
+``db/postgres/migrations/20260523000001_AddEntitiesSchema.sql`` so the
+reviewed SQL artifact and the Python orchestrator converge on the same
+physical schema in the ``korenet_entities`` Azure PostgreSQL
 flexible-server database.
 
 Source of truth for the runtime ORM-style ``_InMemoryStore`` fallback:
