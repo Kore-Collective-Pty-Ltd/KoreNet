@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/Gbcc.cs \
-obj\Debug\net10.0\Protos/GbccGrpc.cs: Protos/gbcc.proto

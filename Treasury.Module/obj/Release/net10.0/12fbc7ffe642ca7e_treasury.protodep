@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Treasury.cs \
-obj\Release\net10.0\Protos/TreasuryGrpc.cs: Protos/treasury.proto

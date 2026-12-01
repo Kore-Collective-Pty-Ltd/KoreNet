@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/Stablecoin.cs \
-obj\Debug\net10.0\Protos/StablecoinGrpc.cs: Protos/stablecoin.proto

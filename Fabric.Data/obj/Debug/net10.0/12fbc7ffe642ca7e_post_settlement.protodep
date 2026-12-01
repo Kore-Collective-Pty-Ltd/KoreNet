@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/PostSettlement.cs \
-obj\Debug\net10.0\Protos/PostSettlementGrpc.cs: Protos/post_settlement.proto

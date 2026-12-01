@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/AssetTokenization.cs \
-obj\Debug\net10.0\Protos/AssetTokenizationGrpc.cs: Protos/asset_tokenization.proto
