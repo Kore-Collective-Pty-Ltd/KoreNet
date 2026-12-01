@@ -1,5 +1,0 @@
-web3>=6.15,<8
-eth-account>=0.11,<0.14
-eth-abi>=5.0,<6
-eth-utils>=4.0
-requests>=2.31

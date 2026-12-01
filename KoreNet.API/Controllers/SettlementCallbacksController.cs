@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
@@ -47,6 +47,9 @@ namespace KoreNet.API.Controllers
         private readonly IEscrowSettlementService _escrowSettlementService;
         private readonly IRtnFinalityProjectionService _rtnFinalityProjection;
         private readonly ISettlementLedgerPostingService _ledgerPostings;
+        private readonly global::PaymentFinality.Module.Services.IRtnFinalityProjectionService _rtnProjection;
+        private readonly global::KoreNet.Qgm.Truth.IBankTruthRoot? _bankTruth;
+        private readonly global::Common.Fabric.Messaging.IMessageBus? _messageBus;
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
             IAuditTrail auditTrail,
@@ -56,7 +59,9 @@ namespace KoreNet.API.Controllers
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
             IEscrowSettlementService escrowSettlementService,
             IRtnFinalityProjectionService rtnFinalityProjection,
-            ISettlementLedgerPostingService ledgerPostings)
+            ISettlementLedgerPostingService ledgerPostings,
+            global::KoreNet.Qgm.Truth.IBankTruthRoot? bankTruth = null,
+            global::Common.Fabric.Messaging.IMessageBus? messageBus = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -67,6 +72,9 @@ namespace KoreNet.API.Controllers
             _escrowSettlementService = escrowSettlementService;
             _rtnFinalityProjection = rtnFinalityProjection;
             _ledgerPostings = ledgerPostings;
+            _rtnProjection = rtnFinalityProjection;
+            _bankTruth = bankTruth;
+            _messageBus = messageBus;
         }
         /// <summary>
         /// Logic Apps Callback.
@@ -299,278 +307,8 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this);
-        /// <summary>
-        /// Rail Termination Node evidence callback — the destination bank agent
-        /// posts classified beneficiary-bank evidence here so the settlement leg
-        /// can finalise on real bank evidence (finalityOn: credit_evidence).
-        /// Terminal classes mutate transfer status only when the transfer is
-        /// found; every call is audited; nothing is fabricated for unknown
-        /// transfers — they are rejected, not recorded as delivered.
-        /// POSTING_ACCEPTED is early authority evidence (ACK_POSTING_ACCEPTED):
-        /// it permits escrow release but does not assert beneficiary credit.
-        /// CREDIT_EVIDENCE is final evidence (ACK_BENEFICIARY_CREDITED).
-        /// </summary>
-        [HttpPost("rtn")]
-        public async Task<IActionResult> RtnEvidence([FromBody] RtnEvidenceCallbackRequest request)
-        {
-            var correlationId = request?.CorrelationId ?? Guid.NewGuid().ToString("D");
-            HttpContext?.Response?.Headers["X-Correlation-ID"] = correlationId;
-            if (request is null || string.IsNullOrWhiteSpace(request.RtnClass))
-                return BadRequest(new { error = "rtnClass is required", correlationId });
-            var rtnClass = request.RtnClass.Trim().ToUpperInvariant();
-            if (rtnClass.StartsWith("RTN_", StringComparison.Ordinal))
-                rtnClass = rtnClass.Substring(4);
-            if (!AcceptedRtnClasses.Contains(rtnClass))
-                return BadRequest(new { error = "unsupported RTN class", correlationId });
-            // Resolve the transfer by the strongest identifier the node sent.
-            global::Fabric.Data.Data.Models.TreasuryTransfer? transfer = null;
-            foreach (var id in new[] { request.InstructionId, request.KoreId, request.EndToEndId, request.Uetr })
-            {
-                if (string.IsNullOrWhiteSpace(id)) continue;
-                transfer = await _treasuryTransferService.GetTransferAsync(id.Trim());
-                if (transfer is not null) break;
-            }
-            var isTerminal = TerminalRtnClasses.Contains(rtnClass);
-            if (transfer is null)
-            {
-                await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Unmatched", new
-                {
-                    request.BankCode, request.BankId, request.NodeId, rtnClass,
-                    request.InstructionId, request.EndToEndId, request.Uetr,
-                    request.UpstreamDigest, correlationId, timestamp = DateTime.UtcNow
-                });
-                // Evidence is bank truth even when we cannot correlate it — record
-                // it as unmatched rather than silently dropping; a terminal class
-                // on an unknown transfer is reported NOT_FOUND, never completed.
-                return isTerminal
-                    ? NotFound(new { error = "Transfer not found", correlationId })
-                    : Accepted(new { recorded = true, transferMatched = false, correlationId });
-            }
-            // Two-ACK contract — anchored independently so authorization to
-            // release can never be conflated with proof of beneficiary credit:
-            //   POSTING_ACCEPTED / EARLY_ACK (non-terminal) = ACK_POSTING_ACCEPTED:
-            //     the bank agent node accepted the posting instruction (pacs.002
-            //     ACCP/ACSC/ACSP/ACWC/ACWP). Permits escrow release. Says nothing
-            //     about beneficiary credit.
-            //   CREDIT_EVIDENCE (terminal) = ACK_BENEFICIARY_CREDITED: final bank
-            //     evidence (MT910/camt.054/core-ledger). Closes the escrow
-            //     settlement via ConfirmBeneficiaryCreditAsync.
-            var earlyAckRelease = (KoreNet.API.Models.EarlyAckReleaseResult?)null;
-            var finalityProjection = (RtnFinalityProjectionResult?)null;
-            string? ledgerPostingError = null;
-            if (rtnClass == "POSTING_ACCEPTED" || rtnClass == "EARLY_ACK")
-            {
-                var bankId = request.BankId ?? request.BankCode;
-                await _treasuryTransferService.RecordPostingAcceptanceAsync(
-                    transfer.TransferId, request.KoreId, request.Uetr,
-                    request.NodeId, request.ProviderReference, request.UpstreamDigest,
-                    bankId: bankId);
-                // ledger_finality.transactions INITIATED -> ACKNOWLEDGED. Fail-soft:
-                // the anchor above is bank truth; a projection failure must never
-                // bounce the evidence.
-                try
-                {
-                    await _ledgerPostings.RecordPostingAcceptanceAsync(
-                        transfer, request.KoreId, request.Uetr,
-                        request.NodeId, bankId);
-                }
-                catch (Exception lpEx)
-                {
-                    ledgerPostingError = lpEx.Message;
-                    _logger.LogError(lpEx,
-                        "Ledger finality ACKNOWLEDGED transition failed for transfer {TransferId}; anchor already recorded",
-                        transfer.TransferId);
-                }
-                // Project the anchored ACK into payment_finalities. Fail-soft:
-                // the ACK is bank truth and is already anchored — a projection
-                // failure must never bounce the callback or drop the anchor.
-                try
-                {
-                    finalityProjection = await _rtnFinalityProjection.ProjectPostingAcceptanceAsync(
-                        BuildProjectionInput(request, transfer, rtnClass));
-                }
-                catch (Exception projEx)
-                {
-                    _logger.LogError(projEx,
-                        "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
-                        transfer.TransferId, request.Uetr);
-                }
-                // Auto-release: the acceptance anchor this call just recorded is
-                // the gate ExecuteMultisigReleaseAsync consumes (ACK_POSTING_ACCEPTED
-                // + dual sign-off + releasable status + on-chain lock). A refusal
-                // never fails the callback — the ACK is recorded regardless and
-                // the refusal is surfaced in the response.
-                if (!string.IsNullOrWhiteSpace(request.Uetr))
-                {
-                    earlyAckRelease = await _escrowSettlementService.ReleaseOnEarlyAckAsync(
-                        request.Uetr,
-                        new KoreNet.API.Models.PostingAcceptanceAck
-                        {
-                            Uetr = request.Uetr,
-                            InstructionId = request.InstructionId ?? string.Empty,
-                            NodeId = request.NodeId ?? string.Empty,
-                            BankCode = bankId ?? string.Empty,
-                            AcceptanceReference = request.ProviderReference ?? string.Empty,
-                            UpstreamDigest = request.UpstreamDigest ?? string.Empty,
-                            AcceptedAt = DateTime.UtcNow
-                        });
-                }
-            }
-            else if (isTerminal)
-            {
-                var target = rtnClass == "CREDIT_EVIDENCE"
-                    ? Fabric.Data.Data.Models.TransferStatus.Completed
-                    : Fabric.Data.Data.Models.TransferStatus.Failed;
-                transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
-                    transfer.TransferId, target,
-                    request.ProviderReference ?? request.UpstreamDigest,
-                    rtnClass == "REJECTION" ? (request.ErrorMessage ?? "bank rejection observed at RTN") : null);
-                if (rtnClass == "CREDIT_EVIDENCE")
-                {
-                    await _treasuryTransferService.RecordBeneficiaryCreditAsync(
-                        transfer.TransferId, request.KoreId, request.Uetr,
-                        request.ProviderReference, request.UpstreamDigest);
-                    if (!string.IsNullOrWhiteSpace(request.Uetr))
-                    {
-                        await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
-                            request.Uetr, request.ProviderReference, request.UpstreamDigest);
-                    }
-                    try
-                    {
-                        finalityProjection = await _rtnFinalityProjection.ProjectBeneficiaryCreditAsync(
-                            BuildProjectionInput(request, transfer, rtnClass));
-                    }
-                    catch (Exception projEx)
-                    {
-                        _logger.LogError(projEx,
-                            "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
-                            transfer.TransferId, request.Uetr);
-                    }
-                    // DEFECT-20261027 fix — settlement legs on bank CREDIT_EVIDENCE:
-                    // close the in-transit nostro position and mark the nostro leg
-                    // SETTLED. Fail-soft (the anchor is bank truth) but the failure
-                    // is surfaced in the response so ops sees the posting gap.
-                    try
-                    {
-                        await _ledgerPostings.PostSettlementLegsAsync(
-                            transfer, request.KoreId, request.Uetr,
-                            request.ProviderReference, request.UpstreamDigest);
-                    }
-                    catch (Exception lpEx)
-                    {
-                        ledgerPostingError = lpEx.Message;
-                        _logger.LogCritical(lpEx,
-                            "Settlement legs failed for transfer {TransferId} uetr {Uetr} after CREDIT_EVIDENCE; anchor recorded, posting requires remediation",
-                            transfer.TransferId, request.Uetr);
-                    }
-                }
-                else if (rtnClass == "REJECTION")
-                {
-                    // DEFECT-20261027 fix — reversal on bank rejection: restore the
-                    // vault and close the nostro leg REVERSED. Fail-soft as above.
-                    try
-                    {
-                        await _ledgerPostings.PostReversalLegsAsync(
-                            transfer, request.ErrorMessage ?? "bank rejection observed at RTN",
-                            rejected: true);
-                    }
-                    catch (Exception lpEx)
-                    {
-                        ledgerPostingError = lpEx.Message;
-                        _logger.LogCritical(lpEx,
-                            "Reversal legs failed for transfer {TransferId} after REJECTION; funding requires manual reconciliation",
-                            transfer.TransferId);
-                    }
-                }
-            }
-            await _auditTrail.LogAsync("SettlementCallback_RtnEvidence", new
-            {
-                transferId = transfer.TransferId,
-                request.BankCode, request.BankId, request.NodeId, rtnClass,
-                request.ClassificationBasis,
-                request.InstructionId, request.EndToEndId, request.Uetr,
-                request.Amount, request.Currency,
-                request.ProviderReference, request.UpstreamDigest,
-                ledgerPostingError,
-                finality = finalityProjection is null ? (object?)null : new
-                {
-                    finalityProjection.KoreId,
-                    finalityProjection.FinalState,
-                    finalityProjection.Transitions,
-                    finalityProjection.BlockReason
-                },
-                correlationId, timestamp = DateTime.UtcNow
-            });
-            await _hubContext.Clients.Group($"vault:{transfer.FromVaultId}").SendAsync("SettlementStatusUpdate", new
-            {
-                transferId = transfer.TransferId,
-                vaultId = transfer.FromVaultId,
-                status = transfer.Status,
-                rtnClass,
-                uetr = request.Uetr,
-                bank = request.BankCode,
-                timestamp = DateTime.UtcNow
-            });
-            return Ok(new
-            {
-                success = true,
-                transferId = transfer.TransferId,
-                rtnClass,
-                status = transfer.Status,
-                correlationId,
-                ledgerPostingError,
-                escrowRelease = earlyAckRelease is null ? (object?)null : new
-                {
-                    released = earlyAckRelease.Released,
-                    escrowId = earlyAckRelease.EscrowId,
-                    reason = earlyAckRelease.Reason
-                },
-                finality = finalityProjection is null ? (object?)null : new
-                {
-                    finalityProjection.EntityFound,
-                    finalityProjection.Projected,
-                    finalityProjection.FinalState,
-                    finalityProjection.Transitions,
-                    finalityProjection.BlockReason
-                }
-            });
-        }
-        /// <summary>
-        /// Maps the anchored RTN evidence onto the finality-projection input.
-        /// Every value was observed at the bank node — nothing is minted here.
-        /// </summary>
-        private static RtnFinalityProjectionInput BuildProjectionInput(
-            RtnEvidenceCallbackRequest request,
-            global::Fabric.Data.Data.Models.TreasuryTransfer transfer,
-            string rtnClass) => new()
-            {
-                KoreId = request.KoreId,
-                Uetr = request.Uetr,
-                InstructionId = request.InstructionId,
-                EndToEndId = request.EndToEndId,
-                TransferId = transfer.TransferId,
-                ProviderReference = request.ProviderReference,
-                UpstreamDigest = request.UpstreamDigest,
-                BankCode = request.BankCode ?? request.BankId,
-                NodeId = request.NodeId,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                RtnClass = rtnClass,
-                CorrelationId = request.CorrelationId,
-                ObservedAt = DateTime.TryParse(request.ObservedAt, out var observed)
-                    ? observed
-                    : DateTime.UtcNow
-            };
-        /// <summary>RTN classes the bank-agent may report; anything else is rejected rather than persisted.</summary>
-        private static readonly HashSet<string> AcceptedRtnClasses = new(StringComparer.Ordinal)
-        {
-            "POSTING_ACCEPTED", "EARLY_ACK", "CREDIT_EVIDENCE", "DEBIT_ADVICE", "REJECTION", "STATUS_UPDATE"
-        };
-        /// <summary>Classes permitted to move a transfer's terminal status.</summary>
-        private static readonly HashSet<string> TerminalRtnClasses = new(StringComparer.Ordinal)
-        {
-            "CREDIT_EVIDENCE", "REJECTION"
-        };
+/* Inline RTN evidence action removed: superseded by the canonical implementation in
+           SettlementCallbacksController.RtnEvidence.cs (merge/rtn-main-8621 duplication). */
     }
     public class LogicAppsCallbackRequest
     {
@@ -590,25 +328,6 @@ namespace KoreNet.API.Controllers
         public object SwiftResponse { get; set; }
         public string Timestamp { get; set; }
     }
-    /// <summary>Typed evidence envelope posted by a Rail Termination Node (bank-agent).</summary>
-    public sealed class RtnEvidenceCallbackRequest
-    {
-        public string RtnClass { get; set; } = string.Empty;
-        public string? ClassificationBasis { get; set; }
-        public string? BankId { get; set; }
-        public string? BankCode { get; set; }
-        public string? BankSlug { get; set; }
-        public string? NodeId { get; set; }
-        public string? InstructionId { get; set; }
-        public string? EndToEndId { get; set; }
-        public string? Uetr { get; set; }
-        public string? KoreId { get; set; }
-        public string? ProviderReference { get; set; }
-        public decimal? Amount { get; set; }
-        public string? Currency { get; set; }
-        public string? ObservedAt { get; set; }
-        public string? UpstreamDigest { get; set; }
-        public string? CorrelationId { get; set; }
-        public string? ErrorMessage { get; set; }
-    }
+/* RtnEvidenceCallbackRequest removed: canonical envelope lives in KoreNet.API.Models (RtnEvidenceModels.cs). */
+
 }

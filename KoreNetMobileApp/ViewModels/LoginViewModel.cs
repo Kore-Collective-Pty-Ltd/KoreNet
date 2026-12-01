@@ -4,7 +4,7 @@ using KoreNetMobileApp.Services;
 
 namespace KoreNetMobileApp.ViewModels;
 
-/// <summary>Authentication screen — KoreID sign-in against the backend token endpoint.</summary>
+/// <summary>Authentication screen — Microsoft 365 (Entra) or KoreID sign-in.</summary>
 public partial class LoginViewModel : ObservableObject
 {
     private readonly IAuthenticationService _auth;
@@ -20,6 +20,46 @@ public partial class LoginViewModel : ObservableObject
     [ObservableProperty] private string _password = string.Empty;
     [ObservableProperty] private string _errorMessage = string.Empty;
     [ObservableProperty] private bool _isBusy;
+
+    public bool IsMicrosoftSignInAvailable => _auth.IsMicrosoftSignInAvailable;
+
+    [RelayCommand]
+    private async Task LoginWithMicrosoftAsync()
+    {
+        if (IsBusy) return;
+        ErrorMessage = string.Empty;
+        try
+        {
+            IsBusy = true;
+            var session = await _auth.LoginWithMicrosoftAsync();
+            if (session is null)
+            {
+                ErrorMessage = "Microsoft 365 sign-in was cancelled or not authorised for KoreNet.";
+                return;
+            }
+            OnSignedIn();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Microsoft 365 sign-in unavailable: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void OnSignedIn()
+    {
+        // Device enrolment: exchanges the fresh session for a device-bound
+        // LICK key. Best-effort — a failure must not block sign-in; signed
+        // operations simply keep failing closed until a successful enrol.
+        _ = TryEnrollDeviceAsync();
+
+        // Swap the root window to the authenticated shell.
+        if (Application.Current?.Windows.Count > 0)
+            Application.Current.Windows[0].Page = _services.GetRequiredService<AppShell>();
+    }
 
     [RelayCommand]
     private async Task LoginAsync()
@@ -43,14 +83,7 @@ public partial class LoginViewModel : ObservableObject
                 return;
             }
 
-            // Device enrolment: exchanges the fresh session for a device-bound
-            // LICK key. Best-effort — a failure must not block sign-in; signed
-            // operations simply keep failing closed until a successful enrol.
-            _ = TryEnrollDeviceAsync();
-
-            // Swap the root window to the authenticated shell.
-            if (Application.Current?.Windows.Count > 0)
-                Application.Current.Windows[0].Page = _services.GetRequiredService<AppShell>();
+            OnSignedIn();
         }
         catch (Exception ex)
         {

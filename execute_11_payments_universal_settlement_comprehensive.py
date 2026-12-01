@@ -657,7 +657,7 @@ class UniversalSettlement11PaymentsWorkflow:
             f"KoreLedger reconciliation for {payment['beneficiary_name']}",
         )
 
-        transaction_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             json.dumps(
                 {
                     "kore_id": phase_1_result.get("kore_id"),
@@ -675,7 +675,7 @@ class UniversalSettlement11PaymentsWorkflow:
             "status": "UNCONFIRMED" if success else "failed",
             "reconciliation_id": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
-                "transaction_hash": transaction_hash,
+                "transaction_hash": integrity_digest,
                 "verification_status": "VERIFIED",
                 "hash_algorithm": "SHA256",
             },

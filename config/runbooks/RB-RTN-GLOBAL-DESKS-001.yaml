@@ -276,8 +276,62 @@ bankSidePending: >-
   runbooks. Same posture as all sibling desks.
 
 flags:
-  - "BNI BIC conflict (BNINIDJA vs BRINIDJA) — deployed per registry; owner confirmation pending"
-  - "Regional placement assumptions: LGT->westeurope, dev-bank-maldives/idbi->sea-southeastasia, global-bank-commerce/hamilton-reserve->eastus"
+  - >-
+    BNI BIC RESOLVED 2026-11-28 (ISO 9362 lookup): BNINIDJA is correct —
+    PT Bank Negara Indonesia (Persero) Tbk, Jakarta, LEI 549300HZ8J3MLVXQ8F85,
+    active on Swift. BRINIDJA is Bank Rakyat Indonesia — a DIFFERENT bank.
+    No action; desk remains bound BNINIDJA.
+  - >-
+    PLACEMENTS RESOLVED 2026-11-28 (owner decision: westeurope): desks
+    migrated live — dev-bank-maldives (bank-dmadmvmv) + idbi (bank-ibklinbb)
+    FROM southeastasia, global-bank-commerce (bank-gbclagag) +
+    hamilton-reserve (bank-hamrkn22) FROM eastus, all TO
+    aks-korenet-banks-westeurope; secrets copied cross-cluster, deployments
+    recreated bank-agent-node:1.1.7, all verified 1/1; source namespaces
+    deleted; Service Bus subscriptions are global on rail-events
+    (korenet-servicebus/korenetprod) so no SB change needed; LGT was already
+    westeurope.
+  - >-
+    OWNER DECISIONS 2026-11-28 — BIC/entity resolutions:
+    (1) ubank: KEEP UBANZAJJ live binding (owner decision; African Bank 2022
+    absorption noted, no rebind). (2) ithala: entity licensing CONFIRMED by
+    owner — ITHLZAJJ binding stands. (3) barclays: BARCGB22 canonical
+    (Barclays Bank PLC head office) — registry pairingId corrected
+    BUKBGB22->BARCGB22, korenet-ns pairing manifest IDs rewritten, live envs
+    were already BARCGB22 (ukwest + korenet-ns). (4) goldman-sachs: GOLDUS33
+    canonical (ISO 9362 lookup — Goldman Sachs & Co. LLC head office, Swift
+    GPI live member; GSLTUS33 rejected) — registry bic+pairingId corrected,
+    korenet-ns pairing manifest rewritten, eastus desk env patched and
+    namespace renamed bank-gsltus33->bank-goldus33 (1/1 verified, old ns
+    deleted); config/banks/goldman-sachs.yaml already recorded GOLDUS33.
+    (5) morgan-stanley: MSNYUS33 canonical (ISO 9362 — Morgan Stanley & Co.
+    LLC head office, GPI member; MSBKUS5W = Morgan Stanley Bank N.A. Salt
+    Lake City, valid but not the member entity) — same remediation applied,
+    namespace renamed bank-msbkus5w->bank-msnyus33 (1/1 verified).
+    (6) revolut: REVONL22 KEEP — registry member is jurisdiction NL = Revolut
+    Bank UAB Netherlands branch (TIPS participant); REVOGB21 is Revolut Ltd
+    UK — a distinct entity with its own onboarding runbook
+    (RB-ONBOARD-REVOGB21-001); both valid, no change.
+    (7) BNI: BNINIDJA confirmed correct (see BNI flag) — BRINIDJA is a
+    different bank (BRI). (8) Eswatini: KEEP BOTH — SBICSZMX = Standard Bank
+    Eswatini Limited (member, Swift-connected, LEI 2549000IV408A4RRND84);
+    SBSWSZMB = Swaziland Building Society — a different institution; the
+    sbsw desk is not a duplicate.
+  - >-
+    OWNER DECISIONS 2026-11-28 — infra/operations:
+    (9) eastus desks node pool FORMALIZED in terraform:
+    Infrastructure/banks/terraform/adhoc-clusters/eastus/main.tf codifies
+    the desks user pool (Standard_D2s_v6 x1, maxPods 30, label
+    korenet.io/pool=desks) with import instructions — aks-korenet-banks-eastus
+    is ad-hoc (not module-managed; pools nodepool1/desks vs module
+    systempool/banks). (10) TD VALIDITY LOOKUP: TDOMUS33 = The
+    Toronto-Dominion Bank US head-office BIC (GPI live member, LEI
+    PT3QB789TSUIDF371261) — the valid USETTL member binding, matching
+    registry; TDOMCATT = TD Canada head-office BIC, valid but a distinct
+    corridor entity. SPLIT-CONSUMER ENDED: created tdomcatt-ledger-sync on
+    rail-events, repointed canadacentral bank-tdomcatt/td-bank-agent-node AND
+    korenet-ns td-bank-agent-node (TDOMCATT pairing chain) to it;
+    td-bank-ledger-sync is now single-consumer for the TDOMUS33 member desk.
   - "deutsche-bank-deutdedb is a distinct legal-entity desk (DEUTDEDB) alongside DEUTDEFF"
   - "hsbc (MIDLGB22) desk is distinct from hsbc-uk (HBUKGB4B) member desk"
   - >-
@@ -291,11 +345,37 @@ flags:
     (Lloyds BIC mislabel from corridor stubs) — patched to DISCZAJJ and
     corridor mislabel remediation in progress. Generator scripts
     (generate_usettl_member_packs.py, gen_usettl_bank_pdfs*.py) updated so
-    regeneration won't reintroduce drift. STILL OPEN (unverified either
-    side, bank confirmation required): postbank (POSCZAJJ vs POSKZAJJ vs
-    corrupt SBZAZAJP), ubank (UBANZAJJ vs real YOUBZAJJ; uBank absorbed by
-    African Bank 2022), ithala (ITHLZAJJ vs ITHAZAJJ; entity may be
-    unlicensed). Entity-binding decisions still open: barclays
+    regeneration won't reintroduce drift. WAVE-2 REMEDIATION 2026-11-27
+    (PR #8663 + live sweep): postbank POSCZAJJ, ubank UBANZAJJ, ithala
+    ITHLZAJJ canonicalized in registry/config (SBZAZAJP was postbank-corrupt,
+    not a SARB alias); rail_dispatcher gained POSCZAJJ->postbank. Live
+    akskoreneet/korenet swept: bidvest-agent-node + edge-bidvest env
+    BIDVZAJJ->BIDBZAJJ, edge-discovery env LOYDZA2X->DISCZAJJ (missed in
+    wave-1), postbank-agent-node empty BIC -> POSCZAJJ; bidvest-pairing-
+    manifest secret, korenet-payroll-pairing CM and regional-edge-nginx-sa
+    bidvest.conf patched; all 11 ZA pairing manifests verified canonical;
+    full CM/Secret rescan for 13 stale-BIC patterns clean. STILL OPEN
+    (unverified either side, bank confirmation required): postbank
+    POSKZAJJ RESOLVED 2026-11-27 (owner decision): Postbank has no
+    independent SWIFT BIC — official channels settle via Standard Bank
+    SBZAZAJJ; third-party directory lists own BIC POSKZAJJ (Pretoria).
+    Owner selected POSKZAJJ. Applied live: korenet/postbank-agent-node +
+    bank-posczajj postbank-agent-node/korenet-edge-bank-agent env
+    POSCZAJJ->POSKZAJJ; postbank-pairing-manifest secret created
+    (BAP-POSKZAJJ-KORE-PAYROLL-001) and KORENET_PAIRING_MANIFEST wiring
+    added — postbank was the only member desk without a KSSCP binding.
+    Registry/rail_dispatcher/institutions.json updated (follow-up PR).
+    NAMESPACE RENAMED 2026-11-27 (owner instruction): bank-posczajj ->
+    bank-poskzajj on southafricanorth — korenet-edge helm release
+    reinstalled (chart 7.7.8, same user values, swiftBic=POSKZAJJ), all 4
+    edge deployments 2/2 + postbank-agent-node 1/1 verified; new Entra
+    federated credential fc-edge-postbank-poskzajj added to managed
+    identity id-edge-postbank-observer (workload-identity subject is
+    namespace-scoped — required for edge-node SQL token); old ns deleted.
+    STILL OPEN (unverified either side, bank confirmation required):
+    ubank UBANZAJJ-vs-YOUBZAJJ lineage note (uBank absorbed by African
+    Bank 2022 — live desk runs UBANZAJJ), ithala entity licensing.
+    Entity-binding decisions still open: barclays
     BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
     morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
     second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni

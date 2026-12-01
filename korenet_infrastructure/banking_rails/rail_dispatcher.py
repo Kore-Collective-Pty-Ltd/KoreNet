@@ -60,6 +60,8 @@ from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
 from .agent_node_connector import AgentNodeConnector, agent_node_url_for
+from .barclays_connector import BarclaysConnector
+from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -117,7 +119,11 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Standard Bank of South Africa",
         "branch": "051001",
         "connector": "StandardBankConnector",
-        "status": "SOVEREIGN_CONNECTED",
+        # Static registry label only — live status comes from
+        # connector.connectivity_status after connect(). Must never claim
+        # SOVEREIGN_CONNECTED here: that status is only truthful after auth
+        # and health actually verified.
+        "status": "INTEGRATION_READY",
         "agent_node_slug": "standardbank",
         "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
         # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
@@ -545,29 +551,97 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
 
-        # Initialize Barclays (GB) — staged transactions terminate at the
-        # in-cluster barclays-agent-node (RTN). The escrow debtor BIC BUKBGB22
-        # resolves here; the node itself reports BARCGB22, so the connector's
-        # identity BIC is BARCGB22 and both keys resolve to it.
+        # Initialize Barclays (GB). The direct API-key rail is primary under
+        # direct/hybrid transport; the in-cluster barclays-agent-node remains
+        # the explicit agent-node transport and hybrid fallback. The escrow
+        # debtor BIC BUKBGB22 aliases to the selected connector.
         barclays_creds = _resolve_bank_credentials("BARCGB22", credentials)
         barclays_creds.setdefault("agent_node_url", agent_node_url_for("barclays"))
-        barclays_connector = _safe_construct(
-            lambda: AgentNodeConnector(
-                bank_name="Barclays Bank",
-                bic="BARCGB22",
-                rail_type=BankingRailType.SWIFT_PACS008,
-                agent_node_url=barclays_creds["agent_node_url"],
-            ),
-            "Barclays Bank",
-        )
+
+        def _barclays_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Barclays Bank",
+                    bic="BARCGB22",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=barclays_creds["agent_node_url"],
+                ),
+                "Barclays Bank",
+            )
+
+        if transport == "agent-node":
+            barclays_connector = _barclays_agent_node()
+        else:
+            barclays_connector = _safe_construct(
+                lambda: BarclaysConnector(rail_type=BankingRailType.CHAPS),
+                "Barclays Bank",
+            )
         barclays_connected = (
             _safe_connect(barclays_connector, barclays_creds, "Barclays Bank")
             if barclays_connector is not None
             else False
         )
+        if transport == "hybrid" and not barclays_connected:
+            _barclays_node = _barclays_agent_node()
+            _barclays_node_connected = (
+                _safe_connect(_barclays_node, barclays_creds, "Barclays Bank")
+                if _barclays_node is not None
+                else False
+            )
+            if _barclays_node_connected:
+                barclays_connector = _barclays_node
+                barclays_connected = True
         _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
         if barclays_connector is not None:
             self._connectors["BUKBGB22"] = barclays_connector
+
+        # Initialize Deutsche Bank (DE). The API-key rail is primary for the
+        # held API credential; deutsche-bank-agent-node remains the explicit
+        # agent-node transport and hybrid fallback.
+        deutsche_creds = dict(credentials)
+        deutsche_creds.setdefault("agent_node_url", agent_node_url_for("deutsche-bank"))
+
+        def _deutsche_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Deutsche Bank",
+                    bic="DEUTDEFF",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=deutsche_creds["agent_node_url"],
+                    validation_profile="obu",
+                ),
+                "Deutsche Bank",
+            )
+
+        if transport == "agent-node":
+            deutsche_connector = _deutsche_agent_node()
+        else:
+            deutsche_connector = _safe_construct(
+                lambda: DeutscheBankConnector(rail_type=BankingRailType.SEPA_SCT),
+                "Deutsche Bank",
+            )
+        deutsche_connected = (
+            _safe_connect(deutsche_connector, deutsche_creds, "Deutsche Bank")
+            if deutsche_connector is not None
+            else False
+        )
+        if transport == "hybrid" and not deutsche_connected:
+            _deutsche_node = _deutsche_agent_node()
+            _deutsche_node_connected = (
+                _safe_connect(_deutsche_node, deutsche_creds, "Deutsche Bank")
+                if _deutsche_node is not None
+                else False
+            )
+            if _deutsche_node_connected:
+                deutsche_connector = _deutsche_node
+                deutsche_connected = True
+        _register(
+            "DEUTDEFF",
+            deutsche_connector,
+            deutsche_connected,
+            "Deutsche Bank",
+            country="DE",
+        )
 
         # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
         # the in-cluster modhumoti-agent-node (RTN). Registered as destination
@@ -609,8 +683,8 @@ class RailDispatcher:
             "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
             "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
-            "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
-            "UBANZAJJ": "ubank",
+            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
             # Uganda
             "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
             "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
@@ -742,6 +816,14 @@ class RailDispatcher:
                 # ABN AMRO: EBICS (H005) channel + Business Account API
                 # fallback; inherits SWIFT gpi dispatch otherwise.
                 intl_factory = lambda: ABNAmroConnector()
+            elif intl_bic == "BARCGB2LXXX":
+                intl_factory = lambda: BarclaysConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif intl_bic == "DEUTDEFFXXX":
+                intl_factory = lambda: DeutscheBankConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
             elif dedicated_cls is not None:
                 intl_factory = lambda cls=dedicated_cls: cls(
                     rail_type=BankingRailType.FEDWIRE
@@ -923,6 +1005,40 @@ class RailDispatcher:
                         "connected": True,
                         "status": getattr(_t, "connectivity_status", "CONNECTED"),
                         "aliasedTo": _target,
+                    }
+
+        # Reverse shadow fix: for SA banks the 8-char registry key holds the
+        # generic SARailConnector while the dedicated bank connector
+        # (FNBConnector/ABSAConnector/InvestecConnector — real
+        # paymentExecution/RTC/ISO20022 surfaces) sits under the 11-char key.
+        # dispatch_payment resolves the exact 8-char key first, so the generic
+        # connector shadowed the real one (FIRNZAJJ dispatches went to the
+        # PASA node-desk submit endpoint and 404'd instead of reaching
+        # FNBConnector). Promote the dedicated connector to the 8-char key
+        # when it is connected and the current occupant is the generic SA
+        # rail connector. Agent-node/hybrid transports are unaffected: their
+        # occupant is AgentNodeConnector, not SARailConnector.
+        for _short, _long in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            _dedicated = self._connectors.get(_long)
+            _current = self._connectors.get(_short)
+            if (
+                _dedicated is not None
+                and getattr(_dedicated, "connected", False)
+                and isinstance(_current, SARailConnector)
+            ):
+                self._connectors[_short] = _dedicated
+                if _short in results:
+                    results[_short] = {
+                        "bank": results[_short].get("bank", _short),
+                        "connected": True,
+                        "status": getattr(
+                            _dedicated, "connectivity_status", "CONNECTED"
+                        ),
+                        "promotedFrom": _long,
                     }
 
         self._initialized = True

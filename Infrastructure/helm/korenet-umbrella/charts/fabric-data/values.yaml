@@ -91,6 +91,8 @@ ledgerIngress:
     - fabric.korenet.cloud
     - fabric-data.korenet.cloud
 env:
+  - name: BITCOIN_SERVICE_URL
+    value: http://bitcoinservice.korenet.svc:80
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

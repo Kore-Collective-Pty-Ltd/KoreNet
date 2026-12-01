@@ -6,6 +6,12 @@ For bank-side IP whitelisting (S2S / SFTP / FileAct / API channels).
 AKS fleet outbound mode: Azure Load Balancer — IPs below are the resolved
 public egress addresses per cluster.
 
+## Dedicated edge nodes (per-bank corridors)
+
+| Node | Egress IP | Region | Corridor |
+|---|---|---|---|
+| vm-edge-standardbank-southafricanorth | 4.221.90.15 | South Africa North | Standard Bank (H2H ISO 20022 + open banking) — provisioned 2026-11-25 |
+
 ## South Africa North (primary banking region)
 
 | Cluster | Egress IP |

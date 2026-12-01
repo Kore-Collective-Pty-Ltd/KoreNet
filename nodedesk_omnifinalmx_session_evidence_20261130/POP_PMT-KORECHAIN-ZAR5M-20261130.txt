@@ -1,0 +1,25 @@
+KORENET NODE DESK - PROOF OF PAYMENT
+=================================================
+Generated      : 2026-11-30T14:18:23.530565+00:00Z
+Crossing ID    : XNG-MX3COUIN-A9A1ACFD
+Reference      : PMT-KORECHAIN-ZAR5M-20261130
+Status         : SETTLED
+Rail           : rtn (ISO 20022) / unified settlement
+UETR           : 5186f5a2-08c3-4c70-b55e-a84c62878de0
+Message ID     : PACS008-20261130-C24976B4
+Match leg      : PMT-KORECHAIN-ZAR5M-20261130-RTNLEG
+Settlement ref : SETTLE-PMT-KORECHAIN-ZAR5M-RTN-20261130
+
+AMOUNT         : ZAR 5,000,000.00
+
+DEBIT
+  Member       : investec
+  Account      : SOV-FIRNZAJJ-NOSTRO-ZAR
+
+CREDIT
+  Member       : fnb
+  Account      : 63193784006
+  Name         : KORE CHAIN (PTY) LTD
+
+Remittance     : ZAR 5M onward credit - FNB nostro to KORE CHAIN (PTY) LTD FNB 63193784006 branch 201209
+Provenance     : LOCAL_IMPLEMENTATION (fabricated: false)

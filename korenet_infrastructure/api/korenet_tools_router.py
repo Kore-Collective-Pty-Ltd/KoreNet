@@ -273,6 +273,7 @@ async def get_exception_summary(request: Request) -> dict[str, Any]:
                MIN(created_at) AS oldest_at, MAX(created_at) AS newest_at
         FROM settlement_transactions
         WHERE LOWER(status) IN ({exception_in})
+          AND reconciled_at IS NULL
         GROUP BY status
         ORDER BY count DESC
     """

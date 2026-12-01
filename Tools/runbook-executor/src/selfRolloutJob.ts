@@ -25,7 +25,7 @@ acquire_lease() {
   while [ "$(date +%s)" -lt "$deadline" ]; do
     current="$(kubectl -n "$TARGET_NAMESPACE" get lease "$LEASE_NAME" -o jsonpath='{.spec.holderIdentity}' 2>/dev/null || true)"
     if [ -z "$current" ]; then
-      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.%6NZ)"
       if printf '{"apiVersion":"coordination.k8s.io/v1","kind":"Lease","metadata":{"name":"%s","namespace":"%s"},"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$LEASE_NAME" "$TARGET_NAMESPACE" "$DEPLOY_LOCK_HOLDER" "$now" | kubectl create -f - >/dev/null 2>&1; then
         return 0
       fi
@@ -43,7 +43,7 @@ acquire_lease() {
       renew_epoch="$(date -u -d "$renew" +%s 2>/dev/null || echo 0)"
     fi
     if [ $(( $(date -u +%s) - renew_epoch )) -ge "$duration" ]; then
-      now="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+      now="$(date -u +%Y-%m-%dT%H:%M:%S.%6NZ)"
       if kubectl -n "$TARGET_NAMESPACE" patch lease "$LEASE_NAME" --type=merge -p "$(printf '{"spec":{"holderIdentity":"%s","leaseDurationSeconds":600,"renewTime":"%s"}}' "$DEPLOY_LOCK_HOLDER" "$now")" >/dev/null 2>&1; then
         return 0
       fi

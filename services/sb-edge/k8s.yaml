@@ -1,0 +1,107 @@
+# Standard Bank sovereign edge - egress relay for SB-bound traffic.
+# Runs in bank-sbzazajj on aks-korenet-banks-southafricanorth so upstream
+# traffic leaves with the banks-cluster egress identity the bank has admitted
+# (102.133.202.254, documented in the 2026-11-08 H2H enablement pack).
+# Conduit only - never fabricates, never retries payment traffic.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-edge
+  namespace: bank-sbzazajj
+  labels:
+    app: sb-edge
+    version: "1.0.0"
+    layer: integrations
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: sb-edge
+  template:
+    metadata:
+      labels:
+        app: sb-edge
+        version: "1.0.0"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sb-edge
+          image: korenetsacr.azurecr.io/sb-edge:1.0.0
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              if [ -f /tls/tls.crt ]; then
+              exec uvicorn app:app --host 0.0.0.0 --port 8443
+              --ssl-certfile /tls/tls.crt --ssl-keyfile /tls/tls.key;
+              else exec uvicorn app:app --host 0.0.0.0 --port 8080; fi
+          ports:
+            - containerPort: 8080
+            - containerPort: 8443
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 300m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: tls
+              mountPath: /tls
+              readOnly: true
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+        - name: tls
+          secret:
+            secretName: sb-edge-tls
+            optional: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sb-edge
+  namespace: bank-sbzazajj
+  labels:
+    app: sb-edge
+spec:
+  type: ClusterIP
+  selector:
+    app: sb-edge
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080

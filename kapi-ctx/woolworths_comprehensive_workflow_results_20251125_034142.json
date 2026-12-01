@@ -1,9 +1,0 @@
-{
-  "kip_resync": null,
-  "settlement": null,
-  "ull_broadcast": null,
-  "release_workflow": {
-    "operationId": "REL-af84f2f812f74924907d3334e8260e68",
-    "status": "QUEUED"
-  }
-}

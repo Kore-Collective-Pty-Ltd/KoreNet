@@ -13,8 +13,13 @@ namespace Common.Fabric.Genesis.Persistence
         public GenesisActivationDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<GenesisActivationDbContext>();
+            var connectionString =
+                Environment.GetEnvironmentVariable("GENESIS_ACTIVATION_DB_CONNECTION")
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? "Server=localhost;Database=GenesisActivationDesignTime;Integrated Security=True;Encrypt=False";
             optionsBuilder.UseSqlServer(
-                "Server=localhost;Database=GenesisActivationDesignTime;Integrated Security=True;Encrypt=False",
+                connectionString,
                 sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "posting_core"));
             return new GenesisActivationDbContext(optionsBuilder.Options);
         }

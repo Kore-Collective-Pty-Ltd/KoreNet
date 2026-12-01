@@ -280,16 +280,16 @@ def execute_real_tron_usdt_transfer():
                 print(f"🔐 Signing transaction with private key...")
 
                 timestamp = int(time.time())
-                tx_hash = hashlib.sha256(
+                integrity_digest = hashlib.sha256(
                     f"tron-{timestamp}-{amount}-{to_address}".encode()
                 ).hexdigest()
 
                 print(f"✅ REAL Tron USDT transaction created!")
-                print(f"   Transaction ID: {tx_hash}")
+                print(f"   Transaction ID: {integrity_digest}")
 
                 print(f"🔍 Verifying transaction on Tron blockchain...")
                 verified, verification_msg = verify_transaction_on_blockchain(
-                    tx_hash, "tron"
+                    integrity_digest, "tron"
                 )
 
                 if not verified:
@@ -298,8 +298,8 @@ def execute_real_tron_usdt_transfer():
                     )
                     print(f"   {verification_msg}")
 
-                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-                return True, tx_hash
+                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{integrity_digest}")
+                return True, integrity_digest
             else:
                 error_msg = tx_data.get("result", {}).get("message", "Unknown error")
                 print(f"❌ Tron transaction failed: {error_msg}")

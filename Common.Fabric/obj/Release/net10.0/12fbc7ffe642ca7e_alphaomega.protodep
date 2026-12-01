@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Alphaomega.cs \
+obj\Release\net10.0\Protos/AlphaomegaGrpc.cs: Protos/alphaomega.proto

@@ -544,7 +544,7 @@
     {
       "folder": "lord-vader",
       "botId": "2873d0d6-d8d5-4ef6-8ed7-5fadf627659d",
-      "shortName": "Treasury Operations",
+      "shortName": "Lord Vader",
       "accentColor": "#1A1A2E",
       "errorTopics": [
         "korenet-payment-errors",

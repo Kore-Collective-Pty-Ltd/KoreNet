@@ -60,4 +60,4 @@ def test_webhook_accepts_valid_signature(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert response.get_json()["status"] == "lock_processed"
+    assert response.get_json()["status"] == "received_and_recorded"

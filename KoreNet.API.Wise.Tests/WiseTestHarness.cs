@@ -185,6 +185,7 @@ public sealed class RecordingBus : IMessageBus
 
     public Task<T?> RequestAsync<T>(string topic, object request) where T : class => Task.FromResult<T?>(null);
     public Task SubscribeAsync<T>(string topic, Func<T, Task> handler) => Task.CompletedTask;
+    public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => Task.CompletedTask;
     public Task PublishVaultOperationAsync(string vaultId, string operation, object data) => Task.CompletedTask;
     public Task PublishSecurityEventAsync(string eventType, object data) => Task.CompletedTask;
 }

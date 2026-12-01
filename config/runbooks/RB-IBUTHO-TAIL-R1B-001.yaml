@@ -13,15 +13,18 @@ relatedEvidence: deployments/sovereign_evidence/IBUTHO-LEG2D-DUPLICATE-EVIDENCE-
 
 contract:
   movesMoney: true             # live SAMOS RTGS submission — R1,000,000,000 ZAR
+  observeOnly: false
   setsCustomerVisible: true
   idempotent: false            # single-shot; correlationId + bankLegId unique per run
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: false     # RTGS settlement is irrevocable once dispatched
   sandboxTestExecuted: false
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 instruction:
   allocation: ALLOC-193-TAIL
   directiveContext: "Completes 2xR500B + R100B + R1B = R1.101T (tail leg was never instructed)"

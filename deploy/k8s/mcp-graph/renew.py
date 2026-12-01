@@ -92,33 +92,58 @@ def channel_resources() -> list[str]:
     return resources
 
 
+def mailbox_resources() -> list[str]:
+    """Inbox resources for every ops mailbox in ``OPS_MAILBOX_UPNS`` (optional)."""
+    upns = [u.strip() for u in os.environ.get("OPS_MAILBOX_UPNS", "").split(",") if u.strip()]
+    return list(dict.fromkeys(f"/users/{upn}/mailFolders('Inbox')/messages" for upn in upns))
+
+
 def renew_all(token: str) -> int:
     subs = _http("GET", f"{GRAPH}/subscriptions", token).get("value", [])
-    want_resources = set(channel_resources())
+    want_resources = set(channel_resources()) | set(mailbox_resources())
     found_resources: set[str] = set()
     renewed = 0
 
     for sub in subs:
         sub_id = sub.get("id")
         resource = sub.get("resource", "")
-        is_channel = "/channels/" in resource and "/messages" in resource
+        is_channel = "/mailFolders(" not in resource
         # Channel/chat caps at 60 min; mail caps at 4230 min.
         minutes = 55 if is_channel else 4200
         new_exp = (datetime.now(timezone.utc) + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        # Reconcile notificationUrl drift: a subscription created under an old
+        # ingress/host keeps delivering there until PATCHed to the current URL.
+        patch: dict = {"expirationDateTime": new_exp}
+        url_updated = False
+        desired_url = os.environ.get("GRAPH_NOTIFICATION_URL", "")
+        if desired_url and sub.get("notificationUrl") != desired_url:
+            patch["notificationUrl"] = desired_url
+            url_updated = True
         try:
-            _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, {"expirationDateTime": new_exp})
+            try:
+                _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, patch)
+            except urllib.error.HTTPError:
+                if patch.get("notificationUrl"):
+                    # Some tenants/SKUs reject notificationUrl updates; retry
+                    # expiry-only so renewal is never blocked by the drift fix.
+                    patch.pop("notificationUrl")
+                    url_updated = False
+                    _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, patch)
+                else:
+                    raise
             renewed += 1
-            log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp)
+            log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp,
+                notificationUrlUpdated=url_updated)
         except urllib.error.HTTPError as exc:
             log("MEDIUM", "subscription renew failed", subscriptionId=sub_id, resource=resource, status=exc.code)
         if resource in want_resources:
             found_resources.add(resource)
 
-    # Self-heal: recreate every monitored channel subscription that lapsed.
+    # Self-heal: recreate every monitored channel and mailbox subscription that lapsed.
     missing = sorted(want_resources - found_resources)
     recreate_failures = 0
     for resource in missing:
-        if not recreate_channel(token, resource):
+        if not recreate_subscription(token, resource):
             recreate_failures += 1
     if missing:
         log("MEDIUM", "self-heal recreate pass complete",
@@ -128,15 +153,16 @@ def renew_all(token: str) -> int:
         # (e.g. token/scope problem) should still fail the job loudly.
         if recreate_failures == len(missing):
             raise RuntimeError(
-                f"all {recreate_failures} missing channel subscriptions failed to recreate"
+                f"all {recreate_failures} missing subscriptions failed to recreate"
             )
     return renewed
 
 
-def recreate_channel(token: str, resource: str) -> bool:
-    exp = (datetime.now(timezone.utc) + timedelta(minutes=55)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+def recreate_subscription(token: str, resource: str) -> bool:
+    is_mail = "/mailFolders(" in resource
+    exp = (datetime.now(timezone.utc) + timedelta(minutes=4200 if is_mail else 55)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     body = {
-        "changeType": "created,updated",
+        "changeType": "created" if is_mail else "created,updated",
         "notificationUrl": os.environ["GRAPH_NOTIFICATION_URL"],
         "resource": resource,
         "expirationDateTime": exp,
@@ -144,12 +170,12 @@ def recreate_channel(token: str, resource: str) -> bool:
     }
     try:
         created = _http("POST", f"{GRAPH}/subscriptions", token, body)
-        log("MEDIUM", "channel subscription recreated after lapse",
+        log("MEDIUM", "subscription recreated after lapse",
             subscriptionId=created.get("id"), resource=resource, expirationDateTime=created.get("expirationDateTime"))
         return True
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode()[:400]
-        log("HIGH", "channel subscription recreate FAILED", resource=resource, status=exc.code, detail=detail)
+        log("HIGH", "subscription recreate FAILED", resource=resource, status=exc.code, detail=detail)
         return False
 
 

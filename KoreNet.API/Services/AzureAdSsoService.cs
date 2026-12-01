@@ -95,18 +95,27 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var handler = new JwtSecurityTokenHandler();
-                var token = handler.ReadJwtToken(azureToken);
-                
+                // The token is attacker-supplied: it is only trusted after signature,
+                // issuer, audience and lifetime validation against Entra's published keys.
+                var principal = await ValidateEntraSignatureAsync(azureToken);
+                if (principal is null)
+                {
+                    return new SsoAuthenticationResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Invalid token"
+                    };
+                }
+
                 var azureUser = new AzureAdUser
                 {
-                    Email = token.Claims.FirstOrDefault(c => c.Type == "email" || c.Type == "preferred_username")?.Value ?? "",
-                    Name = token.Claims.FirstOrDefault(c => c.Type == "name")?.Value ?? "",
-                    ObjectId = token.Claims.FirstOrDefault(c => c.Type == "oid")?.Value ?? "",
-                    TenantId = token.Claims.FirstOrDefault(c => c.Type == "tid")?.Value ?? ""
+                    Email = principal.Claims.FirstOrDefault(c => c.Type == "email" || c.Type == "preferred_username" || c.Type == "upn")?.Value ?? "",
+                    Name = principal.Claims.FirstOrDefault(c => c.Type == "name")?.Value ?? "",
+                    ObjectId = principal.Claims.FirstOrDefault(c => c.Type == "oid")?.Value ?? "",
+                    TenantId = principal.Claims.FirstOrDefault(c => c.Type == "tid")?.Value ?? ""
                 };
 
-                if (azureUser.TenantId != _tenantId)
+                if (azureUser.TenantId != _tenantId || string.IsNullOrEmpty(azureUser.Email))
                 {
                     return new SsoAuthenticationResult
                     {
@@ -129,6 +138,62 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Azure AD token validation failed");
                 throw;
             }
+        }
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string,
+            Microsoft.IdentityModel.Protocols.ConfigurationManager<Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectConfiguration>>
+            EntraMetadata = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Audiences a presented Entra token may carry: the server's own app plus any
+        /// public clients (e.g. the KoreNet mobile app) listed in
+        /// <c>AzureAd:SsoAllowedAudiences</c> (comma-separated client ids).
+        /// </summary>
+        internal static IReadOnlyList<string> ResolveAllowedAudiences(IConfiguration configuration, string serverClientId)
+        {
+            var extra = (configuration["AzureAd:SsoAllowedAudiences"] ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return new[] { serverClientId }
+                .Concat(extra)
+                .SelectMany(a => new[] { a, $"api://{a}" })
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>Returns the validated principal, or null when the token fails any check.</summary>
+        private async Task<ClaimsPrincipal?> ValidateEntraSignatureAsync(string azureToken)
+        {
+            var authority = $"https://login.microsoftonline.com/{_tenantId}/v2.0";
+            var manager = EntraMetadata.GetOrAdd(authority, a =>
+                new Microsoft.IdentityModel.Protocols.ConfigurationManager<Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectConfiguration>(
+                    $"{a}/.well-known/openid-configuration",
+                    new Microsoft.IdentityModel.Protocols.OpenIdConnect.OpenIdConnectConfigurationRetriever(),
+                    new Microsoft.IdentityModel.Protocols.HttpDocumentRetriever { RequireHttps = true }));
+
+            var metadata = await manager.GetConfigurationAsync(CancellationToken.None);
+            var parameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKeys = metadata.SigningKeys,
+                ValidateIssuer = true,
+                ValidIssuers = new[] { authority, $"https://sts.windows.net/{_tenantId}/" },
+                ValidateAudience = true,
+                ValidAudiences = ResolveAllowedAudiences(_configuration, _clientId),
+                ValidateLifetime = true,
+                RequireExpirationTime = true,
+                RequireSignedTokens = true,
+                ClockSkew = TimeSpan.FromMinutes(5)
+            };
+
+            var result = await new Microsoft.IdentityModel.JsonWebTokens.JsonWebTokenHandler { MapInboundClaims = false }
+                .ValidateTokenAsync(azureToken, parameters);
+            if (!result.IsValid)
+            {
+                _logger.LogWarning("Entra token rejected: {Reason}", result.Exception?.GetType().Name ?? "invalid");
+                return null;
+            }
+
+            return new ClaimsPrincipal(result.ClaimsIdentity);
         }
 
         public async Task<string> GenerateKoreNetTokenAsync(AzureAdUser azureUser)

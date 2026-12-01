@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using PaymentFinality.Module.Data;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 
 namespace PaymentFinality.Module.Services
 {
@@ -19,7 +18,7 @@ namespace PaymentFinality.Module.Services
             SentinelAlertStatus.ESCALATED
         };
 
-        public static Task<SentinelAlertEntity?> FindActiveAlertAsync(
+        public static Task<FinalitySentinelAlertEntity?> FindActiveAlertAsync(
             PaymentFinalityDbContext dbContext,
             string koreId,
             string sentinelType,

@@ -1,3 +1,4 @@
+using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
@@ -12,15 +13,14 @@ using Xunit;
 
 namespace KoreNet.Teams.Tests.Services;
 
-[Collection("Teams SQL persistence")]
-public sealed class M365ApprovalServiceTests : IAsyncLifetime
+public sealed class M365ApprovalServiceTests
 {
     private static readonly Guid Requester = Guid.Parse("11111111-1111-4111-8111-111111111111");
     private static readonly Guid Bryan = Guid.Parse("22222222-2222-4222-8222-222222222222");
     private static readonly Guid Second = Guid.Parse("33333333-3333-4333-8333-333333333333");
     private static readonly Guid Stranger = Guid.Parse("44444444-4444-4444-8444-444444444444");
 
-    private readonly TeamsApprovalDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly M365ApprovalService _service;
     private readonly Mock<ITeamsClient> _teams = new();
     private readonly Mock<IAdaptiveCardFactory> _cards = new();
@@ -28,8 +28,9 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
 
     public M365ApprovalServiceTests()
     {
-        _db = new TeamsApprovalDbContext(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
-            .UseSqlServer(ApprovalPersistenceTests.TestConnection())
+        _db = new FabricDbContext(new DbContextOptionsBuilder<FabricDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.InMemoryEventId.TransactionIgnoredWarning))
             .Options);
         _teams.Setup(t => t.PostAdaptiveCardAsync(It.IsAny<string>(), It.IsAny<string>(),
                 It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -52,22 +53,6 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
             Options.Create(new TeamsOptions()), config, NullLogger<M365ApprovalService>.Instance);
     }
 
-    public async Task InitializeAsync()
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        const string migration = "Fabric.Data/Migrations/20261031_AddM365UniversalApprovalSchema.mssql.sql";
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, migration))) root = root.Parent;
-        Assert.NotNull(root);
-        foreach (var file in new[] { "20260115_AddTeamsIntegrationSchema.mssql.sql", "20260914_TeamsApprovalDurability.mssql.sql", "20261031_AddM365UniversalApprovalSchema.mssql.sql" })
-        {
-            var sql = await File.ReadAllTextAsync(Path.Combine(root!.FullName, "Fabric.Data/Migrations", file));
-            foreach (var batch in System.Text.RegularExpressions.Regex.Split(sql, @"(?im)^\s*GO\s*$"))
-                if (!string.IsNullOrWhiteSpace(batch)) await _db.Database.ExecuteSqlRawAsync(batch);
-        }
-    }
-
-    public async Task DisposeAsync() => await _db.DisposeAsync();
-
     private static M365ApprovalRequestSpec AcceptanceSpec() => new()
     {
         Title = "KoreNet Unified Production Configuration Approval",
@@ -79,7 +64,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         RequestingAgentName = "Benjii Prime",
         RequestedByAadId = Requester.ToString(),
         RequestedByDisplayName = "Benjii Prime",
-        DedupKey = $"acceptance-{Guid.NewGuid():N}",
+        DedupKey = "acceptance-dedup",
         CorrelationId = Guid.NewGuid(),
         Stages =
         {
@@ -90,7 +75,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         },
     };
 
-    [SqlServerFact]
+    [Fact]
     public async Task Create_SequentialFourEyes_ActivatesOnlyFirstStage()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -104,7 +89,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal("https://teams/x", request.TeamsDeepLink);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task SequentialFlow_BlockedUntilAllApprovals_ResumeTokenIssued()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -129,7 +114,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.True(await _service.VerifyAuditChainAsync(request.Id.ToString()));
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task RequesterCannotApprove_OwnRequest()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -138,7 +123,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Contains("own approval", error.Message);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task UnassignedActor_CannotDecide()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -146,7 +131,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
             _service.RecordDecisionAsync(request.Id, Stranger.ToString(), "stranger", 1, null, Guid.NewGuid()));
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task Reject_TerminatesWorkflow()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -157,7 +142,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
             _service.RecordDecisionAsync(request.Id, Second.ToString(), "Second", 1, null, Guid.NewGuid()));
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task RequestChanges_SetsChangesRequested()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -167,7 +152,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Null(result.Request.ResumeToken);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task DuplicateSubmission_ReturnsSameRequest()
     {
         var spec = AcceptanceSpec();
@@ -181,7 +166,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task SameDedupKey_DifferentPayload_Conflicts()
     {
         var spec = AcceptanceSpec();
@@ -190,7 +175,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.CreateAsync(spec));
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task ParallelWorkflow_AllStagesActiveAtOnce()
     {
         var spec = AcceptanceSpec();
@@ -201,7 +186,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal(2, request.Deliveries.Count);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task Delegation_AllowsAuthorisedDelegate()
     {
         var request = await _service.CreateAsync(AcceptanceSpec());
@@ -213,7 +198,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal("PENDING", result.Request.StatusString);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task ConditionalStage_SkippedWhenConditionUnmet()
     {
         var spec = AcceptanceSpec();
@@ -228,7 +213,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal("APPROVED", result.Request.StatusString);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task Expiry_BlocksDecisions()
     {
         var spec = AcceptanceSpec();
@@ -236,7 +221,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         // Expiry comes from spec validation floor — set it explicitly tiny.
         spec.ExpiresInMinutes = 1;
         var request = await _service.CreateAsync(spec);
-        var entity = await _db.M365Requests.SingleAsync(r => r.Id == request.Id);
+        var entity = await _db.TeamsM365Requests.SingleAsync(r => r.Id == request.Id);
         entity.ExpiresAt = DateTime.UtcNow.AddMinutes(-1);
         await _db.SaveChangesAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
@@ -245,7 +230,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal("EXPIRED", expired!.StatusString);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task FourEyes_SingleActorSpec_Rejected()
     {
         var spec = AcceptanceSpec();
@@ -259,7 +244,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         Assert.Equal("APPROVED", second.Request.StatusString);
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task FourEyes_OneActorEverywhere_Rejected()
     {
         var spec = AcceptanceSpec();
@@ -268,7 +253,7 @@ public sealed class M365ApprovalServiceTests : IAsyncLifetime
         await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateAsync(spec));
     }
 
-    [SqlServerFact]
+    [Fact]
     public async Task ProductionGovernedType_ForcesFourEyes()
     {
         var spec = AcceptanceSpec();

@@ -214,8 +214,6 @@ function Clear-RaiBlockedWording([string]$text) {
         @('royal treasury', 'corporate treasury'),
         @('royal compliance', 'treasury compliance'),
         @('Royal Compliance', 'Treasury Compliance'),
-        @('Lord Vader', 'Treasury Operations'),
-        @('Vader', 'Treasury Ops'),
         @('failover', 'continuity switch'),
         @('Failover', 'Continuity switch'),
         @('fails to meet', 'does not meet'),
@@ -402,7 +400,6 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
 
 $Script:CatalogDisplayNameOverrides = @{
     'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
-    'lord-vader'               = 'Treasury Operations'
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
     'ananzi'                   = 'KoreNet Resilience'

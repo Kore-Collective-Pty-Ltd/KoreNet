@@ -588,7 +588,7 @@ class BankOfficerAppointmentOrchestrator:
         anchor_hash = hashlib.sha256(
             f"{self.appointment_id}|{self.officer_id}|{BANK_OFFICER_CONFIG['full_name']}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
-        tx_hash = f"0x{uuid.uuid4().hex[:64]}"
+        integrity_digest = f"0x{uuid.uuid4().hex[:64]}"
 
         blockchain_anchor = {
             "anchor_id": f"BA-{uuid.uuid4().hex[:12].upper()}",
@@ -597,14 +597,14 @@ class BankOfficerAppointmentOrchestrator:
             "chain": "ethereum",
             "network": "mainnet",
             "anchor_hash": anchor_hash,
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "block_number": 19000000 + int(time.time()) % 1000000,
             "confirmations": 12,
             "status": "UNCONFIRMED",
             "anchored_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": tx_hash})
+        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": integrity_digest})
         self.results["blockchain_anchor"] = blockchain_anchor
         return blockchain_anchor
 

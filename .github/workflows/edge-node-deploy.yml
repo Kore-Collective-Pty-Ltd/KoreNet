@@ -1,4 +1,11 @@
-name: Deploy Edge Nodes - SA + UG Banks
+# TRUTH-IN-REPORTING: this workflow builds and validates only. The deploy jobs
+# below are permanently disabled (if: false) because production rollout is owned
+# by runbook RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001 through the runbook executor.
+# The workflow was previously named "Deploy Edge Nodes - SA + UG Banks" and
+# reported green while every deploy job was skipped -- a green check that read as
+# a successful rollout when nothing had been deployed. The name now says what a
+# green run actually means.
+name: Edge Nodes Build & Validate - SA + UG Banks (no direct deploy)
 
 on:
   push:
@@ -27,29 +34,10 @@ on:
       - 'MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json'
       - 'tests/test_bank_mcp_router_registration.py'
       - '.github/workflows/edge-node-deploy.yml'
+  # No deployment inputs: this workflow never deploys, so offering country/bank/
+  # environment "deploy" inputs on dispatch was part of the misleading surface.
+  # Dispatching runs the same build + validation as a push, nothing more.
   workflow_dispatch:
-    inputs:
-      country:
-        description: 'Country to deploy (all, ZA, UG)'
-        required: true
-        default: 'all'
-        type: choice
-        options:
-          - all
-          - ZA
-          - UG
-      bank:
-        description: 'Bank slug to deploy (all, absa, fnb, nedbank, capitec, standard_bank, investec, uganda_<slug>)'
-        required: true
-        default: 'all'
-      environment:
-        description: 'Target environment'
-        required: true
-        default: 'production'
-        type: choice
-        options:
-          - production
-          - staging
 
 permissions:
   id-token: write
@@ -380,3 +368,44 @@ jobs:
             --from-file=uganda_compliance_routes.yaml=Infrastructure/edge-nodes/configs/uganda_compliance_routes.yaml \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl get pods -n korenet-edge -l korenet.cloud/country=UG
+
+  # --- Truth-in-reporting -------------------------------------------------------
+  # A green run of this workflow means "build + validation passed". It has never
+  # meant, and must never be read as, "edge nodes were deployed": the deploy jobs
+  # above are disabled by design and production rollout belongs to runbook
+  # RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001. This job makes the run say so itself,
+  # in the step summary, so the green check cannot be misread as a rollout.
+  deployment-truth-report:
+    needs: [build, validate-seven-bank-chart]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Declare what this run did and did not do
+        run: |
+          {
+            echo "## Truth-in-reporting: edge node workflow"
+            echo
+            echo "### What this run did"
+            echo
+            echo "- Built EdgeNode.Service and the bank MCP (with tests)"
+            echo "- Validated the edge, bank MCP and mTLS gateway Docker images build (push=false, nothing published)"
+            echo "- Linted the seven-bank Helm charts against their configs"
+            echo
+            echo "### What this run did NOT do"
+            echo
+            echo "- **No edge node was deployed to any cluster.**"
+            echo "- deploy-edge-nodes-za, deploy-edge-nodes-ug and apply-ug-compliance-routes are disabled by design (\`if: false\`);"
+            echo "  direct deployment from this workflow is not permitted."
+            echo "- Production rollout is owned by runbook RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001 through the runbook executor,"
+            echo "  signed approval and PNR preflight. Check the runbook executor for rollout evidence, not this workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail if build or validation failed
+        run: |
+          # if: always() means this job also runs when validation failed; the
+          # truthful outcome for the run in that case is failure, not green.
+          if [ "${{ needs.build.result }}" != "success" ] || [ "${{ needs.validate-seven-bank-chart.result }}" != "success" ]; then
+            echo "build result: ${{ needs.build.result }}; validate-seven-bank-chart result: ${{ needs.validate-seven-bank-chart.result }}"
+            echo "Validation did not pass — this run must not report green."
+            exit 1
+          fi
+          echo "Build and validation passed. No deployment was performed (by design)."

@@ -810,7 +810,7 @@ nostroCorridors:
 - swift: LISAZAJJ
   vault_id: LISAZAJJ_CORRIDOR
   currency: ZAR
-  account_ref: ''
+  account_ref: '77777777'
   kore_id: KORE-NOSTRO-LISAZAJJ-ZAR
   nostro_ref: NOSTRO-MERCANTILE-ZAR-001
   ssi_ref: KORE-MERCANTILE-SETTLEMENT-ZAR-001

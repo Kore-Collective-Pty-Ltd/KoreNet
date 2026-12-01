@@ -1,4 +1,8 @@
-name: Cluster Drift Check
+# Scope-honest name: this check covers Ingress manifests on the single central
+# cluster only. It says nothing about regional clusters or pod health, and the
+# previous unqualified name was green while the regional fleet was materially
+# degraded -- a green check misread as fleet-wide health.
+name: Cluster Drift Check (central cluster, ingresses only)
 
 # Guards the failure mode behind the mcp-graph "cancelled tool call" incident (#6055):
 # ingress session-affinity annotations that were correct in git but absent from the
@@ -62,6 +66,27 @@ jobs:
 
       - name: Detect drift between committed manifests and live cluster
         run: python3 Scripts/detect_cluster_drift.py
+
+      - name: Declare coverage boundary in the run summary
+        if: always()
+        run: |
+          {
+            echo "## Coverage boundary — what this green check means"
+            echo
+            echo "**Covered:** Ingress objects declared in \`deploy/k8s/*.yaml\` compared against the"
+            echo "**single central cluster** (\`akskoreneet\`): presence in cluster plus session-affinity annotations."
+            echo
+            echo "**NOT covered** — a green run says nothing about any of these:"
+            echo
+            echo "- Regional / edge clusters (this check connects to exactly one cluster)"
+            echo "- Pod health, crashloops, pending pods, OOMKills, missing configmaps or secrets"
+            echo "- Any resource kind other than Ingress"
+            echo "- Clusters unreachable from or absent in the runner kubeconfig"
+            echo
+            echo "Do not read this check as fleet-wide health. Regional fleet health requires"
+            echo "per-cluster inspection (e.g. the fleet scan runbooks), which this workflow"
+            echo "does not perform."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Emit machine-readable report on failure
         if: failure()
