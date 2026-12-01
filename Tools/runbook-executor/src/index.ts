@@ -602,6 +602,8 @@ const PCF_AUTHORITY_CUTOVER_RUNBOOK_ID = 'RB-PCF-AUTHORITY-CUTOVER-001';
 const KOREONE_CHIP_ROLLOUT_RUNBOOK_ID = 'RB-KOREONE-CHIP-ROLLOUT-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
+const MCP_POSTGRES_INGRESS_REPOINT_RUNBOOK_ID =
+  'RB-MCP-POSTGRES-INGRESS-REPOINT-001';
 const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001';
 const KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID =
@@ -9412,6 +9414,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Deletes only the obsolete korenet-umbrella admin ingress after exact tracking-ID, replacement HTTP route, service-port, and public-health checks; restores the captured ingress on failure.',
   },
   {
+    runbookId: MCP_POSTGRES_INGRESS_REPOINT_RUNBOOK_ID,
+    title: 'MCP Postgres Ingress Repoint To mcp-sql',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_MCP_POSTGRES_INGRESS_REPOINT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'expectedIngressUid'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-MCP-POSTGRES-INGRESS-REPOINT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Fixed target korenet-copilot/mcp-postgres ingress only: JSON patch (uid, resourceVersion, backend name and port test ops) moves rules[0].paths[0] backend service mcp-postgres -> mcp-sql port 8080 after ready-endpoint verification; already-repointed is a no-op; restores the captured backend on failure. Spec is CANDIDATE (not approval-mintable) until promoted after executor rollout.',
+  },
+  {
     runbookId: VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
     title: 'Verification Portal Ingress Duplicate Cleanup',
     registered: true,
@@ -17804,6 +17829,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review exact ingress tracking, replacement route, public health, and rollback diagnostics.`);
+      }
+    } else if (runbookId === MCP_POSTGRES_INGRESS_REPOINT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_mcp_postgres_ingress_repoint_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review exact ingress uid/resourceVersion, backend test-op, mcp-sql endpoint readiness, read-back, and rollback diagnostics.`);
       }
     } else if (runbookId === VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
