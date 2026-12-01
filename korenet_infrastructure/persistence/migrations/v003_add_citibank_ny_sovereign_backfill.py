@@ -10,8 +10,8 @@ The actual backfill rows (per-record audit entries) are written by
 ``Scripts/activate_citibank_ny.py`` after the topology activator runs.
 This migration only stands up the schema + the registry entry.
 
-Mirrors:
-  * ``Fabric.Data/Migrations/20260523000002_AddCitibankNySovereignOverrideBackfill.sql``
+Related artifacts:
+  * PostgreSQL counterpart: ``db/postgres/migrations/20260523000002_AddCitibankNySovereignOverrideBackfill.sql``
   * ``korenet_infrastructure/sovereign/citibank_ny_sovereign_override.py``
 """
 
