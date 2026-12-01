@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-sea-southeastasia.banks.json",
-      "sha256": "63fb81c5bc01caf4620b946dff2ff56f8ceed7862fa6347a7e17152b70416d52",
+      "sha256": "2fe3af6213587f2ecc6604b1ad77836e5077b0f373fefd1d8a6a0f3fe83434b1",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bni-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "9a02a088-e922-5faf-be7e-4e0492aea11c",
-  "eventTimeUtc": "2026-11-30T06:10:20Z",
-  "correlationId": "8b4183f9-e429-54fb-9c3d-1035923eb118",
-  "runId": "949fe244-a304-56c4-866c-1693e20fb770",
-  "idempotencyKey": "bd8dec99e0a125dbda52b5e51aacc4c6157a3d0385f12526c92695fc6031cfd5"
+  "eventId": "b0c9701d-365e-5f50-bb95-91b4321161d8",
+  "eventTimeUtc": "2026-11-30T18:47:34Z",
+  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
+  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
+  "idempotencyKey": "669233ab326b57161e3ac30edd6a7f73d3573d51dfdbe928d9527dd6dc442e00"
 }

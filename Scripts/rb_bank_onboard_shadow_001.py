@@ -6,6 +6,7 @@ Serves the spec-driven onboarding family:
   RB-ACTIVATE-SBSWSZMB-001  (SBS Bank Eswatini, SBSWSZMB - populate pre-existing EMPTY namespace)
   RB-ONBOARD-SBICSZMX-001   (Standard Bank Eswatini, SBICSZMX)
   RB-ONBOARD-REVOGB21-001   (Revolut Ltd, REVOGB21)
+  RB-ONBOARD-BBVAESMM-001   (Banco Bilbao Vizcaya Argentaria, S.A., BBVAESMM)
 
 Steps (all real, none stubbed):
   1. validate parameters: digest-pinned immutable images, Service Bus FQDN,
@@ -108,6 +109,19 @@ BANKS: dict[str, dict[str, Any]] = {
             "edge.revogb21.production.southafricanorth",
             "bankface.revogb21.production.southafricanorth",
             "korenet.bank-rail.revogb21.production.southafricanorth",
+        ],
+    },
+    "RB-ONBOARD-BBVAESMM-001": {
+        "slug": "bbvaesmm", "bic": "BBVAESMM", "bankCode": "BBVA",
+        "legalName": "Banco Bilbao Vizcaya Argentaria, S.A.",
+        "namespace": "bank-bbvaesmm", "createNamespace": True,
+        "gatewayHost": "bbvaesmm.edge.korenet.cloud",
+        "requestedAction": "ONBOARD_BBVAESMM_SHADOW",
+        "sbSubscription": "bbvaesmm-ledger-sync",
+        "nodeIds": [
+            "edge.bbvaesmm.production.southafricanorth",
+            "bankface.bbvaesmm.production.southafricanorth",
+            "korenet.bank-rail.bbvaesmm.production.southafricanorth",
         ],
     },
 }
