@@ -4991,7 +4991,7 @@
       "rule": "No PostgreSQL (Azure SQL is the only persistence target)",
       "source": "config/fleet/benjii-prime-fleet-inheritance.option3.yaml inheritedCapabilities (postgres_read)",
       "observed": "fleet-wide inherited tool postgres_read",
-      "recommendation": "Replace with an Azure SQL read tool; this is a tool-grant change, so the owner must approve it.",
+      "recommendation": "Replace with the Azure SQL MCP sql-mcp (https://mcp-sql.korenet.cloud/mcp, read-only sql.query against KoreNetProd); this is a tool-grant change, so the owner must approve it.",
       "owner": "Bryan (owner)"
     },
     {
