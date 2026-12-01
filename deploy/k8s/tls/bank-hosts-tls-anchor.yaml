@@ -1,0 +1,46 @@
+# TLS for *.bank.korenet.cloud hostnames served from the korenet namespace.
+#
+# The Helm/Argo-managed ingresses (korenet/korenet-api,
+# korenet/korenet-akskoreneet-korenet-api) list the bank hostnames under the
+# *.korenet.cloud secret, which cannot cover a second-level name. ingress-nginx
+# skips a TLS secret that does not match the host and falls back to the default
+# certificate, so strict clients fail. This standalone ingress supplies a
+# matching certificate for those hosts without editing the managed ingresses.
+# It adds a single Exact path; routing for "/" stays with the managed ingresses.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bank-wildcard-korenet-cloud-tls
+  namespace: korenet
+spec:
+  secretName: bank-wildcard-korenet-cloud-tls
+  issuerRef:
+    kind: ClusterIssuer
+    name: azure-sp-issuer
+  dnsNames:
+    - "*.bank.korenet.cloud"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bank-hosts-tls-anchor
+  namespace: korenet
+  labels:
+    korenet.cloud/purpose: bank-hosts-tls
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: bank-wildcard-korenet-cloud-tls
+      hosts:
+        - dstar.bank.korenet.cloud
+  rules:
+    - host: dstar.bank.korenet.cloud
+      http:
+        paths:
+          - path: /.well-known/korenet-bank-tls
+            pathType: Exact
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
