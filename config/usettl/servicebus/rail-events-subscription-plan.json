@@ -2,8 +2,8 @@
   "planVersion": 1,
   "inventoryRef": {
     "ref": "config/usettl/servicebus/rail-events-live-inventory.json",
-    "sha256": "1680e960df11483f1b3201cc9da5e09473195b3f775c3a1a63419632ec400369",
-    "capturedAtUtc": "2026-11-29T16:29:46Z"
+    "sha256": "985b1ff54ee2badc47d91dbd16ba809f2ecf018443488878380f853b9ecd0451",
+    "capturedAtUtc": "2026-11-29T18:23:12Z"
   },
   "namespace": "korenet-servicebus",
   "topic": "rail-events",
@@ -20,7 +20,7 @@
       "FILTER": 133,
       "LEAVE_UNFILTERED_NO_CONSUMER": 1
     },
-    "withAnomalies": 2,
+    "withAnomalies": 0,
     "members": 75,
     "membersByCanonicalStatus": {
       "SUBSCRIPTION_LIVE": 75
@@ -4751,9 +4751,7 @@
           "replicas": 2
         }
       ],
-      "anomalies": [
-        "BANK_KEY_SHARED_ACROSS_SUBSCRIPTIONS:TD_BANK"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
@@ -4770,7 +4768,7 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "TD_BANK"
+        "TD_CANADA"
       ],
       "consumers": [
         {
@@ -4778,8 +4776,8 @@
           "namespace": "bank-tdomcatt",
           "deployment": "td-bank-agent-node",
           "consumerKind": "bank-agent-node",
-          "bankSlug": "td-bank",
-          "bankKeyRaw": "TD_BANK",
+          "bankSlug": "td-canada",
+          "bankKeyRaw": "TD_CANADA",
           "replicas": 1
         },
         {
@@ -4787,14 +4785,12 @@
           "namespace": "korenet",
           "deployment": "td-bank-agent-node",
           "consumerKind": "bank-agent-node",
-          "bankSlug": "td-bank",
-          "bankKeyRaw": "TD_BANK",
+          "bankSlug": "td-canada",
+          "bankKeyRaw": "TD_CANADA",
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "BANK_KEY_SHARED_ACROSS_SUBSCRIPTIONS:TD_BANK"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
@@ -4802,8 +4798,8 @@
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('TD_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('TD_BANK')"
+        "transitional": "bankId IN ('TD_CANADA') OR bankId IS NULL",
+        "strict": "bankId IN ('TD_CANADA')"
       }
     },
     {

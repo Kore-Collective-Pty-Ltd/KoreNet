@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/CardOperations.cs \
+obj\Debug\net10.0\Protos/CardOperationsGrpc.cs: Protos/card_operations.proto

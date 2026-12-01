@@ -1,0 +1,70 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.26/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.26",
+  "version": "90012.0.1",
+  "id": "7def949a-a8b1-49f1-b33e-9adf517f9949",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreOps Comms",
+    "full": "KoreOps Comms - KoreNet Operations Communications"
+  },
+  "description": {
+    "short": "KoreNet operations communications and Adaptive Card notifications",
+    "full": "KoreOps Comms delivers KoreNet operational communications to the KoreOps team - Adaptive Card notifications, alerts, and evidence-linked updates posted via app-only Microsoft Graph. Backed by the KoreNet Email Service and wired to Sentinel for audit."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "webApplicationInfo": {
+    "id": "806affba-91cf-427b-b5bd-2442e24b4961",
+    "resource": "api://email-service.korenet.cloud/806affba-91cf-427b-b5bd-2442e24b4961"
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "token.botframework.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "staticTabs": [
+    {
+      "entityId": "koreops-comms-home",
+      "name": "KoreOps",
+      "contentUrl": "https://korenet.cloud/teams/koreops-comms",
+      "websiteUrl": "https://korenet.cloud",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ]
+}

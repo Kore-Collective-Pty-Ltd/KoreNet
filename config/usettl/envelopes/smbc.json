@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "smbc-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/61"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "sha256": "101e4e7c1b44d738e2321f819a4c02a399e64df9fa5e54ae292e9b82f0649a02",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-japanwest.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "2d8fd122a628fe3e06f6b0777df59bcf2b688ed82710ca17c5985328cb844fa7"
+  "eventId": "7b6508da-be4c-5b04-b5bb-4545a6550bc6",
+  "eventTimeUtc": "2026-11-30T18:47:34Z",
+  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
+  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
+  "idempotencyKey": "449b1914eed8f05c40b740d1301a6212dd2ef6bb0d62667242e53729ff3825bd"
 }

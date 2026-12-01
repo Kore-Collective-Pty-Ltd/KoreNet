@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.GenesisFinalization.Application</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S01_InstitutionRegistrationExecutor">
+            <summary>
+            Section 1 — Institution Registration.
+            Creates STANLIB institutional record and registers every bank in the BIC directory
+            as a full InstitutionRecord. Uses IBankProfileRegistry to load all bank profiles
+            from the /config/banks YAML directory.
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Application.Executors.S01_InstitutionRegistrationExecutor.ResolveInstitutionType(KoreNet.Shared.Contracts.Models.BankProfile)">
+            <summary>
+            Maps a BankProfile to the appropriate InstitutionType based on its ledger model and vault type.
+            </summary>
+        </member>
+        <member name="M:KoreNet.GenesisFinalization.Application.Executors.S01_InstitutionRegistrationExecutor.ResolveCountryName(System.String)">
+            <summary>
+            Maps ISO 3166-1 alpha-2 country codes to full country names.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S02_SignatoryAuthorityExecutor">
+            <summary>
+            Section 2 — Signatory Authority.
+            Registers Bryan Wayne Maiden as sole institutional signatory.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S03_AccountStructureExecutor">
+            <summary>
+            Section 3 — Account Structure Provisioning.
+            Creates Stanlib account topology across all classes and currencies.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S04_TreasuryStructureExecutor">
+            <summary>
+            Section 4 — Treasury Structure Creation.
+            Creates STANLIB_TREASURY root and sub-desks.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S05_VaultTopologyExecutor">
+            <summary>
+            Section 5 — Vault Topology.
+            Creates all STANLIB vault structures with capabilities.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S06_CorrespondentCorridorExecutor">
+            <summary>
+            Section 6 — Correspondent Corridor Creation.
+            Creates STANLIB corridors to FNB, ABSA, Standard Bank, Deutsche Bank, Barclays, HSBC.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S07_ToggleControlExecutor">
+            <summary>
+            Section 7 — Toggle Control System.
+            Registers all operational toggles for STANLIB.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S08_VaultHydrationExecutor">
+            <summary>
+            Section 8 — Vault Hydration.
+            Initializes vault liquidity structures: links treasury accounts, creates pools, establishes buffers.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S09_TreasuryLiquidityRoutingExecutor">
+            <summary>
+            Section 9 — Treasury Liquidity Routing.
+            Configures liquidity routing engine: Treasury→Vault→Corridor→Settlement→Treasury.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S10_CorridorActivationExecutor">
+            <summary>
+            Section 10 — Corridor Activation.
+            Validates corridor readiness and activates corridor toggles.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S11_GlobalVaultTopologyUpdateExecutor">
+            <summary>
+            Section 11 — Global Vault Topology Update.
+            Adds Stanlib vaults to global graphs: Vault Graph, Treasury Network, Liquidity Map, Settlement Mesh.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S12_PaymentRemediationExecutor">
+            <summary>
+            Section 12 — Payment Remediation.
+            Scans for stuck payments, mirror ledger entries, unmatched settlements.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S13_LedgerReconciliationExecutor">
+            <summary>
+            Section 13 — Genesis Ledger Reconciliation.
+            Records measured ledger integrity: chain continuity, duplicate hashes, entry counts.
+            </summary>
+            <remarks>
+            Debit/credit sum parity is deliberately NOT asserted. The shadow ledger mirrors the
+            counterparty side, so an outbound payment appears only as the bank's credit; requiring
+            matching debits would fail a correct ledger.
+            </remarks>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S14_GlobalLedgerMergeExecutor">
+            <summary>
+            Section 14 — Global Ledger Merge.
+            Verifies a complete reconciliation set against measured shadow-ledger evidence.
+            This evidence adapter does not execute a financial merge.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S15_PermanentLedgerSyncExecutor">
+            <summary>
+            Section 15 — Permanent Ledger Sync.
+            Records measured ledger checksums without asserting unobserved cross-node synchronization.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S16_TopologyGraphUpdateExecutor">
+            <summary>
+            Section 16 — Global Topology Graph Update.
+            Updates system graphs: Bank, Vault, Treasury, Corridor, Liquidity, Account topology.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S17_ReadinessValidationExecutor">
+            <summary>
+            Section 17 — Readiness Validation.
+            Runs final readiness checks: institution, signatory, accounts, treasury, vaults, corridors, toggles, ledger merge/sync.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Executors.S18_FinalReportExecutor">
+            <summary>
+            Section 18 — Final Report.
+            Generates final Genesis output report with full topology summary.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Services.GenesisOrchestrator">
+            <summary>
+            Orchestrates the full Genesis Finalization execution across all 18 sections.
+            </summary>
+        </member>
+        <member name="T:KoreNet.GenesisFinalization.Application.Services.GenesisReportGenerator">
+            <summary>
+            Generates the final Genesis report (Section 18).
+            </summary>
+        </member>
+    </members>
+</doc>

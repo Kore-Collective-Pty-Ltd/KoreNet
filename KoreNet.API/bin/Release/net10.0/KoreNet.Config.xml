@@ -1,0 +1,175 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Config</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Config.DependencyInjection">
+            <summary>
+            Dependency injection extensions for KoreNet.Config.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.DependencyInjection.AddKoreNetConfig(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Adds KoreNet configuration services to the service collection.
+            </summary>
+            <param name="services">The service collection.</param>
+            <param name="configPath">Optional path to bank config directory. Defaults to /config/banks or BANK_CONFIG_PATH env var.</param>
+        </member>
+        <member name="M:KoreNet.Config.DependencyInjection.AddKoreNetAccountConfig(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.String)">
+            <summary>
+            Adds KoreNet account configuration services to the service collection.
+            </summary>
+            <param name="services">The service collection.</param>
+            <param name="accountConfigPath">Optional path to account config directory. Defaults to /config/accounts or ACCOUNT_CONFIG_PATH env var.</param>
+        </member>
+        <member name="M:KoreNet.Config.DependencyInjection.AddBankProfileValidation(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Validates all loaded bank profiles at startup.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.DependencyInjection.AddAccountProfileValidation(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Validates all loaded bank account profiles at startup.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.AccountProfileValidationService">
+            <summary>
+            Hosted service that validates bank account profiles at startup.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.BankProfileValidationService">
+            <summary>
+            Hosted service that validates bank profiles at startup.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Services.BankAccountRegistry">
+            <summary>
+            Implementation of IBankAccountRegistry that loads bank account profiles from YAML files.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Services.BankProfileRegistry">
+            <summary>
+            Implementation of IBankProfileRegistry that loads bank profiles from YAML files.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Services.IBankAccountRegistry">
+            <summary>
+            Registry for bank account profiles loaded from configuration.
+            Provides access to bank account profiles by bank code, SWIFT code, or account ID.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetAllProfiles">
+            <summary>
+            Gets all loaded bank account profiles.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetByBankCode(System.String)">
+            <summary>
+            Gets a bank account profile by its bank code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetBySwiftCode(System.String)">
+            <summary>
+            Gets a bank account profile by its SWIFT code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetByCurrency(System.String)">
+            <summary>
+            Gets bank account profiles by currency.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetByLedgerModelType(System.String)">
+            <summary>
+            Gets bank account profiles by ledger model type.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetAccountById(System.String)">
+            <summary>
+            Gets a specific ledger account by its account ID across all banks.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetAccountsByClass(System.String)">
+            <summary>
+            Gets all ledger accounts of a specific class across all banks.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.GetAccountsByType(System.String)">
+            <summary>
+            Gets all ledger accounts of a specific type across all banks.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.Exists(System.String)">
+            <summary>
+            Checks if a bank account profile exists for the given bank code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankAccountRegistry.ReloadAsync(System.Threading.CancellationToken)">
+            <summary>
+            Reloads all bank account profiles from configuration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Services.IBankProfileRegistry">
+            <summary>
+            Registry for bank profiles loaded from configuration.
+            Provides access to bank profiles by code or SWIFT code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetAllProfiles">
+            <summary>
+            Gets all loaded bank profiles.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetByCode(System.String)">
+            <summary>
+            Gets a bank profile by its code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetBySwiftCode(System.String)">
+            <summary>
+            Gets a bank profile by its SWIFT code.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetByRegion(System.String)">
+            <summary>
+            Gets bank profiles by region.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetByCountry(System.String)">
+            <summary>
+            Gets bank profiles by country.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.Exists(System.String)">
+            <summary>
+            Checks if a bank profile exists.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.GetSelectedProfile">
+            <summary>
+            Gets the currently selected bank profile (from BANK_PROFILE env var).
+            Returns null if no profile is selected (all profiles mode).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Services.IBankProfileRegistry.ReloadAsync(System.Threading.CancellationToken)">
+            <summary>
+            Reloads all bank profiles from configuration.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Validation.AccountProfileValidator">
+            <summary>
+            Validates bank account profiles against the schema.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Config.Validation.BankProfileValidator">
+            <summary>
+            Validates bank profiles against the schema.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Config.Validation.BankProfileValidator.Validate(KoreNet.Shared.Contracts.Models.BankProfile)">
+            <summary>
+            Validates a bank profile and returns validation errors.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -17,9 +17,9 @@ contract:
 
 implementation:
   script: Scripts/rb_sovereign_bank_go_live_777.py
-  posture: evidence_gate_only
-  mutationSurface: none
-  liveGoLiveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
+  liveGoLiveExecutor: runbook-executor scriptRunbookRegistry+payload
 
 requiredEvidence:
   - sovereign control-plane evidence

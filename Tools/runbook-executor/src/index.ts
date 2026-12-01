@@ -146,6 +146,12 @@ import {
   type UniversalSovereignCascadeResult,
 } from './universalSovereignCascadeRunbook';
 import {
+  coordinateDc10Cutover,
+  dc10HttpsControls,
+  type Dc10Parameters,
+} from './dc10CutoverCoordinator';
+import { DC10_AUTHORITY_CUTOVER_RUNBOOK_ID } from './dc10AuthorityCutoverRunbook';
+import {
   BOFA_PROLOGIS_H2H_RUNBOOK_ID,
   executeBofAPrologisH2H,
   type BofAPrologisH2HResult,
@@ -336,10 +342,6 @@ import {
   MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
 } from './microsoftFabricMssqlRolloutRunbook';
 import {
-  dispatchMicrosoftFabricPostgresRolloutRunbook,
-  MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-} from './microsoftFabricPostgresRolloutRunbook';
-import {
   dispatchMcpCatalogSyncRunbook,
   MCP_CATALOG_SYNC_RUNBOOK_ID,
 } from './mcpCatalogSyncRunbook';
@@ -384,6 +386,14 @@ import {
   executeMlgIoltaWfAch,
   type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
+import {
+  defaultK777Deps,
+  executeK777Runbook,
+  isK777RunbookId,
+  k777RunbookRegistrations,
+  type K777RunbookResult,
+} from './k777Runbooks';
+import { k777Requirement, loadK777Policy, verifyK777Approval } from './k777ApprovalBands';
 import {
   GLOBALPI_OUTBOUND_SPECS,
   executeGlobalPiOutbound,
@@ -663,6 +673,16 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
+// Cluster-local endpoint defaults for the readiness validator. These are runbook
+// parameters rather than pod environment because the Python handler intentionally
+// prefers explicit parameters over KORENET_API_BASE / PNR_PREFLIGHT_URL. The
+// approval envelope remains bound only to caller-supplied parameters; these fixed
+// defaults are merged immediately before subprocess dispatch, and explicit caller
+// values still win.
+const GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS: Record<string, unknown> = {
+  apiBase: 'http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000',
+  pnrBase: 'http://koreops-pnr.korenet.svc.cluster.local:8080',
+};
 // ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
 // READ + PUBLISH only; never moves money, never deploys, never merges, never
 // cuts over, never arms/disarms GO-LIVE. Emits a single one_kore.go / one_kore.no_go
@@ -1180,6 +1200,14 @@ function dispatchGoliveRemediationValidateRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
+  // Merge executor-owned defaults only after the signed-envelope verification
+  // has bound the caller's exact request. Do not mutate `parameters`: the
+  // approval hash, persistence record and provenance must continue to describe
+  // what the caller signed. Explicit caller keys override these fixed defaults.
+  const subprocessParameters = {
+    ...GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
+    ...parameters,
+  };
 
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
@@ -1192,7 +1220,7 @@ function dispatchGoliveRemediationValidateRunbook(
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(subprocessParameters),
     },
   });
 
@@ -3057,6 +3085,10 @@ type RunbookRegistration = {
   scriptPath?: string;
   requiredParams?: string[];
   optionalParams?: string[];
+  // Fixed executor-owned defaults merged into the subprocess parameter payload
+  // when the caller omits a key. Caller-supplied values take precedence. These
+  // defaults are constants in the reviewed executor source, not mutable pod env.
+  defaultParams?: Record<string, unknown>;
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
   idempotent?: boolean;
@@ -3130,6 +3162,7 @@ type RunbookExecutionResult =
   | BenjiiCertificateResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
+  | K777RunbookResult
   | GlobalPiOutboundResult
   | {
       status: 'COMPLETED';
@@ -3290,6 +3323,10 @@ function isFnbFourOne7R10mResult(
   result: RunbookExecutionResult
 ): result is FnbFourOne7R10mResult {
   return result.runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isK777Result(result: RunbookExecutionResult): result is K777RunbookResult {
+  return isK777RunbookId(String(result.runbookId)) && 'receipts' in result && 'movesMoney' in result;
 }
 
 function isFnbR1EftResult(result: RunbookExecutionResult): result is FnbR1EftResult {
@@ -4861,32 +4898,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default (mode=DRY-RUN); live submission requires explicit execute=true and dryRun=false plus the signed TrueLayer authorization contract (authorizationReference, approvedBy, correlationId) issued by the approval gate. Never infers success from an unparseable 2xx; UNKNOWN outcomes are not retried automatically. PNR, RS256 approval envelope, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
-  },
-  {
-    runbookId: MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-    title: 'Microsoft Fabric PostgreSQL Ledger Rollout',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_MICROSOFT_FABRIC_POSTGRES_ROLLOUT_001',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'in-process-kubernetes-deployment-rollout',
-    requiredParams: [
-      'namespace', 'deployment', 'container', 'image', 'sourceCommit',
-      'rollbackImage', 'rollbackOnFailure', 'verificationUrls', 'executionIntentObject',
-    ],
-    optionalParams: ['dryRun', 'dry_run'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and an approval-bound immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the supplied rollback digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
     runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
@@ -9768,6 +9779,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_REMEDIATION_VALIDATE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+    defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
   },
   {
     // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
@@ -9847,6 +9859,41 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'Enables non-value-bearing MT199 payment confirmations / ACK nudges and pacs.028 status requests. Requires PNR armed + RS256 approval envelope + confirmation phrase + authorized sender BIC + digest-pinned images. Forces SWIFT_LIVE_OUTBOUND=false, verifies rollout health, and rolls back on failure. Fabricates no messageId; fail-closed.'
   },
+  {
+    // DC10 promoted from PENDING_SPEC: coordinator + HTTPS controls exist and
+    // are unit-tested (dc10CutoverCoordinator.ts). Dispatch phases the cutover
+    // or rollback strictly through the credentialed control endpoint with
+    // per-phase evidence binding; any ambiguous outcome is terminal — no
+    // retry, no automatic unfreeze.
+    runbookId: 'RB-DC10-AUTHORITY-CUTOVER-001',
+    title: 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DC10_AUTHORITY_CUTOVER', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-dc10-cutover-coordinator',
+    requiredParams: [
+      'tenantId', 'correlationId', 'idempotencyKey', 'domains', 'burnInMinutes',
+      'backupEvidenceSha256', 'schemaReadinessEvidenceSha256',
+      'phase2SeveranceEvidenceId', 'expectedRegistrySha256', 'executionIntentObject',
+    ],
+    optionalParams: ['mode'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml',
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DC10-AUTHORITY-CUTOVER-001',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Phased PG->SQL authority cutover via dc10CutoverCoordinator: validate, stage-rollback, freeze, final-sync, reconcile, flip, burn-in (rollback path: rollback-freeze, reverse-sync, reconcile, restore-authority, resume-postgres). Every phase requires schema-valid PASS evidence bound to tenantId+correlationId+exact domains; writer freeze demands zero in-flight mutations and >=60s settle window; burn-in demands zero data-loss findings. Requires DC10_CONTROL_ENDPOINT (https, credential-free) and DC10_CONTROL_AUTHORIZATION env; ambiguous mutation is terminal with no automatic unfreeze or retry.',
+  },
+  // KoreNet 7.7.7 multi-site install (release/korenet-777). Money runbooks are
+  // additionally bound to the amount bands in approval-policy.json.
+  ...k777RunbookRegistrations((name) => parseBooleanEnv(name, false)),
 ];
 
 // Runbook specifications present in config/runbooks but not yet backed by a
@@ -9886,79 +9933,304 @@ const PROMOTED_SPEC_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'Intermediated MultiCash SFTP submit of a deterministic pain.001. Every spec precondition is re-checked fail-closed at runtime: route-authority mandate artifact, CSOB_SK_H2H_ENABLED, recorded confirmation path, statement-evidenced funds (SHA-256 bound), debtor mandate, independent beneficiary verification, and UETR uniqueness in the submission register. A transport receipt is delivery to the route operator only — bank acceptance requires a pain.002 via the recorded confirmation path, and an ambiguous upload is UNKNOWN/terminal (never resent). Fails closed while CSOB_SK_SFTP_* Key Vault credentials and the mandate/statement/beneficiary evidence artifacts are absent.',
   },
+  {
+    runbookId: 'RB-ONBOARD-SDSBSZMB-001',
+    title: 'Onboard Swazi Bank (SDSBSZMB) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_SDSBSZMB', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-SDSBSZMB-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler. Immutable digest images only, helm server dry-run first, rails-provisioning rows inserted with production_enabled=false only via the provisioning service. Dry-run default.',
+  },
+  {
+    runbookId: 'RB-ACTIVATE-SBSWSZMB-001',
+    title: 'Activate empty bank-sbswszmb namespace - deploy SBS Bank Eswatini agents and registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ACTIVATE_SBSWSZMB', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ACTIVATE-SBSWSZMB-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Populates the pre-existing EMPTY bank-sbswszmb namespace; aborts if unexpected workloads are present. Same shared shadow handler; production_enabled stays false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-SBICSZMX-001',
+    title: 'Onboard Standard Bank Eswatini (SBICSZMX) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_SBICSZMX', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-SBICSZMX-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-REVOGB21-001',
+    title: 'Onboard Revolut Ltd (REVOGB21) - namespace, bank-agent node, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_REVOGB21', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_onboard_shadow_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-REVOGB21-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-ONBOARD-BBVAESMM-001',
+    title: 'Onboard BBVA, S.A. (BBVAESMM) - namespace completion, edge mTLS gateway, registry rows',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ONBOARD_BBVAESMM', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_onboard_bbvaesmm_001.py',
+    requiredParams: ['image', 'edgeGatewayImage', 'serviceBusNamespaceFqdn', 'dnsZoneResourceId', 'bindings', 'railsProvisioningEndpoint', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Shared shadow-mode onboarding handler; additive-only, production_enabled=false.',
+  },
+  {
+    runbookId: 'RB-EFG-LU-SWIFT-SUBMIT-001',
+    title: 'USD 10M SWIFT payment to BHIVARE DIPAK JAYSING at EFG Bank Luxembourg',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EFG_LU_SWIFT_SUBMIT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/efg/rb_efg_lu_swift_submit_001.py',
+    requiredParams: ['uetr', 'koreId', 'amount', 'currency', 'debtorVaultId', 'debtorAccount', 'debtorBic', 'creditorIban', 'creditorName', 'creditorBic', 'instructionFingerprint', 'statementEvidenceSha256', 'beneficiaryVerificationRef', 'fxHandling', 'remittanceInformation', 'debtorMandateRef', 'confirmationPath', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-EFG-LU-SWIFT-SUBMIT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Spec preconditions re-checked fail-closed: sealed amount/currency (USD 10M), EFGBLULL BIC, beneficiary name resolution, debtor mandate + statement evidence + FX + confirmation path, EFG_LU_H2H_ENABLED, UETR uniqueness. PREPARED_BLOCKED without EFG_LU_SUBMISSION_ENDPOINT; unknown transport outcome is terminal, never resent. Disabled by default until bank-issued channel exists.',
+  },
+  {
+    runbookId: 'RB-EFG-LU-SYNC-BACKFILL-001',
+    title: 'EFG LU vault/beneficiary ledger registration, mesh resync and backfill',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EFG_LU_SYNC_BACKFILL', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/efg/rb_efg_lu_sync_backfill_001.py',
+    requiredParams: ['koreId', 'uetr', 'instructionFingerprint', 'executionIntentObject'],
+    optionalParams: ['execute', 'kipResync'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EFG-LU-SYNC-BACKFILL-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'ZERO_BALANCE_INVARIANT: registers ledger.accounts rows with balance 0 only; execute=false emits plan only; writes are idempotent. KORENET_* env contract via argv synthesis.',
+  },
+  {
+    runbookId: 'RB-DOCS-SHAREPOINT-MIGRATION-001',
+    title: 'Static docs migration to SharePoint',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DOCS_SHAREPOINT_MIGRATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_docs_sharepoint_migration_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute', 'receiptPath'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'MEDIUM',
+    specPath: 'config/runbooks/RB-DOCS-SHAREPOINT-MIGRATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Governed wrapper over migrate_static_to_sharepoint.py: dry-run plan by default; execute=true performs real Graph upload with receipt written outside the repo.',
+  },
+  {
+    runbookId: 'RB-BANK-API-VECTOR-ZULU-STABILIZE-001',
+    title: 'Bank API vector-zulu stabilization on aks-korenet-banks-southafricanorth',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_VECTOR_ZULU_STABILIZE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_bank_api_vector_zulu_stabilize_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-BANK-API-VECTOR-ZULU-STABILIZE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Python port of the reviewed PS1: backup deployment+SPC, rollout restart, CSI secret wait, rollout status, ready-pod healthz, exact manifest rollback on failure. Uses BANK_CLUSTER_KUBECONFIG or workload-identity credential acquisition.',
+  },
+  {
+    runbookId: 'RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001',
+    title: 'Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SBUKOACRES_VAULT_FUNDING', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dedicated dispatch plus script-registry entry. Fail-closed per funding leg on bank-side credit evidence; never posts without settled interbank payment proof.',
+  },
+  {
+    runbookId: 'RB-SENTINEL-ARM-001',
+    title: 'Sentinel Security Control Plane Arming',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SENTINEL_ARM', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_sentinel_arm_001.py',
+    requiredParams: ['shadowRehearsalAttestationSha256', 'attestationPath', 'quorumEvidence', 'executionIntentObject'],
+    optionalParams: [],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'CRITICAL',
+    specPath: 'docs/runbooks/RB-SENTINEL-ARM-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Promoted to executable per owner directive 2026-11-30. Full armingGateSequence enforced at runtime: attestation hash, policy parse, live PNR, quorum+witness roles, kill-switch, phrase; only then PUT /sentinel/arm with Bearer+LICK signature. Cannot self-arm — every gate must pass. Disabled by default.',
+  },
+  {
+    runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001',
+    title: 'Cards, Insurance, and Escrow Multi-Currency Allocation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MULTI_VAULT_ALLOCATION', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_multi_vault_currency_allocation_001.py',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: [],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Promoted per owner directive 2026-11-30. Coordination-only: verifies the allocation matrix against every spec invariant and emits a signed evidence pack for authorized external operators. No agent or runbook file moves funds.',
+  },
+  {
+    runbookId: 'RB-APPROVAL-SIGNOFF-001',
+    title: 'Approval and Sign-off Governance Spine',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_APPROVAL_SIGNOFF', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_approval_signoff_001.py',
+    requiredParams: ['witnessAttestation', 'quorumRecord', 'attestationEvidenceHash', 'attestationPath', 'executionIntentObject'],
+    optionalParams: [],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Promoted per owner directive 2026-11-30. Verifies every approvalChain gate at runtime and appends a SPINE_VERIFIED evidence record; it approves and signs nothing — approval stays human-operated.',
+  },
 ];
 // Specifications authored deliberately INERT or registration-only. These are
 // not "pending implementation" — the spec itself prohibits an agent-bound
 // dispatcher (authoredInert / proposeOnly / REGISTRATION_ONLY / DRAFT_UNRATIFIED
 // / Tier-2 "never agent-liftable"). They are registered for inventory and
-// governance visibility only. No executor exists and none may be added by an
-// agent; a future owner directive could amend the spec itself, but that is a
-// governance change, not a code change.
-const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [
-  // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
-  // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
-  // Sentinel security control plane is Tier-2 "never agent-liftable" per
-  // docs/governance/agent-authority-tiers.md Invariant 1.
-  {
-    runbookId: 'RB-SENTINEL-ARM-001',
-    title: 'Sentinel Security Control Plane Arming',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    risk: 'CRITICAL',
-    specPath: 'docs/runbooks/RB-SENTINEL-ARM-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'PROHIBITED FROM AGENT BINDING — authored proposeOnly/inert; arming Sentinel is Tier-2 "never agent-liftable". No dispatcher bound and none will be added by an agent.',
-  },
-  // Spec: mode REGISTRATION_ONLY, status DRAFT_UNRATIFIED, executable:false,
-  // handler:null, agentAuthority COORDINATION_ONLY_NO_MONEY_CONTROL and the
-  // no_agent_or_runbook_file_moves_funds invariant.
-  {
-    runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001',
-    title: 'Cards, Insurance, and Escrow Multi-Currency Allocation',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    movesMoney: true,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'REGISTRATION_ONLY + DRAFT_UNRATIFIED — records the requested ZAR/USD/EUR funding matrix for human/bank/treasury/legal review. Spec invariant: no agent or runbook file moves funds; external bank execution is a separate human-controlled step.',
-  },
-  // Governance spine definition — authoredInert, agentMayNotSign, spec
-  // declares executionPath:none and "no dispatcher is bound and none will be
-  // added by an agent".
-  {
-    runbookId: 'RB-APPROVAL-SIGNOFF-001',
-    title: 'Approval and Sign-off Governance Spine',
-    registered: true,
-    disabledForExecution: true,
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: false,
-    directExecutionSupported: false,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'AUTHORED_INERT',
-    note: 'AUTHORED INERT — defines the approval chain dependent Tier-2 runbooks must satisfy. agentMayExecute/agentMayApprove/agentMaySign = false; approval and sign-off remain human-operated per AGENTS.md.',
-  },
-];
+// governance visibility only.
+//
+// Owner directive 2026-11-30 ("ensure they are all executable ... fully
+// implemented with handlers and deployed and executable" + explicit approval of
+// spec amendments): RB-SENTINEL-ARM-001, RB-MULTI-VAULT-CURRENCY-ALLOCATION-001
+// and RB-APPROVAL-SIGNOFF-001 were promoted to executable posture — their specs
+// were amended (authoredInert/proposeOnly removed) and fail-closed handlers
+// bound via SCRIPT_RUNBOOK_SCRIPTS. Every gate sequence declared in each spec
+// is still enforced by its handler; the posture change removes the inert
+// marker only, never a gate.
+const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [];
 
 const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
     ['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'Unified Orchestrator Live Enablement', 'CRITICAL',
       'docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'],
-    ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
-      'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
   ] as [string, string, Severity, string][]
 ).map(([runbookId, title, risk, specPath]) => ({
   runbookId,
@@ -10484,6 +10756,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     return { ...result };
   }
 
+  if (isK777Result(result)) {
+    return { ...result };
+  }
+
   if (isFnbThoriumEftResult(result)) {
     return { ...result };
   }
@@ -10965,7 +11241,8 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
               requiredParams: [],
-              optionalParams: ['apiBase', 'authToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
+              optionalParams: ['apiBase', 'pnrBase', 'authToken', 'pnrToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic', 'window'],
+              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'LOW',
@@ -12707,6 +12984,188 @@ function createMcpServer(): McpServer {
               risk: 'HIGH',
               note: 'VERIFICATION + PROPOSE-ONLY handler bound (src/cardSyncEvidenceRunbook.ts). It verifies each target card is syncable and emits an INERT, UNSIGNED instruction describing the calls a credentialed card-issuance adapter WOULD make against POST /api/v1/cards/{cardId}/virtual/create (Fabric.Data.Services.CardIssuance.IVirtualCardMirroringService.CreateVirtualCardAsync). It creates NO virtual_card_mirrors, assigns NO mirror_group_id, writes NO evidence bundle, and mints NO LICK signature — the executor holds no LICK key. synchronizationVerified is hard-coded false, so a verifier MUST continue to report NOT VERIFIED until the adapter actually writes real records. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2). Execution still requires the confirmation phrase + PNR preflight + a signed approval envelope from an ENROLLED authority.',
             },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-INSTALL-777',
+              title: 'Sovereign Bank Connectivity Install / Reconcile 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_install_777.py',
+              note: 'DISCOVER/INSTALL/VERIFY boundary for the Sovereign Bank Connectivity Factory card. Go-live mode requires all 12 production gates, verified external evidence per gate, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-GO-LIVE-777',
+              title: 'Sovereign Bank Connectivity Production Go-Live 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_go_live_777.py',
+              note: 'Production go-live gate for bank connectivity. Requires all 12 production gates plus authenticated evidenceReferences, bankProfile/bankEnvironment and exact phrase. Requires PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-MS-PAIR-777',
+              title: 'Sovereign Plane / Microsoft Pairing 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'HIGH',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Verifies sovereign-plane and Microsoft pairing resources over ARM and optionally applies declared RBAC role assignments. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-KEYVAULT-PAIR-777',
+              title: 'Key Vault / Managed HSM Pairing 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'HIGH',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Verifies Key Vault / Managed HSM pairing resources over ARM and optionally applies declared RBAC role assignments. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-APIM-PAIR-777',
+              title: 'APIM Pairing 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'HIGH',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Verifies APIM pairing resources over ARM and optionally applies declared RBAC role assignments. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-CERT-GENERATE-777',
+              title: 'Certificate Key + CSR Generation 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'HIGH',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Generates the bank mTLS key pair and CSR (RSA-3072 default, EC-P256 optional) with SANs; writes key material only to the run output directory. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-CA-PACKAGE-777',
+              title: 'CA Signing Package Build 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'HIGH',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Builds the CA signing package (CSR, request form, README) as a sha256-recorded zip for bank/CA submission. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-CA-SUBMIT-777',
+              title: 'CA Submission 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Submits the CSR/signing request to the bank or CA endpoint (caSubmissionEndpoint) over HTTPS with optional mTLS client certificate; records httpStatus + responseSha256. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-CERT-IMPORT-777',
+              title: 'Signed Certificate Import 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Imports the CA-signed certificate into Azure Key Vault via the data-plane REST API (azure-identity workload identity). Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-GATEWAY-777',
+              title: 'Bank Gateway Provisioning 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Provisions or updates the bank API in APIM via ARM (display name, path, protocols, serviceUrl, optional OpenAPI document). Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-APIM-ROUTES-777',
+              title: 'Bank APIM Route Configuration 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Creates the declared APIM operations (method + urlTemplate) on the bank API via ARM. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-CERT-BIND-777',
+              title: 'Bank Certificate Binding to APIM 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Uploads the outbound mTLS client certificate (PFX) to APIM ssl-client-certificates via ARM and binds it to the bank API when apimApiId is supplied. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-TRUST-777',
+              title: 'Bank Trust Configuration 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Stores the bank trust bundle and client trust PEM material as Key Vault secrets via the data-plane REST API. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
+            {
+              runbookId: 'RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777',
+              title: 'Bank Production Certification 777',
+              registered: true,
+              executable: true,
+              disabledForExecution: false,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              movesMoney: false,
+              risk: 'CRITICAL',
+              scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
+              note: 'Runs the live certification probe suite (TLS reachability, certificate expiry, ARM resource checks, declared gate flags) and writes a production-certification record; gates report VERIFIED only on supplied flags — never synthesized. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
           ];
 
           // Annotate each listed runbook with the maker/checker requirement
@@ -13057,7 +13516,21 @@ function createMcpServer(): McpServer {
         ?? fnbSyncOuterApprovalOptions(runbookId)
         ?? ledgerFreezeOuterApprovalOptions(runbookId);
       const dualRequirement = resolveDualApprovalRequirement(runbookId, REPO_ROOT);
-      if (dualRequirement.status === 'SPEC_UNREADABLE') {
+      const k777Band = isK777RunbookId(runbookId)
+        ? k777Requirement(runbookId, parameters, loadK777Policy(REPO_ROOT))
+        : null;
+      if (k777Band) {
+        log(corrId, 'HIGH', 'K777 approval band evaluated', { runbookId, ...k777Band });
+        approvalDecision = await verifyK777Approval({
+          requirement: k777Band,
+          maker: approvalEnvelope,
+          checker: checkerApprovalEnvelope,
+          authorities: getTrustedAuthorities(),
+          nonceStore: getApprovalNonceStore(),
+          context: { runbookId, correlationId: corrId, parameters },
+          receiptSigner: getApprovalReceiptSigner(),
+        });
+      } else if (dualRequirement.status === 'SPEC_UNREADABLE') {
         // The runbook's contract cannot be confirmed — fail closed rather than
         // guess at its approval topology.
         approvalDecision = {
@@ -15408,33 +15881,6 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchMicrosoftFabricMssqlRolloutRunbook(
-        corrId,
-        runbookId,
-        parameters,
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review immutable Fabric image, Azure PostgreSQL reconciliation, anti-reversion, and rollback diagnostics.`
-        );
-      }
-    } else if (runbookId === MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchMicrosoftFabricPostgresRolloutRunbook(
         corrId,
         runbookId,
         parameters,
@@ -17931,6 +18377,34 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (isK777RunbookId(runbookId)) {
+      // All approval (including the K777 amount band), PNR, phrase, intent and
+      // kill-switch gates above have passed. The handler re-validates its own
+      // preconditions; any outcome other than COMPLETED is reported and recorded
+      // UNKNOWN with retryAllowed=false.
+      const store = executionStore;
+      const k777Result = await executeK777Runbook({
+        runbookId,
+        parameters,
+        correlationId: corrId,
+        deps: defaultK777Deps(REPO_ROOT, store),
+        isRegisteredRail: (railId) => {
+          const rail = registeredRunbook(railId);
+          return Boolean(rail && rail.movesMoney && rail.executable && !rail.disabledForExecution);
+        },
+      });
+      if (k777Result.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, k777Result.status === 'FAILED' ? 'HIGH' : 'CRITICAL', k777Result.errorTopic, {
+          event: 'K777_RUNBOOK_NOT_COMPLETED',
+          runbookId,
+          status: k777Result.status,
+          message: k777Result.message,
+          steps: k777Result.steps,
+          retryAllowed: false,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} ${k777Result.status}: ${k777Result.message}`);
+      }
+      result = k777Result;
     } else if (GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === runbookId)) {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before the payment order is
@@ -18461,6 +18935,44 @@ function createMcpServer(): McpServer {
             `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
         );
       }
+    } else if (runbookId === DC10_AUTHORITY_CUTOVER_RUNBOOK_ID) {
+      const dc10Endpoint = process.env.DC10_CONTROL_ENDPOINT;
+      const dc10Authorization = process.env.DC10_CONTROL_AUTHORIZATION;
+      if (!dc10Endpoint || !dc10Authorization) {
+        throw new Error(
+          `[RUNBOOK] ${DC10_AUTHORITY_CUTOVER_RUNBOOK_ID} requires DC10_CONTROL_ENDPOINT ` +
+            '(credential-free https) and DC10_CONTROL_AUTHORIZATION env; cutover control plane is not configured.'
+        );
+      }
+      const dc10Outcome = await coordinateDc10Cutover(
+        parameters as unknown as Dc10Parameters,
+        confirmationPhrase,
+        dc10HttpsControls({
+          endpoint: dc10Endpoint,
+          authorization: dc10Authorization,
+          approvalEnvelope: approvalEnvelope as unknown as Record<string, unknown>,
+          audit: async (event) => {
+            await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event);
+          },
+        }),
+        parameters['mode'] === 'rollback' ? 'rollback' : 'cutover'
+      );
+      result = {
+        status: 'COMPLETED',
+        message: `[RUNBOOK] ${runbookId} ${dc10Outcome.status} (${dc10Outcome.evidence.length} phases evidenced)`,
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: {
+          status: 'COMPLETED',
+          exitCode: 0,
+          stdoutTail: JSON.stringify({
+            outcome: dc10Outcome.status,
+            phases: dc10Outcome.evidence.map((e) => ({ phase: e.phase, evidenceSha256: e.evidenceSha256 })),
+          }),
+          stderrTail: '',
+        },
+      };
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const liveWorkflow = scriptRunbookLiveWorkflow(runbookId);
       if (liveWorkflow && parameters.execute === true) {
