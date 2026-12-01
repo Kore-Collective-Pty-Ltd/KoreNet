@@ -22,6 +22,26 @@
       "status": "FAIL",
       "source": "code:ServiceBusEventPublisher.cs (31c9c80023)",
       "detail": "receiptId now propagated from payload or generated as rcp-<guid> envelope property. Awaiting deployment + re-measurement."
+    },
+    "PAN_TOKENIZED_OR_ENCRYPTED_IN_APPROVED_VAULT_ONLY": {
+      "status": "FAIL",
+      "source": "code-review:services/crm-portal/app.py:9887-9922,10078-10165",
+      "detail": "crm-portal generates PANs (_generate_koreone_card_number, _generate_sovereign_card_number) and stores them in plaintext Postgres columns crm_card_loads.card_number / crm_cards.card_number. Not tokenized, not vault-bound."
+    },
+    "CVV_NOT_RETAINED": {
+      "status": "FAIL",
+      "source": "code-review:services/crm-portal/app.py:9815-9837,10080-10087",
+      "detail": "CVVs generated deterministically (sha256 seeds) and persisted in crm_card_loads.card_cvv / crm_cards.card_cvv columns. Direct CVV storage."
+    },
+    "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI": {
+      "status": "FAIL",
+      "source": "code-review:services/crm-portal/app.py:10148-10166",
+      "detail": "KoreOne card provisioning response returns full card_number AND card_cvv in the API payload (physical_card/virtual_card blocks). PAN+CVV exposed to a general UI/API surface."
+    },
+    "CRM_REFERENCE_ONLY": {
+      "status": "FAIL",
+      "source": "code-review:services/crm-portal/app.py:9743-9837,10063-10165",
+      "detail": "CRM mints and persists authoritative card credentials (PAN, CVV, expiry) rather than holding reference-only data. Admin-gated PUT fields also allow direct card_number/card_cvv writes (app.py:14295-14296)."
     }
   },
   "structuralFindings": {
