@@ -1,7 +1,7 @@
 """Configuration for the Data Lineage Intelligence service.
 
 All tunables are sourced from the environment. Secrets (LICK key, JWT keys,
-Service Bus namespace, PostgreSQL DSN) have NO defaults; the service fails
+Service Bus namespace, SQL Server DSN) have NO defaults; the service fails
 closed when a required secret is absent. The scoring weights, classification
 floors and lineage policy thresholds have deterministic defaults so the
 readiness engine behaves identically in every environment.
@@ -139,12 +139,12 @@ class Settings:
         )
     )
 
-    # --- PostgreSQL persistence (schema: lineage) --------------------------
-    pg_connection_string: str = field(
-        default_factory=lambda: _get_str("KORENET_PG_CONNECTION_STRING")
+    # --- SQL Server persistence (schema: lineage) --------------------------
+    sql_connection_string: str = field(
+        default_factory=lambda: _get_str("KORENET_SQL_CONNECTION_STRING")
     )
-    pg_min_pool: int = field(default_factory=lambda: _get_int("LIN_PG_MIN_POOL", 1))
-    pg_max_pool: int = field(default_factory=lambda: _get_int("LIN_PG_MAX_POOL", 5))
+    sql_min_pool: int = field(default_factory=lambda: _get_int("LIN_SQL_MIN_POOL", 1))
+    sql_max_pool: int = field(default_factory=lambda: _get_int("LIN_SQL_MAX_POOL", 5))
 
     # --- Lineage health scoring weights (must sum to 1.0) ------------------
     weight_documentation: Decimal = field(
@@ -214,7 +214,7 @@ class Settings:
 
     @property
     def persistence_enabled(self) -> bool:
-        return bool(self.pg_connection_string)
+        return bool(self.sql_connection_string)
 
 
 @lru_cache(maxsize=1)

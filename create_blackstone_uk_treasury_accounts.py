@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Create Blackstone UK Investments Limited Treasury Accounts
 =============================================================
@@ -1030,7 +1033,7 @@ class BlackstoneUKTreasuryOrchestrator:
 
         validation = {
             "kyc_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": BLACKSTONE_UK_CONFIG["entity_name"],
                 "registration": BLACKSTONE_UK_CONFIG["registration_number"],
                 "jurisdiction": BLACKSTONE_UK_CONFIG["jurisdiction"],
@@ -1049,7 +1052,7 @@ class BlackstoneUKTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "signatory_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "signatory": ZAHEER_SHEIKH_CONFIG["full_name"],
                 "passport": ZAHEER_SHEIKH_CONFIG["passport_number"],
                 "phone": ZAHEER_SHEIKH_CONFIG["phone"],
@@ -1058,7 +1061,7 @@ class BlackstoneUKTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": [
                     "OFAC (SDN/SSI)",
                     "UN Consolidated List",
@@ -1074,13 +1077,13 @@ class BlackstoneUKTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "pep_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": BLACKSTONE_UK_CONFIG["entity_name"],
                 "individual": ZAHEER_SHEIKH_CONFIG["full_name"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "adverse_media_check": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": BLACKSTONE_UK_CONFIG["entity_name"],
                 "individual": ZAHEER_SHEIKH_CONFIG["full_name"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -2205,7 +2208,7 @@ class BlackstoneUKTreasuryOrchestrator:
         # Final summary
         final_summary = {
             "workflow_id": self.session_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "entity": BLACKSTONE_UK_CONFIG["entity_name"],
             "registration": BLACKSTONE_UK_CONFIG["registration_number"],
             "beneficiary": ZAHEER_SHEIKH_CONFIG["full_name"],

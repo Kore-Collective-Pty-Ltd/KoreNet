@@ -1,3 +1,10 @@
+-- RETIRED (PostgreSQL): this script is the historical PostgreSQL DDL evidence
+-- for the pre-consolidation estate. KoreNetProd (Azure SQL) is authoritative;
+-- the T-SQL equivalents live in the module EF migrations and
+-- korenet_infrastructure/persistence/migrations. Do not execute against
+-- Azure SQL -- syntax is PostgreSQL-only and preserved for provenance.
+-- ---------------------------------------------------------------------
+
 -- Entra OID -> KoreID identity mapping (OMEGAFINAL mandate §4)
 --
 -- Backs fn-entra-koreid-map / fn-entitlement-resolve: the bridge between a

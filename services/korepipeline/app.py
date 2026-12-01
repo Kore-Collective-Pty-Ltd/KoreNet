@@ -21,6 +21,21 @@ import os
 import sys
 from typing import Any, Dict, List, Mapping, Optional
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# gate verdict is an internal outcome that can advance routing — it is now
+# preceded by a durable InternalOutcomeDecision. When shared modules are not
+# shipped in the image the decision recorder degrades to a logged no-op
+# (the gate itself remains fail-closed on its own verdicts).
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import FastAPI
 from kore_financial_pipeline import KoreFinancialPipelineError, KoreIdAmlValidator
 from kore_pipeline_integration import (
@@ -54,6 +69,43 @@ def _event(subject: str, body: Mapping[str, Any]) -> None:
 
 VALIDATOR = KoreIdAmlValidator()
 RISK_ENGINE = DynamicRiskEngine(validator=VALIDATOR)
+
+# Durable internal-outcome decisions for gate verdicts
+# (KOREPIPELINE_DECISION_LOG_PATH; in-memory only when unset/unavailable).
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREPIPELINE_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korepipeline",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_gate_decision(result: Any, kore_id: str) -> None:
+    """Record the pre-routing gate verdict as an InternalOutcomeDecision.
+
+    The verdict is an internal opinion for routing scope only — it is NOT
+    settlement evidence and never satisfies beneficiary_credit/end_to_end.
+    BLOCKED/HOLD_FOR_REVIEW record fail_closed; CLEARED records
+    accept_for_purpose citing the gate anchor. Recording failure never
+    changes the gate's own fail-closed verdict (audit, not a gate).
+    """
+    if _DECISIONS is None:
+        return
+    may_route = bool(getattr(result, "may_route", False))
+    outcome = getattr(getattr(result, "outcome", None), "value", None) or str(
+        getattr(result, "outcome", "")
+    )
+    _DECISIONS.record(
+        scope=f"korepipeline:gate:{kore_id}",
+        decision="accept_for_purpose" if may_route else "fail_closed",
+        rule_id="KORENET.PIPELINE.PRE_ROUTING_GATE",
+        evidence_ref=str(getattr(result, "anchor", "") or f"gate:{outcome}"),
+        next_authorised_action="route_to_rail" if may_route else "hold_or_block",
+    )
 
 app = FastAPI(
     title="KoreNet Financial Pipeline",
@@ -186,6 +238,7 @@ def pre_routing(req: GateRequest) -> Dict[str, Any]:
         settlement_amount=req.settlement_amount,
         settlement_currency=req.settlement_currency,
     )
+    _record_gate_decision(result, req.object.koreId)
     _event(
         "pipeline.gate.evaluated",
         {"outcome": result.outcome.value, "may_route": result.may_route},

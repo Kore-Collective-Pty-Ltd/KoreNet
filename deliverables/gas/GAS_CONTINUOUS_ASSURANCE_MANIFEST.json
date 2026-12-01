@@ -1,0 +1,32 @@
+{
+  "artifact": "GAS_CONTINUOUS_ASSURANCE_MANIFEST",
+  "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",
+  "generatedAtUtc": "2026-10-14T08:13:41.326704+00:00",
+  "loops": [
+    {
+      "action": "alert when pending grows or dispatcher stopped",
+      "name": "outbox-health",
+      "signal": "pending_outbox + lastError",
+      "surface": "/readyz + /api/v1/gas/dashboard"
+    },
+    {
+      "action": "report-only; gated surfaces never self-remediate",
+      "name": "drift-watch",
+      "signal": "desired vs observed manifest diff",
+      "surface": "/api/v1/gas/drift"
+    },
+    {
+      "action": "any FAIL blocks certification and emits audit event",
+      "name": "gate-regression",
+      "signal": "gates 01-10 evaluation",
+      "surface": "/api/v1/gas/gates"
+    },
+    {
+      "action": "BLOCKED transitions retain unmet criteria for operators",
+      "name": "genesis-evidence",
+      "signal": "genesis state vs Block 07 probe",
+      "surface": "/api/v1/gas/genesis"
+    }
+  ],
+  "state": "IMPLEMENTED \u2014 active when the service is deployed and reachable"
+}

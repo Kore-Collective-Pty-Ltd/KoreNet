@@ -4,9 +4,21 @@
 
 runbookId: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1
 title: Consolidated Payroll Realise in Accounts Today
-version: "1.0.0"
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 
 operatorDoc: docs/runbooks/consolidated-payroll-realise-accounts-today-v1.md
 

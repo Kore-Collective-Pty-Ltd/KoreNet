@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Classify untyped nostro pairings in the consolidated bank ledger.
 
 `CollateralAccountType` is null on 97 of 100 pairings, so the consolidated view
@@ -173,7 +178,7 @@ def main() -> None:
     print(
         json.dumps(
             {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
                 "classified": expected_count,

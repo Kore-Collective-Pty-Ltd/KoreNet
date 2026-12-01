@@ -33,7 +33,7 @@ concurrency:
 jobs:
   critical-path-coverage:
     name: Money / authorization path test and CI coverage
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     env:
       # Turns an absent discovery snapshot into a failure rather than a skip.
       # Locally the suite skips so a fresh checkout stays runnable; in CI a
@@ -41,6 +41,11 @@ jobs:
       CRITICAL_PATH_COVERAGE_REQUIRE_DISCOVERY: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
         with:

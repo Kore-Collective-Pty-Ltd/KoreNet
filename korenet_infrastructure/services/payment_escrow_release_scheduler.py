@@ -1,6 +1,6 @@
 """Payment Escrow Release Scheduler - Round 31 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class EscrowRelease:
 class PaymentEscrowReleaseScheduler:
     """Manages payment escrow release scheduler."""
     def __init__(self) -> None:
-        self._store: Dict[str, EscrowRelease] = {}
+        self._store = ScaffoldSharedDict("payment-escrow-release-scheduler", EscrowRelease)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, escrow_id: str = "", release_amount_zar: float = 0.0, scheduled_at: str = "", released_at: str = "", status: str = "", tenant_id: str = "") -> EscrowRelease:
         item = EscrowRelease(escrow_id=escrow_id, release_amount_zar=release_amount_zar, scheduled_at=scheduled_at, released_at=released_at, status=status, tenant_id=tenant_id)

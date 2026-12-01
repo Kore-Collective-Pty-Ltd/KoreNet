@@ -1,0 +1,32 @@
+{
+  "runId": "VAULT-ORACLE-2026-10-24T054351271Z",
+  "dryRun": false,
+  "chainId": 1,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "admin": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+  "reporter": "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1",
+  "m1Token": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+  "oracle": "0x969606DeF92FD7F1De725e5DF5EF06A3c6da9586",
+  "deployTxHash": "0xaeb9010ba4d57778ebac571529027695d2f68042309f6fa634080fdb2a007235",
+  "runtimeCodeSha256": "9eb4380a9911da9ea687c9f72c44c9eeaf0fdbf46c80f2164af597e9ba02123a",
+  "grants": [
+    {
+      "action": "grantReporter",
+      "to": "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1",
+      "status": "granted",
+      "requiredSigner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "role": "0xbe70bdea4fd0e1afdfe1dbaf3f90843e549c26043d4f73bde45a21a96d44101d",
+      "txHash": "0x02cc5e233c4cb36f42ce984a364b7cbc40ebda67691a79141accdd95283024b3",
+      "block": 26268591,
+      "feeEth": "0.000002199381167269",
+      "grantedAt": "2026-10-25T08:47:38.534Z",
+      "explorer": "https://etherscan.io/tx/0x02cc5e233c4cb36f42ce984a364b7cbc40ebda67691a79141accdd95283024b3"
+    }
+  ],
+  "spentEth": "0.000149598147330227",
+  "verifyCommand": "npx hardhat verify --network ethereum 0x969606DeF92FD7F1De725e5DF5EF06A3c6da9586 0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E 0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+  "explorerUrl": "https://etherscan.io/address/0x969606DeF92FD7F1De725e5DF5EF06A3c6da9586",
+  "completedAt": "2026-10-24T05:43:51.271Z"
+}

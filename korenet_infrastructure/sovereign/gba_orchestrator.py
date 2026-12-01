@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Global Banking Automaton (GBA) Orchestrator — v7.7.7
 =============================================================
 The Global Banking Automaton wires together ALL correspondent bank rails

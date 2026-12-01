@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Retire the duplicate FNB pairing row for account 62890547123.
 
 Two active BankAccountPairings rows point at the same vault and differ only in
@@ -132,7 +139,7 @@ def main() -> None:
         connection.commit()
 
     print(json.dumps({
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "accountEnding": ACCOUNT_NUMBER[-4:],

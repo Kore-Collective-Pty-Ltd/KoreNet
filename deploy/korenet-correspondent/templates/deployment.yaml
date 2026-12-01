@@ -5,8 +5,11 @@ metadata:
   labels:
     app: korenet-correspondent-api
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
   selector:
     matchLabels:
       app: korenet-correspondent-api

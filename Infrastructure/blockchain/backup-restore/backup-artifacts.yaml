@@ -1,0 +1,43 @@
+# Backup/restore artifacts for Tier-1 chains — gate 07 evidence substrate.
+# RENDER-ONLY; applying is a governed operation. See tier1-gates/07-backup-restore.md.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: chain-data-snap
+  labels:
+    app.kubernetes.io/part-of: universal-node-mesh
+# Driver MUST match the PVC provisioner used by the tiered core manifests
+# (storageClassName azurefile-csi-premium-zrs-retain -> file.csi.azure.com).
+driver: file.csi.azure.com
+deletionPolicy: Retain          # snapshot outlives the PVC that produced it
+---
+# One VolumeSnapshot template per Tier-1 chain core PVC.
+# Apply per-chain during the restore drill (snapshot -> restore into new PVC ->
+# measure RTO). Names follow the tiered renderer's StatefulSet/VCT convention:
+#   pvc: chain-data-<chain>-core-0   (volumeClaimTemplate name + sts name + ordinal)
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: TEMPLATE-chain-data-snapshot
+  namespace: universal-core-mesh
+spec:
+  volumeSnapshotClassName: chain-data-snap
+  source:
+    persistentVolumeClaimName: chain-data-TEMPLATE-core-0
+---
+# Restore side: PVC restored FROM a snapshot for the quarantine-drill StatefulSet.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: TEMPLATE-restore-drill
+  namespace: universal-core-mesh
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: azurefile-csi-premium-zrs-retain
+  dataSource:
+    name: TEMPLATE-chain-data-snapshot
+    kind: VolumeSnapshot
+    apiGroup: snapshot.storage.k8s.io
+  resources:
+    requests:
+      storage: 1Ti   # must be >= snapshot source PVC size

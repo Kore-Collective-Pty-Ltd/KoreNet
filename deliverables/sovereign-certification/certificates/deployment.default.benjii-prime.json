@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-03DB42895A552E77",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "benjii-prime",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/benjii-prime:77.7.7@sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/component": "control-plane",
+      "app.kubernetes.io/instance": "benjii-prime",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "benjii-prime",
+      "app.kubernetes.io/part-of": "korenet"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

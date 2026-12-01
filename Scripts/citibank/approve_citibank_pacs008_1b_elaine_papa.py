@@ -288,11 +288,7 @@ def main() -> None:
 
     print("# Review this approval payload before exporting.")
     print(
-<<<<<<< Updated upstream
         "# Then run: python Scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py"
-=======
-        "# Then run: python scripts/citibank/execute_citibank_pacs008_1b_elaine_papa.py"
->>>>>>> Stashed changes
     )
     print(f"# {payload}")
     print(f"export CITIBANK_APPROVAL_KORE_ID={shlex.quote(kore_id)}")

@@ -71,11 +71,11 @@ namespace KorePulse.Module.Services
 
 
 
-                _logger.LogInformation("Processing KorePulse integration for vault {VaultKoreId} with deployment {DeploymentId}",
+                _logger.LogInformation("Processing KorePulse integration for vault {VaultKoreId} with deployment {DeploymentId}", 
 
                     data.VaultKoreId, data.DeploymentConfigId);
 
-
+                
 
                 if (data.DeploymentConfig.Layers.KoreNowCore.RealTimePayments)
 
@@ -87,7 +87,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+                
 
                 if (data.DeploymentConfig.Layers.KoreNowCore.CrossChainFx)
 
@@ -136,3 +136,4 @@ namespace KorePulse.Module.Services
     }
 
 }
+

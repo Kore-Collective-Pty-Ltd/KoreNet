@@ -46,6 +46,22 @@ def item(domain, name, path, **kw):
 
 
 def write_catalog(folder, filename, items, note=None):
+    # Container-file collision guard: several registered items can share one
+    # specPath (e.g. embedded entries in config/pipeline-project-one-install.json),
+    # and item() keys the id on path alone — leaving distinct items with the same
+    # LibraryItemId and no way to address them. Re-key only groups whose identity
+    # differs; intentional registry+spec dual entries keep their shared id.
+    _by_id = {}
+    for _it in items:
+        _by_id.setdefault(_it["LibraryItemId"], []).append(_it)
+    for _iid, _group in _by_id.items():
+        if len(_group) > 1 and len(
+            {(g.get("Name"), g.get("Type"), g.get("Repository")) for g in _group}
+        ) > 1:
+            for _g in _group:
+                _g["LibraryItemId"] = lid(
+                    _g["Type"], f"{_g.get('Path') or ''}#{_g['Name']}"
+                )
     os.makedirs(os.path.join(LIB, folder), exist_ok=True)
     doc = {"generated": NOW, "itemCount": len(items), "note": note, "items": items}
     p = os.path.join(LIB, folder, filename)
@@ -96,25 +112,34 @@ for r in registered:
             Tags=["registered", "runbook-executor"],
         )
     )
+def _norm_id(s):
+    return (s or "").lower().replace("_", "-")
+
+
 spec_ids = {
-    (r.get("runbookId") or r.get("runbookIdPattern", "")).lower() for r in registered
+    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", ""))
+    for r in registered
 }
 for p in rb_scripts:
     nm = os.path.basename(p)[:-3]
-    if nm.lower() not in spec_ids:
+    if _norm_id(nm) not in spec_ids:
         rb_items.append(
             item("RUNBOOK", nm, p, Status="DISCOVERED_UNREGISTERED", Tags=["script"])
         )
 for p in rb_premium:
+    nm = os.path.basename(p)
+    if _norm_id(nm[:-3]) in spec_ids:
+        continue
     rb_items.append(
         item(
             "RUNBOOK",
-            os.path.basename(p),
+            nm,
             p,
             Status="DISCOVERED_UNREGISTERED",
             Tags=["premium-dir"],
         )
     )
+
 write_catalog(
     "01_RUNBOOKS",
     "runbook-library.json",
@@ -215,13 +240,10 @@ write_catalog(
 )
 
 # ---------------- CONTRACTS ----------------
-cmap = json.load(
-    open(
-        os.path.join(
-            ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
-        )
-    )
+_cmap_path = os.path.join(
+    ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
 )
+cmap = json.load(open(_cmap_path)) if os.path.exists(_cmap_path) else {}
 sol = sorted(p for p in paths("SMART_CONTRACT") if p.endswith(".sol"))
 TOKENS = {
     "KoreStableLegacy",
@@ -315,6 +337,48 @@ la_items.append(
         CertificationStatus="DEPLOYED",
     )
 )
+for nm, loc in [
+    ("gapa-release-workflow", "australiaeast"),
+    ("la-drift-breach", "eastus"),
+    ("la-envelope-fail", "eastus"),
+    ("la-sentinel-halt", "eastus"),
+    ("la-settlement-stall", "eastus"),
+]:
+    la_items.append(
+        item(
+            "LOGIC_APP",
+            nm,
+            f"Azure:korenetprod/Microsoft.Logic/workflows/{nm}",
+            Status="DEPLOYED",
+            Runtime=f"Logic App Consumption ({loc})",
+            CertificationStatus="DEPLOYED",
+            Evidence=f"az resource list korenetprod 2026-10-06; connections pending ops auth (fail-closed)",
+        )
+    )
+la_items.append(
+    item(
+        "LOGIC_APP",
+        "korenet-orchestrations",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-orchestrations",
+        Status="DEPLOYED",
+        Runtime="Logic App Standard (workflowapp, eastus2)",
+        CertificationStatus="DEPLOYED",
+        Workflows=[
+            "ledger-event-trigger",
+            "regulator-pack-trigger",
+            "sentinel-escalation-trigger",
+            "cov29b-swift-workflow",
+            "sentinel-inbound-workflow",
+            "korenet-executor",
+            "korenet-containment",
+            "korenet-sentinel-playbook",
+            "korenet-compensation",
+            "korenet-compliance-approval",
+            "korenet-vault-security",
+        ],
+        Evidence="az rest sites/korenet-orchestrations/workflows 2026-10-06; 11 Enabled; connections fail-closed pending ops auth",
+    )
+)
 write_catalog("02_LOGIC_APPS", "logic-app-library.json", la_items)
 
 fn_items = [
@@ -325,7 +389,27 @@ fn_items = [
         Status="DEPLOYED",
         Runtime="functionapp,linux",
         CertificationStatus="DEPLOYED",
-    )
+    ),
+    item(
+        "AZURE_FUNCTION",
+        "korenet-canonical-func",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-canonical-func",
+        Status="DEPLOYED",
+        Runtime="functionapp,dotnet-isolated,net10,consumption eastus2",
+        CertificationStatus="DEPLOYED",
+        FunctionCount=63,
+        Evidence="az functionapp function list 2026-10-06; api-health POST verified live",
+    ),
+    item(
+        "AZURE_FUNCTION",
+        "korenet-ksscp-func",
+        "Azure:korenetprod/Microsoft.Web/sites/korenet-ksscp-func",
+        Status="DEPLOYED",
+        Runtime="functionapp,dotnet-isolated,net10,consumption eastus2",
+        CertificationStatus="DEPLOYED",
+        FunctionCount=13,
+        Evidence="az functionapp function list 2026-10-06; 13 Ksscp* functions registered",
+    ),
 ]
 fn_items += [
     item(

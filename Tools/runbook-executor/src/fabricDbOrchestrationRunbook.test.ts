@@ -1,10 +1,10 @@
-import { Pool } from 'pg';
+import { Pool } from './sqlFacade';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ledgerFreezePoolConfig } from './ledgerFreezePersistence';
 import { dispatchFabricDbOrchestrationRunbook, FABRIC_DB_ORCHESTRATION_ID } from './fabricDbOrchestrationRunbook';
 
-jest.mock('pg', () => ({ Pool: jest.fn() }));
+jest.mock('./sqlFacade', () => ({ Pool: jest.fn() }));
 jest.mock('./ledgerFreezePersistence', () => ({ ledgerFreezePoolConfig: jest.fn() }));
 
 const tenantId = 'c44685be-fd01-4433-a3b6-c46d3e11b82c';
@@ -40,13 +40,16 @@ describe('FabricDb governed orchestration', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     reportFailure.mockResolvedValue(undefined);
-    (ledgerFreezePoolConfig as jest.Mock).mockReturnValue({ ssl: { rejectUnauthorized: true } });
+    (ledgerFreezePoolConfig as jest.Mock).mockReturnValue(
+      { options: { encrypt: true, trustServerCertificate: false } });
     connect.mockResolvedValue({ query, release });
     (Pool as unknown as jest.Mock).mockImplementation(() => ({ connect, end, on }));
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', read_only: 'on', tls: true }] };
-      if (sql.includes('to_regclass')) return { rows: [{ history: 'history', freeze_schema_present: false, freeze_receipt_table_present: false }] };
-      if (sql.includes('ANY(')) return { rows: [{ MigrationId: 'First' }, { MigrationId: 'Second' }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd',
+        server: 'korenet-sql-san-prod', isolation_level: 3, tls: true }] };
+      if (sql.includes('OBJECT_ID')) return { rows: [{ history: 'history',
+        freeze_schema_present: false, freeze_receipt_table_present: false }] };
+      if (sql.includes('STRING_SPLIT')) return { rows: [{ MigrationId: 'First' }, { MigrationId: 'Second' }] };
       return { rows: [] };
     });
   });
@@ -70,7 +73,7 @@ describe('FabricDb governed orchestration', () => {
     const result = await dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies);
     expect(result.exitCode).toBe(0);
     expect(query).toHaveBeenCalledWith('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-    expect(query).toHaveBeenCalledWith(expect.stringContaining('ANY($1::text[])'), [['First', 'Second']]);
+    expect(query).toHaveBeenCalledWith(expect.stringContaining('STRING_SPLIT(@p1'), ['First,Second']);
     expect(JSON.parse(result.stdoutTail)).toMatchObject({ historyVerified: true, freezeSchemaPresent: false,
       ledgerFreeze: { readiness: 'NOT_EVALUATED' } });
     expect(query.mock.calls.some(([sql]) => /^(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|COMMIT)\b/.test(sql))).toBe(false);
@@ -79,19 +82,21 @@ describe('FabricDb governed orchestration', () => {
   });
 
   test('missing history is not readiness', async () => {
-    query.mockResolvedValue({ rows: [] });
-    query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [{ database: 'korenet_fabric', server: 'korenetprog', read_only: 'on', tls: true }] })
-      .mockResolvedValueOnce({ rows: [{ history: null, freeze_schema_present: false, freeze_receipt_table_present: false }] });
+    const normalQuery = query.getMockImplementation()!;
+    query.mockImplementation(async (sql: string, parameters?: unknown[]) =>
+      sql.includes('OBJECT_ID') ? { rows: [{ history: null,
+        freeze_schema_present: false, freeze_receipt_table_present: false }] }
+        : normalQuery(sql, parameters));
     const result = await dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies);
     expect(result.exitCode).toBe(1);
     expect(JSON.parse(result.stdoutTail).missingMigrationIds).toEqual(['First', 'Second']);
     expect(reportFailure).toHaveBeenCalledWith(expect.objectContaining({ correlationId, tenantId }));
+    expect(query.mock.calls.some(([sql]) => sql.includes('STRING_SPLIT'))).toBe(false);
   });
 
   test('identity failure rolls back and redacts driver errors', async () => {
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database')) throw new Error('sensitive driver detail');
+      if (sql.includes('DB_NAME()')) throw new Error('sensitive driver detail');
       return { rows: [] };
     });
     await expect(dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies))
@@ -103,22 +108,23 @@ describe('FabricDb governed orchestration', () => {
   });
 
   test('requires certificate validation', async () => {
-    (ledgerFreezePoolConfig as jest.Mock).mockReturnValue({ ssl: { rejectUnauthorized: false } });
+    (ledgerFreezePoolConfig as jest.Mock).mockReturnValue(
+      { options: { encrypt: false, trustServerCertificate: true } });
     await expect(dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies)).rejects.toThrow();
     expect(Pool).not.toHaveBeenCalled();
     expect(reportFailure).toHaveBeenCalled();
   });
 
   test.each([
-    { database: 'other' }, { server: 'other' }, { read_only: 'off' }, { tls: false },
+    { database: 'other' }, { server: 'other' }, { isolation_level: 2 }, { tls: false },
   ])('rejects observed target/posture mismatch %p', async override => {
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog',
-        read_only: 'on', tls: true, ...override }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd',
+        server: 'korenet-sql-san-prod', isolation_level: 3, tls: true, ...override }] };
       return { rows: [] };
     });
     await expect(dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies)).rejects.toThrow();
-    expect(query.mock.calls.some(([sql]) => sql.includes('ANY('))).toBe(false);
+    expect(query.mock.calls.some(([sql]) => sql.includes('STRING_SPLIT'))).toBe(false);
     expect(query).toHaveBeenCalledWith('ROLLBACK');
     expect(reportFailure).toHaveBeenCalledTimes(1);
   });
@@ -126,7 +132,7 @@ describe('FabricDb governed orchestration', () => {
   test('partial history lists the exact missing ID', async () => {
     const normalQuery = query.getMockImplementation()!;
     query.mockImplementation(async (sql: string, parameters?: unknown[]) =>
-      sql.includes('ANY(') ? { rows: [{ MigrationId: 'First' }] } : normalQuery(sql, parameters));
+      sql.includes('STRING_SPLIT') ? { rows: [{ MigrationId: 'First' }] } : normalQuery(sql, parameters));
     const result = await dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies);
     expect(result.status).toBe('FAILED');
     expect(JSON.parse(result.stdoutTail).missingMigrationIds).toEqual(['Second']);
@@ -135,7 +141,7 @@ describe('FabricDb governed orchestration', () => {
   test('pool error cannot produce a successful verification', async () => {
     const normalQuery = query.getMockImplementation()!;
     query.mockImplementation(async (sql: string, parameters?: unknown[]) => {
-      if (sql.includes('ANY(')) on.mock.calls[0][1](new Error('pool failed'));
+      if (sql.includes('STRING_SPLIT')) on.mock.calls[0][1](new Error('pool failed'));
       return normalQuery(sql, parameters);
     });
     await expect(dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies)).rejects.toThrow();
@@ -145,7 +151,7 @@ describe('FabricDb governed orchestration', () => {
 
   test('failed rollback discards the connection', async () => {
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('current_database') || sql === 'ROLLBACK') throw new Error('failure');
+      if (sql.includes('DB_NAME()') || sql === 'ROLLBACK') throw new Error('failure');
       return { rows: [] };
     });
     await expect(dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies)).rejects.toThrow();

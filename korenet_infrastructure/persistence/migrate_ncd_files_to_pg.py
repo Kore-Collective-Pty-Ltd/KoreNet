@@ -1,12 +1,13 @@
-"""One-shot migration: NCD portal file store -> shared Postgres dashboard DB.
+"""One-shot migration: NCD portal file store -> shared Azure SQL dashboard store.
 
 Reads the NCD portal's PVC-backed JSON/JSONL files and loads them into the
-single shared Postgres database (``KORENET_DASHBOARD_DB``, default
-``korenet_crm``) via :mod:`korenet_infrastructure.persistence.ncd_dashboard_store`.
+consolidated KoreNetProd Azure SQL database (``KORENET_DASHBOARD_DB`` selects the
+schema, default ``korenet_crm``) via
+:mod:`korenet_infrastructure.persistence.ncd_dashboard_store`.
 
-Run this ONCE per environment after the NCD portal image gains the Postgres
+Run this ONCE per environment after the NCD portal image gains the SQL
 store wiring, from inside (or with the same env/secret as) an NCD pod so that
-``KORENET_PG_CONNECTION_STRING`` and ``DATA_DIR`` are present:
+``KORENET_SQL_CONNECTION_STRING`` and ``DATA_DIR`` are present:
 
     python -m korenet_infrastructure.persistence.migrate_ncd_files_to_pg
 
@@ -15,7 +16,7 @@ upserts by key, so re-running cannot create duplicates. The audit log is
 append-only; pass ``--skip-audit`` on a re-run to avoid re-appending audit
 lines.
 
-Exit codes: 0 success, 2 no PG connection string, 3 a source file was
+Exit codes: 0 success, 2 no SQL connection string, 3 a source file was
 corrupt/unreadable (fail-closed — does not partially migrate silently).
 """
 from __future__ import annotations
@@ -97,7 +98,7 @@ def migrate(*, skip_audit: bool = False) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Migrate NCD file store to shared Postgres DB")
+    parser = argparse.ArgumentParser(description="Migrate NCD file store to Azure SQL (KoreNetProd)")
     parser.add_argument(
         "--skip-audit",
         action="store_true",
@@ -109,9 +110,9 @@ def main() -> int:
         print(
             json.dumps(
                 {
-                    "event": "ncd_migrate_no_pg",
+                    "event": "ncd_migrate_no_sql",
                     "severity": "HIGH",
-                    "message": "KORENET_PG_CONNECTION_STRING is not set; cannot migrate.",
+                    "message": "KORENET_SQL_CONNECTION_STRING is not set; cannot migrate.",
                 }
             ),
             file=sys.stderr,

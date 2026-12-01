@@ -47,11 +47,11 @@ def test_complete_product_fabric_validates() -> None:
         "integrations": 24,
         "serviceReferences": 21,
         "observedSoftware": {
-            "workloads": 1573,
-            "images": 1073,
-            "ingresses": 1030,
-            "cloudNodes": 308,
-            "namespaces": 33,
+            "workloads": 15397,
+            "images": 1697,
+            "ingresses": 3997,
+            "cloudNodes": 981,
+            "namespaces": 104,
         },
         "physicalEquipmentStatus": "MISSING_AUTHORITATIVE_SOURCE",
     }
@@ -294,8 +294,8 @@ def test_equipment_and_software_inventory_is_complete_without_fabrication() -> N
     fabric = _contract()["equipmentAndSoftwareFabric"]
     software = fabric["softwareInventory"]
     assert software["status"] == "OBSERVED_LIVE_SNAPSHOT"
-    assert software["counts"]["workloads"] == 1573
-    assert software["counts"]["images"] == 1073
+    assert software["counts"]["workloads"] == 15397
+    assert software["counts"]["images"] == 1697
     assert software["continuousFreshnessClaimed"] is False
 
     physical = fabric["physicalEquipment"]
@@ -421,9 +421,9 @@ def test_configmap_render_is_immutable_and_exact() -> None:
         "korenet.io/validated-trunks": "8",
         "korenet.io/validated-control-routes": "14",
         "korenet.io/software-inventory-sha256": (
-            "a8be71570c3e44c1114e69f01ecff4f1ae67b24fad2fa491287c55ad0bc38758"
+            "18c8139e39f90d59c2daebf0416342f9f0a8bfe76dc23953d2661c0d91167ddb"
         ),
-        "korenet.io/observed-workloads": "1573",
+        "korenet.io/observed-workloads": "15397",
         "korenet.io/physical-equipment-status": "MISSING_AUTHORITATIVE_SOURCE",
     }
     mounted = json.loads(rendered["data"]["omegafinal_product_fabric.v1.json"])

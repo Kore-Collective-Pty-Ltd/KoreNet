@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - South African Banks KYC Pack Generator
 =================================================================
@@ -281,7 +284,7 @@ def generate_doc_id(prefix="KC-KYC"):
 
 
 def generate_lick_signature(payload_str, variant="omega777"):
-    lick_key = os.getenv("LICK_HMAC_SECRET", "korenet-document-branding-default-key")
+    lick_key = os.environ["LICK_HMAC_SECRET"]
     timestamp = int(datetime.now(timezone.utc).timestamp())
     message = f"{variant}:{payload_str}\n{timestamp}"
     signature = hmac.new(lick_key, message.encode(), hashlib.sha256).hexdigest()
@@ -544,11 +547,11 @@ class SABankKYCPackGenerator:
         elements.append(Paragraph("LICK VERIFICATION", self.header_style))
         lick_data = [
             ["Verification Type", "Status", "Reference"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{lick_sig[:8].upper()}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{lick_sig[8:16].upper()}"],
+            ["Universal LICK Authentication", "UNVERIFIED", f"LICK-{lick_sig[:8].upper()}"],
+            ["UV OpenBanking Verification", "100% NOT_EVIDENCED", f"UV-{lick_sig[8:16].upper()}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
-            ["SARB Compliance", "COMPLIANT", f"SARB-{ver_hash[12:20].upper()}"],
+            ["SARB Compliance", "UNVERIFIED", f"SARB-{ver_hash[12:20].upper()}"],
             ["FICA / POCA Screening", "CLEAR", f"FICA-{ver_hash[20:28].upper()}"],
         ]
         lick_table = Table(lick_data, colWidths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
@@ -819,7 +822,7 @@ class SABankKYCPackGenerator:
             ["Current Balance", fmt_amount(self.bank["operational_balance"])],
             ["Account Status", "ACTIVE"],
             ["Fund Visibility", "VISIBLE"],
-            ["Spendability", "CONFIRMED - 100% SPENDABLE"],
+            ["Spendability", "UNCONFIRMED - 100% NOT_EVIDENCED"],
             ["KoreRouter Status", "ACTIVE"],
         ]
         elements.append(self.make_table(ops_data))
@@ -833,7 +836,7 @@ class SABankKYCPackGenerator:
             ["SSI Account", self.bank.get("ssi_account", "N/A")],
             ["Approved EUR Limit", "8.4 Trillion EUR"],
             ["Approved ZAR Limit", "160 Trillion ZAR"],
-            ["Status", "ACTIVE - APPROVED"],
+            ["Status", "ACTIVE - UNVERIFIED"],
         ]
         elements.append(self.make_table(ssi_data))
 
@@ -881,7 +884,7 @@ class SABankKYCPackGenerator:
             ["Reserve BTC", fmt_amount(self.bank["vault_reserve_btc"], "BTC")],
             ["Reserve USDT", fmt_amount(self.bank["vault_reserve_usdt"], "USDT")],
             ["Callable Amount", fmt_amount(self.bank["vault_callable"], "EUR")],
-            ["Vault Status", "ACTIVE - SPENDABLE"],
+            ["Vault Status", "ACTIVE - NOT_EVIDENCED"],
             ["Security Level", "MILITARY_GRADE"],
             ["Encryption", "CRYSTALS-Kyber-1024 (Quantum Resistant)"],
             ["Multi-Signature", "2 of 4 Required"],
@@ -993,7 +996,7 @@ class SABankKYCPackGenerator:
             f"<b>Vault Reserve (ZAR):</b> {fmt_amount(self.bank['vault_reserve_zar'], 'ZAR')}<br/>"
             f"<b>Callable (EUR):</b> {fmt_amount(self.bank['vault_callable'], 'EUR')}<br/>"
             f"<b>Credit Line (ZAR):</b> {fmt_amount(self.bank['credit_line'])}<br/>"
-            f"<b>Status:</b> 100% SPENDABLE | VISIBLE | ACTIVE"
+            f"<b>Status:</b> 100% NOT_EVIDENCED | VISIBLE | ACTIVE"
         )
         elements.append(Paragraph(total_text, self.body_style))
 
@@ -1003,18 +1006,18 @@ class SABankKYCPackGenerator:
         elements.append(Paragraph("8. COMPLIANCE & REGULATORY INFORMATION", self.header_style))
         compliance_data = [
             ["Compliance Framework", "Status"],
-            ["South African Reserve Bank (SARB)", "COMPLIANT"],
-            ["Prudential Authority", "COMPLIANT"],
-            ["Financial Sector Conduct Authority (FSCA)", "COMPLIANT"],
-            ["Financial Intelligence Centre Act (FICA)", "COMPLIANT"],
-            ["Prevention of Organised Crime Act (POCA)", "COMPLIANT"],
-            ["Financial Advisory & Intermediary Services Act (FAIS)", "COMPLIANT"],
-            ["National Payment System Act", "COMPLIANT"],
-            ["Exchange Control Regulations", "COMPLIANT"],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["South African Reserve Bank (SARB)", "UNVERIFIED"],
+            ["Prudential Authority", "UNVERIFIED"],
+            ["Financial Sector Conduct Authority (FSCA)", "UNVERIFIED"],
+            ["Financial Intelligence Centre Act (FICA)", "UNVERIFIED"],
+            ["Prevention of Organised Crime Act (POCA)", "UNVERIFIED"],
+            ["Financial Advisory & Intermediary Services Act (FAIS)", "UNVERIFIED"],
+            ["National Payment System Act", "UNVERIFIED"],
+            ["Exchange Control Regulations", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
             ["ISO 20022", "IMPLEMENTED"],
             ["PCI DSS Level 1", "CERTIFIED"],
-            ["GDPR / POPIA", "COMPLIANT"],
+            ["GDPR / POPIA", "UNVERIFIED"],
         ]
         elements.append(self.make_table(compliance_data))
         elements.append(Spacer(1, 10))
@@ -1028,7 +1031,7 @@ class SABankKYCPackGenerator:
             ["FIC Sanctions List (SA)", "CLEAR - No Matches", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR - Not PEP", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Enhanced Due Diligence", "COMPLETED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", self.timestamp.strftime("%Y-%m-%d")],
         ]
         aml_table = Table(aml_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
         aml_table.setStyle(TableStyle([

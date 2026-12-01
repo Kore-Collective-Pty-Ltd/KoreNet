@@ -4,6 +4,9 @@ from hashlib import sha256, sha512
 from typing import Any, Dict, Iterable, List
 import hmac
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def canonical_json(payload: Dict[str, Any]) -> str:
@@ -28,7 +31,11 @@ def hash_payload(payload: Dict[str, Any]) -> str:
 
 def verify_payload_hash(payload: Dict[str, Any], expected_hash: str) -> bool:
     actual = hash_payload(payload)
-    return hmac.compare_digest(actual, expected_hash)
+    if not hmac.compare_digest(actual, expected_hash):
+        logger.warning("payload hash verification failed: expected %s, computed %s",
+                       expected_hash, actual)
+        return False
+    return True
 
 
 def merkle_root(leaves: Iterable[str]) -> str:

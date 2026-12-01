@@ -1,0 +1,23 @@
+# William S Bozeman III — JPMorgan Chase Bank, N.A. (US domestic)
+#
+# Operator-supplied wire details received in chat 2026-10-07. AS-STATED —
+# not independently verified against a bank record. Run an ACH pre-note or
+# micro-deposit validation before first use if this record ever funds a
+# payment path.
+beneficiaryId: BOZEMAN-JPM-001
+legalName: William S Bozeman III
+
+provenance:
+  source: operator-supplied (chat)
+  receivedUtc: "2026-10-07"
+  verificationStatus: AS-STATED-BY-OPERATOR
+  independentlyVerified: false
+
+accounts:
+  - key: jpmorgan-chase
+    bank: JPMorgan Chase Bank, N.A.
+    accountNumber: "2919550605"
+    wireRouting: "267084131"
+    achRouting: "267084131"
+    swift: CHASUS33
+    currency: USD

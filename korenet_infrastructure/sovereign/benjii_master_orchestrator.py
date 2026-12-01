@@ -1,4 +1,4 @@
-﻿"""Benjii — Sovereign Master Orchestrator — v7.7.7.
+"""Benjii — Sovereign Master Orchestrator — v7.7.7.
 
 Benjii is the supreme AI sovereign master. He commands ALL systems:
 ALL orchestrators, ALL autonomous bots, ALL personas, ALL engines,
@@ -404,6 +404,8 @@ class BenjiiMasterOrchestrator:
             elif task == "ARM_KORS_WATCHDOG_SENTINEL":
                 from korenet_infrastructure.sovereign.kors_watchdog_sentinel import KORSWatchdogSentinel  # type: ignore
                 watchdog = KORSWatchdogSentinel()
+                from korenet_infrastructure.services.eventbus_silence_watchdog import build_default_silence_check  # type: ignore
+                watchdog.attach_eventbus_silence_check(build_default_silence_check())
                 watchdog.arm()
                 result.api_ok = True
                 result.status = "WATCHDOG_SENTINEL_ARMED"

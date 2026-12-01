@@ -29,3 +29,28 @@ $results = $dockerfiles | ForEach-Object -Parallel {
     $image = "korenet/$($name):$($using:tag)"
 
     "[$(Get-Date -Format 'HH:mm:ss')] START  $image  ($relFile)" | Add-Content "$($using:root)\acr_build_running.log"
+
+    # Submit remote build to ACR — no local Docker daemon required.
+    # --no-wait returns immediately; run status is tracked in ACR.
+    $acrArgs = @('acr', 'build', '--registry', $using:registry,
+                 '--image', $image, '--file', $relFile,
+                 '--platform', 'linux/amd64', '--no-wait', '.')
+    $out = & az @acrArgs 2>&1
+    $ok = ($LASTEXITCODE -eq 0)
+    $line = "[$(Get-Date -Format 'HH:mm:ss')] $(if ($ok) {'QUEUED'} else {'FAILED'})  $image"
+    $line | Add-Content "$($using:root)\acr_build_running.log"
+    if (-not $ok -and $out) {
+        $out | ForEach-Object { "    $_" } | Add-Content "$($using:root)\acr_build_running.log"
+    }
+    [pscustomobject]@{ Image = $image; Queued = $ok }
+} -ThrottleLimit 30
+
+$succeeded = @($results | Where-Object { $_.Queued }).Count
+$failed    = @($results | Where-Object { -not $_.Queued }).Count
+
+"[$(Get-Date -Format 'HH:mm:ss')] Submitted $($dockerfiles.Count) builds: $succeeded queued, $failed failed" |
+    Tee-Object $logFile -Append
+if ($failed -gt 0) {
+    $results | Where-Object { -not $_.Queued } |
+        ForEach-Object { "  FAILED  $($_.Image)" } | Tee-Object $logFile -Append
+}

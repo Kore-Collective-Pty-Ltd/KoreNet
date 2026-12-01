@@ -1,0 +1,41 @@
+# Hyperledger Besu permissioned-chain node (adapter for hyperledger_besu catalogue entry)
+chain: hyperledger_besu
+tier: tier3
+replicaCount: 1
+image:
+  repository: hyperledger/besu
+  tag: "25.5.0"   # same line as korechain-besu chart; pin digest before rollout
+  digest: "sha256:607e5dd4c90bd4fcd6d0d8ff2e5da51c93079cc25c69b694287d88823476c43d"
+args:
+  - --data-path=/data
+  - --genesis-file=/etc/chain-config/genesis.json
+  - --rpc-http-enabled --rpc-http-host=0.0.0.0 --rpc-http-port=8545 --rpc-http-api=ETH,NET,WEB3,QBFT
+  - --p2p-port=30303
+  - --metrics-enabled --metrics-host=0.0.0.0 --metrics-port=9545
+service:
+  headless: false
+  ports:
+    - { name: rpc, port: 8545 }
+    - { name: p2p, port: 30303 }
+    - { name: metrics, port: 9545 }
+configFiles:
+  genesis.json: |
+    { "config": { "chainId": 2018, "qbft": { "blockperiodseconds": 2, "epochlength": 30000 } },
+      "nonce": "0x0", "gasLimit": "0x1fffffffffffff", "difficulty": "0x1",
+      "alloc": {}, "extraData": "0x" }
+persistence: { size: 1Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "2", memory: 8Gi }
+  limits:   { cpu: "4", memory: 16Gi }
+probes: { mode: tcp, port: rpc }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true
+
+# Fail-closed membership bootstrap — same contract as values-quorum.yaml.
+configFiles:
+  genesis.json: |
+    {"BOOTSTRAP_REQUIRED": "besu permissioned genesis + static-nodes.json must be supplied as membership evidence"}
+  static-nodes.json: |
+    {"BOOTSTRAP_REQUIRED": "static enode list from network operator required"}

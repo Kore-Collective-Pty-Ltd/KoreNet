@@ -116,8 +116,12 @@ class EventPublisher:
             "context": context or {},
         }
         self._log_raw(
-            {"level": "ERROR", "event": "error_routed", "errorCode": error_code,
-             **envelope}
+            {
+                "level": "ERROR",
+                "event": "error_routed",
+                "errorCode": error_code,
+                **envelope,
+            }
         )
         self._publish(self._settings.error_topic, envelope, correlation_id)
 

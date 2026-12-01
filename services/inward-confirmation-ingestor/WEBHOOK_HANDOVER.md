@@ -93,7 +93,10 @@ bytes: a base64-looking stored secret is NOT base64-decoded by this receiver.
 Coordinate rotation with the receiver; only one active secret is supported by
 the current implementation. No key provisioning or rotation was performed here.
 
-`ICI_LICK_KEY` signs internal evidence; `ICI_PG_CONNECTION_STRING` persists it.
+`ICI_LICK_KEY` signs internal evidence; `ICI_SQL_CONNECTION_STRING` persists it
+to SQL Server using ODBC Driver 18. `ICI_TENANT_ID` binds that service instance
+to one tenant; neither tenant identity nor persistence credentials come from
+unsigned caller headers. Legacy PostgreSQL environment variables are not read.
 Neither is an FNB webhook credential. FNB must not receive either, Azure tokens,
 Service Bus SAS keys, database credentials or the executor approval-signing key.
 
@@ -133,7 +136,11 @@ must be agreed and verified at the actual gateway, not assumed from the hostname
 certificate issuance, Ops email delivery or confirmed Service Bus publication.
 Duplicate keys are `(uetr, source, bank_reference)` for confirmations and
 `(source, account, statement_reference, statement_number)` for statements.
-Production upserts use DO NOTHING for existing keys. Agree handling of subsequent
+Durable SQL Server inserts compare the evidence content fingerprint under
+transaction-held key-range locks. Identical retries append a duplicate audit
+record without replacing evidence; changed-content retries fail closed and
+require investigation. Keys additionally include the configured tenant ID.
+Agree handling of subsequent
 ACSP-to-ACSC updates using the same bank reference before go-live: the current
 store is not an append-only status-history API. Do not invent new bank references
 to work around this limitation. Body signatures do not expire.
@@ -204,7 +211,7 @@ Never represent 201 as proof that a bank or Ops recipient received a notificatio
 - Verify persistent schema for confirmations/statements/entries/system acknowledgements,
   secret projection, Service Bus routing, actual ingress and restricted evidence access.
 - Verify production persistence; the app otherwise uses a development in-memory store.
-  `/readyz` alone does not prove PostgreSQL connectivity or downstream delivery.
+   `/readyz` alone does not prove SQL Server connectivity or downstream delivery.
 - Obtain required rollout approval separately; no payment execution is part of rollout.
 - Run authorized QA signed/unsigned, tamper, duplicate, wrong-UETR, multi-message and
   debit/status tests; never inject synthetic confirmations into production evidence.

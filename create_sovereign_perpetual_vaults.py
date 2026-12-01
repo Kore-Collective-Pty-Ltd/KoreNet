@@ -1,4 +1,7 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Create Sovereign Perpetual Vaults: Kore_Sasfin and Kore_Capitec
 Implements: 10B ZAR vaults → Bank pairing → Card integration → Joint escrow → T+0 drawdown
@@ -655,7 +658,7 @@ def register_with_banks(sasfin_vault_id, capitec_vault_id):
             logger.warning(f"⚠️ {reg['bankName']} registration error: {str(e)}")
 
     logger.info(
-        f"✅ BANK REGISTRATIONS COMPLETED: {len(registration_ids)} registrations"
+        f"✅ BANK REGISTRATIONS NOT_EVIDENCED: {len(registration_ids)} registrations"
     )
     return registration_ids
 

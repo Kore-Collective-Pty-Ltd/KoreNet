@@ -325,9 +325,23 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
 
     assert RUNBOOK.RUNBOOK_ID in index
     assert SCRIPT.name in index
-    assert SCRIPT.name in dockerfile
-    assert "generated/main.json" in dockerfile
-    assert "generated/main.prod.parameters.json" in dockerfile
+    # The executor now stages its verified runtime payload through a curated
+    # manifest, not hundreds of direct Dockerfile COPY layers. Ensure the
+    # exact runbook and APIM assets remain in that manifest and the runtime.
+    manifest = (
+        REPO / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
+    ).read_text(encoding="utf-8")
+    assert f"Scripts/{SCRIPT.name}|Scripts/{SCRIPT.name}" in manifest
+    assert (
+        "Infrastructure/apim/korenet-api-gateway/generated/main.json"
+        "|Infrastructure/apim/korenet-api-gateway/generated/main.json"
+    ) in manifest
+    assert (
+        "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+        "|Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
+    ) in manifest
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
     assert (
         "!Infrastructure/apim/korenet-api-gateway/generated/main.json" in dockerignore
     )
@@ -344,7 +358,9 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
     assert config["implementation"]["scriptPath"] == "Scripts/rb_deploy_001.py"
     relay_url = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
     assert "name: ENTRA_JWT_AUDIENCE" in eventbus_deployment
-    assert 'value: "api://korenet-fleet"' in eventbus_deployment
+    # Tokens scoped api://korenet-fleet/.default carry aud=<client id>, not the
+    # identifier URI — see deploy/k8s/mcp-eventbus/README.md.
+    assert 'value: "df2d2a45-9a91-46f1-aafc-278624be936c"' in eventbus_deployment
     assert relay_url in executor_deployment
     assert "name: KORENET_APIM_ERROR_RELAY_AUDIENCE" in executor_deployment
     assert 'value: "api://korenet-fleet/.default"' in executor_deployment

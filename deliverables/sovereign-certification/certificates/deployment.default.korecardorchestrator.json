@@ -1,0 +1,40 @@
+{
+  "certificateId": "SC-0B65D2184C6F8F4D",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korecardorchestrator",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korecardorchestrator:77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korecardorchestrator",
+      "app.kubernetes.io/version": "77.7.11",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

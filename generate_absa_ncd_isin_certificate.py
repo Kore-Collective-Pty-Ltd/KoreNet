@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Official ABSA NCD Certificate with ISIN
 =======================================
@@ -367,13 +370,13 @@ def main():
     story.append(Paragraph("REGULATORY COMPLIANCE", heading_style))
     
     compliance_data = [
-        ["AML/KYC Status:", "VERIFIED"],
-        ["FATF Compliance:", "COMPLIANT"],
-        ["Basel III Compliance:", "COMPLIANT"],
+        ["AML/KYC Status:", "UNVERIFIED"],
+        ["FATF Compliance:", "UNVERIFIED"],
+        ["Basel III Compliance:", "UNVERIFIED"],
         ["SARB Registration:", "REGISTERED"],
-        ["FICA Compliance:", "COMPLIANT"],
+        ["FICA Compliance:", "UNVERIFIED"],
         ["Risk Classification:", "LOW"],
-        ["Sanctions Screening:", "CLEARED"],
+        ["Sanctions Screening:", "UNVERIFIED"],
     ]
     
     compliance_table = Table(compliance_data, colWidths=[180, 320])
@@ -491,12 +494,12 @@ def main():
             "address": NCD_DETAILS["custodian_address"],
         },
         "compliance": {
-            "aml_kyc": "VERIFIED",
-            "fatf": "COMPLIANT",
-            "basel_iii": "COMPLIANT",
+            "aml_kyc": "UNVERIFIED",
+            "fatf": "UNVERIFIED",
+            "basel_iii": "UNVERIFIED",
             "sarb": "REGISTERED",
-            "fica": "COMPLIANT",
-            "sanctions": "CLEARED",
+            "fica": "UNVERIFIED",
+            "sanctions": "UNVERIFIED",
         },
         "verification": {
             "document_hash": verification_hash,
@@ -539,7 +542,7 @@ def main():
         "targets": {target: status for target, status in sync_targets},
         "ull_broadcast": {
             "broadcast_id": f"ULL-NCD-ABSA-{session_id}",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         "coreledger_sync": {
             "asset_id": f"CL-NCD-{session_id}",

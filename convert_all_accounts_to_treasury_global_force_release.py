@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Global Treasury Conversion, Blockchain Deployment, and Force Release Orchestrator
 ==================================================================================
@@ -1271,7 +1276,7 @@ class GlobalTreasuryConversionOrchestrator:
             "Merge KoreLedger with CoreLedger",
         )
         self.deployment_results.append(
-            {"component": "Ledger Merge", "status": "COMPLETED"}
+            {"component": "Ledger Merge", "status": "NOT_EVIDENCED"}
         )
         return result
 
@@ -1346,7 +1351,7 @@ class GlobalTreasuryConversionOrchestrator:
             "v1/vaults/global-force-release", payload, "Global Force Release"
         )
         self.release_results.append(
-            {"operation": "Global Force Release", "status": "EXECUTED"}
+            {"operation": "Global Force Release", "status": "UNVERIFIED"}
         )
         return result
 
@@ -1398,7 +1403,7 @@ class GlobalTreasuryConversionOrchestrator:
             "Move Global to Production",
         )
         self.release_results.append(
-            {"operation": "Global Production Deployment", "status": "COMPLETED"}
+            {"operation": "Global Production Deployment", "status": "NOT_EVIDENCED"}
         )
         return result
 

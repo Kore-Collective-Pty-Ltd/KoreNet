@@ -15,6 +15,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.USBancorp")
@@ -37,8 +38,10 @@ USB_CHANNELS = {
 }
 
 
-class USBancorpConnector(InternationalConnector):
+class USBancorpConnector(H2HStatementMixin, InternationalConnector):
     """U.S. Bank National Association connector — Fedwire / ACH / CHIPS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "US_BANCORP"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(

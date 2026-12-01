@@ -74,6 +74,205 @@ except ImportError:
 # Configure logging
 import logging
 
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
+
+
+def _w12_http_ack(response):
+    """True only when the API returned HTTP 200 (dispatch acknowledged)."""
+    return getattr(response, "status_code", 0) == 200
+
+
+def _w12_aggregate(codes):
+    """Aggregate per-call ack flags into an honest overall status."""
+    codes = list(codes)
+    if not codes:
+        return "NOT_DISPATCHED"
+    acked = sum(1 for c in codes if c)
+    if acked == len(codes):
+        return "DISPATCHED_UNCONFIRMED"
+    if acked:
+        return "PARTIALLY_DISPATCHED"
+    return "NOT_DISPATCHED"
+
+
 results = {}
 
 logging.basicConfig(
@@ -562,11 +761,11 @@ def generate_release_codes() -> Dict[str, str]:
         "certificate_hash": hashlib.sha256(
             f"DISS-INV-CERT-{timestamp}".encode()
         ).hexdigest()[:32],
-        "settlement_txn_id": f"KESF-INV-{timestamp}-{uuid.uuid4().hex[:8].upper()}",
-        "release_id": f"REL-INV-{timestamp}-{uuid.uuid4().hex[:6].upper()}",
-        "compliance_cert": f"CC-INV-{timestamp}-{uuid.uuid4().hex[:8]}",
-        "pid_primary": f"PID-INV-P-{uuid.uuid4().hex[:12].upper()}",
-        "pid_secondary": f"PID-INV-S-{uuid.uuid4().hex[:12].upper()}",
+        "settlement_txn_id": f"LOCAL-KESF-INV-{timestamp}-{uuid.uuid4().hex[:8].upper()}",
+        "release_id": f"LOCAL-REL-INV-{timestamp}-{uuid.uuid4().hex[:6].upper()}",
+        "compliance_cert": f"LOCAL-CC-INV-{timestamp}-{uuid.uuid4().hex[:8]}",
+        "pid_primary": f"LOCAL-PID-INV-P-{uuid.uuid4().hex[:12].upper()}",
+        "pid_secondary": f"LOCAL-PID-INV-S-{uuid.uuid4().hex[:12].upper()}",
         "verification_hash": hashlib.sha256(
             f"VERIFY-INV-{timestamp}-{uuid.uuid4().hex}".encode()
         ).hexdigest()[:40],
@@ -674,7 +873,23 @@ class InvestecDissolutionWorkflow:
                 self.generate_comprehensive_documentation(workflow_result)
             )
 
-            workflow_result["status"] = "COMPLETED"
+            # Derive honest overall status from per-phase dispatch outcomes
+            _all_statuses = [
+                d.get("status") for d in workflow_result["dissolutions"]
+            ] + [
+                p.get("status")
+                for p in workflow_result["phases"].values()
+                if isinstance(p, dict)
+            ]
+            _acked = [s for s in _all_statuses if s == "DISPATCHED_UNCONFIRMED"]
+            _partial = any(s in ("PARTIALLY_DISPATCHED", "INDETERMINATE") for s in _all_statuses)
+            if _acked and len(_acked) == len(_all_statuses):
+                workflow_result["status"] = "DISPATCHED_UNCONFIRMED"
+            elif _acked or _partial:
+                workflow_result["status"] = "PARTIALLY_DISPATCHED"
+            else:
+                workflow_result["status"] = "NOT_DISPATCHED"
+            workflow_result["settlement_status"] = "UNCONFIRMED"
             workflow_result["uv_events"] = self.uv_events
             workflow_result["lick_signatures_count"] = len(self.lick_signatures)
 
@@ -724,13 +939,15 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
+        _ack = False
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{ORCHESTRATOR_API_URL}/dissolution/init",
                 headers=headers,
                 json=init_payload,
                 timeout=30,
             )
+            _ack = _w12_http_ack(response)
             api_response = (
                 response.json()
                 if response.status_code == 200
@@ -740,7 +957,9 @@ class InvestecDissolutionWorkflow:
             raise RuntimeError(f"Orchestrator init API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
+            "note": "Dispatch acknowledgement only - dissolution NOT evidenced",
             "run_id": self.run_id,
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
@@ -795,16 +1014,20 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
-        phases_completed = ["FUND_RELEASE"]
+        phases_completed = []
         api_responses = {}
+        _acks = []
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{RELEASE_API_URL}/execute",
                 headers=headers,
                 json=release_payload,
                 timeout=30,
             )
+            _acks.append(_w12_http_ack(response))
+            if _acks[-1]:
+                phases_completed.append("FUND_RELEASE")
             api_responses["fund_release"] = (
                 response.json()
                 if response.status_code == 200
@@ -829,21 +1052,24 @@ class InvestecDissolutionWorkflow:
         self.lick_signatures.extend(signatures)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{VAULT_API_URL}/pairing/dissolve",
                 headers=headers,
                 json=pairing_payload,
                 timeout=30,
             )
+            _acks.append(_w12_http_ack(response))
+            if _acks[-1]:
+                phases_completed.append("PAIRING_DISSOLUTION")
             api_responses["pairing_dissolution"] = (
                 response.json()
                 if response.status_code == 200
                 else {"status_code": response.status_code}
             )
-            phases_completed.append("PAIRING_DISSOLUTION")
         except Exception as e:
             raise RuntimeError(f"Pairing dissolution API call failed: {e}")
 
+        _dstatus = _w12_aggregate(_acks)
         return DissolutionResult(
             dissolution_id=dissolution_id,
             dissolution_type="INVESTEC_100B_EUR_COURTESY_DEPOSIT",
@@ -851,11 +1077,11 @@ class InvestecDissolutionWorkflow:
             target_description=config["description"],
             amount=config["amount"],
             currency=config["currency"],
-            status="COMPLETED",
+            status=_dstatus,
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
-            pairing_dissolved=True,
+            pairing_dissolved=(_dstatus in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED")),
             master_vault_synced=False,
             ull_broadcasted=False,
             pairings_reformed=False,
@@ -916,16 +1142,20 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
-        phases_completed = ["FUND_RELEASE"]
+        phases_completed = []
         api_responses = {}
+        _acks = []
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{RELEASE_API_URL}/execute",
                 headers=headers,
                 json=release_payload,
                 timeout=30,
             )
+            _acks.append(_w12_http_ack(response))
+            if _acks[-1]:
+                phases_completed.append("FUND_RELEASE")
             api_responses["fund_release"] = (
                 response.json()
                 if response.status_code == 200
@@ -950,21 +1180,24 @@ class InvestecDissolutionWorkflow:
         self.lick_signatures.extend(signatures)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{VAULT_API_URL}/pairing/dissolve",
                 headers=headers,
                 json=pairing_payload,
                 timeout=30,
             )
+            _acks.append(_w12_http_ack(response))
+            if _acks[-1]:
+                phases_completed.append("PAIRING_DISSOLUTION")
             api_responses["pairing_dissolution"] = (
                 response.json()
                 if response.status_code == 200
                 else {"status_code": response.status_code}
             )
-            phases_completed.append("PAIRING_DISSOLUTION")
         except Exception as e:
             raise RuntimeError(f"Pairing dissolution API call failed (USD): {e}")
 
+        _dstatus = _w12_aggregate(_acks)
         return DissolutionResult(
             dissolution_id=dissolution_id,
             dissolution_type="INVESTEC_100B_USD_COURTESY_DEPOSIT",
@@ -972,11 +1205,11 @@ class InvestecDissolutionWorkflow:
             target_description=config["description"],
             amount=config["amount"],
             currency=config["currency"],
-            status="COMPLETED",
+            status=_dstatus,
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
-            pairing_dissolved=True,
+            pairing_dissolved=(_dstatus in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED")),
             master_vault_synced=False,
             ull_broadcasted=False,
             pairings_reformed=False,
@@ -1040,16 +1273,20 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
-        phases_completed = ["NCD_DISSOLUTION"]
+        phases_completed = []
         api_responses = {}
+        _acks = []
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{DISSOLUTION_API_URL}/ncd/execute",
                 headers=headers,
                 json=ncd_payload,
                 timeout=30,
             )
+            _acks.append(_w12_http_ack(response))
+            if _acks[-1]:
+                phases_completed.append("NCD_DISSOLUTION")
             api_responses["ncd_dissolution"] = (
                 response.json()
                 if response.status_code == 200
@@ -1058,6 +1295,7 @@ class InvestecDissolutionWorkflow:
         except Exception as e:
             raise RuntimeError(f"NCD dissolution API call failed: {e}")
 
+        _dstatus = _w12_aggregate(_acks)
         return DissolutionResult(
             dissolution_id=dissolution_id,
             dissolution_type="INVESTEC_NCD",
@@ -1065,11 +1303,11 @@ class InvestecDissolutionWorkflow:
             target_description=config["description"],
             amount=total_eur + total_usd,  # Combined value
             currency="MULTI",
-            status="COMPLETED",
+            status=_dstatus,
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
-            pairing_dissolved=True,
+            pairing_dissolved=(_dstatus in ("DISPATCHED_UNCONFIRMED", "PARTIALLY_DISPATCHED")),
             master_vault_synced=False,
             ull_broadcasted=False,
             pairings_reformed=False,
@@ -1106,13 +1344,15 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
+        _ack = False
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{VAULT_API_URL}/master/sync",
                 headers=headers,
                 json=sync_payload,
                 timeout=30,
             )
+            _ack = _w12_http_ack(response)
             api_response = (
                 response.json()
                 if response.status_code == 200
@@ -1121,13 +1361,15 @@ class InvestecDissolutionWorkflow:
         except Exception as e:
             raise RuntimeError(f"Master vault sync API call failed: {e}")
 
-        # Update results
-        for result in self.results:
-            result.master_vault_synced = True
-            result.phases_completed.append("MASTER_VAULT_SYNC")
+        # Update results - sync is only "dispatched" on ack, never asserted synced
+        if _ack:
+            for result in self.results:
+                result.master_vault_synced = "DISPATCH_ACK_ONLY"
+                result.phases_completed.append("MASTER_VAULT_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1159,7 +1401,7 @@ class InvestecDissolutionWorkflow:
             )
 
             try:
-                response = requests.post(
+                response = _w11_post(
                     f"{ULL_API_URL}/broadcast/{target.lower()}",
                     headers=headers,
                     json=broadcast_payload,
@@ -1167,19 +1409,21 @@ class InvestecDissolutionWorkflow:
                 )
                 response.raise_for_status()
                 broadcast_results[target] = {
-                    "status": "BROADCASTED",
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
                 raise RuntimeError(f"ULL broadcast to {target} failed: {e}")
 
-        # Update results
+        # Update results - broadcast ack is not delivery evidence
         for result in self.results:
-            result.ull_broadcasted = True
+            result.ull_broadcasted = "DISPATCH_ACK_ONLY"
             result.phases_completed.append("ULL_BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "DISPATCHED_UNCONFIRMED",
+            "dispatch_status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1207,13 +1451,15 @@ class InvestecDissolutionWorkflow:
         )
         self.uv_events.append(uv_event)
 
+        _ack = False
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{VAULT_API_URL}/pairing/reform",
                 headers=headers,
                 json=reform_payload,
                 timeout=30,
             )
+            _ack = _w12_http_ack(response)
             api_response = (
                 response.json()
                 if response.status_code == 200
@@ -1222,13 +1468,15 @@ class InvestecDissolutionWorkflow:
         except Exception as e:
             raise RuntimeError(f"Pairing reform API call failed: {e}")
 
-        # Update results
-        for result in self.results:
-            result.pairings_reformed = True
-            result.phases_completed.append("PAIRING_REFORM")
+        # Update results - reform ack is not evidence pairings were reformed
+        if _ack:
+            for result in self.results:
+                result.pairings_reformed = "DISPATCH_ACK_ONLY"
+                result.phases_completed.append("PAIRING_REFORM")
 
         return {
-            "status": "COMPLETED",
+            "status": "DISPATCHED_UNCONFIRMED" if _ack else "REJECTED",
+            "dispatch_status": "NOT_EVIDENCED" if _ack else "NO_ACK",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1261,27 +1509,35 @@ class InvestecDissolutionWorkflow:
             )
 
             try:
-                response = requests.post(
+                response = _w11_post(
                     f"{CORELEDGER_API_URL}/sync/{ledger.lower()}",
                     headers=headers,
                     json=sync_payload,
                     timeout=15,
                 )
                 ledger_results[ledger] = {
-                    "status": "SYNCED" if response.status_code == 200 else "FAILED",
+                    "status": "DISPATCHED_UNCONFIRMED" if response.status_code == 200 else "REJECTED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
                 logger.warning(f"Ledger sync to {ledger} failed: {e}")
-                ledger_results[ledger] = {"status": "FAILED", "error": str(e)}
+                ledger_results[ledger] = {"status": "INDETERMINATE", "error": str(e)}
 
-        # Update results
+        # Update results - ledger sync ack is not sync evidence
+        _any_ack = any(
+            v.get("status") == "DISPATCHED_UNCONFIRMED"
+            for v in ledger_results.values()
+        )
+        _all_ack = ledger_results and all(
+            v.get("status") == "DISPATCHED_UNCONFIRMED"
+            for v in ledger_results.values()
+        )
         for result in self.results:
-            result.ledgers_synced = True
+            result.ledgers_synced = "DISPATCH_ACK_ONLY" if _any_ack else False
             result.phases_completed.append("LEDGER_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "DISPATCHED_UNCONFIRMED" if _all_ack else ("PARTIALLY_DISPATCHED" if _any_ack else "NOT_DISPATCHED"),
             "ledgers": LEDGER_SYSTEMS,
             "ledger_results": ledger_results,
         }
@@ -1320,7 +1576,7 @@ class InvestecDissolutionWorkflow:
         docs_generated.append(mt199_path)
 
         return {
-            "status": "COMPLETED",
+            "status": "GENERATED",
             "documents_generated": docs_generated,
         }
 
@@ -1348,9 +1604,17 @@ class InvestecDissolutionWorkflow:
             spaceAfter=20,
         )
         story.append(
-            Paragraph("INVESTEC 100B EUR/USD DISSOLUTION CONFIRMATION", title_style)
+            Paragraph("INVESTEC 100B EUR/USD DISSOLUTION DISPATCH RECORD (DRAFT)", title_style)
         )
         story.append(Paragraph("Courtesy Deposits and NCD Operations", title_style))
+        story.append(
+            Paragraph(
+                "<b>DRAFT - NOT a bank confirmation. Dissolution/settlement is evidenced "
+                "only where status shows DISPATCHED_UNCONFIRMED; acknowledgement is NOT "
+                "proof of dissolution, release, or beneficiary credit.</b>",
+                ParagraphStyle("DraftWarn", parent=styles["Normal"], textColor=colors.red, fontSize=9),
+            )
+        )
         story.append(Spacer(1, 20))
 
         # Header info
@@ -1416,13 +1680,13 @@ class InvestecDissolutionWorkflow:
         story.append(Paragraph("<b>RELEASE CODES</b>", styles["Heading2"]))
         release_data = [
             ["Code Type", "Value"],
-            ["Certificate Hash", self.release_codes["certificate_hash"]],
-            ["Settlement TXN ID", self.release_codes["settlement_txn_id"]],
-            ["Release ID", self.release_codes["release_id"]],
-            ["Compliance Certificate", self.release_codes["compliance_cert"]],
-            ["PID Primary", self.release_codes["pid_primary"]],
-            ["PID Secondary", self.release_codes["pid_secondary"]],
-            ["Verification Hash", self.release_codes["verification_hash"]],
+            ["Certificate Hash (LOCAL)", self.release_codes["certificate_hash"]],
+            ["Settlement TXN ID (SELF-MINTED)", self.release_codes["settlement_txn_id"]],
+            ["Release ID (SELF-MINTED)", self.release_codes["release_id"]],
+            ["Compliance Certificate (NOT ASSESSED)", self.release_codes["compliance_cert"]],
+            ["PID Primary (LOCAL)", self.release_codes["pid_primary"]],
+            ["PID Secondary (LOCAL)", self.release_codes["pid_secondary"]],
+            ["Verification Hash (LOCAL)", self.release_codes["verification_hash"]],
         ]
 
         release_table = Table(release_data, colWidths=[2 * inch, 4 * inch])
@@ -1451,11 +1715,13 @@ class InvestecDissolutionWorkflow:
             story.append(Paragraph(f"- {escrow}", styles["Normal"]))
         story.append(Spacer(1, 20))
 
-        # Digital Notarization
-        story.append(Paragraph("<b>DIGITAL NOTARIZATION</b>", styles["Heading2"]))
+        # Local integrity labels (NOT notarization)
+        story.append(Paragraph("<b>LOCAL INTEGRITY LABELS</b>", styles["Heading2"]))
         story.append(
             Paragraph(
-                "This document has been digitally signed by the following authorized signatories:",
+                "The hashes and identifiers below are locally generated labels. They are NOT a "
+                "digital notarization, NOT qualified signatures, and provide no third-party "
+                "verification. IDs prefixed LOCAL- or generated locally are SELF-MINTED.",
                 styles["Normal"],
             )
         )
@@ -1650,11 +1916,11 @@ def main():
     result = workflow.execute_all_dissolutions()
 
     print("\n" + "=" * 80)
-    print("  INVESTEC DISSOLUTION OPERATIONS COMPLETE")
+    print("  INVESTEC DISSOLUTION DISPATCH RUN COMPLETE - settlement UNCONFIRMED")
     print("=" * 80)
-    print(f"\nRun ID: {result['run_id']}")
+    print(f"\nRun ID: {result['run_id']} (SELF-MINTED)")
     print(f"Status: {result['status']}")
-    print(f"Dissolutions Completed: {len(result.get('dissolutions', []))}")
+    print(f"Dissolutions Recorded: {len(result.get('dissolutions', []))} (ack != dissolution evidence)")
     print(f"UV Events Generated: {len(result.get('uv_events', []))}")
     print(f"LICK Signatures: {result.get('lick_signatures_count', 0)}")
     print(f"\nDocumentation saved to: {OUTPUT_DIR}")

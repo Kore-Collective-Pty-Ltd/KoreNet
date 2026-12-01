@@ -7,7 +7,7 @@ Covers the provisioning contract in korenet_infrastructure/services/auth.py:
 - token claims carry principal_type / linked_sub / tenant_id
 - account expiry is enforced at login and refresh
 - revocation records revoked_at and blocks auth
-- auth user records persist and reload via KoreNetPGDatabase
+- auth user records persist and reload via KoreNetSqlDatabase
 """
 
 import json
@@ -16,13 +16,13 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 from korenet_infrastructure.services.auth import (
     AuthenticationError,
     KoreNetAuth,
     Permission,
     Role,
 )
-from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
 
 
 @pytest.fixture()
@@ -193,8 +193,8 @@ def test_user_record_round_trip(engine, system_user):
 
 
 def test_auth_persistence_round_trip(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test")
-    assert not db._pg_available  # volatile store in test env
+    db = KoreNetSqlDatabase(database="korenet_auth_test")
+    assert not db._sql_available  # volatile store in test env
     engine1 = KoreNetAuth(secret_key="s", database=db)
     engine1.create_user(
         username="persist-sys",
@@ -218,6 +218,7 @@ def test_auth_persistence_round_trip(system_user):
 
 def test_tokens_carry_issuer_and_audience(engine, system_user):
     import base64 as _b64
+
     mobile = engine.create_mobile_user(
         username="mobile-claims-iss",
         password="pass-1234",
@@ -234,7 +235,7 @@ def test_tokens_carry_issuer_and_audience(engine, system_user):
 
 
 def test_refresh_token_survives_restart(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test_rt")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_rt")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="rt-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -253,7 +254,7 @@ def test_refresh_token_survives_restart(system_user):
 
 
 def test_revoked_refresh_stays_revoked_across_replicas(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test_rv")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_rv")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="rv-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -304,7 +305,7 @@ def test_logout_revokes_access_and_refresh(engine, system_user):
 
 def test_logout_revocation_converges_across_workers():
     # A revocation on one worker must reach another via persisted auth_tokens.
-    db = KoreNetPGDatabase(database="korenet_auth_test_logout")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_logout")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="lo2-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -364,7 +365,8 @@ def test_device_enrolment_persists_and_reports_status(engine, system_user):
 
 def test_device_enrolment_replaces_same_device_id(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="dev-dup", password="p",
+        username="dev-dup",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     engine.enroll_device(mobile.user_id, "dev-a", platform="android")
@@ -384,7 +386,8 @@ def test_device_enrolment_rejects_bad_ids(engine, system_user):
 
 def test_device_enrolment_rejects_inactive_user(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="dev-inactive", password="p",
+        username="dev-inactive",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     engine.deactivate_user(mobile.user_id)
@@ -393,14 +396,17 @@ def test_device_enrolment_rejects_inactive_user(engine, system_user):
 
 
 def test_push_registration_dedupes_and_persists():
-    db = KoreNetPGDatabase(database="korenet_auth_test_push")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_push")
     engine = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine.create_user(
-        username="push-sys", password="p", role=Role.OPERATOR,
+        username="push-sys",
+        password="p",
+        role=Role.OPERATOR,
         principal_type="system",
     )
     mobile = engine.create_mobile_user(
-        username="push-mobile", password="p",
+        username="push-mobile",
+        password="p",
         linked_system_user_id=sys_user.user_id,
     )
     engine.register_push_token(mobile.user_id, "dev-1", "tok-1", "android")
@@ -420,7 +426,8 @@ def test_push_registration_dedupes_and_persists():
 
 def test_push_registration_rejects_empty_token(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="push-bad", password="p",
+        username="push-bad",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     with pytest.raises(ValueError):
@@ -428,7 +435,10 @@ def test_push_registration_rejects_empty_token(engine, system_user):
 
 
 def _sign(key: str, payload: str) -> str:
-    import base64 as b64, hashlib as hl, hmac as hm
+    import base64 as b64
+    import hashlib as hl
+    import hmac as hm
+
     return b64.b64encode(
         hm.new(key.encode(), payload.encode(), hl.sha256).digest()
     ).decode()
@@ -436,7 +446,8 @@ def _sign(key: str, payload: str) -> str:
 
 def test_enrolment_issues_device_lick_key(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="lick-mobile", password="p",
+        username="lick-mobile",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     record = engine.enroll_device(mobile.user_id, "dev-1", platform="android")
@@ -453,59 +464,84 @@ def test_enrolment_issues_device_lick_key(engine, system_user):
 
 def test_device_signature_verifies(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="sig-mobile", password="p",
+        username="sig-mobile",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     rec = engine.enroll_device(mobile.user_id, "dev-1")
     ts = str(int(time.time()))
     payload = f"POST:devices/enroll:corr-1:{ts}:nonce-1"
     sig = _sign(rec["lick_key"], payload)
-    assert engine.verify_device_signature(
-        mobile.user_id, "POST", "devices/enroll", "corr-1", ts, "nonce-1", sig
-    ) is True
+    assert (
+        engine.verify_device_signature(
+            mobile.user_id, "POST", "devices/enroll", "corr-1", ts, "nonce-1", sig
+        )
+        is True
+    )
 
 
 def test_device_signature_rejects_wrong_key_and_replay(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="sig-bad", password="p",
+        username="sig-bad",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     rec = engine.enroll_device(mobile.user_id, "dev-1")
     ts = str(int(time.time()))
     payload = f"POST:x:c:{ts}:n1"
 
-    assert engine.verify_device_signature(
-        mobile.user_id, "POST", "x", "c", ts, "n1",
-        _sign("wrong-key", payload),
-    ) is False
+    assert (
+        engine.verify_device_signature(
+            mobile.user_id,
+            "POST",
+            "x",
+            "c",
+            ts,
+            "n1",
+            _sign("wrong-key", payload),
+        )
+        is False
+    )
 
     good = _sign(rec["lick_key"], payload)
-    assert engine.verify_device_signature(
-        mobile.user_id, "POST", "x", "c", ts, "n1", good
-    ) is True
+    assert (
+        engine.verify_device_signature(mobile.user_id, "POST", "x", "c", ts, "n1", good)
+        is True
+    )
     # Replay: same nonce must be rejected
-    assert engine.verify_device_signature(
-        mobile.user_id, "POST", "x", "c", ts, "n1", good
-    ) is False
+    assert (
+        engine.verify_device_signature(mobile.user_id, "POST", "x", "c", ts, "n1", good)
+        is False
+    )
 
 
 def test_device_signature_rejects_stale_timestamp(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="sig-stale", password="p",
+        username="sig-stale",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     rec = engine.enroll_device(mobile.user_id, "dev-1")
     stale_ts = str(int(time.time()) - 3600)
     payload = f"GET:x:c:{stale_ts}:n9"
-    assert engine.verify_device_signature(
-        mobile.user_id, "GET", "x", "c", stale_ts, "n9",
-        _sign(rec["lick_key"], payload),
-    ) is False
+    assert (
+        engine.verify_device_signature(
+            mobile.user_id,
+            "GET",
+            "x",
+            "c",
+            stale_ts,
+            "n9",
+            _sign(rec["lick_key"], payload),
+        )
+        is False
+    )
 
 
 def test_reenrolment_rotates_lick_key(engine, system_user):
     mobile = engine.create_mobile_user(
-        username="rot-mobile", password="p",
+        username="rot-mobile",
+        password="p",
         linked_system_user_id=system_user.user_id,
     )
     first = engine.enroll_device(mobile.user_id, "dev-1")
@@ -515,7 +551,15 @@ def test_reenrolment_rotates_lick_key(engine, system_user):
     # Old key must no longer verify
     ts = str(int(time.time()))
     payload = f"POST:x:c:{ts}:nr"
-    assert engine.verify_device_signature(
-        mobile.user_id, "POST", "x", "c", ts, "nr",
-        _sign(first["lick_key"], payload),
-    ) is False
+    assert (
+        engine.verify_device_signature(
+            mobile.user_id,
+            "POST",
+            "x",
+            "c",
+            ts,
+            "nr",
+            _sign(first["lick_key"], payload),
+        )
+        is False
+    )

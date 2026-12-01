@@ -1,0 +1,52 @@
+{
+ "khadija-eib": {
+  "escrowId": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+  "dispatch": {
+   "httpStatus": 200,
+   "dispatched": true,
+   "skipped": false,
+   "reason": "Delivered via universal settlement ESC-SETTLE-0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa (ledger sync, no rail)",
+   "error": null
+  }
+ },
+ "bw-maiden-fnb": {
+  "escrowId": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+  "dispatch": {
+   "httpStatus": 200,
+   "dispatched": true,
+   "skipped": false,
+   "reason": "Delivered via universal settlement ESC-SETTLE-0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370 (ledger sync, no rail)",
+   "error": null
+  }
+ },
+ "korechain-fnb": {
+  "escrowId": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+  "dispatch": {
+   "httpStatus": 200,
+   "dispatched": true,
+   "skipped": false,
+   "reason": "Delivered via universal settlement ESC-SETTLE-0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d (ledger sync, no rail)",
+   "error": null
+  }
+ },
+ "korecoll-fnb": {
+  "escrowId": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+  "dispatch": {
+   "httpStatus": 200,
+   "dispatched": true,
+   "skipped": false,
+   "reason": "Delivered via universal settlement ESC-SETTLE-0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64 (ledger sync, no rail)",
+   "error": null
+  }
+ },
+ "korecoll-capitec": {
+  "escrowId": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+  "dispatch": {
+   "httpStatus": 200,
+   "dispatched": true,
+   "skipped": false,
+   "reason": "Delivered via universal settlement ESC-SETTLE-0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf (ledger sync, no rail)",
+   "error": null
+  }
+ }
+}

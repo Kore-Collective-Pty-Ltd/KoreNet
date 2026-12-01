@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-20261005-ZAR200K-LSM-PORSCHE</MsgId>
+      <CreDtTm>2026-10-05T11:22:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-INVESTEC-LSM-PORSCHE-20261005</InstrId>
+        <EndToEndId>KORE-TXN-309AB37D-8D37</EndToEndId>
+        <UETR>db3b375d-5d33-40c4-85cb-a103d71a63db</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">200000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-05</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>FIRNZAJJ</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>LSM DISTRIBUTORS (PTY) LTD T/A PORSCHE CENTRE JOHANNESBURG</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>50610010270</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT MX-20261005-PORSCHE200K</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

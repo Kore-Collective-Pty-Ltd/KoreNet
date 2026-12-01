@@ -36,17 +36,37 @@ def test_tokenization_and_compliance_transfer_over_http():
     aid = _tokenize()
     assert client.post(f"/api/v1/assets/{aid}/mint",
                        json={"holder": "issuer", "display_amount": "1000"}).status_code == 200
-    # transfer to non-allowlisted holder blocked
+    # transfer requires an idempotency key (fail-closed)
+    assert client.post(f"/api/v1/assets/{aid}/transfer",
+                       json={"from_holder": "issuer", "to_holder": "bob",
+                             "display_amount": "100"}).status_code == 400
+    # transfer to non-allowlisted destination blocked by the destination guard
     r = client.post(f"/api/v1/assets/{aid}/transfer",
-                    json={"from_holder": "issuer", "to_holder": "bob", "display_amount": "100"})
-    assert r.status_code == 400
+                    json={"from_holder": "issuer", "to_holder": "bob",
+                          "display_amount": "100"},
+                    headers={"X-Idempotency-Key": "t-1"})
+    assert r.status_code == 403
     # allowlist then transfer
     client.post(f"/api/v1/assets/{aid}/allowlist", json={"holder": "bob", "allowed": True})
     r = client.post(f"/api/v1/assets/{aid}/transfer",
-                    json={"from_holder": "issuer", "to_holder": "bob", "display_amount": "100"})
+                    json={"from_holder": "issuer", "to_holder": "bob",
+                          "display_amount": "100"},
+                    headers={"X-Idempotency-Key": "t-2"})
     assert r.status_code == 200, r.text
     bal = client.get(f"/api/v1/assets/{aid}/balance/bob").json()
     assert bal["balance"]["display"] == "100.00"
+    # replaying the same key+payload returns the stored response, no re-execution
+    r2 = client.post(f"/api/v1/assets/{aid}/transfer",
+                     json={"from_holder": "issuer", "to_holder": "bob",
+                           "display_amount": "100"},
+                     headers={"X-Idempotency-Key": "t-2"})
+    assert r2.status_code == 200 and r2.json().get("replayed") is True
+    # same key with a different payload conflicts (fail-closed)
+    r3 = client.post(f"/api/v1/assets/{aid}/transfer",
+                     json={"from_holder": "issuer", "to_holder": "bob",
+                           "display_amount": "50"},
+                     headers={"X-Idempotency-Key": "t-2"})
+    assert r3.status_code == 409
 
 
 def test_atomic_swap_propose_only_over_http():

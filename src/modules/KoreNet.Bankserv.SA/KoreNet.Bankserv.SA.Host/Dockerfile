@@ -9,7 +9,7 @@ COPY ["src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Host/KoreNet.Bankserv
 COPY ["src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Application/KoreNet.Bankserv.SA.Application.csproj", "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Application/"]
 COPY ["src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Core/KoreNet.Bankserv.SA.Core.csproj", "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Core/"]
 COPY ["src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj", "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/"]
-COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]

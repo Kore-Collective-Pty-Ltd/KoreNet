@@ -1,3 +1,6 @@
+-- RETIRED (PostgreSQL retirement): completed one-off insertion evidence.
+-- Direct server-side inserts bypass gated audit paths; KoreNetProd (Azure SQL) is
+-- authoritative. Provenance only - do not run.
 -- MT199 Server-Side Insertion Script
 -- Execute this directly in PostgreSQL to bypass HTTP/LICK authentication
 -- Run: kubectl exec -n korenet-prod postgres-0 -- psql -U korenet -d korenet -f /tmp/insert_mt199.sql

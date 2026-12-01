@@ -1,0 +1,37 @@
+{
+  "certificateId": "SC-5E4DFF41600268C2",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "uma",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/uma:77.7.7@sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:94dc1b59a453d03bfde6e8ae325f10f8030d5bc49c01eb5d02fb42bdf6eb7442",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/instance": "uma",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "uma",
+      "app.kubernetes.io/part-of": "korenet",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

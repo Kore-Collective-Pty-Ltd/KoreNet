@@ -1,0 +1,94 @@
+{
+  "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "executed_at": "20261010_103228",
+  "legs": [
+    {
+      "leg": 1,
+      "instruction_id": "INSTR-ESW-113D8D247FA6",
+      "payment_ref": "PAY-20261002-113D8D247FA6",
+      "kore_id": "KORE-TXN-10102628/8E3B-4622",
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "mx_id": "MX202610101032282B666C70",
+      "pacs008_id": "PACS0082026101043CE404DC0EF",
+      "txn_id": "TXN-SZL-INSTR-ESW-113D8D247FA6-20261010103228",
+      "amount": 2500000.0,
+      "currency": "SZL",
+      "beneficiary": "Mrs. Ndafudha F. Dlamini",
+      "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+      "steps": [
+        {
+          "step": "omnifinal",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "mx_dispatch",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "universal_settlement",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "post_settlement_monitoring",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      ],
+      "errors": [
+        "omnifinal: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "mx_dispatch: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "universal_settlement: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "monitoring: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      ],
+      "settled": false,
+      "success": false
+    },
+    {
+      "leg": 2,
+      "instruction_id": "INSTR-ESW-797A94675BF9",
+      "payment_ref": "PAY-20261002-797A94675BF9",
+      "kore_id": "KORE-TXN-10102630/8D8D-BC18",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "mx_id": "MX202610101032304A11661D",
+      "pacs008_id": "PACS00820261010F2B4BD5CEF1F",
+      "txn_id": "TXN-SZL-INSTR-ESW-797A94675BF9-20261010103230",
+      "amount": 4500000.0,
+      "currency": "SZL",
+      "beneficiary": "SIBUKO ACRES (PTY) LTD",
+      "correlation_id": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+      "steps": [
+        {
+          "step": "omnifinal",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "mx_dispatch",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "universal_settlement",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        },
+        {
+          "step": "post_settlement_monitoring",
+          "http": 404,
+          "body": "<html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+        }
+      ],
+      "errors": [
+        "omnifinal: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "mx_dispatch: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "universal_settlement: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n",
+        "monitoring: HTTP 404 <html>\r\n<head><title>404 Not Found</title></head>\r\n<body>\r\n<center><h1>404 Not Found</h1></center>\r\n<hr><center>nginx</center>\r\n</body>\r\n</html>\r\n"
+      ],
+      "settled": false,
+      "success": false
+    }
+  ]
+}

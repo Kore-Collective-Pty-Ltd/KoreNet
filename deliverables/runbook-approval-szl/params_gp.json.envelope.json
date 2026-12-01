@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "algorithm": "RS256",
+ "authorityId": "bryan-maiden",
+ "authorityRole": "sovereign-signer",
+ "sourceChannel": "sovereign-quorum-approvals",
+ "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+ "correlationId": "5b650a7c-cfc6-4c4e-8b5f-cef267252fce",
+ "parametersSha256": "e833a539d01ca2f88f9f2c5f19f043dc598b9817124d657100cc26be04dccc2e",
+ "nonce": "a23e3b8c1ff4a5883ed6625c312701c35c7523d78df68517ccd18353990e985d",
+ "issuedAt": "2026-10-10T13:35:14Z",
+ "expiresAt": "2026-10-10T13:39:14Z",
+ "signature": "YBdonAnbDkadyaRgmaKZrD0X0iggj4jkSU5iMJ+Kx8NNV1h3XIPIKbYUmxD+f12AJI7bMuulkCZ4ZG5lOKbpOwLe9EEkb9sTkOADU8GS/U4k52sjp3q3seU9kaMtz8NO6iSXNeF5qscQjLDkcYLRI9+SS02/pFP3CNbFHsFYQjqIe5GL40E2pnKdU9ywQ3AuzpIKKCgn+3Tp4Oz/iusKydH6FoWsOecrP0UxD59FQCx+OQGn8i/Ozr9NeqzxVrhRZbE0JNgqYpF+hsrhXieBVIjevNow1uHQ25rDIvxv9zW9Mrfhsn88AemSvmpjO70f8K7DjUEoFw4KT32bvQMd373SvirltF+0POp3CunO2Vo9es+CUOJ7ZGdyLfaOpt+GxBtFeInRXpSLXAM+y9f8geBf8mQQ3ib8UHLnmTWE5D7bo6ctPlxszCOg0sKakSsCdiNuHRxWE4mJwEIgDYHDRohcMNjpzECeVFvcg87gOXX82kvZNNKTyuTJclvfvlvo"
+}

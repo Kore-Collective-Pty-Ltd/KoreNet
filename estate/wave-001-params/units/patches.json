@@ -1,0 +1,12 @@
+{
+  "name": "patches",
+  "kind": "module",
+  "registerPath": "patches",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Hotfix-script bundle (KORENET-PAYMENT-ENDPOINT-FULLFIX-V3.sh) plus generated stub Dockerfile; no k8s/helm/deploy-package manifests anywhere — not a deployable workload."
+}

@@ -1,0 +1,33 @@
+{
+  "operation": "cosignatory-multisig-deploy",
+  "network": "ethereum",
+  "chainId": "1",
+  "multisig": "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
+  "owners": [
+    "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+    "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+    "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+  ],
+  "required": 2,
+  "deployTxHash": null,
+  "timestamp": "2026-10-10T19:01:05.515Z",
+  "ownershipTransfers": [
+    {
+      "symbol": "KORE-TF1",
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "previousOwner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "txHash": "0x525a4b28a51bda8e70335f93010967c82ee4c182ff43c6cd722a46a132bd43b9",
+      "finalOwner": "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
+      "status": "TRANSFERRED"
+    },
+    {
+      "symbol": "KORE-M1E",
+      "address": "0x7c32038230BD38Bcc075498b21542D30CeE9775D",
+      "previousOwner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "txHash": "0x0ac39531f14e5b45a83bc6459019c43da548e07db04aff76dc4ea9e3ac3353cb",
+      "finalOwner": "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
+      "status": "TRANSFERRED",
+      "verifyNote": "post-hoc eth_call confirmed owner()==multisig on 3 RPCs (initial check was a stale node read)"
+    }
+  ]
+}

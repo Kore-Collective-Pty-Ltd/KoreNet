@@ -1,0 +1,44 @@
+# Onboarding spec — APA Canada Tech Limited at Singapore Gulf Bank (Bahrain)
+# 2026-10-21: registers the beneficiary rows so a payment spec's
+# beneficiaryResolved gate passes. Source: counterparty letter of
+# confirmation dated 2026-10-20 (see config/accounts/beneficiaries/
+# sgbd-20301000018559-apa-canada-tech.yaml for full provenance caveats).
+# No KoreNet nostro or vault exists at SGB — this is a beneficiary-bank
+# onboarding only; corridor/vault binding stays deferred per
+# RB-ONBOARD-SDSBSZMB-001 doctrine.
+bank:
+  code: SGB
+  name: "Singapore Gulf Bank B.S.C."
+  swiftCode: SGBDBHB2XXX
+  country: BH
+  region: EMEA
+  timezone: "Asia/Bahrain"
+  regulator: CBB
+  baseCurrency: BHD
+  currencies: [BHD, USD, EUR, GBP, SAR, AED]
+  ledgerModelType: CORRESPONDENT
+
+vault:
+  vaultId: null        # deferred — no KoreNet vault/corridor at SGB
+  pairingId: null
+  treasuryAccountId: null
+
+beneficiary:
+  beneficiaryId: BEN-SGBD-20301000018559
+  name: "APA Canada Tech Limited"
+  instructingCounterparty: "Mascon Holdings (Pty) Ltd"
+  iban: "BH61SGBD20301000018559"
+  accountNumber: "20301000018559"
+  bankName: "Singapore Gulf Bank B.S.C."
+  swiftCode: SGBDBHB2XXX
+  country: BH
+  type: CORPORATE
+  currency: USD
+  requiredReference: "Mascon Holdings"
+  kycStatus: UNVERIFIED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+  verified: false      # counterparty-supplied; bank-issued confirmation outstanding
+
+rails: [SWIFT_MT103, SWIFT_GPI]
+serviceBus: false

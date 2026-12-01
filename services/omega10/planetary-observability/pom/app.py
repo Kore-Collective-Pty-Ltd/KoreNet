@@ -125,8 +125,11 @@ async def _upstream_handler(request, exc: UpstreamError) -> JSONResponse:
 
 @app.get("/health")
 async def health() -> Dict[str, Any]:
-    return {"status": "ok", "service": _settings.service_name,
-            "version": _settings.version}
+    return {
+        "status": "ok",
+        "service": _settings.service_name,
+        "version": _settings.version,
+    }
 
 
 @app.get("/readyz")
@@ -176,8 +179,9 @@ async def global_health(
         "correlationId": report.correlation_id,
         "overallHealth": report.overall_health,
         "overallStatus": report.overall_status,
-        "globalHealth": [g.model_dump(mode="json", by_alias=True)
-                         for g in report.global_health],
+        "globalHealth": [
+            g.model_dump(mode="json", by_alias=True) for g in report.global_health
+        ],
     }
 
 
@@ -191,8 +195,7 @@ async def slo(
     report = _engine.analyze(body.snapshot, correlation_id)
     return {
         "correlationId": report.correlation_id,
-        "sloBurn": [s.model_dump(mode="json", by_alias=True)
-                    for s in report.slo_burn],
+        "sloBurn": [s.model_dump(mode="json", by_alias=True) for s in report.slo_burn],
     }
 
 
@@ -206,10 +209,12 @@ async def anomaly(
     report = _engine.analyze(body.snapshot, correlation_id)
     return {
         "correlationId": report.correlation_id,
-        "anomalies": [a.model_dump(mode="json", by_alias=True)
-                      for a in report.anomalies],
-        "incidents": [i.model_dump(mode="json", by_alias=True)
-                      for i in report.incidents],
+        "anomalies": [
+            a.model_dump(mode="json", by_alias=True) for a in report.anomalies
+        ],
+        "incidents": [
+            i.model_dump(mode="json", by_alias=True) for i in report.incidents
+        ],
     }
 
 

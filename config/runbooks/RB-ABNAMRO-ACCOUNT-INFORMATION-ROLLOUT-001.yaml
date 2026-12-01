@@ -1,5 +1,5 @@
 runbookId: RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001
-version: "2.0.0"
+version: "2.1.0"
 status: ACTIVE
 title: ABN AMRO Business Account Insight API and Route Rollout
 risk: HIGH
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableImageRequired: true
   sourceCommitRequired: true
   rollbackOnFailure: true

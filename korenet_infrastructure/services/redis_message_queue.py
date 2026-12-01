@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Redis Message Queue & Real Rate Limiting
 
@@ -15,6 +20,7 @@ Features:
 import json
 import logging
 import os
+from korenet_infrastructure.services.redis_url import normalize_redis_url
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -123,7 +129,7 @@ class RedisMessageQueue:
     """
 
     def __init__(self, redis_url: str = "") -> None:
-        self._redis_url = redis_url or os.environ.get("KORENET_REDIS_URL")
+        self._redis_url = normalize_redis_url(redis_url or os.environ.get("KORENET_REDIS_URL"))
         self._redis_client: Any = None
         self._connected = False
         self._backend = "memory"

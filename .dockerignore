@@ -1,64 +1,27 @@
-# Minimal Docker build context — mirror .acrignore + monorepo trim
 .git
-.venv
-**/node_modules
+.github
+.tmp
+.tmp-*
+.azure-*
+.wt-*
+_verify_main
+_publish
 **/bin
 **/obj
-bank_docs_output
-bank_packs_v777
-artifacts/**
-!artifacts/isin_registration_proof_20260424T121636Z.json
-_publish
-global_sovereign_binder_output
-whitepapers
-deployments
-!deployments/sovereign_evidence/
-!deployments/sovereign_evidence/**
-sovereign_evidence
-payroll_payslips
-.tmp
-# Scratch trees that no Dockerfile copies from; .tmp-* also keeps recovery
-# scratch (which can hold secret material) out of the uploaded build context.
-.tmp-*
-kn-purge
-docker-deploy-*
-*-m365-*
-korenet-api-m365-deploy-*
-KoreNet.API.Tests
-korenet-fresh
-deliverables
-docs/
-**/__pycache__
-*.pdf
-Documentation
-frontend
-AdminPortal
-deploy/korenet-api/.acr-context
-deploy/korenet-api/.patch-context
-agent-transcripts
-.cursor
-# Python scripts and generated files not needed for .NET build
-*.py
-!korenet_infrastructure/
-!korenet_infrastructure/**
-!korenet_infrastructure/**/*.py
-!korenet_mtls_config.py
-!Scripts/pay_pack_v7_7_7_locked_template.py
-!Scripts/
-!Scripts/**
-!tests/
-!tests/**
-!execute_global_vault_sync_and_pairing_release.py
-!execute_fnb_treasury_observability_onboarding.py
-!execute_fnb_dossantos_300k_zar_system_ledger_deposit_production.py
-!generate_fnb_dossantos_300k_zar_ledger_deposit_pack.py
-!kore_lick_key_shim.py
-!generate_superadmin_jwt_token.py
-_*.txt
-_*.json
-!_all_employees_extracted.json
-Complete_*
+**/node_modules
+**/*.pdf
+**/*.png
+**/*.jpg
+**/*.zip
+**/*.htm
+**/estate
+**/.copilot
+korenet-besu-fix
 welcome-packs
+Documentation
+**/*.txt
+!config/**/*.txt
+!**/requirements*.txt
 # Portal shared libs + Python entrypoints (CRM/NCD/admin Dockerfiles COPY these)
 !services/shared/
 !services/shared/**
@@ -279,6 +242,12 @@ korenet-fresh/**
 !Infrastructure/helm/korenet-umbrella/charts/korepulse/**
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/**
+!Infrastructure/helm/KoreNet-umbrella/
+!Infrastructure/helm/KoreNet-umbrella/charts/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/**
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/**
 !Infrastructure/helm/releases/
 !Infrastructure/helm/releases/watchdog.yaml
 !Infrastructure/k8s/abnamro-ingress.yaml
@@ -296,6 +265,7 @@ korenet-fresh/**
 !deploy/k8s/tier-one-trading/
 !deploy/k8s/tier-one-trading/deployment.yaml
 !deploy/k8s/tygenpay-tenant.yaml
+!deploy/k8s/ttouch-tenant.yaml
 !infra/microsoft-fabric-integration/
 !infra/microsoft-fabric-integration/**
 !docs/
@@ -317,6 +287,81 @@ korenet-fresh/**
 !charts/cryptohostservice-module/
 !charts/cryptohostservice-module/**
 
+# --- Broken path + credential material: never in any build context ---
+ABN_AMRO_KORENET_BRANDED
+ABN_AMRO_KORENET_BRANDED/**
+!Infrastructure/helm/KoreNet-umbrella/**
+
+# --- runbook-executor build: remaining COPY'd doc/evidence/deliverable paths ---
+# The Dockerfile COPYs specific runbook docs, evidence packs and the matilda
+# welcome-pack zip that the broad exclusions above (docs/, deliverables,
+# **/sovereign_evidence/**, *.zip, *.py) would otherwise drop from the context.
+!docs/
+!docs/runbooks/
+!docs/runbooks/**
+!docs/treasury/
+!docs/treasury/sovereign-liquidity/
+!docs/treasury/sovereign-liquidity/scripts/
+!docs/treasury/sovereign-liquidity/scripts/**
+!deliverables/
+!deliverables/matilda/
+!deployments/
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/signoffs/
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007/**
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+!Infrastructure/edge-nodes/terraform-mssql/
+!Infrastructure/edge-nodes/terraform-mssql/**
+!MSTeamsNotification.Module/Runbooks/
+!MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py
+!runbooks/
+!runbooks/*.py
+
+# --- DC17 SQL-cutover rebuilds: module build sources ---
+!GSSC.Module/
+!GSSC.Module/**
+!KoreOracle.Module/
+!KoreOracle.Module/**
+!KoreChain.Validators/
+!KoreChain.Validators/**
+!Common.Fabric/
+!Common.Fabric/**
+!Fabric.Data/
+!Fabric.Data/**
+!KoreNet.Common/
+!KoreNet.Common/**
+!src/KoreNet.Messaging/
+!src/KoreNet.Messaging/**
+!RailSync.Contracts/
+!RailSync.Contracts/**
+!PaymentConfirmationFabric.Module/
+!PaymentConfirmationFabric.Module/**
+!KoreNet.OmegaEngine/
+!KoreNet.OmegaEngine/**
+!KoreNet.OmegaEngine.Host/
+!KoreNet.OmegaEngine.Host/**
+!KoreNet.Governance/
+!KoreNet.Governance/**
+!Directory.Build.props
+!Directory.Build.targets
+
 # --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
 # above re-ignore these directories; dockerignore is last-match-wins) ---
 !artifacts/
@@ -327,3 +372,102 @@ artifacts/virtual_card_readiness/*
 !artifacts/virtual_card_readiness/2026-05/
 artifacts/virtual_card_readiness/2026-05/*
 !artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# Added for lean ACR build contexts (2026-11-06)
+**/dist
+**/__pycache__
+korenet-fresh
+bank_edge_statements_*
+deliverables
+
+# --- api-build context slimming (2026-11-07): non-source content only ---
+**/*.docx
+**/*.dotx
+**/*.xlsx
+**/*.pptx
+**/*.vsdx
+assets/*
+!assets/branding/
+.acr/
+AdminPortal/
+apps/
+clients/
+services/
+frontend/
+deliverables/
+Scripts/
+korenet_portal/
+live-transaction-dashboard/
+Sentinel/Mobile/
+# restore prior negations for other Dockerfiles
+!services/shared/
+!services/shared/**
+!services/crm-portal/
+!services/crm-portal/**
+!services/ncd-portal/
+!services/ncd-portal/**
+# Sentinel OmniView Dockerfile builds from the repo root and COPYs its src tree.
+!services/sentinel-omniview/
+!services/sentinel-omniview/src/
+!services/sentinel-omniview/src/**
+!deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
+!services/korepipeline/
+!services/korepipeline/k8s.yaml
+!services/korepipeline/ingress.yaml
+!services/sentinel-omniview/
+!services/sentinel-omniview/**
+!Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
+!Scripts/execute_emergency_payroll_dispatch.py
+!Scripts/execute_korenet_go_live_prod_001.py
+!apps/koreid-bank-settlement-control
+!apps/koreid-bank-settlement-control/**
+!deliverables/
+!deliverables/matilda/
+
+# fastapi image build needs its requirements.txt (globally excluded by **/*.txt)
+!api/fastapi/requirements.txt
+!korenet_infrastructure/api/requirements.txt
+
+.acr-*
+
+!assets/branding/korenation_branding_full_transparent.png
+
+# Final exclusions: project re-inclusions must never reintroduce host build assets.
+KoreNet.Common/**/bin
+KoreNet.Common/**/obj
+KoreNet.Common/bin
+KoreNet.Common/obj
+services/sentinel-omniview/**/bin
+services/sentinel-omniview/**/obj
+
+# --- migration-runner image build context (last-match-wins) ---
+# Infrastructure/migration-runner bakes the repo into /app/korenet and runs
+# 'dotnet ef database update' for every registered DbContext plus the raw SQL
+# sources. It therefore needs (a) its own Dockerfile/entrypoint inside the
+# context and (b) Infrastructure/k8s/migrations, a declared SQL source that the
+# broad `Infrastructure/` + `Infrastructure/k8s/*` rules otherwise strip.
+!Infrastructure/migration-runner/
+!Infrastructure/migration-runner/**
+!Infrastructure/k8s/migrations/
+!Infrastructure/k8s/migrations/**
+
+# --- scratch/staged build-context copies + transient secrets artifacts (2026-11-28) ---
+kapi-ctx2
+kapi-ctx2/**
+_acr-ctx
+_acr-ctx/**
+_exec-buildctx
+_exec-buildctx/**
+.wave26-ctx
+.wave26-ctx/**
+
+# --- scratch/staged build-context copies + transient secrets artifacts (2026-11-28, clean) ---
+_all_secrets.json
+**/_all_secrets.json
+
+# --- globalpipelines image build context (last-match-wins) ---
+# deploy/globalpipelines/Dockerfile COPYs deploy/globalpipelines/requirements.txt
+# but the broad `deploy/` rule above strips it from a repo-root `az acr build`
+# context. Re-include the directory so the image builds reproducibly.
+!deploy/globalpipelines/
+!deploy/globalpipelines/**

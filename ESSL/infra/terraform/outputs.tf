@@ -23,14 +23,6 @@ output "key_vault_uri" {
   value = module.keyvault.key_vault_uri
 }
 
-output "postgres_fqdn" {
-  value = module.postgres.fqdn
-}
-
-output "postgres_database" {
-  value = module.postgres.database_name
-}
-
 output "redis_hostname" {
   value = module.redis.hostname
 }

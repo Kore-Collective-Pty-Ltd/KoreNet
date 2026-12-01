@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF for Entry-to-Entry Settlement
 Includes double-entry bookkeeping, 7-phase workflow, SWIFT MT103, and compliance
@@ -267,7 +270,7 @@ def create_double_entry_section(story, data, styles):
     balanced = deb["balanced"]
     story.append(
         Paragraph(
-            f"<b>Balanced:</b> {'✓ YES' if balanced else '✗ NO'}", styles["KoreBody"]
+            f"<b>Balanced:</b> {'✓ UNVERIFIED' if balanced else '✗ NO'}", styles["KoreBody"]
         )
     )
     story.append(
@@ -362,7 +365,7 @@ def create_compliance_section(story, data, styles):
         ],
         [
             "KYC Verification",
-            "✓ VERIFIED" if compliance["kyc_verified"] else "✗ FAILED",
+            "✓ UNVERIFIED" if compliance["kyc_verified"] else "✗ FAILED",
             "Customer identity confirmed",
         ],
         [
@@ -445,7 +448,7 @@ def create_kip_resync_section(story, data, styles):
         ["Resync Timestamp:", kip["resync_timestamp"]],
         ["Funds Visibility:", kip["funds_visibility"]],
         ["Funds Spendability:", kip["funds_spendability"]],
-        ["Balance Updated:", "YES" if kip["balance_updated"] else "NO"],
+        ["Balance Updated:", "UNVERIFIED" if kip["balance_updated"] else "NO"],
     ]
 
     kip_table = Table(kip_data, colWidths=[2 * inch, 4 * inch])
@@ -552,7 +555,7 @@ def create_digital_notarization(story, data, styles):
                 styles["KoreSmall"],
             )
         )
-        story.append(Paragraph("Status: ✓ VERIFIED", styles["KoreSmall"]))
+        story.append(Paragraph("Status: ✓ UNVERIFIED", styles["KoreSmall"]))
 
     story.append(Spacer(1, 0.3 * inch))
     story.append(

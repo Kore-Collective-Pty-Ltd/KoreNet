@@ -57,7 +57,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public string Severity { get; set; } = "MEDIUM";
 
         /// <summary>Trigger payload/configuration as JSON</summary>
-        [Column("payload", TypeName = "jsonb")]
+        [Column("payload", TypeName = "nvarchar(max)")]
         public string? Payload { get; set; }
 
         /// <summary>Whether LICK verification was performed</summary>
@@ -96,7 +96,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Bridge BankDocumentContext to locked Pay Pack v7.7.7 PDF generation."""
 
 from __future__ import annotations
@@ -62,11 +65,7 @@ def _load_template() -> Any:
     if _TEMPLATE_MOD is not None:
         return _TEMPLATE_MOD
 
-    scripts = str(_repo_root() / "Scripts")
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
-
-    import pay_pack_v7_7_7_locked_template as tmpl
+    from korenet_infrastructure.services import pay_pack_v7_7_7_locked_template as tmpl
 
     root = _repo_root()
     crest = _first_existing(
@@ -164,10 +163,10 @@ def build_template_tx(ctx: Any, profile: BankIssuerProfile) -> Dict[str, Any]:
             if settlement_confirmed
             else "Accepted Settlement In Process"
         ),
-        "apo_state": "SPENDABLE" if settlement_confirmed else "PENDING",
-        "settlement_status": "SETTLED" if settlement_confirmed else "PENDING",
+        "apo_state": "NOT_EVIDENCED" if settlement_confirmed else "PENDING",
+        "settlement_status": "UNCONFIRMED" if settlement_confirmed else "PENDING",
         "confirmed_settlement": settlement_confirmed,
-        "reconciliation_status": "CONFIRMED" if settlement_confirmed else "PENDING",
+        "reconciliation_status": "UNCONFIRMED" if settlement_confirmed else "PENDING",
         "reconciliation_passed": settlement_confirmed,
         "bank_ack": bank_ack,
         "transfer_track_ok": transfer_track_ok,

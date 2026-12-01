@@ -203,9 +203,10 @@ class TeamsGraphConnection:
             import urllib.request
             import ssl
 
+            # Verified TLS — this is the external Azure AD token endpoint;
+            # disabling verification here would expose client credentials
+            # and bearer tokens to MITM. Never CERT_NONE.
             ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
 
             token_url = (
                 f"https://login.microsoftonline.com/"
@@ -248,9 +249,8 @@ class TeamsGraphConnection:
             import urllib.request
             import ssl
 
+            # Verified TLS — external Teams webhook delivery.
             ctx = ssl.create_default_context()
-            ctx.check_hostname = False
-            ctx.verify_mode = ssl.CERT_NONE
 
             payload = json.dumps(
                 {

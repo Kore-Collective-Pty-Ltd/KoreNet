@@ -198,23 +198,10 @@ resources:
 
       memory: "4Gi"
 
+  
 
 
-  postgresql:
-
-    requests:
-
-      cpu: "500m"
-
-      memory: "1Gi"
-
-    limits:
-
-      cpu: "1"
-
-      memory: "2Gi"
-
-
+  
 
   redis:
 
@@ -259,7 +246,7 @@ networking:
 
   serviceType: "LoadBalancer"
 
-
+  
 
 replication:
 
@@ -276,3 +263,4 @@ replication:
     - "westeurope"
 
     - "westus"
+

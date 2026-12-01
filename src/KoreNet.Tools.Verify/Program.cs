@@ -181,7 +181,7 @@ Genesis anchors are cryptographically verifiable without KoreNet access.
         // Tools.Verify is an offline CLI — uses in-process repository for verification only (no DB needed)
         var verifyConnStr = Environment.GetEnvironmentVariable("GENESIS_DB_CONNECTION_STRING") ?? "";
         KoreNet.Genesis.IGenesisAnchorRepository repository = !string.IsNullOrEmpty(verifyConnStr)
-            ? new PostgresGenesisAnchorRepository(verifyConnStr)
+            ? new SqlGenesisAnchorRepository(verifyConnStr)
             : throw new InvalidOperationException("[PRODUCTION ENFORCEMENT] GENESIS_DB_CONNECTION_STRING is required for genesis verification.");
         var service = new GenesisAnchorService(repository);
 

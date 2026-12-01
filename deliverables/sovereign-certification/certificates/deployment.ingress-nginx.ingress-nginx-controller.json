@@ -1,0 +1,37 @@
+{
+  "certificateId": "SC-0C3161E7C0584201",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "ingress-nginx-controller",
+    "namespace": "ingress-nginx"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "registry.k8s.io/ingress-nginx/controller:v1.13.2"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/component": "controller",
+      "app.kubernetes.io/instance": "ingress-nginx",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "ingress-nginx",
+      "app.kubernetes.io/part-of": "ingress-nginx",
+      "app.kubernetes.io/version": "1.13.2"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

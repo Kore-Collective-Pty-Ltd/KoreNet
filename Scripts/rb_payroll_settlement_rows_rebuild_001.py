@@ -18,7 +18,7 @@ Gates (fail-closed):
       execute      default false -> plan only, no writes
       executionIntentObject       strict {movesMoney:true, ...}
 
-Requires KORENET_PG_CONNECTION_STRING (FabricDb). Evidence on the sovereign PVC.
+Requires KORENET_SQL_CONNECTION_STRING (FabricDb). Evidence on the sovereign PVC.
 """
 from __future__ import annotations
 
@@ -64,12 +64,18 @@ def _params() -> dict:
 
 
 def _connect():
-    import psycopg2
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
-    conn = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
+    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
     if not conn:
-        raise RuntimeError("KORENET_PG_CONNECTION_STRING not set")
-    return psycopg2.connect(conn)
+        raise RuntimeError("KORENET_SQL_CONNECTION_STRING not set")
+    return _sql_connect(conn)
 
 
 def _audit_json(detail):
@@ -86,7 +92,7 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
     settlements: dict[str, dict] = {}
 
     cur.execute(
-        "select details from audit_trail where timestamp >= %s and action = 'EscrowSettlementInitiated'",
+        "select details from audit_trail where timestamp >= ? and action = 'EscrowSettlementInitiated'",
         (since_utc,),
     )
     for (details,) in cur.fetchall():
@@ -108,7 +114,7 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
 
     # TreasuryQueueSubmission carries the payroll purpose + beneficiary bank fields.
     cur.execute(
-        "select details from audit_trail where timestamp >= %s and action = 'TreasuryQueueSubmission_PRODUCTION'",
+        "select details from audit_trail where timestamp >= ? and action = 'TreasuryQueueSubmission_PRODUCTION'",
         (since_utc,),
     )
     for (details,) in cur.fetchall():
@@ -144,7 +150,7 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
 
     # EscrowStep2 gives the contract/tx hash per escrowId (parsed from details text).
     cur.execute(
-        "select details from audit_trail where timestamp >= %s and action = 'EscrowStep2'",
+        "select details from audit_trail where timestamp >= ? and action = 'EscrowStep2'",
         (since_utc,),
     )
     for (details,) in cur.fetchall():
@@ -161,7 +167,7 @@ def collect_settlements(cur, pay_period: str, since_utc: str) -> list[dict]:
 
     # TreasuryFundsReserved gives hold + vault per escrowId.
     cur.execute(
-        "select details from audit_trail where timestamp >= %s and action = 'TreasuryFundsReserved_PRODUCTION'",
+        "select details from audit_trail where timestamp >= ? and action = 'TreasuryFundsReserved_PRODUCTION'",
         (since_utc,),
     )
     for (details,) in cur.fetchall():
@@ -273,7 +279,7 @@ def main() -> int:
                     "EscrowContractHash","TreasuryHoldId","Uetr","BankInstructionReference",
                     "ClientPortalRef","FinalStatus","InitiatedAt","CreatedAt","UpdatedAt",
                     "VaultDebitSucceeded","SwiftDispatchSucceeded","BankCreditConfirmed")
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                    ON CONFLICT ("EscrowId") DO NOTHING""",
                 (
                     s["escrowId"],

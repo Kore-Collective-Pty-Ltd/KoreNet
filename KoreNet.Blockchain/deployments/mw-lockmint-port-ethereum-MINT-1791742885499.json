@@ -1,0 +1,10 @@
+{
+  "network": "ethereum",
+  "chainId": 1,
+  "ts": "2026-10-11T18:21:17.488Z",
+  "txs": {
+    "mintFromLock": "0x8a5046204605e1b41fdc738952a90b96f35d3def46eeb82c0f4eb164843ce7f6"
+  },
+  "wrappedBalanceMultisig": "10000000000000000",
+  "wrappedTotalSupply": "0"
+}

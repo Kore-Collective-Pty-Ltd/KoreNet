@@ -1,4 +1,4 @@
-﻿"""Apex Sovereign Orchestrator — v7.7.7.
+"""Apex Sovereign Orchestrator — v7.7.7.
 
 The highest-tier sovereign command layer in KoreNet.  Sits above Benjii,
 GodMode, MASS, QUEST and every other orchestrator.  Commands ALL systems,

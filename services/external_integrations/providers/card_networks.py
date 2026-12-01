@@ -14,6 +14,173 @@ import hashlib
 import hmac
 from urllib.parse import urljoin
 
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on card-network dispatch
+#
+# ``_visa_payment`` / ``_mastercard_payment`` / ``_unionpay_payment`` move
+# money (Visa Direct push funds, Mastercard Send, UnionPay backTrans). Each
+# now claims a durable (payment_id, instruction_hash) record BEFORE transport
+# via the shared in-package guard
+# ``korenet_infrastructure.payment.idempotency`` (same pattern as the
+# banking-portal W15-VAULT-RELEASE wiring) and records
+# acknowledged|rejected|indeterminate AFTER. payment_id is the stable
+# economic leg identity (network + amount + currency + recipient/sender
+# account digest + caller reference — never the timestamped retrieval /
+# transfer / order ids minted inside the payload). Any mutation of a claimed
+# leg raises PaymentConflict — fail-closed — instead of minting a second
+# payment. Guard unavailability, a duplicate, or an indeterminate prior
+# claim refuses the dispatch: an unguarded card-network payment is never
+# sent. Read-only calls (health checks, balance lookups) stay unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger(__name__).warning(
+            "payment idempotency helpers unavailable: %s", exc
+        )
+        _IDEM = None
+    return _IDEM
+
+
+class _IdempotencyGuardUnavailable(RuntimeError):
+    """Raised when the durable guard cannot be loaded — dispatch refused."""
+
+
+class _IdempotentLegRefused(RuntimeError):
+    """Raised when the leg claim is duplicate/conflicted/indeterminate."""
+
+
+def _w12_card_leg_id(network_id: str, payment_data: Dict[str, Any]) -> str:
+    """Stable economic identity for a card-network payment leg.
+
+    Uses only obligation-level fields; volatile per-call references
+    (``retrievalReferenceNumber``/``transferReference``/``orderId`` and
+    timestamps minted inside the payload builders) are excluded so a retry
+    of the same economic leg resolves to the same payment_id.
+    """
+    stable = {
+        "network": network_id,
+        "amount": payment_data.get("amount"),
+        "currency": payment_data.get("currency") or payment_data.get("currency_code"),
+        "recipient_pan": payment_data.get("recipient_pan"),
+        "sender_account": payment_data.get("sender_account"),
+        "reference": (
+            payment_data.get("reference")
+            or payment_data.get("transaction_id")
+            or payment_data.get("kore_id")
+        ),
+    }
+    digest = hashlib.sha256(
+        json.dumps(stable, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:24]
+    return f"CARDPAY:{network_id}:{digest}"
+
+
+class _GuardedAiohttpPost:
+    """Async context manager wrapping ``session.post`` with PaymentGuard.
+
+    Usage mirrors ``async with session.post(url, **kw) as resp:`` — the
+    claim is taken in ``__aenter__`` before any byte is sent, and the leg
+    outcome (acknowledged|rejected|indeterminate) is recorded in
+    ``__aexit__`` from the response status (or the exception type).
+    """
+
+    def __init__(
+        self,
+        session: "aiohttp.ClientSession",
+        url: str,
+        *,
+        leg_id: str,
+        instruction: Dict[str, Any],
+        channel: str = "external-integrations-cardnet",
+        **post_kwargs: Any,
+    ) -> None:
+        self._session = session
+        self._url = url
+        self._post_kwargs = post_kwargs
+        self._leg_id = leg_id
+        self._instruction = instruction
+        self._channel = channel
+        self._idem = None
+        self._guard = None
+        self._cm = None
+        self._resp = None
+
+    async def __aenter__(self):
+        idem = _payment_idempotency()
+        guard = idem.new_payment_guard() if idem is not None else None
+        if guard is None:
+            raise _IdempotencyGuardUnavailable(
+                "Durable payment idempotency guard unavailable; refusing dispatch"
+            )
+        claim, claim_err = idem.claim_or_none(
+            guard, self._leg_id, self._instruction, channel=self._channel
+        )
+        cstatus = getattr(claim, "status", None) if claim is not None else None
+        if claim is None or cstatus != "proceed":
+            cdetail = (
+                (getattr(claim, "detail", "") or claim_err or "")
+                if claim is not None
+                else (claim_err or "")
+            )
+            raise _IdempotentLegRefused(
+                f"Card payment leg {self._leg_id} not dispatched: {cdetail}"
+            )
+        self._idem = idem
+        self._guard = guard
+        cm = self._session.post(self._url, **self._post_kwargs)
+        self._cm = cm
+        try:
+            self._resp = await cm.__aenter__()
+        except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+            idem.finish_leg(
+                guard, self._leg_id, self._instruction,
+                idem.STATUS_INDETERMINATE,
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+            raise
+        return self._resp
+
+    async def __aexit__(self, exc_type, exc, tb):
+        try:
+            if self._idem is not None and self._guard is not None:
+                if exc_type is not None:
+                    outcome = self._idem.STATUS_INDETERMINATE
+                    detail = f"{exc_type.__name__}: {exc}"
+                else:
+                    outcome = self._idem.http_status_outcome(
+                        getattr(self._resp, "status", 0)
+                    )
+                    detail = f"http={getattr(self._resp, 'status', None)}"
+                self._idem.finish_leg(
+                    self._guard, self._leg_id, self._instruction,
+                    outcome, detail=detail,
+                )
+        finally:
+            if self._cm is not None:
+                return await self._cm.__aexit__(exc_type, exc, tb)
+        return False
+
+
+def _w12_aiohttp_post(session, url, *, leg_id, instruction, channel=None, **kwargs):
+    """Return a guarded async-post context manager (see ``_GuardedAiohttpPost``)."""
+    return _GuardedAiohttpPost(
+        session, url, leg_id=leg_id, instruction=instruction,
+        channel=channel or "external-integrations-cardnet", **kwargs,
+    )
+
 
 class CardNetworkManager:
     """
@@ -320,10 +487,19 @@ class CardNetworkManager:
                 "transactionIdentifier": int(datetime.now().timestamp()),
             }
 
-            async with session.post(
+            # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+            async with _w12_aiohttp_post(
+                session,
                 f"{visa_api_base}/visadirect/fundstransfer/v1/pushfundstransactions",
+                leg_id=_w12_card_leg_id("visa", payment_data),
+                instruction={
+                    "network": "visa",
+                    "endpoint": "pushfundstransactions",
+                    "payload": payload,
+                },
+                channel="external-integrations-cardnet-visa",
                 json=payload,
-                headers=headers
+                headers=headers,
             ) as response:
                 if response.status in [200, 201]:
                     result = await response.json()
@@ -400,10 +576,19 @@ class CardNetworkManager:
                 "transactionLocalDateTime": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
             }
 
-            async with session.post(
+            # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+            async with _w12_aiohttp_post(
+                session,
                 f"{mc_api_base}/send/v1/partners/{os.getenv('MASTERCARD_PARTNER_ID', 'KORENET')}/transfers/payment",
+                leg_id=_w12_card_leg_id("mastercard", payment_data),
+                instruction={
+                    "network": "mastercard",
+                    "endpoint": "transfers/payment",
+                    "payload": payload,
+                },
+                channel="external-integrations-cardnet-mastercard",
                 json=payload,
-                headers=headers
+                headers=headers,
             ) as response:
                 if response.status in [200, 201]:
                     result = await response.json()
@@ -472,10 +657,19 @@ class CardNetworkManager:
                 "backUrl": os.getenv("UNIONPAY_CALLBACK_URL", "https://api.korenet.cloud/api/v1/callbacks/unionpay"),
             }
 
-            async with session.post(
+            # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+            async with _w12_aiohttp_post(
+                session,
                 f"{up_api_base}/gateway/api/backTransReq.do",
+                leg_id=_w12_card_leg_id("unionpay", payment_data),
+                instruction={
+                    "network": "unionpay",
+                    "endpoint": "backTransReq",
+                    "payload": payload,
+                },
+                channel="external-integrations-cardnet-unionpay",
                 data=payload,
-                headers=headers
+                headers=headers,
             ) as response:
                 if response.status == 200:
                     result_text = await response.text()

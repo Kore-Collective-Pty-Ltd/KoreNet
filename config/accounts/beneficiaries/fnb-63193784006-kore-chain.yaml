@@ -1,0 +1,55 @@
+# Kore Chain (Pty) Ltd — FNB beneficiary
+# Source: FNB Account Confirmation Letter dated 2026-10-06, electronic stamp
+# reference VODS2ZBR731Q (verifiable on FNB digital channels for 3 months from
+# issue). Bank-issued evidence; beneficiary profile formalised 2026-10-06 on
+# owner instruction ("leave ceylon and add this one").
+
+beneficiaryId: BEN-FNB-63193784006
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Kore Chain (Pty) Ltd"
+  entity: "Kore Chain (Pty) Ltd"
+  registrationNumber: "2026/025841/07"
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "63193784006"
+  accountName: "Kore Chain (Pty) Ltd"
+  accountType: "PLATINUM BUSINESS ACCOUNT"
+  accountClass: BENEFICIARY_PAYOUT
+  accountStatus: "Active Account"
+  currency: ZAR
+  bankName: "First National Bank"
+  swiftCode: FIRNZAJJ
+  branchCode: "201209"
+  branchName: "SUNWARD PARK 003"
+  dateOpened: "2026-01-28"
+  country: ZA
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - PAYSHAP
+    - SAMOS_RTGS
+    - PASA_EFT
+
+vaultMapping:
+  vaultId: FNB-ZAR-VAULT-KORE-CHAIN-631937
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE
+
+evidence:
+  sourceDocument: "15.4095445701.090226e80879ad47.pdf"
+  sourceDocumentSha256: "f268b6ea4632e4438ba25db10ce77750e29dbc26aad8132646d28d7e7c103a5f"
+  documentType: FNB_ACCOUNT_CONFIRMATION_LETTER
+  electronicStampReference: "VODS2ZBR731Q"
+  documentDate: "2026-10-06"
+  verificationChannel: "FNB digital channels > Verify Account Confirmation Letter"
+  verificationValidity: "3 months from issue"
+  receivedAt: "2026-10-06"

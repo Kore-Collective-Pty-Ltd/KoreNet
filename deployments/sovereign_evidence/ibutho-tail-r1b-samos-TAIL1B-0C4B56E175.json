@@ -1,0 +1,63 @@
+{
+ "runbookId": "RB-IBUTHO-TAIL-R1B-001",
+ "correlationId": "TAIL1B-0C4B56E175",
+ "uetr": "b29d5b54-6f7c-4b9f-9480-51b0989163bd",
+ "bankLegId": "BANK-LEG-2E-IBUTHO-20261014195459",
+ "allocation": "ALLOC-193-TAIL",
+ "mode": "EXECUTE",
+ "pnrEvidence": {
+  "armed": true,
+  "killSwitchArmed": false,
+  "source": "golive-mcp",
+  "mcpCorrelationId": "d293a124-6764-4737-b927-7850040d0444"
+ },
+ "directiveContext": "ALLOC-193 tail leg \u2014 completes 2xR500B + R100B + R1B = R1.101T",
+ "settlement": {
+  "fundingNostro": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "fundingAccount": "50023258486",
+  "nostroVault": "kcsa_vault",
+  "receiving": {
+   "bank": "Standard Bank of South Africa Limited",
+   "bic": "SBZAZAJJ",
+   "account": "*****9371",
+   "branch": "008105"
+  }
+ },
+ "payload": {
+  "koreId": "KORE-IBUTHO-DEFENCE-TECH-ZAR-TAIL-2E",
+  "uetr": "b29d5b54-6f7c-4b9f-9480-51b0989163bd",
+  "sender_bank": "Investec Bank Limited",
+  "sender_bic": "IVESZAJJ",
+  "sender_account": "50023258486",
+  "sender_branch": "",
+  "receiver_bank": "Standard Bank of South Africa Limited",
+  "receiver_bic": "SBZAZAJJ",
+  "receiver_account": "420929371",
+  "receiver_branch": "008105",
+  "beneficiary": {
+   "name": "Ibutho Defence Technology Pty Ltd",
+   "swiftBic": "SBZAZAJJ",
+   "bank": "Standard Bank of South Africa Limited",
+   "account": "420929371",
+   "branch": "008105"
+  },
+  "amount": 1000000000.0,
+  "currency": "ZAR",
+  "reference": "ALLOC-193 IBUTHO TAIL R1B ZAR TAIL1B-0C4B56E175 | leg BANK-LEG-2E-IBUTHO-20261014195459 | link PAIR-STA-97051892",
+  "mandate_id": "ALLOC-193-TAIL",
+  "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "nostroVault": "kcsa_vault",
+  "trustedLink": "PAIR-STA-97051892",
+  "correlationId": "TAIL1B-0C4B56E175"
+ },
+ "emittedAt": "2026-10-14T19:54:59.636795+00:00",
+ "railResponse": {
+  "statusCode": 200,
+  "body": {
+   "status": "REJECTED",
+   "reason": "Amount R1000000000.0 exceeds rail limit R999999999.0"
+  }
+ },
+ "status": "REJECTED",
+ "completedAt": "2026-10-14T19:55:05.023906+00:00"
+}

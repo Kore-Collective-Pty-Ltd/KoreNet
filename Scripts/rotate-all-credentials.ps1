@@ -140,7 +140,7 @@ switch ($Credential) {
 }
 
 Log 'INFO' 'Post-rotation verification:'
-Log 'INFO' '  kubectl get secrets -A -o json | Select-String "S!exy!@#12345"   # expect: no matches'
+Log 'INFO' '  kubectl get secrets -A -o json | Select-String $env:OLD_PG_PASSWORD_MARKER   # expect: no matches (set OLD_PG_PASSWORD_MARKER to the retired password before running)'
 Log 'INFO' '  kubectl get pods -A | Select-String "CrashLoop|Error|0/"        # expect: nothing broke'
 if (-not $Execute) { Log 'WARN' 'DRY-RUN complete. No changes were made.' }
 Log 'INFO' 'Done.'

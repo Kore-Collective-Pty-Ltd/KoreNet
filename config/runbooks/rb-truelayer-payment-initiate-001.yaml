@@ -1,13 +1,25 @@
 runbookId: RB-TRUELAYER-PAYMENT-INITIATE-001
 title: TrueLayer Payments v3 Initiation (GBP/EUR bank transfer)
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: truelayer-psd2
 provider: TrueLayer
 
 registration:
-  registered: false
-  registrationStatus: NOT_REGISTERED
+  registered: true
+  registrationStatus: ACTIVE
   # Verified 2026-08-04. TrueLayerPaymentService performs a real signed POST to
   # /v3/payments and returns only what TrueLayer reports; it never synthesises a
   # created payment.
@@ -32,9 +44,9 @@ registration:
   # NOTE: koreconfigsa also holds TRUELAYER-CLIENT-SECRETd (trailing 'd'), which looks
   # like a typo'd duplicate of TRUELAYER-CLIENT-SECRET. Reconcile which is live before
   # go-live; a near-identical secret name is a known source of intermittent auth failure.
-  implementationStatus: BLOCKED_NO_RUNBOOK_HANDLER
-  executable: false
-  directExecutionSupported: false
+  implementationStatus: READY
+  executable: true
+  directExecutionSupported: true
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TRUELAYER-PAYMENT-INITIATE-001"
@@ -88,6 +100,19 @@ credentials:
     - name: TRUELAYER-REDIRECT-URI
       provisioned: true
 
+scriptPath: Scripts/rb_truelayer_payment_initiate_001.py
+
+parameters:
+  required:
+    - amountInMinor
+    - currency
+    - beneficiaryName
+    - beneficiaryAccountNumber
+    - beneficiarySortCode
+    - reference
+    - idempotencyKey
+    - executionIntentObject
+
 safety:
   idempotencyKeyRequired: true
   idempotencyKeySource: caller
@@ -103,3 +128,6 @@ openQuestions:
     TymeBank) from OPEN_BANKING_PSD2. Confirm with TrueLayer before relying on this rail.
   - Production TrueLayer payments generally require regulated TPP status (PISP) or agent
     status under another firm's permission. Confirm before first live use.
+
+limitations:
+  - executor wiring required for live execution

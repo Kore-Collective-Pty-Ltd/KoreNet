@@ -1,0 +1,340 @@
+{
+ "schema": "korenet.academy-exam-catalog/v1",
+ "generated": "2026-10-08T18:53:52.230387+00:00",
+ "count": 37,
+ "exams": [
+  {
+   "examId": "KAC-CAPSTONE-MASTER-ARCHITECT-MOCK",
+   "courseId": "KAC-CAPSTONE-MASTER-ARCHITECT",
+   "family": "capstone",
+   "level": "master-architect",
+   "type": "mock-exam",
+   "artifact": "capstone/master-architect/04-mock-defence.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL-MOCK",
+   "courseId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL",
+   "family": "capstone",
+   "level": "quantum-sovereign-global",
+   "type": "mock-exam",
+   "artifact": "capstone/quantum-sovereign-global/04-mock-defence.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT-MOCK",
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "compliance-enforcement-sovereignty/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ASSOCIATE-MOCK",
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ASSOCIATE",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "compliance-enforcement-sovereignty/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ENGINEER-MOCK",
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ENGINEER",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "compliance-enforcement-sovereignty/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-PRACTITIONER-MOCK",
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-PRACTITIONER",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "compliance-enforcement-sovereignty/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-SOVEREIGN-AUDITOR",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "compliance-enforcement-sovereignty/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COREPLATFORM-ARCHITECT-MOCK",
+   "courseId": "KAC-COREPLATFORM-ARCHITECT",
+   "family": "core-platform",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "core-platform/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COREPLATFORM-ASSOCIATE-MOCK",
+   "courseId": "KAC-COREPLATFORM-ASSOCIATE",
+   "family": "core-platform",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "core-platform/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COREPLATFORM-ENGINEER-MOCK",
+   "courseId": "KAC-COREPLATFORM-ENGINEER",
+   "family": "core-platform",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "core-platform/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COREPLATFORM-PRACTITIONER-MOCK",
+   "courseId": "KAC-COREPLATFORM-PRACTITIONER",
+   "family": "core-platform",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "core-platform/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-COREPLATFORM-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-COREPLATFORM-SOVEREIGN-AUDITOR",
+   "family": "core-platform",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "core-platform/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CUSTODYTREASURY-ARCHITECT-MOCK",
+   "courseId": "KAC-CUSTODYTREASURY-ARCHITECT",
+   "family": "custody-treasury",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "custody-treasury/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CUSTODYTREASURY-ASSOCIATE-MOCK",
+   "courseId": "KAC-CUSTODYTREASURY-ASSOCIATE",
+   "family": "custody-treasury",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "custody-treasury/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CUSTODYTREASURY-ENGINEER-MOCK",
+   "courseId": "KAC-CUSTODYTREASURY-ENGINEER",
+   "family": "custody-treasury",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "custody-treasury/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CUSTODYTREASURY-PRACTITIONER-MOCK",
+   "courseId": "KAC-CUSTODYTREASURY-PRACTITIONER",
+   "family": "custody-treasury",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "custody-treasury/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-CUSTODYTREASURY-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-CUSTODYTREASURY-SOVEREIGN-AUDITOR",
+   "family": "custody-treasury",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "custody-treasury/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-IDENTITYSIGNINGACCESS-ARCHITECT-MOCK",
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ARCHITECT",
+   "family": "identity-signing-access",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "identity-signing-access/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-IDENTITYSIGNINGACCESS-ASSOCIATE-MOCK",
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ASSOCIATE",
+   "family": "identity-signing-access",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "identity-signing-access/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-IDENTITYSIGNINGACCESS-ENGINEER-MOCK",
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ENGINEER",
+   "family": "identity-signing-access",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "identity-signing-access/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-IDENTITYSIGNINGACCESS-PRACTITIONER-MOCK",
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-PRACTITIONER",
+   "family": "identity-signing-access",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "identity-signing-access/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-IDENTITYSIGNINGACCESS-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-SOVEREIGN-AUDITOR",
+   "family": "identity-signing-access",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "identity-signing-access/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-LEDGERCHAINBRIDGE-ARCHITECT-MOCK",
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ARCHITECT",
+   "family": "ledger-chain-bridge",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "ledger-chain-bridge/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-LEDGERCHAINBRIDGE-ASSOCIATE-MOCK",
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ASSOCIATE",
+   "family": "ledger-chain-bridge",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "ledger-chain-bridge/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-LEDGERCHAINBRIDGE-ENGINEER-MOCK",
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ENGINEER",
+   "family": "ledger-chain-bridge",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "ledger-chain-bridge/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-LEDGERCHAINBRIDGE-PRACTITIONER-MOCK",
+   "courseId": "KAC-LEDGERCHAINBRIDGE-PRACTITIONER",
+   "family": "ledger-chain-bridge",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "ledger-chain-bridge/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-LEDGERCHAINBRIDGE-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-LEDGERCHAINBRIDGE-SOVEREIGN-AUDITOR",
+   "family": "ledger-chain-bridge",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "ledger-chain-bridge/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-OBSERVABILITYOPERATIONS-ARCHITECT-MOCK",
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ARCHITECT",
+   "family": "observability-operations",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "observability-operations/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-OBSERVABILITYOPERATIONS-ASSOCIATE-MOCK",
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ASSOCIATE",
+   "family": "observability-operations",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "observability-operations/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-OBSERVABILITYOPERATIONS-ENGINEER-MOCK",
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ENGINEER",
+   "family": "observability-operations",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "observability-operations/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-OBSERVABILITYOPERATIONS-PRACTITIONER-MOCK",
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-PRACTITIONER",
+   "family": "observability-operations",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "observability-operations/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-OBSERVABILITYOPERATIONS-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-SOVEREIGN-AUDITOR",
+   "family": "observability-operations",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "observability-operations/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-SETTLEMENTCARDRAILS-ARCHITECT-MOCK",
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ARCHITECT",
+   "family": "settlement-card-rails",
+   "level": "architect",
+   "type": "mock-exam",
+   "artifact": "settlement-card-rails/architect/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-SETTLEMENTCARDRAILS-ASSOCIATE-MOCK",
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ASSOCIATE",
+   "family": "settlement-card-rails",
+   "level": "associate",
+   "type": "mock-exam",
+   "artifact": "settlement-card-rails/associate/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-SETTLEMENTCARDRAILS-ENGINEER-MOCK",
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ENGINEER",
+   "family": "settlement-card-rails",
+   "level": "engineer",
+   "type": "mock-exam",
+   "artifact": "settlement-card-rails/engineer/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-SETTLEMENTCARDRAILS-PRACTITIONER-MOCK",
+   "courseId": "KAC-SETTLEMENTCARDRAILS-PRACTITIONER",
+   "family": "settlement-card-rails",
+   "level": "practitioner",
+   "type": "mock-exam",
+   "artifact": "settlement-card-rails/practitioner/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  },
+  {
+   "examId": "KAC-SETTLEMENTCARDRAILS-SOVEREIGN-AUDITOR-MOCK",
+   "courseId": "KAC-SETTLEMENTCARDRAILS-SOVEREIGN-AUDITOR",
+   "family": "settlement-card-rails",
+   "level": "sovereign-auditor",
+   "type": "mock-exam",
+   "artifact": "settlement-card-rails/sovereign-auditor/04-mock-exam.md",
+   "state": "EXAM_ARTIFACT_PRESENT"
+  }
+ ]
+}

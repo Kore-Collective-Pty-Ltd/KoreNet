@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "4108d64a-a164-4a63-bf5d-c17240329717",
+  "causationId": "15ec0dfe-72da-4aba-b54b-df9855535034",
+  "eventType": "engineering.eib.candidate.registry_publication.verified",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "CANDIDATE_PUBLISHED_LIVE_ROLLOUT_PENDING",
+  "candidate": {
+    "registry": "korenetsacr.azurecr.io",
+    "repository": "emirates-islamic-bank-module",
+    "tag": "candidate-20261022-4108d64aa164",
+    "digest": "sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b",
+    "immutableReference": "korenetsacr.azurecr.io/emirates-islamic-bank-module@sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b",
+    "registryReportedUpdateTimeUtc": "2026-10-22T07:23:50.5380344Z",
+    "pushSucceeded": true,
+    "remoteManifestMetadataMatched": true,
+    "sourceBinding": "isolated-workspace-dependency-closure-not-reviewed-main",
+    "previousLocalVerification": "Receipts/health/20261022-eib-source-remediation-15ec0dfe.json"
+  },
+  "registryAuthentication": {
+    "method": "existing-authorized-Azure-CLI-identity-acr-login",
+    "succeeded": true,
+    "newCredentialsCreated": false,
+    "tokensExposed": false,
+    "adminCredentialsRequested": false
+  },
+  "credentialMetadataRetry": {
+    "method": "az-keyvault-secret-list-exact-name-property-filter",
+    "vault": "koreconfigsa",
+    "subscription": "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
+    "requestSucceeded": true,
+    "exactNameMatches": [],
+    "namesChecked": [
+      "EIB-FLEXCUBE-ENDPOINT",
+      "EIB-FLEXCUBE-API-KEY",
+      "EIB-PAYMENT-ENDPOINT",
+      "EIB-PAYMENT-API-KEY",
+      "EIB-WEBHOOK-SECRET"
+    ],
+    "secretValuesRead": false,
+    "limitation": "This result is limited to these exact names in this vault and identity context; it does not establish that credentials are absent from other systems."
+  },
+  "remainingRequirements": [
+    "Approved bank-issued credential references and service identity bindings.",
+    "Bank API/callback contract and live read-only authentication verification.",
+    "Owner-reviewed dedicated-workload scope and matching rollout registration without replacing shared API workloads.",
+    "Exact runbook confirmation phrase, fresh parameter-bound approval and passing PNR preflight before live deployment."
+  ],
+  "registryModified": true,
+  "liveWorkloadModified": false,
+  "executorRegistrationModified": false,
+  "newRbacGranted": false,
+  "bankAuthenticationVerified": false,
+  "financialExecutionAttempted": false,
+  "approvalEnvelopeMinted": false,
+  "runbookExecuted": false
+}

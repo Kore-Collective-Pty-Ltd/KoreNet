@@ -1,0 +1,40 @@
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      FULL ORCHESTRATION: Initiating complete workflow ID-20261008171404 with Quantum Global Audit
+      AUDIT: {"Timestamp":"2026-10-08T17:14:04.0253429Z","Action":"FullOrchestrationStarted","Data":{"OrchestrationId":"ID-20261008171404","OrchestrationMode":"FULL_ORCHESTRATION","EnableTripleFlow":true,"EnableOmniVisionGodMode":true,"EnableGFOTailOperations":true,"RequestedBy":""},"TraceId":"ID-20261008171404-2b6ef462e8a44079b1e74b8dbda728b7"}
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      FULL ORCHESTRATION: Phase 1 - Ledger Sync
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      LEDGER SYNC ORCHESTRATOR: Initiating comprehensive sync ID-20261008171404
+      AUDIT: {"Timestamp":"2026-10-08T17:14:04.0502126Z","Action":"LedgerSyncStarted","Data":{"SyncId":"ID-20261008171404","IncludeKoreLedger":true,"IncludeCoreLedger":true,"IncludeULL":true,"IncludeUAL":true,"IncludeUBL":true,"IncludeKoreChain":true,"RequestedBy":""},"TraceId":"ID-20261008171404-97ebb4718b764881979f1e097763161f"}
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing KoreLedger for ID-20261008171404
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing CoreLedger for ID-20261008171404
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing ULL for ID-20261008171404
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing UAL (Universal Abstraction Layer) for ID-20261008171404
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing UBL (Universal Banking Layer) for ID-20261008171404
+info: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      Syncing KoreChain for ID-20261008171404
+      System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+      System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+fail: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      LEDGER SYNC ORCHESTRATOR: Critical failure in sync ID-20261008171404
+      System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+         at Common.Fabric.Services.LedgerSyncOrchestrator.SyncULLAsync(String syncId, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 1216
+         at Common.Fabric.Services.LedgerSyncOrchestrator.ExecuteComprehensiveSyncAsync(LedgerSyncRequest request, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 140
+fail: Common.Fabric.Services.LedgerSyncOrchestrator[0]
+      FULL ORCHESTRATION: Critical failure in orchestration ID-20261008171404
+      System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+         at Common.Fabric.Services.LedgerSyncOrchestrator.SyncULLAsync(String syncId, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 1216
+         at Common.Fabric.Services.LedgerSyncOrchestrator.ExecuteComprehensiveSyncAsync(LedgerSyncRequest request, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 140
+         at Common.Fabric.Services.LedgerSyncOrchestrator.ExecuteFullOrchestrationAsync(FullOrchestrationRequest request, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 597
+fail: KoreNet.API.Controllers.LedgerSyncOrchestratorController[0]
+      Failed to execute full orchestration with Quantum Global Audit
+      System.Net.Http.HttpRequestException: Response status code does not indicate success: 404 (Not Found).
+         at Common.Fabric.Services.LedgerSyncOrchestrator.SyncULLAsync(String syncId, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 1216
+         at Common.Fabric.Services.LedgerSyncOrchestrator.ExecuteComprehensiveSyncAsync(LedgerSyncRequest request, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 140
+         at Common.Fabric.Services.LedgerSyncOrchestrator.ExecuteFullOrchestrationAsync(FullOrchestrationRequest request, CancellationToken ct) in /src/Common.Fabric/Services/LedgerSyncOrchestrator.cs:line 597
+         at KoreNet.API.Controllers.LedgerSyncOrchestratorController.ExecuteFullOrchestration(FullOrchestrationRequest request, CancellationToken ct) in /src/KoreNet.API/Controllers/LedgerSyncOrchestratorController.cs:line 679

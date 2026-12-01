@@ -53,7 +53,9 @@ async def persist_uv_route(payload: dict):
     """Persist UV ladder state (uv_sync_ledger primary, evidence failover)."""
     return await persist_uv(
         uetr=str(payload.get("uetr") or ""),
-        uv_state=str(payload.get("uvState") or payload.get("uv_state") or "SPENDABLE"),
+        # W17-CLEANUP: fail closed — an omitted uvState must persist PENDING,
+        # never SPENDABLE (top of the UV ladder) without evidence.
+        uv_state=str(payload.get("uvState") or payload.get("uv_state") or "PENDING"),
         service_name=str(payload.get("serviceName") or payload.get("service_name") or "korenet-api"),
         kore_id=str(payload.get("koreId") or payload.get("kore_id") or ""),
         correlation_id=str(payload.get("correlationId") or payload.get("correlation_id") or ""),

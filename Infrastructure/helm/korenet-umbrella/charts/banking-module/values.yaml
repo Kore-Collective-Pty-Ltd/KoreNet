@@ -1,0 +1,30 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/banking-module
+  tag: 77.7.7
+  # Newest banking-module build in korenetsacr (tags 77.7.7, 20260703-sovereign-tier).
+  # ACR "latest" still points at the older 7.7.7 build (sha256:c29e9ede…).
+  digest: sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
+  pullPolicy: Always
+imagePullSecrets:
+  - name: acr-secret
+nameOverride: ''
+fullnameOverride: ''
+selectorLabels: {}
+extraLabels: {}
+podAnnotations: {}
+ports:
+  - name: http
+    containerPort: 8080
+    protocol: TCP
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+env: []
+livenessProbe: {}
+readinessProbe: {}
+resources: {}

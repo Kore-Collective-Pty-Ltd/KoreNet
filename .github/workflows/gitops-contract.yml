@@ -32,6 +32,22 @@ on:
       - 'KoreTradeX.Module.Tests/KoreTradeX.Module.Tests.csproj'
       - 'Scripts/validate_phase0_containment.py'
       - 'deploy/k8s/mcp-runbook-executor/**'
+      - 'Scripts/verify_scale_targets.py'
+      - 'tests/test_verify_scale_targets.py'
+      - 'config/runbooks/**'
+      - 'config/scale-control/**'
+      - 'deploy/**/*.yaml'
+      - 'deploy/**/*.yml'
+      - 'deploy/**/*.json'
+      - 'Infrastructure/helm/**/*.yaml'
+      - 'Infrastructure/helm/**/*.yml'
+      - 'k8s/**'
+      - 'helm/**'
+      - 'gitops/**'
+      - 'flux/**'
+      - 'argocd/**'
+      - 'pipelines/**'
+      - '.devops/**'
       - '.github/workflows/gitops-contract.yml'
   workflow_dispatch:
 
@@ -40,9 +56,15 @@ permissions:
 
 jobs:
   validate:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # required: verify_scale_targets diffs against the PR base
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,6 +85,7 @@ jobs:
           tests/test_state_identity_helm_values.py
           tests/test_message_trading_release_registration.py
           tests/test_umbrella_chart_path_casing.py
+          tests/test_verify_scale_targets.py
       - name: Test KoreTradeX production-mode exclusion and error routing
         run: >-
           dotnet test KoreTradeX.Module.Tests/KoreTradeX.Module.Tests.csproj
@@ -72,3 +95,7 @@ jobs:
         run: python Scripts/validate_gitops_contract.py
       - name: Validate Phase 0 containment contract
         run: python Scripts/validate_phase0_containment.py
+      - name: Verify human-only scale-down and money-runbook contract
+        run: >-
+          python Scripts/verify_scale_targets.py
+          --base-ref "${{ github.event.pull_request.base.sha || 'HEAD~1' }}"

@@ -1,0 +1,82 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "m1-genesis-deploy",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/part-of": "korechain-genesis"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 300,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "korechain-genesis",
+          "job-name": "m1-genesis-deploy"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "estate-deployer",
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "deployer",
+            "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "sh",
+              "-c",
+              "mkdir -p artifacts && cp artifacts_estate/*.json artifacts/ && exec npx hardhat run scripts/deploy-m1-genesis.js --config hardhat-v2.config.js --no-compile --network korechain"
+            ],
+            "env": [
+              {
+                "name": "KORECHAIN_RPC_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "rpcUrl"
+                  }
+                }
+              },
+              {
+                "name": "KORECHAIN_DEPLOYER_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "deployerKey"
+                  }
+                }
+              },
+              {
+                "name": "MONETARY_ADMIN_ADDRESS",
+                "value": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90"
+              },
+              {
+                "name": "EVIDENCE_CONFIGMAP_NAME",
+                "value": "estate-deploy-evidence"
+              },
+              {
+                "name": "EVIDENCE_CONFIGMAP_NAMESPACE",
+                "value": "korechain-mainnet"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "250m",
+                "memory": "512Mi"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "1Gi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

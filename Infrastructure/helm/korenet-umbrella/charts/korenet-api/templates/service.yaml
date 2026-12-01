@@ -10,11 +10,4 @@ spec:
       targetPort: {{ .Values.service.http.targetPort }}
       protocol: TCP
       name: http
-    # Port-80 alias: governed runbook scripts (RB-ALL-ACCOUNT-UNIFICATION-*,
-    # RB-GLOBAL-VAULT-SYNC-*) target korenet-api...:80. Mirrors the live
-    # Service patch so executor-to-API calls survive a chart redeploy.
-    - port: 80
-      targetPort: {{ .Values.service.http.targetPort }}
-      protocol: TCP
-      name: http-legacy
   selector: {{ include "korenet-api.selectorLabels" . | nindent 4 }}

@@ -1,3 +1,5 @@
+using Fabric.Data.Data.Models;
+
 namespace ALIE.Module.Models;
 
 public sealed record LiquidityAction
@@ -40,13 +42,4 @@ public enum InterventionAction
     ActivateEmergencyProtocol
 }
 
-public enum ActionStatus
-{
-    Pending,
-    Validating,
-    Executing,
-    Completed,
-    Failed,
-    RolledBack,
-    Cancelled
-}
+// ActionStatus moved to Fabric.Data.Data.Models alongside the persistence entities.

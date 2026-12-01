@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -65,7 +64,7 @@ namespace KoreNet.API.Services
             if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
             {
                 cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+                    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
             }
             _connectionString = cs;
@@ -174,15 +173,10 @@ namespace KoreNet.API.Services
                 using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var sql = KoreDb.IsSqlServer(KoreDb.Provider())
-                    ? @"
+                var sql = @"
                     INSERT INTO dbo.event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
                     SELECT @eventId, @aggregateId, @eventType, @eventData, @timestamp, @version
-                    WHERE NOT EXISTS (SELECT 1 FROM dbo.event_store WHERE event_id = @eventId)"
-                    : @"
-                    INSERT INTO event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
-                    VALUES (@eventId, @aggregateId, @eventType, @eventData, @timestamp, @version)
-                    ON CONFLICT (event_id) DO NOTHING";
+                    WHERE NOT EXISTS (SELECT 1 FROM dbo.event_store WHERE event_id = @eventId)";
 
                 using var cmd = conn.Command(sql);
                 cmd.AddParam("eventId", storedEvent.EventId);

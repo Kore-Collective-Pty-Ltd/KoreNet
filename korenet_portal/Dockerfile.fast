@@ -29,7 +29,8 @@ RUN pip install \
       "docxtpl==0.20.0" \
       "bcrypt==4.2.0" \
       "cryptography==43.0.1" \
-      "requests==2.31.0"
+      "requests==2.31.0" \
+      "msal==1.30.0"
 
 COPY visibility_settlements.json /app/config/portal/visibility_settlements.json
 COPY app /app/app

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  KORENET MLG IOLTA TRANSFER ORCHESTRATOR                                     ║
@@ -46,6 +50,14 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 try:
     import jwt
@@ -337,20 +349,44 @@ def _human_gate(dry_run: bool) -> HumanGateRecord:
 # ---------------------------------------------------------------------------
 
 def _api_post(endpoint: str, payload: Dict[str, Any], variant: str = "lick-iolta",
-               timeout: int = 60, dry_run: bool = False) -> Tuple[int, Dict[str, Any]]:
+               timeout: int = 60, dry_run: bool = False,
+               payment_id: Optional[str] = None,
+               instruction: Optional[Dict[str, Any]] = None) -> Tuple[int, Dict[str, Any]]:
     if dry_run:
         logger.info("  [DRY-RUN] POST %s | payload keys: %s", endpoint, list(payload.keys()))
         return 202, {"status": "DRY_RUN_ACCEPTED", "transactionId": f"DRY-{uuid.uuid4().hex[:12].upper()}"}
 
     url = f"{API_BASE_URL}/{endpoint}"
     hdrs = _headers(payload, variant)
+    if payment_id:
+        # Deterministic wire key — never a random UUID — so gateway-side
+        # dedupe also catches a retry that bypassed the local guard.
+        hdrs["X-Idempotency-Key"] = wire_idempotency_key(
+            payment_id, instruction or payload
+        )
     try:
-        r = requests.post(url, json=payload, headers=hdrs, timeout=timeout)
+        if payment_id:
+            r = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction or payload,
+                json=payload,
+                headers=hdrs,
+                timeout=timeout,
+            )
+        else:
+            r = requests.post(url, json=payload, headers=hdrs, timeout=timeout)
         try:
             body = r.json()
         except Exception:
             body = {"raw": r.text[:500]}
         return r.status_code, body
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        # Ambiguous/duplicate outcome — surface truthfully, never resubmit.
+        return 0, {
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            "idempotent_block": True,
+        }
     except Exception as exc:
         return 0, {"error": str(exc)}
 
@@ -470,12 +506,12 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
             "remittanceInfo": beneficiary["remittance"],
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "iotlaAccountVerified": True,
-            "trustAccountProtection": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "iotlaAccountVerified": False,
+            "trustAccountProtection": False,
         },
         "infinityFunds": {
             "enabled": True,
@@ -492,7 +528,7 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
             "uvVariants": UV_VARIANTS,
         },
         "humanGate": {
-            "passed": True,
+            "passed": bool(gate),
             "acknowledgedBy": gate.acknowledged_by,
             "timestamp": gate.timestamp,
             "method": gate.method,
@@ -506,8 +542,8 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
         "postSettlementMonitoring": {
             "enabled": True,
             "durationHours": 48,
-            "eventBusNotification": True,
-            "teamsNotification": True,
+            "eventBusNotification": False,
+            "teamsNotification": False,
             "monitorUetr": True,
         },
         "documentRetrieval": {
@@ -557,20 +593,48 @@ def _execute_leg(leg_num: int, beneficiary: Dict[str, Any],
 
     payload = _build_ach_payload(leg_num, beneficiary, kore_id, uetr, ach_trace, gate)
 
+    # Durable idempotency (payment_id, instruction_hash) — stable business
+    # identity only; run-scoped ids (kore_id/uetr/ach_trace) are excluded so
+    # a retry of the SAME leg payment dedupes, a different leg/payment does not.
+    _idem_pid = (
+        f"mlg-iolta-200k-leg{leg_num}-{beneficiary['account_number']}"
+    )
+    _idem_instruction = {
+        "amount": TRANSFER_AMOUNT,
+        "currency": CURRENCY,
+        "rail": beneficiary["rail"],
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceAccount": SOURCE["account_number"],
+        "beneficiaryAccount": beneficiary["account_number"],
+        "beneficiaryBank": beneficiary["bank_name"],
+        "purpose": beneficiary["purpose"],
+    }
+    connector_ep = "transfer/wf/ach" if leg_num == 1 else "transfer/boa/ach"
+
     # Execute via KoreNet ACH endpoint
-    status, resp = _api_post("transfer/ach", payload, variant="lick-ach", dry_run=dry_run)
+    status, resp = _api_post(
+        "transfer/ach", payload, variant="lick-ach", dry_run=dry_run,
+        payment_id=f"{_idem_pid}:ach", instruction=_idem_instruction,
+    )
     result.api_response = resp
     if status in (200, 201, 202):
         result.status = resp.get("status", "SUBMITTED")
         logger.info("  [LEG %d] ✓ ACH submitted — status: %s", leg_num, result.status)
     else:
-        result.status = "FAILED"
+        result.status = (
+            "INDETERMINATE"
+            if resp.get("idempotent_block")
+            else "FAILED"
+        )
         result.errors.append(f"ACH submission HTTP {status}: {resp.get('error', resp.get('raw', ''))[:200]}")
         logger.error("  [LEG %d] ✗ ACH submission failed: HTTP %d", leg_num, status)
 
     # Also attempt to post via the bank-specific connector endpoint
-    connector_ep = "transfer/wf/ach" if leg_num == 1 else "transfer/boa/ach"
-    status2, resp2 = _api_post(connector_ep, payload, variant=f"lick-{'wf' if leg_num==1 else 'boa'}", dry_run=dry_run)
+    status2, resp2 = _api_post(
+        connector_ep, payload, variant=f"lick-{'wf' if leg_num==1 else 'boa'}",
+        dry_run=dry_run,
+        payment_id=f"{_idem_pid}:{connector_ep}", instruction=_idem_instruction,
+    )
     if status2 in (200, 201, 202):
         result.api_response["connector_response"] = resp2
         logger.info("  [LEG %d] ✓ Bank connector response: %s", leg_num, resp2.get("status", "OK"))
@@ -833,7 +897,10 @@ def orchestrate(dry_run: bool) -> Dict[str, Any]:
     # 6. Final status
     leg_statuses = [l.status for l in legs]
     all_ok = all(s not in ("FAILED", "ERROR") for s in leg_statuses)
-    result["status"] = "COMPLETED" if all_ok else "COMPLETED_WITH_ERRORS"
+    # "COMPLETED" here means orchestration finished without leg errors — legs
+    # may only be submitted/monitoring, NOT beneficiary-credited. Never claim
+    # settlement completion; downstream consumers must check leg evidence.
+    result["status"] = "ORCHESTRATION_COMPLETE_AWAITING_CREDIT_EVIDENCE" if all_ok else "COMPLETED_WITH_ERRORS"
     result["completed_at"] = datetime.now(timezone.utc).isoformat() + "Z"
 
     # 7. Save results JSON

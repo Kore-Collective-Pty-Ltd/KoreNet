@@ -46,7 +46,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "sole_signatory": SOLE_SIGNATORY,
         "sole_beneficiary": SOLE_SIGNATORY,
         "sole_mandate": SOLE_SIGNATORY,
@@ -79,7 +79,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "FNB-TREASURY-002",
@@ -97,7 +97,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -118,7 +118,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "FNB-OPS-002",
@@ -136,7 +136,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "FNB-OPS-003",
@@ -154,7 +154,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "FNB-OPS-004",
@@ -172,7 +172,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thabo Mokoena",
         "bank_officer": "Nomvula Dlamini",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

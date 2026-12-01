@@ -1,0 +1,41 @@
+# KRPT event ingress for treasury-genesis-enforcer Logic App.
+# Routes api.korenet.cloud/api/v1/krpt/* to sentinel-krpt-api instead of
+# korenet-fastapi. Bypasses the zero-trust auth-url on korenet-fastapi /api/v1
+# (Logic Apps authenticate with X-Webhook-Signature HMAC, verified by
+# sentinel-krpt-api) — same bypass pattern as korenet-api-rails-fastapi.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sentinel-krpt-events
+  namespace: default
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/priority: "2000"
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-modsecurity: "false"
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: "off"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      modsecurity off;
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "60"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: api.korenet.cloud
+      http:
+        paths:
+          - path: /api/v1/krpt
+            pathType: Prefix
+            backend:
+              service:
+                name: sentinel-krpt-api
+                port:
+                  number: 80

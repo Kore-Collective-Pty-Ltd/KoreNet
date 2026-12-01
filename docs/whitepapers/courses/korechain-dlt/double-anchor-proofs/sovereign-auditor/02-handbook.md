@@ -1399,3 +1399,4 @@ Candidates are advised to allocate examination time as follows:
 4. **Section D (40 marks, 20%).** Read the essay question twice. Plan the response before writing. A well-structured plan with clear headings is valued above dense prose. The essay requires synthesis across multiple concepts and regulatory anchors; a response that addresses only one concept will not achieve a distinction. Allocate 30 minutes for planning and writing; reserve 10 minutes for review.
 
 5. **Review (10 minutes).** Review all sections for completeness. Verify that the LICK submission signature is applied before final submission.
+

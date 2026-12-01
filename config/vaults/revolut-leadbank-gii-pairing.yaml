@@ -1,0 +1,55 @@
+# Revolut (REVOGB21 / Revolut US-Lead Bank) outbound corridor pairing
+# Kore Collective Pty Ltd Revolut Business EUR -> Global Infrastructure
+# Investments Inc (Lead Bank 213728709581) per agreement KORE-APIH2H5B.
+# Live-verified against b2b.revolut.com 2026-10-27: real API reachable,
+# consent tokens active, EUR/USD/GBP accounts exist (all zero balance —
+# funding is a precondition, not a pairing property).
+version: "1.0.0"
+pairingId: REVO-LEADBANK-GII-PAIRING-001
+parentPairingId: WISE-REVOLUT-VAULT-PAIRING-001
+mode: FAIL_CLOSED
+tag: SOVEREIGN_REVOLUT_LEADBANK_GII
+
+hubVault:
+  vault_id: REVO-EUR-KORE-COLLECTIVE-001
+  currency: EUR
+  role: payment_origin
+  state: ACTIVE_UNFUNDED
+  ssi_ref: KORE-REVO-SETTLEMENT-EUR-001
+  bic: REVOGB21
+  account_ref: keyvault:revolut-eur-account-id
+  resolved_account_id: "116c5b58-fe31-e2d2-0400-14c729d9ea89"
+  api_base: keyvault:Revolut-Base-URL
+  client_id_ref: keyvault:Revolut-Client-ID
+  iss_domain: twogenminds.com
+
+corridor:
+  direction: OUTBOUND
+  beneficiary_vault_id: LEDGER-LEADBANK-213728709581
+  beneficiaryId: BEN-LEADBANK-213728709581
+  beneficiaryName: "Global Infrastructure Investments Inc"
+  destination_bank: Lead Bank
+  destination_bic: REVOUS31
+  destination_routing: "101019644"
+  destination_account: "213728709581"
+  destination_account_currency: USD
+  intermediary_bic: CHASGB2L
+  rail: REVOLUT_BUSINESS_API
+  state: PENDING_VERIFICATION
+
+settlement:
+  runbookId: RB-REVOLUT-LEADBANK-GII-EUR48250000-001
+  amount: "48250000.00"
+  currency: EUR
+  reference: KORE-APIH2H5B TRANCHE-2
+  purposeCode: INVS
+  idempotency_request_id: "9e1f4c7a-2b6d-4f1a-9c3e-5d8a0b2f4e61"
+  evidence:
+    creditRequires: [revolut_transaction_completed, leadbank_credit_advice]
+    selfHostedConfirmations: NOT_EVIDENCE
+
+gates:
+  requireBeneficiaryVerified: true
+  requireFundedBalance: true
+  requireDualApproval: true
+  requirePnrPreflight: true

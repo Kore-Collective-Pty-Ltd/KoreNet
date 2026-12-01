@@ -1,0 +1,28 @@
+# Royal Sikhomo Bank of Africa — Banking Charter
+charterId: RSB-CHARTER-001
+entityName: Royal Sikhomo Bank of Africa Limited
+entityType: LICENSED_BANK
+lei: RSB000000000000001LEI
+founded: 2026-10-18
+parentEntity: Royal Sikhoma Kingdom (UAK subordinate)
+governance: Kore Society Sovereign DAO Cooperative
+license: SARB Banking Licence - Sovereign Commercial Banking Institution (Banks Act 94 of 1990, s11)
+licenceId: BL-ROYAL-SIKHOMO-BANK-BL-2026-011-80621757
+licenceRef: SARB/PA/BL/2026/3F3CAD4B651D
+licenceIssued: 2025-07-01
+licenceIssuer: Prudential Authority, South African Reserve Bank (Pretoria)
+licenceRegNo: 2026/BL/RSBA/011
+# Mandate: licensed banking entity under the KoreNation sovereign structure — deposit
+# taking, settlement accounts, treasury corridor participation and royal-treasury
+# interface for the Royal Sikhoma Kingdom.
+capabilities: [deposit_taking, settlement_accounts, nostro_vostro, treasury_corridor, royal_treasury_interface]
+protocols: [Omega777, Genesis, Life]
+deployment: {namespace: default, service: rsb, status: CHARTERED}
+certifiedAt: 2026-10-18T00:00:00Z
+lick:
+  algorithm: HMAC-SHA256
+  signature: "0a39c56479804d288f44a07dec6ae78d37942865a3b2baf1c66ad09d0745af04"
+  timestamp: "2026-10-20T02:02:09.527Z"
+  nonce: "399d9b24a6b6d805a4c64db34f02ea40"
+  correlationId: "b787dfe0-bd53-42f2-915d-ad9665513b75"
+immutable: true

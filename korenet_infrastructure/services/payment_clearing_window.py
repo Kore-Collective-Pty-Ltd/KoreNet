@@ -1,6 +1,6 @@
 """Payment Clearing Window - Round 31 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ClearingWindow:
 class PaymentClearingWindow:
     """Manages payment clearing window."""
     def __init__(self) -> None:
-        self._store: Dict[str, ClearingWindow] = {}
+        self._store = ScaffoldSharedDict("payment-clearing-window", ClearingWindow)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, window_name: str = "", opens_at: str = "", closes_at: str = "", status: str = "", transactions_count: int = 0, tenant_id: str = "") -> ClearingWindow:
         item = ClearingWindow(window_name=window_name, opens_at=opens_at, closes_at=closes_at, status=status, transactions_count=transactions_count, tenant_id=tenant_id)

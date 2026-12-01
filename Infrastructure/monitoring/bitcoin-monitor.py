@@ -429,8 +429,13 @@ def main():
     """Main entry point"""
     dashboard = BitcoinMonitoringDashboard()
 
-    bitcoin_rpc_user = os.getenv("BITCOIN_RPC_USERNAME", "bryanadmin")
-    bitcoin_rpc_password = os.getenv("BITCOIN_RPC_PASSWORD", "S!exy123!@#")
+    bitcoin_rpc_user = os.getenv("BITCOIN_RPC_USERNAME")
+    if not bitcoin_rpc_user:
+        raise RuntimeError(
+            "BITCOIN_RPC_USERNAME env var is required — "
+            "no hardcoded user fallback permitted (W26)."
+        )
+    bitcoin_rpc_password = os.environ["BITCOIN_RPC_PASSWORD"]
 
     dashboard.add_node(
         name="bitcoin-core-production",

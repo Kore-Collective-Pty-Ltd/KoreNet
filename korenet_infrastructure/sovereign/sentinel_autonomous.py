@@ -1,4 +1,4 @@
-﻿"""Sentinel — Fully Autonomous Armed Trigger System.
+"""Sentinel — Fully Autonomous Armed Trigger System.
 
 No gates except the kill switch. Assert sovereignty. Broadcast from ULL and everywhere else.
 Production-grade, fully armed, no placeholders, no simulators.

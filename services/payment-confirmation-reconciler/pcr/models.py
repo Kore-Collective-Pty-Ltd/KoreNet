@@ -59,13 +59,20 @@ class PendingPayment:
 
 @dataclass(frozen=True)
 class ConfirmationEvidence:
-    """Real, captured evidence of a bank confirmation. Never synthesised."""
+    """Real, captured evidence of a bank confirmation. Never synthesised.
+
+    ``evidence_class`` is the canonical payment_truth EvidenceClass label
+    (see ``pcr/truth_labels.py``) — what class of evidence this IS. It is
+    never ``beneficiary_credit``/``end_to_end``: PCR holds no registered
+    instruction to match against.
+    """
 
     uetr: str
     bank_reference: str  # the inward/account-servicer reference assigned BY the bank
     source: str  # e.g. gpi:ACCC, MT910, camt.054, statement, ENV_ACK
     captured_at: str = field(default_factory=_utcnow)
     evidence_ref: Optional[str] = None  # pointer to the stored evidence artifact
+    evidence_class: Optional[str] = None  # canonical EvidenceClass label or None
 
 
 @dataclass(frozen=True)
@@ -79,6 +86,10 @@ class RequestOutcome:
     detail: Optional[str] = None
     bank_reference: Optional[str] = None
     evidence_source: Optional[str] = None
+    # Canonical payment_truth EvidenceClass label for the evidence behind a
+    # CONFIRMED verdict (None for PENDING/UNCONFIRMED/NOT_FOUND/UNAVAILABLE —
+    # those carry no evidence at all). Never beneficiary_credit/end_to_end.
+    canonical_evidence_class: Optional[str] = None
     data: Dict[str, Any] = field(default_factory=dict)
     lick_signature: Optional[str] = None
     timestamp: str = field(default_factory=_utcnow)
@@ -101,6 +112,8 @@ class RequestOutcome:
             out["bankReference"] = self.bank_reference
         if self.evidence_source:
             out["evidenceSource"] = self.evidence_source
+        if self.canonical_evidence_class:
+            out["canonicalEvidenceClass"] = self.canonical_evidence_class
         if self.data:
             out["data"] = self.data
         if self.lick_signature:

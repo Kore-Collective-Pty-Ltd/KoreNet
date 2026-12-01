@@ -138,7 +138,7 @@ namespace KoreNet.API.Controllers
 
                 var query = _context.TreasuryTransfers.AsQueryable();
 
-
+                
 
                 if (!string.IsNullOrEmpty(from_date) && DateTime.TryParse(from_date, out var fromDate))
 
@@ -730,9 +730,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
@@ -878,3 +878,4 @@ namespace KoreNet.API.Controllers
         }
 
 }
+

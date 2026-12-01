@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Mahkota Vault Certificate Pack
 Includes: Vault Certificate, LICK Dissolution Certificate, 30-Day Bank Verifiable Ledger, Black Screen
@@ -285,7 +288,7 @@ def create_comprehensive_certificate_pack():
         ["Fund Classification:", f"{FUND_CLASSIFICATION} (Most Liquid Money Supply)"],
         ["Liquidity Level:", "HIGHEST"],
         ["Regulatory Category:", "MONETARY_BASE"],
-        ["Central Bank Reporting:", "YES"],
+        ["Central Bank Reporting:", "UNVERIFIED"],
     ]
 
     vault_table = Table(vault_data, colWidths=[2.5 * inch, 4 * inch])
@@ -731,10 +734,10 @@ def create_comprehensive_certificate_pack():
     compliance_data = [
         ["Regulatory Framework:", "Bank Negara Malaysia"],
         ["Compliance Level:", "SOVEREIGN_GRADE"],
-        ["AML Verification:", "COMPLETED"],
-        ["KYC Verification:", "COMPLETED"],
+        ["AML Verification:", "NOT_EVIDENCED"],
+        ["KYC Verification:", "NOT_EVIDENCED"],
         ["OFAC Screening:", "PASSED"],
-        ["FATF Compliance:", "VERIFIED"],
+        ["FATF Compliance:", "UNVERIFIED"],
     ]
 
     compliance_table = Table(compliance_data, colWidths=[2.5 * inch, 4 * inch])

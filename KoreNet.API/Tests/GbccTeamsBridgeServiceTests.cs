@@ -66,6 +66,7 @@ public class GbccTeamsBridgeServiceTests
             _subscriptions[topic] = message => handler((T)message);
             return Task.CompletedTask;
         }
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => SubscribeAsync(topic, handler);
 
         public Task PublishVaultOperationAsync(string vaultId, string operation, object data)
             => Task.CompletedTask;

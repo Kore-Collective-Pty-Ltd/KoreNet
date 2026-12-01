@@ -2,7 +2,7 @@ using KoreNet.VisibilityEngine.SA.Core.Interfaces;
 using KoreNet.VisibilityEngine.SA.Infrastructure.PasaRail;
 using KoreNet.VisibilityEngine.SA.Infrastructure.Persistence;
 using KoreNet.VisibilityEngine.SA.Infrastructure.Repositories;
-using KoreNet.Persistence.Postgres.Extensions;
+using KoreNet.Persistence.SqlServer.Extensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,7 +13,7 @@ public static class DependencyInjection
     public static IServiceCollection AddVisibilityEngineSaInfrastructure(
         this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddKoreNetPostgres<VisibilityEngineDbContext>(configuration);
+        services.AddKoreNetSqlServer<VisibilityEngineDbContext>(configuration);
 
         services.AddScoped<IVisibilityTransitionErrorRepository, VisibilityTransitionErrorRepository>();
         services.AddScoped<IApoVisibilityRepository, ApoVisibilityRepository>();

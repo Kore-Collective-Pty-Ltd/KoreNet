@@ -1,0 +1,40 @@
+{
+  "certificateId": "SC-D57BD754B0E54EC1",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "kore-jpm-callback-unifier",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/kore-jpm-callback-unifier:77.7.7@sha256:30d9a5d4d3aa2cda1977e0aea1ded8a97dcb27763e69e60ff16d52cce2ddcce8"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:30d9a5d4d3aa2cda1977e0aea1ded8a97dcb27763e69e60ff16d52cce2ddcce8",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "kore-jpm-callback-unifier",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

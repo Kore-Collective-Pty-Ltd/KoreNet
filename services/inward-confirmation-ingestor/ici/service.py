@@ -34,6 +34,11 @@ from .parsers import (
 )
 from .provenance import ProvenanceError, require_genuine_statement_source
 from .security import lick_sign
+from .truth_labels import (
+    confirmation_evidence_class,
+    statement_evidence_class,
+    system_ack_evidence_class,
+)
 
 # Messages that correlate on UETR and land in the confirmations store.
 _CONFIRMATION_PARSERS = {
@@ -79,6 +84,18 @@ def telemetry_payload(
         payload["messageType"] = evidence.source.value
         payload["channel"] = evidence.channel
         payload["entryCount"] = str(len(evidence.entries))
+        evidence_class = statement_evidence_class(evidence.source, evidence.entries)
+    elif isinstance(evidence, SystemAck):
+        evidence_class = system_ack_evidence_class(evidence.source)
+    else:
+        evidence_class = confirmation_evidence_class(
+            evidence.source, evidence.ack_status
+        )
+    if evidence_class:
+        # Canonical payment_truth class of the captured evidence — audit
+        # consumers can separate transport/rail/posting evidence without
+        # re-deriving it from the message type.
+        payload["evidenceClass"] = evidence_class
     if evidence.evidence_ref:
         payload["evidenceRef"] = f"sha256:{payload_hash(evidence.evidence_ref)}"
     if evidence.raw_payload_hash:
@@ -100,7 +117,7 @@ class CaptureResult:
 def _persist_and_emit(
     settings: Settings, store, conf: InwardConfirmation, correlation_id: str
 ) -> CaptureResult:
-    is_new = store.upsert(conf)
+    is_new = _persist(settings, store.upsert, conf, correlation_id)
     payload = telemetry_payload(conf)
     sig = lick_sign(settings, payload)
     if sig:
@@ -114,6 +131,20 @@ def _persist_and_emit(
         payload=payload,
     )
     return CaptureResult(conf, is_new)
+
+
+def _persist(settings: Settings, operation, evidence, correlation_id: str) -> bool:
+    try:
+        return operation(evidence, correlation_id=correlation_id)
+    except Exception:
+        emit_error(
+            settings,
+            code="INWARD_PERSISTENCE_FAILED",
+            message="Evidence persistence failed; capture not acknowledged",
+            correlation_id=correlation_id,
+            category="infra",
+        )
+        raise
 
 
 def capture_message(
@@ -197,8 +228,8 @@ def capture_statement(
             raise ParseError(str(exc)) from exc
         raise
 
-    stmt = replace(stmt, raw_payload=raw)
-    is_new = store.upsert_statement(stmt)
+    stmt = replace(stmt, raw_payload=stmt.raw_payload or raw)
+    is_new = _persist(settings, store.upsert_statement, stmt, correlation_id)
     payload = telemetry_payload(stmt)
     sig = lick_sign(settings, payload)
     if sig:
@@ -253,7 +284,7 @@ def capture_system_ack(
         raise
 
     ack = replace(ack, raw_payload=raw)
-    is_new = store.upsert_system_ack(ack)
+    is_new = _persist(settings, store.upsert_system_ack, ack, correlation_id)
     payload = telemetry_payload(ack)
     sig = lick_sign(settings, payload)
     if sig:

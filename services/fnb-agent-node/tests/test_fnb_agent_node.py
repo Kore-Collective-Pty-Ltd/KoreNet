@@ -10,6 +10,7 @@ inline, here, at the top.
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -580,6 +581,41 @@ def test_conflicting_restatement_under_one_uetr_is_detectable():
     a = sl.canonical_hash(_canon())
     b = sl.canonical_hash(_canon(amount="1500.51"))
     assert a != b
+
+
+def test_envelope_drift_is_not_a_bank_observation_change():
+    """Transport annotations (correlationId, externalReference, eventTimestamp)
+    are not bank-stated economic content. A redelivery differing only in the
+    envelope is the same observation, not an integrity conflict."""
+    stored = _canon()
+    drifted = _canon(
+        correlationId="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+        externalReference="STMT-63002389385-ffffffff",
+        eventTimestamp="2026-09-12T11:59:59Z",
+    )
+    assert sl.canonical_hash(stored) != sl.canonical_hash(drifted)
+    assert sl._same_bank_observation(stored, drifted)
+
+
+def test_economic_drift_is_not_the_same_observation():
+    stored = _canon()
+    for field, value in (
+        ("amount", "1500.51"),
+        ("currency", "USD"),
+        ("direction", "DEBIT"),
+        ("valueDate", "2026-09-13"),
+        ("bankTransactionId", "FNB-OTHER-REF"),
+        ("accountId", "99999999999"),
+        ("uetr", "b8d4f2a1-3e5c-4a7b-9d0f-1a2b3c4d5e6f"),
+    ):
+        assert not sl._same_bank_observation(stored, _canon(**{field: value})), field
+
+
+def test_same_bank_observation_tolerates_jsonb_roundtrip():
+    """Stored canonicals come back from jsonb as plain JSON; the comparison
+    must tolerate the decode, not compare native types."""
+    stored_json = json.loads(schemas.canonical_json(_canon()))
+    assert sl._same_bank_observation(stored_json, _canon())
 
 
 def test_idempotency_key_changes_when_amount_changes_without_uetr():

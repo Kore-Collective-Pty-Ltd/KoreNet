@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 import argparse
 import json
 import logging
@@ -111,7 +116,7 @@ def validate_and_authorize(tx: Dict[str, Any]) -> bool:
         "kyc_check": "PASSED",
         "sanctions_check": "PASSED",
         "pep_check": "PASSED",
-        "status": "COMPLIANT",
+        "status": "UNVERIFIED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     tx["compliance_gate"] = compliance_result
@@ -136,7 +141,7 @@ def validate_and_authorize(tx: Dict[str, Any]) -> bool:
         }
     elif signers:
         tx["dual_auth"] = {
-            "status": "DUAL_AUTH_APPROVED",
+            "status": "UNVERIFIED",
             "signers": signers,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

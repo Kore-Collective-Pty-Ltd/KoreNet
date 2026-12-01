@@ -23,11 +23,26 @@ from typing import Any
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("sovereign-orchestrator")
 
-PG_DSN = os.environ.get(
-    "KORENET_PG_CONNECTION_STRING",
-    "postgresql://bryanadmin:S!exy!@%2312345@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require",
-)
-LICK_KEY = os.environ.get("LICK_HMAC_KEY", "korenet-sovereign-lick-hmac-2026").encode()
+# W26 credential scrub: DSN + LICK HMAC must come from env / Key Vault — fail closed.
+PG_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
+    "KORENET_PG_DSN"
+) or os.environ.get("KORENET_FABRIC_PG_DSN")
+if not PG_DSN:
+    raise RuntimeError(
+        "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
+        "env var is required — no hardcoded DSN fallback permitted (W26)."
+    )
+_LICK_RAW = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET") or os.environ.get("LICK_HMAC_KEY")
+if not _LICK_RAW:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET / LICK_HMAC_KEY) env var is required — "
+        "no hardcoded LICK key fallback permitted (W26)."
+    )
+try:
+    import base64 as _b64
+    LICK_KEY = _b64.b64decode(_LICK_RAW)
+except Exception:
+    LICK_KEY = _LICK_RAW.encode("utf-8")
 API_BASE = os.environ.get("KORENET_API_BASE_URL", "http://korenet-api.default.svc.cluster.local:8080")
 ULL_EP = os.environ.get("ULL_ENDPOINT", "http://ull.default.svc.cluster.local:80")
 

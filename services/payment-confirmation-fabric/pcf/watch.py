@@ -15,10 +15,7 @@ import threading
 import time
 from typing import Dict, Optional
 
-import psycopg2
-import psycopg2.extras
-
-from . import engine, pg_source
+from . import engine, source_factory
 from .events import EventPublisher
 
 logger = logging.getLogger("pcf.watch")
@@ -26,13 +23,28 @@ logger = logging.getLogger("pcf.watch")
 _INTERVAL = int(os.environ.get("PCF_WATCH_INTERVAL_S", "120"))
 _WINDOW_H = int(os.environ.get("PCF_WATCH_WINDOW_H", "72"))
 
-_OPEN_SQL = """
-SELECT id, kore_id, uetr FROM railsync.canonical_payment
-WHERE updated_at > now() - (%s * interval '1 hour')
-   OR finality_state NOT IN ('END_TO_END_RECONCILED', 'CLOSED')
-ORDER BY updated_at DESC
-LIMIT 500
-"""
+# Leader election: at replicas>1 every pod would sweep and emit the same
+# transitions. Downstream dedupe uses deterministic message ids, but only the
+# fencing-token holder should sweep at all — it halves the DB read load and
+# removes the duplicate-emit window entirely. Without a shared lease backend
+# the local file store keeps today's behaviour (each replica leads itself —
+# see KORENET_SQL_CONNECTION_STRING / KORENET_LEASE_DIR before relying on
+# multi-replica dedupe).
+try:
+    import fencing
+
+    _elector = fencing.elector_from_env(
+        "pcf-confirmation-watch", ttl_s=max(30.0, _INTERVAL * 2)
+    )
+except Exception as _fencing_exc:  # pragma: no cover - module absent pre-deploy
+    logger.warning("fencing unavailable (%s) — watch loop unfenced", _fencing_exc)
+    _elector = None
+
+
+def _is_sweep_leader() -> bool:
+    if _elector is None:
+        return True
+    return _elector.acquire_or_renew()
 
 _last: Dict[str, str] = {}  # uetr -> combined state hash
 _last_nostro: Dict[str, str] = {}  # uetr -> last nostro dimension state
@@ -65,36 +77,49 @@ def _hash(report) -> str:
     ).hexdigest()
 
 
-def _dsn() -> Optional[str]:
-    raw = next(
-        (
-            os.environ.get(e)
-            for e in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING")
-        ),
-        None,
+def _nostro_account(payment: dict) -> Optional[str]:
+    """Nostro-side account for krpt.nostro.* events — same resolution as
+    ``nostro.expectation``; None when the payment row carries neither."""
+    acct = (payment or {}).get("nostro_account_id") or (payment or {}).get(
+        "receiving_account"
     )
-    return pg_source._normalize_dsn(raw) if raw else None
+    return str(acct) if acct else None
+
+
+def _finality_vector(payment: dict, ev: dict, report, key: str):
+    """Evaluate the Payment Finality Vector for emission. Computed lazily —
+    only when a transition is actually emitted — and failures degrade to
+    'no vector fields', never a fabricated one."""
+    try:
+        from .convergence import evaluate_convergence
+        from .finality_vector import build_finality_vector
+        from .profiles import profile_for_payment
+
+        return build_finality_vector(
+            evaluate_convergence(payment, ev, profile_for_payment(payment), report)
+        )
+    except Exception as exc:  # pragma: no cover - defensive
+        logger.warning("finality vector unavailable for %s: %s", key, exc)
+        return None
 
 
 def sweep(pub: EventPublisher) -> int:
-    dsn = _dsn()
-    if not dsn:
-        logger.warning("no PG DSN — sweep skipped (fail closed)")
+    src = source_factory.adapter()
+    if not source_factory.has_dsn():
+        logger.warning(
+            "no %s DSN — sweep skipped (fail closed)", source_factory.provider()
+        )
         return 0
-    conn = psycopg2.connect(
-        dsn, options="-c default_transaction_read_only=on " "-c statement_timeout=20000"
-    )
+    conn = source_factory.connect(timeout_s=20)
     emitted = 0
     seen = 0
     try:
-        cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-        cur.execute(_OPEN_SQL, [_WINDOW_H])
-        rows = cur.fetchall()
+        rows = src.open_payments(conn, _WINDOW_H, 500)
         seen = len(rows)
         for row in rows:
             key = row["uetr"] or row["kore_id"]
             try:
-                payment, ev = pg_source.collect(key, conn=conn)
+                payment, ev = src.collect(key, conn=conn)
                 rep = engine.evaluate(payment, ev)
             except Exception as exc:
                 logger.error("eval failed %s: %s", key, exc)
@@ -102,10 +127,15 @@ def sweep(pub: EventPublisher) -> int:
             h = _hash(rep)
             if _last.get(key) != h:
                 prev_nostro = _last_nostro.get(key)
-                if pub.emit_transition(payment, _last.get(key), rep):
+                fv = _finality_vector(payment, ev, rep, key)
+                if pub.emit_transition(
+                    payment, _last.get(key), rep, finality_vector=fv
+                ):
                     emitted += 1
                 if rep.nostro_state != "UNKNOWN" and rep.nostro_state != prev_nostro:
-                    pub.emit_nostro(rep, prev_nostro)
+                    pub.emit_nostro(
+                        rep, prev_nostro, account_id=_nostro_account(payment)
+                    )
                 _last[key] = h
                 _last_nostro[key] = rep.nostro_state
     finally:
@@ -131,9 +161,12 @@ def start() -> Optional[threading.Thread]:
         logger.info("confirmation watch loop started (interval=%ss)", _INTERVAL)
         while True:
             try:
-                n = sweep(pub)
-                if n:
-                    logger.info("emitted %d confirmation transitions", n)
+                if _is_sweep_leader():
+                    n = sweep(pub)
+                    if n:
+                        logger.info("emitted %d confirmation transitions", n)
+                else:
+                    logger.debug("sweep skipped: not leader")
             except Exception as exc:
                 _stats["last_error"] = str(exc)
                 logger.error("sweep failed: %s", exc)

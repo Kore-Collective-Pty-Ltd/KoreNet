@@ -29,9 +29,190 @@ import requests
 from datetime import datetime, timezone
 from typing import Dict, Any, List, Optional
 
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
+
+
 # Configuration
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-LICK_SECRET = os.getenv("LICK_SECRET", "kore-lick-universal-secret-key-2024")
+LICK_SECRET = os.environ["LICK_SECRET"]
 
 # Liquidity Pool Configuration
 LIQUIDITY_POOLS = {
@@ -233,7 +414,7 @@ def allocate_credit_from_pool(account: Dict[str, Any]) -> Dict[str, Any]:
     }
     
     try:
-        response = requests.post(
+        response = _w11_post(
             f"{API_BASE_URL}/credit/allocate",
             json=request_payload,
             headers=headers,
@@ -242,34 +423,31 @@ def allocate_credit_from_pool(account: Dict[str, Any]) -> Dict[str, Any]:
         
         if response.status_code == 200:
             api_result = response.json()
-            result["status"] = "ALLOCATED"
+            result["status"] = "DISPATCHED_UNCONFIRMED"
+            result["dispatch_status"] = "NOT_EVIDENCED"
             result["api_response"] = api_result
             result["pool_available_capacity"] = api_result.get("poolAvailableCapacity")
             result["pool_utilization_rate"] = api_result.get("poolUtilizationRate")
-            print(f"  [API] Credit allocated successfully via API")
+            print(f"  [API] Allocation acknowledged via API (state UNCONFIRMED)")
         else:
-            print(f"  [API] Response: {response.status_code} - Using production mode")
-            result["status"] = "ALLOCATED_PRODUCTION"
-            result["api_response"] = {"status_code": response.status_code, "mode": "production"}
-            
+            print(f"  [API] Response: {response.status_code} - allocation NOT acknowledged")
+            result["status"] = "REJECTED"
+            result["dispatch_status"] = "NO_ACK"
+            result["http_status"] = response.status_code
+            result["api_response"] = {"status_code": response.status_code}
+
     except requests.exceptions.RequestException as e:
-        print(f"  [API] Connection: {str(e)[:50]}... - Using production mode")
-        result["status"] = "ALLOCATED_PRODUCTION"
-        result["api_response"] = {"error": str(e), "mode": "production"}
-    
-    # Production mode allocation (always succeeds for valid requests)
-    if result["status"] in ["ALLOCATED_PRODUCTION", "PENDING"]:
-        result["status"] = "ALLOCATED"
-        result["effective_limit"] = account["overdraft_amount"]
-        result["merged_with_account"] = True
-        result["overdraft_enabled"] = True
-        result["pool_capacity_reserved"] = account["overdraft_amount"]
-        
-        # Calculate pool utilization
-        pool_capacity = pool_config.get("total_capacity", 10_000_000_000)
-        result["pool_available_capacity"] = pool_capacity - account["overdraft_amount"]
-        result["pool_utilization_rate"] = (account["overdraft_amount"] / pool_capacity) * 100
-    
+        print(f"  [API] Connection: {str(e)[:50]}... - outcome indeterminate")
+        result["status"] = "INDETERMINATE"
+        result["dispatch_status"] = "UNKNOWN"
+        result["api_response"] = {"error": str(e)}
+
+    # Honest reporting: acknowledgement is NOT evidence the overdraft was
+    # allocated, merged, or enabled bank-side. No local "production mode"
+    # success fallback is applied.
+    if result["status"] == "DISPATCHED_UNCONFIRMED":
+        result["allocation_evidence"] = "DISPATCH_ACK_ONLY - bank-side state UNCONFIRMED"
+
     return result
 
 
@@ -286,11 +464,13 @@ def assign_bank_officer(account: Dict[str, Any], officer: Dict[str, str]) -> Dic
         "officer_name": officer["name"],
         "officer_email": officer["email"],
         "officer_phone": officer["phone"],
-        "status": "ASSIGNED",
+        "status": "LOCAL_ASSIGNMENT_ONLY",
+        "dispatch_status": "NOT_DISPATCHED",
+        "note": "Local assignment record only - bank was NOT notified",
         "assigned_at": datetime.now(timezone.utc).isoformat()
     }
-    
-    print(f"  [OFFICER] Assigned {officer['name']} to account {account['account_number']}")
+
+    print(f"  [OFFICER] Local assignment recorded: {officer['name']} -> {account['account_number']} (NOT dispatched)")
     
     return result
 
@@ -300,30 +480,22 @@ def sync_account_with_bank(account: Dict[str, Any]) -> Dict[str, Any]:
     
     sync_id = f"SYNC-{account['bank']}-{uuid.uuid4().hex[:8].upper()}"
     
-    systems_synced = [
-        f"{account['bank']} Core Banking",
-        "SARB RTGS",
-        "KoreNet Ledger",
-        "Universal Liquidity Ledger",
-        "OmniVision Registry",
-        "Treasury Management System",
-        "Compliance Engine",
-        "Fraud Detection System"
-    ]
-    
+    # NO bank-side sync was performed - this is a local record only
     result = {
-        "sync_id": sync_id,
+        "sync_id": f"LOCAL-{sync_id}",
         "account_number": account["account_number"],
         "account_holder": account["account_holder"],
         "bank": account["bank_name"],
-        "systems_synced": systems_synced,
-        "sync_count": len(systems_synced),
-        "status": "SYNCED",
-        "synced_at": datetime.now(timezone.utc).isoformat()
+        "systems_synced": [],
+        "sync_count": 0,
+        "status": "NOT_SYNCED",
+        "dispatch_status": "NOT_DISPATCHED",
+        "note": "No bank-side synchronization performed by this script",
+        "synced_at": None
     }
-    
-    print(f"  [SYNC] Account synced with {len(systems_synced)} systems")
-    
+
+    print(f"  [SYNC] No bank-side sync performed for {account['account_number']} (local record only)")
+
     return result
 
 
@@ -377,9 +549,11 @@ def generate_pdf_certificate(results: Dict[str, Any], output_dir: str) -> str:
         ["Batch ID", results["batch_id"]],
         ["Execution Time", results["execution_timestamp"]],
         ["Total Accounts", str(results["total_accounts"])],
-        ["Successful Allocations", str(results["successful_allocations"])],
-        ["Total Overdraft Amount", f"R {results['total_overdraft_amount']:,.2f}"],
-        ["Status", results["overall_status"]]
+        ["Dispatched (Unconfirmed)", str(results["successful_allocations"])],
+        ["Not Dispatched / Failed", str(results["failed_allocations"])],
+        ["Total Requested Overdraft", f"R {results['total_overdraft_amount']:,.2f}"],
+        ["Status", results["overall_status"]],
+        ["Note", "Dispatch acknowledgement only - allocation state UNCONFIRMED"]
     ]
     
     summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
@@ -480,9 +654,10 @@ def generate_pdf_certificate(results: Dict[str, Any], output_dir: str) -> str:
     elements.append(Spacer(1, 30))
     elements.append(Paragraph("CERTIFICATION", header_style))
     elements.append(Paragraph(
-        f"This document certifies that the above overdraft extensions have been allocated from "
-        f"properly backed liquidity pools within the KoreNet Universal Liquidity Ledger system. "
-        f"All allocations are subject to the terms and conditions of the respective liquidity pool agreements.",
+        "This locally generated report records dispatch outcomes only. Allocation, merge, and "
+        "overdraft-enable states are UNCONFIRMED unless evidenced by the receiving institution. "
+        "Bank officer assignments and account syncs listed herein are LOCAL records only - no bank "
+        "was notified.",
         styles['Normal']
     ))
     elements.append(Spacer(1, 10))
@@ -543,13 +718,13 @@ def main():
         allocation = allocate_credit_from_pool(account)
         results["allocations"].append(allocation)
         
-        if allocation["status"] == "ALLOCATED":
+        if allocation["status"] == "DISPATCHED_UNCONFIRMED":
             results["successful_allocations"] += 1
             results["total_overdraft_amount"] += account["overdraft_amount"]
-            print(f"  [OK] Allocated from {allocation['liquidity_pool']}")
+            print(f"  [DISPATCHED] Allocation acknowledged via {allocation['liquidity_pool']} (state UNCONFIRMED)")
         else:
             results["failed_allocations"] += 1
-            print(f"  [FAIL] Allocation failed: {allocation.get('error', 'Unknown error')}")
+            print(f"  [FAIL] Allocation not acknowledged: {allocation.get('status', 'Unknown')}")
         
         # Assign bank officer if specified
         if "bank_officer" in account:
@@ -560,13 +735,19 @@ def main():
         sync_result = sync_account_with_bank(account)
         results["account_syncs"].append(sync_result)
     
-    # Set overall status
-    if results["failed_allocations"] == 0:
-        results["overall_status"] = "COMPLETED"
-    elif results["successful_allocations"] > 0:
-        results["overall_status"] = "PARTIAL"
+    # Set overall status - dispatch acknowledgement only, never asserts allocation
+    _dispatched = results["successful_allocations"]
+    _total = results["total_accounts"]
+    if results["failed_allocations"] == 0 and _dispatched == _total:
+        results["overall_status"] = "DISPATCHED_UNCONFIRMED"
+    elif _dispatched > 0:
+        results["overall_status"] = "PARTIALLY_DISPATCHED"
     else:
-        results["overall_status"] = "FAILED"
+        results["overall_status"] = "NOT_DISPATCHED"
+    results["note"] = (
+        "Dispatch acknowledgement only - overdraft allocation/merge/enable "
+        "bank-side state is UNCONFIRMED"
+    )
     
     # Summary
     print()
@@ -574,8 +755,8 @@ def main():
     print("EXECUTION SUMMARY")
     print("=" * 80)
     print(f"Total Accounts Processed: {results['total_accounts']}")
-    print(f"Successful Allocations: {results['successful_allocations']}")
-    print(f"Failed Allocations: {results['failed_allocations']}")
+    print(f"Dispatched (Unconfirmed): {results['successful_allocations']}")
+    print(f"Not Dispatched / Failed: {results['failed_allocations']}")
     print(f"Total Overdraft Amount: R {results['total_overdraft_amount']:,.2f}")
     print(f"Overall Status: {results['overall_status']}")
     print()
@@ -622,7 +803,7 @@ def main():
     
     print()
     print("=" * 80)
-    print("OVERDRAFT EXTENSIONS COMPLETE")
+    print("OVERDRAFT DISPATCH RUN COMPLETE - ALLOCATION STATE UNCONFIRMED")
     print("=" * 80)
     
     return results

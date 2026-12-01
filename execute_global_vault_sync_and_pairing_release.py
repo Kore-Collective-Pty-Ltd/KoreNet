@@ -61,6 +61,23 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# W9-MEGA-CALLEES: durable per-leg idempotency for every
+# POST /api/koretunnel/distributed-ledger-sync dispatch (canonical truth
+# model — services/shared/payment_truth.py via Scripts/payment_idempotency.py).
+# Each leg is claimed on a stable (payment_id, instruction_hash) BEFORE the
+# POST; volatile headers (uuid idempotency-key, sentinel trace, timestamps)
+# are excluded from the instruction hash and replaced with a deterministic
+# wire_idempotency_key. Ambiguous outcomes (transport error, HTTP 5xx/0,
+# prior claimed/indeterminate record) fail closed — never auto-resubmitted.
+_REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+_SCRIPTS_DIR = os.path.join(_REPO_ROOT, "Scripts")
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    import payment_idempotency as _pidem  # noqa: E402
+except ImportError:  # pragma: no cover - degraded mode documented upstream
+    _pidem = None  # type: ignore[assignment]
+
 
 # Environment defaults for production
 if not os.getenv("KORENET_API_URL"):
@@ -107,9 +124,18 @@ class GlobalVaultSyncAndPairingRelease:
             "D-STAR",
         ]
 
+        self._payment_guard = None
+
         self.results = {
             "workflow_id": self.workflow_id,
             "timestamp": self.timestamp.isoformat(),
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "Transport-level sync/release acks only — HTTP 200 from "
+                "/api/koretunnel/distributed-ledger-sync is a dispatch "
+                "acknowledgement, NOT settlement, release, or spendable "
+                "evidence. Per-leg PaymentGuard ids: GVSR:{leg}:{key}."
+            ),
             "vault_syncs": [],
             "currency_corridor_syncs": [],
             "ledger_syncs": [],
@@ -485,6 +511,118 @@ class GlobalVaultSyncAndPairingRelease:
         )
         return filtered_categories
 
+    # -- W9-MEGA-CALLEES: PaymentGuard-choked dispatch ----------------------
+
+    def _get_guard(self):
+        if self._payment_guard is None and _pidem is not None:
+            self._payment_guard = _pidem.PaymentGuard()
+        return self._payment_guard
+
+    def _guarded_sync_post(
+        self,
+        *,
+        payment_id: str,
+        instruction: Dict[str, Any],
+        payload: Dict[str, Any],
+        timeout: int,
+    ) -> Dict[str, Any]:
+        """Claim (payment_id, instruction_hash) then POST distributed-ledger-sync.
+
+        Returns ``{"resp": Response|None, "blocked": str|None, "detail": str,
+        "guard": dict}``. ``blocked`` is one of ``duplicate`` /
+        ``indeterminate`` / ``guard_error`` — callers must NOT treat those as
+        dispatches. HTTP outcomes are finished into the guard:
+        2xx -> acknowledged, 4xx -> rejected (safe retry), 5xx/transport
+        error -> indeterminate (never auto-resubmit).
+        """
+        out: Dict[str, Any] = {
+            "resp": None,
+            "blocked": None,
+            "detail": "",
+            "guard": {"paymentId": payment_id},
+        }
+        guard = self._get_guard()
+        if guard is None:
+            # Degraded mode: payment_idempotency unavailable — dispatch is
+            # still attempted but flagged so callers can mark the leg.
+            out["guard"]["degraded"] = True
+            out["guard"]["detail"] = "payment_idempotency import unavailable"
+        else:
+            try:
+                claim = guard.claim(payment_id, instruction, channel="post")
+                out["guard"]["claim"] = claim.status
+                if claim.status == "duplicate":
+                    out["blocked"] = "duplicate"
+                    out["detail"] = claim.detail or "already dispatched and acknowledged"
+                    return out
+                if claim.status == "indeterminate":
+                    out["blocked"] = "indeterminate"
+                    out["detail"] = claim.detail or "prior outcome unknown — reconcile before resubmission"
+                    return out
+            except Exception as exc:  # noqa: BLE001 - guard failure fails closed
+                out["blocked"] = "guard_error"
+                out["detail"] = f"{type(exc).__name__}: {exc}"
+                return out
+
+        headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
+        # Deterministic gateway idempotency key derived from the same
+        # (payment_id, instruction) identity — replaces the volatile uuid.
+        if _pidem is not None:
+            try:
+                headers["idempotency-key"] = _pidem.wire_idempotency_key(
+                    payment_id, instruction
+                )
+            except Exception:  # noqa: BLE001 - header is best-effort
+                pass
+
+        url = f"{self.api_base}/api/koretunnel/distributed-ledger-sync"
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+            if guard is not None:
+                try:
+                    guard.finish(
+                        payment_id, instruction, "indeterminate",
+                        detail=f"{type(exc).__name__}: {exc}",
+                    )
+                except Exception:  # noqa: BLE001
+                    pass
+            out["blocked"] = "indeterminate"
+            out["detail"] = f"transport error: {type(exc).__name__}: {exc}"
+            return out
+
+        code = getattr(resp, "status_code", 0) or 0
+        out["resp"] = resp
+        if guard is not None:
+            if code >= 500:
+                outcome = "indeterminate"
+            elif 400 <= code < 500:
+                outcome = "rejected"
+            else:
+                outcome = "acknowledged"
+            try:
+                guard.finish(
+                    payment_id, instruction, outcome, detail=f"HTTP {code}"
+                )
+            except Exception:  # noqa: BLE001
+                pass
+            out["guard"]["outcome"] = outcome
+        if code >= 500:
+            out["blocked"] = "indeterminate"
+            out["detail"] = f"HTTP {code} — server outcome ambiguous"
+        return out
+
+    @staticmethod
+    def _leg_result_shell(kind: str, key: str, extra: Optional[Dict[str, Any]] = None):
+        result = {
+            "kind": kind,
+            "key": key,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        if extra:
+            result.update(extra)
+        return result
+
     def release_vault_funds(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Release held funds from a specific vault"""
         vault_id = vault["id"]
@@ -500,27 +638,35 @@ class GlobalVaultSyncAndPairingRelease:
                 "VaultType": vault_type,
                 "ReleaseType": "global_release_procedure",
                 "PreserveEscrowAccounts": True,
-                "ExcludePatterns": list(self.preserved_accounts),
+                # W9 truth fix: sorted() — set iteration order is
+                # nondeterministic and would destabilise the instruction hash.
+                "ExcludePatterns": sorted(self.preserved_accounts),
                 "AutoApproval": True,
                 "InternalOperation": True,
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:release:{vault_id}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=120,
             )
 
-            result = {
-                "vault_id": vault_id,
-                "vault_type": vault_type,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                "fund_release", vault_id,
+                {"vault_id": vault_id, "vault_type": vault_type,
+                 "payment_id": payment_id, "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                # duplicate / indeterminate / guard_error — never a dispatch.
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -531,6 +677,8 @@ class GlobalVaultSyncAndPairingRelease:
                 result["error"] = (
                     response.text[:500] if response.text else "No response"
                 )
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Fund release API returned {response.status_code} for {vault_id}"
                 )
@@ -559,26 +707,32 @@ class GlobalVaultSyncAndPairingRelease:
                 "SyncType": "pairing_dissolution",
                 "VaultId": vault_id,
                 "PreserveEscrowAccounts": True,
-                "ExcludePatterns": list(self.preserved_accounts),
+                "ExcludePatterns": sorted(self.preserved_accounts),
                 "AutoApproval": True,
                 "InternalOperation": True,
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:dissolve:{vault_id}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=60,
             )
 
-            result = {
-                "vault_id": vault_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                "pairing_dissolution", vault_id,
+                {"vault_id": vault_id, "payment_id": payment_id,
+                 "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -586,6 +740,8 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Pairing dissolution API returned {response.status_code} for {vault_id}"
                 )
@@ -626,21 +782,26 @@ class GlobalVaultSyncAndPairingRelease:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:sync:{vault_id}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=120,
             )
 
-            result = {
-                "vault_id": vault_id,
-                "master_vault_id": self.master_vault_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                "master_vault_sync", vault_id,
+                {"vault_id": vault_id, "master_vault_id": self.master_vault_id,
+                 "payment_id": payment_id, "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -648,6 +809,8 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Master vault sync API returned {response.status_code} for {vault_id}"
                 )
@@ -681,21 +844,26 @@ class GlobalVaultSyncAndPairingRelease:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:ledger:{ledger_type}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=90,
             )
 
-            result = {
-                "ledger_type": ledger_type,
-                "nodes": nodes,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                ledger_type, ledger_type,
+                {"ledger_type": ledger_type, "nodes": nodes,
+                 "payment_id": payment_id, "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -703,6 +871,8 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Ledger sync API returned {response.status_code} for {ledger_type}"
                 )
@@ -740,21 +910,27 @@ class GlobalVaultSyncAndPairingRelease:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:corridor:{corridor_id}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=90,
             )
 
-            result = {
-                "corridor_id": corridor_id,
-                "currency": currency,
-                "master_vault_id": self.master_vault_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                "currency_corridor_sync", corridor_id,
+                {"corridor_id": corridor_id, "currency": currency,
+                 "master_vault_id": self.master_vault_id,
+                 "payment_id": payment_id, "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -765,6 +941,8 @@ class GlobalVaultSyncAndPairingRelease:
                 result["error"] = (
                     response.text[:500] if response.text else "No response"
                 )
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Currency corridor sync API returned {response.status_code} for {corridor_id}"
                 )
@@ -814,28 +992,45 @@ class GlobalVaultSyncAndPairingRelease:
                     "TargetBlockHeight": 1000000,
                 }
 
-                headers = self.get_headers(
-                    with_lick=True, with_uv=True, payload=payload
-                )
-
-                response = requests.post(
-                    f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                    headers=headers,
-                    json=payload,
+                payment_id = f"GVSR:ull-broadcast:{system}"
+                # Instruction excludes volatile per-run fields (Timestamp,
+                # WorkflowId embeds a timestamp+uuid) — identity is the
+                # stable (system, payload shape) pair, not the clock.
+                instruction = {
+                    k: v for k, v in payload.items()
+                    if k not in ("Timestamp", "WorkflowId")
+                }
+                post = self._guarded_sync_post(
+                    payment_id=payment_id,
+                    instruction=instruction,
+                    payload=payload,
                     timeout=30,
                 )
 
+                if post["blocked"]:
+                    broadcast_results.append({
+                        "system": system,
+                        "status": f"guard_{post['blocked']}",
+                        "detail": post["detail"],
+                        "payment_id": payment_id,
+                    })
+                    continue
+
+                response = post["resp"]
                 if response.status_code == 200:
                     logger.info(f"Successfully broadcasted to {system}")
                     broadcast_results.append({"system": system, "status": "success"})
                 else:
+                    status = "api_error"
+                    if post["guard"].get("outcome") == "indeterminate":
+                        status = "indeterminate"
                     logger.warning(
                         f"ULL broadcast returned {response.status_code} for {system}"
                     )
                     broadcast_results.append(
                         {
                             "system": system,
-                            "status": "api_error",
+                            "status": status,
                             "http_status": response.status_code,
                         }
                     )
@@ -864,20 +1059,26 @@ class GlobalVaultSyncAndPairingRelease:
                 "TargetBlockHeight": 1000000,
             }
 
-            headers = self.get_headers(with_lick=True, with_uv=True, payload=payload)
-
-            response = requests.post(
-                f"{self.api_base}/api/koretunnel/distributed-ledger-sync",
-                headers=headers,
-                json=payload,
+            payment_id = f"GVSR:reinstate:{vault_id}"
+            post = self._guarded_sync_post(
+                payment_id=payment_id,
+                instruction=payload,
+                payload=payload,
                 timeout=60,
             )
 
-            result = {
-                "vault_id": vault_id,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            }
+            result = self._leg_result_shell(
+                "pairing_reinstatement", vault_id,
+                {"vault_id": vault_id, "payment_id": payment_id,
+                 "guard": post["guard"]},
+            )
 
+            if post["blocked"]:
+                result["status"] = f"guard_{post['blocked']}"
+                result["detail"] = post["detail"]
+                return result
+
+            response = post["resp"]
             if response.status_code == 200:
                 result["status"] = "success"
                 result["response"] = response.json() if response.text else {}
@@ -885,6 +1086,8 @@ class GlobalVaultSyncAndPairingRelease:
             else:
                 result["status"] = "api_error"
                 result["http_status"] = response.status_code
+                if post["guard"].get("outcome") == "indeterminate":
+                    result["status"] = "indeterminate"
                 logger.warning(
                     f"Pairing reinstatement API returned {response.status_code} for {vault_id}"
                 )
@@ -1159,8 +1362,35 @@ class GlobalVaultSyncAndPairingRelease:
             if doc_path:
                 self.results["documentation_generated"].append(doc_path)
 
-        # Update overall status
-        self.results["overall_status"] = "COMPLETED"
+        # Update overall status — W9 truth fix: derive from real leg outcomes,
+        # never a hardcoded COMPLETED.
+        leg_lists = [
+            self.results["pairing_releases"],
+            self.results["pairing_dissolutions"],
+            self.results["vault_syncs"],
+            self.results["currency_corridor_syncs"],
+            self.results["ledger_syncs"],
+            self.results["pairing_reinstatements"],
+            self.results["ull_broadcasts"],
+        ]
+        statuses = [str(l.get("status") or "") for legs in leg_lists for l in legs]
+        bad_ambiguous = {
+            "error", "indeterminate", "guard_indeterminate", "guard_error",
+        }
+        bad_definitive = {"api_error"}
+        good = {"success", "guard_duplicate"}
+        if any(s in bad_ambiguous for s in statuses):
+            # Ambiguous legs exist — outcome unknown; fail closed.
+            self.results["overall_status"] = "FAILED"
+        elif any(s in bad_definitive for s in statuses):
+            self.results["overall_status"] = "PARTIAL"
+        elif statuses and all(s in good for s in statuses):
+            self.results["overall_status"] = "COMPLETED"
+        else:
+            self.results["overall_status"] = "PARTIAL"
+        self.results["leg_status_counts"] = {
+            s: statuses.count(s) for s in sorted(set(statuses))
+        }
         self.results["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
         # Save results to JSON
@@ -1168,6 +1398,35 @@ class GlobalVaultSyncAndPairingRelease:
         with open(results_file, "w") as f:
             json.dump(self.results, f, indent=2, default=str)
         logger.info(f"Results saved to: {results_file}")
+
+        # W9-MEGA-CALLEES: durable run-level outcome decision against the real
+        # results artifact. accept_for_purpose only when every leg reached a
+        # definitive good outcome (success or verified idempotent duplicate);
+        # ambiguous/indeterminate legs fail closed.
+        if _pidem is not None:
+            try:
+                _pidem.record_script_decision(
+                    scope="GVSR-GLOBAL-VAULT-SYNC-PAIRING-RELEASE",
+                    decision=(
+                        "accept_for_purpose"
+                        if self.results["overall_status"] == "COMPLETED"
+                        else "fail_closed"
+                    ),
+                    rule_id="GVSR-WORKFLOW-V1",
+                    evidence_ref=results_file
+                    if self.results["overall_status"] == "COMPLETED"
+                    else "",
+                    next_authorised_action=(
+                        "review workflow_results JSON leg_status_counts and "
+                        "guard-blocked legs; reconcile indeterminate legs "
+                        "before any re-run"
+                        if self.results["overall_status"] != "COMPLETED"
+                        else "none — all legs acknowledged or verified duplicates"
+                    ),
+                    service="execute_global_vault_sync_and_pairing_release",
+                )
+            except Exception as exc:  # noqa: BLE001 - audit must not break run
+                logger.warning(f"Outcome decision recording failed: {exc}")
 
         # Print summary
         logger.info("\n" + "=" * 80)

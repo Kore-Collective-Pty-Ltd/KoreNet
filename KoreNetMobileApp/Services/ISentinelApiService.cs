@@ -9,7 +9,7 @@ namespace KoreNetMobileApp.Services;
 /// healthy 2026-10-03).
 ///
 /// Probe truth:
-/// - /health and /api/health return Healthy (postgres + redis healthy).
+/// - /health and /api/health return Healthy (Azure SQL + redis healthy).
 /// - /api/sentinel/events exists but returned 500 anonymous — auth- or
 ///   parameter-dependent; treat as unverified.
 /// - The /api/portal/* and /api/v1/tenants/portal/* feeds are in the deployed

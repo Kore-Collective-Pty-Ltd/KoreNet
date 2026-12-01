@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Xml.Linq;
+using Common.Fabric.SettlementTruth;
 using RTGSConnector.Module.Iso20022;
 using RTGSConnector.Module.Models;
 
@@ -16,9 +17,10 @@ public interface IPasaSettlementClient
 /// <summary>
 /// Real PASA universal settlement client. Submits pacs.008 over HTTPS and
 /// polls the node-desk crossing endpoint until the instruction has physically
-/// crossed the node desk — only then is the settlement promoted to SPENDABLE.
-/// This enforces the architectural invariant that funds are never marked
-/// available before PASA rail crossing.
+/// crossed the node desk. Crossing is transport evidence only — this client
+/// cannot assert beneficiary-account credit or availability, so the settlement
+/// never promotes beyond DEPENDABLE; independent reconciliation owns the
+/// credit leg.
 /// </summary>
 public sealed class PasaSettlementClient : IPasaSettlementClient
 {
@@ -62,6 +64,24 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
     {
         Validate(req);
 
+        // GUARD — payment-identity dedupe: UETR + instruction hash may never settle
+        // twice across retries, concurrent callers, delayed callbacks or failover.
+        // The hash binds debtor/creditor BICs, creditor account, amount, currency,
+        // branch, node desk and purpose — a mutated beneficiary destination is a
+        // different instruction, never a silent retry of the authenticated one.
+        var instructionHash = RtgsTruthGuards.InstructionHash(
+            $"{req.Uetr}|{req.DebtorBic}|{req.CreditorBic}|{req.CreditorAccount}|{req.Amount:F2}|{req.Currency}|{req.BranchCode}|{req.NodeDeskId}|{req.RemittanceInformation ?? string.Empty}");
+        var executionId = $"exec-{req.Uetr}-{Guid.NewGuid():N}";
+        var gate = await RtgsTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(req.Uetr, instructionHash), executionId, "rtgs-connector-pasa", ct);
+        if (!gate.Granted)
+        {
+            _log.LogWarning("PASA settlement refused by truth guard {Code} for UETR {uetr}: {Detail}",
+                gate.Code, req.Uetr, gate.Detail);
+            return new PasaSettlementResponse(req.Uetr, $"TRUTH-GUARD-{gate.Code}", ApoState.FAILED,
+                false, DateTime.UtcNow, gate.Detail);
+        }
+
         var messageId = $"PASA-{DateTime.UtcNow:yyyyMMddHHmmss}-{req.Uetr[..8]}";
         var pacs008   = Pacs008Builder.BuildPasa(req, messageId, DateTime.UtcNow);
 
@@ -103,13 +123,17 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         catch (Exception ex)
         {
             _log.LogError(ex, "PASA submit transport error for UETR {uetr}", req.Uetr);
-            await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
-            throw new InvalidOperationException($"PASA transport failure (fail-closed): {ex.Message}", ex);
+            // A transport failure may occur after remote acceptance. Never infer rejection.
+            await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            // Ambiguous submission outcome — block automatic resubmission until resolved with evidence.
+            await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
+            throw new InvalidOperationException("PASA transport outcome UNKNOWN; reconcile; do not redispatch.", ex);
         }
 
         if (resp.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED);
+            await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             throw new UnauthorizedAccessException("PASA rejected credentials (fail-closed).");
         }
 
@@ -126,6 +150,8 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         {
             _log.LogError("PASA acknowledgement invalid for {CorrelationId}; outcome UNKNOWN", req.Uetr);
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.UNKNOWN);
+            // Ambiguous acknowledgement outcome — resubmission stays blocked until resolved with evidence.
+            await RtgsTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(executionId, ct);
             await _events.PublishAsync("korenet-settlement-errors", "pasa.acknowledgement.unknown", new
             {
                 correlationId = req.Uetr, causationId = req.Uetr, timestampUtc = DateTime.UtcNow,
@@ -138,9 +164,18 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         if (!resp.IsSuccessStatusCode || acknowledgementStatus == "RJCT")
         {
             await _ledger.UpdateStateAsync(req.Uetr, ApoState.FAILED, pasaRef);
+            await RtgsTruthGuards.DuplicateExecutions.MarkFailedAsync(executionId, ct);
             return new PasaSettlementResponse(req.Uetr, pasaRef!, ApoState.FAILED, false, DateTime.UtcNow,
                 $"PASA submit HTTP {(int)resp.StatusCode}");
         }
+
+        // GUARD — evidence-class recording: pacs.002 acceptance is a TRANSPORT ACK.
+        // Rail settlement and beneficiary credit are separate facts; no
+        // authenticated beneficiary-credit evidence exists on this path.
+        await RtgsTruthGuards.RecordEvidenceAsync(
+            SettlementEvidenceClass.TransportAck, req.Uetr, req.Amount, req.Currency,
+            "rtgs-connector-pasa", instructionHash, req.Uetr, req.Uetr, ct);
+        await RtgsTruthGuards.DuplicateExecutions.MarkCompletedAsync(executionId, pasaRef!, ct);
 
         // promote VISIBLE -> DEPENDABLE (rail accepted)
         await _ledger.UpdateStateAsync(req.Uetr, ApoState.DEPENDABLE, pasaRef);
@@ -149,17 +184,30 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             uetr = req.Uetr, pasaRef, state = ApoState.DEPENDABLE.ToString()
         });
 
-        // Node-desk crossing gate — funds are NOT spendable until this returns crossed=true
+        // Node-desk crossing gate — crossing is transport evidence only. This client
+        // has no authenticated beneficiary-account posting/availability proof, so it
+        // cannot promote funds beyond DEPENDABLE. Preserve the rail acknowledgement
+        // while independent reconciliation is pending.
         var crossed = await AwaitNodeDeskCrossingAsync(req.Uetr, req.NodeDeskId, client, ct);
-        var final   = crossed ? ApoState.SPENDABLE : ApoState.AVAILABLE;
+        const ApoState final = ApoState.DEPENDABLE;
+
+        // GUARD — evidence-class recording: a confirmed node-desk crossing evidences
+        // RAIL SETTLEMENT on the PASA universal rail. It is still not beneficiary
+        // credit — the destination credit leg remains outstanding.
+        if (crossed)
+        {
+            await RtgsTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, req.Uetr, req.Amount, req.Currency,
+                "rtgs-connector-pasa", instructionHash, req.Uetr, req.Uetr, ct);
+        }
 
         await _ledger.UpdateStateAsync(req.Uetr, final, pasaRef);
         await _events.PublishAsync("rtgs-events",
             crossed ? "pasa.node_desk.crossed" : "pasa.node_desk.timeout",
-            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString() });
+            new { uetr = req.Uetr, pasaRef, nodeDeskId = req.NodeDeskId, state = final.ToString(), beneficiaryCreditVerified = false, retryAllowed = false });
 
         return new PasaSettlementResponse(req.Uetr, pasaRef!, final, crossed, DateTime.UtcNow,
-            crossed ? null : "Node desk crossing not confirmed within timeout (funds remain AVAILABLE, not SPENDABLE).");
+            crossed ? "Node desk crossing observed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch." : "Node desk crossing unconfirmed; beneficiary-account credit and availability unverified. Reconcile; do not redispatch.");
     }
 
     private async Task<bool> AwaitNodeDeskCrossingAsync(string uetr, string nodeDeskId, HttpClient client, CancellationToken ct)

@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-C8AA23ECA8A39AF7",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "elite-bank",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/elite-bank:77.7.7-lick@sha256:1504575bdb4a73884d8a801c78f528a2ab47082724e699451cbcc7edf84c7e37"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:1504575bdb4a73884d8a801c78f528a2ab47082724e699451cbcc7edf84c7e37",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/instance": "elite-bank",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "elite-bank",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -319,7 +319,6 @@ public sealed class LedgerRouteTests
             "MUFG",
             "RBC",
             "RMB",
-            "SARB",
             "SASFIN_BANK",
             "SMBC",
             "STANDARD_BANK",
@@ -340,7 +339,7 @@ public sealed class LedgerRouteTests
             institutions.Select(item => item.GetProperty("institutionKey").GetString()!).ToHashSet(StringComparer.Ordinal));
         Assert.Equal("SHADOW_READY", root.GetProperty("fabricLedgerStatus").GetString());
         Assert.Equal("EXTERNAL_VALIDATION_REQUIRED", root.GetProperty("trustedTopologyStatus").GetString());
-        Assert.Equal(52, root.GetProperty("externalValidationRequiredCount").GetInt32());
+        Assert.Equal(51, root.GetProperty("externalValidationRequiredCount").GetInt32());
         Assert.Equal(3, root.GetProperty("identityConflictCount").GetInt32());
         Assert.False(root.GetProperty("movementExecuted").GetBoolean());
         Assert.All(institutions, institution =>
@@ -397,7 +396,7 @@ public sealed class LedgerRouteTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("NOT_READY", json.RootElement.GetProperty("fabricLedgerStatus").GetString());
-        Assert.Equal(51, json.RootElement.GetProperty("institutionCount").GetInt32());
+        Assert.Equal(50, json.RootElement.GetProperty("institutionCount").GetInt32());
         Assert.False(json.RootElement.GetProperty("movementExecuted").GetBoolean());
     }
 
@@ -523,6 +522,7 @@ public sealed class RecordingMessageBus : IMessageBus
 
     public Task<T?> RequestAsync<T>(string topic, object request) where T : class => Task.FromResult<T?>(null);
     public Task SubscribeAsync<T>(string topic, Func<T, Task> handler) => Task.CompletedTask;
+    public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => SubscribeAsync(topic, handler);
     public Task PublishVaultOperationAsync(string vaultId, string operation, object data) => Task.CompletedTask;
     public Task PublishSecurityEventAsync(string eventType, object data) => Task.CompletedTask;
 }

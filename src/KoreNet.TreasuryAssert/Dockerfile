@@ -5,7 +5,7 @@ COPY ["src/KoreNet.TreasuryAssert/KoreNet.TreasuryAssert.csproj", "src/KoreNet.T
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/"]
@@ -25,7 +25,7 @@ COPY src/KoreNet.TreasuryAssert/ src/KoreNet.TreasuryAssert/
 COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
-COPY src/KoreNet.Persistence.Postgres/ src/KoreNet.Persistence.Postgres/
+COPY src/KoreNet.Persistence.SqlServer/ src/KoreNet.Persistence.SqlServer/
 COPY src/modules/ src/modules/
 COPY src/KoreNet.Config/ src/KoreNet.Config/
 COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/

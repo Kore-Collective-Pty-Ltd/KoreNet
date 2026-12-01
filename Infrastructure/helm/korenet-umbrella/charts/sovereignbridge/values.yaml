@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.53-vaultpair"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -540,3 +540,8 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+
+# Fleet identity (AGENTS.md uniform posture): CSI-projected RS256 verify key + LICK HMAC.
+# Disabled by default; enable per-cluster once the Key Vault objects exist.
+fleetIdentity:
+  enabled: false

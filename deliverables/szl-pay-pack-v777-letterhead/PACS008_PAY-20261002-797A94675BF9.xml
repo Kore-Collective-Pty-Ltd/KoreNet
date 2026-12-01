@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20261002-797A94675BF9</MsgId>
+      <CreDtTm>2026-10-02T16:34:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-ESW-797A94675BF9</InstrId>
+        <EndToEndId>SIBUKO-ACRES</EndToEndId>
+        <UETR>1ec87c6e-bb98-55ff-a71d-e79dca389fa3</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="SZL">4500000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-02</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>KORESZSZ</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>SDSBSZMB</BICFI></FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>ABSAZAJJ</BICFI>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>KORE-VLT-4242141C-8008</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>KORESZSZ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SDSBSZMB</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>SIBUKO ACRES (PTY) LTD</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>77402012822</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT STTL-202610021634210692</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

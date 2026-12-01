@@ -24,11 +24,7 @@ Hard rules modelled (routing):
 
 Usage:
     python -m scripts.emergency_payroll_dry_run \
-<<<<<<< Updated upstream
         --schedule Scripts/sample_emergency_payroll_schedule.json \
-=======
-        --schedule scripts/sample_emergency_payroll_schedule.json \
->>>>>>> Stashed changes
         --output-dir docs/emergency_payroll_dryrun \
         --confirmation-phrase "EXECUTE APPROVED EMERGENCY PAYROLL NOW"
 """
@@ -521,11 +517,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--schedule",
-<<<<<<< Updated upstream
         default="Scripts/sample_emergency_payroll_schedule.json",
-=======
-        default="scripts/sample_emergency_payroll_schedule.json",
->>>>>>> Stashed changes
         help="Path to the payroll schedule JSON (default: bundled synthetic sample).",
     )
     p.add_argument(

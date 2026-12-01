@@ -1,0 +1,49 @@
+# Codex AI Smart Dashboard — Feature Spec
+# Source: owner-pasted activation package (Devin session, 2026-10-13)
+# Status: DECLARED SPEC — describes intended dashboard features and data
+#         panels. Figures are stated, not measured telemetry.
+version: "8.0.0-omniverse"
+dashboardId: CODEX-AI-SMART-DASHBOARD-001
+mode: FAIL_CLOSED
+portalUrl: "TBD — to be issued on KoreNation Sovereign Portal deployment"
+executionStage: DECLARATION_ONLY
+
+panels:
+  realTimeTPS:
+    description: "Live TPS gauge — up to 12.7M+ TPS, scaling dynamically"
+    dataSource: "declared spec + live engine health where available"
+    label: "TPS"
+  complianceMatchMatrix:
+    engine: "AutoRegulator AI (declared)"
+    nationCoverage: "200+"
+    frameworks:
+      - ISO20022
+      - FATF
+      - CBPR+
+      - GDPR
+      - CCPA
+      - MAS
+      - FCA
+      - HKMA
+      - OFAC
+      - MiCA
+      - IRS-6045
+      - AAOIFI
+      - PSD3
+      - Basel-IV
+      - IMF-SDR
+      - BIS
+    dataSource: "declared spec"
+  callchainVisualizer:
+    description: "Sovereign path trace from origin to execution node"
+    dataSource: "simulation-graphs.v8.yaml (labeled simulation)"
+  trustLevelOverlay:
+    engine: "SNIFF SNIFF AI (declared)"
+    scoring: "Color-coded threat/health score per API (green/amber/red)"
+    dataSource: "declared spec — placeholder series until a scoring source exists"
+  latencyHeatmaps:
+    description: "Global API network latency per jurisdiction"
+    dataSource: "declared region map + live /health timings where measurable"
+
+governance:
+  everyPanelTagged: "Each panel must visually mark its data as DECLARED or LIVE"

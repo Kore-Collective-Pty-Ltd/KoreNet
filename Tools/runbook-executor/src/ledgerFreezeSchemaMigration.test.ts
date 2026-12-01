@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { Pool } from 'pg';
+import type { Pool } from './sqlFacade';
 import { hashApprovalParameters, verifyApprovalEnvelope } from './approvalEnvelope';
 import { checkPnrPreflight } from './pnrPreflight';
 import { fingerprintLedgerFreezeSchema } from './ledgerFreezeSchemaFingerprint';
@@ -25,8 +25,8 @@ function setup(execute = false) {
   jest.mocked(checkPnrPreflight).mockResolvedValue({ allowed: true, state: 'Armed', killSwitchArmed: false, rawStatus: {} });
   jest.mocked(verifyApprovalEnvelope).mockResolvedValue({ allowed: true, acceptanceReceipt: { test: true } } as never);
   const query = jest.fn(async (sql: string, _values?: unknown[]) => {
-    if (sql.includes('current_database()')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-    if (sql.includes('to_regclass')) return { rows: [{ receipt_table: null, schema_name: null }] };
+    if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+    if (sql.includes('OBJECT_ID')) return { rows: [{ receipt_table: null, schema_name: null }] };
     return { rows: [] as Record<string, unknown>[] };
   });
   const release = jest.fn();
@@ -44,7 +44,7 @@ function setup(execute = false) {
     reportFailure: jest.fn().mockResolvedValue(undefined),
   };
   const request: LedgerFreezeMigrationRequest = {
-    host: 'korenetprog.postgres.database.azure.com', database: 'korenet_fabric',
+    host: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     migrationPath: 'Tools/runbook-executor/ledger-freeze.sql', migrationSha256: hash(artifact),
     sourceCommit: 'b'.repeat(40), expectedSchemaSha256: 'a'.repeat(64),
     recoveryEvidenceSha256: 'c'.repeat(64), azureAcceptanceEvidenceSha256: 'd'.repeat(64),
@@ -129,15 +129,15 @@ describe('migration catalog registration', () => {
 describe('migration artifact parsing, no SQL execution', () => {
   test('hashes exact bytes before unwrapping the transaction', () => {
     expect(hash(artifact)).toBe(LEDGER_FREEZE_MIGRATION_SHA256);
-    expect(migrationBody).toContain('CREATE SCHEMA ledger_freeze;');
+    expect(migrationBody).toContain('CREATE SCHEMA ledger_freeze');
     const crlf = Buffer.from(artifact.toString().replace(/\n/g, '\r\n'));
     expect(() => ledgerFreezeMigrationBody(crlf, hash(artifact))).toThrow();
     expect(() => ledgerFreezeMigrationBody(crlf, hash(crlf))).toThrow();
   });
   test.each(['COMMIT;', 'ROLLBACK;', 'END;', 'COMMIT AND CHAIN;', 'SET session_replication_role = replica;'])(
     'rejects caller-rehashed transaction escape %s', statement => {
-      const changed = Buffer.from(artifact.toString().replace('CREATE SCHEMA ledger_freeze;',
-        `CREATE SCHEMA ledger_freeze;\n${statement}`));
+      const changed = Buffer.from(artifact.toString().replace('CREATE SCHEMA ledger_freeze',
+        `CREATE SCHEMA ledger_freeze');\n${statement}\nEXEC(N'`));
       expect(() => ledgerFreezeMigrationBody(changed, hash(changed))).toThrow('pinned');
     });
   test.each([
@@ -162,7 +162,7 @@ describe('read-only migration reconciliation', () => {
       afterSchemaSha256: 'a'.repeat(64) };
     const implementation = context.query.getMockImplementation()!;
     context.query.mockImplementation(async (sql, values) => {
-      if (sql.includes('to_regclass')) return { rows: [{ receipt_table: 'ledger_freeze.migration_receipts' }] };
+      if (sql.includes('OBJECT_ID')) return { rows: [{ receipt_table: 'ledger_freeze.migration_receipts' }] };
       if (sql.startsWith('SELECT parameters_sha256')) return { rows: [{ parameters_sha256: receipt.parametersSha256, receipt }] };
       return implementation(sql, values);
     });
@@ -181,8 +181,8 @@ describe('read-only migration reconciliation', () => {
     }));
     const commands = context.query.mock.calls.map(call => call[0]);
     expect(commands[0]).toBe('BEGIN TRANSACTION READ ONLY');
-    expect(commands.indexOf('SELECT pg_advisory_xact_lock(7140777, 1)')).toBeLessThan(
-      commands.findIndex(sql => sql.includes('to_regclass')));
+    expect(commands.findIndex(sql => sql.includes('sp_getapplock'))).toBeLessThan(
+      commands.findIndex(sql => sql.includes('OBJECT_ID')));
     expect(commands.at(-1)).toBe('ROLLBACK');
     expect(commands.some(sql => /^(CREATE|INSERT|ALTER|REVOKE|COMMIT)/.test(sql))).toBe(false);
     expect(readFile).not.toHaveBeenCalled();
@@ -215,8 +215,8 @@ describe('read-only migration reconciliation', () => {
       if (failure === 'connection') context.connect.mockRejectedValue(new Error('Connection unavailable'));
       if (failure === 'schema') jest.mocked(fingerprintLedgerFreezeSchema).mockResolvedValue('0'.repeat(64));
       context.query.mockImplementation(async (sql, values) => {
-        if (failure === 'identity' && sql.includes('current_database')) return { rows: [] };
-        if (failure === 'lock' && sql.includes('pg_advisory_xact_lock')) throw new Error('Lock timeout');
+        if (failure === 'identity' && sql.includes('DB_NAME()')) return { rows: [] };
+        if (failure === 'lock' && sql.includes('sp_getapplock')) throw new Error('Lock timeout');
         if (failure === 'rollback' && sql === 'ROLLBACK') throw new Error('Transport unavailable');
         if (failure === 'missing-row' && sql.startsWith('SELECT parameters_sha256')) return { rows: [] };
         if (failure === 'duplicate-row' && sql.startsWith('SELECT parameters_sha256'))
@@ -289,7 +289,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
       const context = setup(true);
       const implementation = context.query.getMockImplementation()!;
       context.query.mockImplementation(async (sql, values) => {
-        if (sql.startsWith('LOCK TABLE')) {
+        if (sql.includes('sp_getapplock')) {
           const loader = jest.mocked(context.dependencies.loadCurrentAuthorities);
           if (failure === 'unavailable') loader.mockRejectedValue(new Error('Registry unavailable'));
           else loader.mockResolvedValue((failure === 'revoked' ? [{ authorityId: 'test-only', enabled: false }]
@@ -300,7 +300,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
       });
       await expect(context.adapter.run(context.request, context.approval)).rejects.toThrow('ROLLED_BACK; approval=NOT_ACCEPTED');
       expect(context.dependencies.loadCurrentAuthorities).toHaveBeenCalledTimes(1);
-      const lockIndex = context.query.mock.calls.findIndex(([sql]) => sql.startsWith('LOCK TABLE'));
+      const lockIndex = context.query.mock.calls.findIndex(([sql]) => sql.includes('sp_getapplock'));
       expect(context.query.mock.invocationCallOrder[lockIndex]).toBeLessThan(
         jest.mocked(context.dependencies.loadCurrentAuthorities).mock.invocationCallOrder[0]!);
       expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
@@ -356,7 +356,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
     expect(ddl).toBeGreaterThan(0);
     const statements = ledgerFreezeMigrationStatements(artifact, hash(artifact));
     expect(commands.slice(ddl, ddl + statements.length)).toEqual(statements);
-    expect(commands.findIndex(sql => sql.startsWith('LOCK TABLE'))).toBeLessThan(ddl);
+    expect(commands.findIndex(sql => sql.includes('sp_getapplock'))).toBeLessThan(ddl);
     expect(commands.findIndex(sql => sql.startsWith('INSERT INTO ledger_freeze.migration_receipts'))).toBeGreaterThan(ddl);
     expect(commands.some(sql => sql.startsWith('INSERT INTO ledger_freeze.outbox'))).toBe(true);
     expect(commands.at(-1)).toBe('COMMIT');
@@ -400,7 +400,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
   });
   test('existing schema without receipt is not treated as success', async () => {
     const context = setup(); const implementation = context.query.getMockImplementation()!;
-    context.query.mockImplementation(async (sql, values) => sql.includes('to_regclass')
+    context.query.mockImplementation(async (sql, values) => sql.includes('OBJECT_ID')
       ? { rows: [{ schema_name: 'ledger_freeze', receipt_table: null }] } : implementation(sql, values));
     await expect(context.adapter.run(context.request)).rejects.toThrow('Migration UNKNOWN');
     expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
@@ -410,7 +410,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
     const context = setup(true); const implementation = context.query.getMockImplementation()!;
     const receipt = { afterSchemaSha256: 'a'.repeat(64) };
     context.query.mockImplementation(async (sql, values) => {
-      if (sql.includes('to_regclass')) return { rows: [{ schema_name: 'ledger_freeze', receipt_table: 'ledger_freeze.migration_receipts' }] };
+      if (sql.includes('OBJECT_ID')) return { rows: [{ schema_name: 'ledger_freeze', receipt_table: 'ledger_freeze.migration_receipts' }] };
       if (sql.startsWith('SELECT parameters_sha256')) return { rows: [{
         parameters_sha256: scenario === 'wrong-parameters' ? '0'.repeat(64) : hashApprovalParameters(context.request), receipt,
       }] };

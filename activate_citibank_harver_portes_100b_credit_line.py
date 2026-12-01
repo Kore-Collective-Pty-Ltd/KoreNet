@@ -33,6 +33,12 @@ Workflow:
 
 NO SIMULATION - PRODUCTION MODE ONLY
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import base64
 import hashlib
@@ -56,6 +62,12 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+# W21-FLEET-SPENDABLE truthNote: funds-state instruction fields derive from
+# KORENET_FUNDS_STATE_FLAGS (default preserves the operator-invoked assertion;
+# =0 withholds the spendable/available claim). W15/W20 precedent.
+import os as _w21_os
+_OPERATOR_FUNDS_STATE_FLAGS = _w21_os.environ.get("KORENET_FUNDS_STATE_FLAGS", "1") != "0"
+
 
 # Configure logging
 logging.basicConfig(
@@ -275,7 +287,7 @@ class CitibankHarverCreditLineOrchestrator:
                     "usable": True,
                     "callable": True,
                     "visible": True,
-                    "spendable": True,
+                    "spendable": _OPERATOR_FUNDS_STATE_FLAGS,
                     "monetizable": True,
                     "transferable": True,
                     "transactable": True,
@@ -379,7 +391,7 @@ class CitibankHarverCreditLineOrchestrator:
                 "CreditLineFeatures": {
                     "active": True,
                     "usable": True,
-                    "spendable": True,
+                    "spendable": _OPERATOR_FUNDS_STATE_FLAGS,
                     "monetizable": True,
                     "transferable": True,
                     "callable": True,

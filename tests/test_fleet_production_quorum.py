@@ -33,7 +33,7 @@ def test_all_registry_agents_covered_by_quorum():
     registry = load_agent_registry()
     ok, errors, summary = validate_fleet_quorum_coverage(cfg, registry)
     assert ok, errors
-    assert summary["registryCount"] == 53
+    assert summary["registryCount"] == 56
     assert summary["missingAgents"] == []
 
 

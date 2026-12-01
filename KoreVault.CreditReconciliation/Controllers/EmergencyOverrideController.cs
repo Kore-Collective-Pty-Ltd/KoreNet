@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using KoreVault.CreditReconciliation.Models;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 using KoreVault.CreditReconciliation.Services;
 
 namespace KoreVault.CreditReconciliation.Controllers;
@@ -10,13 +10,13 @@ namespace KoreVault.CreditReconciliation.Controllers;
 [Route("api/[controller]")]
 public class EmergencyOverrideController : ControllerBase
 {
-    private readonly CreditReconciliationDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly AuditTrailService _auditService;
     private readonly VaultManagementService _vaultService;
     private readonly ILogger<EmergencyOverrideController> _logger;
 
     public EmergencyOverrideController(
-        CreditReconciliationDbContext dbContext,
+        FabricDbContext dbContext,
         AuditTrailService auditService,
         VaultManagementService vaultService,
         ILogger<EmergencyOverrideController> logger)
@@ -41,7 +41,7 @@ public class EmergencyOverrideController : ControllerBase
     {
         try
         {
-            var transaction = await _dbContext.BlockchainTransactions
+            var transaction = await _dbContext.CreditReconBlockchainTransactions
                 .FirstOrDefaultAsync(t => t.TxHash == request.TxHash);
 
             if (transaction == null)
@@ -111,7 +111,7 @@ public class EmergencyOverrideController : ControllerBase
     {
         try
         {
-            var failedTransactions = await _dbContext.BlockchainTransactions
+            var failedTransactions = await _dbContext.CreditReconBlockchainTransactions
                 .Where(t => !t.IsCredited &&
                            (t.Status == "CREDIT_FAILED" || t.Status == "PROCESSING_ERROR") &&
                            t.RetryCount < request.MaxRetries)
@@ -233,7 +233,7 @@ public class EmergencyOverrideController : ControllerBase
     {
         try
         {
-            var transactions = await _dbContext.BlockchainTransactions
+            var transactions = await _dbContext.CreditReconBlockchainTransactions
                 .Where(t => !t.IsCredited && t.Status == "CONFIRMED")
                 .OrderByDescending(t => t.DetectedAt)
                 .Take(limit)

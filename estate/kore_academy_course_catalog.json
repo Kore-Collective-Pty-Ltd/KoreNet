@@ -1,0 +1,932 @@
+{
+ "schema": "korenet.academy-course-catalog/v1",
+ "generated": "2026-10-08T18:53:52.230387+00:00",
+ "count": 37,
+ "courses": [
+  {
+   "courseId": "KAC-CAPSTONE-MASTER-ARCHITECT",
+   "family": "capstone",
+   "level": "master-architect",
+   "levelNum": 0,
+   "title": "Capstone \u2014 master-architect",
+   "path": "docs/whitepapers/courses/kore-academy/capstone/master-architect",
+   "artifacts": [
+    "01-capstone-syllabus.md",
+    "02-candidate-handbook.md",
+    "03-defence-lab-runbook.md",
+    "04-mock-defence.md",
+    "05-case-scenarios.md",
+    "06-assessor-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CAPSTONE-QUANTUM-SOVEREIGN-GLOBAL",
+   "family": "capstone",
+   "level": "quantum-sovereign-global",
+   "levelNum": 0,
+   "title": "Capstone \u2014 quantum-sovereign-global",
+   "path": "docs/whitepapers/courses/kore-academy/capstone/quantum-sovereign-global",
+   "artifacts": [
+    "01-capstone-syllabus.md",
+    "02-candidate-handbook.md",
+    "03-defence-lab-runbook.md",
+    "04-mock-defence.md",
+    "05-case-scenarios.md",
+    "06-assessor-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ARCHITECT",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Compliance Enforcement Sovereignty \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/compliance-enforcement-sovereignty/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ASSOCIATE",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Compliance Enforcement Sovereignty \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/compliance-enforcement-sovereignty/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-ENGINEER",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Compliance Enforcement Sovereignty \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/compliance-enforcement-sovereignty/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-PRACTITIONER",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Compliance Enforcement Sovereignty \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/compliance-enforcement-sovereignty/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COMPLIANCEENFORCEMENTSOVEREIGNTY-SOVEREIGN-AUDITOR",
+   "family": "compliance-enforcement-sovereignty",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Compliance Enforcement Sovereignty \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/compliance-enforcement-sovereignty/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COREPLATFORM-ARCHITECT",
+   "family": "core-platform",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Core Platform \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/core-platform/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COREPLATFORM-ASSOCIATE",
+   "family": "core-platform",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Core Platform \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/core-platform/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COREPLATFORM-ENGINEER",
+   "family": "core-platform",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Core Platform \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/core-platform/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COREPLATFORM-PRACTITIONER",
+   "family": "core-platform",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Core Platform \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/core-platform/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-COREPLATFORM-SOVEREIGN-AUDITOR",
+   "family": "core-platform",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Core Platform \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/core-platform/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CUSTODYTREASURY-ARCHITECT",
+   "family": "custody-treasury",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Custody Treasury \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/custody-treasury/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CUSTODYTREASURY-ASSOCIATE",
+   "family": "custody-treasury",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Custody Treasury \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/custody-treasury/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CUSTODYTREASURY-ENGINEER",
+   "family": "custody-treasury",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Custody Treasury \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/custody-treasury/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CUSTODYTREASURY-PRACTITIONER",
+   "family": "custody-treasury",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Custody Treasury \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/custody-treasury/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-CUSTODYTREASURY-SOVEREIGN-AUDITOR",
+   "family": "custody-treasury",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Custody Treasury \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/custody-treasury/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ARCHITECT",
+   "family": "identity-signing-access",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Identity Signing Access \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/identity-signing-access/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ASSOCIATE",
+   "family": "identity-signing-access",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Identity Signing Access \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/identity-signing-access/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-ENGINEER",
+   "family": "identity-signing-access",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Identity Signing Access \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/identity-signing-access/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-PRACTITIONER",
+   "family": "identity-signing-access",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Identity Signing Access \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/identity-signing-access/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-IDENTITYSIGNINGACCESS-SOVEREIGN-AUDITOR",
+   "family": "identity-signing-access",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Identity Signing Access \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/identity-signing-access/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ARCHITECT",
+   "family": "ledger-chain-bridge",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Ledger Chain Bridge \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/ledger-chain-bridge/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ASSOCIATE",
+   "family": "ledger-chain-bridge",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Ledger Chain Bridge \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/ledger-chain-bridge/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-LEDGERCHAINBRIDGE-ENGINEER",
+   "family": "ledger-chain-bridge",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Ledger Chain Bridge \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/ledger-chain-bridge/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-LEDGERCHAINBRIDGE-PRACTITIONER",
+   "family": "ledger-chain-bridge",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Ledger Chain Bridge \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/ledger-chain-bridge/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-LEDGERCHAINBRIDGE-SOVEREIGN-AUDITOR",
+   "family": "ledger-chain-bridge",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Ledger Chain Bridge \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/ledger-chain-bridge/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ARCHITECT",
+   "family": "observability-operations",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Observability Operations \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/observability-operations/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ASSOCIATE",
+   "family": "observability-operations",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Observability Operations \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/observability-operations/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-ENGINEER",
+   "family": "observability-operations",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Observability Operations \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/observability-operations/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-PRACTITIONER",
+   "family": "observability-operations",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Observability Operations \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/observability-operations/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-OBSERVABILITYOPERATIONS-SOVEREIGN-AUDITOR",
+   "family": "observability-operations",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Observability Operations \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/observability-operations/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ARCHITECT",
+   "family": "settlement-card-rails",
+   "level": "architect",
+   "levelNum": 5,
+   "title": "Settlement Card Rails \u2014 Advanced Professional / Architect",
+   "path": "docs/whitepapers/courses/kore-academy/settlement-card-rails/architect",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ASSOCIATE",
+   "family": "settlement-card-rails",
+   "level": "associate",
+   "levelNum": 1,
+   "title": "Settlement Card Rails \u2014 Foundation",
+   "path": "docs/whitepapers/courses/kore-academy/settlement-card-rails/associate",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-SETTLEMENTCARDRAILS-ENGINEER",
+   "family": "settlement-card-rails",
+   "level": "engineer",
+   "levelNum": 2,
+   "title": "Settlement Card Rails \u2014 Practitioner",
+   "path": "docs/whitepapers/courses/kore-academy/settlement-card-rails/engineer",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-SETTLEMENTCARDRAILS-PRACTITIONER",
+   "family": "settlement-card-rails",
+   "level": "practitioner",
+   "levelNum": 3,
+   "title": "Settlement Card Rails \u2014 Professional",
+   "path": "docs/whitepapers/courses/kore-academy/settlement-card-rails/practitioner",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  },
+  {
+   "courseId": "KAC-SETTLEMENTCARDRAILS-SOVEREIGN-AUDITOR",
+   "family": "settlement-card-rails",
+   "level": "sovereign-auditor",
+   "levelNum": 6,
+   "title": "Settlement Card Rails \u2014 Master Architect / Sovereign Auditor",
+   "path": "docs/whitepapers/courses/kore-academy/settlement-card-rails/sovereign-auditor",
+   "artifacts": [
+    "01-syllabus.md",
+    "02-handbook.md",
+    "03-lab-runbook.md",
+    "04-mock-exam.md",
+    "05-case-scenarios.md",
+    "06-instructor-guide.md"
+   ],
+   "artifactCoverage": {
+    "syllabus": true,
+    "handbook": true,
+    "labRunbook": true,
+    "mockExam": true,
+    "caseScenarios": true,
+    "instructorGuide": true
+   },
+   "state": "COURSE_PACKAGE_PRESENT"
+  }
+ ]
+}

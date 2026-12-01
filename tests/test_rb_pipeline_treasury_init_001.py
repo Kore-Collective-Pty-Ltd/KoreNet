@@ -1,7 +1,7 @@
 """Refusal-path harness for RB-PIPELINE-TREASURY-INIT-001 (no database required).
 
 Every gate and every config check runs before the script opens a connection, so a
-case that reaches "KORENET_PG_CONNECTION_STRING is required" has passed all
+case that reaches "KORENET_SQL_CONNECTION_STRING is required" has passed all
 validation. That is the assertion for the positive cases; it is not a claim that
 the registration itself succeeded, which needs a database.
 """
@@ -17,20 +17,30 @@ ACTION = "REGISTER_PIPELINE_TREASURY_VAULTS_ZERO_BALANCE"
 INTENT = {"runbookId": RB, "requestedAction": ACTION}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "Scripts", "rb_pipeline_treasury_init_001.py")
-REACHED_DB = "KORENET_PG_CONNECTION_STRING is required"
+REACHED_DB = "KORENET_SQL_CONNECTION_STRING is required"
+# Every variable _sql_env resolves a connection string from; all are cleared so
+# the harness can never open a real database connection.
+SQL_ENV_VARS = (
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
+    "SQL_SERVER",
+    "SQL_DATABASE",
+)
 
 VALID = {"executionIntentObject": INTENT}
 
 
-def run(params, phrase=PHRASE, runbook_id=RB, pg=""):
-    env = dict(os.environ)
+def run(params, phrase=PHRASE, runbook_id=RB):
+    env = {k: v for k, v in os.environ.items() if k not in SQL_ENV_VARS}
     env.update(
         {
             "KORENET_RUNBOOK_ID": runbook_id,
             "KORENET_CORRELATION_ID": "harness",
             "KORENET_CONFIRMATION_PHRASE": phrase,
             "KORENET_RUNBOOK_PARAMETERS": json.dumps(params),
-            "KORENET_PG_CONNECTION_STRING": pg,
         }
     )
     proc = subprocess.run(
@@ -179,8 +189,74 @@ def test_script_never_writes_a_non_zero_balance():
     argument rather than by changing this file.
     """
     source = open(SCRIPT, encoding="utf-8").read()
-    assert "VALUES (%s, %s, 0, 0, NOW())" in source
-    assert "%s, %s, 0, %s, 0, FALSE" in source
+    assert "VALUES (?, ?, 0, 0, SYSUTCDATETIME())" in source
+    assert "?, ?, 0, ?, 0, 0, ?, '[]'" in source
+
+
+def test_execute_is_refused_while_registry_limits_violate_the_sql_constraint():
+    """fabric.Vaults enforces CK_Vault_Limits_Positive; zero registry limits cannot insert.
+
+    The script must refuse before connecting, with the constraint named, rather than
+    inventing limits or surfacing a raw database error mid-transaction.
+    """
+    result = run({**VALID, "execute": True})
+    assert result.get("status") == "FAILED"
+    assert "CK_Vault_Limits_Positive" in str(result.get("reason"))
+    assert set(result.get("nonPositiveLimits", {})) == {
+        "dailyLimit",
+        "weeklyLimit",
+        "perTxLimit",
+    }
+
+
+def test_sql_is_t_sql_for_the_fabric_schema():
+    """Statements target SQL Server: fabric schema, no Postgres-only syntax."""
+    mod = _module()
+    statements = (mod.INSERT_VAULT_SQL, mod.INSERT_BALANCE_SQL)
+    source = open(SCRIPT, encoding="utf-8").read()
+    for text in (*statements, source):
+        assert "ON CONFLICT" not in text
+        assert 'dbo."Vaults"' not in text
+        assert 'dbo."VaultBalances"' not in text
+        assert "ANY(?)" not in text
+    assert 'fabric."Vaults"' in mod.INSERT_VAULT_SQL
+    assert 'fabric."VaultBalances"' in mod.INSERT_BALANCE_SQL
+    assert "isolation_level=" not in source
+    assert 'set_isolation_level("SERIALIZABLE")' in source
+
+
+def test_vault_insert_supplies_a_value_for_every_listed_column():
+    """Column list and VALUES row must align, including NOT NULL no-default columns."""
+    mod = _module()
+    columns = [c.strip() for c in mod.VAULT_COLUMNS.split(",")]
+    values_block = mod.INSERT_VAULT_SQL.split("(VALUES (", 1)[1].split("))", 1)[0]
+    values = [v.strip() for v in values_block.replace("()", "").split(",")]
+    assert len(columns) == len(values) == 31
+    for required in (
+        '"EncryptedOwnerId"',
+        '"CallableInsuranceBondId"',
+        '"EnableInfinityFeatures"',
+        '"EnableDrawdownManagement"',
+        '"EnableImmediateSettlement"',
+        '"OwnershipTier"',
+        '"OwnershipEvidenceRef"',
+    ):
+        assert required in columns
+    assert values[columns.index('"Balance"')] == "0"
+    assert values[columns.index('"IsLocked"')] == "1"
+    assert values.count("?") == 13
+
+
+def test_any_predicate_expands_to_a_parameterised_in_list():
+    """ANY($1) is rewritten by _sql_env into IN (?, ...) with one bound value each."""
+    sys.path.insert(0, os.path.join(ROOT, "Scripts"))
+    from _sql_env import _CompatCursor
+
+    sql, params = _CompatCursor._translate(
+        'SELECT "Id" FROM fabric."Vaults" WHERE "Id" = ANY($1)', (["A", "B", "C"],)
+    )
+    assert sql.endswith('"Id" IN (?, ?, ?)')
+    assert params == ("A", "B", "C")
 
 
 def _module():
@@ -266,7 +342,11 @@ if __name__ == "__main__":
     test_forbidden_parameters_are_refused_before_intent_is_checked()
     test_dry_run_is_the_default_and_execute_is_not_implied()
     test_script_never_writes_a_non_zero_balance()
+    test_execute_is_refused_while_registry_limits_violate_the_sql_constraint()
+    test_sql_is_t_sql_for_the_fabric_schema()
+    test_vault_insert_supplies_a_value_for_every_listed_column()
+    test_any_predicate_expands_to_a_parameterised_in_list()
     test_plan_is_built_from_the_real_config_files()
     test_limits_come_from_the_registry_and_are_currently_zero()
     test_non_zero_limit_on_an_immovable_treasury_is_refused()
-    print(f"all {len(CASES) + 6} checks passed")
+    print(f"all {len(CASES) + 10} checks passed")
