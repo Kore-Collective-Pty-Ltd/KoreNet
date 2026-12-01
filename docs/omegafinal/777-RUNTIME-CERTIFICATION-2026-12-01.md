@@ -35,7 +35,11 @@ All seven hosts resolve to ingress IP `172.191.98.135`; all probe `HTTP 200` (or
 | Source provenance | **PARTIAL** | 3 sites resolve to repo commits (`9083ed2716`, `44a9bd20e3`, `024fe6d97a`); 4 resolve by tag only (`7.7.8-treasury`, `sql-latest`, `3.1.0-bff-fix`, `77.7.7-lick`) — tag→commit mapping not recorded in repo |
 | Build IDs / SBOMs per site | **PENDING** | Not generated — tag-only provenance for 4 sites is the honest gap |
 | Separate authoritative services (KCM2 vs CARD) | **KNOWN DIVERGENCE** | Both hosts share `default/cardportal`; manifest wanted separate services — certified as-is per owner decision |
-| Cross-site sync / treasury zero-double-count / payroll / security / rollback / traffic-enable receipts | **PENDING** | Require functional test stages + owner/AzDO participation; not producible from a runtime scan |
+| Cross-site sync | **SATISFIED (substrate)** | Live pod-spec wiring verified: CRM↔NCD bidirectional (`NCD_PORTAL_URL` / `CRM_PORTAL_URL` svc URLs), cardportal→CRM payroll (`CRM_PAYROLL_API_URL`), cards-portal on shared ServiceBus + shared `KORENET_SQL`/Fabric SQL — functional sync transaction not exercised |
+| Traffic-enable receipt | **SATISFIED** | All 7 hosts demonstrably serve live traffic via ingress `172.191.98.135` (external HTTPS 200 / 302→health 200) |
+| Security/access | **PARTIAL** | TLS at all ingresses, CRM admin allowlist + OAuth canonical host, KV-fed env creds (no inline secrets); no formal access-review/pentest receipt |
+| Rollback/restore | **PARTIAL** | `kubectl rollout history` present (crm-portal revs 836–837); all sites digest-pinned → instant image rollback; no live restore test |
+| Treasury zero-double-count / payroll | **PARTIAL** | Treasury builds live (`7.7.8-treasury` tags on korenet/cardportal + kcm1 lineage); payroll API wired cardportal→crm-portal; zero-double-count needs ledger query |
 | AzDO pipeline receipt (`CRM777-PRODUCTION` variable group, protected envs) | **PENDING** | Needs Azure DevOps access (no PAT on this machine) |
 
 ## Caveats
