@@ -1,4 +1,4 @@
-using ALIE.Module.Data;
+using Fabric.Data.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,9 +13,9 @@ namespace ALIE.Module.Controllers;
 [Route("api/v1/telemetry")]
 public sealed class TelemetryV1Controller : ControllerBase
 {
-    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
 
-    public TelemetryV1Controller(IDbContextFactory<AlieDbContext> dbFactory)
+    public TelemetryV1Controller(IDbContextFactory<FabricDbContext> dbFactory)
     {
         _dbFactory = dbFactory;
     }
@@ -32,7 +32,7 @@ public sealed class TelemetryV1Controller : ControllerBase
             dbOk = await db.Database.CanConnectAsync(ct);
             if (dbOk)
             {
-                objectiveCount = await db.Objectives.CountAsync(ct);
+                objectiveCount = await db.AlieObjectives.CountAsync(ct);
             }
         }
         catch

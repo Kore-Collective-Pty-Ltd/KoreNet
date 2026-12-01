@@ -3,7 +3,7 @@ namespace ALIE.Module.Models;
 /// <summary>
 /// Sovereign liquidity objective registered via the v1 objectives API
 /// (<c>POST /api/v1/objectives</c>). The full payload is persisted verbatim in
-/// <see cref="Data.LiquidityObjectiveEntity.Document"/>; the scalar fields are
+/// <see cref="Fabric.Data.Data.Models.LiquidityObjectiveEntity.Document"/>; the scalar fields are
 /// the indexed projection used for listing and health reporting.
 /// </summary>
 public sealed record LiquidityObjective
