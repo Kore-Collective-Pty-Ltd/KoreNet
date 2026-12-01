@@ -290,6 +290,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   name: universal-core
   namespace: universal-core-mesh
   labels:
@@ -391,6 +395,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "7"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-nodes
   namespace: universal-core-mesh
   labels:

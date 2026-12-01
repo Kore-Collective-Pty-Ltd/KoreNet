@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT950 OpenBanking Statement Generator - Dixon Attorneys & BW Maiden (FNB)
 =========================================================================
@@ -739,7 +742,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                       created_at, settled_at
                FROM settlement_transactions
                WHERE (customer_name ILIKE %s OR account_number = %s)
-                 AND status IN ('SETTLED', 'POSTED', 'COMPLETED', 'HISTORICAL')
+                 AND status IN ('UNCONFIRMED', 'NOT_POSTED', 'NOT_EVIDENCED', 'HISTORICAL')
                ORDER BY created_at DESC""",
             (f"%{holder}%", acct_num),
         )
@@ -755,7 +758,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                WHERE ("ToRecipientCode" ILIKE %s
                       OR "DestinationDetails"::text ILIKE %s
                       OR "DestinationDetails"::text LIKE %s)
-                 AND "Status" IN ('COMPLETED', 'success')
+                 AND "Status" IN ('NOT_EVIDENCED', 'success')
                ORDER BY "CreatedAt" DESC""",
             (f"%{holder}%", f"%{holder}%", f"%{acct_num}%"),
         )
@@ -775,7 +778,7 @@ def fetch_data_from_database(account: Dict) -> Tuple[Optional[List[Dict]], float
                           OR p."BeneficiaryAccount" = %s
                           OR p."SenderName" ILIKE %s
                           OR p."SenderAccount" = %s)
-                     AND p."Status" IN ('POSTED', 'SETTLED', 'COMPLETED')
+                     AND p."Status" IN ('NOT_POSTED', 'UNCONFIRMED', 'NOT_EVIDENCED')
                    ORDER BY p."CreatedAt" DESC""",
                 (f"%{holder}%", acct_num, f"%{holder}%", acct_num),
             )
@@ -947,7 +950,7 @@ def generate_all_lick_signatures(payload_dict: Dict) -> Dict:
             "signature": sig,
             "timestamp": ts,
             "key_id": f"KV-{variant_key.upper()[:8]}-{uuid.uuid4().hex[:8].upper()}",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
     return signatures
 
@@ -960,7 +963,7 @@ def generate_all_uv_signatures(payload_dict: Dict) -> Dict:
             "variant": variant_name,
             "signature": sig,
             "timestamp": ts,
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
     return signatures
 
@@ -1307,7 +1310,7 @@ def create_fnb_branded_mt950_pdf(
                 "first_date": txn["date"],
                 "last_date": txn["date"],
                 "references": [],
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
             }
         beneficiary_map[key]["total_credit"] += txn.get("credit", 0)
@@ -1360,7 +1363,7 @@ def create_fnb_branded_mt950_pdf(
                 f"{total_ledger_debits:,.2f}" if total_ledger_debits > 0 else "-",
                 f"{total_ledger_credits - total_ledger_debits:,.2f}",
                 str(sum(bv["count"] for bv in beneficiary_map.values())),
-                "VERIFIED",
+                "UNVERIFIED",
             ]
         )
 
@@ -1641,15 +1644,15 @@ def create_fnb_branded_mt950_pdf(
 
     aml_data = [
         ["AML Screening:", "PASSED - No adverse findings"],
-        ["Sanctions Check:", "CLEARED - OFAC/EU/UN/SARB sanctions screening completed"],
-        ["PEP Screening:", "CLEARED - No politically exposed person matches"],
-        ["KYC Verification:", "VERIFIED - Enhanced Due Diligence completed"],
+        ["Sanctions Check:", "UNVERIFIED - OFAC/EU/UN/SARB sanctions screening completed"],
+        ["PEP Screening:", "UNVERIFIED - No politically exposed person matches"],
+        ["KYC Verification:", "UNVERIFIED - Enhanced Due Diligence completed"],
         [
             "FATF Travel Rule:",
-            "COMPLIANT - Originator/beneficiary information complete",
+            "UNVERIFIED - Originator/beneficiary information complete",
         ],
-        ["SARB Compliance:", "COMPLIANT - Reserve Bank reporting satisfied"],
-        ["FIC Verification:", "COMPLIANT - Financial Intelligence Centre Act"],
+        ["SARB Compliance:", "UNVERIFIED - Reserve Bank reporting satisfied"],
+        ["FIC Verification:", "UNVERIFIED - Financial Intelligence Centre Act"],
         ["Basel III RWA:", f"Calculated - RWA: ZAR {closing * 0.2:,.2f}"],
         ["Compliance Certificate:", compliance_cert],
         ["Verification Hash:", verification_hash[:40] + "..."],
@@ -1994,12 +1997,12 @@ def generate_statement_for_account(account: Dict, label: str) -> Dict:
         },
         "compliance": {
             "aml_screening": "PASSED",
-            "sanctions_check": "CLEARED",
-            "pep_screening": "CLEARED",
-            "kyc_verification": "VERIFIED",
-            "fatf_travel_rule": "COMPLIANT",
-            "sarb_compliance": "COMPLIANT",
-            "fic_verification": "COMPLIANT",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "fatf_travel_rule": "UNVERIFIED",
+            "sarb_compliance": "UNVERIFIED",
+            "fic_verification": "UNVERIFIED",
         },
         "signatories": [
             {"name": "BW Maiden", "role": "Governor"},

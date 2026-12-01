@@ -91,6 +91,19 @@ public class OmegaCertificationTests
     }
 
     [Fact]
+    public void The_catalogue_seed_covers_all_seventy_seven_entries()
+    {
+        var catalogue = OmegaSeedProfiles.BuildCatalogue();
+        catalogue.Should().HaveCount(77,
+            "the canonical OmegaCapabilityCatalogue.All() is the registry source of truth");
+        catalogue.Select(p => p.CapabilityId).Should().OnlyHaveUniqueItems();
+        catalogue.Should().OnlyContain(p => p.Scope == OmegaScope.Omega);
+        catalogue.Should().OnlyContain(p =>
+            p.CurrentStatus == OmegaStatus.Discovered
+            || p.CurrentStatus == OmegaStatus.NotDiscovered);
+    }
+
+    [Fact]
     public void Default_scorecard_weights_match_the_directive_and_sum_to_one()
     {
         OmegaScorecard.Defaults.Values.Sum(v => v.Weight).Should().Be(1.0m);
@@ -327,18 +340,22 @@ public class OmegaCertificationTests
     // ---------- service boundary ----------
 
     [Fact]
-    public async Task Seeding_registers_all_twenty_profiles_and_the_matrix_shows_zero_certified()
+    public async Task Seeding_registers_all_catalogue_profiles_and_the_matrix_shows_zero_certified()
     {
         var (db, svc) = Service();
         var runner = new OmegaEvaluationRunner(db);
         (await runner.EnsureSeededAsync("test-seed", CancellationToken.None))
-            .Should().Be(21, "twenty Omega profiles plus the discovered ABIF connector");
+            .Should().Be(78,
+                "twenty hand-seeded Omega profiles, the ABIF connector and the " +
+                "57 catalogue entries not already covered by the profiles " +
+                "(OMEGA-01..OMEGA-20 overlap and are skipped)");
         await db.SaveChangesAsync();
 
         var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
-        matrix.TotalCount.Should().Be(20,
-            "the OMEGA matrix counts only the twenty Omega capabilities — " +
-            "ABIF connectors live under their own scope");
+        matrix.TotalCount.Should().Be(77,
+            "the OMEGA matrix counts the full canonical catalogue — " +
+            "the twenty profiles plus the directive-numbered, functional and " +
+            "advanced entries; ABIF connectors live under their own scope");
         var abif = await svc.GetOmegaMatrix(
             new OmegaMatrixRequest { Scope = OmegaScope.Abif }, TestServerCallContext.Create());
         abif.TotalCount.Should().Be(1);

@@ -44,7 +44,12 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "ConnectionStrings__FabricSqlDb" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "KORENET_PG_CONNECTION_STRING" true "KORE_DB_PROVIDER" true "SERVICE_BUS_NAMESPACE_FQDN" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: {{ required "serviceBus.namespaceFqdn is required" .Values.serviceBus.namespaceFqdn | quote }}
@@ -57,7 +62,16 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
           volumeMounts:
             - name: tmp
               mountPath: /tmp

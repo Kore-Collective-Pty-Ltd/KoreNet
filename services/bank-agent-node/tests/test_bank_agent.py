@@ -167,6 +167,63 @@ def test_statement_doc_uses_ledger_entry_fallbacks():
     assert entry["amount"] == "5.50"
 
 
+def _instruction(uetr: str, **overrides):
+    event = {
+        "eventType": "PAYMENT_INSTRUCTION",
+        "instructionId": f"INSTR-{uetr[:4]}",
+        "uetr": uetr,
+        "amount": "50000.00",
+        "currency": "ZAR",
+        "account": "10277185279",
+        "direction": "CREDIT",
+        "valueDate": "2026-11-26",
+    }
+    event.update(overrides)
+    return event
+
+
+def test_same_day_instruction_references_are_unique_and_replay_stable():
+    first = _instruction("11111111-1111-1111-1111-111111111111")
+    second = _instruction("22222222-2222-2222-2222-222222222222")
+
+    first_doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", first)
+    replay_doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", first)
+    second_doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", second)
+
+    assert first_doc["statementReference"] == replay_doc["statementReference"]
+    assert first_doc["statementReference"] != second_doc["statementReference"]
+    assert "11111111-1111-1111-1111-111111111111" in first_doc["statementReference"]
+    assert len(first_doc["statementReference"]) <= 128
+
+
+def test_instruction_reference_does_not_use_wall_clock_day_only():
+    event = _instruction("33333333-3333-3333-3333-333333333333")
+    doc = forward.build_statement_doc("STANDARD_BANK", "agent-sb", event)
+    assert doc["statementReference"] != "STANDARD_BANK-20261126"
+
+
+def test_instruction_echo_is_not_a_credit_direction_entry():
+    doc = forward.build_statement_doc(
+        "CAPITEC_BUSINESS", "agent-capitec",
+        _instruction("44444444-4444-4444-4444-444444444444"),
+    )
+    entry = doc["entries"][0]
+    assert entry["transactionType"] == forward.INSTRUCTION_ECHO_TRANSACTION_TYPE
+    assert "creditDebit" not in entry
+
+
+def test_credit_observation_keeps_credit_direction():
+    event = _instruction(
+        "55555555-5555-5555-5555-555555555555",
+        eventType="CAMT054_CRDT",
+    )
+    entry = forward.build_statement_doc(
+        "CAPITEC_BUSINESS", "agent-capitec", event
+    )["entries"][0]
+    assert entry["creditDebit"] == "CRDT"
+    assert "transactionType" not in entry
+
+
 def _run(coro):
     return asyncio.new_event_loop().run_until_complete(coro)
 
@@ -225,7 +282,7 @@ def test_ledger_event_refuses_foreign_bank_slug():
 def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
     monkeypatch.delenv("KORENET_BANK_KEY", raising=False)
     app_module._config = None
-    resp = app_module.readyz()
+    resp = _run(app_module.readyz())
     assert resp.status_code == 200
     assert resp.content["degraded"] is True
     assert "KORENET_BANK_KEY" in resp.content["unmetRequirements"]

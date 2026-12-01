@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 
 namespace Watchdog.Module.Data;
 
@@ -8,7 +10,7 @@ public class DbMonitoringService : IMonitoringService
 {
     private readonly ILogger<DbMonitoringService> _logger;
     private readonly HttpClient _httpClient;
-    private readonly WatchdogDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly SemaphoreSlim _dbLock = new(1, 1);
 
     private readonly List<MonitoredService> _services = new()
@@ -22,7 +24,7 @@ public class DbMonitoringService : IMonitoringService
         new() { Id = "hummingbird", Name = "Hummingbird Tracing", Endpoint = "https://hummingbird.korenet.cloud/health", Priority = "MEDIUM" }
     };
 
-    public DbMonitoringService(ILogger<DbMonitoringService> logger, HttpClient httpClient, WatchdogDbContext dbContext)
+    public DbMonitoringService(ILogger<DbMonitoringService> logger, HttpClient httpClient, FabricDbContext dbContext)
     {
         _logger = logger;
         _httpClient = httpClient;
@@ -52,7 +54,7 @@ public class DbMonitoringService : IMonitoringService
         await _dbLock.WaitAsync();
         try
         {
-            var snapshot = new SystemHealthSnapshotEntity
+            var snapshot = new WatchdogSystemHealthSnapshotEntity
             {
                 OverallHealth = report.OverallHealth,
                 TotalServices = report.TotalServices,
@@ -63,7 +65,7 @@ public class DbMonitoringService : IMonitoringService
                 CreatedAt = DateTime.UtcNow
             };
             
-            _dbContext.SystemHealthSnapshots.Add(snapshot);
+            _dbContext.WatchdogSystemHealthSnapshots.Add(snapshot);
             await _dbContext.SaveChangesAsync();
         }
         catch (Exception ex)
@@ -129,7 +131,7 @@ public class DbMonitoringService : IMonitoringService
 
     public async Task<MetricsSnapshot> GetMetricsSnapshotAsync()
     {
-        var metrics = await _dbContext.ServiceMetrics.ToListAsync();
+        var metrics = await _dbContext.WatchdogServiceMetrics.ToListAsync();
         
         return new MetricsSnapshot
         {
@@ -166,12 +168,12 @@ public class DbMonitoringService : IMonitoringService
         await _dbLock.WaitAsync();
         try
         {
-            var metrics = await _dbContext.ServiceMetrics
+            var metrics = await _dbContext.WatchdogServiceMetrics
                 .FirstOrDefaultAsync(m => m.ServiceId == service.Id);
 
             if (metrics == null)
             {
-                metrics = new ServiceMetricsEntity
+                metrics = new WatchdogServiceMetricsEntity
                 {
                     ServiceId = service.Id,
                     ServiceName = service.Name,
@@ -183,7 +185,7 @@ public class DbMonitoringService : IMonitoringService
                     AverageResponseTime = 0,
                     CreatedAt = DateTime.UtcNow
                 };
-                _dbContext.ServiceMetrics.Add(metrics);
+                _dbContext.WatchdogServiceMetrics.Add(metrics);
             }
 
             metrics.TotalChecks++;
@@ -199,7 +201,7 @@ public class DbMonitoringService : IMonitoringService
             metrics.LastChecked = DateTime.UtcNow;
             metrics.UpdatedAt = DateTime.UtcNow;
 
-            var historyEntry = new HealthCheckHistoryEntity
+            var historyEntry = new WatchdogHealthCheckHistoryEntity
             {
                 ServiceId = service.Id,
                 Status = status,
@@ -207,7 +209,7 @@ public class DbMonitoringService : IMonitoringService
                 Message = message.Length > 1000 ? message.Substring(0, 1000) : message,
                 CheckedAt = DateTime.UtcNow
             };
-            _dbContext.HealthCheckHistory.Add(historyEntry);
+            _dbContext.WatchdogHealthCheckHistory.Add(historyEntry);
 
             await _dbContext.SaveChangesAsync();
         }

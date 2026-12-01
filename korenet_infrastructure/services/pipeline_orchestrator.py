@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet End-to-End Payment Pipeline Orchestrator
 
@@ -123,13 +128,13 @@ class PipelineOrchestrator:
                 try:
                     result = handler(payment_data)
                     step.result = result if isinstance(result, dict) else {"result": str(result)}
-                    step.status = "COMPLETED"
+                    step.status = "NOT_EVIDENCED"
                 except Exception as exc:
                     step.status = "FAILED"
                     step.error = str(exc)
                     execution.error = f"Step {step_name} failed: {exc}"
             else:
-                step.status = "COMPLETED"
+                step.status = "NOT_EVIDENCED"
                 step.result = {"message": f"Step {step_name} completed (no handler registered)"}
 
             step.duration_ms = (time.time() - step_start) * 1000
@@ -141,7 +146,7 @@ class PipelineOrchestrator:
                 break
 
         if execution.status != "FAILED":
-            execution.status = "COMPLETED"
+            execution.status = "NOT_EVIDENCED"
 
         execution.completed_at = datetime.now(timezone.utc).isoformat()
         execution.total_duration_ms = (time.time() - pipeline_start) * 1000

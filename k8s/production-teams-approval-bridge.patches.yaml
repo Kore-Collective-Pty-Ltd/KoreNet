@@ -15,6 +15,16 @@ spec:
               value: TeamsApprovalBridge
             - name: Teams__ApprovalBridge__Endpoint
               value: https://teams.korenet.cloud/api/teams/approval-bridge/invoke
+            # Release 777 orchestration bridge (TeamsRelease777InvokeHandler).
+            # Reuses the verified ApprovalBridge bot OAuth connection for user
+            # sign-in; a dedicated TeamsRelease777 connection can replace it once
+            # provisioned in the Azure Bot resource.
+            - name: Teams__Release777__TenantId
+              value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+            - name: Teams__Release777__OAuthConnectionName
+              value: TeamsApprovalBridge
+            - name: Teams__Release777__Endpoint
+              value: https://api.korenet.cloud/api/korenet/orchestrator/release777/invoke
 ---
 apiVersion: apps/v1
 kind: Deployment

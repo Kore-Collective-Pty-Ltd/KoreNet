@@ -1,16 +1,18 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Data.Reconciler.Services;
 
-// PostgreSQL intra-schema parity validator:
-// Compares public.* tables against ledger.* counterparts within the same
-// Azure PostgreSQL Flexible Server instance.
+// SQL Server intra-database parity validator:
+// Compares tables in the source schema against the target schema within the
+// same Azure SQL database.
 public class ReconciliationService
 {
-    private readonly string _pgCs;
+    private readonly string _connectionString;
+    private readonly string _sourceSchema;
+    private readonly string _targetSchema;
     private readonly ILogger<ReconciliationService> _logger;
 
     private static readonly HashSet<string> FinancialTables = new(StringComparer.OrdinalIgnoreCase)
@@ -19,9 +21,12 @@ public class ReconciliationService
         "settlement_transactions", "treasury_reservations", "staged_transactions"
     };
 
-    public ReconciliationService(string pgCs, ILogger<ReconciliationService> logger)
+    public ReconciliationService(string connectionString, ILogger<ReconciliationService> logger,
+        string sourceSchema = "persistence", string targetSchema = "ledger")
     {
-        _pgCs = pgCs;
+        _connectionString = connectionString;
+        _sourceSchema = sourceSchema;
+        _targetSchema = targetSchema;
         _logger = logger;
     }
 
@@ -31,26 +36,27 @@ public class ReconciliationService
 
         try
         {
-            var publicTables = await GetPostgresTablesAsync("public", ct);
-            report.TotalTables = publicTables.Count;
-            _logger.LogInformation("Found {Count} public schema tables to reconcile against ledger schema", publicTables.Count);
+            var sourceTables = await GetTablesAsync(_sourceSchema, ct);
+            report.TotalTables = sourceTables.Count;
+            _logger.LogInformation("Found {Count} {Schema} tables to reconcile against {Target} schema",
+                sourceTables.Count, _sourceSchema, _targetSchema);
 
-            foreach (var (tableName, publicRowCount) in publicTables)
+            foreach (var (tableName, sourceRowCount) in sourceTables)
             {
-                var publicFqn  = $"public.{tableName}";
-                var ledgerFqn  = $"ledger.{tableName}";
+                var sourceFqn  = $"{_sourceSchema}.{tableName}";
+                var targetFqn  = $"{_targetSchema}.{tableName}";
 
                 var result = new TableReconciliationResult
                 {
-                    SqlTableName = publicFqn,
-                    PgTableName  = ledgerFqn,
-                    SqlRowCount  = publicRowCount,
+                    SqlTableName = sourceFqn,
+                    PgTableName  = targetFqn,
+                    SqlRowCount  = sourceRowCount,
                     IsFinancialTable = FinancialTables.Contains(tableName)
                 };
 
                 try
                 {
-                    result.PgRowCount = await GetPgRowCountAsync(ledgerFqn, ct);
+                    result.PgRowCount = await GetRowCountAsync(_targetSchema, tableName, ct);
                     result.RowCountMatch = result.SqlRowCount == result.PgRowCount;
 
                     report.TotalSqlRows += result.SqlRowCount;
@@ -58,30 +64,30 @@ public class ReconciliationService
 
                     if (result.IsFinancialTable && result.SqlRowCount > 0 && result.PgRowCount > 0)
                     {
-                        var (publicHash, ledgerHash) = await ComputeHashesAsync(publicFqn, ledgerFqn, ct);
-                        result.SqlSampleHash   = publicHash;
-                        result.PgSampleHash    = ledgerHash;
-                        result.SampleHashMatch = publicHash == ledgerHash;
+                        var (sourceHash, targetHash) = await ComputeHashesAsync(sourceFqn, targetFqn, ct);
+                        result.SqlSampleHash   = sourceHash;
+                        result.PgSampleHash    = targetHash;
+                        result.SampleHashMatch = sourceHash == targetHash;
                     }
 
                     if (result.RowCountMatch && (result.SampleHashMatch ?? true))
                     {
                         report.TablesMatched++;
-                        _logger.LogInformation("MATCH: {Table} ({Rows} rows)", publicFqn, publicRowCount);
+                        _logger.LogInformation("MATCH: {Table} ({Rows} rows)", sourceFqn, sourceRowCount);
                     }
                     else
                     {
                         report.TablesMismatched++;
-                        _logger.LogWarning("MISMATCH: {Table} public={Public} ledger={Ledger} HashMatch={Hash}",
-                            tableName, publicRowCount, result.PgRowCount, result.SampleHashMatch);
+                        _logger.LogWarning("MISMATCH: {Table} source={Source} target={Target} HashMatch={Hash}",
+                            tableName, sourceRowCount, result.PgRowCount, result.SampleHashMatch);
                     }
                 }
                 catch (Exception ex)
                 {
                     result.Error = ex.Message;
                     report.TablesSkipped++;
-                    report.Errors.Add($"{publicFqn}: {ex.Message}");
-                    _logger.LogWarning("SKIP: {Table} - {Error}", publicFqn, ex.Message);
+                    report.Errors.Add($"{sourceFqn}: {ex.Message}");
+                    _logger.LogWarning("SKIP: {Table} - {Error}", sourceFqn, ex.Message);
                 }
 
                 report.TableResults.Add(result);
@@ -106,22 +112,23 @@ public class ReconciliationService
         return report;
     }
 
-    private async Task<List<(string TableName, long RowCount)>> GetPostgresTablesAsync(string schema, CancellationToken ct)
+    private async Task<List<(string TableName, long RowCount)>> GetTablesAsync(string schema, CancellationToken ct)
     {
         var tables = new List<(string, long)>();
 
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new NpgsqlCommand(@"
-            SELECT t.table_name,
-                   (xpath('/row/cnt/text()', query_to_xml(format('SELECT COUNT(*) AS cnt FROM %I.%I', t.table_schema, t.table_name), false, true, '')))[1]::text::bigint AS row_count
-            FROM information_schema.tables t
-            WHERE t.table_schema = @schema
-              AND t.table_type = 'BASE TABLE'
-            ORDER BY t.table_name", conn);
-
-        cmd.Parameters.AddWithValue("schema", schema);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT t.name, ISNULL(SUM(p.rows), 0)
+            FROM sys.tables t
+            JOIN sys.schemas s ON s.schema_id = t.schema_id
+            LEFT JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1)
+            WHERE s.name = @schema
+            GROUP BY t.name
+            ORDER BY t.name";
+        cmd.AddParam("schema", schema);
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
@@ -130,35 +137,41 @@ public class ReconciliationService
         return tables;
     }
 
-    private async Task<long> GetPgRowCountAsync(string tableName, CancellationToken ct)
+    private static string QuoteIdent(string ident) => "[" + ident.Replace("]", "]]") + "]";
+
+    private static string QuoteName(string schema, string table)
+        => QuoteIdent(schema) + "." + QuoteIdent(table);
+
+    private async Task<long> GetRowCountAsync(string schema, string tableName, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT_BIG(*) FROM {QuoteName(schema, tableName)}";
         cmd.CommandTimeout = 120;
         var result = await cmd.ExecuteScalarAsync(ct);
         return Convert.ToInt64(result);
     }
 
-    private async Task<(string PublicHash, string LedgerHash)> ComputeHashesAsync(
-        string publicTable, string ledgerTable, CancellationToken ct)
+    private async Task<(string SourceHash, string TargetHash)> ComputeHashesAsync(
+        string sourceTable, string targetTable, CancellationToken ct)
     {
-        var publicHash = await ComputePgHashAsync(publicTable, ct);
-        var ledgerHash = await ComputePgHashAsync(ledgerTable, ct);
-        return (publicHash, ledgerHash);
+        var sourceHash = await ComputeHashAsync(sourceTable, ct);
+        var targetHash = await ComputeHashAsync(targetTable, ct);
+        return (sourceHash, targetHash);
     }
 
-    private async Task<string> ComputePgHashAsync(string tableName, CancellationToken ct)
+    private async Task<string> ComputeHashAsync(string tableName, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
 
         var parts = tableName.Split('.');
-        var pkCol = await GetPgPrimaryKeyColumnAsync(conn, parts[0], parts[1], ct);
+        var pkCol = await GetPrimaryKeyColumnAsync(conn, parts[0], parts[1], ct);
 
-        await using var cmd = new NpgsqlCommand(
-            $"SELECT * FROM {tableName} ORDER BY \"{pkCol}\"", conn);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT * FROM " + QuoteName(parts[0], parts[1]) + " ORDER BY " + QuoteIdent(pkCol);
         cmd.CommandTimeout = 600;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
 
@@ -178,19 +191,22 @@ public class ReconciliationService
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    private static async Task<string> GetPgPrimaryKeyColumnAsync(
-        NpgsqlConnection conn, string schema, string table, CancellationToken ct)
+    private static async Task<string> GetPrimaryKeyColumnAsync(
+        System.Data.Common.DbConnection conn, string schema, string table, CancellationToken ct)
     {
-        await using var cmd = new NpgsqlCommand(@"
-            SELECT a.attname
-            FROM pg_index i
-            JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
-            WHERE i.indrelid = ($1 || '.' || $2)::regclass
-              AND i.indisprimary
-            ORDER BY array_position(i.indkey, a.attnum)
-            LIMIT 1", conn);
-        cmd.Parameters.AddWithValue(schema);
-        cmd.Parameters.AddWithValue(table);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT c.name
+            FROM sys.indexes i
+            JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+            JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+            JOIN sys.tables t ON t.object_id = i.object_id
+            JOIN sys.schemas s ON s.schema_id = t.schema_id
+            WHERE i.is_primary_key = 1 AND s.name = @schema AND t.name = @table
+            ORDER BY ic.key_ordinal
+            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
+        cmd.AddParam("schema", schema);
+        cmd.AddParam("table", table);
 
         try
         {
@@ -217,10 +233,5 @@ public class ReconciliationService
             byte[] bytes => Convert.ToHexStringLower(bytes),
             _ => value.ToString() ?? ""
         };
-    }
-
-    private static string ToSnakeCase(string name)
-    {
-        return System.Text.RegularExpressions.Regex.Replace(name, "([a-z0-9])([A-Z])", "$1_$2").ToLower();
     }
 }

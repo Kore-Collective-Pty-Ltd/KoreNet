@@ -1,0 +1,142 @@
+{
+  "receiptType": "WISE-PORTAL-EXTERNAL-EVIDENCE",
+  "generatedAt": "2026-11-25T00:30:00Z",
+  "release": "wise-omega-777-prod",
+  "collector": "devin-agent",
+  "scope": "External attestation evidence for WISE-T02, T03, T05, T06, T13 — the controls KoreNet.API.Wise.Tests cannot self-certify (per WiseAcceptanceTests.cs header). Control IDs per config/payroll/wise-payroll-release-gate.v1.json and services/wise-portal/uk_modulus.py (certificationTest=WISE-T13).",
+  "fabricated": false,
+  "criticalFinding": {
+    "id": "INGRESS-BACKEND-MISMATCH",
+    "severity": "HIGH",
+    "summary": "wise.korenet.cloud is served by ingress korenet/korenet-akskoreneet-wise -> service korenet-akskoreneet-wise -> pod korenet-akskoreneet-wise-6677cf879-jvmz2 running korenetsacr.azurecr.io/wise-portal:77.7.7 @ sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2. This is NOT the image rolled out by RB-WISE-PORTAL-ROLLOUT-001 (default/wise @ sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3, tag 7.7.7).",
+    "evidence": [
+      "kubectl get ingress -A: only wise.korenet.cloud rule -> korenet-akskoreneet-wise (namespace korenet)",
+      "korenet-akskoreneet-wise pod imageID sha256:9f4eea17..., tag 77.7.7, chart wise-7.7.7 (helm release korenet-akskoreneet)",
+      "GET https://wise.korenet.cloud/api/wise/portal/site-config -> 404 (route absent in 77.7.7 build); same route returns 401/200 inside default/wise pod on 7.7.7 build",
+      "default/wise deployment has NO ingress backend; default svc 'wise' is unreferenced by any ingress rule"
+    ],
+    "impact": "The public portal does not serve the omega-777 7.7.7 surface (site-config, repair/spec, uk modulus endpoints all 404 publicly). RB-WISE-PORTAL-ROLLOUT-001 rolled default/wise only. Go-live claim 'wise.korenet.cloud serves v7.7.7' is not true for the public hostname.",
+    "recommendedAction": "Decide authoritative backend: either repoint ingress korenet-akskoreneet-wise to the 7.7.7 image/digest, or roll the korenet-namespace deployment to sha256:4ce7ad96 via a governed runbook. Requires owner decision — not executed."
+  },
+  "controls": {
+    "WISE-T02": {
+      "test": "CURRENCY_MAPPING",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "source": "Wise API v4 /profiles/70201339/balances (production token from k8s secret wise-business-secrets, collected 2026-11-25)",
+          "finding": "6 STANDARD currency balances provisioned on business profile 70201339 (Infinite Power Systems, LLC): AED id=140914333, CNY id=130695253, EUR id=122156951, GBP id=135733065, USD id=122156985, ZAR id=122156893; all creationTime 2025-05-20..2025-11-22"
+        },
+        {
+          "source": "KoreNet vault API /api/v1/vaults (in-cluster, service-key auth)",
+          "finding": "Payroll allocation vaults exist per currency: CSRB-PAYROLL-ALLOC-108-{CAD,EUR,GBP,USD,ZAR}; WISE-SOVEREIGN-PERPETUAL-20251203 (GBP) exists"
+        }
+      ],
+      "gaps": [
+        "config/payroll/wise-payroll-release-gate.v1.json accountMapping fields remain placeholders (<actual-wise-business-account-id>, <tokenized-funding-reference>) — the authoritative currency-mapping table is not populated",
+        "No evidence that each Wise currency balance maps to a specific KoreNet funding vault/corridor"
+      ]
+    },
+    "WISE-T03": {
+      "test": "PAYROLL_VAULT_MAPPING",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "source": "KoreNet vault API /api/v1/vaults (in-cluster)",
+          "finding": "WISE-SOVEREIGN-PERPETUAL-20251203 'Wise Payments Limited' GBP balance 5,000,000,000 owner Kore Collective Pty Ltd — matches _bank_accounts_wise.py VAULT_ACCOUNTS",
+          "records": [
+            "CSRB-PAYROLL-ALLOC-108-USD USD bal 54,655,541",
+            "CSRB-PAYROLL-ALLOC-108-ZAR ZAR bal 2,223,674,608",
+            "CSRB-PAYROLL-ALLOC-108-GBP GBP bal 12,167,976",
+            "CSRB-PAYROLL-ALLOC-108-EUR EUR bal 10,383,972",
+            "CSRB-PAYROLL-ALLOC-108-CAD CAD bal 2,597,556",
+            "CSRB-USD-ALLOC-178-ESCROW USD bal 2,000,000,000 (escrow)"
+          ]
+        }
+      ],
+      "gaps": [
+        "payrollVaultGroup requires 4 role vaults (payroll/insurance/cards/escrow); vault-name search found payroll + escrow records but ZERO insurance and ZERO card vaults — roles unverified",
+        "config gate vaultIds remain placeholders; vault ownership/purpose classification not proven (name-substring search only, per prior receipt 20261027-payroll-exact-vault-check-938a3b2c which was BLOCKED_AUTHENTICATED_PAYROLL_VAULT_READS)",
+        "hydration/balance provenance not verified"
+      ]
+    },
+    "WISE-T05": {
+      "test": "COMPLIANCE_AND_SANCTIONS",
+      "status": "NOT_CERTIFIED",
+      "evidence": [
+        {
+          "source": "mcp-sanctions-intelligence sanc_getReport",
+          "finding": "UPSTREAM FEED DOWN — API 502, 'Screening source returned 404' (correlationId f28d162c-0e36-467f-a827-af2da961d616). Live OFAC/UN/EU/HMT screening unavailable."
+        },
+        {
+          "source": "mcp-aml-intelligence aml_getReport",
+          "finding": "UPSTREAM FEED DOWN — API 502, 'Monitoring source returned 404' (correlationId f28d162c-0e36-467f-a827-0000000000a1)."
+        },
+        {
+          "source": "UN SC Consolidated List (scsanctions.un.org consolidated.xml, generated 2026-11-25, 1007 primary entries + aliases) — deterministic local screen",
+          "finding": "0 potential matches for 'Infinite Power Systems LLC' (US), 'Kore Collective Pty Ltd' (ZA), 'Sarah Beth Thompson' (US). Method: normalized exact/substring/token-overlap>=0.8, Latin-only. INDICATIVE ONLY — covers UN list only; OFAC/EU/HMT not screened."
+        },
+        {
+          "source": "Wise API v2 /profiles/70201339",
+          "finding": "currentState=VISIBLE, contractingWithWise=true, profileRole=DIRECT_CUSTOMER_PROFILE — Wise-side business onboarding complete (Wise performs its own KYC/sanctions)"
+        }
+      ],
+      "gaps": [
+        "KoreNet sanctions/AML intelligence upstream feeds returning 404 — compliance screening pipeline currently cannot produce authoritative results",
+        "No payroll batch exists to screen (gate config placeholders); fraud/duplicate-check evidence absent"
+      ]
+    },
+    "WISE-T06": {
+      "test": "FUNDING_RESERVATION",
+      "status": "PARTIAL",
+      "evidence": [
+        {
+          "source": "Wise API v4 /profiles/70201339/balances (production, 2026-11-25)",
+          "finding": "All 6 currency balances amount=0.0 AND reservedAmount=0.0 — no funds held or reserved at Wise"
+        },
+        {
+          "source": "KoreNet vault API",
+          "finding": "Payroll vault balances exist (see T03) but no payroll reservation/batch record was found; gate config payrollBatch fields are placeholders"
+        },
+        {
+          "source": "Wise API v1 /transfers?profile=70201339",
+          "finding": "50 transfers on record: 47 cancelled, 2 outgoing_payment_sent, 1 funds_refunded — no completed settlement; consistent with zero balances"
+        }
+      ],
+      "gaps": [
+        "currentBalancesVerified / payrollReservationVerified cannot be PASS — Wise-side balances and reservations are all zero; no funding reservation exists to attest"
+      ]
+    },
+    "WISE-T13": {
+      "test": "UK_MODULUS_CERTIFICATION",
+      "status": "EVIDENCED",
+      "evidence": [
+        {
+          "source": "Production pod default/wise-8466f5f975-kp469 (image sha256:4ce7ad96), GET /api/wise/portal/uk/ruleset + /uk/spec via X-KoreNet-Service-Key, 2026-11-25",
+          "finding": "ruleSetVersion=v9.20-2026-12-05, ruleCount=1172, substitutionCount=21, generatedAt=2026-11-22T03:54:54Z, loadedAt=2026-11-25T00:22:14Z, sourceHash=sha256:8a93ef0fcb003cefccf9f79972d17673929d9060210eb90f8aa957dcd44605d2, snapshotHash=sha256:8eb616d7d2ab7b0cced2f64a8f7877a049ee2f4232c8ccaeced774ec3ede93e5, signatureRef=vocalink-official:ihwjctgf+tedlwtxz",
+          "correlationIds": ["73854df4-3ad2-45aa-8996-a92c837b4454", "e37013cf-0c88-4841-a8bc-31705b0df548"]
+        },
+        {
+          "source": "POST /api/wise/portal/uk/modulus-check (production pod, same auth)",
+          "results": [
+            {"sortCode": "30-00-00", "accountNumber": "00000000", "result": "PASS", "checks": 1},
+            {"sortCode": "20-00-00", "accountNumber": "00000000", "result": "FAIL", "checks": 2},
+            {"sortCode": "40-00-00", "accountNumber": "00000000", "result": "FAIL", "checks": 2},
+            {"sortCode": "20-00-00", "accountNumber": "12345678", "result": "FAIL", "checks": 2},
+            {"sortCode": "99-99-99", "accountNumber": "00000000", "result": "UNCHECKED", "reason": "no modulus weight range covers this sort code"}
+          ],
+          "note": "PASS/FAIL/UNCHECKED paths all exercised live; spec confirms MOD10/MOD11/DBLAL, exceptions 1-14, sort-code substitution, ruleSetVersion+Hash required, CoP separate, eligible rails WISE_LOCAL_GBP/FASTER_PAYMENTS/CHAPS/SWIFT_CBPR_PLUS"
+        }
+      ],
+      "caveat": "Endpoints verified on default/wise pod only — NOT publicly reachable due to INGRESS-BACKEND-MISMATCH"
+    }
+  },
+  "summary": {
+    "T02": "PARTIAL — currency balances provisioned at Wise + per-currency vaults exist; mapping table unpopulated",
+    "T03": "PARTIAL — Wise sovereign vault + payroll/escrow vaults found; insurance/card vault roles unverified",
+    "T05": "NOT_CERTIFIED — sanctions/AML upstream feeds down (502/404); indicative UN-list screen clean; Wise profile VISIBLE",
+    "T06": "PARTIAL — all Wise balances/reservations zero; no payroll reservation exists",
+    "T13": "EVIDENCED — live ruleset v9.20-2026-12-05 + PASS/FAIL/UNCHECKED results on production pod"
+  },
+  "releaseGateImpact": "config/payroll/wise-payroll-release-gate.v1.json releaseGate.status remains NO_GO — correct. WISE_T01_TO_T12_PASS cannot be claimed; T05 feed outage and T06 zero-funding are hard blockers for any payroll go-live."
+}

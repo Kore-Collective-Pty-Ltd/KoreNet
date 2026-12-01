@@ -1,12 +1,23 @@
 runbookId: RB-BLOCK07-SOVEREIGN-CEREMONY-001
 title: Block 07 Sovereign Genesis Ceremony
-version: "1.0.0"
-status: IMPLEMENTED
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 registration:
   registered: true
   executable: true
-  disabledForExecution: true
+  disabledForExecution: false
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true

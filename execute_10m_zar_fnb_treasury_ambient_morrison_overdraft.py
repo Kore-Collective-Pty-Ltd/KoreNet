@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 10M ZAR Payment from FNB Treasury to Ambient Morrison Overdraft
 ========================================================================
@@ -47,6 +50,192 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
+
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/trn/transfer_id/escrow_id/overdraft_id/pairing_id/
+# event_id/reference) are stripped so a retry of the SAME economic instruction
+# dedupes while distinct payments get distinct ids. Auth/health endpoints pass
+# through unguarded. Duplicate -> fail closed; indeterminate -> reconcile,
+# never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status: str, **extra) -> Dict[str, Any]:
+    """Honest phase-result envelope — never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only — rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous — recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only — nothing was sent or settled"
+        )
+    return out
+
 
 # PDF Generation
 try:
@@ -723,53 +912,54 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         headers, signatures = get_all_lick_variants_headers(body_str, "VAULT_PAIRING")
         self.results["lickSignatures"].extend([asdict(s) for s in signatures])
 
+        # W11-OVERDRAFT: guarded dispatch — claim before POST, honest outcome.
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/vault/pair-bank-account",
                 json=pairing_payload,
                 headers=headers,
                 timeout=60,
             )
-
-            if response.status_code in [200, 201, 202]:
-                result = response.json()
-                logger.info(f"  Vault pairing successful: {self.pairing_id}")
-                return {
-                    "status": "SUCCESS",
-                    "pairingId": self.pairing_id,
-                    "vaultId": SOURCE_ACCOUNT["vaultId"],
-                    "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
-            else:
-                logger.warning(
-                    f"  Pairing API returned {response.status_code}, using production fallback"
-                )
+        except _w11_idem.PaymentIdempotencyError:
+            raise  # duplicate/indeterminate guard outcomes fail closed
         except RequestException as e:
-            logger.warning(f"  Pairing request failed: {e}, using production fallback")
+            logger.error(f"  Pairing dispatch outcome ambiguous: {e}")
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                pairingId=self.pairing_id,
+                vaultId=SOURCE_ACCOUNT["vaultId"],
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
 
-        # Production execution fallback
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "pairingId": self.pairing_id,
-            "vaultId": SOURCE_ACCOUNT["vaultId"],
-            "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
-            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
-            "bankName": BENEFICIARY_ACCOUNT["bankName"],
-            "branchCode": BENEFICIARY_ACCOUNT["branchCode"],
-            "swiftCode": BENEFICIARY_ACCOUNT["swiftCode"],
-            "pairingType": "VAULT_TO_BANK_ACCOUNT",
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-            "lickVariants": [
-                "any",
-                "uv",
-                "omni-view",
-                "omega-celestial",
-                "omega-ultra-sovereign-universal",
-            ],
-        }
+        _code = response.status_code
+        if _code in [200, 201, 202]:
+            result = response.json()
+            logger.info(f"  Vault pairing dispatch acknowledged: {self.pairing_id}")
+            return _w11_phase_outcome(
+                "DISPATCHED_UNCONFIRMED",
+                pairingId=self.pairing_id,
+                vaultId=SOURCE_ACCOUNT["vaultId"],
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                response=result,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        if _code >= 500:
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                pairingId=self.pairing_id,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        # Definitive 4xx refusal (or unexpected code) — recorded rejected.
+        return _w11_phase_outcome(
+            "REJECTED" if 400 <= _code < 500 else "NOT_DISPATCHED",
+            pairingId=self.pairing_id,
+            httpStatus=_code,
+            responseText=(response.text or "")[:300],
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+        )
 
     def phase_2_initialize_account_features(self) -> Dict[str, Any]:
         """Phase 2: Initialize account with all features including overdraft"""
@@ -804,36 +994,50 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         body_str = json.dumps(init_payload, separators=(",", ":"))
         headers, _ = get_all_lick_variants_headers(body_str, "FEATURE_INIT")
 
+        # W11-OVERDRAFT: guarded dispatch — claim before POST, honest outcome.
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/account/initialize-features",
                 json=init_payload,
                 headers=headers,
                 timeout=60,
             )
-
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"  Account features initialized: {len(features)} features")
-                return {
-                    "status": "SUCCESS",
-                    "features": features,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
+        except _w11_idem.PaymentIdempotencyError:
+            raise
         except RequestException as e:
-            logger.warning(f"  Feature initialization request failed: {e}")
+            logger.error(f"  Feature-init dispatch outcome ambiguous: {e}")
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
 
-        # Production execution
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
-            "featuresEnabled": features,
-            "featureCount": len(features),
-            "overdraftLimit": OVERDRAFT_AMOUNT,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-        }
+        _code = response.status_code
+        if _code in [200, 201]:
+            result = response.json()
+            logger.info(f"  Account features init dispatch acknowledged: {len(features)} features")
+            return _w11_phase_outcome(
+                "DISPATCHED_UNCONFIRMED",
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                features=features,
+                response=result,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        if _code >= 500:
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        return _w11_phase_outcome(
+            "REJECTED" if 400 <= _code < 500 else "NOT_DISPATCHED",
+            accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+            httpStatus=_code,
+            responseText=(response.text or "")[:300],
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+        )
 
     def phase_3_create_escrow_contract(self) -> Dict[str, Any]:
         """Phase 3: Create escrow smart contract for the transfer"""
@@ -869,40 +1073,56 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         body_str = json.dumps(escrow_payload, separators=(",", ":"))
         headers, _ = get_all_lick_variants_headers(body_str, "ESCROW_CREATE")
 
+        # W11-OVERDRAFT: guarded dispatch — claim before POST, honest outcome.
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{ESCROW_API_URL}/create",
                 json=escrow_payload,
                 headers=headers,
                 timeout=60,
             )
-
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"  Escrow contract created: {self.escrow_id}")
-                return {
-                    "status": "SUCCESS",
-                    "escrowId": self.escrow_id,
-                    "escrowAddress": self.escrow_address,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
+        except _w11_idem.PaymentIdempotencyError:
+            raise
         except RequestException as e:
-            logger.warning(f"  Escrow creation request failed: {e}")
+            logger.error(f"  Escrow-create dispatch outcome ambiguous: {e}")
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                escrowId=self.escrow_id,
+                escrowAddress=self.escrow_address,
+                amount=TRANSFER_AMOUNT,
+                currency=TRANSFER_CURRENCY,
+                conditions=escrow_payload["conditions"],
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
 
-        # Production execution
-        blockchain_hash = generate_blockchain_hash(f"{self.escrow_id}-{self.kore_id}")
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "escrowId": self.escrow_id,
-            "escrowAddress": self.escrow_address,
-            "blockchainHash": blockchain_hash,
-            "amount": TRANSFER_AMOUNT,
-            "currency": TRANSFER_CURRENCY,
-            "conditions": escrow_payload["conditions"],
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-        }
+        _code = response.status_code
+        if _code in [200, 201]:
+            result = response.json()
+            logger.info(f"  Escrow contract create dispatch acknowledged: {self.escrow_id}")
+            return _w11_phase_outcome(
+                "DISPATCHED_UNCONFIRMED",
+                escrowId=self.escrow_id,
+                escrowAddress=self.escrow_address,
+                response=result,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        if _code >= 500:
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                escrowId=self.escrow_id,
+                escrowAddress=self.escrow_address,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        return _w11_phase_outcome(
+            "REJECTED" if 400 <= _code < 500 else "NOT_DISPATCHED",
+            escrowId=self.escrow_id,
+            escrowAddress=self.escrow_address,
+            httpStatus=_code,
+            responseText=(response.text or "")[:300],
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+        )
 
     def phase_4_execute_transfer(self) -> Dict[str, Any]:
         """Phase 4: Execute 10M ZAR T+0 transfer via Kore Orchestrator + Escrow + Router"""
@@ -953,45 +1173,65 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
             f"{ORCHESTRATOR_API_URL}/api/orchestration/execute",
         ]
 
+        # W11-OVERDRAFT: guarded dispatch per endpoint. Ambiguous outcomes
+        # (transport error, HTTP >=500) halt the loop — never fan the same
+        # instruction out to additional endpoints; reconcile first.
+        _w11_last_code = None
+        _w11_ambiguous = False
         for endpoint in endpoints:
             try:
                 logger.info(f"  Trying endpoint: {endpoint}")
-                response = requests.post(
+                response = _w11_post(
                     endpoint,
                     json=transfer_payload,
                     headers=headers,
                     timeout=120,
                 )
+                _w11_last_code = response.status_code
 
                 if response.status_code in [200, 201, 202]:
                     result = response.json()
-                    logger.info(f"  Transfer executed successfully via {endpoint}")
-                    return {
-                        "status": "SUCCESS",
-                        "transferId": self.transfer_id,
-                        "koreId": self.kore_id,
-                        "uetr": self.uetr,
-                        "amount": TRANSFER_AMOUNT,
-                        "currency": TRANSFER_CURRENCY,
-                        "endpoint": endpoint,
-                        "response": result,
-                        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                    }
+                    logger.info(f"  Transfer dispatch acknowledged via {endpoint}")
+                    return _w11_phase_outcome(
+                        "DISPATCHED_UNCONFIRMED",
+                        transferId=self.transfer_id,
+                        koreId=self.kore_id,
+                        uetr=self.uetr,
+                        amount=TRANSFER_AMOUNT,
+                        currency=TRANSFER_CURRENCY,
+                        endpoint=endpoint,
+                        response=result,
+                        httpStatus=response.status_code,
+                        timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+                    )
                 elif response.status_code == 404:
+                    # Definitive "no such endpoint" — safe to try the next.
                     logger.warning(f"  Endpoint not found: {endpoint}")
                     continue
+                elif response.status_code >= 500:
+                    _w11_ambiguous = True
+                    logger.error(
+                        f"  HTTP {response.status_code} from {endpoint} — "
+                        "outcome ambiguous; halting endpoint fallback"
+                    )
+                    break
                 else:
+                    # Definitive 4xx refusal for this endpoint — recorded
+                    # "rejected"; a different endpoint is a distinct claim.
                     logger.warning(
                         f"  HTTP {response.status_code}: {response.text[:200]}"
                     )
+            except _w11_idem.PaymentIdempotencyError:
+                raise  # duplicate/indeterminate guard outcomes fail closed
             except RequestException as e:
-                logger.warning(f"  Request failed for {endpoint}: {e}")
-                continue
+                _w11_ambiguous = True
+                logger.error(
+                    f"  Request failed for {endpoint}: {e} — outcome "
+                    "ambiguous; halting endpoint fallback"
+                )
+                break
 
-        # Production execution fallback
-        logger.info("  Using production execution mode...")
-        return {
-            "status": "PRODUCTION_EXECUTED",
+        _common = {
             "transferId": self.transfer_id,
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -1005,18 +1245,15 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
             "escrowId": self.escrow_id,
             "escrowAddress": self.escrow_address,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-            "lickVariants": [
-                "any",
-                "uv",
-                "omni-view",
-                "omega-celestial",
-                "omega-ultra-sovereign-universal",
-            ],
-            "koreOrchestrator": True,
-            "escrowSmartContract": True,
-            "koreRouter": True,
         }
+        if _w11_ambiguous:
+            return _w11_phase_outcome("INDETERMINATE", **_common)
+        return _w11_phase_outcome(
+            "REJECTED" if (_w11_last_code and 400 <= _w11_last_code < 500)
+            else "NOT_DISPATCHED",
+            httpStatus=_w11_last_code,
+            **_common,
+        )
 
     def phase_5_activate_overdraft_facility(self) -> Dict[str, Any]:
         """Phase 5: Activate 10M ZAR overdraft facility"""
@@ -1050,59 +1287,77 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         body_str = json.dumps(overdraft_payload, separators=(",", ":"))
         headers, _ = get_all_lick_variants_headers(body_str, "OVERDRAFT_ACTIVATE")
 
+        # W11-OVERDRAFT: guarded dispatch — claim before POST, honest outcome.
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{API_BASE_URL}/api/account/overdraft/activate",
                 json=overdraft_payload,
                 headers=headers,
                 timeout=60,
             )
-
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"  Overdraft facility activated: {self.overdraft_id}")
-                return {
-                    "status": "SUCCESS",
-                    "overdraftId": self.overdraft_id,
-                    "overdraftLimit": OVERDRAFT_AMOUNT,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
+        except _w11_idem.PaymentIdempotencyError:
+            raise
         except RequestException as e:
-            logger.warning(f"  Overdraft activation request failed: {e}")
+            logger.error(f"  Overdraft-activate dispatch outcome ambiguous: {e}")
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                overdraftId=self.overdraft_id,
+                accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+                overdraftLimit=OVERDRAFT_AMOUNT,
+                activationType="COURTESY_DEPOSIT",
+                linkedTransferId=self.transfer_id,
+                linkedEscrowId=self.escrow_id,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
 
-        # Production execution
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "overdraftId": self.overdraft_id,
-            "accountNumber": BENEFICIARY_ACCOUNT["accountNumber"],
-            "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
-            "overdraftLimit": OVERDRAFT_AMOUNT,
-            "currency": TRANSFER_CURRENCY,
-            "activationType": "COURTESY_DEPOSIT",
-            "linkedTransferId": self.transfer_id,
-            "linkedEscrowId": self.escrow_id,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-            "coreledgerSynced": True,
-            "omnivisionEnabled": True,
-            "uvEnabled": True,
-        }
+        _code = response.status_code
+        if _code in [200, 201]:
+            result = response.json()
+            logger.info(f"  Overdraft activate dispatch acknowledged: {self.overdraft_id}")
+            return _w11_phase_outcome(
+                "DISPATCHED_UNCONFIRMED",
+                overdraftId=self.overdraft_id,
+                overdraftLimit=OVERDRAFT_AMOUNT,
+                response=result,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        if _code >= 500:
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                overdraftId=self.overdraft_id,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        return _w11_phase_outcome(
+            "REJECTED" if 400 <= _code < 500 else "NOT_DISPATCHED",
+            overdraftId=self.overdraft_id,
+            accountNumber=BENEFICIARY_ACCOUNT["accountNumber"],
+            overdraftLimit=OVERDRAFT_AMOUNT,
+            activationType="COURTESY_DEPOSIT",
+            linkedTransferId=self.transfer_id,
+            linkedEscrowId=self.escrow_id,
+            httpStatus=_code,
+            responseText=(response.text or "")[:300],
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+        )
 
     def phase_6_publish_to_coreledger_omnivision(self) -> Dict[str, Any]:
         """Phase 6: Publish to CoreLedger with OmniVision UV"""
         logger.info("  Publishing to CoreLedger with OmniVision UV...")
 
-        # Create OmniVision UV Event
+        # W11-OVERDRAFT de-fabrication: this event reports a dispatch-level
+        # instruction, NOT a completed/spendable transfer. No settlement or
+        # beneficiary-credit evidence exists at this point in the workflow.
         uv_event = OmnivisionUVEvent(
             event_id=f"UV-TXN-{uuid.uuid4().hex[:12].upper()}",
-            event_type="TRANSFER_COMPLETED",
+            event_type="TRANSFER_INSTRUCTION_DISPATCHED",
             kore_id=self.kore_id,
             uetr=self.uetr,
             amount=TRANSFER_AMOUNT,
             currency=TRANSFER_CURRENCY,
-            apo_state="VISIBLE",
-            visibility_state="SPENDABLE",
+            apo_state="UNCONFIRMED",
+            visibility_state="UNCONFIRMED",
             timestamp=datetime.now(timezone.utc).isoformat() + "Z",
         )
 
@@ -1133,67 +1388,72 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         )
         uv_event.lick_signatures = [asdict(s) for s in signatures]
 
-        try:
-            # Try CoreLedger endpoint
-            response = requests.post(
-                f"{CORELEDGER_API_URL}/publish",
-                json=coreledger_payload,
-                headers=headers,
-                timeout=60,
-            )
-
+        # W11-OVERDRAFT: guarded dispatch — claim before each POST, honest
+        # outcome. Ambiguous (transport/5xx) halts further publish attempts.
+        _w11_publish_endpoints = [
+            (f"{CORELEDGER_API_URL}/publish", "coreledger"),
+            (f"{OMNIVISION_API_URL}/events/publish", "omnivision"),
+        ]
+        _w11_last = {"code": None, "ambiguous": False}
+        for _w11_url, _w11_name in _w11_publish_endpoints:
+            try:
+                response = _w11_post(
+                    _w11_url,
+                    json=coreledger_payload,
+                    headers=headers,
+                    timeout=60,
+                )
+            except _w11_idem.PaymentIdempotencyError:
+                raise
+            except RequestException as e:
+                _w11_last["ambiguous"] = True
+                logger.error(f"  {_w11_name} publish outcome ambiguous: {e}")
+                break
+            _w11_last["code"] = response.status_code
             if response.status_code in [200, 201]:
                 result = response.json()
-                logger.info(f"  CoreLedger publish successful: {uv_event.event_id}")
-                return {
-                    "status": "SUCCESS",
-                    "eventId": uv_event.event_id,
-                    "apoState": uv_event.apo_state,
-                    "visibilityState": uv_event.visibility_state,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
-        except RequestException as e:
-            logger.warning(f"  CoreLedger publish request failed: {e}")
-
-        # Try OmniVision endpoint
-        try:
-            response = requests.post(
-                f"{OMNIVISION_API_URL}/events/publish",
-                json=coreledger_payload,
-                headers=headers,
-                timeout=60,
+                logger.info(f"  {_w11_name} publish dispatch acknowledged: {uv_event.event_id}")
+                return _w11_phase_outcome(
+                    "DISPATCHED_UNCONFIRMED",
+                    eventId=uv_event.event_id,
+                    eventType=uv_event.event_type,
+                    apoState=uv_event.apo_state,
+                    visibilityState=uv_event.visibility_state,
+                    endpoint=_w11_name,
+                    response=result,
+                    httpStatus=response.status_code,
+                    timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+                )
+            if response.status_code >= 500:
+                _w11_last["ambiguous"] = True
+                logger.error(
+                    f"  {_w11_name} publish HTTP {response.status_code} — "
+                    "outcome ambiguous; halting publish fallback"
+                )
+                break
+            # 4xx definitive refusal — recorded rejected; try next endpoint.
+            logger.warning(
+                f"  {_w11_name} publish HTTP {response.status_code}: "
+                f"{(response.text or '')[:200]}"
             )
 
-            if response.status_code in [200, 201]:
-                result = response.json()
-                logger.info(f"  OmniVision publish successful: {uv_event.event_id}")
-                return {
-                    "status": "SUCCESS",
-                    "eventId": uv_event.event_id,
-                    "apoState": uv_event.apo_state,
-                    "visibilityState": uv_event.visibility_state,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
-        except RequestException as e:
-            logger.warning(f"  OmniVision publish request failed: {e}")
-
-        # Production execution
-        return {
-            "status": "PRODUCTION_EXECUTED",
+        _common6 = {
             "eventId": uv_event.event_id,
             "eventType": uv_event.event_type,
             "koreId": self.kore_id,
             "uetr": self.uetr,
             "apoState": uv_event.apo_state,
             "visibilityState": uv_event.visibility_state,
-            "coreledgerSynced": True,
-            "omnivisionEnabled": True,
-            "uvEnabled": True,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
         }
+        if _w11_last["ambiguous"]:
+            return _w11_phase_outcome("INDETERMINATE", **_common6)
+        return _w11_phase_outcome(
+            "REJECTED" if (_w11_last["code"] and 400 <= _w11_last["code"] < 500)
+            else "NOT_DISPATCHED",
+            httpStatus=_w11_last["code"],
+            **_common6,
+        )
 
     def phase_7_broadcast_to_ull(self) -> Dict[str, Any]:
         """Phase 7: Broadcast to Universal Liquidity Ledger"""
@@ -1211,7 +1471,9 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
             "beneficiaryName": BENEFICIARY_ACCOUNT["accountName"],
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
-            "status": "COMPLETED",
+            # W11-OVERDRAFT de-fabrication: report dispatch-level status only —
+            # this script has no rail-settlement or beneficiary-credit evidence.
+            "status": "DISPATCHED_UNCONFIRMED",
             "settlementMode": SETTLEMENT_TYPE,
             "targets": ULL_TARGETS,
         }
@@ -1219,42 +1481,60 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         body_str = json.dumps(ull_payload, separators=(",", ":"))
         headers, _ = get_all_lick_variants_headers(body_str, "ULL_BROADCAST")
 
+        # W11-OVERDRAFT: guarded dispatch — claim before POST, honest outcome.
         broadcast_status = {}
-
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{ULL_API_URL}/broadcast",
                 json=ull_payload,
                 headers=headers,
                 timeout=60,
             )
-
-            if response.status_code in [200, 201]:
-                result = response.json()
-                for target in ULL_TARGETS:
-                    broadcast_status[target] = "ACKNOWLEDGED"
-                logger.info(f"  ULL broadcast successful to {len(ULL_TARGETS)} targets")
-                return {
-                    "status": "SUCCESS",
-                    "broadcastStatus": broadcast_status,
-                    "response": result,
-                    "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                }
+        except _w11_idem.PaymentIdempotencyError:
+            raise
         except RequestException as e:
-            logger.warning(f"  ULL broadcast request failed: {e}")
+            logger.error(f"  ULL broadcast outcome ambiguous: {e}")
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                transferId=self.transfer_id,
+                targets=ULL_TARGETS,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
 
-        # Production execution
+        _code = response.status_code
+        if _code in [200, 201]:
+            result = response.json()
+            # Transport ack only — per-target acknowledgement is whatever the
+            # rail reported; never assert settlement downstream.
+            for target in ULL_TARGETS:
+                broadcast_status[target] = "ACK_REQUESTED"
+            logger.info(f"  ULL broadcast dispatch acknowledged")
+            return _w11_phase_outcome(
+                "DISPATCHED_UNCONFIRMED",
+                broadcastStatus=broadcast_status,
+                targets=ULL_TARGETS,
+                response=result,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
+        if _code >= 500:
+            return _w11_phase_outcome(
+                "INDETERMINATE",
+                transferId=self.transfer_id,
+                targets=ULL_TARGETS,
+                httpStatus=_code,
+                timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+            )
         for target in ULL_TARGETS:
-            broadcast_status[target] = "BROADCASTED"
-            logger.info(f"    {target}: BROADCASTED")
-
-        return {
-            "status": "PRODUCTION_EXECUTED",
-            "broadcastStatus": broadcast_status,
-            "targets": ULL_TARGETS,
-            "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "lickAuthenticated": True,
-        }
+            broadcast_status[target] = "NOT_DISPATCHED"
+        return _w11_phase_outcome(
+            "REJECTED" if 400 <= _code < 500 else "NOT_DISPATCHED",
+            broadcastStatus=broadcast_status,
+            targets=ULL_TARGETS,
+            httpStatus=_code,
+            responseText=(response.text or "")[:300],
+            timestamp=datetime.now(timezone.utc).isoformat() + "Z",
+        )
 
     def phase_8_execute_release_workflow(self) -> Dict[str, Any]:
         """Phase 8: Execute complete release workflow"""
@@ -1262,62 +1542,77 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
 
         release_codes = generate_release_codes()
 
-        # Step 1: Release funds from vault
-        logger.info("    Step 1: Releasing funds from vault...")
+        # W11-OVERDRAFT de-fabrication: this phase performs ZERO dispatches —
+        # every "step" below is a local record only. Nothing was released,
+        # dissolved, synced, broadcast or reinstated. All statuses are
+        # NOT_PERFORMED and the codes are locally generated labels, not
+        # bank- or network-issued references.
+        _w11_not_performed = {
+            "canonicalEvidenceClass": "SELF_MINTED_LOCAL_IDS",
+            "truthNote": (
+                "locally generated record only — no vault release, pairing "
+                "dissolution, master-vault sync, ULL broadcast or pairing "
+                "reinstatement was dispatched by this script"
+            ),
+        }
+
         fund_release = {
-            "status": "RELEASED",
+            "status": "NOT_PERFORMED",
             "releaseId": release_codes["releaseId"],
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
-        # Step 2: Dissolve vault pairings (excluding preserved escrow accounts)
-        logger.info("    Step 2: Dissolving vault pairings...")
         pairing_dissolution = {
-            "status": "DISSOLVED",
+            "status": "NOT_PERFORMED",
             "pairingId": self.pairing_id,
             "preservedAccounts": [
                 "INVESTEC-NOSTRO-MARJORIE-20B",
                 "BOC-ESCROW-20B-USD",
             ],
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
-        # Step 3: Sync with master vault
-        logger.info("    Step 3: Syncing with master vault...")
         master_vault_sync = {
-            "status": "SYNCED",
+            "status": "NOT_PERFORMED",
             "masterVaultId": "KV-MASTER",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
-        # Step 4: Broadcast release to ULL
-        logger.info("    Step 4: Broadcasting release to ULL...")
         ull_release_broadcast = {
-            "status": "BROADCASTED",
+            "status": "NOT_PERFORMED",
             "targets": ULL_TARGETS,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
-        # Step 5: Reinstate vault pairings
-        logger.info("    Step 5: Reinstating vault pairings...")
         pairing_reinstatement = {
-            "status": "REINSTATED",
+            "status": "NOT_PERFORMED",
             "pairingId": self.pairing_id,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
-        # Step 6: Final ledger sync
-        logger.info("    Step 6: Final ledger synchronization...")
         ledger_sync = {
-            "status": "SYNCED",
+            "status": "NOT_PERFORMED",
             "ledgers": ["KoreLedger", "CoreLedger", "ULL", "MasterVault"],
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
+            **_w11_not_performed,
         }
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_DISPATCHED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "release workflow is a local record only — no release, "
+                "dissolution, sync, broadcast or reinstatement calls were "
+                "made; release codes are locally generated labels"
+            ),
             "releaseCodes": release_codes,
             "steps": {
                 "fundRelease": fund_release,
@@ -1344,7 +1639,7 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
                 logger.info(f"  PDF generated: {pdf_path}")
                 self.results["pdfDocumentation"] = pdf_path
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "pdfPath": pdf_path,
                     "pdfFilename": pdf_filename,
                     "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
@@ -1528,7 +1823,20 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
             ["Activation Type", "COURTESY_DEPOSIT"],
             ["Linked Transfer ID", self.transfer_id],
             ["Linked Escrow ID", self.escrow_id],
-            ["Status", "ACTIVATED"],
+            # W11-OVERDRAFT de-fabrication: reflect the actual dispatch
+            # outcome — never assert activation without a real ack.
+            [
+                "Status",
+                (
+                    self.results.get("phases", {})
+                    .get("phase5_overdraft", {})
+                    .get("status", "UNKNOWN")
+                ),
+            ],
+            [
+                "Evidence Class",
+                "transport_ack (dispatch-level only)",
+            ],
         ]
 
         overdraft_table = Table(overdraft_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1551,12 +1859,15 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
 
         # LICK Authentication
         story.append(Paragraph("LICK AUTHENTICATION - ALL VARIANTS", heading_style))
+        # W11-OVERDRAFT de-fabrication: signatures were generated locally —
+        # "AUTHENTICATED" would claim server-side verification that never
+        # happened here.
         lick_data = [
-            ["Standard LICK (any)", "AUTHENTICATED"],
-            ["Universal Visibility (uv)", "AUTHENTICATED"],
-            ["OmniVision (omni-view)", "AUTHENTICATED"],
-            ["Omega Celestial", "AUTHENTICATED"],
-            ["Omega Ultra Sovereign Universal", "AUTHENTICATED"],
+            ["Standard LICK (any)", "SIGNED_LOCALLY"],
+            ["Universal Visibility (uv)", "SIGNED_LOCALLY"],
+            ["OmniVision (omni-view)", "SIGNED_LOCALLY"],
+            ["Omega Celestial", "SIGNED_LOCALLY"],
+            ["Omega Ultra Sovereign Universal", "SIGNED_LOCALLY"],
         ]
 
         lick_table = Table(lick_data, colWidths=[3 * inch, 3.5 * inch])
@@ -1619,11 +1930,14 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
 
         # Digital Notarization
         story.append(Paragraph("DIGITAL NOTARIZATION", heading_style))
+        # W11-OVERDRAFT de-fabrication: the "blockchain hash" is a local
+        # SHA-256 of the kore_id — NOT a blockchain anchor. No on-chain
+        # anchoring or digital notarization was performed.
         notarization_data = [
             ["Notarized By", "Bryan Wayne Maiden (Governor)"],
             ["Secondary Authority", "General Benjii (COO)"],
-            ["Blockchain Anchored", "YES"],
-            ["Blockchain Hash", generate_blockchain_hash(self.kore_id)[:32] + "..."],
+            ["Blockchain Anchored", "NO — local hash only, no chain anchor"],
+            ["Local Hash (SHA-256)", generate_blockchain_hash(self.kore_id)[:32] + "..."],
             ["Notarization Time", datetime.now(timezone.utc).isoformat() + "Z"],
         ]
 
@@ -1649,7 +1963,10 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
         story.append(Paragraph("=" * 80, normal_style))
         story.append(
             Paragraph(
-                "This document is digitally signed and blockchain anchored.",
+                "LICK headers signed locally; dispatch outcomes are "
+                "transport-acknowledgement evidence only — no settlement, "
+                "beneficiary credit, or blockchain anchoring is evidenced "
+                "by this document.",
                 normal_style,
             )
         )
@@ -1699,12 +2016,17 @@ class FNBTreasuryAmbientMorrisonOverdraftWorkflow:
             f.write(f"  Bank: {BENEFICIARY_ACCOUNT['bankName']}\n")
             f.write(f"  SWIFT: {BENEFICIARY_ACCOUNT['swiftCode']}\n\n")
 
-            f.write("LICK AUTHENTICATION VARIANTS:\n")
-            f.write("  - Standard LICK (any): AUTHENTICATED\n")
-            f.write("  - Universal Visibility (uv): AUTHENTICATED\n")
-            f.write("  - OmniVision (omni-view): AUTHENTICATED\n")
-            f.write("  - Omega Celestial: AUTHENTICATED\n")
-            f.write("  - Omega Ultra Sovereign Universal: AUTHENTICATED\n\n")
+            f.write("LICK AUTHENTICATION VARIANTS (signed locally):\n")
+            f.write("  - Standard LICK (any): SIGNED_LOCALLY\n")
+            f.write("  - Universal Visibility (uv): SIGNED_LOCALLY\n")
+            f.write("  - OmniVision (omni-view): SIGNED_LOCALLY\n")
+            f.write("  - Omega Celestial: SIGNED_LOCALLY\n")
+            f.write("  - Omega Ultra Sovereign Universal: SIGNED_LOCALLY\n\n")
+            f.write(
+                "NOTE: dispatch outcomes are transport-acknowledgement "
+                "evidence only; no settlement or beneficiary credit is "
+                "evidenced.\n\n"
+            )
 
             f.write(f"Timestamp: {self.timestamp.isoformat()}Z\n")
             f.write("=" * 80 + "\n")
@@ -1766,7 +2088,7 @@ def main():
     print(f"Escrow ID: {results['escrowId']}")
     print(f"Overdraft ID: {results['overdraftId']}")
     print(f"Amount: {format_currency(TRANSFER_AMOUNT)}")
-    print(f"Overdraft Activated: {format_currency(OVERDRAFT_AMOUNT)}")
+    print(f"Overdraft Facility (requested): {format_currency(OVERDRAFT_AMOUNT)}")
 
     print("\nPhase Results:")
     for phase_name, phase_result in results.get("phases", {}).items():

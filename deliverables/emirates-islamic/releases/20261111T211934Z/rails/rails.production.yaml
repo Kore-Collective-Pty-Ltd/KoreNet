@@ -1,0 +1,81 @@
+# KoreNet rail stack — Emirates Islamic Bank (EIB / MEBLAEAD) — PRODUCTION
+# Pack-generated tenant rails configuration. Mirrors config/settlement/
+# bank-install-package/examples/ae/emirates-islamic-bank-settlement.yaml.
+environment: production
+tenant: {applicationId: TENANT-EIB, slug: eib, institution: "Emirates Islamic Bank PJSC"}
+portal: {primary: eib.korenet.cloud, admin: eibadmin.korenet.cloud}
+apiBaseUrl: https://api.korenet.cloud
+auth:
+  issuer: https://auth.korenet.cloud
+  audience: korenet-fleet
+  algorithm: RS256
+  mtls: {required: true, minVersion: "1.3", issuingCa: "platform-ca (Key Vault reference)"}
+  lick: {required: true, algorithm: HMAC-SHA256, keyRef: "keyvault://korenet/lick/eib"}
+rails:
+  - id: realkore
+    name: RealKore instant settlement
+    status: CONFIGURED_AWAITING_BANK
+    endpoint: https://api.korenet.cloud/v1/realkore
+    settlementType: REAL_TIME
+    uetrTracking: true
+    certificationRequired: [credit-push, status-query, recall-return, negative-auth]
+  - id: h2h-sftp
+    name: Host-to-host bulk file channel
+    status: AWAITING_BANK_ENDPOINT
+    endpoint: BANK_SUPPLIED          # captured via /onboarding/h2h-credentials
+    protocol: SFTP
+    formats: [pain.001.001.09, pain.002.001.10, camt.053, camt.052, MT940, MT942]
+    discipline: [unique-file-id, sequence-numbers, duplicate-rejection, ack-required]
+  - id: h2h-api
+    name: Host-to-host real-time API channel
+    status: AWAITING_BANK_ENDPOINT
+    endpoint: https://api.korenet.cloud/v1/h2h
+    protocol: HTTPS+mTLS
+    formats: [pacs.008, pacs.002, camt.053]
+  - id: swift-fin
+    name: SWIFT FIN store-and-forward
+    status: AWAITING_RMA
+    bic: MEBLAEAD
+    rmaRequired: true
+    messages: [MT103, MT202, MT940, MT942, MT950, MT012, MT019]
+    gpi: true
+  - id: uaefts-rtgs
+    name: UAE Funds Transfer System RTGS (domestic AED)
+    status: CONFIGURED_AWAITING_BANK
+    window: {start: "08:00", end: "15:00", daysOfWeek: [1, 2, 3, 4, 5], timezone: Asia/Dubai}
+    cutoff: "14:00"
+  - id: aani-ipp
+    name: AANI instant payment platform (domestic AED)
+    status: CONFIGURED_AWAITING_BANK
+    window: {start: "00:00", end: "23:59", daysOfWeek: [1, 2, 3, 4, 5, 6, 7], timezone: Asia/Dubai}
+  - id: usettle-bridge
+    name: USettle universal settlement bridge (Middle East corridor)
+    status: CONFIGURED_AWAITING_BANK
+    bridgeMode: KORENET_PROXY
+    endpoint: https://api.korenet.cloud/v1/settlement/bridge
+    fallbackEndpoint: https://settlement-bridge.korenet.cloud/v1
+    corridor: {region: MIDDLE_EAST, anchorCurrency: AED, partnerRole: UAE_FOUNDING_PARTNER}
+    transformation: [MT103_TO_PACS008, MT202_TO_PACS009, PACS008_TO_MT103, PACS009_TO_MT202]
+posting:
+  mode: HYBRID
+  settlementType: SAME_DAY
+  autoPostingLimit: 75000000
+  manualReviewThreshold: 200000000
+  requiresDualApproval: 500000000
+ledger:
+  model: CORRESPONDENT
+  baseCurrency: AED
+  currencies: [AED, USD, EUR, GBP, SAR, INR]
+  reconciliationMode: REAL_TIME
+  glGuidance: {default: GL-EIB-CR-001, SWIFT_INCOMING: GL-EIB-CR-SWIFT,
+               EFT_INCOMING: GL-EIB-CR-EFT, RTGS_INCOMING: GL-EIB-CR-RTGS,
+               INTERNAL_TRANSFER: GL-EIB-CR-INT}
+shariaCompliance:
+  enabled: true
+  mode: STRICT
+  prohibited: [INTEREST_BEARING, GAMBLING, ALCOHOL, PORK_PRODUCTS]
+prohibitedRoutes:
+  blockedCountries: [KP, IR, SY, CU]
+  blockedTransactionTypes: [CRYPTO_DIRECT]
+  sanctionsLists: [OFAC_SDN, UN_CONSOLIDATED, EU_SANCTIONS]
+  highRiskJurisdictions: [AF, MM, YE, LY]

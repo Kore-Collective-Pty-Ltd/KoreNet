@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABN AMRO Bank N.V. NCD Comprehensive Pack Generator — "Final NCD" Template
 ===============================================================================
@@ -1237,7 +1240,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     draw.text((20, y), f"  Source SWIFT:         {ISSUER_CONFIG['swift_code']}", fill=white, font=font_med); y += 22
     draw.text((20, y), f"  Destination:          {HOLDER_CONFIG['entity_name']}", fill=white, font=font_med); y += 22
     draw.text((20, y), f"  Amount:               {ncd_cfg['currency']} {float(ncd_cfg['principal']):,.2f}", fill=yellow, font=font_large); y += 30
-    draw.text((20, y), f"  Status:               COMPLETED — SETTLED", fill=green, font=font_large); y += 35
+    draw.text((20, y), f"  Status:               NOT_EVIDENCED — UNCONFIRMED", fill=green, font=font_large); y += 35
 
     draw.text((20, y), "  ── BALANCE SHEET IMPACT ──────────────────────────────────────", fill=cyan, font=font_med); y += 25
     draw.text((20, y), f"  LIABILITIES (Credit):", fill=yellow, font=font_med); y += 22
@@ -1309,7 +1312,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
     add_section_header(doc, "5. BLOCKCHAIN VERIFICATION")
     add_key_value(doc, "Blockchain Anchor Hash", isin_record["blockchain_anchor"])
     add_key_value(doc, "Anchor Networks", "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar")
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")

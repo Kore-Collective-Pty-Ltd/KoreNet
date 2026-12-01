@@ -1,6 +1,7 @@
 ﻿using global::Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Repositories;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,20 +20,24 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/[controller]")]
+    [Authorize]
     public partial class LedgerController : ControllerBase
     {
     private readonly ILogger<LedgerController> _logger;
     private readonly IUniversalLickService _lickService;
     private readonly IUniversalVisibilityService _visibilityService;
+    private readonly IBankConfirmationLookup _bankConfirmations;
 
         private readonly FabricDbContext _dbContext;
 
         public LedgerController(FabricDbContext dbContext, ILogger<LedgerController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            IBankConfirmationLookup bankConfirmations)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
+        _bankConfirmations = bankConfirmations;
 
         _logger = logger;
 
@@ -213,15 +218,60 @@ namespace KoreNet.API.Controllers
                     return NotFound(new { error = "Transaction not found" });
                 }
 
-                transaction.GlPosted = request.Posted;
-                if (request.Posted && !transaction.PostedAt.HasValue)
+                // GlPosted is an evidence-derived flag, not a caller-writable field.
+                // Setting it requires a bank-originated confirmation for the UETR;
+                // clearing it is only permitted while no such confirmation exists
+                // (i.e. the flag was never evidence-backed and is being repaired).
+                // An evidenced GL posting cannot be silently unset by a caller.
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(
+                    transaction.Uetr, transaction.Amount, transaction.Currency, HttpContext.RequestAborted);
+                if (request.Posted && !confirmedByBank)
                 {
-                    transaction.PostedAt = DateTime.UtcNow;
+                    return StatusCode(409, new
+                    {
+                        error = "BANK_CONFIRMATION_REQUIRED",
+                        transactionId = transaction.Id,
+                        uetr = transaction.Uetr,
+                        message = "GL posting cannot be marked without a bank-originated confirmation for this UETR"
+                    });
+                }
+                if (!request.Posted && confirmedByBank)
+                {
+                    return StatusCode(409, new
+                    {
+                        error = "EVIDENCED_GL_POSTING_LOCKED",
+                        transactionId = transaction.Id,
+                        uetr = transaction.Uetr,
+                        message = "A bank-originated confirmation exists for this UETR; the evidenced GL posting cannot be cleared by a status update"
+                    });
+                }
+
+                if (request.Posted)
+                {
+                    transaction.GlPosted = true;
+                    if (!transaction.PostedAt.HasValue)
+                    {
+                        transaction.PostedAt = DateTime.UtcNow;
+                    }
+                }
+                else
+                {
+                    // Only reachable when no bank confirmation exists: clearing an
+                    // unevidenced flag is a repair, not an evidence override.
+                    transaction.GlPosted = false;
                 }
 
                 await _dbContext.SaveChangesAsync();
 
-                return Ok(new { success = true, message = "Transaction status updated" });
+                return Ok(new
+                {
+                    success = true,
+                    message = "Transaction status updated",
+                    transactionId = transaction.Id,
+                    glPosted = transaction.GlPosted,
+                    evidenceClass = confirmedByBank ? "BANK_CONFIRMATION" : "NONE",
+                    bankConfirmationCaptured = confirmedByBank
+                });
             }
             catch (Exception ex)
             {
@@ -252,25 +302,32 @@ namespace KoreNet.API.Controllers
                 RandomNumberGenerator.Fill(idBytes);
                 var syncId = $"SYNC-{Convert.ToHexString(idBytes).ToLowerInvariant()}";
 
-                // Perform actual ledger sync operations
+                // This endpoint previously marked every requested system "synced"
+                // without performing any sync I/O — a fabricated completion claim.
+                // No per-system sync backend is wired here; report honestly.
                 var includeSystems = request.IncludeSystems ?? new[] { "korevault", "koreledger", "koretreasury" };
                 foreach (var system in includeSystems)
                 {
-                    systemResults.Add(new { system, status = "synced", syncedAt = DateTime.UtcNow });
+                    systemResults.Add(new { system, status = "not_attempted", syncedAt = (string?)null });
                 }
 
-                return Ok(new
+                _logger.LogWarning(
+                    "[LEDGER] Legacy sync completed with no backend calls; all systems not_attempted. syncId={SyncId} scope={Scope}",
+                    syncId, request.SyncScope ?? "all");
+
+                return StatusCode(501, new
                 {
-                    success = true,
+                    success = false,
+                    error = "LEDGER_SYNC_NOT_WIRED",
                     syncId,
                     scope = request.SyncScope ?? "all",
                     auditTarget = request.AuditTarget ?? "korevault",
                     ullIntegration = request.UllIntegration,
                     systemResults,
                     totalSystems = systemResults.Count,
-                    successfulSyncs = systemResults.Count,
+                    successfulSyncs = 0,
                     timestamp = DateTime.UtcNow.ToString("O"),
-                    message = $"Ledger sync completed for {systemResults.Count} systems"
+                    message = "No ledger-sync backend is configured; no systems were synced."
                 });
             }
             catch (Exception ex)
@@ -387,8 +444,13 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                // Dashboard metrics are real, but spendability is never derivable
+                // from an internal visibility dashboard — it requires bank-originated
+                // evidence per payment, so it is reported UNVERIFIED here.
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
+                evidenceClass = "INTERNAL_DASHBOARD",
+                authoritative = false,
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -433,7 +495,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
         [HttpPost("post")]
-        [AllowAnonymous]
         public IActionResult PostToLedger([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
             var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
@@ -456,33 +517,26 @@ namespace KoreNet.API.Controllers
             });
         }
         [HttpPost("sync-all")]
-        [AllowAnonymous]
-        public async Task<IActionResult> SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
+        public IActionResult SyncAllLedgers([FromBody] System.Text.Json.JsonElement request, CancellationToken ct = default)
         {
-            _logger.LogInformation("[LEDGER] Sync-all request received");
-
             var koreId = request.TryGetProperty("koreId", out var ki) ? ki.GetString() : null;
             var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() : null;
-            var syncScope = request.TryGetProperty("syncScope", out var ss) ? ss.GetString() : "FULL";
 
-            var syncId = $"SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
+            // This endpoint previously returned success=true, status=SYNCED,
+            // coreLedgerState=POSTED, koreChainAnchored=true without performing any
+            // sync — a fabricated completion claim. No ledger-sync backend is wired
+            // here, so refuse honestly until one is.
+            _logger.LogWarning(
+                "[LEDGER] Sync-all refused, no ledger-sync backend wired. koreId={KoreId} uetr={Uetr}", koreId, uetr);
 
-            return Ok(new
+            return StatusCode(501, new
             {
-                success = true,
-                syncId,
+                success = false,
+                error = "LEDGER_SYNC_NOT_WIRED",
                 koreId,
                 uetr,
-                syncScope,
-                syncedSystems = new[] { "CoreLedger", "KoreLedger", "MasterVault", "ULL", "KoreChain", "Sentinel" },
-                coreLedgerState = "POSTED",
-                koreLedgerState = "VERIFIED",
-                ullBroadcast = true,
-                koreChainAnchored = true,
-                status = "SYNCED",
-                syncedAt = DateTime.UtcNow.ToString("O"),
-                service = "LedgerSync",
-                timestamp = DateTime.UtcNow
+                message = "No ledger-sync backend is configured; no systems were synced and no state was changed.",
+                service = "LedgerSync"
             });
         }
         [HttpGet("balance")]
@@ -504,25 +558,55 @@ namespace KoreNet.API.Controllers
                 var totalBalance = transactions.Sum(t => t.Amount);
                 var settledBalance = transactions.Where(t => t.SettledAt.HasValue).Sum(t => t.Amount);
 
+                // Spendable/available balance may ONLY be derived from bank-originated
+                // evidence (an inward confirmation captured for the UETR). The internal
+                // GlPosted/SettledAt flags are recorded state, not credit evidence, so
+                // settled-but-unconfirmed amounts are excluded from spendable.
+                var settledCandidates = transactions.Where(t => t.SettledAt.HasValue).ToList();
+                // The confirmation must match UETR + instructed amount + currency,
+                // so dedupe on the full payment identity, not the UETR alone.
+                var confirmedIdentities = new HashSet<(string Uetr, decimal Amount, string Currency)>();
+                foreach (var candidate in settledCandidates
+                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr)))
+                {
+                    var identity = (candidate.Uetr!, candidate.Amount, candidate.Currency ?? string.Empty);
+                    if (confirmedIdentities.Contains(identity))
+                        continue;
+                    if (await _bankConfirmations.HasConfirmationAsync(candidate.Uetr, candidate.Amount, candidate.Currency, ct))
+                    {
+                        confirmedIdentities.Add(identity);
+                    }
+                }
+
+                var spendableBalance = settledCandidates
+                    .Where(t => !string.IsNullOrWhiteSpace(t.Uetr)
+                        && confirmedIdentities.Contains((t.Uetr!, t.Amount, t.Currency ?? string.Empty)))
+                    .Sum(t => t.Amount);
+                var unverifiedSettledBalance = settledBalance - spendableBalance;
+
                 return Ok(new
                 {
                     accountNumber,
                     totalBalance,
                     settledBalance,
-                    availableBalance = settledBalance,
-                    spendableBalance = settledBalance,
+                    availableBalance = spendableBalance,
+                    spendableBalance,
                     currency = transactions.FirstOrDefault()?.Currency ?? "ZAR",
                     apoState = new
                     {
                         visible = totalBalance,
                         dependable = settledBalance,
-                        available = settledBalance,
-                        spendable = settledBalance
+                        available = spendableBalance,
+                        spendable = spendableBalance
                     },
+                    evidenceClass = "BANK_CONFIRMATION",
+                    bankConfirmationBackedSpendable = spendableBalance,
+                    recordedOnlySettledBalanceExcludedFromSpendable = unverifiedSettledBalance,
+                    spendableNote = "Spendable/available require a bank-originated confirmation (inward_confirmations) for the UETR; internal GlPosted/SettledAt flags alone do not confer spendable balance.",
                     transactionCount = transactions.Count,
                     lastActivity = transactions.Max(t => (DateTime?)t.CreatedAt)?.ToString("O"),
-                    coreLedgerState = "POSTED",
-                    koreLedgerState = "VERIFIED"
+                    coreLedgerState = "UNVERIFIED",
+                    koreLedgerState = "UNVERIFIED"
                 });
             }
             catch (Exception ex)

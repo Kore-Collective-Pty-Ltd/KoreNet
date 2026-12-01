@@ -25,7 +25,7 @@ podDisruptionBudget:
   enabled: true
   minAvailable: 2
 pnrStatePersistence:
-  enabled: false
+  enabled: true
   claimName: universal-settlement-state-rwx
 monitoring:
   prometheus:
@@ -59,6 +59,8 @@ env:
     value: 'true'
   - name: ENTERPRISE_MODE
     value: 'true'
+  - name: KORENET_PAYMENT_TRUTH_STORE_DIR
+    value: /var/lib/korenet/pnr-state/payment-truth
   - name: MILITARY_MODE
     value: 'true'
   - name: AUDIT_MODE

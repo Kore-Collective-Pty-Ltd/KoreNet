@@ -5,12 +5,20 @@ on:
     branches: [ "main", "develop" ]
     paths:
       - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
+      - 'Scripts/mqsga/omega_catalogue_snapshot.json'
+      - 'Scripts/verify_omega_portal_capabilities.py'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
   pull_request:
     branches: [ "main", "develop" ]
     paths:
       - 'OmegaOmega.KoreNet.PortalModule/**'
+      - 'KoreNet.OmegaEngine/**'
+      - 'KoreNet.OmegaEngine.Tests/**'
+      - 'Scripts/mqsga/omega_catalogue_snapshot.json'
+      - 'Scripts/verify_omega_portal_capabilities.py'
       - 'Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal/**'
       - '.github/workflows/omegaomega-korenet-portal.yml'
   workflow_dispatch:
@@ -37,8 +45,29 @@ jobs:
         run: dotnet build OmegaOmega.KoreNet.sln --configuration Release --no-restore
       - name: Test
         working-directory: OmegaOmega.KoreNet.PortalModule
-        run: dotnet test tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj --configuration Release --no-build
-        continue-on-error: true
+        run: dotnet test tests/OmegaOmega.KoreNet.Tests/OmegaOmega.KoreNet.Tests.csproj --configuration Release --no-build --logger 'trx;LogFileName=omega-portal-tests.trx' --results-directory "$RUNNER_TEMP/omega-test-results"
+      - name: Compare MQSGA registration with the source catalogue
+        run: |
+          python -m pip install pyyaml
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from Scripts.build_omega_capability_certification import parse_catalogue
+          source = parse_catalogue(Path("KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs"))
+          seed = json.loads(Path("Scripts/mqsga/omega_catalogue_snapshot.json").read_text())
+          expected = sorted((entry["catalogueId"], entry["name"]) for entry in source)
+          actual = sorted((entry["id"], entry["name"]) for entry in seed)
+          assert len(set(key for key, _ in expected)) == len(actual) == 77 and actual == expected
+          PY
+      - name: Test all registered Omega capabilities and their probes
+        run: dotnet test KoreNet.OmegaEngine.Tests/KoreNet.OmegaEngine.Tests.csproj --configuration Release --filter FullyQualifiedName~OmegaCapabilityTests
+      - name: Retain portal test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-portal-tests-${{ github.sha }}
+          path: ${{ runner.temp }}/omega-test-results/*.trx
+          if-no-files-found: warn
 
   docker-build-and-push:
     needs: build-and-test
@@ -83,16 +112,100 @@ jobs:
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Install kubelogin
+        uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: 'v0.0.30'
       - name: Set AKS context
         uses: azure/aks-set-context@v4
         with:
           resource-group: korenetprod
           cluster-name: akskoreneet
-      - name: Deploy via Helm
+          use-kubelogin: 'true'
+      - name: Update existing portal deployment image
         run: |
-          IMAGE_TAG=${{ github.sha }}
-          helm upgrade --install omegaomega-korenet-portal Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal \
-            --namespace korenet \
-            --create-namespace \
-            --set image.repository=korenetsacr.azurecr.io/omegaomega-korenet-portal \
-            --set image.tag=$IMAGE_TAG
+          set -euo pipefail
+          # The portal Service is managed by the existing KoreNet Helm release.
+          # Change only the workload image and leave resource ownership with that release.
+          deployment=omegaomega-korenet-portal
+          image="korenetsacr.azurecr.io/omegaomega-korenet-portal:$GITHUB_SHA"
+          kubectl -n korenet set image "deployment/$deployment" "$deployment=$image"
+      - name: Verify rollout and capability registration
+        run: |
+          set -euo pipefail
+          deployment=omegaomega-korenet-portal
+          if ! kubectl -n korenet rollout status "deployment/$deployment" --timeout=120s; then
+            kubectl -n korenet get "deployment/$deployment" -o json |
+              jq '.status.conditions' || true
+            selector=$(
+              kubectl -n korenet get "deployment/$deployment" -o json |
+                jq -er '.spec.selector.matchLabels | to_entries | map("\(.key)=\(.value)") | join(",") | select(length > 0)'
+            ) || selector=''
+            if [[ -n "$selector" ]]; then
+              kubectl -n korenet get replicasets,pods -o wide -l "$selector" || true
+            fi
+            exit 1
+          fi
+
+          expected_image="korenetsacr.azurecr.io/omegaomega-korenet-portal:$GITHUB_SHA"
+          actual_image=$(kubectl -n korenet get "deployment/$deployment" \
+            -o 'jsonpath={.spec.template.spec.containers[?(@.name=="omegaomega-korenet-portal")].image}')
+          test "$actual_image" = "$expected_image"
+
+          kubectl -n korenet port-forward "deployment/$deployment" 18080:8080 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+
+          curl --fail --silent --show-error --retry 8 --retry-connrefused --retry-delay 2 \
+            --max-time 10 http://127.0.0.1:18080/health >/dev/null
+          mkdir -p "$RUNNER_TEMP/omega-release-evidence"
+          python3 Scripts/verify_omega_portal_capabilities.py http://127.0.0.1:18080 "$RUNNER_TEMP/omega-release-evidence/capability-probes.json"
+
+          # Retain release-specific observations, not a self-issued certificate.
+          digest=$(az acr repository show --name korenetsacr \
+            --image "omegaomega-korenet-portal:$GITHUB_SHA" --query digest -o tsv)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          mkdir -p "$RUNNER_TEMP/omega-release-evidence"
+          jq -n --arg sourceSha "$GITHUB_SHA" --arg image "$actual_image" \
+            --arg registryDigest "$digest" --arg runId "$GITHUB_RUN_ID" \
+            --arg observedAt "$(date -u +%FT%TZ)" \
+            '{sourceSha:$sourceSha,image:$image,registryDigest:$registryDigest,runId:$runId,observedAt:$observedAt,namespace:"korenet",deployment:"omegaomega-korenet-portal",rolloutObserved:true,healthProbePassed:true,omegaA17ProbePassed:true,operationalCapabilityProbes:77,independentCertification:false}' \
+            > "$RUNNER_TEMP/omega-release-evidence/deployment-receipt.json"
+      - name: Retain deployment receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-portal-deployment-${{ github.sha }}
+          path: ${{ runner.temp }}/omega-release-evidence/*.json
+          if-no-files-found: error
+
+  capture-endstate-evidence:
+    needs: deploy-to-aks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Capture read-only end-state observations
+        run: |
+          python -m pip install pyyaml
+          python Scripts/build_omega_capability_certification.py --capture
+      - name: Retain canonical evidence outputs for independent review
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega-endstate-observations-${{ github.sha }}
+          path: |
+            config/supernodes/omega-endstate-evidence.v1.json
+            config/supernodes/omega-capability-certification.v1.json
+            docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md
+          if-no-files-found: error

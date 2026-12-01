@@ -368,7 +368,11 @@ details{margin-top:12px}
 <body>
 <main class="login-shell" aria-labelledby="login-title">
   <section class="login-card">
-    <img class="brand-crest" src="/static/branding/korenation_crest.png" alt="" width="66" height="72">
+    <div aria-label="KORENATION">
+      <img class="brand-crest" src="/static/branding/korenation_crest.png" alt="KoreNation crest" width="66" height="72">
+      <img src="/static/branding/korelation_logo.png" alt="KoreNation" width="84" style="height:auto;object-fit:contain">
+      <img src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="48" style="height:auto;object-fit:contain">
+    </div>
     <h1 id="login-title">KoreNation Sovereign CRM</h1>
     <p class="login-copy">Sign in to access your CRM workspace.</p>
     {% if error %}

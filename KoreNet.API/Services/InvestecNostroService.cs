@@ -146,7 +146,10 @@ namespace KoreNet.API.Services
                 var settlementEntity = new SettlementTransactionEntity
                 {
                     PaymentId = request.TransferId,
-                    Status = "SETTLED",
+                    // Bank API accepted the instruction — that is acceptance
+                    // evidence, not settlement/credit evidence. SETTLED requires
+                    // a credit-grade inward confirmation.
+                    Status = "BANK_ACCEPTED",
                     GlPosted = false,
                     Amount = request.Amount,
                     Currency = "ZAR",
@@ -155,7 +158,8 @@ namespace KoreNet.API.Services
                     AccountNumber = "50023258486",
                     SettlementReference = executionReference,
                     Description = $"T0 Settlement - Priority: {request.Priority}",
-                    SettledAt = DateTime.UtcNow,
+                    PostedAt = DateTime.UtcNow,
+                    SettledAt = null,
                     Metadata = JsonSerializer.Serialize(new
                     {
                         priority = request.Priority,

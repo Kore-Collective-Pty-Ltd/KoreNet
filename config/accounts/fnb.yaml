@@ -17,7 +17,7 @@ accounts:
     glCode: "GL-FNB-CR-001"
     status: "ACTIVE"
     koreId: "KORE-FNB-TREASURY-ZAR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets:
       - "ULL"
       - "UBL"
@@ -28,8 +28,8 @@ accounts:
     overdraftLimit: 50000000
     minimumBalance: 10000
     dailyLimit: 2000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-SETTLEMENT-ZAR"
     accountName: "FNB Settlement Account"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 2000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-NOSTRO-ZAR"
     accountName: "FNB Nostro Account"
@@ -72,8 +72,8 @@ accounts:
     overdraftLimit: 50000000
     minimumBalance: 10000
     dailyLimit: 2000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-VOSTRO-ZAR"
     accountName: "FNB Vostro Account"
@@ -94,8 +94,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 2000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-SUSPENSE-ZAR"
     accountName: "FNB Suspense Account"
@@ -115,8 +115,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-ESCROW-ZAR"
     accountName: "FNB Escrow Account"
@@ -136,8 +136,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-FEE-ZAR"
     accountName: "FNB Fee Collection Account"
@@ -157,8 +157,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 100000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-NOSTRO-USD"
     accountName: "FNB Nostro USD Account"
@@ -179,8 +179,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 100000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-NOSTRO-EUR"
     accountName: "FNB Nostro EUR Account"
@@ -201,8 +201,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 100000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "FNB-NOSTRO-GBP"
     accountName: "FNB Nostro GBP Account"
@@ -223,8 +223,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 100000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets:
   - "ULL"
@@ -234,7 +234,7 @@ ledgerSyncTargets:
   - "TreasuryLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

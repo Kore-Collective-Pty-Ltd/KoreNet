@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Apollo Njoroge Ndiritu - African Banking Corporation Certificates
 ==========================================================================
@@ -211,7 +214,7 @@ class KoreNetPDF(FPDF):
         self.cell(0, 4, f"Timestamp: {int(datetime.now().timestamp())}", ln=True)
         self.set_x(15)
         self.set_text_color(0, 128, 0)
-        self.cell(0, 4, "Status: VERIFIED & IMMUTABLE", ln=True)
+        self.cell(0, 4, "Status: UNVERIFIED & IMMUTABLE", ln=True)
         self.set_text_color(0, 0, 0)
         self.ln(15)
 
@@ -408,8 +411,8 @@ def generate_vault_certificate():
     pdf.add_section_header("COMPLIANCE & GOVERNANCE")
     pdf.set_font("Helvetica", "", 10)
     compliance_items = [
-        "KYC/AML Verification: APPROVED (LOW Risk)",
-        "Basel III Compliance: VERIFIED",
+        "KYC/AML Verification: UNVERIFIED (LOW Risk)",
+        "Basel III Compliance: UNVERIFIED",
         "FATF Travel Rule: COMPLIANT",
         "Four-Signatory Authorization: ENABLED",
         "Blockchain Anchoring: Ethereum Mainnet",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate comprehensive UETR tracers at levels 3, 4, 5 with deep ledger and downstream traces
 For the 3 HSBC HK payments (99M, 3B, 16B USD) with full trace analysis
@@ -37,7 +40,7 @@ def generate_level_3_deep_ledger_trace(payment_data):
                 "timestamp": timestamp.isoformat(),
                 "settlement_reference": f"SETT_{payment_data['uetr'][:8]}",
                 "blockchain_anchor": f"0x{uuid.uuid4().hex[:64]}",
-                "consensus_verification": "VERIFIED",
+                "consensus_verification": "UNVERIFIED",
                 "ledger_state": "COMMITTED",
             },
             {
@@ -49,14 +52,14 @@ def generate_level_3_deep_ledger_trace(payment_data):
                 "timestamp": (timestamp - timedelta(seconds=2)).isoformat(),
                 "settlement_reference": f"SETT_{payment_data['uetr'][:8]}",
                 "blockchain_anchor": f"0x{uuid.uuid4().hex[:64]}",
-                "consensus_verification": "VERIFIED",
+                "consensus_verification": "UNVERIFIED",
                 "ledger_state": "COMMITTED",
             },
         ],
         "settlement_processing": {
             "settlement_method": "T+0_FLASH_SETTLEMENT",
             "processing_node": "RTGS_HONG_KONG",
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "settlement_timestamp": timestamp.isoformat(),
             "settlement_hash": f"0x{hashlib.sha256(('SETTLEMENT_' + payment_data['uetr']).encode()).hexdigest()}",
             "regulatory_notification": "HKMA_SUBMITTED",
@@ -67,7 +70,7 @@ def generate_level_3_deep_ledger_trace(payment_data):
             "confirmation_count": 127 + random.randint(1, 50),
             "gas_used": 84000,
             "merkle_proof": f"0x{uuid.uuid4().hex[:64]}",
-            "immutable_record": "VERIFIED",
+            "immutable_record": "UNVERIFIED",
         },
     }
 
@@ -96,21 +99,21 @@ def generate_level_4_deep_ledger_trace(payment_data):
         "distributed_node_consensus": [
             {
                 "node_id": "HSBC_HK_PRIMARY_NODE",
-                "consensus_vote": "APPROVED",
+                "consensus_vote": "UNVERIFIED",
                 "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                 "timestamp": timestamp.isoformat(),
                 "stake_weight": 0.35,
             },
             {
                 "node_id": "INVESTEC_NOSTRO_NODE",
-                "consensus_vote": "APPROVED",
+                "consensus_vote": "UNVERIFIED",
                 "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                 "timestamp": (timestamp - timedelta(seconds=1)).isoformat(),
                 "stake_weight": 0.25,
             },
             {
                 "node_id": "KORENET_MASTER_NODE",
-                "consensus_vote": "APPROVED",
+                "consensus_vote": "UNVERIFIED",
                 "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                 "timestamp": (timestamp - timedelta(seconds=2)).isoformat(),
                 "stake_weight": 0.40,
@@ -147,7 +150,7 @@ def generate_level_4_deep_ledger_trace(payment_data):
                     "confirmations": 256 + random.randint(1, 100),
                 },
             ],
-            "cross_chain_verification": "VERIFIED",
+            "cross_chain_verification": "UNVERIFIED",
             "immutable_proof": f"0x{uuid.uuid4().hex[:64]}",
         },
         # }

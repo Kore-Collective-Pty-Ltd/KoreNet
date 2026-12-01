@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USETTL Onboarding Wizard</title>
+<style>
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f6f7f9;color:#0b1220;margin:0}
+  .wrap{max-width:760px;margin:40px auto;background:#fff;border-radius:12px;padding:36px;box-shadow:0 4px 24px rgba(11,18,32,.08)}
+  h1{font-size:26px}.steps{display:flex;gap:8px;margin:24px 0}
+  .dot{flex:1;height:6px;border-radius:3px;background:#e3e7ee}.dot.on{background:#c9a227}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 4px}
+  input,select{width:100%;padding:10px;border:1px solid #d4dae4;border-radius:6px;font-size:15px}
+  .step{display:none}.step.on{display:block}
+  .btn{background:#c9a227;color:#0b1220;padding:12px 24px;border:0;border-radius:6px;font-weight:700;cursor:pointer;margin-top:22px}
+  .btn.sec{background:#0b1220;color:#fff}
+  pre{background:#0b1220;color:#d7e3f4;padding:16px;border-radius:8px;font-size:12.5px;overflow-x:auto;white-space:pre-wrap}
+  .note{background:#fdf3d7;border-left:4px solid #c9a227;padding:12px 16px;font-size:14px;margin:16px 0;border-radius:0 6px 6px 0}
+  ul{padding-left:20px;color:#3a4658}li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>USETTL Onboarding Wizard</h1>
+  <div class="steps"><div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+
+  <div class="step on" id="s0">
+    <h3>1 — Bank identity</h3>
+    <label>Legal name</label><input id="bname" placeholder="e.g. Standard Bank of South Africa Ltd">
+    <label>BIC (8-char)</label><input id="bbic" placeholder="SBZAZAJJ" maxlength="8">
+    <label>Jurisdiction (ISO-2)</label><input id="bjuris" placeholder="ZA" maxlength="2">
+    <label>bankNodeId (slug)</label><input id="bslug" placeholder="standardbank">
+    <button class="btn" onclick="go(1)">Next →</button>
+  </div>
+
+  <div class="step" id="s1">
+    <h3>2 — Pairing manifest</h3>
+    <p>The wizard generates your KSSCP pairing manifest to the consortium schema. Review scopes before signing.</p>
+    <pre id="manifest"></pre>
+    <button class="btn" onclick="dl()">Download manifest.json</button>
+    <button class="btn sec" onclick="go(2)">Next →</button>
+  </div>
+
+  <div class="step" id="s2">
+    <h3>3 — Signature ceremony</h3>
+    <ul>
+      <li>Bank authorized officer signs the manifest under board mandate (mandateId/delegationId reference the mandate).</li>
+      <li>Kore Collective countersigns as consortium operator.</li>
+      <li>Return the signed JSON to the operator desk.</li>
+    </ul>
+    <div class="note">The signature is the gate — no unsigned manifest is admissible as signed-manifest evidence.</div>
+    <button class="btn" onclick="go(3)">Next →</button>
+  </div>
+
+  <div class="step" id="s3">
+    <h3>4 — Admission</h3>
+    <p>The operator admits the bank with the exact confirmation phrase:</p>
+    <pre id="admitcmd"></pre>
+    <p>Then verify:</p>
+    <pre id="verify"></pre>
+    <button class="btn" onclick="go(4)">Next →</button>
+  </div>
+
+  <div class="step" id="s4">
+    <h3>5 — Desk verification</h3>
+    <ul>
+      <li id="d1">Desk health: agent node /health endpoint returns ok</li>
+      <li>Event forwarding active (Service Bus rail-events subscription)</li>
+      <li>Sovereign link: nodedesk.sovereign_status → CONNECTED</li>
+      <li>mTLS client cert pinned to your workload identity</li>
+    </ul>
+    <div class="note">Channel enrolment (H2H/SWIFT/EBICS) is required before any live posting — the desk fails closed without it.</div>
+    <button class="btn" onclick="go(5)">Next →</button>
+  </div>
+
+  <div class="step" id="s5">
+    <h3>6 — First crossing</h3>
+    <pre id="crosscmd"></pre>
+    <p>Lifecycle: OPEN → MATCHED → SETTLED. Collect the crossing record, DLT anchor and certificate. Welcome to USETTL.</p>
+    <a class="btn" href="../resources/">Resource library →</a>
+  </div>
+</div>
+<script>
+let cur=0;
+function go(n){
+  document.getElementById('s'+cur).classList.remove('on');cur=n;
+  document.getElementById('s'+cur).classList.add('on');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<=n));
+  if(n===1)buildManifest();if(n===3)buildAdmit();if(n===5)buildCross();
+}
+const v=id=>document.getElementById(id).value.trim();
+let M=null;
+function buildManifest(){
+  const slug=v('bslug'),bic=v('bbic');
+  const pid=`BAP-${bic}-KORE-001`;
+  M={pairingId:pid,bankNodeId:slug,edgeNodeId:`agent-${slug}`,bankTenantId:`${bic}-TENANT`,
+     koreTenantId:"KORE-COLLECTIVE-PTY-LTD",trustAnchorId:`TA-${pid}`,mandateId:`MANDATE-${pid}`,
+     delegationId:`DEL-${pid}`,pairingCertificate:`KSSCP-CERT-${pid}`,
+     allowedOperations:["PAYMENT_INSTRUCTION","DELIVERY_STATUS","GPI_TRACK","LEDGER_SYNC","RECONCILIATION","SETTLEMENT_CONFIRM","INSTRUCTION_INGEST"],
+     allowedMessageTypes:["PAYMENT","SETTLEMENT","LEDGER","RECONCILIATION","TREASURY","OPS","TECHNICAL","SECURITY","GOVERNANCE","COMPLIANCE"],
+     allowedLedgerScopes:["settlement","reconciliation","nostro","vostro"],
+     allowedSettlementScopes:["swift-mx","pacs008","rtn","gpi"],
+     allowedCommunicationScopes:["treasury","ops"],jurisdiction:v('bjuris'),
+     issuedAt:new Date().toISOString().slice(0,10)+"T00:00:00Z",
+     expiresAt:(new Date().getFullYear()+1)+new Date().toISOString().slice(4,10)+"T00:00:00Z"};
+  document.getElementById('manifest').textContent=JSON.stringify(M,null,2);
+}
+function dl(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(M,null,2)],{type:'application/json'}));
+  a.download=(M?.bankNodeId||'member')+'.json';a.click();
+}
+function buildAdmit(){
+  const slug=v('bslug');
+  document.getElementById('admitcmd').textContent=
+`POST /tools/nodedesk.usettl_admit
+{ "bankNodeId": "${slug}", "manifest": <signed manifest>, "membership": "ADMITTED",
+  "confirmationPhrase": "CONFIRM USETTL ADMISSION: ${slug}" }`;
+  document.getElementById('verify').textContent=
+`POST /tools/nodedesk.usettl_member { "bankNodeId": "${slug}" }
+GET  http://${slug}-agent-node.korenet.svc.cluster.local:8080/health`;
+}
+function buildCross(){
+  const slug=v('bslug'),ref=`FIRST-${slug.toUpperCase().replace(/-/g,'')}-001`;
+  document.getElementById('crosscmd').textContent=
+`POST /tools/nodedesk.crossing_create
+{ "fromBank": "${slug}", "toBank": "jpmorgan", "amount": 1000, "currency": "USD",
+  "rail": "internal", "reference": "${ref}",
+  "confirmationPhrase": "CONFIRM NODE DESK CROSSING: ${ref}" }`;
+}
+</script>
+</body></html>

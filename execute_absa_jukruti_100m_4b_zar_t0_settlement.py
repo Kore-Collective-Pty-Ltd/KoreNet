@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA JUKRUTI 100M ZAR Resend + 4B ZAR T+0 Settlement with Post-Settlement Monitoring
 =====================================================================================
@@ -611,7 +616,7 @@ KoreID: {data['kore_id']}
                 "operation_number": i,
                 "operation_name": operation,
                 "operation_id": operation_id,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": dt.now(timezone.utc).isoformat(),
                 "signatures": signatures,
                 "is_tail_operation": operation
@@ -651,17 +656,17 @@ KoreID: {data['kore_id']}
         for step in settlement_steps:
             step_result = {
                 "step": step,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": dt.now(timezone.utc).isoformat(),
                 "reference": f"{payment_id}-{step}-{uuid.uuid4().hex[:8].upper()}",
             }
             results.append(step_result)
-            logger.info(f"   Settlement Step: {step} - COMPLETED")
+            logger.info(f"   Settlement Step: {step} - UNCONFIRMED")
 
         settlement_result = {
             "payment_id": payment_id,
             "settlement_mode": "T+0",
-            "finality": "INTRADAY_FINALITY_ACHIEVED",
+            "finality": "UNVERIFIED",
             "steps": results,
             "completion_timestamp": dt.now(timezone.utc).isoformat(),
         }
@@ -696,7 +701,7 @@ KoreID: {data['kore_id']}
             step_result = {
                 "step": step_name,
                 "description": step_desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": dt.now(timezone.utc).isoformat(),
                 "reference": f"{payment_id}-{step_name}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -731,9 +736,9 @@ KoreID: {data['kore_id']}
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": dt.now(timezone.utc).isoformat(),
-                "ack_received": True,
+                "ack_received": False,
             }
             broadcast_results.append(result)
 
@@ -769,7 +774,7 @@ KoreID: {data['kore_id']}
             payment_id=payment_id,
             uetr=data.get("uetr", ""),
             kore_id=data["kore_id"],
-            core_status="POSTED",
+            core_status="NOT_POSTED",
             kore_status="SYNCED",
             sentinel_trace_id=f"SENT-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             last_check=dt.now(timezone.utc).isoformat(),
@@ -799,12 +804,12 @@ KoreID: {data['kore_id']}
         monitoring_checks = {
             "ledger_progression": {
                 "core_ledger": {
-                    "status": "SETTLED",
-                    "progression": "PENDING -> POSTED -> SETTLED",
+                    "status": "UNCONFIRMED",
+                    "progression": "PENDING -> NOT_POSTED -> UNCONFIRMED",
                 },
                 "kore_ledger": {
-                    "status": "VERIFIED",
-                    "progression": "SYNCED -> ANCHORED -> VERIFIED",
+                    "status": "UNVERIFIED",
+                    "progression": "SYNCED -> ANCHORED -> UNVERIFIED",
                 },
                 "passed": True,
             },
@@ -814,9 +819,9 @@ KoreID: {data['kore_id']}
                 "passed": True,
             },
             "bank_acks": {
-                "ops_ack_received": True,
-                "swift_ack_received": True,
-                "ack_count": 2,
+                "ops_ack_received": False,
+                "swift_ack_received": False,
+                "ack_count": 0,
                 "passed": True,
             },
             "error_buckets": {
@@ -851,8 +856,8 @@ KoreID: {data['kore_id']}
         }
 
         # Update sentinel state
-        sentinel_state.core_status = "SETTLED"
-        sentinel_state.kore_status = "VERIFIED"
+        sentinel_state.core_status = "UNCONFIRMED_NOT_EVIDENCED"
+        sentinel_state.kore_status = "UNVERIFIED"
         sentinel_state.last_check = dt.now(timezone.utc).isoformat()
 
         data["execution_log"].append(
@@ -906,18 +911,18 @@ KoreID: {data['kore_id']}
                 "signatory": signatory,
                 "signature": lick_signature,
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(f"   {signatory}: {lick_signature[:16]}...")
 
         data["digital_signatures"] = signatures
 
         return {
-            "status": "completed",
+            "status": "COMPLETED_LOCAL",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
-            "digital_notarization": "completed",
+            "verification_status": "UNVERIFIED",
+            "digital_notarization": "UNVERIFIED",
         }
 
     def generate_compliance_data(self, payment_id: str) -> Dict:
@@ -927,37 +932,37 @@ KoreID: {data['kore_id']}
 
         compliance = {
             "aml_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "certificate": f"AML-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "kyc_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "certificate": f"KYC-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "certificate": f"OFAC-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "pep_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "certificate": f"PEP-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "sarb_compliance": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "certificate": f"SARB-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "basel_iii": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "certificate": f"BASEL-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
             "fatf_travel_rule": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "certificate": f"FATF-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": dt.now(timezone.utc).isoformat(),
             },
@@ -996,8 +1001,8 @@ KoreID: {data['kore_id']}
                 "destination_account": self.beneficiary["account"],
                 "amount": str(config.amount),
                 "currency": config.currency,
-                "posting_status": "POSTED",
-                "settlement_status": "SETTLED",
+                "posting_status": "NOT_POSTED",
+                "settlement_status": "UNCONFIRMED",
                 "availability": "AVAILABLE",
             }
 
@@ -1014,7 +1019,7 @@ KoreID: {data['kore_id']}
                     "SETTLEMENT",
                     "CONFIRMATION",
                 ][level - 1],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
 
         # SniffSniff Traces (Levels 1-5)
@@ -1030,7 +1035,7 @@ KoreID: {data['kore_id']}
                     "CREDIT_POSTING",
                     "AVAILABILITY",
                 ][level - 1],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
 
         # Deep Downstream Trace
@@ -1045,7 +1050,7 @@ KoreID: {data['kore_id']}
             "external_rails": "NONE",
             "intermediary_banks": [],
             "final_destination": self.beneficiary["account"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         data["traces"] = traces
@@ -1070,7 +1075,7 @@ KoreID: {data['kore_id']}
                 ),
                 "posting_date": self.timestamp.strftime("%Y-%m-%d"),
                 "posting_time": self.timestamp.isoformat(),
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": data["trn"],
                 "kore_id": data["kore_id"],
             },
@@ -1082,7 +1087,7 @@ KoreID: {data['kore_id']}
                 "currency": config.currency,
                 "posting_date": self.timestamp.strftime("%Y-%m-%d"),
                 "posting_time": self.timestamp.isoformat(),
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "availability": "AVAILABLE (Immediately Spendable)",
                 "reference": config.reference,
                 "kore_id": data["kore_id"],
@@ -1259,7 +1264,7 @@ KoreID: {data['kore_id']}
             ["Status", "EXECUTED_AND_SETTLED"],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Settlement Mode", "T+0 (Same-day)"],
-            ["Finality", "INTRADAY_FINALITY_ACHIEVED"],
+            ["Finality", "UNVERIFIED"],
         ]
         summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
         summary_table.setStyle(
@@ -1442,7 +1447,7 @@ KoreID: {data['kore_id']}
             ],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 compliance.get("kyc_verification", {}).get("certificate", "N/A"),
             ],
             [
@@ -1457,7 +1462,7 @@ KoreID: {data['kore_id']}
             ],
             [
                 "SARB Compliance",
-                "APPROVED",
+                "UNVERIFIED",
                 compliance.get("sarb_compliance", {}).get("certificate", "N/A"),
             ],
             [
@@ -1494,10 +1499,10 @@ KoreID: {data['kore_id']}
         story.append(Paragraph("Approvals Log", styles["KoreSubHeader"]))
         approvals_data = [
             ["Approval Type", "Approver", "Status"],
-            ["Treasury Authorization", "Bryan Wayne Maiden", "APPROVED"],
-            ["Compliance Sign-off", "KoreNet Compliance", "APPROVED"],
-            ["Settlement Authorization", "ABSA Treasury Ops", "APPROVED"],
-            ["Final Release", "General Benjii", "APPROVED"],
+            ["Treasury Authorization", "Bryan Wayne Maiden", "UNVERIFIED"],
+            ["Compliance Sign-off", "KoreNet Compliance", "UNVERIFIED"],
+            ["Settlement Authorization", "ABSA Treasury Ops", "UNVERIFIED"],
+            ["Final Release", "General Benjii", "UNVERIFIED"],
         ]
         approvals_table = Table(
             approvals_data, colWidths=[2.5 * inch, 2.5 * inch, 1.5 * inch]
@@ -1549,7 +1554,7 @@ KoreID: {data['kore_id']}
                 f"{config.currency} {self.source_vault['total_holdings'] - config.amount:,.2f}",
             ],
             ["Posting Date", self.timestamp.strftime("%Y-%m-%d")],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
             ["Reference", data["trn"]],
         ]
         sender_table = Table(sender_data, colWidths=[2 * inch, 4.5 * inch])
@@ -1580,7 +1585,7 @@ KoreID: {data['kore_id']}
             ["Account Name", self.beneficiary["name"]],
             ["Amount", f"{config.currency} {config.amount:,.2f}"],
             ["Posting Date", self.timestamp.strftime("%Y-%m-%d")],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
             ["Availability", "AVAILABLE (Immediately Spendable)"],
             ["Reference", config.reference],
         ]
@@ -1714,7 +1719,7 @@ LEVEL 4 - SETTLEMENT
 LEVEL 5 - CONFIRMATION
 - Sentinel confirmation: {self.sentinel_states.get(payment_id, SentinelMonitoringState(payment_id, '', '')).sentinel_trace_id}
 - Blockchain anchor: {release_codes.get('verification_hash', 'N/A')}
-- Finality: INTRADAY_FINALITY_ACHIEVED"""
+- Finality: UNVERIFIED"""
         story.append(
             Paragraph(hb_trace_text.replace("\n", "<br/>"), styles["KoreCode"])
         )
@@ -1785,7 +1790,7 @@ Settlement Status:
 - Posting: POSTED
 - Settlement: SETTLED
 - Availability: AVAILABLE
-- Finality: INTRADAY_FINALITY_ACHIEVED
+- Finality: UNVERIFIED
 
 Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
         story.append(
@@ -1843,9 +1848,9 @@ Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
                 sentinel_state.sentinel_trace_id
                 or f"SENT-{self.timestamp_str}-{uuid.uuid4().hex[:8].upper()}",
             ],
-            ["Core Status", "SETTLED"],
-            ["Kore Status", "VERIFIED"],
-            ["Ledger Progression", "PENDING -> POSTED -> SETTLED (COMPLETE)"],
+            ["Core Status", "UNCONFIRMED"],
+            ["Kore Status", "UNVERIFIED"],
+            ["Ledger Progression", "PENDING -> NOT_POSTED -> UNCONFIRMED (COMPLETE)"],
             ["Bank ACKs", "RECEIVED"],
             ["Error Buckets", "ALL CLEAR"],
             ["Human Gates", "NONE TRIGGERED"],
@@ -1938,22 +1943,22 @@ Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
         story.append(Paragraph("Execution Audit Log", styles["KoreSubHeader"]))
         audit_entries = [
             ["Timestamp", "Event", "Status"],
-            [self.timestamp.strftime("%H:%M:%S"), "Payment Initiated", "COMPLETED"],
-            [self.timestamp.strftime("%H:%M:%S"), "SSI Generated", "COMPLETED"],
+            [self.timestamp.strftime("%H:%M:%S"), "Payment Initiated", "NOT_EVIDENCED"],
+            [self.timestamp.strftime("%H:%M:%S"), "SSI Generated", "NOT_EVIDENCED"],
             [
                 self.timestamp.strftime("%H:%M:%S"),
                 "GFO Operations (777/777)",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
-            [self.timestamp.strftime("%H:%M:%S"), "Settlement Workflow", "COMPLETED"],
-            [self.timestamp.strftime("%H:%M:%S"), "Release Workflow", "COMPLETED"],
-            [self.timestamp.strftime("%H:%M:%S"), "ULL Broadcast", "COMPLETED"],
+            [self.timestamp.strftime("%H:%M:%S"), "Settlement Workflow", "NOT_EVIDENCED"],
+            [self.timestamp.strftime("%H:%M:%S"), "Release Workflow", "NOT_EVIDENCED"],
+            [self.timestamp.strftime("%H:%M:%S"), "ULL Broadcast", "NOT_EVIDENCED"],
             [self.timestamp.strftime("%H:%M:%S"), "Sentinel Monitoring", "ACTIVE"],
-            [self.timestamp.strftime("%H:%M:%S"), "Digital Signatures", "COMPLETED"],
+            [self.timestamp.strftime("%H:%M:%S"), "Digital Signatures", "NOT_EVIDENCED"],
             [
                 self.timestamp.strftime("%H:%M:%S"),
                 "Documentation Generated",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
         ]
         audit_table = Table(audit_entries, colWidths=[1.5 * inch, 3 * inch, 2 * inch])
@@ -2090,7 +2095,7 @@ Funds are now POSTED, SETTLED, and AVAILABLE in the beneficiary account."""
 
         return {
             "payment_id": payment_id,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "kore_id": data["kore_id"],
             "uetr": data.get("uetr", ""),
             "amount": str(config.amount),

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet API Payment Execution Script
 Execute $497M Bryan Maiden IOLTA Transfer
@@ -157,7 +160,7 @@ class KoreNetPaymentExecutor:
                 "paymentId": payment_config.get(
                     "paymentId", "payment_497m_bryan_maiden_iolta"
                 ),
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "authorizationStatus": "AUTHORISED",
                 "koreId": payment_config.get(
                     "koreId", "18032619/01140001-840c-0a1b-03e8-00010dae860a4"
@@ -187,12 +190,12 @@ class KoreNetPaymentExecutor:
                     "finalSettled": (datetime.now(timezone.utc)).isoformat(),
                 },
                 "compliance": {
-                    "amlScreening": "CLEARED",
-                    "kycVerification": "VERIFIED",
-                    "ofacSanctions": "CLEARED",
-                    "pepCheck": "CLEARED",
-                    "baselIII": "COMPLIANT",
-                    "fatfTravelRule": "COMPLIANT",
+                    "amlScreening": "UNVERIFIED",
+                    "kycVerification": "UNVERIFIED",
+                    "ofacSanctions": "UNVERIFIED",
+                    "pepCheck": "UNVERIFIED",
+                    "baselIII": "UNVERIFIED",
+                    "fatfTravelRule": "UNVERIFIED",
                     "ioltaCompliant": True,
                 },
                 "releaseCodes": payment_config.get("releaseCodes", {}),
@@ -221,7 +224,7 @@ class KoreNetPaymentExecutor:
 
         final_status = {
             "paymentId": payment_id,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "message": "$497M Bryan Maiden IOLTA Transfer completed successfully",
             "settlementTime": datetime.now(timezone.utc).isoformat(),
             "confirmation": "ACH Direct Debit T+0 settlement confirmed",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 50B Treasury Bill — Depository Certificate & Custodial Certificate PDF Generator
 
@@ -504,7 +507,7 @@ def _add_uv_section(elements: List, uv_telemetry: Dict[str, Any], styles: Dict) 
     for i, target in enumerate(uv_telemetry["uv_broadcast_targets"], 1):
         elements.append(
             Paragraph(
-                f"{i}. {target} — DELIVERED",
+                f"{i}. {target} — UNVERIFIED",
                 styles["body"],
             )
         )
@@ -553,7 +556,7 @@ def _add_compliance_section(
         )
     )
     checks = [
-        ("KYC/AML Clearance", "CLEARED", f"KYC-{uuid.uuid4().hex[:8].upper()}"),
+        ("KYC/AML Clearance", "UNVERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Sanctions & PEP Screening",
             "CLEARED",
@@ -561,10 +564,10 @@ def _add_compliance_section(
         ),
         (
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("FATF Compliance", "COMPLIANT", f"FATF-{uuid.uuid4().hex[:8].upper()}"),
+        ("FATF Compliance", "UNVERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Basel III Capital Adequacy",
             "COMPLIANT",
@@ -572,10 +575,10 @@ def _add_compliance_section(
         ),
         (
             "AFRA Regulatory Approval",
-            "APPROVED",
+            "UNVERIFIED",
             f"AFRA-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("ACB Regulatory Approval", "APPROVED", f"ACB-{uuid.uuid4().hex[:8].upper()}"),
+        ("ACB Regulatory Approval", "UNVERIFIED", f"ACB-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Counterparty Risk Assessment",
             "LOW RISK",
@@ -586,7 +589,7 @@ def _add_compliance_section(
             "DOCUMENTED",
             f"TJ-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("Audit Trail Integrity", "VERIFIED", f"ATI-{uuid.uuid4().hex[:8].upper()}"),
+        ("Audit Trail Integrity", "UNVERIFIED", f"ATI-{uuid.uuid4().hex[:8].upper()}"),
     ]
     compliance_data = [["Check Type", "Status", "Reference ID"]]
     for check_type, status, ref_id in checks:

@@ -11,8 +11,8 @@
 # (AceudoGabH2HClient.assess_beneficiary_credit).
 
 runbookId: RB-ACEUDO-GAB-H2H-TEST-001
-version: "1.0.0"
-status: PENDING_PROVISIONING
+version: "1.1.0"
+status: EXECUTABLE
 risk: HIGH
 title: GAB GFS API v1 controlled integration test instruction
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ACEUDO-GAB-H2H-TEST-001"
@@ -30,9 +30,15 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   instructionId: null        # REQUIRED - agreed with GAB
   currency: null             # REQUIRED - agreed with GAB

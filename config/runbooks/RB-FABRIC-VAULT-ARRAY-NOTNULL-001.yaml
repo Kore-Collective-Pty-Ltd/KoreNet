@@ -18,10 +18,12 @@
 
 runbookId: RB-FABRIC-VAULT-ARRAY-NOTNULL-001
 title: Restore Vaults Array Column NOT NULL and DEFAULT
-version: "1.0.0"
+version: "1.1.0"
 risk: MEDIUM
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FABRIC-VAULT-ARRAY-NOTNULL-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 purpose: >-
   Repair the Vaults schema so the non-nullable string[] mapping in VaultRecord is

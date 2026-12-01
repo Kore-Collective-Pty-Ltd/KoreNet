@@ -178,27 +178,27 @@
       "EFT"
     ]
   },
-  "POSCZAJJ": {
+  "POSKZAJJ": {
     "index": 6,
-    "institution_id": "POSCZAJJ",
+    "institution_id": "POSKZAJJ",
     "institution_name": "Postbank SOC Limited",
-    "swift_bic": "POSCZAJJ",
+    "swift_bic": "POSKZAJJ",
     "country": "ZA",
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_posczajj",
-    "pg_role_name": "r_bank_posczajj",
-    "kv_key_name": "bank-posczajj-signing-key",
-    "k8s_namespace": "bank-posczajj",
+    "pg_database_name": "bank_poskzajj",
+    "pg_role_name": "r_bank_poskzajj",
+    "kv_key_name": "bank-poskzajj-signing-key",
+    "k8s_namespace": "bank-poskzajj",
     "corridors": [
-      "ZAR-POSCZAJJ-SWIFT",
-      "ZAR-POSCZAJJ-PASA",
-      "ZAR-POSCZAJJ-RTC",
-      "ZAR-POSCZAJJ-EFT",
-      "USD-POSCZAJJ-SWIFT",
-      "EUR-POSCZAJJ-SWIFT",
-      "GBP-POSCZAJJ-SWIFT"
+      "ZAR-POSKZAJJ-SWIFT",
+      "ZAR-POSKZAJJ-PASA",
+      "ZAR-POSKZAJJ-RTC",
+      "ZAR-POSKZAJJ-EFT",
+      "USD-POSKZAJJ-SWIFT",
+      "EUR-POSKZAJJ-SWIFT",
+      "GBP-POSKZAJJ-SWIFT"
     ],
     "connector_types": [
       "SWIFT",

@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-koreorchestrator
   generation: 119
   labels:
@@ -413,3 +415,18 @@ spec:
           defaultMode: 420
           name: korenet-sentinel-yaml
         name: sentinel-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-akskoreneet-koreorchestrator-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: koreorchestrator

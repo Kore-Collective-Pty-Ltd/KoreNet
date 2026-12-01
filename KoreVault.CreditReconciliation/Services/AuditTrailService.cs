@@ -1,17 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using KoreVault.CreditReconciliation.Models;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 
 namespace KoreVault.CreditReconciliation.Services;
 
 public class AuditTrailService
 {
-    private readonly CreditReconciliationDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<AuditTrailService> _logger;
     private readonly IConfiguration _configuration;
 
     public AuditTrailService(
-        CreditReconciliationDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<AuditTrailService> logger,
         IConfiguration configuration)
     {
@@ -21,13 +21,13 @@ public class AuditTrailService
     }
 
     public async Task LogAuditAsync(
-        BlockchainTransaction transaction,
+        CreditReconBlockchainTransaction transaction,
         string action,
         string status,
         string? details = null,
         int processingTimeMs = 0)
     {
-        var audit = new CreditAudit
+        var audit = new CreditReconAudit
         {
             TransactionId = transaction.Id,
             Action = action,
@@ -42,7 +42,7 @@ public class AuditTrailService
             Timestamp = DateTime.UtcNow
         };
 
-        await _dbContext.CreditAudits.AddAsync(audit);
+        await _dbContext.CreditReconAudits.AddAsync(audit);
         
         try
         {
@@ -64,7 +64,7 @@ public class AuditTrailService
 
     public async Task LogAuditAsync(string action, object details)
     {
-        var audit = new CreditAudit
+        var audit = new CreditReconAudit
         {
             Action = action,
             Status = "INFO",
@@ -72,7 +72,7 @@ public class AuditTrailService
             Timestamp = DateTime.UtcNow
         };
 
-        await _dbContext.CreditAudits.AddAsync(audit);
+        await _dbContext.CreditReconAudits.AddAsync(audit);
 
         try
         {
@@ -85,23 +85,23 @@ public class AuditTrailService
         }
     }
 
-    public async Task<List<CreditAudit>> GetAuditTrailAsync(Guid transactionId)
+    public async Task<List<CreditReconAudit>> GetAuditTrailAsync(Guid transactionId)
     {
-        return await _dbContext.CreditAudits
+        return await _dbContext.CreditReconAudits
             .Where(a => a.TransactionId == transactionId)
             .OrderBy(a => a.Timestamp)
             .ToListAsync();
     }
 
-    public async Task<List<CreditAudit>> GetFailedCreditsAsync(DateTime since)
+    public async Task<List<CreditReconAudit>> GetFailedCreditsAsync(DateTime since)
     {
-        return await _dbContext.CreditAudits
+        return await _dbContext.CreditReconAudits
             .Where(a => (a.Status == "FAILED" || a.Status == "ERROR") && a.Timestamp >= since)
             .OrderByDescending(a => a.Timestamp)
             .ToListAsync();
     }
 
-    private async Task SendFailureNotificationAsync(CreditAudit audit)
+    private async Task SendFailureNotificationAsync(CreditReconAudit audit)
     {
         var channels = _configuration.GetSection("AuditTrail:FailureNotificationChannels").Get<string[]>() 
             ?? new[] { "teams", "email" };
@@ -130,12 +130,12 @@ public class AuditTrailService
         }
     }
 
-    private async Task SendTeamsNotificationAsync(CreditAudit audit)
+    private async Task SendTeamsNotificationAsync(CreditReconAudit audit)
     {
         _logger.LogInformation("Teams notification sent for failed credit: {TransactionId}", audit.TransactionId);
     }
 
-    private async Task SendEmailNotificationAsync(CreditAudit audit)
+    private async Task SendEmailNotificationAsync(CreditReconAudit audit)
     {
         _logger.LogInformation("Email notification sent for failed credit: {TransactionId}", audit.TransactionId);
     }

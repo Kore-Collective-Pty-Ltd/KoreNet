@@ -1,6 +1,8 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace OnOffRamp.Module.Services;
@@ -37,14 +39,29 @@ public class OnOffRampService : IOnOffRampService
     private readonly ConcurrentDictionary<string, KYCStatusInternal> _kyc = new();
     private readonly ConcurrentDictionary<string, WebhookSubscription> _webhooks = new();
 
+    /// <summary>
+    /// Durable quote store (Azure SQL). When configured, quotes are persisted
+    /// so they survive across requests/instances; consume-once is enforced
+    /// atomically in the database. Null when no Fabric SQL connection string
+    /// is configured — the service then falls back to in-memory quotes.
+    /// </summary>
+    private readonly SqlOnOffRampQuoteStore? _quoteStore;
+    private static readonly JsonSerializerOptions QuoteJsonOptions = new(JsonSerializerDefaults.Web);
+
     public OnOffRampService(
         ILogger<OnOffRampService> logger,
         IAuditTrail auditTrail,
-        IStructuredLogger structuredLogger)
+        IStructuredLogger structuredLogger,
+        IConfiguration configuration)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _structuredLogger = structuredLogger;
+        _quoteStore = SqlOnOffRampQuoteStore.TryCreate(configuration, logger);
+        if (_quoteStore is null)
+        {
+            _logger.LogWarning("No Fabric SQL connection string configured — On/Off-Ramp quotes fall back to in-memory storage (not durable across requests)");
+        }
         SeedReferenceData();
     }
 
@@ -75,7 +92,7 @@ public class OnOffRampService : IOnOffRampService
 
     // ----------------- On-Ramp -----------------
 
-    public Task<OnRampQuote> GetOnRampQuoteAsync(OnRampQuoteRequest request)
+    public async Task<OnRampQuote> GetOnRampQuoteAsync(OnRampQuoteRequest request)
     {
         var rate = GetRate(request.FiatCurrency, request.CryptoAsset);
         var method = _methods.FirstOrDefault(m => m.MethodId == request.PaymentMethod || m.Type == request.PaymentMethod)
@@ -88,10 +105,20 @@ public class OnOffRampService : IOnOffRampService
         var cryptoAmount = netFiat / rate;
         var quoteId = $"ONRAMP-QT-{Guid.NewGuid():N}";
         var expires = DateTime.UtcNow.AddSeconds(60);
-        _onRampQuotes[quoteId] = new OnRampQuoteInternal(quoteId, request.FiatCurrency, request.FiatAmount,
+        var internalQuote = new OnRampQuoteInternal(quoteId, request.FiatCurrency, request.FiatAmount,
             request.CryptoAsset, decimal.Round(cryptoAmount, 8), rate, fee, expires, method.MethodId, false);
-        return Task.FromResult(new OnRampQuote(quoteId, request.FiatAmount, request.FiatCurrency,
-            decimal.Round(cryptoAmount, 8), request.CryptoAsset, rate, fee, request.FiatAmount, expires));
+        if (_quoteStore is not null)
+        {
+            // Durable path: quote survives across requests and instances.
+            await _quoteStore.SaveQuoteAsync(quoteId, "ONRAMP",
+                JsonSerializer.Serialize(internalQuote, QuoteJsonOptions), expires);
+        }
+        else
+        {
+            _onRampQuotes[quoteId] = internalQuote;
+        }
+        return new OnRampQuote(quoteId, request.FiatAmount, request.FiatCurrency,
+            decimal.Round(cryptoAmount, 8), request.CryptoAsset, rate, fee, request.FiatAmount, expires);
     }
 
     public async Task<OnRampResult> ExecuteOnRampAsync(OnRampRequest request)
@@ -106,20 +133,39 @@ public class OnOffRampService : IOnOffRampService
         // the per-user UserLimits object; the CAS then commits the quote,
         // and a failed CAS reverts the limit update to keep the aggregate
         // consistent.
+        //
+        // W26: when the durable SqlOnOffRampQuoteStore is configured the quote
+        // is loaded from SQL, pre-validated, limit-checked, then consumed
+        // atomically (single UPDATE ... WHERE used=0 AND unexpired) so the
+        // quote survives across requests/instances and cannot be redeemed
+        // twice. Otherwise the original in-memory CAS path is used.
         OnRampQuoteInternal q;
         var userLimits = GetOrCreateLimits(request.UserId);
-        while (true)
+
+        if (_quoteStore is not null)
         {
-            if (!_onRampQuotes.TryGetValue(request.QuoteId, out q!))
+            SqlOnOffRampQuoteStore.QuoteSnapshot? snapshot;
+            try
+            {
+                snapshot = await _quoteStore.PeekQuoteAsync(request.QuoteId, "ONRAMP");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "On-ramp quote store unavailable for {QuoteId}", request.QuoteId);
+                return new OnRampResult(false, null, "Rejected", null, "Quote store unavailable");
+            }
+            if (snapshot is null)
                 return new OnRampResult(false, null, "Rejected", null, "Quote not found");
-            if (q.Used) return new OnRampResult(false, null, "Rejected", null, "Quote already used");
-            if (DateTime.UtcNow > q.ExpiresAt) return new OnRampResult(false, null, "Rejected", null, "Quote expired");
+            if (snapshot.Used)
+                return new OnRampResult(false, null, "Rejected", null, "Quote already used");
+            if (DateTime.UtcNow > snapshot.ExpiresAtUtc)
+                return new OnRampResult(false, null, "Rejected", null, "Quote expired");
+
+            q = JsonSerializer.Deserialize<OnRampQuoteInternal>(snapshot.Payload, QuoteJsonOptions)
+                ?? throw new InvalidOperationException($"On-ramp quote {request.QuoteId} payload could not be deserialized");
             if (q.FiatAmount > userLimits.PerTransactionLimit)
                 return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
 
-            // Atomic check-and-update of the user aggregate. The CAS on the
-            // quote below may still fail (another thread committed the same
-            // QuoteId); in that case we roll the aggregate back before retry.
             lock (userLimits)
             {
                 if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
@@ -130,15 +176,69 @@ public class OnOffRampService : IOnOffRampService
                 userLimits.MonthlyUsed += q.FiatAmount;
             }
 
-            if (_onRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
-                break;
-
-            // CAS lost — another thread committed this QuoteId. Revert the
-            // aggregate to avoid double-counting and retry from the top.
-            lock (userLimits)
+            SqlOnOffRampQuoteStore.ConsumedQuote? consumed;
+            try
             {
-                userLimits.DailyUsed -= q.FiatAmount;
-                userLimits.MonthlyUsed -= q.FiatAmount;
+                consumed = await _quoteStore.TryConsumeQuoteAsync(request.QuoteId, "ONRAMP");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "On-ramp quote consume failed for {QuoteId}", request.QuoteId);
+                lock (userLimits)
+                {
+                    userLimits.DailyUsed -= q.FiatAmount;
+                    userLimits.MonthlyUsed -= q.FiatAmount;
+                }
+                return new OnRampResult(false, null, "Rejected", null, "Quote store unavailable");
+            }
+
+            if (consumed is null || consumed.Payload.StartsWith("__QUOTE_FAILURE__:", StringComparison.Ordinal))
+            {
+                var reason = consumed?.Payload.StartsWith("__QUOTE_FAILURE__:", StringComparison.Ordinal) == true
+                    ? consumed.Payload["__QUOTE_FAILURE__:".Length..]
+                    : "Quote already used";
+                lock (userLimits)
+                {
+                    userLimits.DailyUsed -= q.FiatAmount;
+                    userLimits.MonthlyUsed -= q.FiatAmount;
+                }
+                return new OnRampResult(false, null, "Rejected", null, reason);
+            }
+        }
+        else
+        {
+            while (true)
+            {
+                if (!_onRampQuotes.TryGetValue(request.QuoteId, out q!))
+                    return new OnRampResult(false, null, "Rejected", null, "Quote not found");
+                if (q.Used) return new OnRampResult(false, null, "Rejected", null, "Quote already used");
+                if (DateTime.UtcNow > q.ExpiresAt) return new OnRampResult(false, null, "Rejected", null, "Quote expired");
+                if (q.FiatAmount > userLimits.PerTransactionLimit)
+                    return new OnRampResult(false, null, "Rejected", null, "Exceeds per-transaction limit");
+
+                // Atomic check-and-update of the user aggregate. The CAS on the
+                // quote below may still fail (another thread committed the same
+                // QuoteId); in that case we roll the aggregate back before retry.
+                lock (userLimits)
+                {
+                    if (userLimits.DailyUsed + q.FiatAmount > userLimits.DailyLimit)
+                        return new OnRampResult(false, null, "Rejected", null, "Exceeds daily limit");
+                    if (userLimits.MonthlyUsed + q.FiatAmount > userLimits.MonthlyLimit)
+                        return new OnRampResult(false, null, "Rejected", null, "Exceeds monthly limit");
+                    userLimits.DailyUsed += q.FiatAmount;
+                    userLimits.MonthlyUsed += q.FiatAmount;
+                }
+
+                if (_onRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
+                    break;
+
+                // CAS lost — another thread committed this QuoteId. Revert the
+                // aggregate to avoid double-counting and retry from the top.
+                lock (userLimits)
+                {
+                    userLimits.DailyUsed -= q.FiatAmount;
+                    userLimits.MonthlyUsed -= q.FiatAmount;
+                }
             }
         }
 
@@ -170,7 +270,7 @@ public class OnOffRampService : IOnOffRampService
 
     // ----------------- Off-Ramp -----------------
 
-    public Task<OffRampQuote> GetOffRampQuoteAsync(OffRampQuoteRequest request)
+    public async Task<OffRampQuote> GetOffRampQuoteAsync(OffRampQuoteRequest request)
     {
         var rate = GetRate(request.FiatCurrency, request.CryptoAsset);
         var method = _methods.FirstOrDefault(m => m.MethodId == request.PayoutMethod || m.Type == request.PayoutMethod)
@@ -180,24 +280,80 @@ public class OnOffRampService : IOnOffRampService
         var netFiat = grossFiat - fee;
         var quoteId = $"OFFRAMP-QT-{Guid.NewGuid():N}";
         var expires = DateTime.UtcNow.AddSeconds(60);
-        _offRampQuotes[quoteId] = new OffRampQuoteInternal(quoteId, request.CryptoAsset, request.CryptoAmount,
+        var internalQuote = new OffRampQuoteInternal(quoteId, request.CryptoAsset, request.CryptoAmount,
             request.FiatCurrency, decimal.Round(netFiat, 2), rate, fee, expires, method.MethodId, false);
-        return Task.FromResult(new OffRampQuote(quoteId, request.CryptoAmount, request.CryptoAsset,
-            decimal.Round(grossFiat, 2), request.FiatCurrency, rate, fee, decimal.Round(netFiat, 2), expires));
+        if (_quoteStore is not null)
+        {
+            await _quoteStore.SaveQuoteAsync(quoteId, "OFFRAMP",
+                JsonSerializer.Serialize(internalQuote, QuoteJsonOptions), expires);
+        }
+        else
+        {
+            _offRampQuotes[quoteId] = internalQuote;
+        }
+        return new OffRampQuote(quoteId, request.CryptoAmount, request.CryptoAsset,
+            decimal.Round(grossFiat, 2), request.FiatCurrency, rate, fee, decimal.Round(netFiat, 2), expires);
     }
 
     public async Task<OffRampResult> ExecuteOffRampAsync(OffRampRequest request)
     {
-        // CAS loop to atomically transition the quote to Used=true.
+        // W26: durable path consumes the quote atomically in SQL when the
+        // quote store is configured; otherwise the in-memory CAS path applies.
         OffRampQuoteInternal q;
-        while (true)
+
+        if (_quoteStore is not null)
         {
-            if (!_offRampQuotes.TryGetValue(request.QuoteId, out q!))
+            SqlOnOffRampQuoteStore.QuoteSnapshot? snapshot;
+            try
+            {
+                snapshot = await _quoteStore.PeekQuoteAsync(request.QuoteId, "OFFRAMP");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Off-ramp quote store unavailable for {QuoteId}", request.QuoteId);
+                return new OffRampResult(false, null, "Rejected", null, "Quote store unavailable");
+            }
+            if (snapshot is null)
                 return new OffRampResult(false, null, "Rejected", null, "Quote not found");
-            if (q.Used) return new OffRampResult(false, null, "Rejected", null, "Quote already used");
-            if (DateTime.UtcNow > q.ExpiresAt) return new OffRampResult(false, null, "Rejected", null, "Quote expired");
-            if (_offRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
-                break;
+            if (snapshot.Used)
+                return new OffRampResult(false, null, "Rejected", null, "Quote already used");
+            if (DateTime.UtcNow > snapshot.ExpiresAtUtc)
+                return new OffRampResult(false, null, "Rejected", null, "Quote expired");
+
+            q = JsonSerializer.Deserialize<OffRampQuoteInternal>(snapshot.Payload, QuoteJsonOptions)
+                ?? throw new InvalidOperationException($"Off-ramp quote {request.QuoteId} payload could not be deserialized");
+
+            SqlOnOffRampQuoteStore.ConsumedQuote? consumed;
+            try
+            {
+                consumed = await _quoteStore.TryConsumeQuoteAsync(request.QuoteId, "OFFRAMP");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Off-ramp quote consume failed for {QuoteId}", request.QuoteId);
+                return new OffRampResult(false, null, "Rejected", null, "Quote store unavailable");
+            }
+
+            if (consumed is null || consumed.Payload.StartsWith("__QUOTE_FAILURE__:", StringComparison.Ordinal))
+            {
+                var reason = consumed?.Payload.StartsWith("__QUOTE_FAILURE__:", StringComparison.Ordinal) == true
+                    ? consumed.Payload["__QUOTE_FAILURE__:".Length..]
+                    : "Quote already used";
+                return new OffRampResult(false, null, "Rejected", null, reason);
+            }
+        }
+        else
+        {
+            // CAS loop to atomically transition the quote to Used=true.
+            while (true)
+            {
+                if (!_offRampQuotes.TryGetValue(request.QuoteId, out q!))
+                    return new OffRampResult(false, null, "Rejected", null, "Quote not found");
+                if (q.Used) return new OffRampResult(false, null, "Rejected", null, "Quote already used");
+                if (DateTime.UtcNow > q.ExpiresAt) return new OffRampResult(false, null, "Rejected", null, "Quote expired");
+                if (_offRampQuotes.TryUpdate(request.QuoteId, q with { Used = true }, q))
+                    break;
+            }
         }
         var orderId = $"OFFRAMP-ORD-{Guid.NewGuid():N}";
         _offRampOrders[orderId] = new OffRampOrderInternal(orderId, request.UserId, q, "Processing",
@@ -497,10 +653,11 @@ public class OnOffRampService : IOnOffRampService
 
     private void SeedRate(string fiat, string crypto, decimal rate) => _rates[$"{fiat}/{crypto}"] = rate;
 
-    // Internal state records
-    private record OnRampQuoteInternal(string Id, string FiatCurrency, decimal FiatAmount, string CryptoAsset,
+    // Internal state records — internal (not private) so System.Text.Json can
+    // round-trip them for the durable SQL quote store payloads.
+    internal record OnRampQuoteInternal(string Id, string FiatCurrency, decimal FiatAmount, string CryptoAsset,
         decimal CryptoAmount, decimal Rate, decimal Fee, DateTime ExpiresAt, string PaymentMethodId, bool Used);
-    private record OffRampQuoteInternal(string Id, string CryptoAsset, decimal CryptoAmount, string FiatCurrency,
+    internal record OffRampQuoteInternal(string Id, string CryptoAsset, decimal CryptoAmount, string FiatCurrency,
         decimal FiatAmount, decimal Rate, decimal Fee, DateTime ExpiresAt, string PayoutMethodId, bool Used);
     private record OnRampOrderInternal(string Id, string UserId, OnRampQuoteInternal Quote, string Status,
         string? TxHash, DateTime CreatedAt, DateTime? CompletedAt, string? FailureReason, string DestinationWallet);

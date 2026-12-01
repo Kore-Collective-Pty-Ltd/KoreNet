@@ -3,7 +3,7 @@ name: Worker Swarm
 description: Run bounded parallel KoreNet build, test, diagnostic, and evidence tasks in shadow mode. Use for decomposed workloads that benefit from isolated stateless workers.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'edit', 'search', 'agent', 'coordinator-mcp/*', 'github-mcp/*', 'testing-mcp/*', 'eventbus-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'edit', 'search', 'agent', 'coordinator-mcp/*', 'github-mcp/github_getRepo', 'github-mcp/github_listPullRequests', 'github-mcp/github_listIssues', 'github-mcp/github_listWorkflowRuns', 'testing-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

@@ -1,3 +1,4 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -15,19 +16,27 @@ builder.Services.Configure<SAPaymentVisibilityConfig>(
 var config = builder.Configuration.GetSection(SAPaymentVisibilityConfig.SectionName)
     .Get<SAPaymentVisibilityConfig>() ?? new SAPaymentVisibilityConfig();
 
-var connectionString = config.DatabaseConnectionString;
+// SA Payment Visibility persistence — all data access via the shared Fabric
+// data layer (SQL Server). SAPaymentVisibilityDbContext is the module's facade
+// over FabricDbContext; its API surface is preserved for services and the
+// design-time factory. FabricDb is the canonical connection; the module's
+// historical SAPaymentVisibility-specific keys remain as overrides/fallbacks.
+var connectionString = DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration);
+if (string.IsNullOrEmpty(connectionString))
+    connectionString = config.DatabaseConnectionString;
 if (string.IsNullOrEmpty(connectionString))
     connectionString = builder.Configuration.GetConnectionString("SAPaymentVisibility");
 
 if (string.IsNullOrEmpty(connectionString))
-    throw new InvalidOperationException("Database connection string is required. Configure SAPaymentVisibility:DatabaseConnectionString or ConnectionStrings:SAPaymentVisibility.");
+    throw new InvalidOperationException("Database connection string is required. Configure ConnectionStrings:FabricDb (or FABRIC_DB_CONNECTION_STRING), or SAPaymentVisibility:DatabaseConnectionString / ConnectionStrings:SAPaymentVisibility.");
 
+builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
     options
-        .UseNpgsql(connectionString, npgsql =>
+        .UseSqlServer(connectionString, sql =>
         {
-            npgsql.EnableRetryOnFailure(3);
-            npgsql.CommandTimeout(30);
+            sql.EnableRetryOnFailure(3);
+            sql.CommandTimeout(30);
         })
         .AddInterceptors(new UpdatedAtInterceptor()));
 

@@ -49,8 +49,8 @@ internal static class SettlementTruthProductionGuard
             Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING"),
             Environment.GetEnvironmentVariable("RABBITMQ_CONNECTIONSTRING"),
             Environment.GetEnvironmentVariable("RABBITMQ_URL"),
-            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRES_URL")
+            Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("KORENET_SQL_URL")
         };
 
         foreach (var candidate in candidates)

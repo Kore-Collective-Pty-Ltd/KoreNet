@@ -224,7 +224,6 @@ namespace KoreNet.API.Controllers
             }));
         }
         [HttpPost("audit-passport/issue")]
-        [AllowAnonymous]
         public async Task<IActionResult> IssueAuditPassport([FromBody] UnifyAuditPassportRequest? request, CancellationToken ct = default)
         {
             try

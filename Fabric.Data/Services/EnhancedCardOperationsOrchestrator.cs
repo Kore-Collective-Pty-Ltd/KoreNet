@@ -550,7 +550,7 @@ namespace Fabric.Data.Services
                     Currency = currency,
                     SettlementType = "T0_IMMEDIATE",
                     SettlementId = settlementId,
-                    SettlementStatus = "SETTLED",
+                    SettlementStatus = "INTERNAL_SETTLED",
                     Reference = $"Card repair load - {DateTime.UtcNow:yyyyMMddHHmmss}",
                     TransactionStatus = "APPROVED",
                     AmlCheckPassed = true,

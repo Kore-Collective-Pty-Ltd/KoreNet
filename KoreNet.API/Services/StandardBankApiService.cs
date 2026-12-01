@@ -269,6 +269,17 @@ public class StandardBankApiService : IStandardBankApiService
         {
             request.Headers.TryAddWithoutValidation("X-KoreNet-Topology-Trust-Ref", trustReference);
         }
+
+        var cfId = StandardBankApiCredentialResolver.ResolveCfAccessClientId(_configuration);
+        var cfSecret = StandardBankApiCredentialResolver.ResolveCfAccessClientSecret(_configuration);
+        if (!string.IsNullOrWhiteSpace(cfId))
+        {
+            request.Headers.TryAddWithoutValidation("CF-Access-Client-Id", cfId);
+        }
+        if (!string.IsNullOrWhiteSpace(cfSecret))
+        {
+            request.Headers.TryAddWithoutValidation("CF-Access-Client-Secret", cfSecret);
+        }
     }
 
     private string? ResolveRailSetting(StandardBankRail rail, string setting)

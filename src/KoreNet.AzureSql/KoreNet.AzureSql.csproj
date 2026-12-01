@@ -37,6 +37,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Canonical 77-entry capability catalogue (EndState/OmegaCapabilityCatalogue)
+         is the single source of truth for registry seeding. -->
+    <ProjectReference Include="..\..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="KoreNet.AzureSql.Tests" />
   </ItemGroup>
 </Project>

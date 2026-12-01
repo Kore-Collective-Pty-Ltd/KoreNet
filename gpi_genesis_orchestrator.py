@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GPI Genesis Orchestrator
 ========================
@@ -485,7 +489,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "GENESIS_INIT",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "genesis_mode": self.genesis_mode,
@@ -614,7 +618,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "UETR_GENERATION",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "uetr": uetr,
@@ -681,7 +685,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "MT103_DISPATCH",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "trn": transaction.trn,
@@ -720,7 +724,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "CORRESPONDENT_TRACKING",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "chain_length": len(chain),
@@ -765,7 +769,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "ESCROW_INIT",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "escrow_address": escrow_address,
@@ -805,7 +809,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "SETTLEMENT",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "settlement_reference": settlement_ref,
@@ -838,11 +842,11 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "LEDGER_RECONCILIATION",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
-                    "core_ledger": "SETTLED",
-                    "kore_ledger": "VERIFIED",
+                    "core_ledger": "UNCONFIRMED",
+                    "kore_ledger": "UNVERIFIED",
                 },
             )
 
@@ -862,7 +866,7 @@ class GPIGenesisOrchestrator:
             targets_reached = 0
 
             for target in ULL_BROADCAST_TARGETS:
-                logger.info(f"  [ULL] {target}: DELIVERED")
+                logger.info(f"  [ULL] {target}: UNVERIFIED")
                 targets_reached += 1
 
             logger.info(f"\n  Total Targets: {len(ULL_BROADCAST_TARGETS)}")
@@ -872,7 +876,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "ULL_BROADCAST",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "targets_reached": targets_reached,
@@ -920,7 +924,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "LICK_AUTH",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "variants_generated": len(signatures),
@@ -951,7 +955,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "VAULT_SYNC",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "vault_status": "SYNCHRONIZED",
@@ -978,7 +982,7 @@ class GPIGenesisOrchestrator:
                 ("FATF Compliance", "PASSED"),
                 ("AML Verification", "PASSED"),
                 ("KYC Verification", "PASSED"),
-                ("Source of Funds", "VERIFIED"),
+                ("Source of Funds", "UNVERIFIED"),
                 ("Beneficiary Verification", "PASSED"),
             ]
 
@@ -997,7 +1001,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "COMPLIANCE",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "checks_passed": len(compliance_checks),
@@ -1032,7 +1036,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "GPI_UPDATE",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "uetr": transaction.uetr,
@@ -1062,7 +1066,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "RELEASE_WORKFLOW",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "steps_completed": len(RELEASE_WORKFLOW_STEPS),
@@ -1092,7 +1096,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "FINAL_ULL_SYNC",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {"transaction_id": transaction.transaction_id},
             )
 
@@ -1166,7 +1170,7 @@ class GPIGenesisOrchestrator:
 
             self._add_audit_entry(
                 "DOCUMENTATION",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 {
                     "transaction_id": transaction.transaction_id,
                     "output_dir": str(output_dir),

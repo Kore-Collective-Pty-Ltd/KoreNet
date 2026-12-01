@@ -1,4 +1,4 @@
-﻿{
+{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
   "version": "90.0.0",
@@ -11,11 +11,11 @@
   },
   "name": {
     "short": "Sniff Sniff",
-    "full": "Sniff Sniff - Anomaly Detection and Forensic Review"
+    "full": "Sniff Sniff - Anomaly Detection and Compliance Review"
   },
   "description": {
-    "short": "Anomaly sniffing, pattern detection, and forensic review.",
-    "full": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent review without proactive defensive tooling."
+    "short": "Anomaly sniffing, pattern detection, and compliance review.",
+    "full": "Sniff Sniff detects anomalies in payment and settlement streams, flags anomalous signals, and routes compliance-adjacent review without proactive defensive tooling."
   },
   "icons": {
     "color": "color.png",

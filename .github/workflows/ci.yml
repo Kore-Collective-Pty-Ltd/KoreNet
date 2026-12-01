@@ -56,6 +56,35 @@ jobs:
           git fetch origin "${BASE_REF}"
           pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
 
+      - name: Pre-commit formatter patch diagnostics (read-only)
+        if: failure()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import difflib
+          import json
+          import subprocess
+          from pathlib import Path
+
+          # Emit exact formatter changes for modified tracked Python files only.
+          # Never print environment values, credentials or unrelated files.
+          paths = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "--", "*.py"]
+          ).decode("utf-8").split("\0")
+          for path in filter(None, paths):
+              previous = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
+              current = Path(path).read_text(encoding="utf-8")
+              before = previous.splitlines(keepends=True)
+              after = current.splitlines(keepends=True)
+              for op, a, b, c, d in difflib.SequenceMatcher(
+                      None, before, after, autojunk=False).get_opcodes():
+                  if op != "equal":
+                      print("GENPATCH " + json.dumps({
+                          "path": path, "start": a, "end": b,
+                          "text": "".join(after[c:d]),
+                      }, ensure_ascii=True, separators=(",", ":")))
+          PY
+
   register-audit:
     name: Register Audit
     runs-on: ubuntu-latest
@@ -161,6 +190,24 @@ jobs:
         python-version: [ '3.10', '3.11', '3.12' ]
 
     steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          # The full checkout (~150k files, incl. the .wave*-ctx snapshots) plus
+          # pip dependencies (PyMuPDF 2.x pulls onnxruntime/pymupdf4llm) plus
+          # pytest output exhausts the stock 14GB runner disk: the suite dies
+          # with ENOSPC mid-run, surfaced as a dead runner — step never
+          # completes, logs BlobNotFound, no pytest-report artifact, and
+          # fail-fast cancels whichever matrix legs are still running (which
+          # is why "Test (Python 3.10)" was the visible failure). Same fix as
+          # the korenet-api Test Suite job (5d3fcb10) and runbook-executor
+          # image build. ~30GB recovered.
+          df -h / || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/dotnet 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+          df -h / || true
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -234,7 +281,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 || true
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
@@ -323,6 +370,10 @@ jobs:
             context: services/ncd-portal
             dockerfile: services/ncd-portal/Dockerfile
             image: ncd-portal
+          - service: wise-portal
+            context: .
+            dockerfile: services/wise-portal/Dockerfile
+            image: wise-portal
           - service: korenet-api
             context: .
             dockerfile: KoreNet.API/Dockerfile
@@ -465,7 +516,7 @@ jobs:
             dockerfile: services/sentinel-krpt-api/Dockerfile
             image: sentinel-krpt-api
           - service: sentinel-omniview
-            context: services/sentinel-omniview
+            context: .
             dockerfile: services/sentinel-omniview/Dockerfile
             image: sentinel-omniview
           - service: external-integrations
@@ -1408,6 +1459,18 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Python (sentinel-omniview snapshot)
+        if: matrix.service == 'sentinel-omniview'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate SuperNode command-center snapshot
+        if: matrix.service == 'sentinel-omniview'
+        run: |
+          pip install "pyyaml>=6.0"
+          python Scripts/build_supernode_command_center.py --source-revision "${{ github.sha }}"
 
       - name: Build and push ${{ matrix.service }} to ACR
         run: |

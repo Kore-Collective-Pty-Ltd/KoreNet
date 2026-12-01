@@ -278,7 +278,7 @@ def test_real_lick_tampering_fails_even_when_digest_is_recomputed():
     assert "SIGNATURE_NOT_VERIFIED" in result["findings"][0]["reasons"]
 
 
-@pytest.mark.parametrize("key", [b"", None, "not-key-bytes", secrets.token_bytes(16)])
+@pytest.mark.parametrize("key", [b"", None, "not-key-bytes", bytes(range(16))])
 def test_lick_adapter_rejects_missing_or_weak_keys(key):
     receipt = evidence()[0]
     adapter = LickReceiptVerifier(lambda tenant: key)

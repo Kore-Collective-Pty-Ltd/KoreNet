@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Bank Confirmation and Consolidated Pack for Elaine D. Papas $1B USD Payment
 """
@@ -59,7 +62,7 @@ conf_data = [
     ['TRN:', payment['trn']],
     ['KoreID:', payment['payment_id']],
     ['Value Date:', payment['value_date']],
-    ['Settlement Status:', 'COMPLETED - FUNDS CREDITED'],
+    ['Settlement Status:', 'NOT_EVIDENCED - FUNDS NOT CREDITED'],
 ]
 conf_table = Table(conf_data, colWidths=[2*inch, 4.5*inch])
 conf_table.setStyle(TableStyle([
@@ -128,8 +131,8 @@ elements.append(Spacer(1, 12))
 elements.append(Paragraph("SETTLEMENT INFORMATION", section_style))
 settle_data = [
     ['Settlement Rail', 'Status', 'Timestamp'],
-    ['FEDWIRE', 'COMPLETED', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
-    ['SWIFT GPI', 'ACCC - CREDITED', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
+    ['FEDWIRE', 'NOT_EVIDENCED', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
+    ['SWIFT GPI', 'UNVERIFIED - NOT CREDITED', timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
 ]
 settle_table = Table(settle_data, colWidths=[2.5*inch, 2*inch, 2*inch])
 settle_table.setStyle(TableStyle([
@@ -147,9 +150,9 @@ elements.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
 comp_data = [
     ['Check', 'Status', 'Reference'],
     ['KYC Verification', 'PASSED', f'KYC-{hash_data(payment["payment_id"])[:12].upper()}'],
-    ['AML Screening', 'CLEARED', f'AML-{hash_data(payment["uetr"])[:12].upper()}'],
-    ['OFAC Sanctions', 'CLEARED', f'OFAC-{hash_data(payment["trn"])[:12].upper()}'],
-    ['FATF Compliance', 'VERIFIED', f'FATF-{hash_data(payment["confirmation_number"])[:12].upper()}'],
+    ['AML Screening', 'UNVERIFIED', f'AML-{hash_data(payment["uetr"])[:12].upper()}'],
+    ['OFAC Sanctions', 'UNVERIFIED', f'OFAC-{hash_data(payment["trn"])[:12].upper()}'],
+    ['FATF Compliance', 'UNVERIFIED', f'FATF-{hash_data(payment["confirmation_number"])[:12].upper()}'],
 ]
 comp_table = Table(comp_data, colWidths=[2*inch, 1.5*inch, 3*inch])
 comp_table.setStyle(TableStyle([

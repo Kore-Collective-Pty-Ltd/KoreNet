@@ -78,6 +78,11 @@ affinity:
             - gbcc
         topologyKey: kubernetes.io/hostname
 env:
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -280,6 +285,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 envFrom:
 - configMapRef:
     name: gbcc-config

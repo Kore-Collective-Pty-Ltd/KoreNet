@@ -4,7 +4,7 @@ using KoreOps.Module.Services;
 using Common.Fabric.Messaging;
 using KoreNet.Messaging.Extensions;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Npgsql;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,10 +29,10 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var postgresConnectionString = KoreOpsPostgres.Resolve(builder.Configuration);
+var sqlConnectionString = KoreOpsStore.Resolve(builder.Configuration);
 KoreOpsEncryptionConfiguration.Validate(builder.Configuration);
-builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(postgresConnectionString));
-builder.Services.AddHealthChecks().AddCheck<KoreOpsPostgresHealthCheck>("azure-postgres", tags: new[] { "ready" });
+builder.Services.AddSingleton(_ => new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sqlConnectionString));
+builder.Services.AddHealthChecks().AddCheck<KoreOpsHealthCheck>("azure-sql", tags: new[] { "ready" });
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 

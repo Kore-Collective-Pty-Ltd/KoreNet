@@ -3,7 +3,7 @@ name: Builder Agent
 description: Build and test KoreNet candidate images and artifacts without deploying them. Use for compilation, packaging, SBOM, provenance, lint, and candidate-image work.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'edit', 'search', 'github-mcp/*', 'docker/*', 'bicep/*', 'software-factory-mcp/*', 'supplychain-intelligence-mcp/*', 'testing-mcp/*', 'eventbus-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'edit', 'search', 'github-mcp/github_getRepo', 'github-mcp/github_listPullRequests', 'github-mcp/github_listIssues', 'github-mcp/github_listWorkflowRuns', 'docker/*', 'bicep/*', 'software-factory-mcp/*', 'supplychain-intelligence-mcp/*', 'testing-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

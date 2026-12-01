@@ -5,8 +5,12 @@ metadata:
   name: koreops-readonly
   namespace: korenet-copilot
   labels: {app: koreops-readonly}
+  annotations:
+    # HELM-SCALE: stateless read-only ops API — approved floor 2.
+    korenet.io/approved-replicas: "{{ max 2 (.Values.backend.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: 1
+  replicas: {{ max 2 (.Values.backend.replicaCount | default 2) }}
   progressDeadlineSeconds: 300
   strategy:
     type: RollingUpdate
@@ -96,4 +100,19 @@ spec:
         - podSelector:
             matchLabels: {app: mcp-koreops}
       ports: [{protocol: TCP, port: 8080}]
+---
+# HELM-SCALE: PodDisruptionBudget — approved floor 2, minAvailable 1.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreops-readonly
+  namespace: korenet-copilot
+  labels: {app: koreops-readonly}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ .Values.backend.pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels: {app: koreops-readonly}
 {{- end }}

@@ -1,5 +1,5 @@
 # KoreNet Ledger Watcher - Military Grade v7.7.7
-FROM node:18-alpine
+FROM node:26-alpine
 
 LABEL version="7.7.7"
 LABEL description="KoreNet Military Grade Ledger Watcher v7.7.7"
