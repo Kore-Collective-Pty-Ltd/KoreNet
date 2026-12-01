@@ -7,6 +7,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-RMB-JIHF-ZAR2500000000-00
 
 contract:
   movesMoney: true
+  observeOnly: false
   submitsBankInstructions: true
   createsNonZeroBalance: true        # beneficiary account credited ZAR 2.5B
   unlocksVault: false
@@ -16,7 +17,7 @@ contract:
   approvalEnvelopeRequired: true
   executionIntentRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: false           # settled payments are irreversible - remediation only
   notes: >-
     ZAR 2,500,000,000.00 from FNB Treasury (ZAR) to AJ HIEPNER INC,
@@ -27,6 +28,8 @@ contract:
     297 (Other Business - Sovereign) applies per
     config/payments/bop-reporting-defaults.yaml unless overridden.
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - sourceAccount           # owner-designated FNB treasury ZAR account

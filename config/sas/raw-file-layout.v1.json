@@ -1,0 +1,50 @@
+{
+  "layoutId": "korenet.sas.raw-file",
+  "version": "1.0.0",
+  "status": "UNCONFIRMED",
+  "providerConfirmed": false,
+  "providerConfirmationRef": null,
+  "note": "KoreNet-proposed fixed-width layout. It is NOT the SAS provider's published specification. Live RAW production and SFTP submission refuse to run until the provider confirms (or supplies) the layout, status is set to CONFIRMED, providerConfirmed is true and providerConfirmationRef cites the provider document. Draft output is stamped synthetic=true.",
+  "encoding": "ascii",
+  "lineTerminator": "\r\n",
+  "recordLength": 250,
+  "currency": {
+    "code": "ZAR",
+    "minorUnitExponent": 2
+  },
+  "fileNamePattern": "KORENET_SAS_{batchReference}_{valueDate}.RAW",
+  "records": {
+    "header": [
+      { "name": "recordType", "length": 1, "type": "A", "value": "H" },
+      { "name": "senderId", "length": 20, "type": "A", "key": "senderId" },
+      { "name": "batchReference", "length": 20, "type": "A", "key": "batchReference" },
+      { "name": "valueDate", "length": 8, "type": "N", "key": "valueDate" },
+      { "name": "currency", "length": 3, "type": "A", "key": "currency" },
+      { "name": "filler", "length": 198, "type": "A", "value": "" }
+    ],
+    "detail": [
+      { "name": "recordType", "length": 1, "type": "A", "value": "D" },
+      { "name": "sequence", "length": 6, "type": "N", "key": "sequence" },
+      { "name": "txid", "length": 35, "type": "A", "key": "txid" },
+      { "name": "debtorAccount", "length": 34, "type": "A", "key": "debtorAccount" },
+      { "name": "beneficiaryAccount", "length": 34, "type": "A", "key": "beneficiaryAccount" },
+      { "name": "beneficiaryBranchCode", "length": 11, "type": "A", "key": "beneficiaryBranchCode" },
+      { "name": "beneficiaryName", "length": 35, "type": "A", "key": "beneficiaryName" },
+      { "name": "amountMinor", "length": 18, "type": "N", "key": "amountMinor" },
+      { "name": "reference", "length": 35, "type": "A", "key": "reference" },
+      { "name": "filler", "length": 41, "type": "A", "value": "" }
+    ],
+    "trailer": [
+      { "name": "recordType", "length": 1, "type": "A", "value": "T" },
+      { "name": "recordCount", "length": 6, "type": "N", "key": "recordCount" },
+      { "name": "controlSumMinor", "length": 18, "type": "N", "key": "controlSumMinor" },
+      { "name": "filler", "length": 225, "type": "A", "value": "" }
+    ]
+  },
+  "acknowledgement": {
+    "status": "UNCONFIRMED",
+    "inboundPatterns": ["*.ACK", "*.NAK", "*.RSP", "*.STATUS"],
+    "note": "SAS acknowledgement naming and status vocabulary are not yet provided. Until status is CONFIRMED with a statusMap, ack files are collected and hashed but never interpreted as RECEIVED / VALIDATED / PROCESSED.",
+    "statusMap": {}
+  }
+}
