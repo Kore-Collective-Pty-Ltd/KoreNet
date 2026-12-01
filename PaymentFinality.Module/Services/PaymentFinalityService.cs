@@ -238,6 +238,25 @@ namespace PaymentFinality.Module.Services
 
         public async Task<PaymentFinalityResult> RecordGLPostingAsync(string koreId, GLPostingEvent eventData, CancellationToken cancellationToken = default)
         {
+            // gl_posted asserts the payment hit the general ledger. As with
+            // BankBridgeController.ForcePosting, refuse (fail closed) when the
+            // posting carries no bank-side evidence reference - posting to the
+            // GL on our say-so alone is the defect the GL-posting guard stops.
+            var evidenceRef = eventData?.Evidence;
+            if (evidenceRef is null || evidenceRef.Count == 0)
+            {
+                _logger.LogWarning(
+                    "GL posting refused for {KoreId}: no bank evidence reference supplied",
+                    koreId);
+                return new PaymentFinalityResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    ErrorMessage = "GL posting refused: no bank evidence reference (evidenceRef) on the posting event",
+                    ValidationErrors = new List<string> { "GL_POSTING_REQUIRES_BANK_EVIDENCE" }
+                };
+            }
+
             return await TransitionStateAsync(
                 koreId,
                 PaymentFinalityStates.TREASURY_BOOKED,
