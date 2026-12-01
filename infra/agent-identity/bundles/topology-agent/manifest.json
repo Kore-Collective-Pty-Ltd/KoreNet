@@ -1,0 +1,25 @@
+{
+  "agentSlug": "topology-agent",
+  "botId": "7ed257a1-7f6d-4c1d-a0c4-860a188c6331",
+  "displayName": "Topology Agent",
+  "correlationId": "99d37595-209d-490d-b025-ad48b24171b1",
+  "provisionedAt": "2026-11-24T23:24:24.066167+00:00",
+  "lickSignerId": "topology-agent",
+  "lickHmacKeyRef": "agents/topology-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-topology-agent",
+  "mtlsFingerprintSha256": "766D3FFED6EC9216B1B903698989F6F38A987FC33FB70D93A004208DCF819DC9",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "corridor.scored"
+  ]
+}
