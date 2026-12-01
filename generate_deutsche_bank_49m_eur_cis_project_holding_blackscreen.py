@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 BLACK SCREEN - COMPLETE TRANSFER
 EUR 49,000,000.00 Deutsche Bank AG Treasury -> CIS Project Holding AS (DNB Norway)
@@ -82,7 +85,7 @@ def generate_blackscreen():
 
     draw.text((30, y), ">>> COMPLETE TRANSFER - T+0 OMNIFINAL-MX SETTLEMENT <<<", font=font_header, fill=CYAN)
     y += line_h + 5
-    draw.text((30, y), f"  STATUS           : COMPLETED - SETTLED - CREDITED - SPENDABLE", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  STATUS           : NOT_EVIDENCED - UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
     draw.text((30, y), f"  SETTLEMENT TYPE  : T+0 TARGET2 RTGS (OmniFinal-MX)", font=font_body, fill=GREEN)
     y += line_h + section_gap
@@ -163,20 +166,20 @@ def generate_blackscreen():
     y += line_h
     draw.text((30, y), ">>> CUSTOMER VISIBLE FLAGS <<<", font=font_header, fill=YELLOW)
     y += line_h + 3
-    draw.text((30, y), f"  CREDITED              : YES", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  NOT CREDITED              : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  RELEASED              : YES", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  RELEASE_UNCONFIRMED              : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  SPENDABLE             : YES", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  NOT_EVIDENCED             : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  SETTLEMENT CONFIRMED  : YES", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  SETTLEMENT UNCONFIRMED  : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h + section_gap
 
     draw.text((30, y), ">>> APO STATE <<<", font=font_header, fill=YELLOW)
     y += line_h + 3
-    draw.text((30, y), f"  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE", font=font_body, fill=GREEN)
+    draw.text((30, y), f"  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED", font=font_body, fill=GREEN)
     y += line_h
-    draw.text((30, y), f"  CURRENT    : SPENDABLE (FINAL)", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  CURRENT    : NOT_EVIDENCED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h + section_gap
 
     draw.text((30, y), dash_line, font=font_body, fill=GREEN)
@@ -185,7 +188,7 @@ def generate_blackscreen():
     y += line_h + 3
     draw.text((30, y), f"  ESCROW ID  : {ESCROW_ID}", font=font_body, fill=GREEN)
     y += line_h
-    draw.text((30, y), f"  STATUS     : RELEASED - CONCLUDED - TAMPER LOCKED", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  STATUS     : RELEASE_UNCONFIRMED - CONCLUDED - TAMPER LOCKED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
     draw.text((30, y), f"  ANCHOR     : {BLOCKCHAIN_ANCHOR[:40]}...", font=font_body, fill=GREEN)
     y += line_h + section_gap
@@ -226,19 +229,19 @@ def generate_blackscreen():
     y += line_h
     draw.text((30, y), ">>> COMPLIANCE & AUTHENTICATION <<<", font=font_header, fill=CYAN)
     y += line_h + 3
-    draw.text((30, y), f"  KYC/AML          : VERIFIED / CLEARED", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  KYC/AML          : UNVERIFIED / UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  SANCTIONS (OFAC/EU/UN) : CLEARED", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  SANCTIONS (OFAC/EU/UN) : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
     draw.text((30, y), f"  BaFin (DE)       : COMPLIANT", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
     draw.text((30, y), f"  Finanstilsynet (NO) : COMPLIANT", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  ECB (EU)         : APPROVED", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  ECB (EU)         : UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
     draw.text((30, y), f"  FATF             : COMPLIANT", font=font_body, fill=BRIGHT_GREEN)
     y += line_h
-    draw.text((30, y), f"  LICK AUTH        : ALL VARIANTS + ALL UV MODES VERIFIED", font=font_body, fill=BRIGHT_GREEN)
+    draw.text((30, y), f"  LICK AUTH        : ALL VARIANTS + ALL UV MODES UNVERIFIED", font=font_body, fill=BRIGHT_GREEN)
     y += line_h + section_gap
 
     draw.text((30, y), dash_line, font=font_body, fill=GREEN)

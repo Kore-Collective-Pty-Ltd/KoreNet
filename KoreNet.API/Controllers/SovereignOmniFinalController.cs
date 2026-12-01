@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
     /// OmniFinal-MX and sovereign workflow route aliases expected by GFO-36 execution scripts.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class SovereignOmniFinalController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;
@@ -57,7 +57,7 @@ namespace KoreNet.API.Controllers
                 status = "COMPLETED",
                 koreId,
                 uetr,
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
                 sovereignMode = true,
                 timestamp = DateTime.UtcNow,
             });

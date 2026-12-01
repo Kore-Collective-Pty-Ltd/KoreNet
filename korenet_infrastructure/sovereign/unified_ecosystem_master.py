@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Unified ecosystem master orchestrator - LIFE = KoreNet, General Benjii quorum authority."""
 
 from __future__ import annotations
@@ -368,7 +373,7 @@ def run_unified_ecosystem_master(
             report["finishedAt"] = _utcnow()
             return report
 
-    report["status"] = "COMPLETED" if execute else "PROBE_READY"
+    report["status"] = "NOT_EVIDENCED" if execute else "PROBE_READY"
     report["finishedAt"] = _utcnow()
     return report
 

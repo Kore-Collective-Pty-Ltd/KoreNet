@@ -27,7 +27,7 @@ service:
   type: ClusterIP
   http:
     port: 8080
-    targetPort: 8080
+    targetPort: 8081
   grpc:
     port: 50051
     targetPort: 50051
@@ -305,7 +305,7 @@ metrics:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 3
   periodSeconds: 5

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Evidence;
@@ -29,7 +29,7 @@ namespace MLG.AnomalyHunt.Module.Services
 
     public class DetectionOrchestrator : IDetectionOrchestrator
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<DetectionOrchestrator> _logger;
         private readonly MLGAnomalyHuntConfig _config;
         private readonly IIOLTALimboDetector _ioltaDetector;
@@ -38,7 +38,7 @@ namespace MLG.AnomalyHunt.Module.Services
         private readonly ISentinelEventPublisher _sentinelPublisher;
 
         public DetectionOrchestrator(
-            MLGAnomalyHuntDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<DetectionOrchestrator> logger,
             MLGAnomalyHuntConfig config,
             IIOLTALimboDetector ioltaDetector,
@@ -74,7 +74,7 @@ namespace MLG.AnomalyHunt.Module.Services
                             CreatedAt = DateTime.UtcNow
                         };
 
-            _dbContext.DetectionRuns.Add(runEntity);
+            _dbContext.MlgDetectionRuns.Add(runEntity);
             await _dbContext.SaveChangesAsync(ct);
 
             var result = new DetectionRunResult
@@ -99,7 +99,7 @@ namespace MLG.AnomalyHunt.Module.Services
                 {
                     ct.ThrowIfCancellationRequested();
 
-                    var transaction = await _dbContext.Transactions
+                    var transaction = await _dbContext.MlgTransactions
                         .Include(t => t.Account)
                         .FirstOrDefaultAsync(t => t.TransactionId == detection.TransactionId, ct);
 
@@ -121,7 +121,7 @@ namespace MLG.AnomalyHunt.Module.Services
                 {
                     ct.ThrowIfCancellationRequested();
 
-                    var transaction = await _dbContext.Transactions
+                    var transaction = await _dbContext.MlgTransactions
                         .Include(t => t.Account)
                         .FirstOrDefaultAsync(t => t.TransactionId == detection.TransactionId, ct);
 
@@ -222,7 +222,7 @@ namespace MLG.AnomalyHunt.Module.Services
             var bankAsk = await GenerateBankAskAsync(caseEntity, result, ct);
             caseEntity.BankAskJson = JsonSerializer.Serialize(bankAsk);
 
-            _dbContext.Cases.Add(caseEntity);
+            _dbContext.MlgCases.Add(caseEntity);
             await _dbContext.SaveChangesAsync(ct);
 
             foreach (var evt in result.Timeline)
@@ -239,7 +239,7 @@ namespace MLG.AnomalyHunt.Module.Services
                     EventDataJson = evt.EventData != null ? JsonSerializer.Serialize(evt.EventData) : null
                 };
 
-                _dbContext.CaseTimelineEvents.Add(timelineEntity);
+                _dbContext.MlgCaseTimelineEvents.Add(timelineEntity);
             }
 
             await _dbContext.SaveChangesAsync(ct);
@@ -256,7 +256,7 @@ namespace MLG.AnomalyHunt.Module.Services
             DateTime? windowEnd = null,
             CancellationToken ct = default)
         {
-            var query = _dbContext.Cases.AsNoTracking();
+            var query = _dbContext.MlgCases.AsNoTracking();
 
             if (windowStart.HasValue)
                 query = query.Where(c => c.DetectedAt >= windowStart.Value);

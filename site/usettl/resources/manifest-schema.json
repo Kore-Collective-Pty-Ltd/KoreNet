@@ -1,0 +1,19 @@
+{
+  "pairingId": "<required>",
+  "bankNodeId": "<required>",
+  "edgeNodeId": "<required>",
+  "bankTenantId": "<required>",
+  "koreTenantId": "<required>",
+  "trustAnchorId": "<required>",
+  "mandateId": "<required>",
+  "delegationId": "<required>",
+  "pairingCertificate": "<required>",
+  "allowedOperations": "<required>",
+  "allowedMessageTypes": "<required>",
+  "allowedLedgerScopes": "<required>",
+  "allowedSettlementScopes": "<required>",
+  "allowedCommunicationScopes": "<required>",
+  "jurisdiction": "<required>",
+  "issuedAt": "<required>",
+  "expiresAt": "<required>"
+}

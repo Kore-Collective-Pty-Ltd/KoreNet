@@ -43,11 +43,16 @@ permissions:
 jobs:
   migration-tests:
     name: Migration tests
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -57,7 +62,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyodbc
+          pip install pytest psycopg2-binary
 
       - name: Run migration tests
         run: pytest tests/test_orchestrate_migrations.py tests/test_database_bootstrap_migration.py -q

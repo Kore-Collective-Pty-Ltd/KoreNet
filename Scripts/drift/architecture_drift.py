@@ -167,6 +167,12 @@ def _workload_owners(root: Path, report: DriftReport) -> dict[str, set[str]]:
         parts = set(Path(rel).parts)
         if parts & NON_OWNING_PARTS:
             continue
+        # A strategic-merge / kustomize patch amends a workload; it does not own one.
+        # The patch either says so in its filename or lives in a patches directory —
+        # kubectl patch files carry no marker in their name when the directory
+        # already declares what they are.
+        if "patch" in path.name.lower() or parts & {"patch", "patches"}:
+            continue
         text = read_text(path, report, rel)
         if text is None or "kind:" not in text:
             continue

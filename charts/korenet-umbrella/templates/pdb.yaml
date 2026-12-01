@@ -1,0 +1,22 @@
+{{- /* HELM-SCALE: one PodDisruptionBudget per umbrella service.
+       Approved floor 2; minAvailable keeps the service live through drains.
+       Services may override via chartedImages.<svc>.pdbMinAvailable. */ -}}
+{{- range $name, $svc := .Values.global.services.chartedImages }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.global.namespace | default "korenet" }}
+  labels:
+    app: {{ $name }}
+    chart: korenet-umbrella
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (default ($.Values.global.services.defaults.replicaCount | default 2) $svc.replicaCount) }}"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ $svc.pdbMinAvailable | default ($.Values.global.services.defaults.pdbMinAvailable | default 1) }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+{{- end }}

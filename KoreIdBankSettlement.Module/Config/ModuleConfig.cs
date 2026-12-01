@@ -174,18 +174,14 @@ public sealed class ModuleConfig
         var attemptLogConnection =
             configuration.GetConnectionString("KoreNetDb") ??
             configuration.GetConnectionString("FabricDb") ??
-            configuration.GetConnectionString("FabricSqlDb") ??
-            configuration["DB_CONNECTION_STRING"] ??
             configuration["KORENET_SQL_CONNECTION_STRING"] ??
             configuration["AZURE_SQL_CONNECTION_STRING"] ??
-            configuration["FABRIC_DB_CONNECTION_STRING"] ??
-            configuration["AZURE_SQL_CONNECTION_STRING"];
-        var managedAttemptLogConnection = (
-            KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(configuration))
-                ? Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(attemptLogConnection)
-                : Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(attemptLogConnection))
+            configuration["SQL_CONNECTION_STRING"] ??
+            configuration["DB_CONNECTION_STRING"];
+        var managedAttemptLogConnection = Common.Fabric.Configuration.SqlManagedServicePolicy
+            .ValidateOrNull(attemptLogConnection)
             ?? throw new KoreIdSettlementConfigurationException(
-                "A managed database connection is required for forced settlement attempt logging.");
+                "A managed Azure SQL connection is required for forced settlement attempt logging.");
 
         return new ModuleConfig
         {

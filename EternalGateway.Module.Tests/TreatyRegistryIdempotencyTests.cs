@@ -1,6 +1,6 @@
 using Azure.Messaging.ServiceBus;
-using EternalGateway.Module.Data;
 using EternalGateway.Module.Services;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -13,16 +13,16 @@ namespace EternalGateway.Module.Tests;
 /// </summary>
 public sealed class TreatyRegistryIdempotencyTests : IDisposable
 {
-    private readonly EternalGatewayDbContext _db;
+    private readonly FabricDbContext _db;
     private readonly TreatyRegistryService _service;
     private readonly ServiceBusClient _client;
 
     public TreatyRegistryIdempotencyTests()
     {
-        var options = new DbContextOptionsBuilder<EternalGatewayDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase($"treaty-{Guid.NewGuid()}")
             .Options;
-        _db = new EternalGatewayDbContext(options);
+        _db = new FabricDbContext(options);
 
         // Never reachable; TreatyRegistryService catches and logs publish failures.
         _client = new ServiceBusClient(
@@ -33,7 +33,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
             NullLogger<TreatyRegistryService>.Instance);
     }
 
-    private Task<Models.SovereignTreaty> RegisterAsync(
+    private Task<Fabric.Data.Data.Models.SovereignTreaty> RegisterAsync(
         string treatyName = "KoreNet-Sovereign-Accord",
         string partAId = "SOV-ZA",
         string partBId = "SOV-UK",
@@ -52,7 +52,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
         var second = await RegisterAsync();
 
         Assert.Equal(first.TreatyId, second.TreatyId);
-        Assert.Equal(1, await _db.Treaties.CountAsync());
+        Assert.Equal(1, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
         var reversed = await RegisterAsync(partAId: "SOV-UK", partBId: "SOV-ZA");
 
         Assert.Equal(first.TreatyId, reversed.TreatyId);
-        Assert.Equal(1, await _db.Treaties.CountAsync());
+        Assert.Equal(1, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
         var second = await RegisterAsync(scopes: " identity , settlement ");
 
         Assert.Equal(first.TreatyId, second.TreatyId);
-        Assert.Equal(1, await _db.Treaties.CountAsync());
+        Assert.Equal(1, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
             () => RegisterAsync(scopes: "SETTLEMENT,RESERVE_SYNC"));
 
         Assert.Contains("different permitted scopes", error.Message);
-        Assert.Equal(1, await _db.Treaties.CountAsync());
+        Assert.Equal(1, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
         await RegisterAsync(partBId: "SOV-US");
         await RegisterAsync(treatyName: "KoreNet-Reserve-Accord");
 
-        Assert.Equal(3, await _db.Treaties.CountAsync());
+        Assert.Equal(3, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     [Fact]
@@ -106,7 +106,7 @@ public sealed class TreatyRegistryIdempotencyTests : IDisposable
         var replacement = await RegisterAsync();
 
         Assert.NotEqual(original.TreatyId, replacement.TreatyId);
-        Assert.Equal(2, await _db.Treaties.CountAsync());
+        Assert.Equal(2, await _db.EternalGatewayTreaties.CountAsync());
     }
 
     public void Dispose() => _db.Dispose();

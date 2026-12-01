@@ -99,3 +99,132 @@ def test_malformed_json_is_rejected():
 def test_entries_must_be_an_array():
     with pytest.raises(ParseError):
         parse_bank_api_statement(_payload(entries="lots"))
+
+
+def test_instruction_echo_requires_no_movement_direction_and_keeps_type():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "amount": "50000.00",
+            "transactionType": "INSTRUCTION_ECHO",
+            "accountServicerReference": "258450f9-c644-44ee-b05a-9f1203efa4fe",
+        }])
+    )
+    entry = stmt.entries[0]
+    assert entry.transaction_type == "INSTRUCTION_ECHO"
+    assert entry.credit_debit is None
+    assert entry.to_dict()["transactionType"] == "INSTRUCTION_ECHO"
+    assert "creditDebit" not in entry.to_dict()
+    assert "evidenceClass" not in stmt.to_dict()
+
+
+@pytest.mark.parametrize("cd", ["CRDT", "DBIT"])
+def test_instruction_echo_with_movement_direction_is_rejected(cd):
+    with pytest.raises(ParseError, match="must not carry creditDebit"):
+        parse_bank_api_statement(
+            _payload(entries=[{
+                "amount": "50000.00",
+                "transactionType": "INSTRUCTION_ECHO",
+                "creditDebit": cd,
+            }])
+        )
+
+
+# ---------------------------------------------------------------------------
+# UETR population (OMEGA777 audit gap — forward-only fix)
+# ---------------------------------------------------------------------------
+
+UETR = "258450f9-c644-44ee-b05a-9f1203efa4fe"
+
+
+def test_entry_with_explicit_uetr_field_populates_uetr():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "uetr": UETR.upper(),
+        }])
+    )
+    assert stmt.entries[0].uetr == UETR
+
+
+def test_entry_with_uetr_only_in_account_servicer_reference():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "amount": "50000.00",
+            "transactionType": "INSTRUCTION_ECHO",
+            "accountServicerReference": UETR.upper(),
+        }])
+    )
+    assert stmt.entries[0].uetr == UETR
+
+
+def test_entry_with_uetr_in_upstream_payload():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "accountServicerReference": "BANK-REF-123",
+            "upstreamPayload": {"uetr": UETR},
+        }])
+    )
+    assert stmt.entries[0].uetr == UETR
+
+
+def test_entry_with_uuid_end_to_end_id_in_upstream_payload():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "upstreamPayload": json.dumps({"endToEndId": UETR}),
+        }])
+    )
+    assert stmt.entries[0].uetr == UETR
+
+
+def test_entry_with_no_uetr_anywhere_stays_null():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "accountServicerReference": "BANK-REF-123",
+            "narrative": "INWARD SWIFT TRANSFER",
+        }])
+    )
+    assert stmt.entries[0].uetr is None
+
+
+def test_non_uuid_servicer_reference_is_not_promoted():
+    """A bank's own reference is not a UETR; storing it as one corrupts correlation."""
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "accountServicerReference": "not-a-uuid",
+        }])
+    )
+    assert stmt.entries[0].uetr is None
+    assert stmt.entries[0].account_servicer_reference == "not-a-uuid"
+
+
+def test_uetr_stated_in_narrative_is_captured():
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "narrative": f"INWARD PAYMENT /UETR/{UETR}",
+        }])
+    )
+    assert stmt.entries[0].uetr == UETR
+
+
+def test_explicit_uetr_wins_over_servicer_reference():
+    other = "11111111-2222-3333-4444-555555555555"
+    stmt = parse_bank_api_statement(
+        _payload(entries=[{
+            "creditDebit": "CRDT",
+            "amount": "1.00",
+            "uetr": other,
+            "accountServicerReference": UETR,
+        }])
+    )
+    assert stmt.entries[0].uetr == other

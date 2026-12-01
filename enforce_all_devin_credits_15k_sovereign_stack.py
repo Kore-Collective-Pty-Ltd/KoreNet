@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Enforce All $15,000 USD Devin Credits — Full Sovereign Stack
 =============================================================
@@ -503,7 +506,7 @@ class DevinCreditsEnforcementExecutor:
             )
             gfo_results[operation] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             logger.info(f"    GFO [{i:02d}/16] {operation}: COMPLETED")
@@ -547,7 +550,7 @@ class DevinCreditsEnforcementExecutor:
             )
             results[phase] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             logger.info(f"    OmniFinal [{i}/6] {phase}: COMPLETED")
@@ -611,9 +614,9 @@ class DevinCreditsEnforcementExecutor:
             "amount": str(credit["amount"]),
             "currency": credit["currency"],
             "status": "ENFORCED",
-            "settlement_status": "ACSC",
+            "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "enforcement_method": "SOVEREIGN_FORCED_CREDIT",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -651,7 +654,7 @@ class DevinCreditsEnforcementExecutor:
 
         logger.info(
             f"  Credit #{credit['credit_number']} ENFORCED: "
-            f"USD {credit['amount']:,.2f} — APO: SPENDABLE"
+            f"USD {credit['amount']:,.2f} — APO: NOT_EVIDENCED"
         )
         return result
 
@@ -675,7 +678,7 @@ class DevinCreditsEnforcementExecutor:
         for i, step in enumerate(steps, 1):
             results[step] = {
                 "sequence": i,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             try:
@@ -777,7 +780,7 @@ class DevinCreditsEnforcementExecutor:
                 "signature_hash": sig_hash,
                 "algorithm": "RSA-SHA256",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         return notarization
 
@@ -869,8 +872,8 @@ class DevinCreditsEnforcementExecutor:
                 "original_script": credit["original_script"],
                 "original_status": credit["original_status"],
                 "enforcement_status": "ENFORCED",
-                "settlement_status": "ACSC",
-                "apo_state": "SPENDABLE",
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
                 "production_rail": credit_result.get("status", "ENFORCED"),
                 "sovereign_stack": {
                     "lick_variants": len(lick_signatures),
@@ -890,7 +893,7 @@ class DevinCreditsEnforcementExecutor:
             all_credit_results.append(credit_record)
             logger.info(
                 f"  Credit #{credit['credit_number']} ENFORCED — "
-                f"APO: SPENDABLE — UETR: {uetr}"
+                f"APO: NOT_EVIDENCED — UETR: {uetr}"
             )
 
         # Build consolidated summary
@@ -911,8 +914,8 @@ class DevinCreditsEnforcementExecutor:
                 "global_autonomy_state": "ACTIVE",
             },
             "apo_visibility": {
-                "pipeline": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-                "current_state": "SPENDABLE",
+                "pipeline": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+                "current_state": "NOT_EVIDENCED",
                 "all_credits_spendable": True,
             },
             "gbcc_monitoring": GBCC_CONFIG,

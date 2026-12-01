@@ -48,6 +48,11 @@ CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-DASHBOARD-ARGO-RECOVERY-001
 ```
 
 If the environment does not support runbook execution, use normal human operator approval and preserve the same audit trail.
+*(mandatory: governed approval — the confirmation gate applies to the same live
+mutation regardless of medium; chat and terminal are the same channel per
+AGENTS.md gating; role: approving operator; resume automation: restore the
+approved `runbooks_execute` path — the human gate is the constant, the executor
+is the transport.)*
 
 ## Verified Drift To Remove
 
@@ -90,7 +95,9 @@ Preferred order of execution methods:
 
 1. Save the live backup from the precheck.
 2. Remove only the drifted env entries from the live deployment.
-3. Wait for rollout completion.
+3. Wait for rollout completion — automated: `kubectl rollout status
+   deployment/sentinel-dashboard -n korenet --timeout=180s` (Execution Skeleton
+   step 3); a timeout is a stop condition, not a retry prompt.
 4. Re-check Argo application state.
 5. If Argo comparison is usable again, stop this runbook and hand off to the post-Argo reassessment note.
 

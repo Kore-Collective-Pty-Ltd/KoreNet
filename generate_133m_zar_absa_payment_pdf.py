@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for 133M ZAR ABSA payment to Marjorie Bingham Attorneys
 """
@@ -278,7 +281,7 @@ ABSA BANK TRUST FACILITIES
                 "KoreNet Reserve Vault",
                 "INITIATE_SETTLEMENT",
                 now.strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
             ],
             [
                 "2",
@@ -287,7 +290,7 @@ ABSA BANK TRUST FACILITIES
                 (now + datetime.timedelta(seconds=30)).strftime(
                     "%Y-%m-%d %H:%M:%S UTC"
                 ),
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
             ],
             [
                 "3",
@@ -296,7 +299,7 @@ ABSA BANK TRUST FACILITIES
                 (now + datetime.timedelta(seconds=60)).strftime(
                     "%Y-%m-%d %H:%M:%S UTC"
                 ),
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
             ],
         ]
 

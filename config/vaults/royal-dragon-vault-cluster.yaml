@@ -22,7 +22,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-II
     mandate: Settlement
@@ -30,7 +29,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-III
     mandate: ZNCD
@@ -38,7 +36,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-IV
     mandate: Corporate
@@ -46,7 +43,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-V
     mandate: Sovereign Banks
@@ -54,7 +50,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-VI
     mandate: Bonds
@@ -62,7 +57,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-VII
     mandate: Bunker BTC
@@ -70,7 +64,6 @@ vaults:
     currency: BTC
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-VIII
     mandate: Bunker ETH
@@ -78,7 +71,6 @@ vaults:
     currency: ETH
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-IX
     mandate: Bunker Stable
@@ -86,7 +78,6 @@ vaults:
     currency: USDT
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-X
     mandate: Escrow
@@ -94,7 +85,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-XI
     mandate: Insurance
@@ -102,7 +92,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
 
   - vault_id: ROYAL-DRAGON-VAULT-XII
     mandate: Proof / Attestation
@@ -110,7 +99,6 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
     non_callable: true
 
   - vault_id: ROYAL-DRAGON-VAULT-XIII
@@ -119,53 +107,4 @@ vaults:
     currency: USD
     state: ACTIVE
     initial_balance: 0
-    dc_reserve_balance: 76930836923076.92
     crown_gated: true
-
-# --- DC reserve position (owner-confirmed equal allocation) -------------------
-# Owner directive: an EQUAL amount was allocated to every Royal Dragon vault,
-# and the same amount again to liquidity pools and trading pairs. The recorded
-# VaultBalances figures are the equal split and are CORRECT - currency labels
-# corrected to DC. Crypto bunkers carry realistic native quantities: the legacy
-# values (809,798,283.40 / 21,980,239,120.88) were fiat-scale equivalents
-# mislabeled as BTC/ETH; native units derived x1000-shift.
-dcReserve:
-  currency: DC
-  allocationModel: equal split across all 13 vaults; identical amount also allocated to liquidity pools and trading pairs
-  perVaultBalance: 76930836923076.92
-  vaultCount: 13
-  totalDcReserve: 1000100880000000
-  cryptoBunkers:
-    ROYAL-DRAGON-VAULT-VII:
-      currency: BTC
-      nativeBalance: 809798.2834
-      derivation: "recorded 809798283.40 was a fiat-scale equivalent, not BTC units (38x total supply); x1000 shift -> 809,798.2834 BTC, under the 21M cap"
-    ROYAL-DRAGON-VAULT-VIII:
-      currency: ETH
-      nativeBalance: 21980239.12088
-      derivation: "recorded 21980239120.88 was a fiat-scale equivalent, not ETH units (~180x supply); x1000 shift -> 21,980,239.12 ETH, under supply"
-    ROYAL-DRAGON-VAULT-IX:
-      currency: DC
-      note: "was labeled USDT at 76.93T - exceeds total USDT supply; relabeled DC per equal-allocation model"
-  reconciliation:
-    status: RESOLVED_BY_OWNER_STATEMENT
-    fiatVaults: recorded VaultBalances match the equal per-vault allocation exactly
-    residualAction: currency labels USD->DC and crypto rows corrected via RB-BANK-VAULT-SEEDING-001 reconciliation pass (vault state write is gated; Postgres row remains evidence)
-
-# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
-# Every vault leg resolves prices/attestations through the koreoracle control
-# plane; a stale or unreachable feed fails closed, never values stale.
-oracle:
-  provider: koreoracle
-  role: valuation-and-provenance
-  endpointRef: MCP_KOREORACLE_URL
-  transports: [mcp, https, servicebus]
-  valuation:
-    source: koreoracle
-    cadenceSeconds: 60
-    stalenessThresholdSeconds: 300
-    failClosedOnStale: true
-  provenance:
-    emitTo: [servicebus, koreoracle]
-    correlationIdRequired: true
-    evidenceBackedOnly: true

@@ -1,0 +1,108 @@
+# Onboarding spec — Laura "Lara" Ann Lavi / Media Law Group Inc (USA)
+# 2026-11-21: onboarded per owner instruction "us lara lavi cis and onboard it".
+#
+# Primary source: "2025 Media Law Group inc - Laura Lavi CIS as of 9-6-2025.pdf"
+# (7 pages — CIS form + US passport + WA SoS Amended Annual Report, signed
+# under penalty of perjury by Laura Ann Lavi, WSBA #17561, dated 2025-09-06).
+# Secondary source: "2025 Wells and BofA IOLTA Trust Accounts FOR MLG -
+# Laura Lavi.docx" (adds the Wells Fargo IOLTA not present in the CIS).
+#
+# The CIS itself declares only ONE bank account: the Bank of America IOLTA.
+# There is NO JPMorgan/Chase account anywhere in the CIS — a "Lavi account
+# at JPM" does not exist on file. Any JPM-rail payment to Lavi is therefore
+# JPM-source (Kore nostro 595097828) to a CIS-documented destination.
+
+person:
+  beneficiaryId: BEN-LAVI-LAURA-ANN-001
+  legalName: "Laura Ann Lavi"
+  aka: "Lara"
+  type: INDIVIDUAL
+  role: "Managing Partner, Media Law Group Inc — responsible attorney, IOLTA trust accounts"
+  wsbaNumber: "17561"
+  dob: "1960-07-07"
+  citizenship: "United States of America"
+  passport:
+    number: "A37681241"
+    issued: "2024-01-10"
+    expiry: "2034-01-09"
+    authority: "United States of America"
+    note: "CIS page 3 — replacement for a stolen passport"
+  homeAddress: "3025 NE 181 Street, Lake Forest Park, WA 98155, USA"
+  phone: "206.551.9847"
+  email: "Lara@medialawgroup.net"
+  kycStatus: CIS_ATTESTED          # signed under penalty of perjury
+  amlStatus: UNSCREENED            # no screen run at onboarding — flag for compliance
+  sanctionsScreening: UNSCREENED
+  verified: false                  # CIS is self-declared; bank confirmation still required
+
+corporation:
+  legalName: "Media Law Group Inc"
+  registration: "604 445 169"      # WA UBI — matches SoS Amended Annual Report
+  incorporated: "2001-01-01"
+  jurisdiction: "Washington, United States"
+  status: ACTIVE
+  businessType: "WA Profit Corporation — law office"
+  principalOffice: "999 N Northlake Way, Suite 207, Seattle, WA 98103-3422, USA"
+  registeredAgent: "Media Law Group Inc (self), same address"
+  ownership: "Laura Lavi, 100%"
+  officers: "Laura Lavi, Managing Partner"
+  email: "Lara@medialawgroup.net"
+  website: "www.medialawgroup.net"
+  evidence:
+    - "WA SoS Amended Annual Report, work order 2025090600634552-1, filed 2025-09-06 (CIS pp.4-6)"
+
+accounts:
+  - key: bofa-iolta
+    title: "Media Law Group IOLTA Account"
+    bank: "Bank of America"
+    bankAddress: "3601 Stone Way N, Seattle, WA 98103"
+    accountNumber: "138135116634"
+    wireRouting: "026009593"
+    achRouting: "125000024"
+    swift: "BOFAUS3N"
+    source: "CIS PDF page 2 + docx"
+    status: ACTIVE
+    collisionNote: >-
+      RESOLVED 2026-11-22 - owner confirmed KoreNet had misrecorded this
+      account number as SOV-BOFAUS3N-138135116634 "Bank of America Treasury
+      Corridor". Treasury records corrected to real nostro 4881349780280985;
+      beneficiary record unblocked (collisionWarning.resolved: true).
+      KORE777P26BA2 was lodged against this number while the collision was
+      unresolved - the instruction targets the correct MLG IOLTA.
+
+  - key: wf-iolta
+    title: "Media Law Group IOLTA Account"
+    bank: "Wells Fargo Bank, N.A."
+    branch: "Lake City Branch, 12739 Lake City Way NE, Seattle, WA 98125"
+    accountNumber: "2861998850"
+    achRouting: "125008547"
+    wireRouting: "121000248"
+    swift: "WFBIUS6S"
+    source: "docx only — NOT in CIS PDF"
+    status: ACTIVE_DOC
+
+  - key: jpm-lavi
+    title: "Laura Lavi account at JPMorgan Chase"
+    bank: "JPMorgan Chase Bank, N.A."
+    accountNumber: "825097931"    # owner-supplied 2026-11-21 — NOT in CIS pack
+    status: OWNER_ATTESTED
+    note: >-
+      Destination for the USD 77,777.77 instruction ("lara lavi account at
+      jpm"). Not present in the CIS or docx — owner supplied the number
+      directly. Same-bank leg from Kore JPM nostro 595097828.
+
+provenance:
+  source: operator-supplied CIS pack
+  documents:
+    - name: "2025 Media Law Group inc - Laura Lavi CIS as of 9-6-2025.pdf"
+      pages: 7
+      contains: [cis-form, us-passport, wa-sos-amended-annual-report]
+    - name: "2025 Wells and BofA IOLTA Trust Accounts FOR MLG - Laura Lavi.docx"
+      contains: [wf-iolta, bofa-iolta]
+  receivedUtc: "2026-09-06"
+  onboardedUtc: "2026-11-21"
+  verificationStatus: CIS_ATTESTED_SELF_DECLARED
+  independentlyVerified: false
+
+rails: []   # no rail bound until BofA collision resolves; WF IOLTA usable for intra-bank/JPM-source legs
+serviceBus: false

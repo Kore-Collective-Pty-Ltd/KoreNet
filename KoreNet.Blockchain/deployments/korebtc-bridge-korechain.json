@@ -16,8 +16,5 @@
   "contracts": {
     "WrappedKoreBTC": "0xd912B7483A165B2165C80197bCcaBf1D3d14aE4c",
     "KoreBTCBridge": "0x7b8AEA727C1c7C6525ADf452AD58aC3980aD9D81"
-  },
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  }
 }

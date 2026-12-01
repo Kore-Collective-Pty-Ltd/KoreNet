@@ -77,7 +77,7 @@ namespace KoreNet.API.Services
             try
             {
                 await _auditTrail.LogAsync("binance_registry_record_retrieved", new { bondId });
-                
+
                 return null;
             }
             catch (Exception ex)
@@ -92,7 +92,7 @@ namespace KoreNet.API.Services
             try
             {
                 await _auditTrail.LogAsync("binance_registry_status_updated", new { registryId, status });
-                
+
                 _logger.LogInformation("Registry {RegistryId} status updated to {Status}", registryId, status);
                 return true;
             }

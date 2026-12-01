@@ -121,7 +121,7 @@ System.ArgumentException: Keyword not supported: 'port'
 
 **Current Connection String** (in korenet-secrets):
 ```
-Server=korenet-postgresql.korenet-prod.svc.cluster.local;Database=korenet_fabric;User Id=korenet;Password=<REDACTED>;Port=5432;
+Server=korenet-postgresql.korenet-prod.svc.cluster.local;Database=korenet_fabric;User Id=korenet;Password=p6aX7DbD85;Port=5432;
 ```
 
 **Error Occurring**:

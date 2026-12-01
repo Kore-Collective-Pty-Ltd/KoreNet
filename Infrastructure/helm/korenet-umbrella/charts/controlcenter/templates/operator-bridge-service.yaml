@@ -1,4 +1,4 @@
-{{- if .Values.operatorBridge.enabled }}
+{{- if (.Values.operatorBridge | default dict).enabled }}
 apiVersion: v1
 kind: Service
 metadata:

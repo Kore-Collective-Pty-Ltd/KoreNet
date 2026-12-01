@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring and Deep Root Trace Generator
 
@@ -220,7 +223,7 @@ class PostSettlementTraceGenerator:
             ["Account", self.transfer_data["source"]["account"]],
             ["Debit Amount", f"{self.transfer_data['currency']} {self.transfer_data['amount']:,.2f}"],
             ["Reference", self.transfer_data["kore_id"]],
-            ["Status", "POSTED"],
+            ["Status", "NOT_POSTED"],
             ["", ""],
             ["Entry Type", "Nostro Pending Credit"],
             ["Ledger", "Bank Outbound / Nostro Ledger"],
@@ -360,7 +363,7 @@ class PostSettlementTraceGenerator:
             ["", ""],
             ["Release Conditions", ""],
             ["Bank Credit Confirmation", "PENDING"],
-            ["Treasury Release Approved", "YES"],
+            ["Treasury Release Approved", "UNVERIFIED"],
             ["Client Portal Visibility", "PENDING"],
             ["", ""],
             ["Blockchain Anchoring", ""],

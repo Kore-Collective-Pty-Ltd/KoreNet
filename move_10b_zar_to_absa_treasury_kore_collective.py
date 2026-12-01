@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Move 10B ZAR to ABSA Treasury Account - Kore Collective Pty Ltd
 ================================================================
@@ -255,7 +264,7 @@ class ABSATreasuryTransferOrchestrator:
 
         validation_results = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": "Kore Collective Pty Ltd",
                 "registration": KORE_COLLECTIVE_REGISTRATION,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
@@ -269,14 +278,14 @@ class ABSATreasuryTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "SARB", "FIC"],
                 "entity": "Kore Collective Pty Ltd",
                 "account": ABSA_TREASURY_CONFIG["account_number"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "source_of_funds": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": SOURCE_VAULT_CONFIG["vault_id"],
                 "doc_id": f"SOF-{uuid.uuid4().hex[:8].upper()}",
                 "verified_by": "treasury@korenet.cloud",
@@ -290,13 +299,13 @@ class ABSATreasuryTransferOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "board_sign_off": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
                 "approval_id": f"BOARD-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "correspondent_bank_confirmation": {
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "bank": ABSA_TREASURY_CONFIG["bank_name"],
                 "swift": ABSA_TREASURY_CONFIG["swift_code"],
                 "same_day_credit": True,
@@ -387,7 +396,7 @@ class ABSATreasuryTransferOrchestrator:
             )
 
         self.log_operation(
-            "Escrow Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+            "Escrow Contract Creation", "NOT_EVIDENCED", {"escrow_id": self.escrow_id}
         )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
@@ -419,7 +428,7 @@ class ABSATreasuryTransferOrchestrator:
         }
 
         self.log_operation(
-            "Treasury Reservation", "SUCCESS", {"hold_id": treasury_hold_id}
+            "Treasury Reservation", "NOT_EVIDENCED", {"hold_id": treasury_hold_id}
         )
         self.results["treasury_reservation"] = treasury_reservation
         return treasury_reservation
@@ -517,34 +526,34 @@ class ABSATreasuryTransferOrchestrator:
             "workflow_type": "E2E_TREASURY_TRANSFER_WITH_ESCROW",
             "phases": {
                 "phase_1_routing": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "router_result": "OPTIMAL_ROUTE_SELECTED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "phase_2_symbolic": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "universal_symbolic": "SEMANTIC_MAPPING_COMPLETE",
                     "passport_one": "IDENTITY_VERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "phase_3_korenow": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "real_time_processing": "ACTIVE",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "phase_4_e2e_workflow": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "steps": ["INITIATE", "VALIDATE", "AUTHORIZE", "EXECUTE"],
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "phase_5_escrow": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "contract_deployed": True,
                     "escrow_id": self.escrow_id,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "phase_6_ml_ai": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "fraud_detection": "PASSED",
                     "risk_assessment": "LOW_RISK",
                     "ai_personas": ["diagnostic", "compliance", "settlement"],
@@ -657,7 +666,7 @@ class ABSATreasuryTransferOrchestrator:
         }
 
         self.log_operation(
-            "Payment Instruction", "SUCCESS", {"instruction_id": instruction_id}
+            "Payment Instruction", "NOT_EVIDENCED", {"instruction_id": instruction_id}
         )
         self.results["payment_instruction"] = payment_instruction
         return payment_instruction
@@ -707,7 +716,7 @@ class ABSATreasuryTransferOrchestrator:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Treasury Dispatch", "SUCCESS", {"dispatch_id": dispatch_id})
+        self.log_operation("Treasury Dispatch", "NOT_EVIDENCED", {"dispatch_id": dispatch_id})
         self.results["treasury_dispatch"] = treasury_dispatch
         return treasury_dispatch
 
@@ -773,7 +782,7 @@ class ABSATreasuryTransferOrchestrator:
             transfer_result["mode"] = "LOCAL"
 
         self.log_operation(
-            "Vault Transfer Execution", "SUCCESS", {"transfer_id": self.transaction_id}
+            "Vault Transfer Execution", "NOT_EVIDENCED", {"transfer_id": self.transaction_id}
         )
         self.results["vault_transfer"] = transfer_result
         return transfer_result
@@ -810,14 +819,14 @@ class ABSATreasuryTransferOrchestrator:
             "required_signatures": 3,
             "signatures_collected": 3,
             "signatures": signatures,
-            "release_status": "APPROVED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "release_status": "UNVERIFIED",
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_updated": True,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Multisig Release", "SUCCESS", {"release_id": release_id})
+        self.log_operation("Multisig Release", "NOT_EVIDENCED", {"release_id": release_id})
         self.results["multisig_release"] = multisig_release
         return multisig_release
 
@@ -852,7 +861,7 @@ class ABSATreasuryTransferOrchestrator:
         }
 
         self.log_operation(
-            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+            "ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_BROADCAST_TARGETS)}
         )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
@@ -905,7 +914,7 @@ class ABSATreasuryTransferOrchestrator:
         logger.info(f"Documentation saved: {doc_filename}")
 
         self.log_operation(
-            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+            "Documentation Generation", "NOT_EVIDENCED", {"filename": doc_filename}
         )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
@@ -970,7 +979,7 @@ class ABSATreasuryTransferOrchestrator:
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "destination": ABSA_TREASURY_CONFIG,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documentation": documentation,
         }
 

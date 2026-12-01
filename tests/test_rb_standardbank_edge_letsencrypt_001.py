@@ -8,7 +8,9 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 SCRIPT = ROOT / "Scripts" / "rb_standardbank_edge_letsencrypt_001.py"
-SPEC = importlib.util.spec_from_file_location("rb_standardbank_edge_letsencrypt_001", SCRIPT)
+SPEC = importlib.util.spec_from_file_location(
+    "rb_standardbank_edge_letsencrypt_001", SCRIPT
+)
 assert SPEC and SPEC.loader
 runbook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runbook)
@@ -36,7 +38,9 @@ def test_exact_confirmation_and_intent_are_required(monkeypatch):
     monkeypatch.setenv("KORENET_RUNBOOK_ID", runbook.RUNBOOK_ID)
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", "wrong")
     with pytest.raises(runbook.RunbookError, match="Exact confirmation"):
-        runbook.require_gates({"executionIntentObject": {"runbookId": runbook.RUNBOOK_ID}})
+        runbook.require_gates(
+            {"executionIntentObject": {"runbookId": runbook.RUNBOOK_ID}}
+        )
 
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", runbook.CONFIRMATION)
     with pytest.raises(runbook.RunbookError, match="executionIntentObject"):
@@ -62,7 +66,9 @@ def test_main_defaults_to_server_dry_run(monkeypatch, tmp_path):
         ),
     )
     monkeypatch.setattr(runbook, "MANIFEST", Path("standardbank-edge.yaml"))
-    monkeypatch.setattr(runbook, "verify_prerequisites", lambda: calls.append("prerequisites"))
+    monkeypatch.setattr(
+        runbook, "verify_prerequisites", lambda: calls.append("prerequisites")
+    )
     monkeypatch.setattr(
         runbook,
         "apply_manifest",
@@ -117,21 +123,34 @@ def test_executor_registration_and_image_are_complete():
     deployment = (
         ROOT / "deploy" / "k8s" / "mcp-runbook-executor" / "deployment.yaml"
     ).read_text(encoding="utf-8")
-    staging = (ROOT / "Scripts" / "deploy" / "stage-runbook-executor-context.ps1").read_text(
-        encoding="utf-8"
-    )
+    staging = (
+        ROOT / "Scripts" / "deploy" / "stage-runbook-executor-context.ps1"
+    ).read_text(encoding="utf-8")
 
     assert (
         "const STANDARDBANK_EDGE_LETSENCRYPT_RUNBOOK_ID = "
         "'RB-STANDARDBANK-EDGE-LETSENCRYPT-001'"
     ) in source
-    assert "parseBooleanEnv('RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT', false)" in source
+    assert (
+        "parseBooleanEnv('RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT', false)"
+        in source
+    )
     assert "pnrPreflightRequired: true" in source
     assert "approvalEnvelopeRequired: true" in source
     assert "Scripts/rb_standardbank_edge_letsencrypt_001.py" in source
-    assert "COPY Scripts/rb_standardbank_edge_letsencrypt_001.py" in dockerfile
-    assert "COPY Scripts/execute_pnr_golive_route_repair_20260612.py" in dockerfile
-    assert "COPY deploy/k8s/standardbank-edge.yaml" in dockerfile
+    manifest = (
+        (ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+        "Scripts/execute_pnr_golive_route_repair_20260612.py",
+        "deploy/k8s/standardbank-edge.yaml",
+    ):
+        assert f"{asset}|{asset}" in manifest
     assert "RUNBOOK_DISABLE_STANDARDBANK_EDGE_LETSENCRYPT" in deployment
     assert 'value: "false"' in deployment
     assert '"Scripts/rb_standardbank_edge_letsencrypt_001.py"' in staging
@@ -158,15 +177,20 @@ def test_pnr_repair_targets_real_pnr_service():
     assert service["metadata"]["name"] == "koreops-pnr-xref"
     assert service["spec"]["type"] == "ExternalName"
     assert service["spec"]["externalName"] == "koreops-pnr.korenet.svc.cluster.local"
-    assert ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"][
-        "name"
-    ] == "koreops-pnr-xref"
-    assert ingress["metadata"]["annotations"][
-        "nginx.ingress.kubernetes.io/service-upstream"
-    ] == "true"
-    assert ingress["metadata"]["annotations"][
-        "nginx.ingress.kubernetes.io/upstream-vhost"
-    ] == "koreops-pnr.korenet.svc.cluster.local"
+    assert (
+        ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]["name"]
+        == "koreops-pnr-xref"
+    )
+    assert (
+        ingress["metadata"]["annotations"][
+            "nginx.ingress.kubernetes.io/service-upstream"
+        ]
+        == "true"
+    )
+    assert (
+        ingress["metadata"]["annotations"]["nginx.ingress.kubernetes.io/upstream-vhost"]
+        == "koreops-pnr.korenet.svc.cluster.local"
+    )
 
 
 def test_pnr_status_requires_token_and_gate_fields(monkeypatch):
@@ -193,7 +217,12 @@ def test_pnr_status_requires_token_and_gate_fields(monkeypatch):
 
     monkeypatch.setenv("PNR_PREFLIGHT_TOKEN", "test-token")
     from types import SimpleNamespace
-    monkeypatch.setattr(pnr.urllib.request, "build_opener", lambda handler: SimpleNamespace(open=urlopen))
+
+    monkeypatch.setattr(
+        pnr.urllib.request,
+        "build_opener",
+        lambda handler: SimpleNamespace(open=urlopen),
+    )
 
     assert pnr.pnr_status("https://pnr.example/status") == {
         "state": "Armed",
@@ -205,7 +234,9 @@ def test_pnr_status_requires_token_and_gate_fields(monkeypatch):
 def pnr_ingress_fixture():
     ingress = json.loads(pnr.pnr_manifest().split("\n---\n")[1])
     ingress["metadata"].update(uid="fixture-uid", resourceVersion="42")
-    ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"]["name"] = "existing-backend"
+    ingress["spec"]["rules"][0]["http"]["paths"][0]["backend"]["service"][
+        "name"
+    ] = "existing-backend"
     return ingress
 
 
@@ -217,19 +248,28 @@ def test_pnr_status_patch_preserves_other_routes_authentication_and_source():
     assert patch[:4] == [
         {"op": "test", "path": "/metadata/uid", "value": "fixture-uid"},
         {"op": "test", "path": "/metadata/resourceVersion", "value": "42"},
-        {"op": "test", "path": "/metadata/annotations", "value": ingress["metadata"]["annotations"]},
+        {
+            "op": "test",
+            "path": "/metadata/annotations",
+            "value": ingress["metadata"]["annotations"],
+        },
         {"op": "test", "path": "/spec", "value": ingress["spec"]},
     ]
     assert patch[4]["path"] == "/spec/rules"
     paths = patch[4]["value"][0]["http"]["paths"]
-    assert paths[0] == {"path": pnr.STATUS_PATH, "pathType": "Exact",
-        "backend": {"service": {"name": pnr.SERVICE_NAME, "port": {"number": 8080}}}}
+    assert paths[0] == {
+        "path": pnr.STATUS_PATH,
+        "pathType": "Exact",
+        "backend": {"service": {"name": pnr.SERVICE_NAME, "port": {"number": 8080}}},
+    }
     assert paths[1:] == ingress["spec"]["rules"][0]["http"]["paths"]
     ingress["spec"]["rules"] = patch[4]["value"]
     assert pnr.status_route_patch(ingress)[4]["value"] == patch[4]["value"]
 
 
-@pytest.mark.parametrize("change", ["auth", "uid", "duplicate-host", "duplicate-path", "gitops"])
+@pytest.mark.parametrize(
+    "change", ["auth", "uid", "duplicate-host", "duplicate-path", "gitops"]
+)
 def test_pnr_status_patch_refuses_unsafe_baseline(change):
     ingress = pnr_ingress_fixture()
     if change == "auth":
@@ -258,7 +298,9 @@ def test_pnr_bootstrap_exception_does_not_remove_human_gates():
 
 
 @pytest.mark.parametrize("dry_run", [True, False])
-def test_pnr_apply_only_patches_status_and_never_applies_whole_ingress(monkeypatch, dry_run):
+def test_pnr_apply_only_patches_status_and_never_applies_whole_ingress(
+    monkeypatch, dry_run
+):
     from types import SimpleNamespace
 
     ingress = pnr_ingress_fixture()
@@ -267,11 +309,17 @@ def test_pnr_apply_only_patches_status_and_never_applies_whole_ingress(monkeypat
     candidate["spec"]["rules"] = pnr.status_route_patch(ingress)[-1]["value"]
     calls = []
     monkeypatch.setattr(pnr, "get_json", lambda args: ingress)
-    monkeypatch.setattr(pnr, "pnr_status", lambda url: {"state": "Armed", "killSwitchArmed": False})
+    monkeypatch.setattr(
+        pnr, "pnr_status", lambda url: {"state": "Armed", "killSwitchArmed": False}
+    )
 
     def run(args, **kwargs):
         calls.append((args, kwargs))
-        return SimpleNamespace(returncode=0, stdout=json.dumps(service if "get" in args else candidate), stderr="")
+        return SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps(service if "get" in args else candidate),
+            stderr="",
+        )
 
     monkeypatch.setattr(pnr, "run_kubectl", run)
     assert pnr.apply_route_manifest(pnr.pnr_manifest(), dry_run=dry_run).returncode == 0
@@ -290,7 +338,9 @@ def test_pnr_bridge_conflict_never_deletes_or_patches(monkeypatch):
 
     def run(args, **kwargs):
         calls.append(args)
-        return SimpleNamespace(returncode=0, stdout='{"spec":{"type":"ClusterIP"}}', stderr="")
+        return SimpleNamespace(
+            returncode=0, stdout='{"spec":{"type":"ClusterIP"}}', stderr=""
+        )
 
     monkeypatch.setattr(pnr, "run_kubectl", run)
     with pytest.raises(SystemExit):
@@ -308,17 +358,27 @@ def test_pnr_route_repair_fails_before_live_mutation(monkeypatch, failure):
     candidate = json.loads(json.dumps(ingress))
     candidate["spec"]["rules"] = pnr.status_route_patch(ingress)[-1]["value"]
     if failure == "admission-drift":
-        candidate["metadata"]["annotations"]["nginx.ingress.kubernetes.io/auth-url"] = "changed"
+        candidate["metadata"]["annotations"][
+            "nginx.ingress.kubernetes.io/auth-url"
+        ] = "changed"
     monkeypatch.setattr(pnr, "get_json", lambda args: ingress)
-    monkeypatch.setattr(pnr, "pnr_status", lambda url: {
-        "state": "NotArmed" if failure == "not-armed" else "Armed",
-        "killSwitchArmed": failure == "kill-switch",
-    })
+    monkeypatch.setattr(
+        pnr,
+        "pnr_status",
+        lambda url: {
+            "state": "NotArmed" if failure == "not-armed" else "Armed",
+            "killSwitchArmed": failure == "kill-switch",
+        },
+    )
     calls = []
 
     def run(args, **kwargs):
         calls.append(args)
-        return SimpleNamespace(returncode=0, stdout=json.dumps(service if "get" in args else candidate), stderr="")
+        return SimpleNamespace(
+            returncode=0,
+            stdout=json.dumps(service if "get" in args else candidate),
+            stderr="",
+        )
 
     monkeypatch.setattr(pnr, "run_kubectl", run)
     with pytest.raises(SystemExit):
@@ -349,16 +409,25 @@ def test_pnr_public_status_requires_separate_ingress_credential(monkeypatch):
 
     monkeypatch.setenv("PNR_INGRESS_BEARER", "test-ingress-bearer")
     from types import SimpleNamespace
-    monkeypatch.setattr(pnr.urllib.request, "build_opener", lambda handler: SimpleNamespace(open=urlopen))
+
+    monkeypatch.setattr(
+        pnr.urllib.request,
+        "build_opener",
+        lambda handler: SimpleNamespace(open=urlopen),
+    )
     pnr.pnr_status(pnr.PUBLIC_STATUS_URL)
     assert observed["Authorization"] == "Bearer test-ingress-bearer"
     assert observed["X-api-key"] == "test-operations-key"
 
 
 def test_pnr_verification_rejects_redirect_without_forwarding_credentials():
-    request = pnr.urllib.request.Request(pnr.PUBLIC_STATUS_URL, headers={"X-API-Key": "synthetic"})
+    request = pnr.urllib.request.Request(
+        pnr.PUBLIC_STATUS_URL, headers={"X-API-Key": "synthetic"}
+    )
     with pytest.raises(pnr.urllib.error.HTTPError):
-        pnr.RejectPnrRedirect().redirect_request(request, None, 302, "Found", {}, "https://other.invalid")
+        pnr.RejectPnrRedirect().redirect_request(
+            request, None, 302, "Found", {}, "https://other.invalid"
+        )
 
 
 def test_rbac_binds_the_in_pod_service_account():
@@ -374,11 +443,11 @@ def test_rbac_binds_the_in_pod_service_account():
     ).read_text(encoding="utf-8")
 
     # Both the RoleBinding and the ClusterRoleBinding must carry the pod SA.
-    assert rbac.count("name: mcp-runbook-executor-sa") == 2, (
-        "RoleBinding and ClusterRoleBinding must both bind mcp-runbook-executor-sa"
-    )
-    assert rbac.count("kind: ServiceAccount") == 4, (
-        "each binding should list both the pod SA and the rollout Job SA"
-    )
+    assert (
+        rbac.count("name: mcp-runbook-executor-sa") == 2
+    ), "RoleBinding and ClusterRoleBinding must both bind mcp-runbook-executor-sa"
+    assert (
+        rbac.count("kind: ServiceAccount") == 4
+    ), "each binding should list both the pod SA and the rollout Job SA"
     # The grant must stay scoped -- no wildcard verbs or resources.
     assert '"*"' not in rbac and "- '*'" not in rbac

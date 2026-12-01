@@ -1,8 +1,6 @@
 global:
-  azureSql:
-    auth:
-      sqlAdminPassword: ""
   database:
+    # Production Azure SQL (KoreNetProd)
     host: korenet-sql-san-prod.database.windows.net
     port: 1433
     name: KoreNetProd
@@ -12,16 +10,14 @@ global:
     connectionString: "Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey"
     namespace: korenet-servicebus
   redis:
-    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
 
-# In-cluster database disabled - using Azure SQL (korenet-sql-san-prod.database.windows.net)
-# Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
-azureSql:
-  enabled: false
+# In-cluster PostgreSQL removed - using Azure SQL (korenet-sql-san-prod.database.windows.net / KoreNetProd)
+# Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
 
-# In-cluster Redis disabled - using Azure Cache for Redis (redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net:6380)
+# In-cluster Redis disabled - using Azure Cache for Redis (korenet-redis.redis.cache.windows.net:6380)
 # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
 redis:
   enabled: false

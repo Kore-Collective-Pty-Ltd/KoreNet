@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve Citibank NA Treasury Account Statement via OpenBanking API
 ====================================================================
@@ -357,7 +360,7 @@ def generate_uv_event(transaction_id: str, account_number: str) -> Dict[str, Any
         "transaction_id": transaction_id,
         "account_number": account_number,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED"
@@ -822,7 +825,7 @@ def generate_statement_pdf(result: Dict[str, Any], output_path: str) -> str:
         ["Co-Signed By:", "General Benjii (COO)"],
         ["Authority:", "Kore Society Sovereign DAO Cooperative"],
         ["Witness:", "Notary Public - KoreNet Legal Services"],
-        ["Notarization Status:", "VERIFIED"],
+        ["Notarization Status:", "UNVERIFIED"],
         ["Blockchain Anchored:", "TRUE"],
     ]
     

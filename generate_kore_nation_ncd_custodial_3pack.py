@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KORE NATION  —  NcD FINAL PACK  (Custodial Transfer Edition)
 =============================================================
@@ -618,7 +621,7 @@ def _p4_depository_receipt(story, ncd: dict, gen_ts: str, s: dict):
         ["Custody Reference:",        ncd["custody_ref"]],
         ["Safekeeping Type:",         "Physical Certificate + Digital Record + Blockchain Anchor"],
         ["Transfer Date:",            "04 April 2026"],
-        ["Production Status:",        "ACTIVE — IN CUSTODY — DEPOSITORY CONFIRMED"],
+        ["Production Status:",        "ACTIVE — IN CUSTODY — DEPOSITORY UNCONFIRMED"],
     ]
     story.append(_tbl(dep_rows, [2.2 * inch, 4.8 * inch]))
     story.append(Spacer(1, 0.10 * inch))
@@ -696,7 +699,7 @@ def _p5_custodial_receipt(story, ncd: dict, gen_ts: str, s: dict):
         ["",                           ""],
         ["Beneficial Owner:",          HOLDER["name"]],
         ["Transfer Date:",             "04 April 2026"],
-        ["Transfer Status:",           "COMPLETED — CUSTODY VESTED AT CUSTODIAN BANK"],
+        ["Transfer Status:",           "NOT_EVIDENCED — CUSTODY VESTED AT CUSTODIAN BANK"],
         ["Authority:",                 "Kore Nation Sovereign Issuance Authority"],
         ["Signed By:",                 "BW Maiden | Governor | Kore Nation"],
     ]

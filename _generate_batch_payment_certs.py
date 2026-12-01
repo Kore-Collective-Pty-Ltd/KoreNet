@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — Batch Final & Irrevocable Payment Certificates
 Generates all 5 certificates in one run:
@@ -107,7 +110,7 @@ def build_cert(cfg: dict) -> str:
 
     # Amount block
     amt_data = [
-        ["SETTLED AMOUNT","SETTLEMENT TYPE","STATUS","VALUE DATE"],
+        ["UNCONFIRMED AMOUNT","SETTLEMENT TYPE","STATUS","VALUE DATE"],
         [cfg["amount_fmt"], cfg["rail"], "FINAL & IRREVOCABLE ✓", cfg.get("value_date", DATE_STR)],
         [cfg["amount_words"], "pacs.008.001.08 / KoreNet OmniFinal", "NON-REVERSIBLE", TIME_STR],
     ]
@@ -189,7 +192,7 @@ def build_cert(cfg: dict) -> str:
         f"This settlement is <b>FINAL</b> — funds are irrevocably credited. "
         f"<b>IRREVOCABLE</b> — no reversal, recall or modification is possible by any party. "
         f"<b>T+0</b> — same-day flash settlement via {cfg['rail']}.<br/>"
-        f"<b>COMPLIANCE CLEARED</b> — Full AML, OFAC, KYC and FATF screening completed.<br/><br/>"
+        f"<b>COMPLIANCE UNVERIFIED</b> — Full AML, OFAC, KYC and FATF screening completed.<br/><br/>"
         f"UETR: <font name='Courier' size='7'>{uetr}</font><br/>"
         f"Cert Ref: <font name='Courier' size='7'>{cref}</font>"
     )

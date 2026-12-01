@@ -1,0 +1,1040 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>GBCC.TransactionFlow</name>
+    </assembly>
+    <members>
+        <member name="T:GBCC.TransactionFlow.Controllers.GbccDashboardController">
+            <summary>
+            REST API controller for the GBCC Transaction Flow Monitor Dashboard.
+            Provides external access to the KoreNet Live Dashboard data.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetDashboard(System.Threading.CancellationToken)">
+            <summary>
+            KoreNet Live Dashboard - GBCC Transaction Flow Monitor summary.
+            Returns Recognition Ledger pending, Settlement Ledger confirmed, flags, and totals.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.ProcessTransaction(GBCC.TransactionFlow.Models.IngestTransactionRequest,System.Threading.CancellationToken)">
+            <summary>
+            Ingest and process a transaction through the full 7-layer GBCC pipeline.
+            L1 → L2 → L3 → L4 → L5 → L6 → L7
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetTransaction(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get detailed transaction view with all layer results.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.ListTransactions(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            List all transactions with optional limit.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetRecognitionLedger(System.Threading.CancellationToken)">
+            <summary>
+            Get Recognition Ledger entries (pending promotion).
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetSettlementLedger(System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Get Settlement Ledger entries (promoted and confirmed).
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetAuditTrail(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get audit trail for a specific transaction.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.VerifyAuditChain(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verify audit chain integrity for a transaction.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetSlaBreaches(System.Threading.CancellationToken)">
+            <summary>
+            Get GBCC Authority SLA breaches.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Controllers.GbccDashboardController.GetBankProfile(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Get GBCC bank profile.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.TransactionState">
+            <summary>
+            L2 - Transaction lifecycle states through the GBCC pipeline.
+            INIT -> RECEIVED -> DOCUMENTED -> RECOGNITION_CANDIDATE -> RECOGNIZED -> PROMOTED -> SETTLED
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.IntelligenceOutcome">
+            <summary>
+            L3 - SniffSniff AI intelligence check outcomes.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.BankConfirmationStatus">
+            <summary>
+            L4 - Bank reconciliation status.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.LedgerType">
+            <summary>
+            L5 - Ledger type designation.
+            Recognition Ledger holds candidates; Settlement Ledger holds promoted/final entries.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.PromotionDecision">
+            <summary>
+            L5 - Promotion decision for moving from Recognition to Settlement ledger.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.AuditSeverity">
+            <summary>
+            L6 - Audit event severity.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.RegulatoryFramework">
+            <summary>
+            L7 - Regulatory compliance framework.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.GbccRiskClass">
+            <summary>
+            GBCC per-bank risk classification for SLA enforcement.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Enums.GbccEscalationAction">
+            <summary>
+            GBCC escalation actions.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccTransaction">
+            <summary>
+            Core transaction flowing through the GBCC 7-layer pipeline.
+            Carries state from L1 ingestion through L7 regulatory compliance.
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.IntelligenceOutcome">
+            <summary>L3 - Intelligence outcome from SniffSniff AI.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.BankStatus">
+            <summary>L4 - Bank reconciliation status.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.LedgerAssignment">
+            <summary>L5 - Current ledger assignment.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.AuditHash">
+            <summary>L6 - Audit hash chain.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.IsRegulatoryCompliant">
+            <summary>L7 - Regulatory compliance status.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.GbccRiskClass">
+            <summary>GBCC Authority fields.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.CreatedAt">
+            <summary>Timestamps.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.StateTransitions">
+            <summary>State transition history.</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransaction.AuditEntries">
+            <summary>Audit trail entries.</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccStateTransition">
+            <summary>
+            L2 - Records each state transition in the orchestration pipeline.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccAuditEntry">
+            <summary>
+            L6 - Immutable audit entry for forensic trail.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.RecognitionLedgerEntry">
+            <summary>
+            L5 - Recognition ledger entry (pending economic value).
+            Dr: Pending Economic Value / Cr: External Claim Suspense
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.SettlementLedgerEntry">
+            <summary>
+            L5 - Settlement ledger entry (promoted and confirmed).
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccBankProfile">
+            <summary>
+            GBCC per-bank automation configuration.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccEscalationStep">
+            <summary>
+            Timed escalation step for GBCC per-bank enforcement.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.RegulatoryComplianceResult">
+            <summary>
+            L7 - Regulatory compliance check result.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccDashboardSummary">
+            <summary>
+            Dashboard summary for the KoreNet Live Dashboard.
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccDashboardSummary.SettlementTruthStoreAvailable">
+            <summary>
+            W6 settlement-truth reporting: whether the canonical payment-truth
+            store (KORENET_PAYMENT_TRUTH_STORE_DIR / PaymentTruth:StoreDirectory)
+            resolved for this read. False = fail-closed UNVERIFIED posture.
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccDashboardSummary.SettlementLedgerCanonicalEvidenceCount">
+            <summary>
+            Settlement-ledger entries backed by a canonical RailSettlement or
+            DestinationPosting evidence fact. Internal promotion alone never
+            counts; beneficiary credit is reported separately and is never minted.
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccDashboardSummary.SettlementLedgerBeneficiaryCreditCount">
+            <summary>Settlement-ledger entries with a recorded BeneficiaryCredit fact (expected: none — no authenticated channel exists).</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccDashboardSummary.SettlementTruthNote">
+            <summary>Honesty note describing what the settlement-ledger counts do and do not prove.</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccTransactionSummary">
+            <summary>
+            Lightweight transaction summary for dashboard display.
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Models.GbccTransactionSummary.CanonicalEvidenceClass">
+            <summary>
+            W6 settlement-truth reporting: highest canonical evidence class
+            recorded for this payment (TRANSPORT_ACK / RAIL_SETTLEMENT /
+            DESTINATION_POSTING / BENEFICIARY_CREDIT / END_TO_END),
+            PENDING_EVIDENCE when nothing is recorded, or UNVERIFIED when the
+            transaction claims an internal settled state without canonical
+            evidence. Internal ledger state is never promoted to beneficiary
+            credit or end-to-end completion.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.IngestTransactionRequest">
+            <summary>
+            Request to ingest a new transaction into the GBCC pipeline.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Models.GbccPipelineResult">
+            <summary>
+            Result of a GBCC pipeline processing step.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IGbccAuthorityService">
+            <summary>
+            GBCC Authority - Per-bank automation overrides with risk classifications and SLA enforcement.
+            Monitors transaction timelines and escalates based on bank-specific SLA configurations.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.GbccGrpcService">
+            <summary>
+            gRPC service implementation for the GBCC Transaction Flow Monitor.
+            Exposes all 7 layers via gRPC for internal module-to-module communication.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IGbccPipelineOrchestrator">
+            <summary>
+            Master pipeline orchestrator that drives transactions through all 7 GBCC layers:
+            L1 Ingestion → L2 Orchestration → L3 Intelligence → L4 Reconciliation →
+            L5 Ledger Authority → L6 Audit → L7 Sovereign/Regulatory
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.GbccTruthGuards">
+             <summary>
+             TRUTH-ADOPT settlement-truth guards for the GBCC 7-layer pipeline —
+             specifically the L4 bank-confirmation evidence boundary and the L5
+             Recognition → Settlement ledger promotion.
+            
+             Process-wide in-memory implementations of the
+             Common.Fabric/SettlementTruth contracts; production deployments must
+             back them with a durable store — the fail-closed semantics are
+             identical.
+            
+             Wired controls:
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemorySettlementEvidenceRegister"/>: a bank-confirmed
+                observation from the Fabric Data reconciliation endpoint is
+                recorded as a RailSettlement fact. Settlement-ledger promotion
+                requires that fact — internal recognition entries and caller-
+                asserted references never satisfy it.
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryInternalOutcomeDecisionLedger"/>: a durable
+                internal-outcome decision is required before PROMOTE_TO_SETTLEMENT
+                may advance the ledger workflow. Absent, conflicting or ambiguous
+                authority fails closed.
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryDuplicateExecutionGuard"/>: settlement promotion
+                dedupes on payment identity (KoreId/UETR) + instruction hash binding
+                sender/receiver accounts, amount, currency and UETR — a mutated
+                destination is a different instruction, never a retry.
+            
+             Not wired (documented, not vacuous):
+              - <see cref="T:Common.Fabric.SettlementTruth.BeneficiaryDestinationInvariant"/>: the pipeline carries
+                sender/receiver account numbers but no authenticated
+                instruction-of-record naming the required destination; destination
+                fields are bound into the dedupe instruction hash instead.
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryAtomicityGuard"/>: promotion is a single-ledger
+                transition, not a multi-leg atomic operation.
+             </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.GbccTruthGuards.PaymentIdentityFor(System.String,System.String,System.String)">
+            <summary>Payment identity: KoreId is canonical; fall back to transaction id.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.GbccTruthGuards.InstructionHash(System.String)">
+            <summary>Stable fingerprint of the authenticated payment instruction.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.GbccTruthGuards.RecordRailSettlementAsync(System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Record bank-observed rail-settlement evidence for a transaction.
+            RailSettlement is the strongest fact this path can evidence —
+            beneficiary credit is never minted here.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.GbccTruthGuards.HasSettlementEvidenceAsync(System.String,System.Decimal,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Settlement-ledger promotion requires an independently recorded
+            settlement evidence fact (RailSettlement or DestinationPosting).
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.GbccTruthGuards.AuthorizeSettlementPromotionAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Durable internal-outcome decision + advancement check before the
+            settlement-ledger promotion may advance the workflow. The decision
+            names exactly one next authorised action; acceptance unlocks only
+            that leg. Returns the verdict — callers MUST fail closed when
+            <c>!Allowed</c>.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL1IngestionService">
+            <summary>
+            L1 - INGESTION / SIGNAL ADAPTER
+            Receives incoming transactions from MT103/202/910, PACS.008, Wise JSON, Vault JSON, KorePulse logs.
+            Validates payload structure, assigns KoreID if missing, queues for L2 orchestration.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL2OrchestrationService">
+            <summary>
+            L2 - ORCHESTRATION &amp; STATE CONTROL
+            Manages the canonical state machine: INIT → RECEIVED → DOCUMENTED → RECOGNITION_CANDIDATE
+            Enforces valid transitions and records each state change with hash chain integrity.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL3IntelligenceService">
+            <summary>
+            L3 - TRANSACTION INTELLIGENCE (AI)
+            Runs SniffSniff AI checks on recognition candidates:
+            - Duplicate IBAN detection
+            - Amount anomaly detection
+            - Velocity breach analysis
+            - Sanctions screening
+            - Pattern correlation
+            - Beneficiary mismatch detection
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL4ReconciliationService">
+            <summary>
+            L4 - RECONCILIATION &amp; BANKING TRUTH
+            Checks bank confirmations against transactions.
+            Verifies that bank ACKs match expected amounts, currencies, and beneficiaries.
+            Integrates with SWIFT ACK, Ops ACK, and bank-specific confirmation channels.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL5LedgerAuthorityService">
+            <summary>
+            L5 - LEDGER AUTHORITY &amp; PROMOTION
+            Manages the Recognition Ledger (immutable) and Settlement Ledger (promoted).
+            Promotion Engine: Bank Confirmed + Audit OK → PROMOTED to Settlement Ledger.
+            Dr: Pending Economic Value / Cr: External Claim Suspense (Recognition)
+            Promoted entries move to Settlement Ledger with full bank confirmation.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL6AuditService">
+            <summary>
+            L6 - AUDIT &amp; FORENSIC IMMUTABILITY
+            Logs all transitions with hash-anchored, timestamped forensic records.
+            Generates proof packs with persistent hashes for audit protection.
+            Maintains continuous audit artifact emission for compliance monitoring.
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.IL7SovereignService">
+            <summary>
+            L7 - SOVEREIGN / POLICY / REGULATORY
+            Enforces regulatory compliance rules:
+            - Recognition != Settlement (GAAP / IFRS)
+            - Dual-ledger integrity
+            - Regulatory framework compliance (SARB, FSCA, OCC, FED, BaFin, FCA, MAS)
+            - Constitutional guardrails and territorial rules
+            </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.PaymentTruthReporting">
+             <summary>
+             W6 FACT-LEDGER read-side reporting helper. External UETR-search providers
+             (Bloomberg, Clearstream, Euroclear, Fitch, GPITracker, Moody's, S&amp;P)
+             report internal transaction-store status (<c>core_status</c> /
+             <c>kore_status</c>) and provider attestations. Neither is settlement truth:
+             internal POSTED/SETTLED ledger states and provider responses are
+             transport/internal facts at most — they are never beneficiary credit or
+             end-to-end completion.
+            
+             This helper projects the canonical settlement-evidence store
+             (<see cref="M:Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveEvidenceRegister(Microsoft.Extensions.Configuration.IConfiguration)"/> — durable JSONL
+             registers plus the shared cross-module
+             <see cref="T:Common.Fabric.SettlementTruth.SettlementFactJournal"/> under
+             KORENET_PAYMENT_TRUTH_STORE_DIR / PaymentTruth:StoreDirectory) for the
+             queried payment identities and emits truthful evidence-class labels into
+             the provider-data payload:
+            
+               canonicalEvidenceClass      — highest recorded evidence class
+                                             (TRANSPORT_ACK &lt; RAIL_SETTLEMENT &lt;
+                                             DESTINATION_POSTING &lt; BENEFICIARY_CREDIT
+                                             &lt; END_TO_END), or PENDING_EVIDENCE /
+                                             UNVERIFIED when nothing is recorded.
+               transportAckVerified        — TransportAck fact recorded
+               railSettlementVerified      — RailSettlement fact recorded
+               destinationPostingVerified  — DestinationPosting fact recorded
+               beneficiaryCreditVerified   — BeneficiaryCredit fact recorded
+                                             (requires authenticated + authoritative +
+                                             amount/currency match at record time;
+                                             never minted by these read paths)
+               endToEndVerified            — EndToEndCompletion fact recorded
+               partialOutcome              — rail/destination facts present while
+                                             beneficiary credit is outstanding
+               settlementTruthNote         — human-readable honesty note
+               settlementTruthStoreAvailable — false when the durable store could not
+                                             be resolved (fail-closed: report
+                                             UNVERIFIED rather than asserting state)
+             </summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthReport">
+            <summary>Truth projection for one or more candidate payment identities.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthReport.#ctor(System.Boolean,System.String,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.String,System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>Truth projection for one or more candidate payment identities.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Services.PaymentTruthReporting.Unverified">
+            <summary>No-evidence projection — every surface fails closed to this.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.ForPaymentsAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Project canonical settlement truth for the given payment identities
+            (UETR, KoreId, transaction id — whichever the evidence register knows).
+            Facts for ANY supplied identity are OR-ed into one projection; classes
+            are unioned. Returns <see cref="F:GBCC.TransactionFlow.Services.PaymentTruthReporting.Unverified"/> when no identity is
+            supplied, and a store-unavailable report (still unverified) when the
+            durable store cannot be resolved — read surfaces never assert state
+            they cannot evidence.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.ForPaymentAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Project canonical settlement truth for a single payment identity.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.Snapshot">
+            <summary>
+            Batch snapshot of the shared settlement-fact journal: every recorded
+            fact grouped by payment identity, projected once. Used by aggregate
+            dashboards/reports that must label many payments without N+1 store
+            reads. Facts were validated by the producing register at record time;
+            the journal itself authenticates nothing — consumers apply the same
+            evidence-class rules (a RailSettlement/DestinationPosting fact is
+            internal settlement evidence only, never beneficiary credit).
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.Find(GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthSnapshot,System.String[])">
+            <summary>Look up the truth report for any of the candidate identities.</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthSnapshot">
+            <summary>Journal-wide truth snapshot for aggregate reporting surfaces.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthSnapshot.#ctor(System.Boolean,System.Collections.Generic.IReadOnlyDictionary{System.String,GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthReport})">
+            <summary>Journal-wide truth snapshot for aggregate reporting surfaces.</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.Annotate(System.Collections.Generic.IDictionary{System.String,System.Object},GBCC.TransactionFlow.Services.PaymentTruthReporting.TruthReport)">
+            <summary>
+            Annotate a provider/result data dictionary with the canonical truth
+            projection. Keys are additive — existing internal status fields
+            (coreStatus, koreStatus, provider_*) are preserved but now sit beside
+            explicit evidence-class labels.
+            </summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Services.PaymentTruthReporting.HighestClass(Common.Fabric.SettlementTruth.PaymentOutcomeProjection)">
+            <summary>Highest recorded evidence class, mapped onto the canonical ladder.</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Protos.GbccReflection">
+            <summary>Holder for reflection information generated from Protos/gbcc.proto</summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Protos.GbccReflection.Descriptor">
+            <summary>File descriptor for Protos/gbcc.proto</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.UetrFieldNumber">
+            <summary>Field number for the "uetr" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.PidFieldNumber">
+            <summary>Field number for the "pid" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.SsiFieldNumber">
+            <summary>Field number for the "ssi" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.VaultIdFieldNumber">
+            <summary>Field number for the "vault_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.EscrowAddressFieldNumber">
+            <summary>Field number for the "escrow_address" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.UllRidFieldNumber">
+            <summary>Field number for the "ull_rid" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.CurrencyFieldNumber">
+            <summary>Field number for the "currency" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.SenderBankCodeFieldNumber">
+            <summary>Field number for the "sender_bank_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.SenderBankBicFieldNumber">
+            <summary>Field number for the "sender_bank_bic" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.SenderAccountNumberFieldNumber">
+            <summary>Field number for the "sender_account_number" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.SenderAccountNameFieldNumber">
+            <summary>Field number for the "sender_account_name" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.ReceiverBankCodeFieldNumber">
+            <summary>Field number for the "receiver_bank_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.ReceiverBankBicFieldNumber">
+            <summary>Field number for the "receiver_bank_bic" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.ReceiverAccountNumberFieldNumber">
+            <summary>Field number for the "receiver_account_number" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.ReceiverAccountNameFieldNumber">
+            <summary>Field number for the "receiver_account_name" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.CorridorFieldNumber">
+            <summary>Field number for the "corridor" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.RailTypeFieldNumber">
+            <summary>Field number for the "rail_type" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.MessageTypeFieldNumber">
+            <summary>Field number for the "message_type" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest.MetadataFieldNumber">
+            <summary>Field number for the "metadata" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionIdRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransitionStateRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransitionStateRequest.NewStateFieldNumber">
+            <summary>Field number for the "new_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransitionStateRequest.TriggerFieldNumber">
+            <summary>Field number for the "trigger" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransitionStateRequest.EvidenceFieldNumber">
+            <summary>Field number for the "evidence" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.ReconcileRequest.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.ReconcileRequest.BankReferenceFieldNumber">
+            <summary>Field number for the "bank_reference" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardRequest.LimitFieldNumber">
+            <summary>Field number for the "limit" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.LayerFieldNumber">
+            <summary>Field number for the "layer" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.MessageFieldNumber">
+            <summary>Field number for the "message" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.ErrorCodeFieldNumber">
+            <summary>Field number for the "error_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.ProcessedAtFieldNumber">
+            <summary>Field number for the "processed_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.GbccPipelineGrpcResult.DetailsFieldNumber">
+            <summary>Field number for the "details" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditTrailResponse.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditTrailResponse.EntriesFieldNumber">
+            <summary>Field number for the "entries" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditTrailResponse.EntryCountFieldNumber">
+            <summary>Field number for the "entry_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.AuditIdFieldNumber">
+            <summary>Field number for the "audit_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.LayerFieldNumber">
+            <summary>Field number for the "layer" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.ActionFieldNumber">
+            <summary>Field number for the "action" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.SeverityFieldNumber">
+            <summary>Field number for the "severity" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.DetailsFieldNumber">
+            <summary>Field number for the "details" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.ActorIdFieldNumber">
+            <summary>Field number for the "actor_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.RecordHashFieldNumber">
+            <summary>Field number for the "record_hash" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.PreviousRecordHashFieldNumber">
+            <summary>Field number for the "previous_record_hash" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.LickSignatureFieldNumber">
+            <summary>Field number for the "lick_signature" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditEntryMessage.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditChainVerifyResponse.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditChainVerifyResponse.ChainValidFieldNumber">
+            <summary>Field number for the "chain_valid" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditChainVerifyResponse.EntryCountFieldNumber">
+            <summary>Field number for the "entry_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.AuditChainVerifyResponse.VerifiedAtFieldNumber">
+            <summary>Field number for the "verified_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.TotalTransactionsFieldNumber">
+            <summary>Field number for the "total_transactions" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.RecognitionLedgerCountFieldNumber">
+            <summary>Field number for the "recognition_ledger_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.RecognitionLedgerPendingFieldNumber">
+            <summary>Field number for the "recognition_ledger_pending" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.SettlementLedgerCountFieldNumber">
+            <summary>Field number for the "settlement_ledger_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.FlaggedCountFieldNumber">
+            <summary>Field number for the "flagged_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.BankPendingCountFieldNumber">
+            <summary>Field number for the "bank_pending_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.BankConfirmedCountFieldNumber">
+            <summary>Field number for the "bank_confirmed_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.PromotedCountFieldNumber">
+            <summary>Field number for the "promoted_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.HoldCountFieldNumber">
+            <summary>Field number for the "hold_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.RejectedCountFieldNumber">
+            <summary>Field number for the "rejected_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.RecentTransactionsFieldNumber">
+            <summary>Field number for the "recent_transactions" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.FlaggedTransactionsFieldNumber">
+            <summary>Field number for the "flagged_transactions" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.PendingTransactionsFieldNumber">
+            <summary>Field number for the "pending_transactions" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.DashboardSummaryResponse.GeneratedAtFieldNumber">
+            <summary>Field number for the "generated_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.IntelligenceOutcomeFieldNumber">
+            <summary>Field number for the "intelligence_outcome" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.BankStatusFieldNumber">
+            <summary>Field number for the "bank_status" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.LedgerAssignmentFieldNumber">
+            <summary>Field number for the "ledger_assignment" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.PromotionDecisionFieldNumber">
+            <summary>Field number for the "promotion_decision" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.CurrencyFieldNumber">
+            <summary>Field number for the "currency" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.FlagsFieldNumber">
+            <summary>Field number for the "flags" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionSummaryMessage.UpdatedAtFieldNumber">
+            <summary>Field number for the "updated_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.KoreIdFieldNumber">
+            <summary>Field number for the "kore_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.UetrFieldNumber">
+            <summary>Field number for the "uetr" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.PreviousStateFieldNumber">
+            <summary>Field number for the "previous_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.CurrencyFieldNumber">
+            <summary>Field number for the "currency" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.SenderBankCodeFieldNumber">
+            <summary>Field number for the "sender_bank_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.ReceiverBankCodeFieldNumber">
+            <summary>Field number for the "receiver_bank_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.IntelligenceOutcomeFieldNumber">
+            <summary>Field number for the "intelligence_outcome" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.IntelligenceNotesFieldNumber">
+            <summary>Field number for the "intelligence_notes" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.BankStatusFieldNumber">
+            <summary>Field number for the "bank_status" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.BankReferenceFieldNumber">
+            <summary>Field number for the "bank_reference" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.LedgerAssignmentFieldNumber">
+            <summary>Field number for the "ledger_assignment" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.PromotionDecisionFieldNumber">
+            <summary>Field number for the "promotion_decision" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.PromotionReasonFieldNumber">
+            <summary>Field number for the "promotion_reason" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.AuditHashFieldNumber">
+            <summary>Field number for the "audit_hash" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.LickSignatureFieldNumber">
+            <summary>Field number for the "lick_signature" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.IsRegulatoryCompliantFieldNumber">
+            <summary>Field number for the "is_regulatory_compliant" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.ApplicableFrameworksFieldNumber">
+            <summary>Field number for the "applicable_frameworks" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.ComplianceNotesFieldNumber">
+            <summary>Field number for the "compliance_notes" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.GbccRiskClassFieldNumber">
+            <summary>Field number for the "gbcc_risk_class" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.GbccSlaBreachFieldNumber">
+            <summary>Field number for the "gbcc_sla_breach" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.StateTransitionsFieldNumber">
+            <summary>Field number for the "state_transitions" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.AuditEntryCountFieldNumber">
+            <summary>Field number for the "audit_entry_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.TransactionDetailResponse.UpdatedAtFieldNumber">
+            <summary>Field number for the "updated_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.TransitionIdFieldNumber">
+            <summary>Field number for the "transition_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.FromStateFieldNumber">
+            <summary>Field number for the "from_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.ToStateFieldNumber">
+            <summary>Field number for the "to_state" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.TriggerFieldNumber">
+            <summary>Field number for the "trigger" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.EvidenceFieldNumber">
+            <summary>Field number for the "evidence" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.TransitionHashFieldNumber">
+            <summary>Field number for the "transition_hash" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.StateTransitionMessage.TransitionedAtFieldNumber">
+            <summary>Field number for the "transitioned_at" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachesResponse.BreachesFieldNumber">
+            <summary>Field number for the "breaches" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachesResponse.BreachCountFieldNumber">
+            <summary>Field number for the "breach_count" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.TransactionIdFieldNumber">
+            <summary>Field number for the "transaction_id" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.BankCodeFieldNumber">
+            <summary>Field number for the "bank_code" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.RiskClassFieldNumber">
+            <summary>Field number for the "risk_class" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.HoursElapsedFieldNumber">
+            <summary>Field number for the "hours_elapsed" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.SlaMaxHoursFieldNumber">
+            <summary>Field number for the "sla_max_hours" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.EscalationActionFieldNumber">
+            <summary>Field number for the "escalation_action" field.</summary>
+        </member>
+        <member name="F:GBCC.TransactionFlow.Protos.SlaBreachMessage.CurrentStateFieldNumber">
+            <summary>Field number for the "current_state" field.</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Protos.GbccTransactionFlowService">
+            <summary>
+            GBCC Transaction Flow Monitor - 7-Layer Pipeline gRPC Service
+            </summary>
+        </member>
+        <member name="P:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase">
+            <summary>Base class for server-side implementations of GbccTransactionFlowService</summary>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.IngestTransaction(GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L1 - Ingestion: Ingest a new transaction into the GBCC pipeline
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.ProcessTransaction(GBCC.TransactionFlow.Protos.IngestTransactionGrpcRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Full pipeline: Process transaction through all 7 layers
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.TransitionState(GBCC.TransactionFlow.Protos.TransitionStateRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L2 - Orchestration: Transition transaction state
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.RunIntelligenceChecks(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L3 - Intelligence: Run SniffSniff AI checks
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.CheckBankConfirmation(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L4 - Reconciliation: Check bank confirmation
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.ReconcileWithBank(GBCC.TransactionFlow.Protos.ReconcileRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L4 - Reconciliation: Reconcile with bank reference
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.RecordRecognitionEntry(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L5 - Ledger Authority: Record recognition entry
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.EvaluatePromotion(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L5 - Ledger Authority: Evaluate promotion
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.GetAuditTrail(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L6 - Audit: Get audit trail
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.VerifyAuditChain(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L6 - Audit: Verify audit chain
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.EnforceRegulatoryCompliance(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            L7 - Sovereign: Enforce regulatory compliance
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.GetDashboardSummary(GBCC.TransactionFlow.Protos.DashboardRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Dashboard: Get live dashboard summary
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.GetTransactionDetail(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Get transaction detail
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.EnforceSla(GBCC.TransactionFlow.Protos.TransactionIdRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            GBCC Authority: Enforce SLA
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase.GetSlaBreaches(GBCC.TransactionFlow.Protos.DashboardRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            GBCC Authority: Get SLA breaches
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.BindService(GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:GBCC.TransactionFlow.Protos.GbccTransactionFlowService.BindService(Grpc.Core.ServiceBinderBase,GBCC.TransactionFlow.Protos.GbccTransactionFlowService.GbccTransactionFlowServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

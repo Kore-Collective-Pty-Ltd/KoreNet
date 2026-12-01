@@ -141,12 +141,12 @@ export function bootstrap(): void {
   const fabric = new FabricProxyWriteClient({ url: fabricProxyUrl, tokenProvider: jwtToken });
   const audit = new AuditPublisher(bus, clock, logger);
 
-  // Optional read-only data client (sql-mcp) for the compliance
+  // Optional read-only data client (postgres-mcp) for the compliance
   // evidence-pack service. Absent => evidence packs are fail-closed
   // (READ_NOT_CONFIGURED) rather than silently generated from empty data.
-  const sqlMcpUrl = (process.env["POSTGRES_MCP_URL"] ?? "").trim();
-  const read = sqlMcpUrl
-    ? new PostgresMcpReadClient({ url: sqlMcpUrl, tokenProvider: jwtToken })
+  const postgresMcpUrl = (process.env["POSTGRES_MCP_URL"] ?? "").trim();
+  const read = postgresMcpUrl
+    ? new PostgresMcpReadClient({ url: postgresMcpUrl, tokenProvider: jwtToken })
     : undefined;
 
   // Optional governance inventories (sovereignty / third-party / critical ops).

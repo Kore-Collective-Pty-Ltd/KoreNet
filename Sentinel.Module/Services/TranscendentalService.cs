@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -16,11 +16,11 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class TranscendentalService : ITranscendentalService
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<TranscendentalService> _logger;
 
     public TranscendentalService(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<TranscendentalService> logger)
     {
         _dbContext = dbContext;
@@ -38,7 +38,7 @@ public class TranscendentalService : ITranscendentalService
             "Recording divergence for transaction {TransactionId}: intended {IntendedState}, observed {ObservedState}",
             transactionId, intendedState, observedState);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -66,7 +66,7 @@ public class TranscendentalService : ITranscendentalService
             CreatedAt = now
         };
 
-        _dbContext.DivergenceRecords.Add(divergence);
+        _dbContext.SentinelDivergenceRecords.Add(divergence);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         // Track pattern
@@ -88,7 +88,7 @@ public class TranscendentalService : ITranscendentalService
         string rootCause,
         CancellationToken cancellationToken = default)
     {
-        var divergence = await _dbContext.DivergenceRecords
+        var divergence = await _dbContext.SentinelDivergenceRecords
             .FirstOrDefaultAsync(d => d.Id == divergenceId, cancellationToken);
 
         if (divergence == null)
@@ -125,7 +125,7 @@ public class TranscendentalService : ITranscendentalService
         var now = DateTime.UtcNow;
 
         // Find or create pattern tracker
-        var tracker = await _dbContext.PatternTrackers
+        var tracker = await _dbContext.SentinelPatternTrackers
             .FirstOrDefaultAsync(p =>
                 p.RailType == railType &&
                 p.Counterparty == counterparty &&
@@ -147,7 +147,7 @@ public class TranscendentalService : ITranscendentalService
                 LastOccurrenceAt = now,
                 CreatedAt = now
             };
-            _dbContext.PatternTrackers.Add(tracker);
+            _dbContext.SentinelPatternTrackers.Add(tracker);
         }
 
         // Update occurrence count
@@ -215,7 +215,7 @@ public class TranscendentalService : ITranscendentalService
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.DivergenceRecords
+        return await _dbContext.SentinelDivergenceRecords
             .Where(d => d.TransactionId == transactionId && d.IsActive)
             .OrderByDescending(d => d.DetectedAt)
             .ToListAsync(cancellationToken);
@@ -227,7 +227,7 @@ public class TranscendentalService : ITranscendentalService
         string? counterparty,
         CancellationToken cancellationToken = default)
     {
-        var query = _dbContext.PatternTrackers
+        var query = _dbContext.SentinelPatternTrackers
             .Where(p => p.RailType == railType);
 
         if (!string.IsNullOrEmpty(counterparty))
@@ -244,7 +244,7 @@ public class TranscendentalService : ITranscendentalService
     public async Task<IReadOnlyList<PatternTracker>> GetFlaggedPatternsAsync(
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.PatternTrackers
+        return await _dbContext.SentinelPatternTrackers
             .Where(p => p.IsFlagged)
             .OrderByDescending(p => p.OccurrenceCount)
             .ToListAsync(cancellationToken);
@@ -259,7 +259,7 @@ public class TranscendentalService : ITranscendentalService
         var last7d = now.AddDays(-7);
         var last30d = now.AddDays(-30);
 
-        var patterns = await _dbContext.PatternTrackers.ToListAsync(cancellationToken);
+        var patterns = await _dbContext.SentinelPatternTrackers.ToListAsync(cancellationToken);
 
         foreach (var pattern in patterns)
         {

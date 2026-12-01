@@ -1,0 +1,89 @@
+>> Pulling JWT_SECRET (jwt-secret-key) and LICK_HMAC_KEY (KORE_LICK_HMAC_KEY) from korenet-secrets/korenet ...
+2026-11-09 14:15:37,755 - INFO - ================================================================================
+2026-11-09 14:15:37,755 - INFO - M1 SETTLEMENT FINALIZATION AND BROADCAST
+2026-11-09 14:15:37,755 - INFO - HSBC HK Ledger Dissolution to Mahkota Vault
+2026-11-09 14:15:37,756 - INFO - ================================================================================
+2026-11-09 14:15:37,756 - INFO - \U0001f511 GENERATING SUPERADMIN JWT TOKEN
+2026-11-09 14:15:37,756 - INFO - \u2705 Superadmin JWT generated (expires in 24h)
+2026-11-09 14:15:37,756 - INFO - \U0001f512 LOCKING IN SETTLEMENT
+2026-11-09 14:15:37,756 - INFO - \U0001f4cb Settlement Lock Details:
+2026-11-09 14:15:37,756 - INFO -    Vault: MAHKOTA-VAULT-20251018225553
+2026-11-09 14:15:37,756 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:15:37,756 - INFO -    Fund Type: M1
+2026-11-09 14:15:37,756 - INFO -    Lock Type: FINAL
+2026-11-09 14:15:39,462 - INFO - \u2705 SETTLEMENT LOCKED
+2026-11-09 14:15:39,463 - INFO -    Lock ID: 876c865b-c746-5e99-bdf7-e6861d7a988a
+2026-11-09 14:15:39,463 - INFO -    Status: LOCKED
+2026-11-09 14:15:39,463 - INFO - \U0001f5c4\ufe0f Persisting settlement lock to Azure SQL (KoreNetProd)
+2026-11-09 14:15:39,463 - WARNING - Amount cents overflow legacy bigint column; exact value persisted in amount_decimal + settlement_transactions.amount
+2026-11-09 14:15:47,775 - INFO -    \u2705 SQL settlement row id=876c865b-c746-5e99-bdf7-e6861d7a988a lock=SQL-LOCK-876C865B
+2026-11-09 14:15:47,777 - INFO - \U0001f4b5 FINALIZING M1 FUNDS CLASSIFICATION
+2026-11-09 14:15:47,777 - INFO - \U0001f4cb M1 Classification Details:
+2026-11-09 14:15:47,777 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:15:47,777 - INFO -    Classification: M1
+2026-11-09 14:15:47,777 - INFO -    Liquidity Level: HIGHEST
+2026-11-09 14:15:49,252 - INFO - \u2705 M1 CLASSIFICATION FINALIZED
+2026-11-09 14:15:49,252 - INFO -    Classification ID: 876c865b-c746-5e99-bdf7-e6861d7a988a
+2026-11-09 14:15:49,252 - INFO - \U0001f5c4\ufe0f Persisting M1 classification to Azure SQL (KoreNetProd)
+2026-11-09 14:15:57,423 - INFO -    \u2705 SQL classification id=SQL-CLASS-876C865B
+2026-11-09 14:15:57,424 - INFO - \U0001f4e1 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)
+2026-11-09 14:15:57,424 - INFO - \U0001f4cb ULL Broadcast Details:
+2026-11-09 14:15:57,424 - INFO -    Targets: ULL Smart Contract, Blockchain Anchor
+2026-11-09 14:15:57,425 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:16:02,434 - INFO - \u2705 ULL BROADCAST SUCCESSFUL
+2026-11-09 14:16:02,434 - INFO -    Broadcast ID: ULL-BCAST-20261109141602
+2026-11-09 14:16:02,434 - INFO -    Blockchain Anchor: PENDING
+2026-11-09 14:16:02,434 - INFO - \U0001f5c4\ufe0f Persisting ULL broadcast to Azure SQL (KoreNetProd)
+2026-11-09 14:16:09,030 - INFO -    \u2705 SQL ULL broadcast id=SQL-ULL-876C865B
+2026-11-09 14:16:09,031 - INFO - \U0001f310 BROADCASTING TO KORENET SYSTEMS
+2026-11-09 14:16:09,032 - INFO - \U0001f4cb KoreNet Broadcast Details:
+2026-11-09 14:16:09,032 - INFO -    Systems: 12 targets
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreNetwork
+2026-11-09 14:16:09,032 - INFO -    \u2713 KorePulse
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreGuard
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreRouter
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreSettlement
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreHQ
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreNation
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreVault
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreBridge
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreChain
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreOracle
+2026-11-09 14:16:09,032 - INFO -    \u2713 KoreDoctor
+2026-11-09 14:16:10,062 - INFO -    \u2705 KoreNetwork: SUCCESS
+2026-11-09 14:16:10,744 - INFO -    \u2705 KorePulse: SUCCESS
+2026-11-09 14:16:11,427 - INFO -    \u2705 KoreGuard: SUCCESS
+2026-11-09 14:16:12,105 - INFO -    \u2705 KoreRouter: SUCCESS
+2026-11-09 14:16:12,785 - INFO -    \u2705 KoreSettlement: SUCCESS
+2026-11-09 14:16:13,479 - INFO -    \u2705 KoreHQ: SUCCESS
+2026-11-09 14:16:14,161 - INFO -    \u2705 KoreNation: SUCCESS
+2026-11-09 14:16:14,851 - INFO -    \u2705 KoreVault: SUCCESS
+2026-11-09 14:16:15,537 - INFO -    \u2705 KoreBridge: SUCCESS
+2026-11-09 14:16:16,224 - INFO -    \u2705 KoreChain: SUCCESS
+2026-11-09 14:16:16,904 - INFO -    \u2705 KoreOracle: SUCCESS
+2026-11-09 14:16:17,589 - INFO -    \u2705 KoreDoctor: SUCCESS
+2026-11-09 14:16:17,589 - INFO - \U0001f5c4\ufe0f Persisting KoreNet broadcast to Azure SQL (KoreNetProd)
+2026-11-09 14:16:25,877 - INFO -    \u2705 SQL KoreNet broadcast id=SQL-KNET-876C865B (12/12 systems)
+2026-11-09 14:16:25,877 - INFO - \u2705 KORENET BROADCAST COMPLETE
+2026-11-09 14:16:25,877 - INFO -    Total Systems: 12
+2026-11-09 14:16:25,877 - INFO -    Successful: 12
+2026-11-09 14:16:25,877 - INFO -    Failed: 0
+2026-11-09 14:16:25,878 - INFO - \U0001f4dc GENERATING COMPREHENSIVE M1 FUNDS AUDIT PACK
+2026-11-09 14:16:25,880 - INFO - \u2705 Audit pack generated: M1_Funds_Audit_Pack_20261109_141625.json
+2026-11-09 14:16:25,881 - INFO - \u2705 Summary generated: M1_Funds_Audit_Summary_20261109_141625.txt
+2026-11-09 14:16:25,881 - INFO - ================================================================================
+2026-11-09 14:16:25,881 - INFO - \u2705 M1 SETTLEMENT FINALIZATION COMPLETE
+2026-11-09 14:16:25,881 - INFO - ================================================================================
+2026-11-09 14:16:25,881 - INFO - Ledger: KV-LEDGER-20170628-001
+2026-11-09 14:16:25,881 - INFO - Transaction: 17-0628-789-US-1
+2026-11-09 14:16:25,881 - INFO - Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 14:16:25,881 - INFO - Fund Classification: M1
+2026-11-09 14:16:25,881 - INFO - Vault: MAHKOTA-VAULT-20251018225553
+2026-11-09 14:16:25,881 - INFO - Lock ID: SQL-LOCK-876C865B
+2026-11-09 14:16:25,881 - INFO - Classification ID: SQL-CLASS-876C865B
+2026-11-09 14:16:25,881 - INFO - ULL Broadcast ID: SQL-ULL-876C865B
+2026-11-09 14:16:25,881 - INFO - KoreNet Broadcast ID: SQL-KNET-876C865B
+2026-11-09 14:16:25,881 - INFO - Blockchain Anchor: None
+2026-11-09 14:16:25,881 - INFO - Audit Pack: M1_Funds_Audit_Pack_20261109_141625.json, M1_Funds_Audit_Summary_20261109_141625.txt
+2026-11-09 14:16:25,881 - INFO - Status: FINALIZED, LOCKED, AND BROADCAST
+2026-11-09 14:16:25,881 - INFO - ================================================================================

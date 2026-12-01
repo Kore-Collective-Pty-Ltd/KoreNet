@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "report_id": "KIP_PID-WF80M-20250929_011401-DAE04DB5_20250929_011401",
+    "timestamp": "2025-09-29T01:14:01.544497Z",
+    "compliance_status": "Approved"
+  },
+  "transaction_core": {
+    "pid": "PID-WF80M-20250929_011401-DAE04DB5",
+    "uetr": "8514267d-8346-45d6-b56e-01e0e5afdfa8",
+    "trn": "WF-80M-20250929_011401",
+    "amount": "USD 80,000,000.00",
+    "beneficiary": "IRON HORSE INTL",
+    "beneficiary_account": "1560706448",
+    "risk_classification": "international"
+  },
+  "messaging": {
+    "mt103": ":20:WF-80M-20250929_011401\n:23B:CRED\n:32A:260625USD80000000.00\n:50K:WELLS-FARGO-INSTITUTIONAL-VAULT-10B-USD\nAccount: 1560706447\nWells Fargo Bank N.A.\nSalt Lake City, UT\n:52A:WFBIUS6S\n:57A:CHASUS33\n:59:/1560706448\nIRON HORSE INTL\n:70:/KORE/KORE-TXN-WF80M-6F9A5E1C\n/UETR/8514267d-8346-45d6-b56e-01e0e5afdfa8\n/PID/PID-WF80M-20250929_011401-DAE04DB5\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:121:8514267d-8346-45d6-b56e-01e0e5afdfa8\n:86:/KORE/WF-80M-20250929_011401/VAL/260625/CHGS/OUR/RMT//KORE/KORE-TXN-WF80M-6F9A5E1C\n",
+    "pacs008": ""
+  },
+  "vault_evidence": {
+    "certificate_hash": "CC-20250929-06C88E",
+    "settlement_tx_id": "KESF-20250929-F8D30883"
+  },
+  "compliance": {
+    "certificate": "CC-20250929-06C88E",
+    "status": "PASSED"
+  },
+  "ledgers": {
+    "sender_gl": "debit applied",
+    "receiver_gl": "credit applied"
+  },
+  "traces": {
+    "status": "disabled",
+    "reason": "SENTINEL_BEARER not set",
+    "uetr": "8514267d-8346-45d6-b56e-01e0e5afdfa8",
+    "levels": [
+      "hummingbird:3",
+      "sniffsniff:3",
+      "ledger:4"
+    ],
+    "tags": [
+      "swift",
+      "usd"
+    ],
+    "generated_at": "2025-09-29T01:14:01.544422Z"
+  },
+  "confirmations": {
+    "wire_confirmation": "generated",
+    "remittance_id": "KORE-TXN-WF80M-6F9A5E1C"
+  },
+  "assurance": {
+    "release_id": "REL-20250929011401",
+    "verification_hash": ""
+  },
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "signature_override_applied": false
+}

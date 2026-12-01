@@ -407,7 +407,7 @@ groups:
 		annotations:
 			summary: "KIP->CBS visibility timeouts detected"
 			description: "There are {{ $value }} visibility timeouts in the last 5 minutes. Page operations team."
-
+  
 	- alert: KIP_Visibility_Errors
 		expr: increase(kip_visibility_errors_total[5m]) > 5
 		for: 5m
@@ -490,3 +490,4 @@ psql -c "SELECT type, ts FROM visibility_events WHERE pid='123' AND uetr='ABC123
 - Implement dual control for production hold clearances if required
 - Ensure all events contain audit trail information
 - Regularly audit the `cbs_posts` and `visibility_events` tables
+

@@ -34,6 +34,7 @@ Pure standard library. No network I/O, no floats.
 
 from __future__ import annotations
 
+import os
 import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -52,6 +53,57 @@ except ImportError:  # pragma: no cover - package-style import fallback
         LimitDimension,
     )
     from .payment_domains import AccountDomain  # type: ignore[no-redef]
+
+# Canonical payment-truth controls (services/shared, optional import): policy
+# verdicts and reserve-pool mutations are internal treasury outcomes recorded
+# as InternalOutcomeDecisions; reporting surfaces carry
+# canonicalEvidenceClass=None — internal positions are NEVER
+# beneficiary_credit / end_to_end evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "treasury-foundation",
+        log_path=os.environ.get("TREASURY_FOUNDATION_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:shared-treasury-foundation",
+    )
+    if _tw is not None
+    else None
+)
+
+_TREASURY_TRUTH_NOTE = (
+    "internal treasury policy/reserve outcome — not rail-settlement, "
+    "destination-posting, or beneficiary-credit evidence"
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the treasury operation."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the engine
+        pass
 
 __all__ = [
     "TreasuryError",
@@ -189,6 +241,8 @@ class PolicyEvaluation:
             "violations": list(self.violations),
             "evaluated": list(self.evaluated),
             "anchor": self.anchor,
+            "canonicalEvidenceClass": None,
+            "truthNote": _TREASURY_TRUTH_NOTE,
         }
 
 
@@ -329,12 +383,24 @@ class TreasuryPolicyEngine:
                 "evaluated": evaluated,
             },
         )
-        return PolicyEvaluation(
+        result = PolicyEvaluation(
             allowed=not violations,
             violations=tuple(violations),
             evaluated=tuple(evaluated),
             anchor=anchor,
         )
+        _record_decision(
+            scope=f"treasury-policy:{currency}",
+            decision="accept_for_purpose" if result.allowed else "fail_closed",
+            rule_id="treasury_policy_engine.evaluate",
+            evidence_ref=anchor if result.allowed else "",
+            next_action=(
+                "proceed with funding proposal within policy limits"
+                if result.allowed
+                else "block proposal; remediate policy violations"
+            ),
+        )
+        return result
 
 
 # --------------------------------------------------------- #6 reserve management
@@ -372,6 +438,8 @@ class ReservePool:
             "available_above_floor": str(self.available_above_floor),
             "shortfall_to_target": str(self.shortfall_to_target),
             "below_floor": self.balance < self.floor,
+            "canonicalEvidenceClass": None,
+            "truthNote": _TREASURY_TRUTH_NOTE,
         }
 
 
@@ -437,6 +505,13 @@ class ReserveManager:
         with self._lock:
             pool = self.get(pool_id)
             pool.balance += amt
+            _record_decision(
+                scope=f"reserve-pool:{pool_id}",
+                decision="accept_for_purpose",
+                rule_id="reserve_manager.allocate",
+                evidence_ref=pool_id,
+                next_action="reserve allocation recorded; funds remain internal",
+            )
             return pool
 
     def release(self, pool_id: str, amount: Any) -> ReservePool:
@@ -451,6 +526,13 @@ class ReserveManager:
                     f"{pool.floor} (balance {pool.balance})"
                 )
             pool.balance -= amt
+            _record_decision(
+                scope=f"reserve-pool:{pool_id}",
+                decision="accept_for_purpose",
+                rule_id="reserve_manager.release",
+                evidence_ref=pool_id,
+                next_action="reserve release recorded; funds remain internal",
+            )
             return pool
 
     def pools(self) -> List[ReservePool]:
@@ -520,6 +602,8 @@ class FundingPlan:
             "shortfall": str(self.shortfall),
             "fully_funded": self.fully_funded,
             "legs": [leg.as_dict() for leg in self.legs],
+            "canonicalEvidenceClass": None,
+            "truthNote": _TREASURY_TRUTH_NOTE,
         }
 
 

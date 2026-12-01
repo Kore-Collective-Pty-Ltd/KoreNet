@@ -74,7 +74,7 @@ sovereign security-header set are included.
 Usage: {{- include "korenet.zeroTrustIngressAnnotations" . | nindent 4 }}
 */}}
 {{- define "korenet.zeroTrustIngressAnnotations" -}}
-nginx.ingress.kubernetes.io/auth-url: "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
 nginx.ingress.kubernetes.io/auth-response-headers: "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated"
 nginx.ingress.kubernetes.io/auth-snippet: |
   proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
@@ -172,3 +172,18 @@ nginx.ingress.kubernetes.io/configuration-snippet: |
   more_set_headers "Content-Security-Policy: default-src 'self'; frame-ancestors https://teams.microsoft.com";
   more_set_headers "X-Zero-Trust-Gateway: korenet-nginx-teams-embed";
 {{- end }}
+
+{{/*
+Secret value picker: prefers the live Secret's hydrated value so syncs never
+wipe out-of-band credentials; falls back to the configured value (b64-encoded)
+when the key is absent live. Args: dict "configured" <plaintext> "key" <name>
+"existing" <existingData dict>. Returns a base64 string.
+*/}}
+{{- define "korenet-umbrella.secretPick" -}}
+{{- $live := index .existing .key | default "" -}}
+{{- if $live -}}
+{{- $live -}}
+{{- else -}}
+{{- .configured | default "" | b64enc -}}
+{{- end -}}
+{{- end -}}

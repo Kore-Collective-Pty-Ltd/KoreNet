@@ -1,0 +1,52 @@
+replicaCount: 2
+image:
+  digest: sha256:b6c6c07dc6b51df6882c7f3af04cf3f48b3eb40fcd4ff7edf96d390e7333a3a1
+bank:
+  slug: grindrod
+  code: GRIN
+  name: Grindrod Bank
+  swiftBic: GRIDZAJJ
+  sarbLicense: SARB/PA/BL/2026/043394F77434
+  tier: standard
+shadowMode:
+  enabled: true
+auth:
+  authority: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0
+  audience: api://korenet-edge
+serviceAccount:
+  annotations:
+    azure.workload.identity/client-id: da617abb-8b59-4151-a3b9-6548f350bcfa
+bankServer:
+  replicas: 2
+  workloadIdentityClientId: a77439d6-b718-4577-91b7-a72f3749e3e0
+  image:
+    digest: sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b
+  apiTokenSecret: grindrod-bank-api-token
+  serviceBusNamespaceFqdn: korenet-servicebus.servicebus.windows.net
+bankAgent:
+  replicas: 2
+  image:
+    digest: sha256:d57cd75b61e3a8a470c20a90e28b9a45deb17124968b4b512de05172690c7f8d
+  ingestorSecret: edge-gateway-secrets
+  ingestorSecretKey: webhook-secret
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
+gateway:
+  replicas: 2
+  serviceType: ClusterIP
+  image:
+    digest: sha256:f71ac4f113fca1a96597e774865b604ec37b02fff9d86afc7399148f577698b7
+database:
+  host: sql-sa-bank-observers-prod.database.windows.net
+  port: 1433
+  name: edge_ledger_grindrod
+  username: edge-grindrod-observer
+  encrypt: 'true'
+ingress:
+  enabled: false
+  mtls:
+    clientCaSecret: grindrod-client-ca
+  tls:
+  - secretName: grindrod-edge-tls
+    hosts:
+    - grindrod.edge.korenet.cloud

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PACS.008.001.09 Official Customer Copies + Bank Slips
 =====================================================
@@ -561,7 +564,7 @@ def generate_pacs008_customer_copy(output_dir, deal):
         ("71A: Details of Charges", deal["charges_code"]),
         ("72: Sender to Receiver Info", "/ACK/REQUEST ACKNOWLEDGMENT"),
         ("121: UETR", deal["uetr"]),
-        ("Status", "ACKP - Acknowledged Positive - SETTLED"),
+        ("Status", "ACKP - Acknowledged Positive - UNCONFIRMED"),
     ]
 
     add_pacs_field_table(doc, fields)
@@ -605,7 +608,7 @@ def generate_pacs008_customer_copy(output_dir, deal):
         "creditor_account": deal["creditor_account"],
         "creditor_bank": deal["creditor_bank"],
         "creditor_swift": deal["creditor_swift"],
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     }, indent=2)
 
     qr_path = os.path.join(output_dir, f"qrcode_{deal['label']}.png")
@@ -680,7 +683,7 @@ def generate_bank_slip(output_dir, deal):
     add_key_value(doc, "Time", NOW.strftime("%H:%M:%S UTC"))
     add_key_value(doc, "Type", "EFT / Credit Transfer")
     add_key_value(doc, "Settlement", deal["settlement_method"])
-    add_key_value(doc, "Status", "COMPLETED - SETTLED")
+    add_key_value(doc, "Status", "NOT_EVIDENCED - UNCONFIRMED")
 
     doc.add_paragraph()
 
@@ -763,7 +766,7 @@ def generate_bank_slip(output_dir, deal):
         "date": deal["value_date"],
         "debtor": deal["debtor_name"],
         "creditor": deal["creditor_name"],
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     })
     qr_path = os.path.join(output_dir, f"slip_qrcode_{deal['label']}.png")
     generate_qr_code(qr_data, qr_path)

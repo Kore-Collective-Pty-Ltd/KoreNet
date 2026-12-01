@@ -1,9 +1,8 @@
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using System.Net.Http.Json;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
+using System.Net.Http.Json;
 
 namespace RailSync.Module.Services;
 
@@ -66,7 +65,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
+        // Query transaction store via Fabric (Azure PostgreSQL)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
@@ -79,13 +78,13 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
+                                FROM fabric.transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, "korenet_persistence");
+                                ";
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -287,7 +286,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT TOP 1 uetr FROM fabric.transactions WHERE kore_id = @koreId ";
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
@@ -379,12 +378,12 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT
-                COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
-                COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
-                COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
+            cmd.CommandText = @"SELECT
+                ISNULL(SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END),0) as synced_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END),0) as pending_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END),0) as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+                FROM fabric.uetr_sync_ledger WHERE service_name = @svc";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -413,8 +412,8 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT current_state, ISNULL(SUM(CASE WHEN current_state <> 'SETTLED' THEN 1 ELSE 0 END),0) as pending
+                FROM fabric.uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -442,7 +441,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM fabric.rail_sync_ledger WHERE service_name = @svc";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -470,7 +469,7 @@ public class RailSyncUetrSearchService : IRailSyncUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM fabric.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))

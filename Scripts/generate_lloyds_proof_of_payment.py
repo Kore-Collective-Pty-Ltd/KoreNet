@@ -312,7 +312,14 @@ def build_lloyds_proof_of_payment_pdf(
                     "Settlement Primitive",
                     transfer.get("settlementPrimitive", "JOURNAL_ENTRY"),
                 ],
-                ["Status", transfer.get("status", journal.get("status", "POSTED"))],
+                # W12: fallback must not fabricate a posted state — derive
+                # from the supplied records or report UNCONFIRMED.
+                [
+                    "Status",
+                    transfer.get(
+                        "status", journal.get("status", "UNCONFIRMED")
+                    ),
+                ],
             ],
         )
     )

@@ -1,0 +1,126 @@
+# Azure DevOps Pipeline - Build and deploy gadget.korenet.cloud (services/gadget-portal)
+#
+# ADO pipeline name: gadget-portal-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connection: azure   Environment: korenet-production
+#
+# Only the image is changed on the live Deployment; services/gadget-portal/k8s.yaml is
+# not re-applied. The rollout is undone automatically if pods don't become ready.
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  clusterName: akskoreneet
+  imageRepo: gadget-portal
+  azureServiceConnection: azure
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Gadget portal typecheck + test + build
+    jobs:
+      - job: PortalTests
+        steps:
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: services/gadget-portal services/shared
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '22.x'
+          - script: |
+              set -euo pipefail
+              cd services/gadget-portal
+              npm ci --no-audit --no-fund
+              npm run typecheck
+              npm run test
+              npm run build
+            displayName: npm typecheck / test / build
+
+  - stage: Deploy
+    displayName: Build and roll out gadget portal
+    dependsOn: Test
+    jobs:
+      - deployment: RolloutGadgetPortal
+        environment: korenet-production
+        timeoutInMinutes: 45
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: services/gadget-portal services/shared
+
+                - task: AzureCLI@2
+                  displayName: ACR build gadget-portal
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      az acr build --registry "$(registryName)" --image "$(imageRepo):${TAG}" \
+                        --file services/gadget-portal/Dockerfile services
+
+                - task: AzureCLI@2
+                  displayName: Roll out
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "$(clusterName)" --overwrite-existing
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
+                      PREVIOUS="$(kubectl get deployment/gadget-portal -n default -o jsonpath='{.metadata.annotations.deployment\.kubernetes\.io/revision}')"
+                      echo "Previous revision: ${PREVIOUS}"
+                      kubectl set image deployment/gadget-portal "gadget-portal=${IMAGE}" -n default
+                      if ! kubectl rollout status deployment/gadget-portal -n default --timeout=600s; then
+                        echo "##vso[task.logissue type=error]Rollout failed; rolling back to revision ${PREVIOUS}"
+                        kubectl rollout undo deployment/gadget-portal -n default --to-revision="${PREVIOUS}"
+                        kubectl rollout status deployment/gadget-portal -n default --timeout=600s
+                        exit 1
+                      fi
+
+                - task: AzureCLI@2
+                  displayName: Verify portal and sign-in route through the Service
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      # / must serve the SPA; a bad-password login must reach the auth backend (401), not 404/5xx.
+                      kubectl run gp-verify-$(Build.BuildId) -n default --rm -i --restart=Never --image=curlimages/curl:8.10.1 --command -- sh -c '
+                        curl -sf -o /dev/null http://gadget-portal.default.svc.cluster.local/ &&
+                        code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "content-type: application/json" \
+                          -d "{\"username\":\"pipeline-probe\",\"password\":\"invalid\"}" \
+                          http://gadget-portal.default.svc.cluster.local/session/login) &&
+                        echo "login probe: ${code}" && [ "${code}" = "401" ]'

@@ -34,8 +34,9 @@
 
 runbookId: RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR9500000-001
 title: Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 9,500,000.00 (live H2H pain.001)
-version: "1.0.0"
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR9500000-001"
 
 contract:
@@ -49,6 +50,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 phases:
   preflight:
     name: Gate and plan verification

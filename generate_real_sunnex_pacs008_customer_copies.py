@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Real Sunnex PACS.008 Customer Copy PDF Generator
 =================================================
@@ -260,10 +263,10 @@ def generate_hires_blackscreen(payment: dict, ids: dict, page_type: str = "trans
             (f"Risk:              INTERNATIONAL (ZA to UG)", green),
             ("", green),
             ("--- STATUS ---", yellow),
-            (f"Transfer Status:   EXECUTED - DELIVERED - SETTLED", bright_green),
+            (f"Transfer Status:   UNVERIFIED - UNVERIFIED - UNCONFIRMED", bright_green),
             (f"Settlement:        ACSC (Accepted Settlement Completed)", green),
-            (f"Funds Status:      CREDITED | RELEASED | SPENDABLE", bright_green),
-            (f"APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE", green),
+            (f"Funds Status:      NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED", bright_green),
+            (f"APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED", green),
             (f"Value Date:        {ids['value_date']}", green),
             (f"Settlement ID:     {ids['settlement_id']}", green),
         ]
@@ -576,7 +579,7 @@ def generate_customer_copy_pdf(payment: dict, ids: dict, output_dir: Path) -> st
         ["Charge Bearer", "OUR"],
         ["Value Date", ids["value_date"]],
         ["Processing Time", f"{date_str} {time_str} UTC"],
-        ["Status", "EXECUTED - DELIVERED - SETTLED (ACSC)"],
+        ["Status", "UNVERIFIED - UNVERIFIED - UNCONFIRMED (ACSC)"],
     ]
     sum_table = Table(sum_data, colWidths=[2.2 * inch, 4.3 * inch], style=ts_main)
     story.append(sum_table)

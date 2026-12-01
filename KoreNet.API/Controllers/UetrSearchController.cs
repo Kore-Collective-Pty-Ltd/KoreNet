@@ -1,5 +1,4 @@
 using Fabric.Data.Data;
-using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +17,7 @@ namespace KoreNet.API.Controllers
     /// Version: 7.7.7
     /// </summary>
     [ApiController]
+    [Authorize]
     public class UetrSearchController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
@@ -204,13 +204,8 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                // UETRs persist in several equivalent spellings (dashed UUID,
-                // dashless 32-hex, urn:uuid:, case variants) and some legs carry
-                // the UETR in SettlementReference instead of the uetr column —
-                // match all forms across both fields.
-                var uetrForms = UetrValidator.MatchForms(uetr);
                 var transaction = await _dbContext.SettlementTransactions
-                    .Where(t => uetrForms.Contains(t.Uetr) || uetrForms.Contains(t.SettlementReference))
+                    .Where(t => t.Uetr == uetr)
                     .OrderByDescending(t => t.CreatedAt)
                     .FirstOrDefaultAsync(ct);
 

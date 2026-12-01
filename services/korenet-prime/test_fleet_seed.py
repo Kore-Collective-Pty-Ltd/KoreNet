@@ -16,9 +16,11 @@ def test_seed_fleet_registers_and_heartbeats():
     assert reg.count() == len(FLEET_ROSTER)
     fh = cc.fleet_health()
     assert fh["total"] == len(FLEET_ROSTER)
-    # All seeded heartbeats are healthy -> healthyRatio 1.0.
-    assert fh["counts"]["healthy"] == len(FLEET_ROSTER)
-    assert fh["healthyRatio"] == 1.0
+    # Seeded heartbeats are 'unknown', never 'healthy': a synthetic seed must
+    # not assert liveness no agent has reported. healthyRatio stays 0.0.
+    assert fh["counts"]["unknown"] == len(FLEET_ROSTER)
+    assert fh["counts"]["healthy"] == 0
+    assert fh["healthyRatio"] == 0.0
 
 
 def test_seed_fleet_is_idempotent():
@@ -51,3 +53,13 @@ def test_startup_seeded_the_app_registry():
     agents = {a["agentId"] for a in app_module._registry.list()}
     assert "benjii-prime" in agents
     assert "sentinel" in agents
+
+
+def test_reseed_preserves_live_heartbeats():
+    registry, cc = AgentRegistry(), CommandCentre()
+    cc.record_heartbeat("sentinel", "healthy")
+    seed_fleet(registry, cc)
+    seed_fleet(registry, cc)
+    statuses = {a["agentId"]: a["status"] for a in cc.fleet_health()["agents"]}
+    assert statuses["sentinel"] == "healthy"
+    assert statuses["hachiko"] == "unknown"

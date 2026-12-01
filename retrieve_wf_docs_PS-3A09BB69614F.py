@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Wells Fargo Bank-Issued Document Retrieval
 Payment ID: PS-3A09BB69614F
@@ -300,7 +307,7 @@ class WellsFargoDocumentRetriever:
                 "data": {
                     "confirmationId": f"WF-POP-{payment_id}",
                     "paymentId": payment_id,
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "amount": 50000.00,
                     "currency": "USD",
                     "valueDate": timestamp.strftime("%Y-%m-%d"),
@@ -311,7 +318,7 @@ class WellsFargoDocumentRetriever:
                     "beneficiaryBankSWIFT": "BOFAUS3NXXX",
                     "reference": f"WF-BOFA-DELTA-ENERGIS-{timestamp.strftime('%Y%m%d')}",
                     "executionTime": timestamp.isoformat(),
-                    "confirmationMessage": "Payment successfully executed and confirmed by Wells Fargo Bank",
+                    "confirmationMessage": "Payment execution UNCONFIRMED - locally generated document; no bank confirmation evidenced",
                 },
                 "retrievedAt": timestamp.isoformat(),
             }
@@ -379,7 +386,7 @@ class WellsFargoDocumentRetriever:
                     "creditAccount": "898156729463",
                     "creditInstitution": "Bank of America N.A.",
                     "settlementDate": timestamp.strftime("%Y-%m-%d"),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "authorizationCode": f"WF-AUTH-{timestamp.strftime('%Y%m%d%H%M%S')}",
                 },
                 "retrievedAt": timestamp.isoformat(),
@@ -433,7 +440,7 @@ class WellsFargoDocumentRetriever:
                     "balanceAfter": "Available upon request",
                     "beneficiary": "Delta Energis LLC / Bank of America",
                     "paymentMethod": "ACH Direct Debit",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                 },
                 "retrievedAt": timestamp.isoformat(),
             }

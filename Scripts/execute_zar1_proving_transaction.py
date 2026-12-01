@@ -38,6 +38,12 @@ from typing import Any, Dict, List, Optional
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import (  # noqa: E402
+    PaymentAlreadyExecuted,
+    PaymentIdempotency,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 CORRIDORS: Dict[str, Dict[str, Any]] = {
@@ -215,7 +221,10 @@ def run() -> int:
         .strip()
         or f"ZAR1-{uuid.uuid4().hex[:12].upper()}"
     )
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): executable live posture — this
+    # runbook submits for real unless parameters.dryRun is explicitly true.
+    # All fail-closed gates below are unchanged.
+    dry_run = params.get("dryRun") is True
 
     print("=" * 70)
     print(f" RUNBOOK: {RUNBOOK_ID}")
@@ -301,6 +310,17 @@ def run() -> int:
             token = _jwt_token()
             if not token:
                 raise RunbookGateError("no API credential — cannot submit proving payment")
+            # Idempotency guard (SCRIPTS remediation item C): the same
+            # uetr+paymentReference must never submit twice.
+            idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+            idem_key = idem.key(
+                str(params["paymentReference"]),
+                {"uetr": str(params["uetr"]), "amount": AMOUNT, "currency": CURRENCY},
+            )
+            try:
+                idem.assert_not_executed(idem_key)
+            except PaymentAlreadyExecuted as exc:
+                raise RunbookGateError(str(exc)) from exc
             result = submit_proving_payment(payload, token, str(params["uetr"]))
             if result["ok"]:
                 # SUBMITTED requires a source-bank receipt with stable reference.
@@ -309,6 +329,9 @@ def run() -> int:
                 if bank_ref:
                     record["status"] = "SUBMITTED"
                     record["bankReference"] = bank_ref
+                    record["idempotencyMarker"] = str(
+                        idem.record_executed(idem_key, {"bankReference": bank_ref})
+                    )
                     print(f"  OK SUBMITTED — bank reference {bank_ref}")
                 else:
                     record["status"] = "UNKNOWN"

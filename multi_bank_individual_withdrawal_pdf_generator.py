@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Multi-Bank Individual Withdrawal PDF Generator
 Generate individual PDFs for each withdrawal across all banks
@@ -27,7 +30,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "InstitutionalVaultController.ExecuteFNBBankTransfer",
                 "authorized_by": "System Auto-Approval",
                 "destination": "Ward Capital VC Pty Ltd Business Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "fnb-20250708221659-16e427234d1f5130",
                 "swift_code": "FIRNZAJJ",
                 "branch": "250655",
@@ -43,7 +46,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "Deutsche Nostro Infinity Pairing Controller",
                 "authorized_by": "Nostro Pairing Auto-Authorization",
                 "destination": "Alpha Robotic Corporate Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "R90M-TRANSFER-TO-ALPHA-ROBOTIC-FNB",
                 "swift_code": "FIRNZAJJ",
                 "branch": "250655",
@@ -59,7 +62,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "Bryan Maiden",
                 "authorized_by": "Bryan Maiden (auto-approval)",
                 "destination": "E Joubert Personal Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "fnb-e-joubert-5m-auto",
                 "swift_code": "FIRNZAJJ",
                 "branch": "250655",
@@ -75,7 +78,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "Capitec Sovereign Vault Operations Controller",
                 "authorized_by": "Sovereign Vault Authorization",
                 "destination": "BW Maiden Personal Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "capitec-bw-maiden-15m-sovereign",
                 "swift_code": "CABLZAJJ",
                 "branch": "250655",
@@ -91,7 +94,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "Sentinel Vault Bank Withdrawal Service",
                 "authorized_by": "Bond Operations Authorization",
                 "destination": "Lance Brogden Bond Trading Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "capitec-lance-brogden-180m-eur-bond",
                 "swift_code": "CABLZAJJ",
                 "branch": "250655",
@@ -203,7 +206,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
                 "actual_withdrawer": "ABN AMRO Institutional Vault Controller",
                 "authorized_by": "EM SWART Authorization",
                 "destination": "EM SWART Personal Account",
-                "beneficiary_match": "YES - Beneficiary is recipient",
+                "beneficiary_match": "UNVERIFIED - Beneficiary is recipient",
                 "transaction_id": "abn-em-swart-10m-eur",
                 "swift_code": "ABNANL2A",
                 "branch": "Institutional",
@@ -267,7 +270,7 @@ class MultiBankIndividualWithdrawalAnalyzer:
             [
                 "Verification Status",
                 (
-                    "VERIFIED"
+                    "UNVERIFIED"
                     if withdrawal["beneficiary_match"] == "YES"
                     else "MISMATCH DETECTED"
                 ),

@@ -12,7 +12,7 @@ WORKDIR /dependencies
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 RUN mkdir /runtime-data && chown 65532:65532 /runtime-data
-COPY scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz scripts/native/sharp-zlib-ng-provenance.json /backport/
+COPY Scripts/native/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz Scripts/native/sharp-zlib-ng-provenance.json /backport/
 RUN printf '1e34b059643966a162b55d44b730b6ca332b0c4ff483874d8d8e53f4f6188c14  /backport/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz\n' | sha256sum -c - && \
 	test -f node_modules/@img/sharp-libvips-linux-x64/lib/libvips-cpp.so.8.18.6 && \
 	tar -xzf /backport/sharp-libvips-linux-x64-1.3.3-crcfix.tar.gz -C node_modules/@img/sharp-libvips-linux-x64 lib/libvips-cpp.so.8.18.6 versions.json THIRD-PARTY-NOTICES.md && \
@@ -29,7 +29,7 @@ RUN set -eux; \
   curl -fsSLo /native/node.tar.xz https://nodejs.org/dist/v22.23.2/node-v22.23.2.tar.xz; \
   printf 'bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16  /native/zlib.tar.gz\n110ff14375733173d8aa54574473424fbd7dfe4b81f1ca34a759c6fe14b15b14  /native/gzwrite-fix.patch\nbbe768df8d5815d7fa76124052985332452e0a4742d39f32027550d1aab8f6fb  /native/node.tar.xz\n' | sha256sum -c -
 COPY --from=runtime-base / /runtime-root/
-COPY scripts/build-zlib-runtime.sh scripts/zlib-regression.c /checks/
+COPY Scripts/build-zlib-runtime.sh Scripts/zlib-regression.c /checks/
 ARG TARGETARCH
 RUN sh /checks/build-zlib-runtime.sh
 

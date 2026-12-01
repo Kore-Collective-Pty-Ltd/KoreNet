@@ -1,5 +1,8 @@
+using System.Security.Cryptography;
+using System.Text;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
 using Microsoft.Extensions.Logging;
 
 namespace MessagingRail.Adapters.Module.Abstractions;
@@ -146,14 +149,81 @@ public abstract class MessagingRailAdapterBase : IMessagingRailAdapter
         _logger.LogInformation("[{Adapter}] Ingesting message {MessageId} type {MessageType}",
             AdapterId, message.MessageId, message.MessageType);
         await _auditTrail.LogAsync("RailMessageIngestion", new { AdapterId, message.MessageId, message.MessageType, message.Uetr });
-        return await IngestMessageCoreAsync(message, ct);
+        var result = await IngestMessageCoreAsync(message, ct);
+
+        // TRUTH-ADOPT guard — evidence-class recording: a successful rail ingestion /
+        // submission acknowledgement is a TRANSPORT ACK fact only. It is never rail
+        // settlement, destination posting or beneficiary credit; those legs stay
+        // outstanding until independently evidenced.
+        if (result.Success)
+        {
+            var paymentId = !string.IsNullOrWhiteSpace(message.Uetr) ? message.Uetr! : message.MessageId;
+            var payloadHash = Convert.ToHexString(SHA256.HashData(
+                Encoding.UTF8.GetBytes($"{AdapterId}|{message.MessageId}|{message.MessageType}|{message.Reference ?? string.Empty}"))).ToLowerInvariant();
+            var acceptance = await MessagingRailTruthGuards.EvidenceRegister.RecordAsync(
+                new SettlementEvidenceFact(
+                    FactId: $"FACT-RAIL-{Guid.NewGuid():N}",
+                    Class: SettlementEvidenceClass.TransportAck,
+                    PaymentId: paymentId,
+                    Amount: message.Amount,
+                    Currency: message.Currency,
+                    Issuer: AdapterId,
+                    Authenticated: false,
+                    Authoritative: true,
+                    Environment: EvidenceEnvironment.PRODUCTION,
+                    ObservedAt: DateTimeOffset.UtcNow,
+                    PayloadHash: payloadHash,
+                    CorrelationId: message.MessageId),
+                new PaymentIdentity(paymentId, message.Amount ?? 0m, message.Currency ?? string.Empty, message.Uetr),
+                ct);
+            if (!acceptance.Accepted)
+            {
+                _logger.LogWarning("[{Adapter}] Transport-ack evidence rejected for {PaymentId}: {Code} {Detail}",
+                    AdapterId, paymentId, acceptance.Code, acceptance.Detail);
+            }
+        }
+
+        return result;
     }
 
     public async Task<SettlementConfirmationResult> DetectSettlementConfirmationAsync(string messageId, CancellationToken ct = default)
     {
         _logger.LogInformation("[{Adapter}] Detecting settlement confirmation for message {MessageId}", AdapterId, messageId);
         await _auditTrail.LogAsync("RailSettlementDetection", new { AdapterId, messageId });
-        return await DetectSettlementConfirmationCoreAsync(messageId, ct);
+        var result = await DetectSettlementConfirmationCoreAsync(messageId, ct);
+
+        // TRUTH-ADOPT guard — evidence-class recording: a rail-reported settlement is a
+        // RAIL SETTLEMENT fact. It is never promoted to beneficiary credit — no
+        // authenticated beneficiary-credit evidence exists on this observation path,
+        // so the credit leg remains outstanding (dual-fact partial outcome).
+        if (result.IsSettled)
+        {
+            var payloadHash = Convert.ToHexString(SHA256.HashData(
+                Encoding.UTF8.GetBytes($"{AdapterId}|{messageId}|{result.SettlementReference ?? string.Empty}"))).ToLowerInvariant();
+            var acceptance = await MessagingRailTruthGuards.EvidenceRegister.RecordAsync(
+                new SettlementEvidenceFact(
+                    FactId: $"FACT-RAIL-{Guid.NewGuid():N}",
+                    Class: SettlementEvidenceClass.RailSettlement,
+                    PaymentId: messageId,
+                    Amount: result.SettledAmount,
+                    Currency: result.Currency,
+                    Issuer: AdapterId,
+                    Authenticated: false,
+                    Authoritative: true,
+                    Environment: EvidenceEnvironment.PRODUCTION,
+                    ObservedAt: DateTimeOffset.UtcNow,
+                    PayloadHash: payloadHash,
+                    CorrelationId: messageId),
+                new PaymentIdentity(messageId, result.SettledAmount ?? 0m, result.Currency ?? string.Empty),
+                ct);
+            if (!acceptance.Accepted)
+            {
+                _logger.LogWarning("[{Adapter}] Rail-settlement evidence rejected for {MessageId}: {Code} {Detail}",
+                    AdapterId, messageId, acceptance.Code, acceptance.Detail);
+            }
+        }
+
+        return result;
     }
 
     public async Task<UetrCorrelationResult> CorrelateByUetrAsync(string uetr, CancellationToken ct = default)
@@ -182,4 +252,15 @@ public abstract class MessagingRailAdapterBase : IMessagingRailAdapter
     protected abstract Task<UetrCorrelationResult> CorrelateByUetrCoreAsync(string uetr, CancellationToken ct);
     protected abstract Task<RailArtifactResult> ExtractArtifactsCoreAsync(string messageId, CancellationToken ct);
     protected abstract Task<List<RailMessage>> QueryMessagesCoreAsync(RailMessageQuery query, CancellationToken ct);
+}
+
+/// <summary>
+/// TRUTH-ADOPT settlement-truth evidence register shared by all rail adapters.
+/// Process-wide in-memory implementation of the Common.Fabric/SettlementTruth
+/// contract; production deployments must back it with a durable store — the
+/// fail-closed semantics are identical.
+/// </summary>
+internal static class MessagingRailTruthGuards
+{
+    public static readonly InMemorySettlementEvidenceRegister EvidenceRegister = new();
 }

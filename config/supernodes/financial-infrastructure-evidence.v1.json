@@ -1,0 +1,299 @@
+{
+  "blockers": [
+    {
+      "component": "FIN-UNIVERSAL-SETTLEMENT",
+      "owner": "Bryan (owner)",
+      "requirement": "Decide rule XX.4 conflict: settlement-authority.v1.yaml declares Universal Settlement SOURCE_OF_TRUTH and canFinalise; under the directive its output is INTERNAL until bank evidence corroborates (discovery blocker B9)"
+    },
+    {
+      "component": "FIN-UNIVERSAL-SETTLEMENT",
+      "owner": "Engineering (read-only AKS access)",
+      "requirement": "Record readiness of the universal-settlement Deployment"
+    },
+    {
+      "component": "FIN-UNIVERSAL-SETTLEMENT",
+      "owner": "Workstream B (Canonical Registry)",
+      "requirement": "No SuperNode registry node yet (Workstream B owns the registry)"
+    },
+    {
+      "component": "FIN-PCF",
+      "owner": "Each bank (see supernode registry)",
+      "requirement": "Bank-originated acks, statements and settlement confirmations for PCF to ingest; none of the bank channels except FNB statement read (one account) returns bank data today"
+    },
+    {
+      "component": "FIN-ULL",
+      "owner": "Engineering (read-only AKS access)",
+      "requirement": "Record readiness of the ULL Deployment and an OK /health/ready probe"
+    },
+    {
+      "component": "FIN-ULL",
+      "owner": "Workstream B (Canonical Registry)",
+      "requirement": "No SuperNode registry node yet (Workstream B owns the registry)"
+    },
+    {
+      "component": "FIN-KOREVAULTS",
+      "owner": "Each custodian bank",
+      "requirement": "Bank statements (camt.053/MT940) for every vault/nostro figure; until then the figures stay INTERNAL_ASSERTION"
+    },
+    {
+      "component": "FIN-KORECHAIN",
+      "owner": "Engineering",
+      "requirement": "Chain anchors prove KoreChain inclusion only; bank-side settlement for a fiat leg still needs a bank confirmation"
+    },
+    {
+      "component": "FIN-LEDGER-TRUTH-MESH",
+      "owner": "Bryan (owner)",
+      "requirement": "Run the approval-gated pipelines/deploy-finality-truth-mesh.yml (migration + PCF rollout) and record its receipt"
+    },
+    {
+      "component": "FIN-LEDGER-FINALITY-MESH",
+      "owner": "Engineering",
+      "requirement": "Attestation responses (POST .../respond) are accepted without a mandatory bank evidence reference; see PR recommendation"
+    },
+    {
+      "component": "FIN-LEDGER-FINALITY-MESH",
+      "owner": "Workstream B (Canonical Registry)",
+      "requirement": "Sentinel.LedgerFinality + PCF finality vector; no registry node yet"
+    },
+    {
+      "component": "FIN-PCF",
+      "owner": "Workstream D (Banking Federation)",
+      "requirement": "rail unavailable: Per-rail availability signal from the bank connectors into PCF"
+    }
+  ],
+  "components": [
+    {
+      "displayName": "Universal Settlement",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 3,
+      "id": "FIN-UNIVERSAL-SETTLEMENT",
+      "provesExternalSettlement": false,
+      "readSurfaces": 4,
+      "registryNode": null,
+      "runtime": "NOT_OBSERVED"
+    },
+    {
+      "displayName": "Payment Confirmation Fabric",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 0,
+      "id": "FIN-PCF",
+      "provesExternalSettlement": false,
+      "readSurfaces": 7,
+      "registryNode": "SN-SETTLE-PCF",
+      "runtime": "RUNTIME_OBSERVED"
+    },
+    {
+      "displayName": "Universal Liquidity Ledger (ULL)",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 4,
+      "id": "FIN-ULL",
+      "provesExternalSettlement": false,
+      "readSurfaces": 5,
+      "registryNode": null,
+      "runtime": "NOT_OBSERVED"
+    },
+    {
+      "displayName": "KoreVaults",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 1,
+      "id": "FIN-KOREVAULTS",
+      "provesExternalSettlement": false,
+      "readSurfaces": 2,
+      "registryNode": "SN-TREASURY-KOREVAULTS",
+      "runtime": "RUNTIME_OBSERVED"
+    },
+    {
+      "displayName": "KoreChain (chainId 7777)",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 3,
+      "id": "FIN-KORECHAIN",
+      "provesExternalSettlement": false,
+      "readSurfaces": 4,
+      "registryNode": "SN-CHAIN-KORECHAIN",
+      "runtime": "RUNTIME_OBSERVED"
+    },
+    {
+      "displayName": "Ledger Truth Mesh",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 2,
+      "id": "FIN-LEDGER-TRUTH-MESH",
+      "provesExternalSettlement": false,
+      "readSurfaces": 5,
+      "registryNode": "SN-SETTLE-PCF",
+      "runtime": "NOT_OBSERVED"
+    },
+    {
+      "displayName": "Ledger Finality Mesh",
+      "evidenceAuthority": "INTERNAL",
+      "gatedSurfacesExcluded": 4,
+      "id": "FIN-LEDGER-FINALITY-MESH",
+      "provesExternalSettlement": false,
+      "readSurfaces": 5,
+      "registryNode": null,
+      "runtime": "NOT_OBSERVED"
+    }
+  ],
+  "contractVersion": "1.0.0",
+  "exceptionStates": [
+    {
+      "minAuthority": "RAIL",
+      "pcfState": "DESTINATION_REJECTED",
+      "sentinel": "REJECTED",
+      "state": "REJECTED"
+    },
+    {
+      "minAuthority": "RAIL",
+      "pcfState": "SETTLEMENT_FAILED",
+      "sentinel": "FAILED",
+      "state": "FAILED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfState": "RETURNED",
+      "sentinel": "RETURNED",
+      "state": "RETURNED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfState": "REVERSED",
+      "sentinel": "RETURNED",
+      "state": "REVERSED"
+    },
+    {
+      "minAuthority": "INTERNAL",
+      "pcfState": "UNKNOWN",
+      "sentinel": "VIOLATION",
+      "state": "TIMED_OUT"
+    },
+    {
+      "minAuthority": "INTERNAL",
+      "pcfState": "UNDER_INVESTIGATION",
+      "sentinel": "VIOLATION",
+      "state": "EXCEPTION"
+    }
+  ],
+  "finalityLadder": [
+    {
+      "minAuthority": "INTERNAL",
+      "pcfState": "CREATED",
+      "sentinel": "INITIATED",
+      "state": "INSTRUCTION_CREATED"
+    },
+    {
+      "minAuthority": "INTERNAL",
+      "pcfState": "AUTHORIZED",
+      "sentinel": "INITIATED",
+      "state": "AUTHORIZED"
+    },
+    {
+      "minAuthority": "INTERNAL",
+      "pcfState": "SETTLEMENT_SUBMITTED",
+      "sentinel": "INITIATED",
+      "state": "DISPATCHED"
+    },
+    {
+      "minAuthority": "RAIL",
+      "pcfState": "RAIL_ACCEPTED",
+      "sentinel": "INITIATED",
+      "state": "TECHNICALLY_ACCEPTED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfLeg": "bankAccepted",
+      "pcfState": "DESTINATION_BANK_ACCEPTED",
+      "sentinel": "ACKNOWLEDGED",
+      "state": "BANK_ACCEPTED"
+    },
+    {
+      "minAuthority": "BANK",
+      "optional": true,
+      "pcfState": "IN_TRANSIT",
+      "sentinel": "ACKNOWLEDGED",
+      "state": "PROCESSING"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfLeg": "settlementFinal",
+      "sentinel": "SETTLED",
+      "state": "SETTLED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfLeg": "customerLedgerPosted",
+      "pcfState": "BENEFICIARY_CREDIT_CONFIRMED",
+      "sentinel": "POSTED",
+      "state": "BENEFICIARY_CREDIT_CONFIRMED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfLeg": "endToEndReconciled",
+      "pcfState": "END_TO_END_RECONCILED",
+      "sentinel": "AVAILABLE",
+      "state": "RECONCILED"
+    },
+    {
+      "minAuthority": "BANK",
+      "pcfState": "CLOSED",
+      "sentinel": "SPENDABLE",
+      "state": "FINALIZED"
+    }
+  ],
+  "schema": "korenet.financial-infrastructure-evidence/v1",
+  "summary": {
+    "blockers": 12,
+    "components": 7,
+    "gatedSurfacesExcluded": 17,
+    "provingExternalSettlement": 0,
+    "readSurfaces": 32,
+    "runtimeObserved": 3
+  },
+  "workedExamples": [
+    {
+      "name": "internal-only settlement claim",
+      "projection": {
+        "escalate": true,
+        "exceptions": [],
+        "insufficientAuthority": [
+          {
+            "claimedAuthority": "BANK",
+            "effectiveAuthority": "INTERNAL",
+            "requiredAuthority": "BANK",
+            "source": "universal_settlement",
+            "state": "SETTLED"
+          },
+          {
+            "claimedAuthority": "BANK",
+            "effectiveAuthority": "INTERNAL",
+            "requiredAuthority": "BANK",
+            "source": "SOVEREIGN_ASSERTED",
+            "state": "FINALIZED"
+          }
+        ],
+        "state": "DISPATCHED",
+        "unrecognised": 0
+      }
+    },
+    {
+      "name": "bank-evidenced credit, reconciliation outstanding",
+      "projection": {
+        "escalate": false,
+        "exceptions": [],
+        "insufficientAuthority": [],
+        "state": "BENEFICIARY_CREDIT_CONFIRMED",
+        "unrecognised": 0
+      }
+    },
+    {
+      "name": "rail reject after dispatch",
+      "projection": {
+        "escalate": true,
+        "exceptions": [
+          "REJECTED"
+        ],
+        "insufficientAuthority": [],
+        "state": "DISPATCHED",
+        "unrecognised": 0
+      }
+    }
+  ]
+}

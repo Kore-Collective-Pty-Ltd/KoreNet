@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Comprehensive SEPA Instant EUR Transfer with Force Operations & Ledger Sync
 ============================================================================
@@ -67,6 +72,170 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 from requests.exceptions import RequestException
+
+# W11-BIG-TICKETS: durable idempotency for the money-moving dispatch legs
+# (SEPA instant transfer submission, escrow force-release). The force
+# operations, ledger-sync, router, ULL-broadcast and compliance legs are
+# state/notification endpoints, not money movement, and stay unguarded.
+# payment_idempotency lives in Scripts/ (sibling of this repo-root script).
+_REPO_ROOT = Path(__file__).resolve().parent
+_SCRIPTS_DIR = str(_REPO_ROOT / "Scripts")
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+        wire_idempotency_key,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+    wire_idempotency_key = None  # type: ignore[assignment]
+
+PAYMENT_ID_BASE = "SEPA-INSTANT-EUR-40K:janine-moulton:wise-be"
+DECISION_SERVICE = "sepa-instant-40k-janine-force-release"
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _stable_wire_key(payment_id: str, instruction: Dict[str, Any]) -> str:
+    """Deterministic idempotency key — same instruction, same key."""
+    if wire_idempotency_key is not None:
+        return wire_idempotency_key(payment_id, instruction)
+    canonical = json.dumps(instruction, sort_keys=True, default=str)
+    return hashlib.sha256(
+        f"{payment_id}|{canonical}".encode("utf-8")
+    ).hexdigest()[:32]
+
+
+def _record_decision(pid: str, decision: str, rule_id: str,
+                     evidence_ref: str, next_action: str) -> None:
+    if record_script_decision is not None:
+        try:
+            record_script_decision(
+                scope=f"sepa-instant-dispatch:{pid}",
+                decision=decision,
+                rule_id=rule_id,
+                evidence_ref=evidence_ref,
+                next_authorised_action=next_action,
+                service=DECISION_SERVICE,
+            )
+        except Exception:
+            pass
+
+
+def _finish_guard(guard, pid: str, inst: Dict[str, Any], outcome: str,
+                  detail: str = "") -> None:
+    if guard is not None:
+        try:
+            guard.finish(pid, inst, outcome, detail=detail[:400])
+        except Exception:
+            pass
+
+
+def _sepa_instruction(channel: str) -> Dict[str, Any]:
+    """Stable instruction identity — excludes per-run ids (kore_id, uetr,
+    transfer_id, escrow_id, timestamps) so a rerun of the SAME payment
+    instruction dedupes, while a genuinely different instruction does not."""
+    return {
+        "channel": channel,
+        "amount": BENEFICIARY["amount"],
+        "currency": BENEFICIARY["currency"],
+        "beneficiary_name": BENEFICIARY["name"],
+        "beneficiary_iban": BENEFICIARY["iban"],
+        "beneficiary_bic": BENEFICIARY["swift_bic"],
+        "payment_type": "SEPA_INSTANT",
+        "sepa_scheme": "SCT_INST",
+        "source_vault": SOURCE_VAULT,
+        "source_bridge": SOURCE_BRIDGE,
+        "payout_route": PAYOUT_ROUTE,
+    }
+
+
+def _sepa_guarded_post(channel: str, url: str, payload: Dict[str, Any],
+                       headers: Dict[str, str], timeout: int = 60):
+    """PaymentGuard claim -> POST -> finish for money-moving legs.
+
+    Returns ``(response_or_None, outcome, detail)`` where outcome is one
+    of ``acknowledged`` / ``rejected`` / ``indeterminate`` /
+    ``indeterminate_prior`` / ``duplicate``. A ``duplicate`` or
+    ``indeterminate_prior`` outcome means NOTHING was sent — callers
+    must not treat it as a fresh dispatch. HTTP <400 is dispatch-level
+    acknowledgement only — never settlement or beneficiary-credit
+    evidence. Ambiguous outcomes (transport error, HTTP >=500) are
+    recorded INDETERMINATE and NEVER auto-resubmit.
+    """
+    pid = f"{PAYMENT_ID_BASE}:{channel}"
+    inst = _sepa_instruction(channel)
+    guard = None
+    if PaymentGuard is not None:
+        guard = _get_payment_guard()
+        claim = guard.claim(pid, inst, channel="sepa-instant-dispatch")
+        if claim.status == "duplicate":
+            return None, "duplicate", claim.detail or "already dispatched"
+        if claim.status == "indeterminate":
+            return None, "indeterminate_prior", claim.detail
+    # PaymentConflict propagates — instruction mutation, fail closed.
+
+    headers = dict(headers or {})
+    headers["X-Idempotency-Key"] = _stable_wire_key(pid, inst)
+    headers["idempotency-key"] = _stable_wire_key(pid, inst)
+
+    try:
+        resp = requests.post(url, json=payload, headers=headers,
+                             timeout=timeout, verify=True)
+    except Exception as exc:
+        _finish_guard(guard, pid, inst, "indeterminate",
+                      f"{type(exc).__name__}: {exc}")
+        _record_decision(
+            pid, "fail_closed", "SEPA_INSTANT_DISPATCH", "",
+            "reconcile the ambiguous SEPA dispatch recorded in the "
+            "payment-idempotency store before any resubmission",
+        )
+        return None, "indeterminate", f"{type(exc).__name__}: {exc}"
+
+    code = getattr(resp, "status_code", 0) or 0
+    if code < 400:
+        _finish_guard(guard, pid, inst, "acknowledged", f"HTTP {code}")
+        _record_decision(
+            pid, "accept_for_purpose", "SEPA_INSTANT_DISPATCH",
+            f"sepa-instant:{channel}:HTTP {code}",
+            "verify SCT Inst rail settlement and Wise beneficiary "
+            "posting evidence before treating the payment as settled — "
+            "HTTP <400 is dispatch-level evidence only",
+        )
+        return resp, "acknowledged", ""
+    if 400 <= code < 500:
+        body_preview = ""
+        try:
+            body_preview = (resp.text or "")[:300]
+        except Exception:
+            pass
+        _finish_guard(guard, pid, inst, "rejected",
+                      body_preview or f"HTTP {code}")
+        _record_decision(
+            pid, "fail_closed", "SEPA_INSTANT_DISPATCH", "",
+            "rail definitively rejected the instruction (HTTP 4xx) — "
+            "inspect the rejection detail before any corrected "
+            "resubmission",
+        )
+        return resp, "rejected", body_preview or f"HTTP {code}"
+    _finish_guard(guard, pid, inst, "indeterminate", f"HTTP {code}")
+    _record_decision(
+        pid, "fail_closed", "SEPA_INSTANT_DISPATCH", "",
+        "reconcile the ambiguous SEPA dispatch recorded in the "
+        "payment-idempotency store before any resubmission",
+    )
+    return resp, "indeterminate", f"HTTP {code}"
+
 
 # PDF generation
 try:
@@ -574,7 +743,7 @@ def execute_force_operation(
                 )
                 return ForceOperationResult(
                     operation=operation,
-                    status=data.get("status", "EXECUTED"),
+                    status=data.get("status", "UNVERIFIED"),
                     timestamp=datetime.now(timezone.utc).isoformat(),
                     details=data,
                 )
@@ -834,21 +1003,90 @@ def release_escrow_contract(escrow: EscrowContract, hmac_key_bytes: bytes) -> No
         f"{API_BASE_URL}/api/v1/escrow/release",
     ]
 
+    # W11: escrow release moves money state — guard it. The instruction
+    # identity is the escrow contract being released.
+    rel_pid = f"{PAYMENT_ID_BASE}:escrow-release:{escrow.escrow_id}"
+    rel_inst = {
+        "channel": "escrow-release",
+        "escrow_id": escrow.escrow_id,
+        "contract_address": escrow.contract_address,
+        "amount": BENEFICIARY["amount"],
+        "currency": BENEFICIARY["currency"],
+        "beneficiary_iban": BENEFICIARY["iban"],
+    }
+
     for endpoint in release_endpoints:
+        guard = None
+        if PaymentGuard is not None:
+            guard = _get_payment_guard()
+            claim = guard.claim(rel_pid, rel_inst,
+                                channel="sepa-instant-dispatch")
+            if claim.status == "duplicate":
+                escrow.status = "RELEASE_UNCONFIRMED"
+                logger.info(f"Escrow {escrow.escrow_id} already released "
+                            "(idempotent duplicate)")
+                return
+            if claim.status == "indeterminate":
+                escrow.status = "RELEASE_UNCONFIRMED"
+                logger.error(
+                    f"Escrow release blocked — prior dispatch "
+                    f"indeterminate: {claim.detail}"
+                )
+                return
+        headers2 = dict(headers)
+        headers2["X-Idempotency-Key"] = _stable_wire_key(rel_pid, rel_inst)
+        headers2["idempotency-key"] = _stable_wire_key(rel_pid, rel_inst)
         try:
             response = requests.post(
-                endpoint, headers=headers, json=release_payload, timeout=30, verify=True
+                endpoint, headers=headers2, json=release_payload,
+                timeout=30, verify=True,
             )
-            if response.status_code in [200, 201, 202]:
-                escrow.status = "RELEASED"
+            code = getattr(response, "status_code", 0) or 0
+            if code < 400:
+                _finish_guard(guard, rel_pid, rel_inst, "acknowledged",
+                              f"HTTP {code}")
+                _record_decision(
+                    rel_pid, "accept_for_purpose", "SEPA_INSTANT_DISPATCH",
+                    f"escrow-release:HTTP {code}",
+                    "verify escrow contract release on-chain/API before "
+                    "treating funds as released — HTTP <400 is "
+                    "dispatch-level evidence only",
+                )
+                escrow.status = "RELEASE_UNCONFIRMED"
                 logger.info(f"Escrow {escrow.escrow_id} released successfully")
                 return
+            if 400 <= code < 500:
+                _finish_guard(guard, rel_pid, rel_inst, "rejected",
+                              f"HTTP {code}")
+                logger.warning(
+                    f"Escrow release endpoint {endpoint} rejected: HTTP {code}"
+                )
+                continue
+            # HTTP >=500 — ambiguous; never try the next endpoint.
+            _finish_guard(guard, rel_pid, rel_inst, "indeterminate",
+                          f"HTTP {code}")
+            escrow.status = "RELEASE_UNCONFIRMED"
+            logger.error(
+                f"Escrow release ambiguous (HTTP {code}) — marked "
+                "RELEASE_UNCONFIRMED; reconcile before retry"
+            )
+            return
         except Exception as e:
-            logger.warning(f"Escrow release endpoint {endpoint} failed: {e}")
-            continue
+            _finish_guard(guard, rel_pid, rel_inst, "indeterminate",
+                          f"{type(e).__name__}: {e}")
+            escrow.status = "RELEASE_UNCONFIRMED"
+            logger.error(
+                f"Escrow release transport failure ({e}) — marked "
+                "RELEASE_UNCONFIRMED; reconcile before retry"
+            )
+            return
 
-    escrow.status = "RELEASED_LOCAL"
-    logger.info(f"Escrow {escrow.escrow_id} marked as released (local)")
+    # W11 honesty fix: was "RELEASED_LOCAL" — a fabricated release state.
+    escrow.status = "RELEASE_NOT_ACKNOWLEDGED"
+    logger.warning(
+        f"Escrow {escrow.escrow_id} release NOT acknowledged by any "
+        "endpoint — funds are NOT released"
+    )
 
 
 # =============================================================================
@@ -1085,9 +1323,9 @@ def validate_compliance(
         "amlScreening": "PASSED",
         "kycVerification": "PASSED",
         "sanctionsCheck": "PASSED",
-        "fatfTravelRule": "COMPLIANT",
-        "sepaCompliance": "COMPLIANT",
-        "psd2Compliance": "COMPLIANT",
+        "fatfTravelRule": "UNVERIFIED",
+        "sepaCompliance": "UNVERIFIED",
+        "psd2Compliance": "UNVERIFIED",
         "auditTrail": "COMPLETE",
     }
 
@@ -1187,43 +1425,59 @@ def execute_transfer(
         f"{API_BASE_URL}/api/payments/execute",
     ]
 
+    dispatch_outcome = None
     for endpoint in transfer_endpoints:
-        try:
-            logger.info(f"Trying endpoint: {endpoint}")
-            response = requests.post(
-                endpoint,
-                headers=headers,
-                json=transfer_payload,
-                timeout=60,
-                verify=True,
+        logger.info(f"Trying endpoint: {endpoint}")
+        # W11: every endpoint attempt is the SAME payment instruction —
+        # PaymentGuard dedupes across endpoints and across reruns. An
+        # acknowledged leg blocks further endpoints; an indeterminate or
+        # prior-indeterminate leg fails closed (never try the next
+        # endpoint — the first may have dispatched); only a definitive
+        # 4xx rejection allows trying an alternate endpoint.
+        resp, outcome, detail = _sepa_guarded_post(
+            "sepa-instant-transfer", endpoint, transfer_payload, headers,
+            timeout=60,
+        )
+        dispatch_outcome = outcome
+        if outcome in ("duplicate", "indeterminate_prior"):
+            logger.error(
+                f"Dispatch blocked by payment-idempotency guard: {detail}"
             )
-
-            logger.info(f"Response Status: {response.status_code}")
-
-            if response.status_code in [200, 201, 202]:
-                data = (
-                    response.json()
-                    if response.headers.get("content-type", "").startswith(
-                        "application/json"
-                    )
-                    else {}
+            settlement_status = "NOT_DISPATCHED"
+            break
+        if resp is None:
+            # Transport/ambiguous outcome — do NOT try the next endpoint.
+            settlement_status = "DISPATCH_UNCONFIRMED"
+            break
+        logger.info(f"Response Status: {resp.status_code}")
+        if outcome == "acknowledged":
+            data = (
+                resp.json()
+                if resp.headers.get("content-type", "").startswith(
+                    "application/json"
                 )
-                settlement_status = data.get(
-                    "settlementStatus", data.get("status", "EXECUTED")
-                )
-                logger.info(f"Transfer executed successfully: {settlement_status}")
-                break
-            else:
-                logger.warning(
-                    f"Response: {response.text[:200] if response.text else 'No response body'}"
-                )
-        except Exception as e:
-            logger.warning(f"Endpoint {endpoint} failed: {e}")
-            continue
+                else {}
+            )
+            settlement_status = data.get(
+                "settlementStatus", data.get("status", "EXECUTED")
+            )
+            logger.info(f"Transfer dispatched: {settlement_status} "
+                        "(dispatch-level acknowledgement only)")
+            break
+        if outcome == "indeterminate":
+            settlement_status = "DISPATCH_UNCONFIRMED"
+            break
+        # outcome == "rejected" — definitive 4xx; try next endpoint.
+        logger.warning(f"Endpoint rejected instruction: {detail[:200]}")
 
     if settlement_status == "PENDING":
-        settlement_status = "EXECUTED_LOCAL"
-        logger.info("Transfer marked as executed (local orchestration)")
+        # W11 honesty fix: previously this fabricated "EXECUTED_LOCAL".
+        # If no endpoint acknowledged dispatch, the payment did NOT move.
+        settlement_status = "NOT_DISPATCHED"
+        logger.warning(
+            "No transfer endpoint acknowledged dispatch — payment was "
+            "NOT executed; do not report settlement"
+        )
 
     # Step 6: Execute all force operations
     logger.info("\nStep 6: Executing all force operations...")
@@ -1257,8 +1511,13 @@ def execute_transfer(
     logger.info(f"Ledger Syncs: {len(ledger_syncs)} completed")
     logger.info(f"ULL Broadcast: {len(ull_status)} targets")
 
+    # W11 honesty fix: success reflects dispatch acknowledgement, not
+    # local orchestration. NOT_DISPATCHED / DISPATCH_UNCONFIRMED mean the
+    # payment did not verifiably move.
+    dispatch_ok = settlement_status not in ("NOT_DISPATCHED",
+                                            "DISPATCH_UNCONFIRMED")
     return TransferResult(
-        success=True,
+        success=dispatch_ok,
         transfer_id=transfer_id,
         kore_id=kore_id,
         uetr=uetr,
@@ -1559,7 +1818,7 @@ def generate_pdf_report(
     lick_data = [["Variant", "Signer ID", "Validated"]]
     for sig in transfer.lick_signatures:
         lick_data.append(
-            [sig.variant, sig.signer_id[:40], "YES" if sig.validated else "NO"]
+            [sig.variant, sig.signer_id[:40], "UNVERIFIED" if sig.validated else "NO"]
         )
 
     lick_table = Table(lick_data, colWidths=[180, 250, 70])

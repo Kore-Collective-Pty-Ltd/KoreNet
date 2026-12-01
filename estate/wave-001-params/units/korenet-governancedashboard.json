@@ -2,7 +2,7 @@
   "name": "KoreNet.GovernanceDashboard",
   "kind": "module",
   "registerPath": "KoreNet.GovernanceDashboard",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/governance-dashboard",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/governance-dashboard",
   "hasK8s": true,
   "manifestSha256": "8f2679e4319824a0d0e886f4eac342c3e08858e9aa988c066be8c3cf466bcf06",
   "imageRef": [

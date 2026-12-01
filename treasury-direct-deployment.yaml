@@ -1,25 +1,67 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  creationTimestamp: null
-  labels:
-    app: treasury-module
-  name: treasury
-  namespace: korenet
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: treasury-module
-  strategy: {}
-  template:
-    metadata:
-      creationTimestamp: null
-      labels:
-        app: treasury-module
-    spec:
-      containers:
-      - image: korenetsacr.azurecr.io/korenet/api:7.7.7
-        name: api
-        resources: {}
-status: {}
+apiVersion: apps/v1
+
+kind: Deployment
+
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+
+  creationTimestamp: null
+
+  labels:
+
+    app: treasury-module
+
+  name: treasury
+
+  namespace: korenet
+
+spec:
+
+  replicas: 2
+
+  selector:
+
+    matchLabels:
+
+      app: treasury-module
+
+  strategy: {}
+
+  template:
+
+    metadata:
+
+      creationTimestamp: null
+
+      labels:
+
+        app: treasury-module
+
+    spec:
+
+      containers:
+
+      - image: korenetsacr.azurecr.io/korenet/api:7.7.7
+
+        name: api
+
+        resources: {}
+
+status: {}
+
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: treasury-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: treasury-module

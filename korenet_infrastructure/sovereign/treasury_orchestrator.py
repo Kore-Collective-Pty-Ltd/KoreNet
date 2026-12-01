@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Treasury Orchestrator — Sovereign Treasury Position Management
 
@@ -179,7 +184,7 @@ class TreasuryOrchestrator:
             amount=amount,
             fx_rate=fx_rate,
             destination_amount=destination_amount,
-            status="SETTLED",
+            status="UNCONFIRMED",
         )
         sealed = self._seal(
             f"treasury_fx_{transfer_id}",

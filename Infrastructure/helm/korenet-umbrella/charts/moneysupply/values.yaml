@@ -8,7 +8,7 @@ fullnameOverride: ''
 serviceAccount:
   create: false
   annotations: {}
-  name: 'Korenet-deploy'
+  name: 'korenet-deploy'
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000

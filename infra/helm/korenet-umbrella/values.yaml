@@ -41,7 +41,7 @@ vectorZulu:
   lickVariant: "VAULT"
   # lickKeyB64 and lockKeyB64 are injected at deploy time via --set-string;
   # do NOT hardcode real key material here.
-  lickKeyB64: "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"
+  lickKeyB64: ""  # W26-REDACTED: inject via --set-string / ExternalSecret
   lockKeyB64: ""
   secretRef:
     secretName: korenet-secrets

@@ -28,7 +28,7 @@ messaging:
     enabled: false
   redis:
     enabled: true
-    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
     connectionStringFromKeyVault: true

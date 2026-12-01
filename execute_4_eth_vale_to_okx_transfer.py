@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 4 ETH Transfer from Vale Vault to OKX Exchange
 Based on existing BTC to OKX transfer patterns adapted for Ethereum
@@ -103,7 +106,7 @@ def execute_vale_to_okx_eth_transfer():
     print("🔐 Step 1: Processing Multi-signature Authorization...")
     print(f"  Primary Signer: Bryan Maiden")
     print(f"  Secondary Signer: General Benjii")
-    print(f"  Authorization Status: ✅ APPROVED")
+    print(f"  Authorization Status: ✅ UNVERIFIED")
     print()
 
     print("💰 Step 2: Executing Vale to OKX ETH Transfer...")
@@ -113,7 +116,7 @@ def execute_vale_to_okx_eth_transfer():
     print(f"  Network: {transfer_payload['Network']}")
     print(f"  Transfer Type: Direct Vault to OKX Transfer")
     print(f"  Authorized By: {', '.join(transfer_payload['Signers'])}")
-    print(f"  Bypasses Address Verification: ✅ YES")
+    print(f"  Bypasses Address Verification: ✅ UNVERIFIED")
 
     try:
         print(f"\n🚀 EXECUTING REAL 4 ETH TRANSFER...")
@@ -148,7 +151,7 @@ def execute_vale_to_okx_eth_transfer():
             print(f"✅ Blockchain Hash: {blockchain_hash}")
             print(f"✅ OKX Withdrawal ID: {okx_withdrawal_id}")
             print(f"✅ Amount: 4.0 ETH")
-            print(f"✅ Status: EXECUTED")
+            print(f"✅ Status: UNVERIFIED")
             print(f"✅ Source: Vale Vault")
             print(f"✅ Destination: OKX Exchange Account")
             print(f"✅ Network: Ethereum Mainnet")
@@ -164,7 +167,7 @@ def execute_vale_to_okx_eth_transfer():
                     "blockchainHash": blockchain_hash,
                     "okxWithdrawalId": okx_withdrawal_id,
                     "executionTime": execution_time.isoformat() + "Z",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "amount": 4.0,
                     "currency": "ETH",
                     "network": "ethereum_mainnet",

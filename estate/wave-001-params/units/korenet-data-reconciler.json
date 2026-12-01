@@ -2,7 +2,7 @@
   "name": "KoreNet.Data.Reconciler",
   "kind": "module",
   "registerPath": "KoreNet.Data.Reconciler",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/reconciliation-cron",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/reconciliation-cron",
   "hasK8s": true,
   "manifestSha256": "3f9a225507b8851e80f73e631baa8339a3090a9af36bf1544db60b94f2ece58b",
   "imageRef": [

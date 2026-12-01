@@ -13,14 +13,14 @@ accounts:
     glCode: "GL-NBK-TR-001"
     status: "ACTIVE"
     koreId: "KORE-NBK-TREASURY-KWD-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "MEComplianceLedger", "BALKC"]
     overdraftAllowed: true
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "NBK-SETTLEMENT-KWD"
     accountName: "National Bank of Kuwait Settlement Account"
     accountType: "ASSET"
@@ -34,8 +34,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "NBK-NOSTRO-KWD"
     accountName: "National Bank of Kuwait Nostro Account"
     accountType: "NOSTRO"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "NBK-ESCROW-KWD"
     accountName: "National Bank of Kuwait Escrow Account"
     accountType: "LIABILITY"
@@ -65,13 +65,13 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "MEComplianceLedger", "BALKC"]
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

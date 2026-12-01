@@ -16,13 +16,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: postman
   namespace: korenet
   labels:
     app: postman
     role: delivery
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: postman
@@ -119,3 +122,17 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: postman-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: postman

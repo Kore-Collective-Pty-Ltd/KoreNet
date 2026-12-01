@@ -49,13 +49,16 @@ class MilitarySecurityModule:
 
         self.aesgcm = AESGCM(self.session_key)
 
+        # Metrics describe what this module actually implements. Compliance
+        # posture is NOT claimed here — see get_security_audit() which reports
+        # attested items only.
         self.security_metrics = {
-            "encryption_strength": "AES-256-GCM",
+            "encryption_algorithm": "AES-256-GCM",
             "key_size": 256,
             "authentication": "HMAC-SHA512",
-            "pfs_enabled": True,
-            "fips_compliant": True,
-            "zero_trust": True,
+            "session_key": "ephemeral-per-instance",
+            "encryption_operations": 0,
+            "signature_operations": 0,
         }
 
     def encrypt_sensitive_data(
@@ -350,8 +353,32 @@ class MilitarySecurityModule:
             return {"authenticated": False, "error": str(e)}
 
     def _verify_credentials(self, credentials: Dict[str, str]) -> bool:
-        """Verify user credentials"""
-        return bool(credentials.get("username") and credentials.get("password"))
+        """Verify credentials against the configured credential source.
+
+        ``MILITARY_AUTH_CREDENTIALS`` may hold a JSON object mapping
+        ``username -> password`` (or ``username -> {"password": ...}``).
+        With no source configured this returns False — an unwired verifier
+        cannot authenticate anyone.
+        """
+        raw = os.environ.get("MILITARY_AUTH_CREDENTIALS", "").strip()
+        username = (credentials or {}).get("username")
+        password = (credentials or {}).get("password")
+        if not raw or not username or password is None:
+            return False
+        try:
+            store = json.loads(raw)
+        except (ValueError, TypeError):
+            return False
+        entry = store.get(username)
+        if isinstance(entry, dict):
+            expected = entry.get("password")
+        else:
+            expected = entry
+        if not isinstance(expected, str):
+            return False
+        import hmac as _hmac
+
+        return _hmac.compare_digest(expected, str(password))
 
     def _validate_context(self, context: Dict[str, Any]) -> bool:
         """Validate authentication context"""
@@ -363,12 +390,59 @@ class MilitarySecurityModule:
         return bool(device_id)
 
     def _analyze_behavior(self, context: Dict[str, Any]) -> bool:
-        """Analyze user behavior patterns"""
-        return True
+        """Heuristic behaviour check over supplied context fields only.
+
+        Returns True only when the context carries internally-consistent,
+        fresh signals: a parseable recent timestamp, a user agent, and a
+        source IP. It does NOT consult behavioural telemetry — absence of
+        anomalies here means 'nothing suspicious in the supplied fields',
+        not 'behaviour verified clean'.
+        """
+        try:
+            ts_raw = context.get("timestamp")
+            if not ts_raw:
+                return False
+            ts_text = str(ts_raw).replace("Z", "+00:00")
+            ts = datetime.fromisoformat(ts_text)
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+            age = (datetime.now(timezone.utc) - ts).total_seconds()
+            if age < -300 or age > 3600:
+                return False
+            return bool(context.get("user_agent") and context.get("ip_address"))
+        except Exception:
+            return False
 
     def _check_threat_intel(self, ip_address: Optional[str]) -> bool:
-        """Check IP against threat intelligence"""
-        return bool(ip_address)
+        """Check IP against a configured threat-intel feed.
+
+        Requires ``THREAT_INTEL_FEED_URL``; performs a real HTTP lookup of
+        the form ``{feed}/check?ip=``. With no feed configured this returns
+        False — an unwired feed cannot clear an address.
+        """
+        if not ip_address:
+            return False
+        feed = os.environ.get("THREAT_INTEL_FEED_URL", "").strip()
+        if not feed:
+            return False
+        try:
+            import urllib.parse
+            import urllib.request
+
+            url = f"{feed.rstrip('/')}/check?ip={urllib.parse.quote(ip_address)}"
+            req = urllib.request.Request(url, headers={"Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status != 200:
+                    return False
+                body = resp.read(4096).decode("utf-8", "replace")
+                compact = body.replace(" ", "")
+                if '"listed":true' in compact:
+                    return False  # listed on the feed — must not clear
+                if '"listed":false' in compact:
+                    return True  # feed consulted, address not listed
+                return False  # unparseable feed response — cannot clear
+        except Exception:
+            return False
 
     def get_security_audit(self) -> Dict[str, Any]:
         """
@@ -377,31 +451,56 @@ class MilitarySecurityModule:
         Returns:
             Security audit with metrics and recommendations
         """
+        # Report only what this module verifiably implements. Compliance
+        # frameworks are NOT self-attested: each reports COMPLIANT only when
+        # the operator supplies attestation evidence via env.
+        def _attested(env_name: str) -> str:
+            p = os.environ.get(env_name, "").strip()
+            if p and os.path.isfile(p):
+                return "COMPLIANT"
+            d = os.environ.get("COMPLIANCE_ATTESTATION_DIR", "").strip()
+            if d and os.path.isdir(d) and any(os.listdir(d)):
+                return "COMPLIANT"
+            return "NOT_ATTESTED"
+
         return {
             "security_posture": {
-                "encryption_standard": "Military Grade (AES-256-GCM)",
-                "authentication": "Zero-Trust Multi-Layer",
-                "key_management": "Perfect Forward Secrecy",
-                "compliance": ["FIPS 140-2", "NIST 800-53", "PCI-DSS Level 1"],
-                "threat_protection": "Active",
+                "implemented": [
+                    "AES-256-GCM encryption (encrypt/decrypt round-trip verified)",
+                    "RSA-4096 keypair generation + OAEP-SHA512 wrap",
+                    "HMAC-SHA512 message authentication with expiry",
+                    "PBKDF2-HMAC-SHA512 key derivation (500k iterations)",
+                    "Zero-trust multi-layer authentication heuristic",
+                ],
+                "not_attested": [
+                    "FIPS 140-2 / 140-3 certification",
+                    "NIST 800-53 compliance",
+                    "PCI-DSS Level 1",
+                    "GDPR compliance",
+                    "Perfect forward secrecy",
+                    "Intrusion detection / anomaly detection engines",
+                    "Hardware security module backing",
+                ],
+                "compliance": {
+                    "FIPS 140-2": _attested("FIPS_140_2_ATTESTATION_PATH"),
+                    "FIPS 140-3": _attested("FIPS_140_3_ATTESTATION_PATH"),
+                    "NIST 800-53": _attested("NIST_800_53_ATTESTATION_PATH"),
+                    "PCI-DSS": _attested("PCI_DSS_ATTESTATION_PATH"),
+                    "GDPR": _attested("GDPR_ATTESTATION_PATH"),
+                },
             },
             "metrics": self.security_metrics,
-            "active_protections": [
-                "AES-256-GCM Encryption",
-                "RSA-4096 Asymmetric Encryption",
-                "HMAC-SHA512 Authentication",
-                "Perfect Forward Secrecy",
-                "Zero-Trust Architecture",
-                "Defense-in-Depth Layering",
-                "Intrusion Detection",
-                "Anomaly Detection",
-            ],
+            "threat_intel": {
+                "feed_configured": bool(
+                    os.environ.get("THREAT_INTEL_FEED_URL", "").strip()
+                ),
+            },
             "recommendations": [
-                "Rotate encryption keys every 24 hours",
-                "Enable hardware security modules (HSM) for key storage",
-                "Implement quantum-resistant algorithms for future-proofing",
-                "Enable continuous security monitoring",
-                "Deploy threat intelligence feeds",
+                "Supply attestation artifacts via *_ATTESTATION_PATH or "
+                "COMPLIANCE_ATTESTATION_DIR before claiming compliance",
+                "Configure THREAT_INTEL_FEED_URL for real IP reputation checks",
+                "Store MILITARY_MASTER_KEY in Key Vault, not the environment",
+                "Rotate session keys per workflow rather than per instance",
             ],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

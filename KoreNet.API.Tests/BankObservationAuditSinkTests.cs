@@ -310,6 +310,9 @@ public sealed class BankObservationAuditSinkTests
         public List<(string Topic, JsonElement Payload, CancellationToken Token)> Publications { get; } = new();
         public Func<CancellationToken, Task> Handler { get; set; } = _ => Task.CompletedTask;
 
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             Publications.Add((topic, JsonSerializer.SerializeToElement(payload), ct));

@@ -59,6 +59,12 @@ CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-PAYROLL-SOV-001
 
 ## 4. Prerequisite control gates (ALL must be satisfied — executor fails closed)
 
+*(Every gate in this section is `mandatory: AGENTS.md gated action — money
+movement requires live-fire arming plus recorded human signoffs; the signature
+IS the gate; role: sovereign signer / CEO+CFO quorum / Ops / bank channel as
+marked per item; resume automation: never — these are the control, not a
+workaround.)*
+
 The executor refuses the run — even with a valid confirmation phrase — if any
 gate is missing:
 
@@ -82,6 +88,10 @@ gate is missing:
 - [ ] §0 funding source activated/KYC'd and **independently confirmed** by the
       funding bank (official balance confirmation or bank-to-bank SWIFT
       MT199/MT999 through the bank's verified channel).
+      *(mandatory: independent bank-side confirmation — a self-attested balance
+      is not evidence; role: operator verifying the bank's own channel;
+      resume automation: only when a verified bank feed provides cleared-balance
+      attestation — blocked on that bank feed.)*
 - [ ] Roster validated: each employee has country, currency, NETT, and a valid
       destination account/IBAN/BIC for the enforced rail.
 - [ ] Tax rate confirmed against statutory/payroll intent.
@@ -147,6 +157,10 @@ runbooks_execute({
   does not block the others. Reconcile residual funding balance against the
   settled/failed counts. Raise an incident for any payment in error and notify
   Compliance + Treasury.
+  *(automation-gap: trapped-failure auto-incident + Teams routing to
+  Compliance/Treasury — blocked on wiring the payment-error event to the
+  incident workflow; until then the operator raises the incident and notifies.
+  This escalates only the affected payment, never the whole run.)*
 
 ## 11. Constraint note
 

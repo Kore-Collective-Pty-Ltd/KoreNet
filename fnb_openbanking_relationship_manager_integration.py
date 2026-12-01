@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Open Banking Integration with Relationship Manager Appointment
 
@@ -547,9 +550,9 @@ class FNBOpenBankingIntegration:
                 "single_transaction_limit": "ZAR 50,000,000.00",
                 "monthly_limit": "ZAR 500,000,000.00",
             },
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
             "kyc_status": "COMPLETE",
-            "aml_status": "CLEARED",
+            "aml_status": "UNVERIFIED",
             "last_activity": datetime.now(timezone.utc).isoformat(),
         }
 

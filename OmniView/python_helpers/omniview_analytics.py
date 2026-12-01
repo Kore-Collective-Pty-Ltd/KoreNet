@@ -14,10 +14,10 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 from decimal import Decimal
+from urllib.parse import quote_plus
 
 import pandas as pd
-from sqlalchemy import bindparam, create_engine, text
-from sqlalchemy.engine import URL
+from sqlalchemy import create_engine, text, bindparam
 from dotenv import load_dotenv
 import structlog
 
@@ -42,6 +42,73 @@ structlog.configure(
 )
 
 logger = structlog.get_logger(__name__)
+
+
+# Postgres is retired — Azure SQL / SQL Server only. Connection-string
+# resolution mirrors Scripts/_sql_env.py: first non-empty wins.
+_SQL_CONN_VARS = (
+    "OMNIVIEW_DB_CONNECTION",  # service-specific override stays first
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
+)
+
+
+def _resolve_connection_string() -> Optional[str]:
+    """Resolve an Azure SQL connection string, fail-closed.
+
+    ``OMNIVIEW_DB_CONNECTION`` is honoured first (it may carry either an
+    ADO/ODBC connstring or a ``mssql+pyodbc://`` SQLAlchemy URL), then the
+    shared KoreNet SQL env names, then ``SQL_SERVER`` + ``SQL_DATABASE``.
+    ``postgres://`` / ``postgresql://`` values are rejected.
+    """
+    for var in _SQL_CONN_VARS:
+        value = (os.environ.get(var) or "").strip()
+        if value:
+            return value
+
+    server = (os.environ.get("SQL_SERVER") or "").strip()
+    database = (os.environ.get("SQL_DATABASE") or "").strip()
+    if server and database:
+        parts = [f"Server={server}", f"Database={database}"]
+        user = (os.environ.get("SQL_USER") or os.environ.get("SQL_USERNAME") or "").strip()
+        password = (os.environ.get("SQL_PASSWORD") or "").strip()
+        if user:
+            parts.append(f"User Id={user}")
+        if password:
+            parts.append(f"Password={password}")
+        parts.append("Encrypt=yes")
+        return ";".join(parts)
+    return None
+
+
+def _mssql_engine_url(conn_str: str) -> str:
+    """Normalise a resolved connstring into a ``mssql+pyodbc://`` URL."""
+    if conn_str.lower().startswith(("postgres://", "postgresql://")):
+        raise RuntimeError(
+            "Postgres is retired: refusing postgresql:// connection string. "
+            "Set a SQL Server / Azure SQL connstring instead."
+        )
+    if conn_str.lower().startswith("mssql"):
+        return conn_str  # already a SQLAlchemy URL
+    return "mssql+pyodbc:///?odbc_connect=" + quote_plus(conn_str)
+
+
+def _json_or_csv_items(raw: Any) -> List[str]:
+    """Parse a List<string> column (EF Core JSON, or legacy CSV) into items."""
+    if raw is None:
+        return []
+    text_val = str(raw).strip()
+    if not text_val:
+        return []
+    if text_val.startswith("["):
+        try:
+            return [str(item) for item in json.loads(text_val) if item]
+        except (ValueError, TypeError):
+            pass
+    return [item.strip() for item in text_val.split(",") if item.strip()]
 
 
 @dataclass
@@ -77,22 +144,11 @@ class OmniViewAnalytics:
     """Analytics engine for OmniView transaction data."""
 
     def __init__(self, connection_string: Optional[str] = None):
-        """Initialize the analytics engine against Azure SQL (KoreNetProd)."""
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            format_pyodbc_connstr,
-            resolve_sql_connection_string,
-        )
-
-        self.connection_string = (
-            connection_string
-            or os.getenv("OMNIVIEW_DB_CONNECTION")
-            or resolve_sql_connection_string()
-        )
+        """Initialize the analytics engine (Azure SQL / SQL Server only)."""
+        self.connection_string = connection_string or _resolve_connection_string()
         self.engine = None
         if self.connection_string:
-            odbc = format_pyodbc_connstr(self.connection_string)
-            url = URL.create("mssql+pyodbc", query={"odbc_connect": odbc})
-            self.engine = create_engine(url)
+            self.engine = create_engine(_mssql_engine_url(self.connection_string))
         logger.info("OmniView Analytics initialized", version="7.7.77.7")
 
     def get_transaction_summary(
@@ -126,19 +182,24 @@ class OmniViewAnalytics:
                     SUM(CASE WHEN visibility_state >= 2 THEN 1 ELSE 0 END) as dependable_count,
                     SUM(CASE WHEN visibility_state >= 3 THEN 1 ELSE 0 END) as available_count,
                     SUM(CASE WHEN visibility_state >= 4 THEN 1 ELSE 0 END) as spendable_count,
-                    COUNT(DISTINCT COALESCE(sender_account_id, receiver_account_id)) as unique_accounts,
-                    (SELECT STRING_AGG(c, ',') FROM (
-                        SELECT DISTINCT CONVERT(NVARCHAR(8), currency) AS c
-                        FROM omniview_transactions
-                        WHERE created_at >= :date_from AND created_at <= :date_to
-                          AND currency IS NOT NULL
-                    ) AS currencies_src) as currencies,
-                    (SELECT STRING_AGG(s, ',') FROM (
-                        SELECT DISTINCT CONVERT(NVARCHAR(128), ss.[value]) AS s
-                        FROM omniview_transactions t
-                        CROSS APPLY OPENJSON(t.source_systems) ss
-                        WHERE t.created_at >= :date_from AND t.created_at <= :date_to
-                    ) AS sources_src) as sources
+                    COUNT(DISTINCT COALESCE(sender_account_id, receiver_account_id)) as unique_accounts
+                FROM omniview_transactions
+                WHERE created_at >= :date_from AND created_at <= :date_to
+            """)
+
+            # List<string> columns (EF Core JSON) can't be aggregated inline —
+            # unnest via OPENJSON in a second pass over the same window.
+            list_query = text("""
+                SELECT DISTINCT ss.value AS item
+                FROM omniview_transactions t
+                CROSS APPLY OPENJSON(
+                    CASE WHEN ISJSON(t.source_systems) = 1
+                         THEN t.source_systems ELSE N'[]' END
+                ) ss
+                WHERE t.created_at >= :date_from AND t.created_at <= :date_to
+            """)
+            currency_query = text("""
+                SELECT DISTINCT currency
                 FROM omniview_transactions
                 WHERE created_at >= :date_from AND created_at <= :date_to
             """)
@@ -156,12 +217,17 @@ class OmniViewAnalytics:
                     summary.available_count = row.available_count or 0
                     summary.spendable_count = row.spendable_count or 0
                     summary.unique_accounts = row.unique_accounts or 0
-                    summary.unique_currencies = (
-                        row.currencies.split(",") if row.currencies else []
-                    )
-                    summary.source_systems = (
-                        row.sources.split(",") if row.sources else []
-                    )
+
+                summary.unique_currencies = sorted(
+                    str(r.currency) for r in conn.execute(
+                        currency_query, {"date_from": date_from, "date_to": date_to}
+                    ) if r.currency
+                )
+                summary.source_systems = sorted(
+                    str(r.item) for r in conn.execute(
+                        list_query, {"date_from": date_from, "date_to": date_to}
+                    ) if r.item
+                )
 
         except Exception as e:
             logger.error("Failed to get transaction summary", error=str(e))
@@ -304,14 +370,17 @@ class OmniViewAnalytics:
         try:
             query = text("""
                 SELECT
-                    ss.[value] as source_system,
-                    COUNT(*) as transaction_count,
-                    SUM(t.amount) as total_amount,
-                    AVG(t.amount) as avg_amount
+                    ss.value AS source_system,
+                    COUNT(*) AS transaction_count,
+                    SUM(t.amount) AS total_amount,
+                    AVG(CAST(t.amount AS float)) AS avg_amount
                 FROM omniview_transactions t
-                CROSS APPLY OPENJSON(t.source_systems) ss
+                CROSS APPLY OPENJSON(
+                    CASE WHEN ISJSON(t.source_systems) = 1
+                         THEN t.source_systems ELSE N'[]' END
+                ) ss
                 WHERE t.created_at >= :date_from AND t.created_at <= :date_to
-                GROUP BY ss.[value]
+                GROUP BY ss.value
                 ORDER BY transaction_count DESC
             """)
 
@@ -360,7 +429,7 @@ class OmniViewAnalytics:
                 FROM omniview_transactions
                 WHERE created_at >= :date_from AND created_at <= :date_to
                 AND ISJSON(source_conflicts) = 1
-                AND (SELECT COUNT(*) FROM OPENJSON(omniview_transactions.source_conflicts)) > 0
+                AND (SELECT COUNT(*) FROM OPENJSON(source_conflicts)) > 0
                 ORDER BY created_at DESC
             """)
 
@@ -374,8 +443,8 @@ class OmniViewAnalytics:
                         "kore_id": row.kore_id,
                         "amount": float(row.amount),
                         "currency": row.currency,
-                        "source_systems": row.source_systems,
-                        "conflicts": row.source_conflicts
+                        "source_systems": _json_or_csv_items(row.source_systems),
+                        "conflicts": _json_or_csv_items(row.source_conflicts)
                     })
 
         except Exception as e:
@@ -400,19 +469,18 @@ class OmniViewAnalytics:
             return pd.DataFrame()
 
         try:
-            query = """
+            stmt = text("""
                 SELECT *
                 FROM omniview_transactions
                 WHERE created_at >= :date_from AND created_at <= :date_to
-            """
+            """)
 
-            stmt = text(query)
             params = {"date_from": date_from, "date_to": date_to}
 
             if account_filter:
-                stmt = text(
-                    query + " AND (sender_account_id IN :accounts OR receiver_account_id IN :accounts)"
-                ).bindparams(bindparam("accounts", expanding=True))
+                stmt = text(str(stmt) + """
+                AND (sender_account_id IN :accounts OR receiver_account_id IN :accounts)
+                """).bindparams(bindparam("accounts", expanding=True))
                 params["accounts"] = account_filter
 
             df = pd.read_sql(stmt, self.engine, params=params)

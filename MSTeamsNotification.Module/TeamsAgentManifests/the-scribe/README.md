@@ -1,6 +1,6 @@
 ﻿# Records Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `24168ede-0dcd-4775-8864-6aaecef9ddea`
 **Folder**: `the-scribe`
 **Generated from**: `infra/agent-registry/agents.yaml`

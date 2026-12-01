@@ -9,7 +9,8 @@ public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFac
     public SentinelInboundDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
-        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION");
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
         optionsBuilder.UseKoreDb(connectionString);
         return new SentinelInboundDbContext(optionsBuilder.Options);
     }

@@ -60,7 +60,7 @@ stages:
       - job: BuildPortals
         displayName: 'az acr build (lean contexts)'
         pool:
-          vmImage: 'ubuntu-24.04'
+          vmImage: 'ubuntu-latest'
         steps:
           - checkout: self
             fetchDepth: 1
@@ -135,7 +135,7 @@ stages:
       - deployment: DeployPortals
         displayName: 'kubectl set image + rollout'
         pool:
-          vmImage: 'ubuntu-24.04'
+          vmImage: 'ubuntu-latest'
         environment: 'korenet-production'
         strategy:
           runOnce:

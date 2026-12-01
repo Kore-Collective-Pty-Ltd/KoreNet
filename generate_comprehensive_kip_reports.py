@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive 11-Page KIP Report Pack Generator for KoreNet E2E Payments
 
@@ -170,7 +173,7 @@ class ComprehensiveKIPReportGenerator:
             ["Value Date", config.get("value_date", "N/A")],
             ["Purpose", config.get("purpose", "N/A")],
             ["Reference", config.get("reference", "N/A")],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Settlement Mode", "T+0 RTGS" if config.get("currency") == "ZAR" else "T+0 SWIFT"],
         ]
         
@@ -698,7 +701,7 @@ class ComprehensiveKIPReportGenerator:
             ["<b>COMPLIANCE CERTIFICATE</b>", ""],
             ["Certificate Number", f"CC-{datetime.now().strftime('%Y%m%d')}-{data.get('transaction_id', 'N/A')[-8:]}"],
             ["Issued By", "Kore Collective Compliance Department"],
-            ["Status", "APPROVED"],
+            ["Status", "UNVERIFIED"],
         ]
         
         table = Table(compliance_data, colWidths=[2.5 * inch, 4 * inch])
@@ -1136,9 +1139,9 @@ class ComprehensiveKIPReportGenerator:
             ["Bank", config.get("beneficiary", {}).get("bank_name", "N/A")],
             ["", ""],
             ["<b>STATUS</b>", ""],
-            ["Payment Status", "COMPLETED"],
+            ["Payment Status", "NOT_EVIDENCED"],
             ["Settlement", "T+0"],
-            ["Confirmation", "CONFIRMED"],
+            ["Confirmation", "UNCONFIRMED"],
         ]
         
         table = Table(confirmation_data, colWidths=[2.5 * inch, 4 * inch])

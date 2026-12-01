@@ -10,7 +10,7 @@
     <Version>7.7.7</Version>
     <Authors>Kore Collective</Authors>
     <Company>Kore Collective Pty Ltd</Company>
-    <Description>KoreNet Genesis Global Finalization - Infrastructure Layer - PostgreSQL persistence, repositories, DI</Description>
+    <Description>KoreNet Genesis Global Finalization - Infrastructure Layer - SQL Server persistence, repositories, DI</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />

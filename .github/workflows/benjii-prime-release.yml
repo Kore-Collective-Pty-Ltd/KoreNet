@@ -74,6 +74,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -103,6 +108,11 @@ jobs:
     needs: test
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: azure/setup-helm@v4
         with:
           version: "v3.16.2"
@@ -144,14 +154,12 @@ jobs:
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Resolve image tag
         id: tag
         run: |
@@ -199,6 +207,11 @@ jobs:
     environment: benjii-prime-staging
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: azure/setup-helm@v4
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -243,6 +256,11 @@ jobs:
     if: github.event.inputs.action == 'prepare-prod-release'
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -285,6 +303,11 @@ jobs:
     environment: benjii-prime-production-canary # <- protected: required reviewers
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: azure/setup-helm@v4
       - name: Reject unsupported percentage traffic split
         run: |
@@ -364,7 +387,7 @@ jobs:
             echo "::error::Canary status probe failed: ${url} returned ${status}; expected ${expected}"
             return 1
           }
-          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud; do
+          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud benjiimirror.korenet.cloud; do
             probe_json "https://${host}/healthz" '"status":"healthy"'
             probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_SHADOW_AUTONOMY"'
             probe_status "https://${host}/api/v1/prime/orchestrate" "401"
@@ -382,6 +405,11 @@ jobs:
     environment: benjii-prime-production # <- protected: required reviewers
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: azure/setup-helm@v4
       - name: Azure login (OIDC)
         uses: azure/login@v2
@@ -419,6 +447,11 @@ jobs:
     environment: benjii-prime-production # <- protected: required reviewers
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: azure/setup-helm@v4
       - name: Azure login (OIDC)
         uses: azure/login@v2

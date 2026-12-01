@@ -12,6 +12,12 @@ Connection string resolution precedence (fail-closed — empty means no DB):
        / ConnectionStrings__KoreNetDb
     -> SQL_SERVER + SQL_DATABASE pair
 """
+
+# W20-BOOL truthNote: sync-gate DDL defaults and seed statements de-fabricated
+# (SYNCED/is_synced=1/drift 0,0 -> UNVERIFIED/0/NULL). NULL drift means
+# "never measured"; consumers must fail closed (see uetr_search.py
+# get_ledger_sync_status UNMEASURED path). Mirrors W19-MICRO PG fix.
+
 from __future__ import annotations
 
 import os
@@ -45,6 +51,112 @@ IF OBJECT_ID(N'rail_sync_ledger', N'U') IS NOT NULL AND COL_LENGTH('rail_sync_le
 IF OBJECT_ID(N'rail_sync_ledger', N'U') IS NOT NULL AND COL_LENGTH('rail_sync_ledger', 'updated_at') IS NULL
     ALTER TABLE rail_sync_ledger ADD updated_at DATETIME2 NOT NULL CONSTRAINT df_rail_sync_updated DEFAULT SYSUTCDATETIME();
 
+-- W20-BOOL truthNote: sync-gate fabrications removed (mirrors W19-MICRO
+-- _seed_sync_tables.py). uetr sync_status defaulted 'SYNCED', rail
+-- is_synced defaulted 1, and drift_score/unreconciled_count were
+-- NOT NULL DEFAULT 0 — every service read as perfectly synced with no
+-- measurement ever taken. Defaults are now honest: 'UNVERIFIED' /
+-- is_synced 0 / NULL drift (= never measured, fail-closed). CHECK
+-- constraints are widened to admit 'UNVERIFIED'; legacy auto-named
+-- constraints are dropped dynamically so this is idempotent.
+
+IF OBJECT_ID(N'uetr_sync_ledger', N'U') IS NOT NULL
+BEGIN
+    DECLARE @w20_ck NVARCHAR(128);
+    SELECT @w20_ck = cc.name FROM sys.check_constraints cc
+     WHERE cc.parent_object_id = OBJECT_ID(N'uetr_sync_ledger')
+       AND cc.definition LIKE '%sync_status%';
+    IF @w20_ck IS NOT NULL
+        EXEC('ALTER TABLE uetr_sync_ledger DROP CONSTRAINT ' + QUOTENAME(@w20_ck));
+    IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
+                    WHERE parent_object_id = OBJECT_ID(N'uetr_sync_ledger')
+                      AND name = 'ck_uetr_sync_status')
+        ALTER TABLE uetr_sync_ledger
+            ADD CONSTRAINT ck_uetr_sync_status
+            CHECK (sync_status IN ('UNVERIFIED', 'SYNCED', 'PENDING', 'FAILED'));
+    SELECT @w20_ck = dc.name FROM sys.default_constraints dc
+     WHERE dc.parent_object_id = OBJECT_ID(N'uetr_sync_ledger')
+       AND dc.parent_column_id = COLUMNPROPERTY(OBJECT_ID(N'uetr_sync_ledger'), 'sync_status', 'ColumnId');
+    IF @w20_ck IS NOT NULL
+        EXEC('ALTER TABLE uetr_sync_ledger DROP CONSTRAINT ' + QUOTENAME(@w20_ck));
+    IF NOT EXISTS (SELECT 1 FROM sys.default_constraints dc
+                    WHERE dc.parent_object_id = OBJECT_ID(N'uetr_sync_ledger')
+                      AND dc.name = 'df_uetr_sync_status')
+        ALTER TABLE uetr_sync_ledger
+            ADD CONSTRAINT df_uetr_sync_status DEFAULT 'UNVERIFIED' FOR sync_status;
+END
+
+IF OBJECT_ID(N'uv_sync_ledger', N'U') IS NOT NULL
+BEGIN
+    DECLARE @w20_ck NVARCHAR(128);
+    SELECT @w20_ck = cc.name FROM sys.check_constraints cc
+     WHERE cc.parent_object_id = OBJECT_ID(N'uv_sync_ledger')
+       AND cc.definition LIKE '%current_state%';
+    IF @w20_ck IS NOT NULL
+        EXEC('ALTER TABLE uv_sync_ledger DROP CONSTRAINT ' + QUOTENAME(@w20_ck));
+    IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
+                    WHERE parent_object_id = OBJECT_ID(N'uv_sync_ledger')
+                      AND name = 'ck_uv_sync_current_state')
+        ALTER TABLE uv_sync_ledger
+            ADD CONSTRAINT ck_uv_sync_current_state
+            CHECK (current_state IN ('UNVERIFIED', 'VISIBLE', 'DEPENDABLE', 'AVAILABLE', 'SPENDABLE', 'SETTLED', 'PENDING'));
+END
+
+IF OBJECT_ID(N'rail_sync_ledger', N'U') IS NOT NULL
+BEGIN
+    DECLARE @w20_ck NVARCHAR(128);
+    SELECT @w20_ck = dc.name FROM sys.default_constraints dc
+     WHERE dc.parent_object_id = OBJECT_ID(N'rail_sync_ledger')
+       AND dc.parent_column_id = COLUMNPROPERTY(OBJECT_ID(N'rail_sync_ledger'), 'is_synced', 'ColumnId');
+    IF @w20_ck IS NOT NULL
+        EXEC('ALTER TABLE rail_sync_ledger DROP CONSTRAINT ' + QUOTENAME(@w20_ck));
+    IF NOT EXISTS (SELECT 1 FROM sys.default_constraints dc
+                    WHERE dc.parent_object_id = OBJECT_ID(N'rail_sync_ledger')
+                      AND dc.name = 'df_rail_sync_is_synced')
+        ALTER TABLE rail_sync_ledger
+            ADD CONSTRAINT df_rail_sync_is_synced DEFAULT 0 FOR is_synced;
+END
+
+IF OBJECT_ID(N'ledger_sync_status', N'U') IS NOT NULL
+BEGIN
+    DECLARE @w20_ck NVARCHAR(128);
+    SELECT @w20_ck = dc.name FROM sys.default_constraints dc
+     WHERE dc.parent_object_id = OBJECT_ID(N'ledger_sync_status')
+       AND dc.parent_column_id IN (
+           COLUMNPROPERTY(OBJECT_ID(N'ledger_sync_status'), 'drift_score', 'ColumnId'),
+           COLUMNPROPERTY(OBJECT_ID(N'ledger_sync_status'), 'unreconciled_count', 'ColumnId'));
+    WHILE @w20_ck IS NOT NULL
+    BEGIN
+        EXEC('ALTER TABLE ledger_sync_status DROP CONSTRAINT ' + QUOTENAME(@w20_ck));
+        SELECT @w20_ck = dc.name FROM sys.default_constraints dc
+         WHERE dc.parent_object_id = OBJECT_ID(N'ledger_sync_status')
+           AND dc.parent_column_id IN (
+               COLUMNPROPERTY(OBJECT_ID(N'ledger_sync_status'), 'drift_score', 'ColumnId'),
+               COLUMNPROPERTY(OBJECT_ID(N'ledger_sync_status'), 'unreconciled_count', 'ColumnId'));
+    END
+    ALTER TABLE ledger_sync_status ALTER COLUMN drift_score NUMERIC(10, 6) NULL;
+    ALTER TABLE ledger_sync_status ALTER COLUMN unreconciled_count INT NULL;
+    -- Correct previously seeded fabricated 0/0 rows: no drift-measurement
+    -- writer exists for this table, so 0/0 can only be a seed artifact.
+    UPDATE ledger_sync_status
+       SET drift_score = NULL, unreconciled_count = NULL, last_reconciled_at = NULL
+     WHERE drift_score = 0 AND unreconciled_count = 0;
+END
+
+IF OBJECT_ID(N'transactions', N'U') IS NOT NULL
+   AND COL_LENGTH('transactions', 'sync_status') IS NOT NULL
+BEGIN
+    IF EXISTS (SELECT 1 FROM sys.default_constraints
+                WHERE name = 'df_txn_sync_status'
+                  AND parent_object_id = OBJECT_ID(N'transactions'))
+        ALTER TABLE transactions DROP CONSTRAINT df_txn_sync_status;
+    IF NOT EXISTS (SELECT 1 FROM sys.default_constraints
+                    WHERE name = 'df_txn_sync_status'
+                      AND parent_object_id = OBJECT_ID(N'transactions'))
+        ALTER TABLE transactions
+            ADD CONSTRAINT df_txn_sync_status DEFAULT 'UNVERIFIED' FOR sync_status;
+END
+
 IF OBJECT_ID(N'ledger_sync_status', N'U') IS NOT NULL AND COL_LENGTH('ledger_sync_status', 'last_reconciled_at') IS NULL
     ALTER TABLE ledger_sync_status ADD last_reconciled_at DATETIME2;
 IF OBJECT_ID(N'ledger_sync_status', N'U') IS NOT NULL AND COL_LENGTH('ledger_sync_status', 'created_at') IS NULL
@@ -67,8 +179,10 @@ CREATE TABLE uetr_sync_ledger (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(256) NOT NULL,
     uetr NVARCHAR(256),
-    sync_status NVARCHAR(16) NOT NULL DEFAULT 'SYNCED'
-        CHECK (sync_status IN ('SYNCED', 'PENDING', 'FAILED')),
+    -- W20-BOOL: default was 'SYNCED' — asserted sync with zero evidence.
+    sync_status NVARCHAR(16) NOT NULL DEFAULT 'UNVERIFIED'
+        CONSTRAINT ck_uetr_sync_status
+        CHECK (sync_status IN ('UNVERIFIED', 'SYNCED', 'PENDING', 'FAILED')),
     correlation_id NVARCHAR(256),
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
@@ -79,8 +193,9 @@ CREATE TABLE uv_sync_ledger (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(256) NOT NULL,
     uetr NVARCHAR(256),
-    current_state NVARCHAR(16) NOT NULL DEFAULT 'SETTLED'
-        CHECK (current_state IN ('VISIBLE', 'DEPENDABLE', 'AVAILABLE', 'SPENDABLE', 'SETTLED', 'PENDING')),
+    current_state NVARCHAR(16) NOT NULL DEFAULT 'PENDING'
+        CONSTRAINT ck_uv_sync_current_state
+        CHECK (current_state IN ('UNVERIFIED', 'VISIBLE', 'DEPENDABLE', 'AVAILABLE', 'SPENDABLE', 'SETTLED', 'PENDING')),
     transition_count INT NOT NULL DEFAULT 0,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
@@ -91,7 +206,9 @@ CREATE TABLE rail_sync_ledger (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(256) NOT NULL,
     rail_name NVARCHAR(128) NOT NULL,
-    is_synced BIT NOT NULL DEFAULT 1,
+    -- W20-BOOL: default was 1 — asserted every rail synced for every service.
+    is_synced BIT NOT NULL
+        CONSTRAINT df_rail_sync_is_synced DEFAULT 0,
     last_ack_at DATETIME2,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -102,8 +219,10 @@ IF OBJECT_ID(N'ledger_sync_status', N'U') IS NULL
 CREATE TABLE ledger_sync_status (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(256) NOT NULL,
-    drift_score NUMERIC(10, 6) NOT NULL DEFAULT 0,
-    unreconciled_count INT NOT NULL DEFAULT 0,
+    -- W20-BOOL: NULL = never measured (was NOT NULL DEFAULT 0 = fabricated
+    -- "perfectly reconciled" for every service).
+    drift_score NUMERIC(10, 6),
+    unreconciled_count INT,
     last_reconciled_at DATETIME2,
     created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
@@ -144,7 +263,9 @@ IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', '
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'beneficiary_bic') IS NULL
     ALTER TABLE transactions ADD beneficiary_bic NVARCHAR(MAX);
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'sync_status') IS NULL
-    ALTER TABLE transactions ADD sync_status NVARCHAR(32) CONSTRAINT df_txn_sync_status DEFAULT 'SYNCED';
+    -- W20-BOOL: was DEFAULT 'SYNCED' — minted synced state with no evidence.
+    ALTER TABLE transactions ADD sync_status NVARCHAR(32)
+        CONSTRAINT df_txn_sync_status DEFAULT 'UNVERIFIED';
 IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_core_kore_status' AND object_id = OBJECT_ID(N'transactions')
 )
@@ -388,7 +509,9 @@ def resolve_sql_connection_string() -> str:
     server = os.environ.get("SQL_SERVER", "").strip()
     if not server:
         return ""
-    database = os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
+    database = (
+        os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
+    )
     host = server
     if not host.lower().startswith("tcp:"):
         host = f"tcp:{host}"
@@ -399,8 +522,13 @@ def resolve_sql_connection_string() -> str:
         f"Database={database}",
         "Encrypt=yes",
     ]
-    user = os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
-    password = os.environ.get("SQL_PASSWORD", "").strip() or os.environ.get("SQL_PWD", "").strip()
+    user = (
+        os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
+    )
+    password = (
+        os.environ.get("SQL_PASSWORD", "").strip()
+        or os.environ.get("SQL_PWD", "").strip()
+    )
     if user:
         parts.append(f"User Id={user}")
         if password:
@@ -452,7 +580,9 @@ def sync_ledger_database_name() -> str:
     )
 
 
-def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[str, str]:
+def parse_sql_connect_kwargs(
+    raw: str, *, database: str | None = None
+) -> dict[str, str]:
     """Parse ADO-style / URL / ODBC SQL connection strings into normalized kwargs.
 
     Returns keys: host, port, database, uid, password, authentication, encrypt,
@@ -481,7 +611,10 @@ def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[s
         if path_db:
             params["database"] = path_db
         qs = parse_qs(parsed.query)
-        for key, target in (("authentication", "authentication"), ("encrypt", "encrypt")):
+        for key, target in (
+            ("authentication", "authentication"),
+            ("encrypt", "encrypt"),
+        ):
             if qs.get(key):
                 params[target] = qs[key][0]
     else:
@@ -492,7 +625,14 @@ def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[s
             key, _, value = pair.partition("=")
             key = key.strip().lower()
             value = value.strip()
-            if key in ("server", "host", "data source", "addr", "address", "network address"):
+            if key in (
+                "server",
+                "host",
+                "data source",
+                "addr",
+                "address",
+                "network address",
+            ):
                 server_value = value
                 if server_value.lower().startswith("tcp:"):
                     server_value = server_value[4:]
@@ -573,7 +713,9 @@ def format_pyodbc_connstr(raw: str, *, database: str | None = None) -> str:
     if (kwargs.get("trust_server_certificate") or "").lower() in ("yes", "true", "1"):
         parts.append("TrustServerCertificate=yes")
     encrypt = (kwargs.get("encrypt") or "yes").lower()
-    parts.append("Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes")
+    parts.append(
+        "Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes"
+    )
     parts.append("Connection Timeout=15")
     return ";".join(parts)
 
@@ -597,7 +739,9 @@ def _sql_connect_uses_token(raw: str) -> bool:
     return auth in token_auth
 
 
-def pyodbc_connect(raw: str, *, database: str | None = None):
+def pyodbc_connect(
+    raw: str, *, database: str | None = None, timeout: int | None = None
+):
     """Open a pyodbc connection using ADO-safe connection-string parsing.
 
     ADO-style strings (``Server=tcp:host,1433;Database=db;User Id=..;Password=..``)
@@ -623,7 +767,12 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     connstr = format_pyodbc_connstr(raw, database=database)
     try:
         connect_timeout = max(
-            1, int(os.environ.get("KORENET_SQL_CONNECT_TIMEOUT", "10"))
+            1,
+            int(
+                timeout
+                if timeout is not None
+                else os.environ.get("KORENET_SQL_CONNECT_TIMEOUT", "10")
+            ),
         )
     except (TypeError, ValueError):
         connect_timeout = 10
@@ -647,16 +796,25 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     # holds its worker thread indefinitely under lock contention, starving
     # the asyncio executor and hanging /readyz + /status.
     try:
-        conn.timeout = max(
-            1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60"))
-        )
+        conn.timeout = max(1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60")))
     except (TypeError, ValueError):
         conn.timeout = 60
     return conn
 
 
-def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS) -> list[tuple[str, tuple]]:
-    """Return (sql, params) pairs to seed green sync state for one service."""
+def seed_service_sync_gates_sql(
+    service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS
+) -> list[tuple[str, tuple]]:
+    """Return (sql, params) pairs to seed *unverified* sync gate state.
+
+    W20-BOOL truthNote: this seed previously minted 'SYNCED' uetr rows,
+    uv 'PENDING', is_synced=1 on every rail, and drift_score/unreconciled_
+    count 0/0 — i.e. every service read as fully synced/reconciled with
+    zero evidence (PG twin fixed in W19-MICRO). Seeds now write the
+    fail-closed labels: 'UNVERIFIED' sync_state, is_synced=0, NULL drift
+    (= never measured). Real sync writers may still set SYNCED/1/drift
+    values when they have evidence.
+    """
     statements: list[tuple[str, tuple]] = []
     statements.append(
         (
@@ -687,7 +845,7 @@ def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFA
             (
                 """INSERT INTO uetr_sync_ledger
                    (service_name, uetr, sync_status, correlation_id, updated_at)
-                   VALUES (?, ?, 'SYNCED', ?, SYSUTCDATETIME())""",
+                   VALUES (?, ?, 'UNVERIFIED', ?, SYSUTCDATETIME())""",
                 (service_name, f"BOOT-{service_name}", f"SEED-{service_name}"),
             )
         )
@@ -696,7 +854,7 @@ def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFA
             (
                 """INSERT INTO uv_sync_ledger
                    (service_name, current_state, updated_at)
-                   VALUES (?, 'SETTLED', SYSUTCDATETIME())""",
+                   VALUES (?, 'UNVERIFIED', SYSUTCDATETIME())""",
                 (service_name,),
             )
         )
@@ -708,19 +866,20 @@ def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFA
                       ON target.service_name = source.service_name
                      AND target.rail_name = source.rail_name
                    WHEN MATCHED THEN
-                       UPDATE SET is_synced = 1, updated_at = SYSUTCDATETIME()
+                       UPDATE SET is_synced = 0, updated_at = SYSUTCDATETIME()
                    WHEN NOT MATCHED THEN
                        INSERT (service_name, rail_name, is_synced, last_ack_at, updated_at)
-                       VALUES (source.service_name, source.rail_name, 1,
-                               SYSUTCDATETIME(), SYSUTCDATETIME());""",
+                       VALUES (source.service_name, source.rail_name, 0,
+                               NULL, SYSUTCDATETIME());""",
                 (service_name, rail),
             )
         )
     statements.append(
         (
+            # W20-BOOL: NULL drift = never measured (was fabricated 0/0).
             """INSERT INTO ledger_sync_status
                (service_name, drift_score, unreconciled_count, last_reconciled_at, updated_at)
-               VALUES (?, 0, 0, SYSUTCDATETIME(), SYSUTCDATETIME())""",
+               VALUES (?, NULL, NULL, NULL, SYSUTCDATETIME())""",
             (service_name,),
         )
     )
@@ -747,7 +906,9 @@ _TRANSIENT_NATIVE = (10928, 10929, 40613, 40197, 40501, 40143, 233)
 def _is_transient(exc: Exception) -> bool:
     sqlstate = str(exc.args[0]).strip() if exc.args else ""
     if sqlstate == "HY000":
-        return any(f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE)
+        return any(
+            f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE
+        )
     return sqlstate in _TRANSIENT_SQLSTATES
 
 
@@ -763,7 +924,7 @@ async def _run_with_retry(fn, *, attempts: int = 4):
         except Exception as exc:
             if attempt == attempts - 1 or not _is_transient(exc):
                 raise
-            await asyncio.sleep(min(2 ** attempt, 8) + random.random())
+            await asyncio.sleep(min(2**attempt, 8) + random.random())
 
 
 class _AsyncSqlConn:
@@ -940,9 +1101,7 @@ async def sql_connect(raw: str, *, database: str | None = None, timeout: float =
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
     ported callers keep working. ``$n`` params are translated to ``?``.
     """
-    conn = await _run_with_retry(
-        lambda: pyodbc_connect(raw, database=database)
-    )
+    conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)
 
 
@@ -957,14 +1116,18 @@ def seed_service_uetr_sql(
     correlation_id: str | None = None,
     rails: tuple[str, ...] = DEFAULT_RAILS,
 ) -> list[tuple[str, tuple]]:
-    """Seed green sync gates including the payment UETR in uetr_sync_ledger."""
+    """Seed unverified sync gates including the payment UETR row.
+
+    W20-BOOL: the UETR row was hardcoded 'SYNCED' — a sync claim with no
+    rail evidence; now 'UNVERIFIED' like the rest of the seed.
+    """
     statements = seed_service_sync_gates_sql(service_name, rails=rails)
     cid = correlation_id or f"UETR-SEED-{service_name}"
     statements.append(
         (
             """INSERT INTO uetr_sync_ledger
                (service_name, uetr, sync_status, correlation_id, updated_at)
-               VALUES (?, ?, 'SYNCED', ?, SYSUTCDATETIME())""",
+               VALUES (?, ?, 'UNVERIFIED', ?, SYSUTCDATETIME())""",
             (service_name, uetr, cid),
         )
     )

@@ -1,0 +1,26 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "GBCCOPSDASHBOARD_ENDPOINT",
+      "value": "http://gbcc.korenet.svc.cluster.local:80"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "GBCCOpsDashboard_ENDPOINT",
+      "value": "http://gbcc.korenet.svc.cluster.local:80"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "Modules__GBCCOpsDashboard__Endpoint",
+      "value": "http://gbcc.korenet.svc.cluster.local:80"
+    }
+  }
+]

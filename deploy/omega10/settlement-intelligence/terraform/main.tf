@@ -4,7 +4,7 @@
 # Service Bus topics it uses, and the least-privilege role assignments
 # (ACR pull, Service Bus sender/receiver, Key Vault secrets user). Existing
 # platform resources (RG, AKS, ACR, Service Bus namespace, Key Vault,
-# Azure SQL) are referenced as data sources — this module never recreates
+# PostgreSQL) are referenced as data sources — this module never recreates
 # shared infrastructure.
 
 data "azurerm_resource_group" "rg" {
