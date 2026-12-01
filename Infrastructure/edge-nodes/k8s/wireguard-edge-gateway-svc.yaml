@@ -11,9 +11,12 @@ metadata:
   namespace: bank-sbzazajj
 spec:
   allocateLoadBalancerNodePorts: true
-  - 10.0.24.205
   externalTrafficPolicy: Cluster
+  ipFamilies:
   - IPv4
+  ipFamilyPolicy: SingleStack
+  loadBalancerSourceRanges:
+  - 10.0.24.205
   ports:
   - name: wireguard
     nodePort: 32222
