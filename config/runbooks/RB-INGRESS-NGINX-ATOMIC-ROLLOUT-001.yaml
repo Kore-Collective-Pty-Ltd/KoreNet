@@ -64,11 +64,11 @@ limitations:
 enablementPrerequisites:
   - reviewed shared-ingress blast radius and rollback evidence
   - approved executor registration and packaging
-  - existing least-privilege access reviewed; this artifact grants no permissions
+  - exact RBAC source manifest reviewed and provisioned through the approved platform path
   - exact operator confirmation and fresh trusted envelope for final payload
 permissionReview:
-  proposal: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml
+  manifest: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
   notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
-  status: PROPOSED_NOT_APPLIED
+  status: SOURCE_ONLY_NOT_LIVE_VERIFIED
   selfGrantAllowed: false
   podProxyScopeReviewRequired: true

@@ -390,3 +390,123 @@ def test_sovereign_bank_health_route_is_registered(monkeypatch):
         response = client.get("/api/korenet/orchestrator/sovereign-bank/health")
     assert response.status_code == 200
     assert response.json()["omegaCapabilityCount"] == 77
+
+
+def _actions_module():
+    import importlib
+
+    scripts_dir = str(Path(__file__).resolve().parents[1] / "Scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    return importlib.import_module("rb_sovereign_bank_action_777")
+
+
+_SUB = "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers"
+
+
+def test_keyvault_name_rejects_managed_hsm_and_prefers_certificate_vault():
+    import pytest
+
+    actions = _actions_module()
+    hsm = f"{_SUB}/Microsoft.KeyVault/managedHSMs/mhsm-korenet-prod"
+    with pytest.raises(ValueError, match="Managed HSM"):
+        actions._keyvault_name({"azureKeyVaultResourceId": hsm})
+    assert actions._keyvault_name({
+        "azureKeyVaultResourceId": hsm,
+        "certificateKeyVaultResourceId": f"{_SUB}/Microsoft.KeyVault/vaults/korenet-kv",
+    }) == "korenet-kv"
+
+
+def test_cert_import_sends_pem_with_generated_private_key(tmp_path, monkeypatch):
+    actions = _actions_module()
+    (tmp_path / "tls.key").write_text(
+        "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n", encoding="ascii"
+    )
+    captured = {}
+
+    def fake_vault(method, vault_name, path, body=None):
+        captured.update(method=method, vault=vault_name, path=path, body=body)
+        return {"status": 200, "body": {"id": "https://korenet-kv.vault.azure.net/certificates/fnb/1"}}
+
+    monkeypatch.setattr(actions, "_vault_data_plane", fake_vault)
+    result = actions.op_cert_import({
+        "certificateKeyVaultResourceId": f"{_SUB}/Microsoft.KeyVault/vaults/korenet-kv",
+        "certificateName": "fnb",
+        "signedCertificatePem": "-----BEGIN CERTIFICATE-----\nBBBB\n-----END CERTIFICATE-----\n",
+    }, tmp_path)
+    assert result["decision"] == "EXECUTED"
+    assert captured["vault"] == "korenet-kv"
+    assert captured["body"]["policy"]["secret_props"]["contentType"] == "application/x-pem-file"
+    assert "BEGIN CERTIFICATE" in captured["body"]["value"]
+    assert "BEGIN PRIVATE KEY" in captured["body"]["value"]
+
+
+def test_cert_import_fails_explicitly_without_private_key(tmp_path, monkeypatch):
+    import pytest
+
+    actions = _actions_module()
+    monkeypatch.setattr(actions, "_vault_data_plane", lambda *a, **k: {"status": 200, "body": {}})
+    with pytest.raises(ValueError, match="no private key"):
+        actions.op_cert_import({
+            "keyVaultName": "korenet-kv",
+            "signedCertificatePem": "-----BEGIN CERTIFICATE-----\nBBBB\n-----END CERTIFICATE-----\n",
+        }, tmp_path)
+
+
+def test_reconcile_reuses_healthy_steps_and_stops_when_input_missing(tmp_path, monkeypatch):
+    actions = _actions_module()
+    healthy = {"RB-SOVEREIGN-BANK-CERT-GENERATE-777"}
+    monkeypatch.setattr(actions, "discover", lambda rb, p, w: {"healthy": rb in healthy})
+    calls = []
+    monkeypatch.setitem(actions.OPERATIONS, "RB-SOVEREIGN-BANK-GATEWAY-777",
+                        lambda p, w: calls.append("gateway") or {"decision": "EXECUTED", "executionPerformed": True})
+    result = actions.reconcile(
+        {"legalOrganizationName": "KoreNet", "csrSubjectDN": "CN=k", "bankProfile": "fnb", "bankEnvironment": "uat"},
+        tmp_path,
+        steps=("RB-SOVEREIGN-BANK-CERT-GENERATE-777", "RB-SOVEREIGN-BANK-CA-SUBMIT-777",
+               "RB-SOVEREIGN-BANK-GATEWAY-777"),
+    )
+    statuses = [step["status"] for step in result["steps"]]
+    assert statuses == ["REUSED", "AWAITING_INPUT"]
+    assert result["outcome"] == "AWAITING_INPUT"
+    assert result["steps"][1]["result"]["missingInputs"] == ["caSubmissionEndpoint"]
+    assert calls == []
+
+
+def test_go_live_does_not_switch_routes_when_certification_unverified(tmp_path, monkeypatch):
+    actions = _actions_module()
+    monkeypatch.setitem(actions.OPERATIONS, "RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777",
+                        lambda p, w: {"decision": "EXECUTED", "executionPerformed": True,
+                                      "allGatesVerified": False, "probes": {}})
+    calls = []
+    monkeypatch.setitem(actions.OPERATIONS, "RB-SOVEREIGN-BANK-APIM-ROUTES-777",
+                        lambda p, w: calls.append("routes") or {"decision": "EXECUTED"})
+    result = actions.go_live_execute({"bankProfile": "fnb", "bankEnvironment": "production"}, tmp_path)
+    assert result["decision"] == "FAILED"
+    assert "traffic switch not performed" in result["error"]
+    assert calls == []
+
+
+def test_go_live_script_holds_without_verified_evidence_per_gate(tmp_path):
+    gates = {gate: True for gate in _actions_module().PRODUCTION_GATES}
+    parameter_file = tmp_path / "parameters.json"
+    parameter_file.write_text(json.dumps({
+        "correlationId": "c0c0a1b2-0000-4000-8000-000000000777",
+        "bankProfile": "fnb",
+        "bankEnvironment": "production",
+        "azureApimResourceId": f"{_SUB}/Microsoft.ApiManagement/service/korenet-apim",
+        "operations": [{"name": "status", "method": "GET", "urlTemplate": "/status"}],
+        "gates": gates,
+        "evidenceReferences": [{"evidenceId": "ev-1", "sha256": "a" * 64, "issuer": "bank",
+                                "status": "verified", "gate": "apim"}],
+        "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-GO-LIVE-777",
+    }), encoding="utf-8")
+    completed = subprocess.run(
+        [sys.executable, "Scripts/rb_sovereign_bank_go_live_777.py", str(parameter_file)],
+        check=True, capture_output=True, text=True,
+    )
+    result = json.loads(completed.stdout)
+    assert result["decision"] == "HOLD"
+    assert result["executionPerformed"] is False
+    assert "Missing verified external evidence for gate: bankPKI" in result["blockers"]
+    assert not any("gate: apim" in blocker for blocker in result["blockers"])
