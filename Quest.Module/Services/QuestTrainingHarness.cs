@@ -8,10 +8,11 @@ namespace Quest.Module.Services;
 /// quorum-signed-arming) for a full 100% coverage target of 7 scenarios.
 ///
 /// Attestation persistence is delegated to <see cref="IQuestTrainingAttestationStore"/>.
-/// Production deployments bind <see cref="KoreChainQuestTrainingAttestationStore"/>
-/// so every attestation is anchored on the KoreChain decision log — if
-/// anchoring fails, <see cref="RunScenarioAsync"/> propagates the exception
-/// and the harness records no coverage for that scenario (fail-closed).
+/// Production deployments bind <see cref="EfQuestTrainingAttestationStore"/>
+/// so every attestation is anchored on the KoreChain decision log and projected
+/// durably into the shared Fabric database — if anchoring fails,
+/// <see cref="RunScenarioAsync"/> propagates the exception and the harness
+/// records no coverage for that scenario (fail-closed).
 /// Unit tests and local development bind <see cref="InMemoryQuestTrainingAttestationStore"/>.
 /// </summary>
 public sealed class QuestTrainingHarness : IQuestTrainingHarness

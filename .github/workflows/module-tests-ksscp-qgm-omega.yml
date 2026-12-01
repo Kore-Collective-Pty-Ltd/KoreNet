@@ -1,8 +1,7 @@
 name: Module Tests — KSSCP / QGM / Omega StateMachine
 
-# Exercises the three per-csproj test projects that are intentionally not in a
-# solution: KoreNet.Ksscp.Tests, KoreNet.Qgm.Tests and
-# Omega.MasterStateMachine.Tests. Follows the same convention as
+# Exercises KSSCP, QGM, Omega state machine and RTGS connector tests directly.
+# RTGS acknowledgement and crossing regressions are mandatory for this path. Follows the same convention as
 # sentinel-module-tests.yml / fail-closed-tests.yml - this workflow is what
 # makes these projects reachable (and therefore what
 # validate_test_projects.py counts as coverage).
@@ -10,6 +9,10 @@ name: Module Tests — KSSCP / QGM / Omega StateMachine
 on:
   pull_request:
     paths:
+      - 'RailSync.Module/**'
+      - 'RailSync.Module.Tests/**'
+      - 'RTGSConnector.Module/**'
+      - 'RTGSConnector.Module.Tests/**'
       - 'src/KoreNet.Ksscp/**'
       - 'src/KoreNet.Ksscp.Tests/**'
       - 'src/KoreNet.Qgm/**'
@@ -32,6 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         project:
+          - RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
+          - RailSync.Module.Tests/RailSync.Module.Tests.csproj
           - src/KoreNet.Ksscp.Tests/KoreNet.Ksscp.Tests.csproj
           - src/KoreNet.Qgm.Tests/KoreNet.Qgm.Tests.csproj
           - tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj

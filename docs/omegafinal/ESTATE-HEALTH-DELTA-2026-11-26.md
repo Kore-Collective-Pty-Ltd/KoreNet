@@ -64,3 +64,37 @@ Executor live image: `mcp/runbook-executor@sha256:3b3857da…` (contains all of 
 - Image-build runbook receipt bug: scripts poll 1500s < ~30min ACR build;
   images land but receipt records failure (residual, low priority)
 - #7978 PG→MSSQL migration fallout: ~15 services still on Npgsql connstrings
+
+## KV-anchored rotation follow-up (2026-11-27/28)
+
+The KV-governed exclusion set was completed out-of-band at the authoritative
+source rather than through the runbook (the runbook generates its own values,
+which the KV→k8s syncs would have reverted).
+
+- **Key Vault `koreconfigsa` rotated**: `KORE-LICK-HMAC-KEY`,
+  `UNIVERSAL-LICK-HMAC-KEY`, `SENTINEL-LICK-MASTER-SECRET`,
+  `VECTOR-ZULU-LICK-KEY`, `portal-vector-zulu-jwt-signing-secret`,
+  `korevault-jwt-secret`, `korevault-hmac-key` (fresh 48-byte values).
+- **k8s patched to match** (32 objects): `korenet-secrets` in all 15 namespaces
+  (LICK pair, SENTINEL, korevault pair), `korenet-sql-connection` (11 ns) and
+  `korenet-api-vector-zulu-credentials` (6 ns) for `VECTOR_ZULU_*`. Hash-verified
+  equal to the new KV values.
+- `default/lick-key-sync` confirms steady state: "Key unchanged — no action
+  needed" — the sync now keeps the rotated value, so reverts can no longer occur.
+- **OVEX_JWT_TOKEN propagated from KV** to all 15 `korenet-secrets`: the live
+  value was an 18-char placeholder; the real provider JWT (iss `barong`/aud
+  `peatio`, exp 2027-10-10) is now estate-wide.
+- 841 consumer deployments restarted; estate settled through the known EF
+  migration-lock stampede to ~7,100 Running / ~0 CrashLoopBackOff.
+
+Open items carried forward:
+
+- `encryption-key`: value generated, held — applying requires
+  `includeEncryptionKey=true` plus a data-at-rest re-encryption migration.
+- `paylockx-api-key`, `KORE_API_KEY`: provider-issued, absent from all vaults —
+  owner must obtain from the issuers.
+- `KORENET_PROD_TOKEN`: real JWT exists in KV but `korenet-ledger-watcher`
+  namespace/consumer does not exist — no live target.
+- `VECTOR-ZULU-JWT` (KV, 683-char token) is a JWT artifact, not the signing
+  secret — untouched by design; rotate by re-minting, not random bytes.
+- 7.7.7 package still unfound; needs shared-folder path or M365 re-consent.

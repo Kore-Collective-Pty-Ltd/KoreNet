@@ -73,9 +73,8 @@ public class FXUetrSearchService : IFXUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        // Query transaction store via Fabric (Azure PostgreSQL)
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -293,8 +292,7 @@ public class FXUetrSearchService : IFXUetrSearchService
     {
         _logger.LogInformation("FX SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         try
         {
@@ -386,8 +384,7 @@ public class FXUetrSearchService : IFXUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         try
         {
@@ -420,8 +417,7 @@ public class FXUetrSearchService : IFXUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         try
         {
@@ -449,8 +445,7 @@ public class FXUetrSearchService : IFXUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         var railStatuses = new Dictionary<string, bool>();
         try
@@ -479,8 +474,7 @@ public class FXUetrSearchService : IFXUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? "Server=korenetprog.database.windows.net;Database=korenet_persistence;User Id=bryanadmin;Encrypt=True;TrustServerCertificate=False";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         try
         {

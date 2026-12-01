@@ -43,6 +43,7 @@ COPY korenet_infrastructure/ /app/korenet_infrastructure/
 COPY services/shared/ /app/services/shared/
 COPY assets/ /app/assets/
 COPY config/releases/ /app/config/releases/
+COPY config/evidence/ /app/config/evidence/
 COPY config/fleet/ /app/config/fleet/
 COPY pyproject.toml /app/pyproject.toml
 

@@ -321,10 +321,13 @@ namespace KoreNet.API.Services
         {
             var cutoff = DateTime.UtcNow - olderThan;
             return await _context.TreasuryTransfers
+                // Age basis falls back to the immutable CreatedAt when CompletedAt is null —
+                // a DISPATCHED row with no CompletedAt must still be reconciled (and can still
+                // reach the settlement timeout in MovementReconciliationWorker, which is keyed
+                // off CreatedAt for the same reason).
                 .Where(t => t.MovementStatus == "DISPATCHED"
-                         && t.CompletedAt != null
-                         && t.CompletedAt < cutoff)
-                .OrderBy(t => t.CompletedAt)
+                         && (t.CompletedAt ?? t.CreatedAt) < cutoff)
+                .OrderBy(t => t.CompletedAt ?? t.CreatedAt)
                 .Take(batchSize)
                 .ToListAsync(ct);
         }

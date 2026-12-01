@@ -58,9 +58,20 @@ builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionS
 // pain.001/pacs.008 transmission remains separately gated by SWIFT_LIVE_OUTBOUND.
 builder.Services.Configure<SwiftConfirmationEscalationOptions>(
     builder.Configuration.GetSection(SwiftConfirmationEscalationOptions.SectionName));
-builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, SqlCanonicalUnconfirmedPaymentReader>();
+builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, SqlServerCanonicalUnconfirmedPaymentReader>();
 builder.Services.AddScoped<IUnconfirmedConfirmationSource, CanonicalUnconfirmedConfirmationSource>();
 builder.Services.AddHostedService<SwiftConfirmationEscalationWorker>();
+
+// Outbound MT199 notice dispatcher — drains committed fabric.StagedTransactions
+// rows and transmits via the gated SWIFT_NOTICE_OUTBOUND channel. Disabled unless
+// SWIFT_NOTICE_DISPATCHER_ENABLED is explicitly true.
+var noticeDispatcherEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("SWIFT_NOTICE_DISPATCHER_ENABLED"), "true",
+    StringComparison.OrdinalIgnoreCase);
+if (noticeDispatcherEnabled)
+{
+    builder.Services.AddHostedService<SwiftNoticeDispatchWorker>();
+}
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {
