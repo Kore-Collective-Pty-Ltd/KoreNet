@@ -1,9 +1,11 @@
-import os, sys
 import json
+import os
+import sys
+
 import pandas as pd
 import PyPDF2
-from openpyxl import load_workbook
 import pytest
+from openpyxl import load_workbook
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if REPO_ROOT not in sys.path:
