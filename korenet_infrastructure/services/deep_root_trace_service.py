@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Deep root trace service with bank-issued TXT document generation and ZIP packaging.
 
 Generates comprehensive deep root traces, audit trails, and bank-issued
@@ -148,48 +151,48 @@ def generate_deep_root_trace(
     """Generate a complete deep root trace chain for a payment."""
     now = _utcnow()
     layers = [
-        ("L0-ORIGIN", "Payment initiation received from sender bank", "COMPLETED"),
+        ("L0-ORIGIN", "Payment initiation received from sender bank", "NOT_EVIDENCED"),
         (
             "L1-VALIDATION",
             "KoreID + UETR validation and compliance pre-check",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
         (
             "L2-AML-SCREENING",
             "AML/CFT screening — Sanctions, PEP, adverse media",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
         (
             "L3-ROUTING",
             "KoreRouter optimal path selection — SWIFT gpi rail",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
-        ("L4-ESCROW", "Escrow smart contract fund custody — LICK-sealed", "COMPLETED"),
+        ("L4-ESCROW", "Escrow smart contract fund custody — LICK-sealed", "NOT_EVIDENCED"),
         (
             "L5-SWIFT-DISPATCH",
             f"{payment_type} message dispatched to SWIFT network",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
         (
             "L6-CORRESPONDENT",
             "Correspondent bank acknowledgment received (ACK)",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
-        ("L7-SETTLEMENT", "T+0 real-time gross settlement confirmed", "COMPLETED"),
+        ("L7-SETTLEMENT", "T+0 real-time gross settlement confirmed", "NOT_EVIDENCED"),
         (
             "L8-LEDGER-SYNC",
             "KoreLedger + ULL + BALKC synchronization complete",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
         (
             "L9-PAYPACK",
             "PayPack v7.7.7 documentation generated and sealed",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
         (
             "L10-AUDIT-SEAL",
             "Deep root trace sealed — blockchain-anchored, immutable",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ),
     ]
     entries: List[DeepRootTraceEntry] = []

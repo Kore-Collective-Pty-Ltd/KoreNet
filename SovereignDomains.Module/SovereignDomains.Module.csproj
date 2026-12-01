@@ -13,7 +13,7 @@
     <Authors>Kore Collective (Pty) Ltd</Authors>
     <Company>Kore Collective (Pty) Ltd</Company>
     <Product>KoreNet Sovereign Domains Module</Product>
-    <Description>KoreNet Sovereign Domains Module - real implementations for the sovereign-domain service set: tenant identity, unify aggregation, HQ intelligence, ISDO registry, reliability, auto-heal telemetry, sentinel comms, shadow balancing, reporting, asset/token registries, corridor and infrastructure domains. Persisted to Postgres, EventBus-audited, fail-closed on missing configuration.</Description>
+    <Description>KoreNet Sovereign Domains Module - real implementations for the sovereign-domain service set: tenant identity, unify aggregation, HQ intelligence, ISDO registry, reliability, auto-heal telemetry, sentinel comms, shadow balancing, reporting, asset/token registries, corridor and infrastructure domains. Persisted to SQL Server, EventBus-audited, fail-closed on missing configuration.</Description>
     <Copyright>Copyright © 2026 Kore Collective (Pty) Ltd. Registration Number: 2020/118214/07</Copyright>
     <PackageTags>KoreNet;Sovereign;Domains;Fleet</PackageTags>
   </PropertyGroup>

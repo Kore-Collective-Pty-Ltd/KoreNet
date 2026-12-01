@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Users, Shield, Activity, AlertTriangle, TrendingUp, Database, Server, Globe, Zap, CheckCircle, XCircle, RefreshCw, Brain, Cpu, BarChart3, Lock, Layers, Network, Heart, ArrowUpDown } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { configService } from '../services/configService';
 import { dashboards } from '../dashboards';
 import { SovereignTierBadge } from './SovereignTierBadge';
+import { GridDetailDialog, type GridDetail } from './GridDetailDialog';
 
 interface User {
   id: string;
@@ -101,6 +102,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserAction }) => {
   const navigate = useNavigate();
+  const [detail, setDetail] = useState<GridDetail | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [metrics, setMetrics] = useState<SystemMetrics>({
@@ -348,10 +350,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
       {/* Cluster Health */}
       <div className="cluster-health-row">
         {clusters.map(cluster => (
-          <div key={cluster.name} className={`cluster-card cluster-${cluster.status}`}>
+          <div key={cluster.name} className={`cluster-card cluster-${cluster.status} grid-detail-card`}>
             <div className="cluster-header">
               <Globe size={16} />
-              <span className="cluster-label">{cluster.label}</span>
+              <button type="button" className="grid-detail-trigger cluster-label" onClick={() => setDetail({
+                title: cluster.label,
+                fields: [['Cluster', cluster.name], ['Status', cluster.status], ['Healthy pods', `${cluster.healthy}/${cluster.pods}`],
+                  ['Latency', `${cluster.latency} ms`], ['Last check', cluster.lastCheck.toLocaleString()]]
+              })}>{cluster.label}</button>
               <span className="cluster-tag">{cluster.name}</span>
               <span className={`cluster-status-badge cluster-badge-${cluster.status}`}>
                 {cluster.status}
@@ -367,78 +373,78 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
 
       {/* Metrics Grid */}
       <div className="metrics-overview">
-        <div className="metric-card">
+        <Link className="metric-card metric-card-link" to="/users">
           <div className="metric-icon"><Users className="icon" /></div>
           <div className="metric-content">
             <h3>Total Users</h3>
             <div className="metric-value">{metrics.totalUsers.toLocaleString()}</div>
             <span className="metric-subtitle">{metrics.activeUsers.toLocaleString()} active</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/sentinel">
           <div className="metric-icon"><Shield className="icon" /></div>
           <div className="metric-content">
             <h3>Security Alerts</h3>
             <div className={`metric-value ${metrics.securityAlerts > 5 ? 'metric-danger' : ''}`}>{metrics.securityAlerts}</div>
             <span className="metric-subtitle">Active alerts</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/monitoring">
           <div className="metric-icon"><Activity className="icon" /></div>
           <div className="metric-content">
             <h3>System Health</h3>
             <div className="metric-value">{metrics.systemHealth}%</div>
             <span className="metric-subtitle">Operational</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/ledger">
           <div className="metric-icon"><Database className="icon" /></div>
           <div className="metric-content">
             <h3>Data Integrity</h3>
             <div className="metric-value">{metrics.dataIntegrity}%</div>
             <span className="metric-subtitle">Verified</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/security">
           <div className="metric-icon"><TrendingUp className="icon" /></div>
           <div className="metric-content">
             <h3>Compliance</h3>
             <div className="metric-value">{metrics.complianceScore}%</div>
             <span className="metric-subtitle">Score</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/payments">
           <div className="metric-icon"><BarChart3 className="icon" /></div>
           <div className="metric-content">
             <h3>Transactions</h3>
             <div className="metric-value">{metrics.totalTransactions.toLocaleString()}</div>
             <span className="metric-subtitle">Total processed</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/vaults">
           <div className="metric-icon"><Lock className="icon" /></div>
           <div className="metric-content">
             <h3>Active Vaults</h3>
             <div className="metric-value">{metrics.activeVaults}</div>
             <span className="metric-subtitle">Secured</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <Link className="metric-card metric-card-link" to="/dash/approvals">
           <div className="metric-icon"><CheckCircle className="icon" /></div>
           <div className="metric-content">
             <h3>Pending Approvals</h3>
             <div className={`metric-value ${metrics.pendingApprovals > 10 ? 'metric-warning' : ''}`}>{metrics.pendingApprovals}</div>
             <span className="metric-subtitle">Awaiting action</span>
           </div>
-        </div>
-        <div className="metric-card">
+        </Link>
+        <a className="metric-card metric-card-link" href="#agent-fleet">
           <div className="metric-icon"><Layers className="icon" /></div>
           <div className="metric-content">
             <h3>Agent Fleet</h3>
             <div className="metric-value">{fleetSnapshot?.totalAgents ?? 0}</div>
             <span className="metric-subtitle">{fleetSnapshot?.copilotEnabled ?? 0} Copilot · {fleetSnapshot?.teamsEnabled ?? 0} Teams</span>
           </div>
-        </div>
+        </a>
       </div>
 
       {/* Main Content Row */}
@@ -551,14 +557,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
             ))}
           </div>
 
-          <div className="fleet-agent-list">
+          <div className="fleet-agent-list" id="agent-fleet" tabIndex={-1}>
             {fleetEntries.length === 0 ? (
               <div className="fleet-empty">Fleet topology is not reporting yet.</div>
             ) : (
               fleetEntries.map(entry => (
-                <div key={entry.appId || entry.slug} className="fleet-agent-row">
+                <div key={entry.appId || entry.slug} className="fleet-agent-row grid-detail-card">
                   <div className="fleet-agent-meta">
-                    <strong>{entry.name}</strong>
+                    <button type="button" className="grid-detail-trigger" onClick={() => setDetail({
+                      title: entry.name,
+                      fields: [['Role', entry.title], ['Environment', entry.environment], ['Commands', entry.commandCount],
+                        ['Topology', entry.topologyLinked ? 'Linked' : 'Pending'],
+                        ['Dashboard', entry.dashboardLinked ? 'Linked' : 'Pending'],
+                        ['Control planes', entry.controlPlanes.join(', ') || 'Unavailable']]
+                    })}>{entry.name}</button>
                     <span>{entry.title}</span>
                   </div>
                   <div className="fleet-agent-state">
@@ -606,6 +618,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onUserActi
           ))}
         </div>
       </div>
+
+      {detail && <GridDetailDialog detail={detail} onClose={() => setDetail(null)} />}
 
       {/* Footer */}
       <div className="dashboard-footer">

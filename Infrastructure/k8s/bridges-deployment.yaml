@@ -6,6 +6,9 @@ metadata:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-ethereum-bridge
   namespace: korenet-bridges
   labels:
@@ -65,6 +68,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-bsc-bridge
   namespace: korenet-bridges
   labels:
@@ -128,6 +134,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-tron-bridge
   namespace: korenet-bridges
   labels:
@@ -183,6 +192,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-polygon-bridge
   namespace: korenet-bridges
   labels:
@@ -246,6 +258,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-avalanche-bridge
   namespace: korenet-bridges
   labels:
@@ -301,6 +316,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ethereum-arbitrum-bridge
   namespace: korenet-bridges
   labels:
@@ -356,6 +374,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-bsc-bridge
   namespace: korenet-bridges
   labels:
@@ -419,6 +440,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-tron-bridge
   namespace: korenet-bridges
   labels:
@@ -474,6 +498,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bsc-polygon-bridge
   namespace: korenet-bridges
   labels:
@@ -529,6 +556,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: tron-polygon-bridge
   namespace: korenet-bridges
   labels:
@@ -584,6 +614,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: polygon-avalanche-bridge
   namespace: korenet-bridges
   labels:
@@ -639,6 +672,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: avalanche-arbitrum-bridge
   namespace: korenet-bridges
   labels:
@@ -872,3 +908,160 @@ spec:
   - name: grpc
     port: 50051
   type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-ethereum-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-ethereum-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-bsc-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-bsc-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-tron-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-tron-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-polygon-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-polygon-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-avalanche-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-avalanche-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ethereum-arbitrum-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ethereum-arbitrum-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-bsc-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-bsc-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-tron-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bitcoin-tron-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bsc-polygon-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bsc-polygon-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: tron-polygon-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: tron-polygon-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: polygon-avalanche-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: polygon-avalanche-bridge
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: avalanche-arbitrum-bridge-pdb
+  namespace: korenet-bridges
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: avalanche-arbitrum-bridge

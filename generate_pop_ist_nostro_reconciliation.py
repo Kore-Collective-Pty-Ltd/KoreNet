@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet POP IST Settlement Monitoring & Nostro Reconciliation Generator
 Generates comprehensive post-settlement monitoring reports and nostro account reconciliation
@@ -203,9 +206,9 @@ class POPISTMonitoringGenerator:
         
         status_data = [
             ["Status Field", "Value", "Timestamp"],
-            ["Settlement Status", "COMPLETED", self.payment["execution_timestamp"]],
-            ["GPI Status", "ACCC (Accepted Settlement Completed)", self.timestamp.strftime("%H:%M:%S UTC")],
-            ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE", self.timestamp.strftime("%H:%M:%S UTC")],
+            ["Settlement Status", "NOT_EVIDENCED", self.payment["execution_timestamp"]],
+            ["GPI Status", "UNVERIFIED (Accepted Settlement Completed)", self.timestamp.strftime("%H:%M:%S UTC")],
+            ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Settlement Type", "T+0 FLASH SETTLEMENT", self.payment["execution_timestamp"]],
             ["Message Format", message_format, self.payment["execution_timestamp"]],
             ["Clearing System", self.payment["settlement_rail"], self.timestamp.strftime("%H:%M:%S UTC")],
@@ -240,13 +243,13 @@ class POPISTMonitoringGenerator:
         
         timeline_data = [
             ["Stage", "Status", "Timestamp", "Duration"],
-            ["Payment Initiated", "COMPLETED", (base_time + datetime.timedelta(milliseconds=0)).strftime("%H:%M:%S.%f")[:-3], "0ms"],
+            ["Payment Initiated", "NOT_EVIDENCED", (base_time + datetime.timedelta(milliseconds=0)).strftime("%H:%M:%S.%f")[:-3], "0ms"],
             ["Validation Complete", "PASSED", (base_time + datetime.timedelta(milliseconds=50)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
-            ["AML Screening", "CLEARED", (base_time + datetime.timedelta(milliseconds=100)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
-            ["Multi-Sig Authorization", "4/4 APPROVED", (base_time + datetime.timedelta(milliseconds=150)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
+            ["AML Screening", "UNVERIFIED", (base_time + datetime.timedelta(milliseconds=100)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
+            ["Multi-Sig Authorization", "4/4 UNVERIFIED", (base_time + datetime.timedelta(milliseconds=150)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
             ["Message Dispatched", "SENT", (base_time + datetime.timedelta(milliseconds=200)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
             ["Network ACK Received", "ACCP", (base_time + datetime.timedelta(milliseconds=250)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
-            ["Settlement Confirmed", "ACCC", (base_time + datetime.timedelta(milliseconds=300)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
+            ["Settlement Confirmed", "UNVERIFIED", (base_time + datetime.timedelta(milliseconds=300)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
             ["Funds Credited", "AVAILABLE", (base_time + datetime.timedelta(milliseconds=350)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
             ["IST Complete", "FINAL", (base_time + datetime.timedelta(milliseconds=400)).strftime("%H:%M:%S.%f")[:-3], "50ms"],
         ]
@@ -308,7 +311,7 @@ class POPISTMonitoringGenerator:
             ["Credit Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Value Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Availability Status", "IMMEDIATELY AVAILABLE"],
-            ["Spendable Status", "FULLY SPENDABLE"],
+            ["Spendable Status", "FULLY NOT_EVIDENCED"],
             ["Hold Status", "NO HOLDS"],
             ["Restrictions", "NONE"],
         ]
@@ -341,7 +344,7 @@ class POPISTMonitoringGenerator:
             ["Initial Status", "ACTC", "Accepted Technical Validation", self.payment["execution_timestamp"][:19]],
             ["Processing", "ACSP", "Accepted Settlement in Progress", self.timestamp.strftime("%H:%M:%S")],
             ["Settlement", "ACSC", "Accepted Settlement Completed", self.timestamp.strftime("%H:%M:%S")],
-            ["Final Status", "ACCC", "Accepted Credited to Creditor", self.timestamp.strftime("%H:%M:%S")],
+            ["Final Status", "UNVERIFIED", "Accepted Credited to Creditor", self.timestamp.strftime("%H:%M:%S")],
         ]
         
         gpi_table = Table(gpi_data, colWidths=[1.5*inch, 1.2*inch, 2.5*inch, 1.3*inch])
@@ -368,7 +371,7 @@ class POPISTMonitoringGenerator:
         
         monitoring_data = [
             ["Monitoring Check", "Result", "Last Checked"],
-            ["Settlement Finality", "CONFIRMED", self.timestamp.strftime("%H:%M:%S UTC")],
+            ["Settlement Finality", "UNCONFIRMED", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Reversal Risk", "NONE", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Recall Status", "NO RECALL REQUESTED", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Amendment Status", "NO AMENDMENTS", self.timestamp.strftime("%H:%M:%S UTC")],
@@ -412,8 +415,8 @@ class POPISTMonitoringGenerator:
         cert_data = [
             ["Certification Field", "Value"],
             ["Monitoring ID", self.monitoring_id],
-            ["Settlement Certified", "YES"],
-            ["Funds Available", "YES"],
+            ["Settlement Certified", "UNVERIFIED"],
+            ["Funds Available", "UNVERIFIED"],
             ["Post-Settlement Status", "CLEAN - NO ISSUES"],
             ["Certification Hash", generate_certificate_hash(f"{self.payment['uetr']}-{self.monitoring_id}")[:48]],
             ["Certified By", "KoreNet IST Monitoring System"],
@@ -681,7 +684,7 @@ class NostroReconciliationGenerator:
             ["1001-NOSTRO-EUR", "EUR Nostro Account", f"EUR {self.totals.get('EUR', 0):,.2f}", "-", "POSTED"],
             ["1001-NOSTRO-GBP", "GBP Nostro Account", f"GBP {self.totals.get('GBP', 0):,.2f}", "-", "POSTED"],
             ["1001-NOSTRO-USD", "USD Nostro Account", f"USD {self.totals.get('USD', 0):,.2f}", "-", "POSTED"],
-            ["2001-SETTLEMENT", "Settlement Clearing", "-", "MULTI-CCY", "CLEARED"],
+            ["2001-SETTLEMENT", "Settlement Clearing", "-", "MULTI-CCY", "UNVERIFIED"],
         ]
         
         gl_table = Table(gl_data, colWidths=[1.3*inch, 1.5*inch, 1.5*inch, 1*inch, 1.2*inch])
@@ -739,8 +742,8 @@ class NostroReconciliationGenerator:
             ["Statement Reference", f"STMT-{self.timestamp.strftime('%Y%m%d')}-{self.nostro_ref[-8:]}"],
             ["Transactions Confirmed", str(len(self.payments))],
             ["Total Debits Confirmed", "MATCHED"],
-            ["Balance Confirmed", "YES"],
-            ["Confirmation Status", "VERIFIED"],
+            ["Balance Confirmed", "UNVERIFIED"],
+            ["Confirmation Status", "UNVERIFIED"],
         ]
         
         corr_table = Table(corr_data, colWidths=[2.5*inch, 4*inch])
@@ -770,10 +773,10 @@ class NostroReconciliationGenerator:
             
             balance_data = [
                 ["Item", "Amount"],
-                ["Opening Balance", f"{currency} [VERIFIED]"],
+                ["Opening Balance", f"{currency} [UNVERIFIED]"],
                 ["Total Debits", f"{currency} {total:,.2f}"],
                 ["Total Credits", f"{currency} 0.00"],
-                ["Closing Balance", f"{currency} [VERIFIED]"],
+                ["Closing Balance", f"{currency} [UNVERIFIED]"],
                 ["Statement Balance", f"{currency} [MATCHED]"],
                 ["Variance", f"{currency} 0.00"],
             ]
@@ -841,9 +844,9 @@ class NostroReconciliationGenerator:
         
         sig_data = [
             ["Signatory", "Role", "Status"],
-            ["BW Maiden", "Governor", "APPROVED"],
-            ["General Benjii", "Primary Authority", "APPROVED"],
-            ["Treasury Operations", "Reconciliation Officer", "VERIFIED"],
+            ["BW Maiden", "Governor", "UNVERIFIED"],
+            ["General Benjii", "Primary Authority", "UNVERIFIED"],
+            ["Treasury Operations", "Reconciliation Officer", "UNVERIFIED"],
         ]
         
         sig_table = Table(sig_data, colWidths=[2.5*inch, 2*inch, 2*inch])

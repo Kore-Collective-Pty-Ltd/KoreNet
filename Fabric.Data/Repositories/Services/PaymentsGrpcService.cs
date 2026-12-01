@@ -11,6 +11,7 @@ using Fabric.Data.Protos.Payments;
 
 namespace Fabric.Data.Services
 {
+    [Authorize]
     public class PaymentsGrpcService : Payments.PaymentsBase
     {
         private readonly ILogger<PaymentsGrpcService> _logger;

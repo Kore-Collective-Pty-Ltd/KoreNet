@@ -1,5 +1,7 @@
 using KoreNet.Governance.Contracts;
+using KoreNet.TransactionGate.Holds;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace KoreNet.TransactionGate.Extensions;
 
@@ -12,6 +14,14 @@ public static class TransactionGateServiceCollectionExtensions
     {
         services.AddSingleton<ITransactionContextBuilder, TransactionContextBuilder>();
         services.AddSingleton<ISettlementReleaseGate, SettlementReleaseGate>();
+
+        // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — hosts bind
+        // TransferHoldManagementOptions (section "KoreTransferHoldManagement") and
+        // register ITransferHoldRepository, ITransferFactsProvider and
+        // ITransferResumeHandler implementations; the manager fails closed at
+        // resolution if the persistence/facts/resume dependencies are missing.
+        services.AddOptions<TransferHoldManagementOptions>();
+        services.TryAddSingleton<ITransferHoldManager, TransferHoldManager>();
 
         return services;
     }

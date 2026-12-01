@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KIP PDF Reports Generator for 3M+ ZAR Payments from September 22, 2025
 Generate comprehensive KIP reports for identified Rand payments from yesterday
@@ -73,8 +76,8 @@ def create_30m_zar_trust_payment_report():
         ["Account Number", "407 390 3162"],
         ["SWIFT Code", "ABSAZAJJ"],
         ["Processing Date", "September 5, 2025"],
-        ["KIP Status", "SPENDABLE"],
-        ["Trust Verification", "VERIFIED"],
+        ["KIP Status", "NOT_EVIDENCED"],
+        ["Trust Verification", "UNVERIFIED"],
     ]
 
     overview_table = Table(overview_data, colWidths=[2.5 * inch, 4 * inch])
@@ -106,7 +109,7 @@ def create_30m_zar_trust_payment_report():
             "KoreNet Institutional Vault",
             "DEBIT",
             "ZAR 30,000,000.00",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "16:22:41",
         ],
         [
@@ -122,7 +125,7 @@ def create_30m_zar_trust_payment_report():
             "ABSA Bank N1 City",
             "CREDIT",
             "ZAR 30,000,000.00",
-            "SETTLED",
+            "UNCONFIRMED",
             "16:24:15",
         ],
     ]
@@ -162,12 +165,12 @@ def create_30m_zar_trust_payment_report():
         ],
         [
             "Trust Account Verification",
-            "✅ VERIFIED",
+            "✅ UNVERIFIED",
             "ABSA Trust Account 407 390 3162",
         ],
         ["AML/CFT Screening", "✅ PASSED", "No adverse findings"],
-        ["SARB Approval", "✅ APPROVED", "Cross-border transfer authorization"],
-        ["Source of Funds", "✅ VERIFIED", "KoreNet Institutional Vault"],
+        ["SARB Approval", "✅ UNVERIFIED", "Cross-border transfer authorization"],
+        ["Source of Funds", "✅ UNVERIFIED", "KoreNet Institutional Vault"],
         [
             "Beneficiary Due Diligence",
             "✅ COMPLETE",
@@ -201,9 +204,9 @@ def create_30m_zar_trust_payment_report():
 
     auth_data = [
         ["Level", "Authorizer", "Role", "Timestamp", "Status"],
-        ["Level 1", "General Benjii", "Senior Executive", "16:22:30", "APPROVED"],
-        ["Level 2", "BW Maiden", "Financial Controller", "16:22:35", "APPROVED"],
-        ["System", "KIP Auto-Verification", "Automated", "16:22:41", "VERIFIED"],
+        ["Level 1", "General Benjii", "Senior Executive", "16:22:30", "UNVERIFIED"],
+        ["Level 2", "BW Maiden", "Financial Controller", "16:22:35", "UNVERIFIED"],
+        ["System", "KIP Auto-Verification", "Automated", "16:22:41", "UNVERIFIED"],
     ]
 
     auth_table = Table(
@@ -345,7 +348,7 @@ def create_133m_zar_settlement_report():
         ["Bank", "ABSA Bank Limited"],
         ["Settlement Type", "Institutional High-Value Transfer"],
         ["Processing Date", "September 22, 2025"],
-        ["KIP Status", "AVAILABLE & SPENDABLE"],
+        ["KIP Status", "AVAILABLE & NOT_EVIDENCED"],
         ["Transaction Class", "Large Value Payment System"],
         ["Regulatory Status", "SARB Approved"],
         ["Risk Category", "Ultra High Value"],
@@ -376,10 +379,10 @@ def create_133m_zar_settlement_report():
     risk_data = [
         ["Risk Factor", "Level", "Mitigation", "Status"],
         ["Amount Size", "ULTRA HIGH", "Enhanced due diligence", "✅ MITIGATED"],
-        ["Cross-Border", "MEDIUM", "SARB pre-approval", "✅ APPROVED"],
-        ["Beneficiary Type", "LOW", "Attorney verification", "✅ VERIFIED"],
+        ["Cross-Border", "MEDIUM", "SARB pre-approval", "✅ UNVERIFIED"],
+        ["Beneficiary Type", "LOW", "Attorney verification", "✅ UNVERIFIED"],
         ["Settlement Speed", "HIGH", "Real-time monitoring", "✅ MONITORED"],
-        ["Regulatory", "MEDIUM", "Full compliance check", "✅ COMPLIANT"],
+        ["Regulatory", "MEDIUM", "Full compliance check", "✅ UNVERIFIED"],
     ]
 
     risk_table = Table(
@@ -410,7 +413,7 @@ def create_133m_zar_settlement_report():
     workflow_data = [
         ["Stage", "Process", "Duration", "Validation", "Result"],
         ["1", "Pre-Settlement Verification", "2 mins", "KYC/AML Check", "PASSED"],
-        ["2", "SARB Pre-Approval", "5 mins", "Regulatory Clearance", "APPROVED"],
+        ["2", "SARB Pre-Approval", "5 mins", "Regulatory Clearance", "UNVERIFIED"],
         [
             "3",
             "Institutional Authorization",
@@ -418,8 +421,8 @@ def create_133m_zar_settlement_report():
             "Multi-level Approval",
             "AUTHORIZED",
         ],
-        ["4", "RTGS Execution", "1 min", "Real-time Processing", "EXECUTED"],
-        ["5", "Settlement Confirmation", "1 min", "Final Verification", "CONFIRMED"],
+        ["4", "RTGS Execution", "1 min", "Real-time Processing", "UNVERIFIED"],
+        ["5", "Settlement Confirmation", "1 min", "Final Verification", "UNCONFIRMED"],
         [
             "6",
             "Post-Settlement Monitoring",
@@ -458,9 +461,9 @@ def create_133m_zar_settlement_report():
     regulatory_data = [
         ["Regulation", "Requirement", "Compliance Status"],
         ["SARB Position Paper 02/2019", "High Value Payment Reporting", "✅ REPORTED"],
-        ["Financial Intelligence Centre Act", "AML/CFT Screening", "✅ COMPLETED"],
+        ["Financial Intelligence Centre Act", "AML/CFT Screening", "✅ NOT_EVIDENCED"],
         ["Banks Act 94 of 1990", "Institutional Authorization", "✅ AUTHORIZED"],
-        ["Exchange Control Regulations", "Cross-border Approval", "✅ APPROVED"],
+        ["Exchange Control Regulations", "Cross-border Approval", "✅ UNVERIFIED"],
         ["POPI Act", "Data Protection", "✅ PROTECTED"],
         ["Basel III Capital Requirements", "Capital Adequacy", "✅ MAINTAINED"],
     ]
@@ -637,13 +640,13 @@ def create_comprehensive_summary_report():
 
     breakdown_data = [
         ["Payment", "Beneficiary", "Amount (ZAR)", "Bank", "Status"],
-        ["1", "Ward Capital VC", "221,000,000", "FNB", "✅ SPENDABLE"],
-        ["2", "MARJORIE BINGHAM", "133,000,000", "ABSA", "✅ SPENDABLE"],
-        ["3", "Ward Capital VC", "30,000,000", "FNB", "✅ SPENDABLE"],
-        ["4", "Marjorie Bingham Trust", "30,000,000", "ABSA", "✅ SPENDABLE"],
-        ["5", "Shela Moyo/Zaliro", "10,000,000", "Nedbank", "✅ SPENDABLE"],
-        ["6", "Williams Hunt", "8,500,000", "Unknown", "✅ SPENDABLE"],
-        ["7", "ABSA L Strydom", "2,000,000", "ABSA", "✅ SPENDABLE"],
+        ["1", "Ward Capital VC", "221,000,000", "FNB", "✅ NOT_EVIDENCED"],
+        ["2", "MARJORIE BINGHAM", "133,000,000", "ABSA", "✅ NOT_EVIDENCED"],
+        ["3", "Ward Capital VC", "30,000,000", "FNB", "✅ NOT_EVIDENCED"],
+        ["4", "Marjorie Bingham Trust", "30,000,000", "ABSA", "✅ NOT_EVIDENCED"],
+        ["5", "Shela Moyo/Zaliro", "10,000,000", "Nedbank", "✅ NOT_EVIDENCED"],
+        ["6", "Williams Hunt", "8,500,000", "Unknown", "✅ NOT_EVIDENCED"],
+        ["7", "ABSA L Strydom", "2,000,000", "ABSA", "✅ NOT_EVIDENCED"],
     ]
 
     breakdown_table = Table(
@@ -791,14 +794,14 @@ def main():
                 "amount": 30000000.0,
                 "currency": "ZAR",
                 "beneficiary": "Marjorie Bingham Attorneys",
-                "status": "SPENDABLE",
+                "status": "NOT_EVIDENCED",
                 "report_file": os.path.basename(trust_report),
             },
             "133m_zar_settlement": {
                 "amount": 133000000.0,
                 "currency": "ZAR",
                 "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
-                "status": "SPENDABLE",
+                "status": "NOT_EVIDENCED",
                 "report_file": os.path.basename(settlement_report),
             },
             "comprehensive_summary": {

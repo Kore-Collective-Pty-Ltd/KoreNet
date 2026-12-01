@@ -58,11 +58,14 @@ def test_legacy_pg_env_alias_is_rejected(
         Store._validate_sql(ADO)
 
 
-@pytest.mark.parametrize("dsn", [
-    "postgres://test:synthetic@legacy.invalid/pipelines",
-    "postgresql://test:synthetic@legacy.invalid/pipelines",
-    "postgresql+psycopg://test:synthetic@legacy.invalid/pipelines",
-])
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        "postgres://test:synthetic@legacy.invalid/pipelines",  # FAKE: synthetic DSN, .invalid host
+        "postgresql://test:synthetic@legacy.invalid/pipelines",  # FAKE: synthetic DSN, .invalid host
+        "postgresql+psycopg://test:synthetic@legacy.invalid/pipelines",
+    ],
+)
 def test_postgresql_dsn_is_not_rewritten_as_sql_server(
     monkeypatch: pytest.MonkeyPatch, dsn: str
 ) -> None:

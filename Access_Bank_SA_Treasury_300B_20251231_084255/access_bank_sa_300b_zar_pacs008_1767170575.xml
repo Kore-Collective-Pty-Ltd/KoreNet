@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>TRN20251231084256EA14DD</MsgId>
+      <CreDtTm>2025-12-31T08:42:58.000Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>TRN20251231084256EA14DD</InstrId>
+        <EndToEndId>KORE-TXN-D3D41300-C4B8</EndToEndId>
+        <TxId>88d686a8-cef6-445e-ad8c-ca98c25f4ef7</TxId>
+        <UETR>88d686a8-cef6-445e-ad8c-ca98c25f4ef7</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">300000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmTmIndctn>
+        <DbtDtTm>2025-12-31T08:42:58.000Z</DbtDtTm>
+      </SttlmTmIndctn>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>ABNGZAJJ</BICFI>
+          <Nm>Access Bank South Africa</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet CoreLedger</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa</AdrLine>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>ACC2025123186C71C</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>ABNGZAJJ</BICFI>
+          <Nm>Access Bank South Africa</Nm>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet CoreLedger</Nm>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>KoreNet CoreLedger Master Account</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>CORELEDGER-MASTER-ZAR-001</Id>
+          </Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>KC-ACCESSBANK-CORELEDGER-300B-T0</Ustrd>
+        <Ustrd>KORE-TXN-D3D41300-C4B8</Ustrd>
+        <Ustrd>SOVEREIGN TREASURY DISTRIBUTION - CORELEDGER INTEGRATION</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

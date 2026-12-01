@@ -182,7 +182,7 @@ public partial class DeployViewModel : ObservableObject
             {
                 Type = "infrastructure_deployment",
                 ActionRequired = $"DEPLOY_{deploymentType.ToUpper()}",
-                Signature = Array.Empty<byte>(),
+                Signature = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEMO_SIGNATURE") ?? Environment.GetEnvironmentVariable("DEPLOYMENT_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 })),
                 SignerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_DEPLOYMENT_SIGNER_ID"), out var parsedId) ? parsedId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_DEPLOYMENT_SIGNER_ID"), out var fallbackId) ? fallbackId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_DEPLOYMENT_SIGNER_ID"), out var defaultDeploymentSignerId) ? defaultDeploymentSignerId : new Guid("87654321-4321-8765-dcba-210987654321"),
                 Payload = JsonSerializer.SerializeToElement(deploymentConfig)
             };

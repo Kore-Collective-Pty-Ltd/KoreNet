@@ -387,6 +387,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: cross-module-orchestrator
   namespace: cross-module-orchestration
   labels:
@@ -612,7 +615,7 @@ metadata:
   namespace: cross-module-orchestration
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=orchestrator;Username=orchestrator;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -639,3 +642,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cross-module-orchestrator-pdb
+  namespace: cross-module-orchestration
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: cross-module-orchestrator

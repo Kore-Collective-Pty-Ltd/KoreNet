@@ -109,6 +109,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korepassport
   namespace: korepassport
   labels:
@@ -319,7 +322,7 @@ metadata:
   namespace: korepassport
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=korepassport;Username=korepassport;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepassport;Username=korepassport;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
@@ -358,3 +361,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korepassport-pdb
+  namespace: korepassport
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korepassport

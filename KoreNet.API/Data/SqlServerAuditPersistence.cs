@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Data;
 
 /// <summary>
-/// Azure SQL twin of <c>Common.Fabric.Audit.NpgsqlAuditPersistence</c> — same
+/// Azure SQL <c>IAuditPersistence</c> for the API — same
 /// <c>audit_trail</c> schema (id, action, entity_id, details, module,
 /// timestamp), same "log but never break the caller" posture. Registered ahead
 /// of <c>AddCommonFabric</c>'s TryAdd so it wins under the SqlServer provider.

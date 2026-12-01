@@ -1,8 +1,8 @@
 """Offline SQL contract tests; no network or bank execution."""
 
 import importlib.util
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -121,33 +121,43 @@ def test_read_cursor_never_enters_driver_commit_context(monkeypatch):
 def test_yaml_storage_bindings():
     import yaml
 
-    documents = [
-        document
+    # fnb-agent-node-secrets carries no SQL keys; FNB reads the shared strings.
+    fnb = {
+        "KORENET_SQL_CONNECTION_STRING": (
+            "korenet-secrets",
+            "KORENET_SQL_ODBC_CONNECTION_STRING",
+        ),
+        "KORENET_SQL_READ_CONNECTION_STRING": (
+            "korenet-secrets",
+            "KORENET_SQL_READ_CONNECTION_STRING",
+        ),
+    }
+    bank_workers = {
+        "KORENET_SQL_CONNECTION_STRING": (
+            "bank-ledger-sync-secrets",
+            "sqlConnectionString",
+        ),
+        "KORENET_SQL_READ_CONNECTION_STRING": (
+            "bank-ledger-sync-secrets",
+            "sqlReadConnectionString",
+        ),
+    }
+    containers = [
+        (path.name, container)
         for path in ROOT.glob("k8s*.yaml")
         for document in yaml.safe_load_all(path.read_text(encoding="utf-8"))
-    ]
-    containers = [
-        container
-        for document in documents
         if document and document.get("kind") == "Deployment"
         for container in document["spec"]["template"]["spec"]["containers"]
     ]
     assert len(containers) == 15
-    for container in containers:
+    for filename, container in containers:
         bindings = {entry["name"]: entry for entry in container.get("env", [])}
         assert "KORENET_PG_CONNECTION_STRING" not in bindings
-        assert (
-            bindings["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"][
-                "key"
-            ]
-            == "sqlConnectionString"
-        )
-        assert (
-            bindings["KORENET_SQL_READ_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"][
-                "key"
-            ]
-            == "sqlReadConnectionString"
-        )
+        expected = bank_workers if filename == "k8s-ledger-sync-workers.yaml" else fnb
+        for name, (secret, key) in expected.items():
+            ref = bindings[name]["valueFrom"]["secretKeyRef"]
+            assert (ref["name"], ref["key"]) == (secret, key), (filename, name)
+            assert ref["optional"] is True
 
 
 def test_static_schema_only_and_provenance_guards():
@@ -218,8 +228,9 @@ def observation():
 
 
 def test_observation_insert_exact_money_and_source_timestamp(monkeypatch):
-    import shadow_ledger
     from decimal import Decimal
+
+    import shadow_ledger
 
     cursor = LedgerCursor([None])
     store = shadow_ledger.LedgerStore("offline")
@@ -430,3 +441,64 @@ def test_native_tsql_parser_for_migration_and_runtime():
             timeout=30,
         )
         assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_driver_is_added_to_ado_style_connection_string(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    material = "Server=tcp:example.database.windows.net,1433;Database=KoreNetProd"
+    assert sqlserver.with_driver(material) == (
+        "Driver={ODBC Driver 18 for SQL Server};" + material + ";"
+    )
+
+
+def test_existing_driver_is_preserved(monkeypatch):
+    material = (
+        "DRIVER={ODBC Driver 17 for SQL Server};Server=tcp:x;Database=KoreNetProd"
+    )
+    assert sqlserver.with_driver(material) == material + ";"
+
+
+def test_driver_override_from_environment(monkeypatch):
+    monkeypatch.setenv("KORENET_SQL_ODBC_DRIVER", "ODBC Driver 17 for SQL Server")
+    assert sqlserver.with_driver("Server=tcp:x").startswith(
+        "Driver={ODBC Driver 17 for SQL Server};"
+    )
+
+
+def test_ado_keywords_are_translated_to_odbc(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    material = (
+        "Server=tcp:x,1433;Database=KoreNetProd;"
+        "Authentication=Active Directory Service Principal;"
+        "User Id=app-id;Password=s;Encrypt=True;"
+        "TrustServerCertificate=False;Connection Timeout=30;"
+    )
+    assert sqlserver.with_driver(material) == (
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x,1433;"
+        "Database=KoreNetProd;Authentication=ActiveDirectoryServicePrincipal;"
+        "UID=app-id;PWD=s;Encrypt=yes;TrustServerCertificate=no;"
+    )
+
+
+def test_managed_identity_maps_to_odbc_msi():
+    out = sqlserver.with_driver(
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;"
+        "Authentication=Active Directory Managed Identity"
+    )
+    assert "Authentication=ActiveDirectoryMsi;" in out
+
+
+def test_braced_values_with_semicolons_are_preserved():
+    material = (
+        "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;"
+        "UID=app;PWD={alpha;;beta}}x};Database=KoreNetProd"
+    )
+    out = sqlserver.with_driver(material)
+    assert "PWD={alpha;;beta}}x};" in out
+    assert out == material + ";"
+
+
+def test_braced_driver_value_is_not_duplicated(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_ODBC_DRIVER", raising=False)
+    out = sqlserver.with_driver("Server=tcp:x;Password={a;b}")
+    assert out == "Driver={ODBC Driver 18 for SQL Server};Server=tcp:x;PWD={a;b};"

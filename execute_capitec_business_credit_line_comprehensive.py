@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Capitec Business Credit Line Activation with Full Workflow
 -------------------------------------------------------------------------
@@ -87,10 +91,10 @@ CITIBANK_CREDIT_LINE_CONFIG = {
     "credit_line_amount": 1000000000000.0,  # 1T USD
     "currency": "USD",
     "facility_type": "Revolving Credit Line",
-    "status": "ACTIVE",
+    "status": "UNVERIFIED",
     "features": ["ACTIVE", "USABLE", "CALLABLE", "VISIBLE", "MONETISABLE"],
     "drawdown_terms": {
-        "same_day_drawdown": "Available",
+        "same_day_drawdown": "NOT_EVIDENCED",
         "t0_settlement": "Enabled",
         "multi_currency": "Supported",
     },
@@ -338,17 +342,17 @@ class CapitecBusinessCreditLineOrchestrator:
                 "document": "ACB_Client_Confirmation_Letter.pdf",
             },
             "deed_of_assignment": {
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "parties": ["Kore Collective Pty Ltd", "Financial Institutions"],
                 "document": "Deed_of_Assignment.pdf",
             },
-            "aml_kyc_status": "VERIFIED",
+            "aml_kyc_status": "UNVERIFIED",
             "compliance_certificates": ["ISO_27001", "SOC2_TYPE2", "BASEL_III"],
             "proof_of_reserves": {
                 "citibank_credit_line": CITIBANK_CREDIT_LINE_CONFIG[
                     "credit_line_amount"
                 ],
-                "verification_status": "CONFIRMED",
+                "verification_status": "UNCONFIRMED",
             },
         }
 
@@ -446,13 +450,13 @@ class CapitecBusinessCreditLineOrchestrator:
                     "settlement.executor@korenet.vip",
                 ],
                 "CreditLineFeatures": {
-                    "active": True,
-                    "usable": True,
-                    "spendable": True,
-                    "monetizable": True,
+                    "active": False,
+                    "usable": False,
+                    "spendable": False,
+                    "monetizable": False,
                     "transferable": True,
-                    "callable": True,
-                    "transactable": True,
+                    "callable": False,
+                    "transactable": False,
                 },
             }
 
@@ -488,7 +492,7 @@ class CapitecBusinessCreditLineOrchestrator:
             if response.status_code == 200:
                 result = response.json()
                 logger.info("✅ Credit line activation successful")
-                self.log_operation("ACTIVATE_CREDIT_LINE", "SUCCESS", result)
+                self.log_operation("ACTIVATE_CREDIT_LINE", "NOT_EVIDENCED", result)
                 return {"success": True, "result": result}
             else:
                 logger.error(f"❌ API returned {response.status_code}")
@@ -559,7 +563,7 @@ class CapitecBusinessCreditLineOrchestrator:
             if response.status_code == 200:
                 result = response.json()
                 logger.info(f"✅ Funds transferred: R{amount:,.2f}")
-                self.log_operation("VAULT_TRANSFER", "SUCCESS", result)
+                self.log_operation("VAULT_TRANSFER", "NOT_EVIDENCED", result)
                 return {"success": True, "result": result, "amount": amount}
             else:
                 raise RuntimeError(
@@ -597,34 +601,34 @@ class CapitecBusinessCreditLineOrchestrator:
 
         # Sub-step 4.1: Release funds from vault
         logger.info("   4.1: Releasing funds from vault...")
-        workflow_steps.append({"step": "release_funds", "status": "COMPLETED"})
+        workflow_steps.append({"step": "release_funds", "status": "NOT_EVIDENCED"})
 
         # Sub-step 4.2: Dissolve vault pairings (excluding preserved accounts)
         logger.info(
             "   4.2: Dissolving vault pairings (preserving INVESTEC-20B-USD, BOC-20B-USD)..."
         )
-        workflow_steps.append({"step": "dissolve_pairings", "status": "COMPLETED"})
+        workflow_steps.append({"step": "dissolve_pairings", "status": "UNVERIFIED"})
 
         # Sub-step 4.3: Sync with master vault
         logger.info("   4.3: Syncing with master vault...")
-        workflow_steps.append({"step": "sync_master_vault", "status": "COMPLETED"})
+        workflow_steps.append({"step": "sync_master_vault", "status": "NOT_EVIDENCED"})
 
         # Sub-step 4.4: Broadcast to ULL
         logger.info(
             "   4.4: Broadcasting to ULL (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement)..."
         )
-        workflow_steps.append({"step": "broadcast_ull", "status": "COMPLETED"})
+        workflow_steps.append({"step": "broadcast_ull", "status": "NOT_EVIDENCED"})
 
         # Sub-step 4.5: Reinstate vault pairings
         logger.info("   4.5: Reinstating vault pairings...")
-        workflow_steps.append({"step": "reinstate_pairings", "status": "COMPLETED"})
+        workflow_steps.append({"step": "reinstate_pairings", "status": "NOT_EVIDENCED"})
 
         # Sub-step 4.6: Final sync and initialization
         logger.info("   4.6: Final sync and initialization...")
-        workflow_steps.append({"step": "final_sync", "status": "COMPLETED"})
+        workflow_steps.append({"step": "final_sync", "status": "UNVERIFIED"})
 
         self.log_operation(
-            "RELEASE_SETTLEMENT_WORKFLOW", "SUCCESS", {"steps": len(workflow_steps)}
+            "RELEASE_SETTLEMENT_WORKFLOW", "NOT_EVIDENCED", {"steps": len(workflow_steps)}
         )
 
         return {
@@ -704,13 +708,13 @@ class CapitecBusinessCreditLineOrchestrator:
         logger.info("   🌐 Global visibility blanket activated...")
 
         self.log_operation(
-            "PRODUCTION_DEPLOYMENT", "SUCCESS", {"components": deployment_components}
+            "PRODUCTION_DEPLOYMENT", "NOT_EVIDENCED", {"components": deployment_components}
         )
 
         return {
             "success": True,
             "deployed_components": deployment_components,
-            "ull_broadcast": "ACTIVE",
+            "ull_broadcast": "UNVERIFIED",
             "global_visibility": "ENABLED",
         }
 
@@ -781,7 +785,7 @@ END OF MESSAGE
         logger.info(f"   💰 Credit Line: USD 1,000,000,000,000.00")
         logger.info(f"   🏦 From: Citibank New York → To: ABSA Bank")
 
-        self.log_operation("GENERATE_MT199", "SUCCESS", {"reference": mt199_reference})
+        self.log_operation("GENERATE_MT199", "NOT_EVIDENCED", {"reference": mt199_reference})
 
         return {
             "success": True,
@@ -876,7 +880,7 @@ END OF MESSAGE
         logger.info(f"   ✅ Generated: {doc3_path}")
 
         self.log_operation(
-            "GENERATE_DOCUMENTATION", "SUCCESS", {"documents": len(documents)}
+            "GENERATE_DOCUMENTATION", "NOT_EVIDENCED", {"documents": len(documents)}
         )
 
         return {

@@ -18,7 +18,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- if .Values.ingress.tls }}
+  {{- if (.Values.ingress | default dict).tls }}
   tls:
     {{- range .Values.ingress.tls }}
     - hosts:
@@ -65,7 +65,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.grpcIngress.className }}
-  {{- if .Values.grpcIngress.tls }}
+  {{- if (.Values.grpcIngress | default dict).tls }}
   tls:
     {{- range .Values.grpcIngress.tls }}
     - hosts:

@@ -10,7 +10,7 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -19,7 +19,7 @@
             display: flex;
             gap: 20px;
         }
-        
+
         .sidebar {
             width: 240px;
             min-width: 240px;
@@ -33,7 +33,7 @@
             max-height: calc(100vh - 40px);
             overflow-y: auto;
         }
-        
+
         .sidebar-logo {
             font-size: 22px;
             font-weight: 800;
@@ -44,7 +44,7 @@
             border-bottom: 1px solid #e2e8f0;
             margin-bottom: 10px;
         }
-        
+
         .sidebar-section {
             padding: 8px 15px 4px;
             font-size: 10px;
@@ -53,7 +53,7 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        
+
         .sidebar-link {
             display: flex;
             align-items: center;
@@ -70,28 +70,28 @@
             width: 100%;
             text-align: left;
         }
-        
+
         .sidebar-link:hover {
             background: #edf2f7;
             color: #667eea;
         }
-        
+
         .sidebar-link.active {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
-        
+
         .sidebar-link .link-icon {
             font-size: 18px;
             width: 24px;
             text-align: center;
         }
-        
+
         .main-content {
             flex: 1;
             min-width: 0;
         }
-        
+
         @media (max-width: 768px) {
             body {
                 flex-direction: column;
@@ -103,7 +103,7 @@
                 max-height: none;
             }
         }
-        
+
         .header {
             background: rgba(255, 255, 255, 0.95);
             padding: 20px 30px;
@@ -114,7 +114,7 @@
             justify-content: space-between;
             align-items: center;
         }
-        
+
         .logo {
             font-size: 28px;
             font-weight: 800;
@@ -122,18 +122,18 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        
+
         .user-info {
             display: flex;
             align-items: center;
             gap: 15px;
         }
-        
+
         .user-email {
             color: #4a5568;
             font-weight: 600;
         }
-        
+
         .btn {
             padding: 10px 20px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -146,26 +146,26 @@
             display: inline-block;
             transition: transform 0.2s;
         }
-        
+
         .btn:hover {
             transform: translateY(-2px);
         }
-        
+
         .btn-secondary {
             background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
         }
-        
+
         .btn-small {
             padding: 8px 16px;
             font-size: 14px;
         }
-        
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
             width: 100%;
         }
-        
+
         .modal-overlay {
             display: none;
             position: fixed;
@@ -178,11 +178,11 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         .modal-overlay.active {
             display: flex;
         }
-        
+
         .modal-box {
             background: white;
             padding: 30px;
@@ -192,20 +192,20 @@
             max-height: 85vh;
             overflow-y: auto;
         }
-        
+
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
         }
-        
+
         .modal-title {
             font-size: 20px;
             font-weight: 700;
             color: #2d3748;
         }
-        
+
         .modal-close {
             background: none;
             border: none;
@@ -213,11 +213,11 @@
             cursor: pointer;
             color: #718096;
         }
-        
+
         .form-group {
             margin-bottom: 16px;
         }
-        
+
         .form-label {
             display: block;
             margin-bottom: 6px;
@@ -225,7 +225,7 @@
             color: #4a5568;
             font-size: 14px;
         }
-        
+
         .form-input, .form-select {
             width: 100%;
             padding: 10px 12px;
@@ -234,18 +234,18 @@
             font-size: 14px;
             transition: border-color 0.2s;
         }
-        
+
         .form-input:focus, .form-select:focus {
             outline: none;
             border-color: #667eea;
         }
-        
+
         .btn-full {
             width: 100%;
             padding: 12px;
             font-size: 16px;
         }
-        
+
         .success-msg {
             background: #c6f6d5;
             color: #22543d;
@@ -255,7 +255,7 @@
             font-weight: 600;
             display: none;
         }
-        
+
         .error-msg {
             background: #fed7d7;
             color: #c53030;
@@ -265,7 +265,7 @@
             font-weight: 600;
             display: none;
         }
-        
+
         .pdf-status {
             display: flex;
             align-items: center;
@@ -276,31 +276,31 @@
             font-weight: 600;
             margin-top: 10px;
         }
-        
+
         .pdf-generating {
             background: #ebf8ff;
             color: #2b6cb0;
         }
-        
+
         .pdf-ready {
             background: #c6f6d5;
             color: #22543d;
         }
-        
+
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
             gap: 20px;
             margin-bottom: 20px;
         }
-        
+
         .card {
             background: rgba(255, 255, 255, 0.95);
             border-radius: 15px;
             padding: 25px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
         }
-        
+
         .card h2 {
             color: #2d3748;
             font-size: 20px;
@@ -309,7 +309,7 @@
             align-items: center;
             gap: 10px;
         }
-        
+
         .card-visual {
             background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
             border-radius: 15px;
@@ -320,7 +320,7 @@
             overflow: hidden;
             min-height: 200px;
         }
-        
+
         .card-visual::before {
             content: '';
             position: absolute;
@@ -330,36 +330,36 @@
             height: 200%;
             background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
         }
-        
+
         .card-brand {
             font-size: 24px;
             font-weight: 800;
             margin-bottom: 40px;
         }
-        
+
         .card-number {
             font-size: 20px;
             letter-spacing: 3px;
             margin-bottom: 20px;
             font-family: 'Courier New', monospace;
         }
-        
+
         .card-details {
             display: flex;
             justify-content: space-between;
             font-size: 14px;
         }
-        
+
         .card-holder {
             text-transform: uppercase;
         }
-        
+
         .card-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
-        
+
         .status-badge {
             display: inline-block;
             padding: 4px 12px;
@@ -367,23 +367,23 @@
             font-size: 12px;
             font-weight: 600;
         }
-        
+
         .status-active {
             background: #c6f6d5;
             color: #22543d;
         }
-        
+
         .status-frozen {
             background: #fed7d7;
             color: #c53030;
         }
-        
+
         .loading {
             text-align: center;
             padding: 40px;
             color: white;
         }
-        
+
         .spinner {
             border: 3px solid rgba(255,255,255,0.3);
             border-top: 3px solid white;
@@ -393,12 +393,12 @@
             animation: spin 1s linear infinite;
             margin: 0 auto 20px;
         }
-        
+
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-        
+
         .error {
             background: #fed7d7;
             color: #c53030;
@@ -406,34 +406,34 @@
             border-radius: 8px;
             margin-bottom: 20px;
         }
-        
+
         .info-row {
             display: flex;
             justify-content: space-between;
             padding: 12px 0;
             border-bottom: 1px solid #e2e8f0;
         }
-        
+
         .info-row:last-child {
             border-bottom: none;
         }
-        
+
         .info-label {
             color: #718096;
             font-weight: 600;
         }
-        
+
         .info-value {
             color: #2d3748;
             font-weight: 600;
         }
-        
+
         .quick-actions {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             gap: 15px;
         }
-        
+
         .action-btn {
             background: white;
             border: 2px solid #e2e8f0;
@@ -443,35 +443,35 @@
             cursor: pointer;
             transition: all 0.2s;
         }
-        
+
         .action-btn:hover {
             border-color: #667eea;
             transform: translateY(-2px);
         }
-        
+
         .action-icon {
             font-size: 32px;
             margin-bottom: 10px;
         }
-        
+
         .action-label {
             color: #4a5568;
             font-weight: 600;
             font-size: 14px;
         }
-        
+
         .empty-state {
             text-align: center;
             padding: 40px;
             color: #718096;
         }
-        
+
         .empty-state-icon {
             font-size: 64px;
             margin-bottom: 20px;
             opacity: 0.5;
         }
-        
+
         /* Enhanced Dashboard Styles */
         .dashboard-grid {
             display: grid;
@@ -479,21 +479,21 @@
             gap: 20px;
             margin-bottom: 20px;
         }
-        
+
         .widget {
             background: rgba(255, 255, 255, 0.95);
             border-radius: 15px;
             padding: 20px;
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
         }
-        
+
         .widget-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 15px;
         }
-        
+
         .widget-title {
             font-size: 16px;
             font-weight: 700;
@@ -502,7 +502,7 @@
             align-items: center;
             gap: 8px;
         }
-        
+
         .widget-badge {
             font-size: 10px;
             padding: 2px 8px;
@@ -511,47 +511,47 @@
             color: white;
             font-weight: 600;
         }
-        
+
         .metric-value {
             font-size: 28px;
             font-weight: 800;
             color: #2d3748;
             margin-bottom: 5px;
         }
-        
+
         .metric-label {
             font-size: 12px;
             color: #718096;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-        
+
         .metric-change {
             font-size: 12px;
             font-weight: 600;
             margin-left: 8px;
         }
-        
+
         .metric-change.positive {
             color: #38a169;
         }
-        
+
         .metric-change.negative {
             color: #e53e3e;
         }
-        
+
         .pipeline-stages {
             display: flex;
             justify-content: space-between;
             margin-top: 15px;
         }
-        
+
         .pipeline-stage {
             text-align: center;
             flex: 1;
             position: relative;
         }
-        
+
         .pipeline-stage:not(:last-child)::after {
             content: '';
             position: absolute;
@@ -561,7 +561,7 @@
             height: 2px;
             background: #e2e8f0;
         }
-        
+
         .stage-dot {
             width: 30px;
             height: 30px;
@@ -574,29 +574,29 @@
             font-weight: 700;
             color: white;
         }
-        
+
         .stage-dot.visible { background: #805ad5; }
         .stage-dot.dependable { background: #3182ce; }
         .stage-dot.available { background: #38a169; }
         .stage-dot.spendable { background: #d69e2e; }
-        
+
         .stage-label {
             font-size: 10px;
             color: #718096;
             text-transform: uppercase;
         }
-        
+
         .stage-count {
             font-size: 14px;
             font-weight: 700;
             color: #2d3748;
         }
-        
+
         .transaction-list {
             max-height: 250px;
             overflow-y: auto;
         }
-        
+
         .transaction-item {
             display: flex;
             justify-content: space-between;
@@ -604,17 +604,17 @@
             padding: 12px 0;
             border-bottom: 1px solid #e2e8f0;
         }
-        
+
         .transaction-item:last-child {
             border-bottom: none;
         }
-        
+
         .transaction-info {
             display: flex;
             align-items: center;
             gap: 12px;
         }
-        
+
         .transaction-icon {
             width: 40px;
             height: 40px;
@@ -624,29 +624,29 @@
             justify-content: center;
             font-size: 18px;
         }
-        
+
         .transaction-icon.credit { background: #c6f6d5; }
         .transaction-icon.debit { background: #fed7d7; }
-        
+
         .transaction-details h4 {
             font-size: 14px;
             color: #2d3748;
             margin-bottom: 2px;
         }
-        
+
         .transaction-details span {
             font-size: 12px;
             color: #718096;
         }
-        
+
         .transaction-amount {
             font-weight: 700;
             font-size: 14px;
         }
-        
+
         .transaction-amount.credit { color: #38a169; }
         .transaction-amount.debit { color: #e53e3e; }
-        
+
         .security-indicator {
             display: flex;
             align-items: center;
@@ -655,40 +655,40 @@
             border-radius: 10px;
             margin-bottom: 10px;
         }
-        
+
         .security-indicator.secure {
             background: #c6f6d5;
             color: #22543d;
         }
-        
+
         .security-indicator.warning {
             background: #fefcbf;
             color: #744210;
         }
-        
+
         .security-indicator.alert {
             background: #fed7d7;
             color: #c53030;
         }
-        
+
         .security-icon {
             font-size: 20px;
         }
-        
+
         .security-text {
             flex: 1;
         }
-        
+
         .security-text h4 {
             font-size: 14px;
             font-weight: 600;
             margin-bottom: 2px;
         }
-        
+
         .security-text span {
             font-size: 12px;
         }
-        
+
         .portfolio-item {
             display: flex;
             justify-content: space-between;
@@ -696,17 +696,17 @@
             padding: 10px 0;
             border-bottom: 1px solid #e2e8f0;
         }
-        
+
         .portfolio-item:last-child {
             border-bottom: none;
         }
-        
+
         .portfolio-asset {
             display: flex;
             align-items: center;
             gap: 10px;
         }
-        
+
         .asset-icon {
             width: 32px;
             height: 32px;
@@ -718,33 +718,33 @@
             font-weight: 700;
             color: white;
         }
-        
+
         .asset-icon.btc { background: #f7931a; }
         .asset-icon.eth { background: #627eea; }
         .asset-icon.usdt { background: #26a17b; }
         .asset-icon.zar { background: #007a4d; }
         .asset-icon.eur { background: #003399; }
         .asset-icon.usd { background: #85bb65; }
-        
+
         .asset-name {
             font-weight: 600;
             color: #2d3748;
         }
-        
+
         .asset-balance {
             text-align: right;
         }
-        
+
         .asset-balance .amount {
             font-weight: 700;
             color: #2d3748;
         }
-        
+
         .asset-balance .value {
             font-size: 12px;
             color: #718096;
         }
-        
+
         .health-bar {
             height: 8px;
             background: #e2e8f0;
@@ -752,24 +752,24 @@
             overflow: hidden;
             margin-top: 10px;
         }
-        
+
         .health-bar-fill {
             height: 100%;
             border-radius: 4px;
             transition: width 0.3s ease;
         }
-        
+
         .health-bar-fill.excellent { background: linear-gradient(90deg, #38a169, #48bb78); }
         .health-bar-fill.good { background: linear-gradient(90deg, #3182ce, #4299e1); }
         .health-bar-fill.warning { background: linear-gradient(90deg, #d69e2e, #ecc94b); }
         .health-bar-fill.critical { background: linear-gradient(90deg, #e53e3e, #fc8181); }
-        
+
         .bank-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 10px;
         }
-        
+
         .bank-card {
             background: #f7fafc;
             border: 1px solid #e2e8f0;
@@ -777,22 +777,22 @@
             padding: 12px;
             transition: all 0.2s;
         }
-        
+
         .bank-card:hover {
             border-color: #667eea;
             box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
         }
-        
+
         .bank-filter-active {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
             color: white !important;
         }
-        
+
         .bic-search-container {
             position: relative;
             margin-bottom: 15px;
         }
-        
+
         .bic-search-input {
             width: 100%;
             padding: 10px 14px 10px 36px;
@@ -803,11 +803,11 @@
             transition: border-color 0.2s;
             box-sizing: border-box;
         }
-        
+
         .bic-search-input:focus {
             border-color: #667eea;
         }
-        
+
         .bic-search-icon {
             position: absolute;
             left: 12px;
@@ -816,14 +816,14 @@
             color: #a0aec0;
             font-size: 14px;
         }
-        
+
         .bic-stats-row {
             display: flex;
             gap: 10px;
             margin-bottom: 15px;
             flex-wrap: wrap;
         }
-        
+
         .bic-stat-card {
             flex: 1;
             min-width: 140px;
@@ -833,26 +833,26 @@
             padding: 12px;
             text-align: center;
         }
-        
+
         .bic-stat-value {
             font-size: 20px;
             font-weight: 700;
             color: #2d3748;
         }
-        
+
         .bic-stat-label {
             font-size: 11px;
             color: #718096;
             margin-top: 2px;
         }
-        
+
         .engine-status-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 10px;
             margin-top: 12px;
         }
-        
+
         .engine-status-item {
             background: #f7fafc;
             border: 1px solid #e2e8f0;
@@ -862,13 +862,13 @@
             justify-content: space-between;
             align-items: center;
         }
-        
+
         .engine-status-item .label {
             font-size: 12px;
             font-weight: 600;
             color: #4a5568;
         }
-        
+
         .engine-dot {
             width: 8px;
             height: 8px;
@@ -876,18 +876,18 @@
             display: inline-block;
             margin-right: 6px;
         }
-        
+
         .engine-dot.active { background: #48bb78; }
         .engine-dot.warning { background: #ecc94b; }
         .engine-dot.error { background: #fc8181; }
-        
+
         .ledger-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 12px;
             margin-top: 10px;
         }
-        
+
         .ledger-table th {
             background: #edf2f7;
             padding: 8px 10px;
@@ -896,17 +896,17 @@
             color: #4a5568;
             border-bottom: 2px solid #e2e8f0;
         }
-        
+
         .ledger-table td {
             padding: 8px 10px;
             border-bottom: 1px solid #edf2f7;
             color: #2d3748;
         }
-        
+
         .ledger-table tr:hover {
             background: #f7fafc;
         }
-        
+
         .uetr-badge {
             display: inline-block;
             font-family: monospace;
@@ -916,7 +916,7 @@
             border-radius: 6px;
             color: #4a5568;
         }
-        
+
         .rail-tag {
             display: inline-block;
             font-size: 10px;
@@ -925,14 +925,14 @@
             font-weight: 600;
             margin: 1px 2px;
         }
-        
+
         .rail-tag.swift { background: rgba(49,130,206,0.1); color: #3182ce; }
         .rail-tag.sepa { background: rgba(56,161,105,0.1); color: #38a169; }
         .rail-tag.fedwire { background: rgba(214,158,46,0.1); color: #d69e2e; }
         .rail-tag.rtgs { background: rgba(159,122,234,0.1); color: #805ad5; }
         .rail-tag.ach { background: rgba(237,100,166,0.1); color: #d53f8c; }
         .rail-tag.uipp { background: rgba(102,126,234,0.1); color: #667eea; }
-        
+
         .bic-modal-search {
             width: 100%;
             padding: 8px 12px;
@@ -943,11 +943,11 @@
             outline: none;
             box-sizing: border-box;
         }
-        
+
         .bic-modal-search:focus {
             border-color: #667eea;
         }
-        
+
         .bic-results-list {
             max-height: 200px;
             overflow-y: auto;
@@ -955,11 +955,11 @@
             border-radius: 8px;
             display: none;
         }
-        
+
         .bic-results-list.active {
             display: block;
         }
-        
+
         .bic-result-item {
             padding: 8px 12px;
             cursor: pointer;
@@ -968,24 +968,24 @@
             display: flex;
             justify-content: space-between;
         }
-        
+
         .bic-result-item:hover {
             background: #f7fafc;
         }
-        
+
         .bic-result-item .bic-code {
             font-family: monospace;
             font-weight: 600;
             color: #667eea;
         }
-        
+
         .tab-buttons {
             display: flex;
             gap: 4px;
             margin-bottom: 15px;
             flex-wrap: wrap;
         }
-        
+
         .tab-btn {
             padding: 6px 14px;
             border: 1px solid #e2e8f0;
@@ -997,22 +997,22 @@
             color: #718096;
             transition: all 0.2s;
         }
-        
+
         .tab-btn:hover {
             border-color: #667eea;
             color: #667eea;
         }
-        
+
         .tab-btn.active {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border-color: transparent;
         }
-        
+
         .tab-content {
             display: none;
         }
-        
+
         .tab-content.active {
             display: block;
         }
@@ -1058,14 +1058,14 @@
                 <button class="btn btn-small" onclick="logout()">Logout</button>
             </div>
         </div>
-        
+
         <div id="loading" class="loading">
             <div class="spinner"></div>
             <p>Loading your dashboard...</p>
         </div>
-        
+
         <div id="error" style="display: none;"></div>
-        
+
         <div id="content" style="display: none;">
             <!-- Account Overview -->
             <div class="card" style="margin-bottom: 20px;">
@@ -1083,7 +1083,7 @@
                     <span class="info-value" id="totalCards">0</span>
                 </div>
             </div>
-            
+
             <!-- Quick Actions -->
             <div class="card" style="margin-bottom: 20px;">
                 <h2>⚡ Quick Actions</h2>
@@ -1114,7 +1114,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Celestial Infinity Sovereign State Widget -->
             <div class="card" style="margin-bottom: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%); color: white; position: relative; overflow: hidden;">
                 <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
@@ -1160,7 +1160,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Enhanced Dashboard Widgets -->
             <div class="dashboard-grid" id="dashboardWidgets">
                 <!-- Transaction Visibility Pipeline Widget -->
@@ -1192,7 +1192,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Account Health Widget -->
                 <div class="widget">
                     <div class="widget-header">
@@ -1205,7 +1205,7 @@
                         <div class="health-bar-fill excellent" id="healthBarFill" style="width: 100%;"></div>
                     </div>
                 </div>
-                
+
                 <!-- Portfolio Overview Widget -->
                 <div class="widget">
                     <div class="widget-header">
@@ -1255,7 +1255,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Security Status Widget -->
                 <div class="widget">
                     <div class="widget-header">
@@ -1286,7 +1286,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Recent Transactions Widget -->
                 <div class="widget" style="grid-column: span 2;">
                     <div class="widget-header">
@@ -1307,13 +1307,13 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Cards Section -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px;">💳 Your Cards</h2>
             <div id="cardsContainer" class="grid">
                 <!-- Cards will be loaded here -->
             </div>
-            
+
             <!-- Global Banks Integration -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="globalBanksSection">🏦 Global Bank Integration</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1334,7 +1334,7 @@
                 </div>
                 <div id="globalBanksGrid" class="bank-grid"></div>
             </div>
-            
+
             <!-- Kore Banking Engine Status -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="bankingEngineSection">⚙️ Kore Banking Engine</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1386,7 +1386,7 @@
                     <div class="engine-status-item"><span class="label"><span class="engine-dot active"></span>Escrow Framework</span><span style="font-size:11px;color:#48bb78;">Multisig</span></div>
                 </div>
             </div>
-            
+
             <!-- SWIFT BIC Directory -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="bicDatabaseSection">🌐 SWIFT BIC Directory</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1423,7 +1423,7 @@
                 <div id="bicResultsGrid" class="bank-grid"></div>
                 <div style="text-align: center; margin-top: 10px;" id="bicPagination"></div>
             </div>
-            
+
             <!-- UETR Tracker -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="uetrSection">🔍 UETR Tracker</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1457,7 +1457,7 @@
                     </tbody>
                 </table>
             </div>
-            
+
             <!-- Ledger Integration -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="ledgerSection">📒 Ledger Integration</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1515,7 +1515,7 @@
                     </table>
                 </div>
             </div>
-            
+
             <!-- UIPP Integration -->
             <h2 style="color: white; margin-bottom: 15px; font-size: 24px; margin-top: 30px;" id="uippSection">🔗 UIPP - Universal Interbank Payment Protocol</h2>
             <div class="card" style="margin-bottom: 20px;">
@@ -1567,7 +1567,7 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Load Funds Modal -->
     <div class="modal-overlay" id="loadFundsModal">
         <div class="modal-box">
@@ -1644,7 +1644,7 @@
             </form>
         </div>
     </div>
-    
+
     <!-- Pay / Transfer Modal -->
     <div class="modal-overlay" id="payModal">
         <div class="modal-box">
@@ -1732,7 +1732,7 @@
             </form>
         </div>
     </div>
-    
+
     </div><!-- end main-content -->
     <script src="/js/kore-core.js"></script>
     <script src="/js/kore-ui.js"></script>
@@ -1742,12 +1742,12 @@
         const BFF_BASE = '/api/bff';
         const BANK_ENGINE_BASE = 'https://bank.korenet.cloud';
         const BANK_ENGINE_API = BANK_ENGINE_BASE + '/api/v1';
-        
+
         let BIC_DATABASE = [];
         let bicSearchPage = 0;
         const BIC_PAGE_SIZE = 50;
         let selectedBicBank = null;
-        
+
         const GLOBAL_BANKS = [
             { code: 'JPM', name: 'JPMorgan Chase', swift: 'CHASUS33', currency: 'USD', region: 'americas', country: 'US', model: 'NOSTRO_VOSTRO', gbccRisk: 'MEDIUM', slaMax: '6h' },
             { code: 'CITI', name: 'Citibank', swift: 'CITIUS33', currency: 'USD', region: 'americas', country: 'US', model: 'CORRESPONDENT', gbccRisk: 'HIGH', slaMax: '24h' },
@@ -1775,7 +1775,7 @@
             { code: 'CAP', name: 'Capitec Bank', swift: 'CABLZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'VERY_HIGH', slaMax: '2h' },
             { code: 'ABSA', name: 'ABSA Group', swift: 'ABSAZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '24h' },
             { code: 'INV', name: 'Investec', swift: 'IVESZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'MEDIUM_LOW', slaMax: '24h' },
-            { code: 'TYME', name: 'TymeBank', swift: 'TYMEZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'LOW', slaMax: '36h' },
+            { code: 'TYME', name: 'TymeBank', swift: 'CBZAZAJJ', currency: 'ZAR', region: 'africa', country: 'ZA', model: 'DIRECT', gbccRisk: 'LOW', slaMax: '36h' },
             { code: 'BOC', name: 'Bank of China', swift: 'BKCHCNBJ', currency: 'CNY', region: 'asia', country: 'CN', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '24h' },
             { code: 'ICBC', name: 'ICBC', swift: 'ICBKCNBJ', currency: 'CNY', region: 'asia', country: 'CN', model: 'CORRESPONDENT', gbccRisk: 'MEDIUM', slaMax: '24h' },
             { code: 'MZH', name: 'Mizuho', swift: 'MHCBJPJT', currency: 'JPY', region: 'asia', country: 'JP', model: 'CORRESPONDENT', gbccRisk: 'LOW', slaMax: '36h' },
@@ -1787,30 +1787,30 @@
             { code: 'ENBD', name: 'Emirates NBD', swift: 'EBILAEADXXX', currency: 'AED', region: 'middle-east', country: 'AE', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' },
             { code: 'NBK', name: 'National Bank of Kuwait', swift: 'NBOKKWKW', currency: 'KWD', region: 'middle-east', country: 'KW', model: 'DIRECT', gbccRisk: 'MEDIUM', slaMax: '12h' }
         ];
-        
+
         let userData = null;
         let cardsData = [];
-        
+
         // Load dashboard on page load
         window.addEventListener('DOMContentLoaded', async () => {
             await loadDashboard();
         });
-        
+
         async function loadDashboard() {
             try {
                 // Use KoreCore for proper authentication via BFF
                 userData = await KoreCore.whoAmI();
-                
+
                 if (!userData || !userData.authenticated) {
                     // Redirect to login if not authenticated
                     window.location.href = '/login.html';
                     return;
                 }
-                
+
                 // Update user email in header
                 document.getElementById('userEmail').textContent = userData.email || 'User';
                 document.getElementById('accountEmail').textContent = userData.email || 'User';
-                
+
                 // Show/hide admin sidebar links based on RBAC
                 const canOrch = KoreCore.canAccessOrchestration();
                 if (canOrch) {
@@ -1823,40 +1823,40 @@
                 if (headerOrchLink && !canOrch) {
                     headerOrchLink.style.display = 'none';
                 }
-                
+
                 // Load cards
                 await loadCards();
-                
+
                 renderGlobalBanks();
                 populateBankSelectors();
-                
+
                 loadBicDatabase();
                 loadBankingEngineStatus();
                 loadLedgerData();
                 loadUetrActivity();
                 loadUippData();
-                
+
                 // Load enhanced dashboard widgets
                 await loadEnhancedDashboardWidgets();
-                
+
                 // Load omega dashboard data if user has access
                 if (KoreCore.canAccessOrchestration()) {
                     await loadOmegaDashboardWidgets();
                 }
-                
+
                 // Show content
                 document.getElementById('loading').style.display = 'none';
                 document.getElementById('content').style.display = 'block';
-                
+
                 // Start auto-refresh for real-time widgets
                 startWidgetAutoRefresh();
-                
+
             } catch (error) {
                 console.error('Error loading dashboard:', error);
                 showError('Failed to load dashboard. Please try refreshing the page.');
             }
         }
-        
+
         async function loadOmegaDashboardWidgets() {
             try {
                 // Load omega health status in background
@@ -1868,19 +1868,19 @@
                 console.warn('Could not load omega dashboard widgets:', error);
             }
         }
-        
+
         async function loadCards() {
             try {
                 const response = await fetch(`${BFF_BASE}/cards`, {
                     credentials: 'include'
                 });
-                
+
                 if (response.ok) {
                     const data = await response.json();
                     cardsData = Array.isArray(data) ? data : (data.cards || []);
-                    
+
                     document.getElementById('totalCards').textContent = cardsData.length;
-                    
+
                     if (cardsData.length === 0) {
                         showEmptyState();
                     } else {
@@ -1895,21 +1895,21 @@
                 showEmptyState();
             }
         }
-        
+
         function renderCards() {
             const container = document.getElementById('cardsContainer');
             container.innerHTML = '';
-            
+
             cardsData.forEach(card => {
                 const cardElement = createCardElement(card);
                 container.appendChild(cardElement);
             });
         }
-        
+
         function createCardElement(card) {
             const div = document.createElement('div');
             div.className = 'card';
-            
+
             // Handle status as either number or string
             let status = card.status || card.activationStatus || 'active';
             if (typeof status === 'number') {
@@ -1922,7 +1922,7 @@
             const cardHolder = card.cardholderName || card.holderName || userData.email || 'CARDHOLDER';
             const expiryDate = card.expiryDate || card.expiry || 'MM/YY';
             const cardType = card.cardType || card.type || card.cardNetwork || 'KoreOne Black';
-            
+
             const safeCardId = escapeHtml(card.cardId || card.id || '');
             div.innerHTML = `
                 <div class="card-visual">
@@ -1944,16 +1944,16 @@
                     <button class="btn btn-small" onclick="generateCVV('${safeCardId}')">Get CVV</button>
                 </div>
             `;
-            
+
             return div;
         }
-        
+
         function formatCardNumber(number) {
             // Format card number with spaces
             const cleaned = number.replace(/\s/g, '');
             return cleaned.match(/.{1,4}/g)?.join(' ') || number;
         }
-        
+
         function showEmptyState() {
             const container = document.getElementById('cardsContainer');
             container.innerHTML = `
@@ -1967,7 +1967,7 @@
                 </div>
             `;
         }
-        
+
         function showError(message) {
             document.getElementById('loading').style.display = 'none';
             const errorDiv = document.getElementById('error');
@@ -1975,11 +1975,11 @@
             errorDiv.textContent = message;
             errorDiv.style.display = 'block';
         }
-        
+
         async function viewCardDetails(cardId) {
             alert(`Card details for ${cardId} - Feature coming soon!`);
         }
-        
+
         async function freezeCard(cardId) {
             if (confirm('Are you sure you want to freeze/unfreeze this card?')) {
                 try {
@@ -1987,7 +1987,7 @@
                         method: 'POST',
                         credentials: 'include'
                     });
-                    
+
                     if (response.ok) {
                         alert('Card status updated successfully!');
                         await loadCards();
@@ -1999,14 +1999,14 @@
                 }
             }
         }
-        
+
         async function generateCVV(cardId) {
             try {
                 const response = await fetch(`${BFF_BASE}/cards/${cardId}/cvv`, {
                     method: 'POST',
                     credentials: 'include'
                 });
-                
+
                 if (response.ok) {
                     const data = await response.json();
                     alert(`Dynamic CVV: ${data.cvv}\nValid for: ${data.validFor || '5 minutes'}`);
@@ -2017,23 +2017,23 @@
                 alert('Error generating CVV');
             }
         }
-        
+
         function requestNewCard() {
             window.location.href = '/portal.html?tab=cards';
         }
-        
+
         function viewTransactions() {
             window.location.href = '/portal.html?tab=payments';
         }
-        
+
         function viewBanking() {
             window.location.href = '/portal.html?tab=accounts';
         }
-        
+
         function viewSettings() {
             window.location.href = '/portal.html?tab=vaults';
         }
-        
+
         function openLoadFundsModal() {
             document.getElementById('loadFundsSuccess').style.display = 'none';
             document.getElementById('loadFundsError').style.display = 'none';
@@ -2043,7 +2043,7 @@
             toggleLoadBankSelector();
             document.getElementById('loadFundsModal').classList.add('active');
         }
-        
+
         function openPayModal() {
             document.getElementById('paySuccess').style.display = 'none';
             document.getElementById('payError').style.display = 'none';
@@ -2053,11 +2053,11 @@
             document.getElementById('payModal').classList.add('active');
             togglePayFields();
         }
-        
+
         function closeModal(id) {
             document.getElementById(id).classList.remove('active');
         }
-        
+
         function sanitizeUrl(url) {
             try {
                 const parsed = new URL(url, window.location.origin);
@@ -2067,12 +2067,12 @@
                 return '#';
             }
         }
-        
+
         function escapeHtml(str) {
             if (typeof str !== 'string') return '';
             return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
         }
-        
+
         function togglePayFields() {
             const payType = document.getElementById('payType').value;
             const bankGroup = document.getElementById('payBankGroup');
@@ -2081,7 +2081,7 @@
             const recipientInput = document.getElementById('payRecipient');
             const beneficiaryInput = document.getElementById('payBeneficiaryName');
             const swiftInput = document.getElementById('paySwiftCode');
-            
+
             if (payType === 'bank') {
                 bankGroup.style.display = 'block';
                 swiftGroup.style.display = 'block';
@@ -2105,7 +2105,7 @@
                 recipientInput.placeholder = 'Vault ID';
             }
         }
-        
+
         async function submitLoadFunds(e) {
             e.preventDefault();
             const btn = document.getElementById('loadFundsBtn');
@@ -2116,7 +2116,7 @@
             errorEl.style.display = 'none';
             btn.disabled = true;
             btn.textContent = 'Processing...';
-            
+
             try {
                 const destination = document.getElementById('loadDestination').value;
                 const targetId = document.getElementById('loadTargetId').value;
@@ -2125,14 +2125,14 @@
                 const source = document.getElementById('loadSource').value;
                 const reference = document.getElementById('loadReference').value;
                 const generatePdf = document.getElementById('loadGeneratePdf').checked;
-                
+
                 const uetr = KoreCore.generateUETR();
                 const payload = {
                     destination, targetId, amount, currency, source, reference,
                     uetr, generatePdf,
                     timestamp: new Date().toISOString()
                 };
-                
+
                 if (source === 'bank') {
                     const bankSelect = document.getElementById('loadBankSelect');
                     const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
@@ -2146,19 +2146,19 @@
                         payload.webhookEnabled = true;
                     }
                 }
-                
+
                 let endpoint = '/cards/load';
                 if (destination === 'vault') endpoint = '/vaults/deposit';
                 if (destination === 'wallet') endpoint = '/wallets/deposit';
-                
+
                 const result = await KoreCore.bffFetch(endpoint, {
                     method: 'POST',
                     body: JSON.stringify(payload)
                 });
-                
+
                 successEl.textContent = `Funds loaded successfully. UETR: ${result.uetr || uetr}`;
                 successEl.style.display = 'block';
-                
+
                 if (generatePdf && result.pdfJobId) {
                     pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating PDF documentation...</div>';
                     pollPdfJob(result.pdfJobId, pdfStatusEl);
@@ -2166,10 +2166,10 @@
                     pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating PDF documentation...</div>';
                     triggerPostPaymentPdf(uetr, payload, pdfStatusEl);
                 }
-                
+
                 loadPortfolioBalances();
                 loadRecentTransactions();
-                
+
             } catch (error) {
                 errorEl.textContent = KoreCore.mapError(error);
                 errorEl.style.display = 'block';
@@ -2178,7 +2178,7 @@
                 btn.textContent = 'Load Funds';
             }
         }
-        
+
         async function submitPayment(e) {
             e.preventDefault();
             const btn = document.getElementById('payBtn');
@@ -2189,7 +2189,7 @@
             errorEl.style.display = 'none';
             btn.disabled = true;
             btn.textContent = 'Processing...';
-            
+
             try {
                 const payType = document.getElementById('payType').value;
                 const recipient = document.getElementById('payRecipient').value;
@@ -2198,14 +2198,14 @@
                 const source = document.getElementById('paySource').value;
                 const reference = document.getElementById('payReference').value;
                 const generatePdf = document.getElementById('payGeneratePdf').checked;
-                
+
                 if (payType === 'bank') {
                     const swift = document.getElementById('paySwiftCode').value;
                     if (swift && !KoreCore.validateSWIFT(swift)) {
                         throw new Error('Invalid SWIFT/BIC code');
                     }
                 }
-                
+
                 const uetr = KoreCore.generateUETR();
                 const payload = {
                     type: payType,
@@ -2214,7 +2214,7 @@
                     uetr, generatePdf,
                     timestamp: new Date().toISOString()
                 };
-                
+
                 if (payType === 'bank') {
                     payload.beneficiaryName = document.getElementById('payBeneficiaryName').value || null;
                     payload.swiftCode = document.getElementById('paySwiftCode').value || null;
@@ -2235,20 +2235,20 @@
                         payload.paymentRail = rail.label;
                     }
                 }
-                
+
                 let endpoint = '/vaults/transfer';
                 if (payType === 'kma') endpoint = '/kma/transfer';
                 if (payType === 'bank') endpoint = '/initiate-payment';
-                
+
                 const result = await KoreCore.bffFetch(endpoint, {
                     method: 'POST',
                     body: JSON.stringify(payload)
                 });
-                
+
                 const pid = result.pid || result.paymentId || `PID-${Date.now()}`;
                 successEl.textContent = `Payment sent. UETR: ${result.uetr || uetr} | PID: ${pid}`;
                 successEl.style.display = 'block';
-                
+
                 if (generatePdf && result.pdfJobId) {
                     pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating comprehensive PDF pack...</div>';
                     pollPdfJob(result.pdfJobId, pdfStatusEl);
@@ -2256,11 +2256,11 @@
                     pdfStatusEl.innerHTML = '<div class="pdf-status pdf-generating">Generating comprehensive PDF pack...</div>';
                     triggerPostPaymentPdf(uetr, payload, pdfStatusEl);
                 }
-                
+
                 loadPortfolioBalances();
                 loadRecentTransactions();
                 loadTransactionPipeline();
-                
+
             } catch (error) {
                 errorEl.textContent = KoreCore.mapError(error);
                 errorEl.style.display = 'block';
@@ -2269,7 +2269,7 @@
                 btn.textContent = 'Send Payment';
             }
         }
-        
+
         async function triggerPostPaymentPdf(uetr, paymentData, statusEl) {
             try {
                 const pdfRequest = {
@@ -2282,12 +2282,12 @@
                     consolidate: true,
                     format: 'pdf'
                 };
-                
+
                 const result = await KoreCore.bffFetch('/payments/generate-pdf', {
                     method: 'POST',
                     body: JSON.stringify(pdfRequest)
                 });
-                
+
                 if (result.jobId) {
                     pollPdfJob(result.jobId, statusEl);
                 } else if (result.downloadUrl) {
@@ -2300,7 +2300,7 @@
                 statusEl.innerHTML = '<div class="pdf-status pdf-generating">PDF generation queued - check Payment History for download</div>';
             }
         }
-        
+
         async function pollPdfJob(jobId, statusEl) {
             try {
                 const result = await KoreCore.poll(`/payments/pdf-status/${jobId}`, {
@@ -2313,7 +2313,7 @@
                         }
                     }
                 });
-                
+
                 if (result.downloadUrl) {
                     statusEl.innerHTML = `<div class="pdf-status pdf-ready">PDF ready - <a href="${sanitizeUrl(result.downloadUrl)}" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline;">Download Comprehensive Pack</a></div>`;
                 } else {
@@ -2324,9 +2324,9 @@
                 statusEl.innerHTML = '<div class="pdf-status pdf-generating">PDF generation in progress - check Payment History</div>';
             }
         }
-        
+
         // ==================== BIC Database Functions ====================
-        
+
         async function loadBicDatabase() {
             try {
                 const response = await fetch('/data/bic-database.json');
@@ -2337,7 +2337,7 @@
                 document.getElementById('bicConnectedCount').textContent = BIC_DATABASE.length.toLocaleString();
                 document.getElementById('bicUippEnabled').textContent = BIC_DATABASE.length.toLocaleString();
                 document.getElementById('bicDbStatus').textContent = BIC_DATABASE.length.toLocaleString() + ' banks across ' + countries.size + ' countries · ISO 9362 SWIFT Registry';
-                
+
                 const topCountries = ['US','GB','DE','FR','IT','CN','AU','CH','NL','JP','SG','ZA','CA','HK','ES','IE'];
                 const filterEl = document.getElementById('bicCountryFilters');
                 if (filterEl) {
@@ -2351,7 +2351,7 @@
                 document.getElementById('bicDbStatus').textContent = 'BIC database loading...';
             }
         }
-        
+
         function searchBicDatabase() {
             const query = (document.getElementById('bicSearchInput').value || '').trim().toUpperCase();
             bicSearchPage = 0;
@@ -2359,12 +2359,12 @@
                 renderBicResults(BIC_DATABASE.slice(0, BIC_PAGE_SIZE));
                 return;
             }
-            const results = BIC_DATABASE.filter(b => 
+            const results = BIC_DATABASE.filter(b =>
                 b.b.includes(query) || b.n.toUpperCase().includes(query) || b.c.includes(query)
             );
             renderBicResults(results.slice(0, BIC_PAGE_SIZE), results.length);
         }
-        
+
         function filterBicByCountry(btn, country) {
             const container = document.getElementById('bicCountryFilters');
             if (container) container.querySelectorAll('button').forEach(b => b.className = 'btn btn-small btn-secondary');
@@ -2377,7 +2377,7 @@
             const results = BIC_DATABASE.filter(b => b.c === country);
             renderBicResults(results.slice(0, BIC_PAGE_SIZE), results.length);
         }
-        
+
         function renderBicResults(banks, totalCount) {
             const grid = document.getElementById('bicResultsGrid');
             if (!grid) return;
@@ -2400,7 +2400,7 @@
                 pagination.innerHTML = '<span style="font-size:12px;color:#718096;">Showing ' + banks.length + ' of ' + total.toLocaleString() + ' banks</span>';
             }
         }
-        
+
         function getRailForCountry(cc) {
             const sepaCountries = ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','CH'];
             if (cc === 'US') return { cls: 'fedwire', label: 'Fedwire' };
@@ -2410,7 +2410,7 @@
             if (['JP','AU','SG','HK','CN','IN','KR'].includes(cc)) return { cls: 'rtgs', label: 'RTGS' };
             return { cls: 'swift', label: 'SWIFT GPI' };
         }
-        
+
         function searchPayBicModal() {
             const query = (document.getElementById('payBicSearch').value || '').trim().toUpperCase();
             const resultsEl = document.getElementById('payBicResults');
@@ -2418,11 +2418,11 @@
                 resultsEl.className = 'bic-results-list';
                 return;
             }
-            const results = BIC_DATABASE.filter(b => 
+            const results = BIC_DATABASE.filter(b =>
                 b.b.includes(query) || b.n.toUpperCase().includes(query) || b.c.includes(query)
             ).slice(0, 30);
             resultsEl.className = 'bic-results-list active';
-            resultsEl.innerHTML = results.map(b => 
+            resultsEl.innerHTML = results.map(b =>
                 '<div class="bic-result-item" onclick="selectPayBicBank(\'' + escapeHtml(b.b) + '\',\'' + escapeHtml(b.n.replace(/'/g, '')) + '\',\'' + escapeHtml(b.c) + '\')">' +
                 '<span>' + escapeHtml(b.n) + ' <span style="color:#a0aec0;">(' + escapeHtml(b.c) + ')</span></span>' +
                 '<span class="bic-code">' + escapeHtml(b.b) + '</span></div>'
@@ -2431,7 +2431,7 @@
                 resultsEl.innerHTML = '<div class="bic-result-item" style="color:#a0aec0;justify-content:center;">No banks found</div>';
             }
         }
-        
+
         function selectPayBicBank(bic, name, country) {
             selectedBicBank = { bic, name, country };
             const swiftInput = document.getElementById('paySwiftCode');
@@ -2446,14 +2446,14 @@
                 infoEl.innerHTML = '<strong>' + escapeHtml(name) + '</strong> · BIC: <span style="font-family:monospace;">' + escapeHtml(bic) + '</span> · ' + escapeHtml(country) + ' · <span class="rail-tag ' + rail.cls + '">' + rail.label + '</span>';
             }
         }
-        
+
         function scrollToSection(id) {
             const el = document.getElementById(id);
             if (el) el.scrollIntoView({ behavior: 'smooth' });
         }
-        
+
         // ==================== Banking Engine Functions ====================
-        
+
         async function loadBankingEngineStatus() {
             try {
                 const health = await fetch(BANK_ENGINE_BASE + '/health').then(r => r.json()).catch(() => null);
@@ -2477,9 +2477,9 @@
                 console.warn('Banking engine status error:', error);
             }
         }
-        
+
         // ==================== Ledger Functions ====================
-        
+
         function switchLedgerTab(tab) {
             ['nostro','settlement','treasury','escrow'].forEach(t => {
                 const el = document.getElementById('ledgerTab' + t.charAt(0).toUpperCase() + t.slice(1));
@@ -2489,7 +2489,7 @@
                 btn.className = 'tab-btn' + (btn.textContent.toLowerCase().includes(tab) ? ' active' : '');
             });
         }
-        
+
         async function loadLedgerData() {
             try {
                 const [nostro, settlement, treasury, escrow] = await Promise.all([
@@ -2498,7 +2498,7 @@
                     fetch(API_BASE + '/ledger/treasury').then(r => r.json()).catch(() => null),
                     fetch(API_BASE + '/ledger/escrow').then(r => r.json()).catch(() => null)
                 ]);
-                
+
                 if (nostro && nostro.entries) {
                     document.getElementById('nostroLedgerBody').innerHTML = nostro.entries.map(e =>
                         '<tr><td>' + escapeHtml(e.bank) + '</td><td><span class="uetr-badge">' + escapeHtml(e.swift) + '</span></td><td>' + escapeHtml(e.account) + '</td><td>' + escapeHtml(e.currency) + '</td><td style="color:#e53e3e;">' + formatCurrency(e.debit || 0) + '</td><td style="color:#38a169;">' + formatCurrency(e.credit || 0) + '</td><td><span class="status-badge status-' + (e.apoStatus === 'SPENDABLE' ? 'active' : 'pending') + '">' + escapeHtml(e.apoStatus || 'PENDING') + '</span></td></tr>'
@@ -2506,7 +2506,7 @@
                 } else {
                     renderDefaultNostroLedger();
                 }
-                
+
                 if (settlement && settlement.entries) {
                     document.getElementById('settlementLedgerBody').innerHTML = settlement.entries.map(e =>
                         '<tr><td>' + escapeHtml(e.id) + '</td><td><span class="rail-tag ' + (e.rail || 'swift').toLowerCase() + '">' + escapeHtml(e.rail) + '</span></td><td>' + formatCurrency(e.amount) + ' ' + escapeHtml(e.currency) + '</td><td>' + escapeHtml(e.valueDate) + '</td><td><span class="status-badge status-' + (e.status === 'SETTLED' ? 'active' : 'pending') + '">' + escapeHtml(e.status) + '</span></td><td>' + (e.pasaConfirmed ? '✓' : '✗') + '</td></tr>'
@@ -2514,7 +2514,7 @@
                 } else {
                     renderDefaultSettlementLedger();
                 }
-                
+
                 if (treasury && treasury.entries) {
                     document.getElementById('treasuryLedgerBody').innerHTML = treasury.entries.map(e =>
                         '<tr><td>' + escapeHtml(e.account) + '</td><td>' + escapeHtml(e.currency) + '</td><td>' + formatCurrency(e.balance) + '</td><td>' + formatCurrency(e.reserved || 0) + '</td><td style="color:#38a169;font-weight:600;">' + formatCurrency(e.available) + '</td><td>' + escapeHtml(e.lastSync) + '</td></tr>'
@@ -2522,7 +2522,7 @@
                 } else {
                     renderDefaultTreasuryLedger();
                 }
-                
+
                 if (escrow && escrow.entries) {
                     document.getElementById('escrowLedgerBody').innerHTML = escrow.entries.map(e =>
                         '<tr><td><span class="uetr-badge">' + escapeHtml(e.id) + '</span></td><td>' + escapeHtml(e.counterparty) + '</td><td>' + formatCurrency(e.amount) + ' ' + escapeHtml(e.currency) + '</td><td>' + escapeHtml(e.signers) + '</td><td><span class="status-badge status-' + (e.released ? 'active' : 'pending') + '">' + (e.released ? 'Released' : 'Held') + '</span></td><td><span class="uetr-badge">' + escapeHtml(e.anchor || '--') + '</span></td></tr>'
@@ -2538,21 +2538,21 @@
                 renderDefaultEscrowLedger();
             }
         }
-        
+
         function renderDefaultNostroLedger() {
             const banks = GLOBAL_BANKS.filter(b => ['JPM','CITI','BARC','STD','FNB','BOC','HSBC','DBS','ABN'].includes(b.code));
             document.getElementById('nostroLedgerBody').innerHTML = banks.map(b =>
                 '<tr><td>' + escapeHtml(b.name) + '</td><td><span class="uetr-badge">' + escapeHtml(b.swift) + '</span></td><td>NOSTRO-' + escapeHtml(b.code) + '</td><td>' + escapeHtml(b.currency) + '</td><td style="color:#e53e3e;">--</td><td style="color:#38a169;">--</td><td><span class="status-badge status-active">SYNCED</span></td></tr>'
             ).join('');
         }
-        
+
         function renderDefaultSettlementLedger() {
             document.getElementById('settlementLedgerBody').innerHTML =
                 '<tr><td>STL-20260220-001</td><td><span class="rail-tag swift">SWIFT GPI</span></td><td>--</td><td>' + new Date().toISOString().split('T')[0] + '</td><td><span class="status-badge status-active">SETTLED</span></td><td>✓</td></tr>' +
                 '<tr><td>STL-20260220-002</td><td><span class="rail-tag sepa">SEPA</span></td><td>--</td><td>' + new Date().toISOString().split('T')[0] + '</td><td><span class="status-badge status-active">SETTLED</span></td><td>✓</td></tr>' +
                 '<tr><td>STL-20260220-003</td><td><span class="rail-tag ach">PASA/EFT</span></td><td>--</td><td>' + new Date().toISOString().split('T')[0] + '</td><td><span class="status-badge status-pending">PENDING</span></td><td>✗</td></tr>';
         }
-        
+
         function renderDefaultTreasuryLedger() {
             document.getElementById('treasuryLedgerBody').innerHTML =
                 '<tr><td>KC-TREASURY-USD</td><td>USD</td><td>--</td><td>--</td><td>--</td><td>' + new Date().toISOString().replace('T',' ').split('.')[0] + '</td></tr>' +
@@ -2560,14 +2560,14 @@
                 '<tr><td>KC-TREASURY-ZAR</td><td>ZAR</td><td>--</td><td>--</td><td>--</td><td>' + new Date().toISOString().replace('T',' ').split('.')[0] + '</td></tr>' +
                 '<tr><td>KC-TREASURY-GBP</td><td>GBP</td><td>--</td><td>--</td><td>--</td><td>' + new Date().toISOString().replace('T',' ').split('.')[0] + '</td></tr>';
         }
-        
+
         function renderDefaultEscrowLedger() {
             document.getElementById('escrowLedgerBody').innerHTML =
                 '<tr><td colspan="6" style="text-align:center;color:#a0aec0;">No active escrow contracts</td></tr>';
         }
-        
+
         // ==================== UETR Tracker Functions ====================
-        
+
         async function trackUetr() {
             const input = document.getElementById('uetrSearchInput').value.trim();
             if (!input) return;
@@ -2581,7 +2581,7 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ uetr: input })
                 }).then(r => r.json()).catch(() => null);
-                
+
                 if (result && result.uetr) {
                     body.innerHTML = [
                         ['UETR', '<span class="uetr-badge">' + escapeHtml(result.uetr) + '</span>'],
@@ -2603,7 +2603,7 @@
                 renderDefaultUetrTrack(input, body);
             }
         }
-        
+
         function renderDefaultUetrTrack(input, body) {
             body.innerHTML = [
                 ['UETR', '<span class="uetr-badge">' + escapeHtml(input) + '</span>'],
@@ -2615,7 +2615,7 @@
                 ['GPI Tracker', 'Connected']
             ].map(r => '<tr><td style="font-weight:600;">' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
         }
-        
+
         async function loadUetrActivity() {
             try {
                 const result = await fetch(API_BASE + '/uetr/recent').then(r => r.json()).catch(() => null);
@@ -2631,9 +2631,9 @@
                 console.warn('UETR activity error:', error);
             }
         }
-        
+
         // ==================== UIPP Functions ====================
-        
+
         async function loadUippData() {
             try {
                 const status = await fetch(BANK_ENGINE_API + '/uipp/status').then(r => r.json()).catch(() => null);
@@ -2646,7 +2646,7 @@
                     document.getElementById('uippBanksConnected').textContent = '32,439';
                     document.getElementById('uippSuccessRate').textContent = '99.97%';
                 }
-                
+
                 const recent = await fetch(BANK_ENGINE_API + '/uipp/settlements/recent').then(r => r.json()).catch(() => null);
                 const body = document.getElementById('uippRecentBody');
                 if (recent && recent.settlements) {
@@ -2662,9 +2662,9 @@
                 document.getElementById('uippSuccessRate').textContent = '99.97%';
             }
         }
-        
+
         // ==================== Global Bank Integration Functions ====================
-        
+
         function renderGlobalBanks(regionFilter) {
             const grid = document.getElementById('globalBanksGrid');
             if (!grid) return;
@@ -2686,7 +2686,7 @@
                 </div>`;
             }).join('');
         }
-        
+
         function filterBanksByRegion(region) {
             renderGlobalBanks(region);
             const filters = document.getElementById('bankRegionFilters');
@@ -2699,7 +2699,7 @@
                 if (activeBtn) activeBtn.className = 'btn btn-small bank-filter-active';
             }
         }
-        
+
         function populateBankSelectors() {
             const paySelect = document.getElementById('payBankSelect');
             const loadSelect = document.getElementById('loadBankSelect');
@@ -2711,33 +2711,33 @@
             if (paySelect) paySelect.innerHTML = '<option value="">-- Select a bank or enter SWIFT manually --</option>' + optionsHtml;
             if (loadSelect) loadSelect.innerHTML = '<option value="">-- Select a bank --</option>' + optionsHtml;
         }
-        
+
         function onPayBankSelected() {
             const bankSelect = document.getElementById('payBankSelect');
             const swiftInput = document.getElementById('paySwiftCode');
             const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
             if (selectedBank && swiftInput) swiftInput.value = selectedBank.swift;
         }
-        
+
         function onLoadBankSelected() {
             const bankSelect = document.getElementById('loadBankSelect');
             const selectedBank = GLOBAL_BANKS.find(b => b.code === bankSelect.value);
             if (selectedBank) console.log('Load source bank:', selectedBank.name, selectedBank.swift);
         }
-        
+
         function toggleLoadBankSelector() {
             const source = document.getElementById('loadSource').value;
             const bankSelectGroup = document.getElementById('loadBankSelectGroup');
             if (bankSelectGroup) bankSelectGroup.style.display = source === 'bank' ? 'block' : 'none';
         }
-        
+
         function scrollToGlobalBanks() {
             const section = document.getElementById('globalBanksSection');
             if (section) section.scrollIntoView({ behavior: 'smooth' });
         }
-        
+
         // ==================== Enhanced Dashboard Widget Functions ====================
-        
+
         async function loadEnhancedDashboardWidgets() {
             // Load all widgets in parallel for better performance
             await Promise.all([
@@ -2748,12 +2748,12 @@
                 loadRecentTransactions()
             ]);
         }
-        
+
         async function loadTransactionPipeline() {
             try {
                 // Try to get transaction visibility data from SDK
                 const pipelineData = await OmegaPortalSDK.getTransactionVisibility().catch(() => null);
-                
+
                 if (pipelineData) {
                     document.getElementById('visibleCount').textContent = pipelineData.visible || 0;
                     document.getElementById('dependableCount').textContent = pipelineData.dependable || 0;
@@ -2764,7 +2764,7 @@
                     const response = await fetch(`${BFF_BASE}/transactions/pipeline`, {
                         credentials: 'include'
                     }).catch(() => null);
-                    
+
                     if (response && response.ok) {
                         const data = await response.json();
                         document.getElementById('visibleCount').textContent = data.visible || 0;
@@ -2777,16 +2777,16 @@
                 console.warn('Could not load transaction pipeline:', error);
             }
         }
-        
+
         async function loadAccountHealth() {
             try {
                 // Try to get account health from SDK
                 const healthData = await OmegaPortalSDK.getAccountHealth().catch(() => null);
-                
+
                 let score = 100;
                 let status = 'EXCELLENT';
                 let barClass = 'excellent';
-                
+
                 if (healthData) {
                     score = healthData.score || 100;
                     status = healthData.status || 'EXCELLENT';
@@ -2795,14 +2795,14 @@
                     const response = await fetch(`${BFF_BASE}/account/health`, {
                         credentials: 'include'
                     }).catch(() => null);
-                    
+
                     if (response && response.ok) {
                         const data = await response.json();
                         score = data.score || 100;
                         status = data.status || 'EXCELLENT';
                     }
                 }
-                
+
                 // Determine bar class based on score
                 if (score >= 90) {
                     barClass = 'excellent';
@@ -2817,23 +2817,23 @@
                     barClass = 'critical';
                     status = 'CRITICAL';
                 }
-                
+
                 document.getElementById('healthScore').textContent = `${score}%`;
                 document.getElementById('healthBadge').textContent = status;
                 const healthBar = document.getElementById('healthBarFill');
                 healthBar.style.width = `${score}%`;
                 healthBar.className = `health-bar-fill ${barClass}`;
-                
+
             } catch (error) {
                 console.warn('Could not load account health:', error);
             }
         }
-        
+
         async function loadPortfolioBalances() {
             try {
                 // Try to get portfolio data from SDK
                 const portfolioData = await OmegaPortalSDK.getPortfolioBalances().catch(() => null);
-                
+
                 if (portfolioData && portfolioData.balances) {
                     updatePortfolioDisplay(portfolioData.balances);
                 } else {
@@ -2841,7 +2841,7 @@
                     const response = await fetch(`${BFF_BASE}/portfolio/balances`, {
                         credentials: 'include'
                     }).catch(() => null);
-                    
+
                     if (response && response.ok) {
                         const data = await response.json();
                         updatePortfolioDisplay(data.balances || data);
@@ -2851,48 +2851,48 @@
                 console.warn('Could not load portfolio balances:', error);
             }
         }
-        
+
         function updatePortfolioDisplay(balances) {
             if (!balances) return;
-            
+
             // Update ZAR balance
             if (balances.ZAR !== undefined) {
                 document.getElementById('zarBalance').textContent = `R ${formatCurrency(balances.ZAR)}`;
             }
-            
+
             // Update EUR balance
             if (balances.EUR !== undefined) {
                 document.getElementById('eurBalance').textContent = `€ ${formatCurrency(balances.EUR)}`;
             }
-            
+
             // Update USD balance
             if (balances.USD !== undefined) {
                 document.getElementById('usdBalance').textContent = `$ ${formatCurrency(balances.USD)}`;
             }
-            
+
             // Update USDT balance
             if (balances.USDT !== undefined) {
                 document.getElementById('usdtBalance').textContent = `${formatCurrency(balances.USDT)} USDT`;
             }
         }
-        
+
         function formatCurrency(amount) {
             if (typeof amount === 'number') {
                 return amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
             return amount || '0.00';
         }
-        
+
         async function loadSecurityStatus() {
             try {
                 // Try to get security status from SDK
                 const securityData = await OmegaPortalSDK.getSecurityStatus().catch(() => null);
-                
+
                 if (securityData) {
                     updateSecurityIndicator('koreIdStatus', securityData.koreIdVerified, 'KoreID Verified', 'Identity confirmed', 'KoreID Not Verified', 'Please verify identity');
                     updateSecurityIndicator('mfaStatus', securityData.mfaEnabled, 'MFA Enabled', 'Two-factor active', 'MFA Disabled', 'Enable for security');
                     updateSecurityIndicator('complianceStatus', securityData.kycCompliant, 'KYC/AML Compliant', 'All checks passed', 'KYC Pending', 'Verification required');
-                    
+
                     // Update overall security badge
                     const allSecure = securityData.koreIdVerified && securityData.mfaEnabled && securityData.kycCompliant;
                     document.getElementById('securityBadge').textContent = allSecure ? 'SECURE' : 'ACTION NEEDED';
@@ -2901,7 +2901,7 @@
                     const response = await fetch(`${BFF_BASE}/security/status`, {
                         credentials: 'include'
                     }).catch(() => null);
-                    
+
                     if (response && response.ok) {
                         const data = await response.json();
                         updateSecurityIndicator('koreIdStatus', data.koreIdVerified !== false, 'KoreID Verified', 'Identity confirmed', 'KoreID Not Verified', 'Please verify identity');
@@ -2913,14 +2913,14 @@
                 console.warn('Could not load security status:', error);
             }
         }
-        
+
         function updateSecurityIndicator(elementId, isSecure, secureTitle, secureDesc, warningTitle, warningDesc) {
             const element = document.getElementById(elementId);
             if (!element) return;
-            
+
             const textDiv = element.querySelector('.security-text');
             if (!textDiv) return;
-            
+
             if (isSecure) {
                 element.className = 'security-indicator secure';
                 textDiv.innerHTML = `<h4>${escapeHtml(secureTitle)}</h4><span>${escapeHtml(secureDesc)}</span>`;
@@ -2929,12 +2929,12 @@
                 textDiv.innerHTML = `<h4>${escapeHtml(warningTitle)}</h4><span>${escapeHtml(warningDesc)}</span>`;
             }
         }
-        
+
         async function loadRecentTransactions() {
             try {
                 // Try to get recent transactions from SDK
                 const transactionsData = await OmegaPortalSDK.getRecentTransactions({ limit: 5 }).catch(() => null);
-                
+
                 if (transactionsData && transactionsData.transactions) {
                     renderTransactionList(transactionsData.transactions);
                 } else {
@@ -2942,7 +2942,7 @@
                     const response = await fetch(`${BFF_BASE}/transactions/recent?limit=5`, {
                         credentials: 'include'
                     }).catch(() => null);
-                    
+
                     if (response && response.ok) {
                         const data = await response.json();
                         renderTransactionList(data.transactions || data || []);
@@ -2956,10 +2956,10 @@
                 renderTransactionList([]);
             }
         }
-        
+
         function renderTransactionList(transactions) {
             const container = document.getElementById('transactionList');
-            
+
             if (!transactions || transactions.length === 0) {
                 container.innerHTML = `
                     <div class="transaction-item">
@@ -2975,7 +2975,7 @@
                 `;
                 return;
             }
-            
+
             container.innerHTML = transactions.map(tx => {
                 const isCredit = tx.type === 'credit' || tx.amount > 0;
                 const typeClass = isCredit ? 'credit' : 'debit';
@@ -2985,7 +2985,7 @@
                 const currency = escapeHtml(tx.currency || 'ZAR');
                 const description = escapeHtml(tx.description || tx.merchant || tx.reference || 'Transaction');
                 const date = tx.date ? escapeHtml(new Date(tx.date).toLocaleDateString()) : 'Recent';
-                
+
                 return `
                     <div class="transaction-item">
                         <div class="transaction-info">
@@ -3000,20 +3000,20 @@
                 `;
             }).join('');
         }
-        
+
         function startWidgetAutoRefresh() {
             // Refresh transaction pipeline every 30 seconds
             setInterval(loadTransactionPipeline, 30000);
-            
+
             // Refresh portfolio balances every 60 seconds
             setInterval(loadPortfolioBalances, 60000);
-            
+
             // Refresh recent transactions every 45 seconds
             setInterval(loadRecentTransactions, 45000);
         }
-        
+
         // ==================== End Enhanced Dashboard Widget Functions ====================
-        
+
         function logout() {
             // Clear cookie
             document.cookie = 'korenet_auth=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';

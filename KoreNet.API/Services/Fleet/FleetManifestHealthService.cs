@@ -187,7 +187,7 @@ namespace KoreNet.API.Services.Fleet
                        CoversHost(set, "eventhubs.azure.net") &&
                        CoversHost(set, "eventgrid.korenet.cloud") &&
                        CoversHost(set, "devin.korenet.cloud") &&
-                       (CoversHost(set, "mcp-sql.korenet.cloud") || CoversHost(set, "mcp-sql.korenet.cloud")) &&
+                       CoversHost(set, "mcp-postgres.korenet.cloud") &&
                        CoversHost(set, "mcp-fabric-proxy.korenet.cloud") &&
                        set.Contains("login.microsoftonline.com") &&
                        set.Contains("graph.microsoft.com");

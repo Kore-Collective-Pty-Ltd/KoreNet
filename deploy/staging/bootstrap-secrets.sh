@@ -20,7 +20,7 @@ NAMESPACES=("default" "korenet" "korenet-copilot" "lick" "sentinel")
 # Staging secret overrides — populate these before running
 # These are the ENV VAR names the operator must set before bootstrapping
 REQUIRED_STAGING_VARS=(
-  "STAGING_SQL_CONNECTION_STRING"
+  "STAGING_PG_CONNECTION_STRING"
   "STAGING_REDIS_CONNECTION_STRING"
   "STAGING_SERVICEBUS_CONNECTION_STRING"
   "STAGING_STORAGE_CONNECTION_STRING"
@@ -48,7 +48,7 @@ echo "=== Bootstrapping korenet-secrets in each namespace ==="
 for ns in "${NAMESPACES[@]}"; do
   kubectl --context "${STAGE_CTX}" create secret generic korenet-secrets \
     --namespace="${ns}" \
-    --from-literal="KORENET_SQL_CONNECTION_STRING=${STAGING_SQL_CONNECTION_STRING}" \
+    --from-literal="ConnectionStrings__PostgresConnection=${STAGING_PG_CONNECTION_STRING}" \
     --from-literal="ConnectionStrings__Redis=${STAGING_REDIS_CONNECTION_STRING}" \
     --from-literal="ConnectionStrings__ServiceBus=${STAGING_SERVICEBUS_CONNECTION_STRING}" \
     --from-literal="Azure__Storage__ConnectionString=${STAGING_STORAGE_CONNECTION_STRING}" \

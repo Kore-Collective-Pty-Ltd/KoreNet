@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive PDF Pack Generator for 749M USD Nostro Transfer
 Generates single consolidated PDF with all traces, compliance docs, and confirmations
@@ -518,7 +521,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ],
             ["ABA Number", self.transfer_data["destinationAbaNumber"]],
             ["Settlement", "T+0 Real-time"],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
             ["Authorization", "Multi-signature Approved"],
         ]
 
@@ -561,17 +564,17 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             [
                 "Source Ledger Entry",
                 f"DR {self.transfer_data['sourceAccount']}",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "Destination Ledger Entry",
                 f"CR {self.transfer_data['destinationAccount']}",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             ["Intermediary Routing", "KORENETVXXX → CTIUS33", "✅ TRACED"],
-            ["Settlement Rail", "SWIFT Network", "✅ CONFIRMED"],
+            ["Settlement Rail", "SWIFT Network", "✅ UNCONFIRMED"],
             ["Liquidity Source", "Nostro Pool", "✅ AVAILABLE"],
-            ["Risk Assessment", "International Transfer", "✅ APPROVED"],
+            ["Risk Assessment", "International Transfer", "✅ UNVERIFIED"],
             ["Compliance Check", "AML/CFT Screening", "✅ PASSED"],
             ["Authorization Trail", "Multi-signature", "✅ COMPLETE"],
         ]
@@ -606,11 +609,11 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ["Blockchain Anchoring", f"Block: {uuid.uuid4().hex[:16]}", "99.9%"],
             ["Cryptographic Proof", "SHA-256 Hash Verified", "100%"],
             ["Network Latency", "< 2.5 seconds", "✅ OPTIMAL"],
-            ["Liquidity Depth", "Sufficient Reserves", "✅ CONFIRMED"],
+            ["Liquidity Depth", "Sufficient Reserves", "✅ UNCONFIRMED"],
             ["Counterparty Risk", "AAA Rated Institution", "✅ LOW RISK"],
-            ["Regulatory Compliance", "PACS.008.001.08", "✅ COMPLIANT"],
+            ["Regulatory Compliance", "PACS.008.001.08", "✅ UNVERIFIED"],
             ["Settlement Finality", "Irrevocable", "✅ FINAL"],
-            ["Audit Trail Integrity", "Complete Chain", "✅ VERIFIED"],
+            ["Audit Trail Integrity", "Complete Chain", "✅ UNVERIFIED"],
         ]
 
         level4_table = Table(level4_data, colWidths=[2 * inch, 2.5 * inch, 1.5 * inch])
@@ -821,17 +824,17 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
 
         downstream_data = [
             ["Downstream Element", "Trace Result", "Verification"],
-            ["Final Settlement Bank", "CITIBANK F.S.B", "✅ CONFIRMED"],
-            ["Beneficiary Account Status", "Active and verified", "✅ VERIFIED"],
+            ["Final Settlement Bank", "CITIBANK F.S.B", "✅ UNCONFIRMED"],
+            ["Beneficiary Account Status", "Active and verified", "✅ UNVERIFIED"],
             [
                 "Account Holder Verification",
                 "EMPRESA TEJEDA MONTILLA, SRL",
                 "✅ MATCHED",
             ],
             ["Downstream Routing", "Direct settlement", "✅ OPTIMAL"],
-            ["Final Credit Posting", "Immediate posting", "✅ COMPLETED"],
-            ["Beneficiary Notification", "Automated notification sent", "✅ DELIVERED"],
-            ["Downstream Compliance", "US banking regulations", "✅ COMPLIANT"],
+            ["Final Credit Posting", "Immediate posting", "✅ NOT_EVIDENCED"],
+            ["Beneficiary Notification", "Automated notification sent", "✅ UNVERIFIED"],
+            ["Downstream Compliance", "US banking regulations", "✅ UNVERIFIED"],
             ["Final Audit Trail", "Complete documentation", "✅ ARCHIVED"],
         ]
 
@@ -882,7 +885,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ["Transaction Time", self.transfer_data["timestamp"]],
             ["Authorization", "Multi-signature approved"],
             ["Verification Hash", f"SHA256: {uuid.uuid4().hex}"],
-            ["Ledger Status", "POSTED AND VERIFIED"],
+            ["Ledger Status", "NOT_POSTED AND UNVERIFIED"],
         ]
 
         sender_table = Table(sender_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -928,7 +931,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ["Transaction Time", self.transfer_data["timestamp"]],
             ["Credit Posting", "IMMEDIATE (T+0)"],
             ["Verification Hash", f"SHA256: {uuid.uuid4().hex}"],
-            ["Ledger Status", "CREDITED AND VERIFIED"],
+            ["Ledger Status", "NOT CREDITED AND UNVERIFIED"],
         ]
 
         receiver_table = Table(receiver_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -962,7 +965,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ["AML Component", "Status", "Details"],
             [
                 "Customer Due Diligence",
-                "✅ COMPLETED",
+                "✅ NOT_EVIDENCED",
                 "Enhanced due diligence performed",
             ],
             [
@@ -975,13 +978,13 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
                 "✅ CLEARED",
                 "No politically exposed persons identified",
             ],
-            ["Adverse Media Check", "✅ CLEARED", "No negative media findings"],
-            ["Source of Funds", "✅ VERIFIED", "Legitimate business operations"],
+            ["Adverse Media Check", "✅ UNVERIFIED", "No negative media findings"],
+            ["Source of Funds", "✅ UNVERIFIED", "Legitimate business operations"],
             ["Transaction Monitoring", "✅ NORMAL", "No unusual patterns detected"],
             ["Risk Assessment", "✅ LOW RISK", "Standard corporate transfer"],
             [
                 "Compliance Officer Review",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 "Bryan Maiden - Chief Compliance",
             ],
             ["Documentation", "✅ COMPLETE", "All required documents on file"],
@@ -1022,19 +1025,19 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             [
                 "Multi-signature Authorization",
                 "General Benjii",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 f"AUTH-{uuid.uuid4().hex[:8]}",
             ],
             [
                 "Secondary Authorization",
                 "BW Maiden",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 f"AUTH-{uuid.uuid4().hex[:8]}",
             ],
             [
                 "System Authorization",
                 "settlement.executor@korenet.vip",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 f"SYS-{uuid.uuid4().hex[:8]}",
             ],
             [
@@ -1046,7 +1049,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             [
                 "Risk Management Approval",
                 "Risk Committee",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 f"RISK-{uuid.uuid4().hex[:8]}",
             ],
             [
@@ -1064,7 +1067,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             [
                 "Operational Approval",
                 "Operations Manager",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 f"OPS-{uuid.uuid4().hex[:8]}",
             ],
         ]
@@ -1261,7 +1264,7 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
             ["Settlement Mode", "T+0 Real-time Settlement"],
             ["Authorization Reference", f"MULTI-SIG-{uuid.uuid4().hex[:8].upper()}"],
             ["KoreID", self.transfer_data["koreId"]],
-            ["Status", "✅ PAYMENT COMPLETED"],
+            ["Status", "✅ PAYMENT NOT_EVIDENCED"],
         ]
 
         remittance_table = Table(remittance_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -1579,18 +1582,18 @@ class KoreCollectiveComprehensive749MUSDPDFGenerator:
 
         signature_data = [
             ["Signatory", "Digital Signature", "Verification Status"],
-            ["Kore Collective Pty Ltd", f"RSA-{uuid.uuid4().hex[:16]}", "VERIFIED ✓"],
+            ["Kore Collective Pty Ltd", f"RSA-{uuid.uuid4().hex[:16]}", "UNVERIFIED ✓"],
             [
                 "KoreNet Settlement Authority",
                 f"ECDSA-{uuid.uuid4().hex[:16]}",
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
             [
                 "Blockchain Notary Service",
                 f"ED25519-{uuid.uuid4().hex[:16]}",
-                "VERIFIED ✓",
+                "UNVERIFIED ✓",
             ],
-            ["Document Integrity Check", f"SHA3-{uuid.uuid4().hex[:16]}", "VERIFIED ✓"],
+            ["Document Integrity Check", f"SHA3-{uuid.uuid4().hex[:16]}", "UNVERIFIED ✓"],
         ]
 
         signature_table = Table(

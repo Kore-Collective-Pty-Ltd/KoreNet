@@ -3,7 +3,7 @@ ingressClassName: nginx
 tlsSecretName: wildcardcloudcert-fullchain
 sessionService: ""
 sessionServicePort: 80
-machineAuthUrl: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
+machineAuthUrl: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
 hosts:
   - host: cryptohost.korenet.cloud
     ingressName: korenet-cryptohost

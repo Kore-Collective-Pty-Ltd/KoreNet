@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 Execute $100M USD Force Settlement with MT199 Nudge to BLOCHK Beneficiary
 Force settlement bypassing standard approval workflows with urgent MT199 nudge messaging
@@ -147,7 +148,7 @@ def build_comprehensive_traces():
         "ledger_entries": {
             "debit_entry": f"KoreNet Vault: -${SETTLEMENT_DATA['amount']:,.2f} USD",
             "credit_entry": f"BLOCHK Account: +${SETTLEMENT_DATA['amount']:,.2f} USD",
-            "settlement_status": "FORCE_SETTLEMENT_PROCESSING",
+            "settlement_status": "UNVERIFIED",
         },
         "timestamp": timestamp,
     }

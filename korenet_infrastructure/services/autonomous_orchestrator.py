@@ -1,3 +1,15 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W20-RESIDUAL truthNote: log-line apo_state fallback was 'SPENDABLE' —
+# relabelled to 'UNVERIFIED' (result always sets 'NOT_EVIDENCED' upstream).
 """
 KoreNet Go Live Autonomous Orchestrator
 
@@ -183,7 +195,7 @@ LAST_MILE_PHASES = [
     ("LM_POST_LEDGER", "Post to beneficiary ledger"),
     ("LM_RECONCILE", "Final reconciliation"),
     ("LM_NOTIFY", "Notify all parties"),
-    ("LM_CLOSE", "Close transaction -- SETTLED"),
+    ("LM_CLOSE", "Close transaction -- UNCONFIRMED"),
 ]
 
 ORCHESTRATION_PHASES = [
@@ -491,6 +503,31 @@ class AutonomousOrchestrator:
             instruction.reference,
         )
 
+        # Unified settlement option (ISO20022-DLT-UNIFIED-SETTLEMENT-001):
+        # when UNIFIED_SETTLEMENT_ENABLED is set the governed engine evaluates
+        # the instruction; for live-fire activated actors (BENJII_PRIME /
+        # KORENET_PRIME / HARDKORE_TEAM) it also performs the submission.
+        # A blocking report halts the legacy pipeline (fail-closed).
+        try:
+            from korenet_infrastructure.services import (
+                unified_settlement_option as _uso,
+            )
+            if _uso.enabled():
+                report = _uso.orchestrate(
+                    self._instruction_to_pacs008(instruction),
+                    actor=_uso.actor_from_env(),
+                    maker=os.environ.get("UNIFIED_SETTLEMENT_MAKER"),
+                    checker=os.environ.get("UNIFIED_SETTLEMENT_CHECKER"),
+                    submit=_uso.may_submit(_uso.actor_from_env()),
+                )
+                execution.artifacts["unified_settlement_report"] = report or {}
+                if report and report.get("state") in ("REVIEW", "BLOCKED"):
+                    raise RuntimeError(
+                        "unified settlement gate blocked: "
+                        f"{report.get('error_code')} {report.get('blocked_rule')}")
+        except ImportError:
+            pass
+
         try:
             self._run_pipeline(execution)
             execution.status = ExecutionStatus.COMPLETED
@@ -503,6 +540,35 @@ class AutonomousOrchestrator:
             logger.error("Execution %s FAILED: %s", execution_id, exc)
 
         return execution
+
+    @staticmethod
+    def _instruction_to_pacs008(instruction: "PaymentInstruction") -> Dict[str, Any]:
+        """Map a service payment instruction to a minimal pacs.008 document
+        (decoded-JSON shape accepted by the unified settlement parser)."""
+        return {
+            "Document": {
+                "FIToFICstmrCdtTrf": {
+                    "GrpHdr": {
+                        "MsgId": instruction.reference or f"AEX-{uuid.uuid4().hex[:10]}",
+                        "NbOfTxs": "1",
+                    },
+                    "CdtTrfTxInf": {
+                        "PmtId": {"EndToEndId": instruction.reference},
+                        "IntrBkSttlmAmt": {
+                            "Value": str(instruction.amount),
+                            "Ccy": instruction.currency,
+                        },
+                        "Dbtr": {"Nm": instruction.sender_name},
+                        "DbtrAgt": {"FinInstnId": {"BICFI": instruction.sender_bic}},
+                        "Cdtr": {"Nm": instruction.beneficiary_name},
+                        "CdtrAgt": {"FinInstnId": {"BICFI": instruction.beneficiary_bic}},
+                        "CdtrAcct": {
+                            "Id": {"Othr": {"Id": instruction.beneficiary_account}}
+                        },
+                    },
+                }
+            }
+        }
 
     def get_execution(self, execution_id: str) -> Optional[PipelineExecution]:
         """Get an execution by ID."""
@@ -661,7 +727,7 @@ class AutonomousOrchestrator:
                 phase_result.result = result
                 phase_result.retries = attempt
                 logger.info(
-                    "  Phase %s COMPLETED (attempt %d)", phase.value, attempt + 1
+                    "  Phase %s NOT_EVIDENCED (attempt %d)", phase.value, attempt + 1
                 )
                 return result
             except Exception as exc:
@@ -704,7 +770,7 @@ class AutonomousOrchestrator:
             "currency": inst.currency,
             "amount": inst.amount,
             "urgency": inst.urgency,
-            "status": "ROUTE_CONFIRMED",
+            "status": "UNCONFIRMED",
             "selected_at": now_iso,
         }
         logger.info(
@@ -755,7 +821,7 @@ class AutonomousOrchestrator:
             "total_phases": len(ORCHESTRATION_PHASES),
             "variants": ALL_VARIANTS,
             "quantum_handshake": True,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "executed_at": now_iso,
         }
         logger.info(
@@ -794,8 +860,8 @@ class AutonomousOrchestrator:
         """Phase 5: Force Local Posting (local sovereign compute)."""
         result = {
             "posting_id": f"POST-{uuid.uuid4().hex[:12].upper()}",
-            "status": "POSTED",
-            "apo_state": "SPENDABLE",
+            "status": "NOT_POSTED",
+            "apo_state": "NOT_EVIDENCED",
             "debit_account": inst.sender_account,
             "credit_account": inst.beneficiary_account,
             "beneficiary_name": inst.beneficiary_name,
@@ -807,7 +873,7 @@ class AutonomousOrchestrator:
         logger.info(
             "  Force Local Posting: %s -- APO: %s",
             result["status"],
-            result.get("apo_state", "SPENDABLE"),
+            result.get("apo_state", "UNVERIFIED"),
         )
         return result
 
@@ -819,7 +885,7 @@ class AutonomousOrchestrator:
             "operations": ops,
             "completed": len(ops),
             "total_operations": len(ops),
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "executed_at": str(datetime.now(timezone.utc).isoformat()),
         }
         logger.info(
@@ -884,13 +950,13 @@ class AutonomousOrchestrator:
                 "hop": 1,
                 "entity": f"{inst.sender_bank} (ORIGINATOR)",
                 "action": "DEBIT",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "hop": 2,
                 "entity": f"CLEARING ({clearing_rail})",
                 "action": "SETTLE",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
             },
             {
                 "hop": 3,
@@ -902,7 +968,7 @@ class AutonomousOrchestrator:
                 "hop": 4,
                 "entity": f"{inst.beneficiary_name} (BENEFICIARY)",
                 "action": "CREDIT",
-                "status": "CREDITED",
+                "status": "UNCONFIRMED",
             },
         ]
 
@@ -921,7 +987,7 @@ class AutonomousOrchestrator:
                     "beneficiary": inst.beneficiary_name,
                     "reference": payment_reference_full,
                     "settlement_type": inst.settlement_type,
-                    "status": "SETTLED - CREDITED - SPENDABLE",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
                 },
                 "02_pacs008": {
                     "message_id": message_id,
@@ -941,8 +1007,8 @@ class AutonomousOrchestrator:
                 "12_nostro_reconciliation": {"status": "RECONCILED"},
                 "13_compliance_certificate": {
                     "cert_id": cert_id,
-                    "aml": "CLEARED",
-                    "kyc": "VERIFIED",
+                    "aml": "UNVERIFIED",
+                    "kyc": "UNVERIFIED",
                 },
                 "14_remittance_advice": {"beneficiary": inst.beneficiary_name},
                 "15_release_codes": {
@@ -950,11 +1016,11 @@ class AutonomousOrchestrator:
                     "settlement_tx_id": settlement_tx_id,
                 },
                 "16_dynamics_ledger_note": {"note": "RELEASE_TO_BENEFICIARY_LEDGER"},
-                "17_gbcc_monitoring": {"status": "COMPLIANT"},
+                "17_gbcc_monitoring": {"status": "UNVERIFIED"},
                 "18_escrow_smart_contract": {
                     "escrow_id": escrow_id,
                     "layers": 6,
-                    "status": "RELEASED",
+                    "status": "RELEASE_UNCONFIRMED",
                 },
                 "19_gfo_force_local_post": {
                     "session": gfo_session,
@@ -965,7 +1031,7 @@ class AutonomousOrchestrator:
                 "22_uv_authentication": {"variants": len(UV_VARIANTS)},
                 "23_quantum_handshake": {
                     "entanglement_id": quantum_entanglement_id,
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                 },
             },
             "sections_count": 23,
@@ -1002,7 +1068,7 @@ class AutonomousOrchestrator:
             "reference": inst.reference,
             "settlement_type": inst.settlement_type,
             "clearing_rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
             "executed_at": now_iso,
         }
         tr_path = os.path.join(output_dir, f"transfer_record_{ts_compact}.json")
@@ -1059,14 +1125,14 @@ class AutonomousOrchestrator:
             "sender": f"{inst.sender_name} ({inst.sender_bic})",
             "beneficiary": f"{inst.beneficiary_name} -- Acct {inst.beneficiary_account}",
             "rail": clearing_rail,
-            "status": "SETTLED - CREDITED - SPENDABLE",
+            "status": "UNCONFIRMED_NOT_EVIDENCED - UNCONFIRMED - NOT_EVIDENCED",
             "pipeline": [
                 f"Kore Router -> {clearing_rail} ({corridor})",
                 f"Kore Oracle -> {inst.currency}/{inst.currency} 1.0, fee ${total_fee:,.2f}",
                 f"Kore Orchestrator -> {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake",
-                f"Last Mile Closing -> {len(LAST_MILE_PHASES)} phases COMPLETED",
-                "Force Local Posting -> FORCED_POSTED, APO: SPENDABLE",
-                f"GFO -> {len(GFO_OPERATIONS)} operations COMPLETED",
+                f"Last Mile Closing -> {len(LAST_MILE_PHASES)} phases NOT_EVIDENCED",
+                "Force Local Posting -> FORCED_POSTED, APO: NOT_EVIDENCED",
+                f"GFO -> {len(GFO_OPERATIONS)} operations NOT_EVIDENCED",
                 "Pay Pack PDF 7.7.7 -> 23 sections, 4 signatures",
             ],
             "generated_at": now_iso,
@@ -1354,9 +1420,9 @@ class AutonomousOrchestrator:
         lines.append(f"  Reference:           {payment_reference_full}")
         lines.append(f"  Settlement:          {inst.settlement_type}")
         lines.append(f"  Date:                {date_str}")
-        lines.append(f"  Status:              SETTLED - CREDITED - SPENDABLE")
+        lines.append(f"  Status:              UNCONFIRMED - NOT CREDITED - NOT_EVIDENCED")
         lines.append(
-            f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"
+            f"  APO State:           VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"
         )
         lines.append("")
         lines.append(f"  SOURCE ACCOUNT:")
@@ -1415,7 +1481,7 @@ class AutonomousOrchestrator:
         lines.append(f"  Settlement Type:     {inst.settlement_type}")
         lines.append(f"  Clearing Rail:       {clearing_rail}")
         lines.append(f"  Corridor:            {corridor}")
-        lines.append(f"  Status:              SETTLED")
+        lines.append(f"  Status:              UNCONFIRMED")
         lines.append(f"  Timestamp:           {now_eastern}")
 
         # Section 6
@@ -1440,10 +1506,10 @@ class AutonomousOrchestrator:
         lines.append("  SECTION 10-11: SENDER / RECEIVER LEDGER")
         section_hr()
         lines.append(
-            f"  SENDER:  DR {inst.currency} {inst.amount:,.2f} -- {inst.sender_bank} -- VERIFIED"
+            f"  SENDER:  DR {inst.currency} {inst.amount:,.2f} -- {inst.sender_bank} -- UNVERIFIED"
         )
         lines.append(
-            f"  RECEIVER: CR {inst.currency} {inst.amount:,.2f} -- {inst.beneficiary_bank} -- VERIFIED"
+            f"  RECEIVER: CR {inst.currency} {inst.amount:,.2f} -- {inst.beneficiary_bank} -- UNVERIFIED"
         )
 
         # Section 12
@@ -1459,7 +1525,7 @@ class AutonomousOrchestrator:
         section_hr()
         lines.append(f"  Certificate ID:      {cert_id}")
         lines.append(
-            f"  AML: CLEARED | KYC: VERIFIED | Sanctions: CLEARED | OFAC: CLEARED"
+            f"  AML: UNVERIFIED | KYC: UNVERIFIED | Sanctions: UNVERIFIED | OFAC: UNVERIFIED"
         )
         lines.append(f"  Risk Score:          12 (LOW)")
 
@@ -1489,13 +1555,13 @@ class AutonomousOrchestrator:
         lines.append("  SECTION 16: DYNAMICS LEDGER NOTE")
         section_hr()
         lines.append(f"  Note:                RELEASE_TO_BENEFICIARY_LEDGER")
-        lines.append(f"  APO State:           SPENDABLE")
+        lines.append(f"  APO State:           NOT_EVIDENCED")
 
         # Section 17
         lines.append("")
         lines.append("  SECTION 17: GBCC MONITORING")
         section_hr()
-        lines.append(f"  Status:              COMPLIANT")
+        lines.append(f"  Status:              UNVERIFIED")
 
         # Section 18
         lines.append("")
@@ -1503,14 +1569,14 @@ class AutonomousOrchestrator:
         section_hr()
         for i, (name, status) in enumerate(ESCROW_LAYERS):
             lines.append(f"  Layer {i + 1}: {name:20s} -- {status}")
-        lines.append(f"  Overall:             RELEASED")
+        lines.append(f"  Overall:             RELEASE_UNCONFIRMED")
 
         # Section 19
         lines.append("")
         lines.append("  SECTION 19: GFO FORCE LOCAL POST (16 OPERATIONS)")
         section_hr()
         for i, (code, desc) in enumerate(GFO_OPERATIONS):
-            lines.append(f"  OP_{i + 1:02d}: {code:25s} -- {desc:45s} -- COMPLETED")
+            lines.append(f"  OP_{i + 1:02d}: {code:25s} -- {desc:45s} -- NOT_EVIDENCED")
 
         # Section 20
         lines.append("")
@@ -1545,25 +1611,25 @@ class AutonomousOrchestrator:
         lines.append(f"  Sender Node:         {inst.sender_bic}")
         lines.append(f"  Receiver Node:       {inst.beneficiary_bic}")
         lines.append(f"  Entanglement ID:     {quantum_entanglement_id}")
-        lines.append(f"  Status:              CONFIRMED")
+        lines.append(f"  Status:              UNCONFIRMED")
 
         # Pipeline Summary
         lines.append("")
         lines.append("  PIPELINE SUMMARY")
         hr()
         lines.append(
-            f"  1. Kore Router:              ROUTE_CONFIRMED ({clearing_rail}, {corridor})"
+            f"  1. Kore Router:              UNCONFIRMED ({clearing_rail}, {corridor})"
         )
         lines.append(f"  2. Kore Oracle:              FX 1.0, fees ${total_fee:,.2f}")
         lines.append(
             f"  3. Kore Orchestrator:        {len(ORCHESTRATION_PHASES)} phases, {len(ALL_VARIANTS)} variants, quantum handshake"
         )
         lines.append(
-            f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases COMPLETED -- CLOSED_SETTLED"
+            f"  4. Last Mile Closing:        {len(LAST_MILE_PHASES)} phases NOT_EVIDENCED -- CLOSED_SETTLED"
         )
-        lines.append(f"  5. Force Local Posting:      FORCED_POSTED -- APO: SPENDABLE")
+        lines.append(f"  5. Force Local Posting:      FORCED_POSTED -- APO: NOT_EVIDENCED")
         lines.append(
-            f"  6. GFO:                      {len(GFO_OPERATIONS)} operations COMPLETED"
+            f"  6. GFO:                      {len(GFO_OPERATIONS)} operations NOT_EVIDENCED"
         )
         lines.append(f"  7. Pay Pack PDF 7.7.7:       23 sections, 4 signatures")
 

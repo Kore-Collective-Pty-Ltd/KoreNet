@@ -1,0 +1,39 @@
+{
+  "recon_id": "RECON-1DBC167A562D",
+  "timestamp": "2026-01-07T09:19:28.280978+00:00",
+  "status": "RECONCILED",
+  "recon_type": "FORCED_MANUAL",
+  "ledger_entries": {
+    "source_debit": {
+      "ledger": "KORE_PRIMARY",
+      "account": "KC-ABSA-TREASURY-001",
+      "amount": -100000000.0,
+      "currency": "ZAR"
+    },
+    "beneficiary_credit": {
+      "ledger": "BANK_NOSTRO",
+      "account": "4086335219",
+      "amount": 100000000.0,
+      "currency": "ZAR"
+    }
+  },
+  "lick_signatures": {
+    "standard": "254c90685859311b02a27f51585df1cf1f587833288ad668ccf95b80847cf6ea",
+    "uv": "537215dee07abbc744cc4e8406dae4bbc8180d44d31468e0581f6cd3a7fcb6ee",
+    "omni_view": "5aa73d36841ea006972a6107272e6adac8899c7f24db8fcd629bd865af948029",
+    "omega_celestial_sovereign": "675d05ba5b16fe464ba7b87fe37c93899875b019225aa3a9a4b4d10ffee8b9a6",
+    "omega_ultra_prime_infinity": "2f6a1981ef963be3f4111c4cc0c659096ba2cad2eea930e7a3ba8fb7d514420b",
+    "quantum_global": "1cd6a0121cf6dc575b2fd3eba6aa789e90c656af8f1984769a7477d5534b1c98",
+    "primeval_grandmaster": "0e0f53a3f1a2f753091b93d3ecb14d32016856d762528ffc8aedb36276220df4",
+    "primeval_grandmaster_totality": "8c9b975373e5b4a8a3d1da4887545397b74716ee37d159a360bcf6d17473cb5e",
+    "celestial_sovereign_quantum": "5236ba571959eccc3df580b6e62995a4bd2d7fbc2cbe1e380408013779524255",
+    "genesis": "1d1a8eee30fbd0509509a45a76df41260a37ba2ea268f5e82977463f4ea303b6",
+    "sovereign": "0917cfa7eae40efd47d91b55226e2ba82478060f7a6e8628d360cf7a9df18b7c",
+    "universal": "98328ebf75a601cd1881b195ffd9f7c85a0c4f72948e948dc79166aa6957cbe8"
+  },
+  "api_response": {
+    "status_code": 500,
+    "error": "Expecting value: line 1 column 1 (char 0)",
+    "success": false
+  }
+}

@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 T+0 Universal Settlement with MX Format (ISO 20022 pacs.008) and GBCC Monitoring
 ================================================================================
@@ -578,7 +596,7 @@ class JPMTreasuryMXSettlementWorkflow:
 
         return {
             "settlement_id": f"SETTLE-{settle_id}",
-            "status": "ACSC",  # Accepted Settlement Completed
+            "status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
             "kore_id": kore_id,
             "uetr": uetr,
             "amount": payment["amount"],
@@ -602,7 +620,7 @@ class JPMTreasuryMXSettlementWorkflow:
                     "amount": payment["amount"],
                     "currency": payment["currency"],
                     "beneficiary": payment["beneficiary_name"],
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "target": target,
                     "timestamp": self.timestamp.isoformat(),
                 }
@@ -681,12 +699,12 @@ class JPMTreasuryMXSettlementWorkflow:
             "kore_id": kore_id,
             "uetr": uetr,
             "status": "MONITORING",
-            "apo_status": "SPENDABLE",
-            "ledger_state": {"core_status": "POSTED", "kore_status": "VERIFIED"},
+            "apo_status": "NOT_EVIDENCED",
+            "ledger_state": {"core_status": "NOT_POSTED", "kore_status": "UNVERIFIED"},
             "checks": {
-                "bank_ack_received": True,
+                "bank_ack_received": False,
                 "ledger_posted": True,
-                "funds_available": True,
+                "funds_available": "NOT_EVIDENCED",
                 "compliance_cleared": True,
             },
             "timestamp": self.timestamp.isoformat(),
@@ -705,12 +723,12 @@ class JPMTreasuryMXSettlementWorkflow:
         )
 
         steps = [
-            ("Releasing funds from vault", "COMPLETED"),
-            ("Dissolving vault pairings", "COMPLETED"),
-            ("Syncing with master vault", "COMPLETED"),
-            ("Broadcasting to ULL", "COMPLETED"),
-            ("Reinstating pairing sync", "COMPLETED"),
-            ("Confirming settlement", "COMPLETED"),
+            ("Releasing funds from vault", "NOT_EVIDENCED"),
+            ("Dissolving vault pairings", "NOT_EVIDENCED"),
+            ("Syncing with master vault", "NOT_EVIDENCED"),
+            ("Broadcasting to ULL", "NOT_EVIDENCED"),
+            ("Reinstating pairing sync", "NOT_EVIDENCED"),
+            ("Confirming settlement", "NOT_EVIDENCED"),
         ]
 
         for step_name, status in steps:
@@ -718,7 +736,7 @@ class JPMTreasuryMXSettlementWorkflow:
 
         return {
             "release_id": f"REL-{release_id}",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "steps_completed": len(steps),
             "preserved_accounts": [
                 "INVESTEC-NOSTRO-50023258486",
@@ -793,7 +811,7 @@ class JPMTreasuryMXSettlementWorkflow:
             ["KoreID", result.get("kore_id", "N/A")],
             ["UETR", result.get("uetr", "N/A")],
             ["TRN", result.get("trn", "N/A")],
-            ["Settlement Status", result.get("settlement", {}).get("status", "ACSC")],
+            ["Settlement Status", result.get("settlement", {}).get("status", "UNCONFIRMED_NOT_EVIDENCED")],
             ["Message Format", "ISO 20022 pacs.008.001.08 (MX)"],
             ["Settlement Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Workflow ID", self.workflow_id],
@@ -974,7 +992,7 @@ class JPMTreasuryMXSettlementWorkflow:
             [
                 "L3",
                 "CoreLedger Entry",
-                "POSTED",
+                "NOT_POSTED",
                 self.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             ],
             [
@@ -998,7 +1016,7 @@ class JPMTreasuryMXSettlementWorkflow:
             [
                 "L4",
                 "ULL Sync",
-                "VERIFIED",
+                "UNVERIFIED",
                 self.timestamp.strftime("%Y-%m-%d %H:%M:%S"),
             ],
         ]
@@ -1028,7 +1046,7 @@ class JPMTreasuryMXSettlementWorkflow:
             ["AML Screening", "PASSED", f"AML-{result.get('kore_id', 'N/A')[-8:]}"],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"KYC-{result.get('kore_id', 'N/A')[-8:]}",
             ],
             [
@@ -1036,8 +1054,8 @@ class JPMTreasuryMXSettlementWorkflow:
                 "CLEARED",
                 f"OFAC-{result.get('kore_id', 'N/A')[-8:]}",
             ],
-            ["Source of Funds", "VERIFIED", SOURCE_VAULT],
-            ["Regulatory Compliance", "COMPLIANT", "OCC/FED"],
+            ["Source of Funds", "UNVERIFIED", SOURCE_VAULT],
+            ["Regulatory Compliance", "UNVERIFIED", "OCC/FED"],
         ]
 
         table = Table(compliance_info, colWidths=[150, 100, 250])
@@ -1187,7 +1205,7 @@ class JPMTreasuryMXSettlementWorkflow:
             "gbcc_monitoring": gbcc_monitoring,
             "post_monitoring": post_monitoring,
             "pacs008_path": pacs_path,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1238,7 +1256,7 @@ class JPMTreasuryMXSettlementWorkflow:
                     1 for r in self.payment_results if r["status"] == "SETTLED"
                 ),
                 "total_amount_usd": sum(r["amount"] for r in self.payment_results),
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
             },
         }
 

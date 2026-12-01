@@ -40,6 +40,18 @@ try:  # pragma: no cover - import guard
 except Exception:  # pragma: no cover - import guard
     _SDK_AVAILABLE = False
 
+
+def service_bus_credential() -> Any:
+    """Workload-identity pods also inherit AZURE_CLIENT_SECRET from
+    korenet-secrets; EnvironmentCredential would pair it with the managed
+    identity's client id (AADSTS7000232), so skip it when federated."""
+    return DefaultAzureCredential(
+        exclude_environment_credential=bool(
+            os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        )
+    )
+
+
 try:  # pragma: no cover - import guard
     from config import BANK_ID as _SOURCE_BANK_ID
 
@@ -98,7 +110,7 @@ class EventPublisher:
 
     def _get_client(self) -> Any:
         if self._client is None:  # pragma: no cover - requires live Azure
-            self._client = ServiceBusClient(self._namespace, DefaultAzureCredential())
+            self._client = ServiceBusClient(self._namespace, service_bus_credential())
         return self._client
 
     # -------------------------------------------------------------- publishing

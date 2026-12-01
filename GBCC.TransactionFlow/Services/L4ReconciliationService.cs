@@ -95,6 +95,27 @@ public class L4ReconciliationService : IL4ReconciliationService
                     transaction.BankReference = bankRef;
                     transaction.BankConfirmedAt = DateTime.UtcNow;
 
+                    // TRUTH CONTROL: bank confirmation observed via the Fabric
+                    // Data reconciliation endpoint is recorded as an independent
+                    // RailSettlement evidence fact — L5 settlement-ledger
+                    // promotion requires it. It is never promoted to
+                    // beneficiary credit.
+                    var truthPaymentId = GbccTruthGuards.PaymentIdentityFor(
+                        transaction.KoreId, transaction.TransactionId, transaction.Uetr);
+                    var factResult = await GbccTruthGuards.RecordRailSettlementAsync(
+                        truthPaymentId, transaction.Amount, transaction.Currency,
+                        $"FABRIC-DATA:{transaction.ReceiverBankCode}",
+                        string.IsNullOrWhiteSpace(bankRef)
+                            ? $"gbcc-bank-confirm:{transaction.TransactionId}"
+                            : bankRef,
+                        transaction.TransactionId, transaction.Uetr, ct);
+                    if (!factResult.Accepted)
+                    {
+                        _logger.LogWarning(
+                            "L4-RECONCILIATION: settlement evidence fact rejected for {TransactionId}: {Code} — {Detail}",
+                            transaction.TransactionId, factResult.Code, factResult.Detail);
+                    }
+
                     _logger.LogInformation("L4-RECONCILIATION: {TransactionId} BANK_CONFIRMED (ref: {BankRef})",
                         transaction.TransactionId, bankRef);
                 }

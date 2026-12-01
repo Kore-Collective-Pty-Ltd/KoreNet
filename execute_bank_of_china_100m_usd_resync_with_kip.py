@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute Bank of China 100M USD Payment Resync with KIP Documentation
 Handles Bank of China Hong Kong 100M USD payment with comprehensive KIP reporting
@@ -108,7 +112,7 @@ class BankOfChina100MResyncWithKIP:
             "settlement_type": "T+1",
             "kore_id": kore_id,
             "reference": f"MT103-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"{self.payment_details['description']}\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
+            "remittance_info": f"{self.payment_details['description']}\nKoreID: {kore_id}\nAUTHORIZATION: LICK-UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -152,7 +156,7 @@ class BankOfChina100MResyncWithKIP:
                 "intermediaryBank": self.bank_of_china_config["intermediary_bank"],
                 "intermediarySwift": self.bank_of_china_config["intermediary_swift"],
                 "settlementType": payment_result["settlement"],
-                "status": "COMPLETED" if payment_result["success"] else "FAILED",
+                "status": "NOT_EVIDENCED" if payment_result["success"] else "FAILED",
                 "address": self.bank_of_china_config["address"],
                 "country": self.bank_of_china_config["country"],
             },
@@ -176,7 +180,7 @@ class BankOfChina100MResyncWithKIP:
                 "vault_evidence": {
                     "source_vault": "KV-MASTER-EUR-500B",
                     "vault_operation": "DRAWDOWN",
-                    "authorization_level": "LICK-APPROVED",
+                    "authorization_level": "LICK-UNVERIFIED",
                     "compliance_checks": ["AML", "KYC", "SANCTIONS"],
                     "audit_trail": "COMPLETE",
                 },
@@ -205,18 +209,18 @@ class BankOfChina100MResyncWithKIP:
             },
             "complianceCertification": {
                 "regulatoryFramework": "HONG_KONG_MONETARY_AUTHORITY",
-                "authorization": "LICK-APPROVED",
+                "authorization": "LICK-UNVERIFIED",
                 "approvedBy": ["General Benjii", "BW Maiden"],
                 "complianceStatus": "FULLY_COMPLIANT",
                 "riskAssessment": "LOW_RISK",
-                "settlementFinality": "IRREVOCABLE",
-                "amlStatus": "CLEARED",
+                "settlementFinality": "UNVERIFIED",
+                "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
             },
             "digitalSignatures": [
                 f"KIP-SIG-{payment_result['kore_id']}-{hex(int(time.time()))[-8:].upper()}",
                 f"TIMESTAMP-SIG-{datetime.now(timezone.utc).isoformat()}",
-                f"VERIFICATION-HASH-SHA256-{payment_result['kore_id']}-VERIFIED",
+                f"VERIFICATION-HASH-SHA256-{payment_result['kore_id']}-UNVERIFIED",
             ],
             "releaseNotes": [
                 f"Bank of China Hong Kong 100M USD institutional transfer executed successfully",
@@ -257,7 +261,7 @@ class BankOfChina100MResyncWithKIP:
                 "swift_code": self.bank_of_china_config["swift_code"],
                 "payment_result": payment_result,
                 "kip_file_generated": kip_file,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
                 "settlement_type": "T+1_STANDARD",
             }
         }

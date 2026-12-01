@@ -9,29 +9,106 @@ namespace KoreOps.PNR.Module.Services;
 public interface IPnrExecutionGateService
 {
     PnrExecutionGateResult Evaluate(PnrDomain domain, bool hasExplicitApproval, bool hasVerification = false);
-    PnrGoLiveStatus GetStatus();
+    Task<PnrGoLiveStatus> GetStatusAsync(CancellationToken ct = default);
 }
 
 public sealed class PnrExecutionGateService : IPnrExecutionGateService
 {
     private readonly IPnrGoLiveStateStore _state;
     private readonly IConfiguration _configuration;
+    private readonly IPnrCrmGoLiveAnchoringClient? _crm;
+    private readonly IPnrShadowAttestationValidator? _shadowValidator;
+    private readonly IPnrOracleProofSource? _oracleProof;
 
-    public PnrExecutionGateService(IPnrGoLiveStateStore state, IConfiguration configuration)
+    public PnrExecutionGateService(
+        IPnrGoLiveStateStore state,
+        IConfiguration configuration,
+        IPnrCrmGoLiveAnchoringClient? crm = null,
+        IPnrShadowAttestationValidator? shadowValidator = null,
+        IPnrOracleProofSource? oracleProof = null)
     {
         _state = state;
         _configuration = configuration;
+        _crm = crm;
+        _shadowValidator = shadowValidator;
+        _oracleProof = oracleProof;
     }
 
-    public PnrGoLiveStatus GetStatus() => new()
+    public async Task<PnrGoLiveStatus> GetStatusAsync(CancellationToken ct = default)
     {
-        State = _state.IsGoLiveArmed ? PnrGoLiveState.Armed : PnrGoLiveState.NotArmed,
-        ArmedAtUtc = _state.GoLiveArmedAtUtc,
-        ArmedBy = _state.GoLiveArmedBy,
-        KillSwitchArmed = _state.IsKillSwitchArmed,
-        KillSwitchArmedAtUtc = _state.KillSwitchArmedAtUtc,
-        AuthoritativeTopics = PnrTopicRegistry.AllTopics
-    };
+        var crmAnchored = false;
+        string? crmStatus = null;
+        DateTime? crmAnchoredAt = null;
+
+        if (_crm is { IsConfigured: true })
+        {
+            var anchored = await _crm.GetStatusAsync(ct);
+            if (anchored is not null)
+            {
+                crmStatus = anchored.Status;
+                crmAnchoredAt = anchored.UpdatedAtUtc;
+                crmAnchored = IsCrmStatusConsistent(anchored.Status);
+            }
+        }
+
+        var shadowValid = false;
+        IReadOnlyList<string> shadowFailures = Array.Empty<string>();
+        if (_shadowValidator is not null)
+        {
+            var shadow = await _shadowValidator.ValidateAsync(ct);
+            shadowValid = shadow.IsValid;
+            shadowFailures = shadow.Failures;
+        }
+
+        var oracleAttached = false;
+        string? oracleDetail = null;
+        if (_oracleProof is not null)
+        {
+            var proof = await _oracleProof.GetStatusAsync(ct);
+            oracleAttached = proof.ProofAttached;
+            oracleDetail = proof.Detail;
+        }
+
+        return new PnrGoLiveStatus
+        {
+            State = _state.IsGoLiveArmed ? PnrGoLiveState.Armed : PnrGoLiveState.NotArmed,
+            ArmedAtUtc = _state.GoLiveArmedAtUtc,
+            ArmedBy = _state.GoLiveArmedBy,
+            KillSwitchArmed = _state.IsKillSwitchArmed,
+            KillSwitchArmedAtUtc = _state.KillSwitchArmedAtUtc,
+            AuthoritativeTopics = PnrTopicRegistry.AllTopics,
+            CrmAnchored = crmAnchored,
+            CrmAnchoredStatus = crmStatus,
+            CrmAnchoredAtUtc = crmAnchoredAt,
+            OracleProofAttached = oracleAttached,
+            OracleProofDetail = oracleDetail,
+            ShadowAttestationValid = shadowValid,
+            ShadowAttestationFailures = shadowFailures
+        };
+    }
+
+    /// <summary>
+    /// CRM anchor is consistent when the recorded CRM status matches the live
+    /// PNR latch: ARMED while armed, KILL_SWITCHED while the kill-switch is
+    /// armed, and a cleared state (DISARMED/REVOKED/KILL_REVOKED) otherwise.
+    /// Any other value means CRM and PNR disagree — fail closed.
+    /// </summary>
+    private bool IsCrmStatusConsistent(string crmStatus)
+    {
+        if (_state.IsKillSwitchArmed)
+        {
+            return string.Equals(crmStatus, "KILL_SWITCHED", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (_state.IsGoLiveArmed)
+        {
+            return string.Equals(crmStatus, "ARMED", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return crmStatus.Equals("DISARMED", StringComparison.OrdinalIgnoreCase)
+            || crmStatus.Equals("REVOKED", StringComparison.OrdinalIgnoreCase)
+            || crmStatus.Equals("KILL_REVOKED", StringComparison.OrdinalIgnoreCase);
+    }
 
     public PnrExecutionGateResult Evaluate(PnrDomain domain, bool hasExplicitApproval, bool hasVerification = false)
     {

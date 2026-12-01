@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using System.Text;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 
 namespace Sentinel.Core.Services;
 
@@ -20,9 +20,9 @@ public interface IApiKeyManagementService
 public class ApiKeyManagementService : IApiKeyManagementService
 {
     private readonly ILogger<ApiKeyManagementService> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
 
-    public ApiKeyManagementService(ILogger<ApiKeyManagementService> logger, SentinelDbContext dbContext)
+    public ApiKeyManagementService(ILogger<ApiKeyManagementService> logger, FabricDbContext dbContext)
     {
         _logger = logger;
         _dbContext = dbContext;
@@ -43,7 +43,7 @@ public class ApiKeyManagementService : IApiKeyManagementService
             ExpiresAt = DateTime.UtcNow.AddYears(1)
         };
 
-        _dbContext.ApiKeys.Add(apiKey);
+        _dbContext.SentinelCoreApiKeys.Add(apiKey);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation("Created API key {Name} for module {Module}", name, module);
@@ -69,7 +69,7 @@ public class ApiKeyManagementService : IApiKeyManagementService
     public async Task<bool> ValidateApiKey(string keyValue, string module, string permission)
     {
         var keyHash = HashApiKey(keyValue);
-        var apiKey = await _dbContext.ApiKeys
+        var apiKey = await _dbContext.SentinelCoreApiKeys
             .FirstOrDefaultAsync(k => k.KeyHash == keyHash && k.Module == module && k.IsActive);
 
         if (apiKey == null || (apiKey.ExpiresAt.HasValue && apiKey.ExpiresAt < DateTime.UtcNow))
@@ -80,14 +80,14 @@ public class ApiKeyManagementService : IApiKeyManagementService
 
     public async Task<List<ApiKey>> GetApiKeysForModule(string module)
     {
-        return await _dbContext.ApiKeys
+        return await _dbContext.SentinelCoreApiKeys
             .Where(k => k.Module == module && k.IsActive)
             .ToListAsync();
     }
 
     public async Task<bool> RevokeApiKey(Guid keyId)
     {
-        var apiKey = await _dbContext.ApiKeys.FindAsync(keyId);
+        var apiKey = await _dbContext.SentinelCoreApiKeys.FindAsync(keyId);
         if (apiKey != null)
         {
             apiKey.IsActive = false;
@@ -99,7 +99,7 @@ public class ApiKeyManagementService : IApiKeyManagementService
 
     public async Task<bool> RotateApiKey(Guid keyId)
     {
-        var apiKey = await _dbContext.ApiKeys.FindAsync(keyId);
+        var apiKey = await _dbContext.SentinelCoreApiKeys.FindAsync(keyId);
         if (apiKey != null)
         {
             var newKeyValue = GenerateApiKey();

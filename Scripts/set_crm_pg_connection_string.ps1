@@ -10,9 +10,6 @@
 .EXAMPLE
   .\Scripts\set_crm_pg_connection_string.ps1
 #>
-
-# RETIRED (PostgreSQL): pre-consolidation ops tool. KoreNetProd (Azure SQL) is authoritative.
-throw "RETIRED: PostgreSQL-era tool - provenance only, cannot run."
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 

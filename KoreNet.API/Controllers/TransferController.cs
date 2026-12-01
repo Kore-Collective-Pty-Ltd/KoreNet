@@ -135,7 +135,7 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("OVEX Bitcoin purchase request: {Amount} BTC from vault {VaultId}", 
+                _logger.LogInformation("OVEX Bitcoin purchase request: {Amount} BTC from vault {VaultId}",
                     request.Amount, request.VaultId);
 
                 var result = await _ovexBitcoinService.PurchaseBitcoinAsync(
@@ -588,7 +588,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             return Ok(new
             {
                 message = "JWT authentication working",
@@ -1026,7 +1026,7 @@ namespace KoreNet.API.Controllers
                     priority = request.Priority
                 });
 
-                var isSuperadmin = User.IsInRole("superadmin") || 
+                var isSuperadmin = User.IsInRole("superadmin") ||
                                    User.HasClaim("role", "superadmin") ||
                                    User.Claims.Any(c => c.Type == "roles" && c.Value.Contains("superadmin"));
 
@@ -1665,7 +1665,7 @@ namespace KoreNet.API.Controllers
                 });
 
                 var certificateService = HttpContext.RequestServices.GetRequiredService<ICallableBondCertificateService>();
-                
+
                 var lloydsMarkdown = await certificateService.GenerateLWDixonFormatCertificateAsync(
                     bondId,
                     450000000m,
@@ -1690,7 +1690,7 @@ namespace KoreNet.API.Controllers
 
                 var lloydsFileName = $"callable-bond-certificate-dixon-bloemendal-lloyds-{bondId[..8]}.md";
                 var certificateFileName = $"callable-bond-certificate-dixon-bloemendal-{bondId[..8]}.md";
-                
+
                 await System.IO.File.WriteAllTextAsync(lloydsFileName, lloydsMarkdown);
                 await System.IO.File.WriteAllTextAsync(certificateFileName, certificateMarkdown);
 
@@ -1749,7 +1749,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 var result = await _transferHandler.ProcessVaultTransferAsync(
@@ -1859,7 +1859,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 if (request.Amount < 150000000m)
@@ -2183,7 +2183,7 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow
                 });
             }
-            
+
             try
             {
                 var bankTransferRequest = new VaultToBankTransferRequest
@@ -5783,7 +5783,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// Authenticate with all LICK and UV variants for a payload
         /// </summary>
-    
+
 
         /// <summary>
         /// Health.

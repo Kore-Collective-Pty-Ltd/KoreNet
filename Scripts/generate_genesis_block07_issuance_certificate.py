@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Genesis Block 07 — issuance certificate.
 
 Renders a single-page certificate of issuance:
@@ -168,7 +173,7 @@ def build(path: Path) -> str:
     yy = _kv(c, "M1 ceremony burn", f"{BURN['amount']}  ->  {BURN['destination']}  (block 12, receipt 0x1)", 58, yy)
     yy = _kv(c, "burn tx", "0x31876c9e97302007454912f59e4bcb30e457c1faa5f64c5f4fab56b27aefc1f9", 58, yy)
     yy = _kv(c, "ledger anchor", f"{FACTS['anchor_table']}  seq {FACTS['anchor_sequence']}  id {FACTS['anchor_id']}", 58, yy)
-    _kv(c, "CSRB disbursement", "EXECUTED 2026-10-05 - 233/242 allocations posted (RB-CSRB-DISBURSEMENT-001)", 58, yy)
+    _kv(c, "CSRB disbursement", "UNVERIFIED 2026-10-05 - 233/242 allocations posted (RB-CSRB-DISBURSEMENT-001)", 58, yy)
     y -= 130
 
     # attestation + signatures

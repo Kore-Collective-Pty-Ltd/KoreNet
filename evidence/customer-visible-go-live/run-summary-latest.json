@@ -72,11 +72,11 @@
   "settlements": {
     "sealedPath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\customer-visible-go-live\\settlement-verification-v1.json",
     "registryCount": 251,
-    "spendableCount": 251,
+    "spendableCount": 0,
     "withCustomerIdCount": 0,
     "emergencyPayroll": {
       "employeeCount": 232,
-      "settledCount": 232,
+      "settledCount": 0,
       "runbookId": "EPR-RB-20260607211128-BCB3D24B"
     }
   },
@@ -234,8 +234,8 @@
         "body": {
           "visible": true,
           "modes": 12,
-          "apoState": "SPENDABLE",
-          "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+          "apoState": "NOT_EVIDENCED",
+          "pipeline": "NOT_EVIDENCED",
           "systemHealth": "OPERATIONAL",
           "service": "BankDocumentation",
           "sovereignMode": "ETERNAL_GODMODE",
@@ -448,12 +448,12 @@
               "currency": "USD",
               "beneficiary": "Media Law Group IOLTA",
               "bank": "Bank of America N.A.",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "FDW-20260318-CF19",
               "settlement_time": "2026-03-18T13:39:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "14012602/be53e0a2-3ec8-fd45-e232-8a10df600208",
@@ -463,12 +463,12 @@
               "currency": "USD",
               "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
               "bank": "Column National Association / Wise",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PAY-20260114-9DE0",
               "settlement_time": "2026-01-14T11:04:39Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-04022620/1dda-b248-bd29-472e",
@@ -477,12 +477,12 @@
               "currency": "GBP",
               "beneficiary": "Zaheer Mohammed Sheikh",
               "bank": "Wise",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ZAHEER-50K-GBP",
               "settlement_time": "2026-02-04T00:00:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-20022602/52B1-7542",
@@ -492,12 +492,12 @@
               "currency": "EUR",
               "beneficiary": "Zaheer Sheik",
               "bank": "Barclays",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "GREEXEC-BARC-007",
               "settlement_time": "2026-02-20T11:18:06Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-20022602/58AB-5E5F",
@@ -507,12 +507,12 @@
               "currency": "GBP",
               "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
               "bank": "Wise Payments Limited",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "GREEXEC-CHAS-029",
               "settlement_time": "2026-02-20T11:19:12Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-20022602/7E47-D471",
@@ -522,12 +522,12 @@
               "currency": "GBP",
               "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
               "bank": "Wise Payments Limited",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "GREEXEC-CHAS-029",
               "settlement_time": "2026-02-20T11:19:12Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-20022602/A943-4D61",
@@ -537,12 +537,12 @@
               "currency": "GBP",
               "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
               "bank": "Wise Payments Limited",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "GREEXEC-CHAS-029",
               "settlement_time": "2026-02-20T11:19:12Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-20022602/3CE6-66E7",
@@ -552,12 +552,12 @@
               "currency": "GBP",
               "beneficiary": "BLACKSTONE UK INVESTMENTS LIMITED",
               "bank": "Wise Payments Limited",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "GREEXEC-CHAS-030",
               "settlement_time": "2026-02-20T11:19:13Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORE-TXN-C017DBE2-E64C",
@@ -567,12 +567,12 @@
               "currency": "ZAR",
               "beneficiary": "KORE COLLECTIVE PTY LTD",
               "bank": "First National Bank",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "LBT-20260601-29900000",
               "settlement_time": "2026-06-13T13:21:09Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "MX-20260126-8000",
@@ -582,12 +582,12 @@
               "currency": "ZAR",
               "beneficiary": "BW Maiden",
               "bank": "First National Bank",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "INSTR-CAPITEC-FNB-80K-20260126",
               "settlement_time": "2026-01-26T00:00:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORENET-R4B-BWMAIDEN-FNB",
@@ -597,12 +597,12 @@
               "currency": "ZAR",
               "beneficiary": "BW Maiden",
               "bank": "First National Bank",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "KORENET-R4B-BWMAIDEN-FNB",
               "settlement_time": "2026-06-11T02:38:51Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORENET-R4B-KORECHAIN-FNB",
@@ -612,12 +612,12 @@
               "currency": "ZAR",
               "beneficiary": "Kore Chain Pty Ltd",
               "bank": "First National Bank",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "KORENET-R4B-KORECHAIN-FNB",
               "settlement_time": "2026-06-11T02:38:51Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORENET-LARA-BOA-IOLTA",
@@ -627,12 +627,12 @@
               "currency": "USD",
               "beneficiary": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
               "bank": "Bank of America",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "KORENET-LARA-BOA-IOLTA",
               "settlement_time": "2026-06-11T00:56:58Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORENET-LARA-BOA-3.5M",
@@ -642,12 +642,12 @@
               "currency": "USD",
               "beneficiary": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
               "bank": "Bank of America",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "KORENET-LARA-BOA-3.5M",
               "settlement_time": "2026-06-11T00:56:58Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "KORENET-LARA-BOA-5M",
@@ -657,12 +657,12 @@
               "currency": "USD",
               "beneficiary": "Media Law Group IOLTA - Laura Ann Lavi, Esq.",
               "bank": "Bank of America",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "KORENET-LARA-BOA-5M",
               "settlement_time": "2026-06-11T00:56:58Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-RB-20260607211128-BCB3D24B-KORECHAIN",
@@ -672,12 +672,12 @@
               "currency": "ZAR",
               "beneficiary": "KoreChain Payroll Anchor (EPR Batch)",
               "bank": "KoreChain / FNB Corridor",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "0x2e2042a76e4010a142b4372f39606098c3bd153711b9e031e4f5fe47a3f65fe3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-001",
@@ -687,12 +687,12 @@
               "currency": "ZAR",
               "beneficiary": "Bryan Wayne Maiden",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-001",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-002",
@@ -702,12 +702,12 @@
               "currency": "ZAR",
               "beneficiary": "David Andrew Ford",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-002",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-003",
@@ -717,12 +717,12 @@
               "currency": "GBP",
               "beneficiary": "Zaheer Mohammed Sheikh",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "c75ee613-98a0-4925-bd27-843bfb1852b9",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-004",
@@ -732,12 +732,12 @@
               "currency": "USD",
               "beneficiary": "Lara Lavi",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "738a5696-e4ab-403e-89cd-48fb3464adf2",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-005",
@@ -747,12 +747,12 @@
               "currency": "GBP",
               "beneficiary": "Guy R Vandal",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "c967521b-345e-4696-9e8f-3ff70c98bf83",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-006",
@@ -762,12 +762,12 @@
               "currency": "ZAR",
               "beneficiary": "Thabiso Morrison Mokoena",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-006",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-007",
@@ -777,12 +777,12 @@
               "currency": "ZAR",
               "beneficiary": "Brett Riley",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-007",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-008",
@@ -792,12 +792,12 @@
               "currency": "USD",
               "beneficiary": "Millicent E Bozeman",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "5e394960-4b73-47fc-a341-423d6350f13c",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-009",
@@ -807,12 +807,12 @@
               "currency": "ZAR",
               "beneficiary": "Etienne Dundee Walters-Du Plooy",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-009",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-010",
@@ -822,12 +822,12 @@
               "currency": "USD",
               "beneficiary": "Robert Duran",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "c521c943-8633-4b2a-927b-23ccf3261904",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-011",
@@ -837,12 +837,12 @@
               "currency": "USD",
               "beneficiary": "Albert P Vandal",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "1a280902-d811-4936-ad4a-e90d3981aeef",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-012",
@@ -852,12 +852,12 @@
               "currency": "USD",
               "beneficiary": "Robert Terhune III",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "521f83d5-e0a0-4e92-bfcd-3b17d51fca10",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-013",
@@ -867,12 +867,12 @@
               "currency": "USD",
               "beneficiary": "Sarah Thompson",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "3f1a02ce-9776-4f7c-a00e-eb94d06110d2",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-014",
@@ -882,12 +882,12 @@
               "currency": "USD",
               "beneficiary": "Kris William Barrett",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "10a9e337-b961-4a9f-a123-6fb28fb555a1",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-015",
@@ -897,12 +897,12 @@
               "currency": "USD",
               "beneficiary": "Michael Joseph Iuliuicci",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "33eadedb-bcde-4630-98ab-e7c5571e66b0",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-106523",
@@ -912,12 +912,12 @@
               "currency": "ZAR",
               "beneficiary": "Shani Naidoo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-106523",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-110028",
@@ -927,12 +927,12 @@
               "currency": "ZAR",
               "beneficiary": "Deon Nico Strydom",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-110028",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-110513",
@@ -942,12 +942,12 @@
               "currency": "ZAR",
               "beneficiary": "Daniel Venges",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-110513",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-117433",
@@ -957,12 +957,12 @@
               "currency": "ZAR",
               "beneficiary": "Leon Perumal",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-117433",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-118522",
@@ -972,12 +972,12 @@
               "currency": "ZAR",
               "beneficiary": "Mncedisi Mlilo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-118522",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-120789",
@@ -987,12 +987,12 @@
               "currency": "USD",
               "beneficiary": "Michael Strasser",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b2d701df-8b9b-4518-8977-9a295a5cbd20",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-128622",
@@ -1002,12 +1002,12 @@
               "currency": "ZAR",
               "beneficiary": "Ernest Saunders",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-128622",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-130308",
@@ -1017,12 +1017,12 @@
               "currency": "ZAR",
               "beneficiary": "E Silosky",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-130308",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-130602",
@@ -1032,12 +1032,12 @@
               "currency": "ZAR",
               "beneficiary": "Erwin Da Gama",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-130602",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-132681",
@@ -1047,12 +1047,12 @@
               "currency": "ZAR",
               "beneficiary": "Mfundo Nela",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-132681",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-143105",
@@ -1062,12 +1062,12 @@
               "currency": "ZAR",
               "beneficiary": "Moegammad Zieyaad Hattas",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-143105",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-145062",
@@ -1077,12 +1077,12 @@
               "currency": "ZAR",
               "beneficiary": "Eric Xander Striger",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-145062",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-159104",
@@ -1092,12 +1092,12 @@
               "currency": "ZAR",
               "beneficiary": "Monyameli Mosoeu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-159104",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-160975",
@@ -1107,12 +1107,12 @@
               "currency": "EUR",
               "beneficiary": "Wouterus Wilhelmus Maria van den Bedem",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "a0cef468-6feb-4fc6-b81f-016afed590c3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-161767",
@@ -1122,12 +1122,12 @@
               "currency": "ZAR",
               "beneficiary": "Willem Adriaan Bezuidenhout",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-161767",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163536",
@@ -1137,12 +1137,12 @@
               "currency": "GBP",
               "beneficiary": "Wafa Iqbal",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "6fd6fe8b-3935-45fa-94fd-fc2c83b00737",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-163941",
@@ -1152,12 +1152,12 @@
               "currency": "EUR",
               "beneficiary": "Luke Maiden",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d0df40e5-958b-43e5-906d-ece2459f8cda",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-170543",
@@ -1167,12 +1167,12 @@
               "currency": "ZAR",
               "beneficiary": "Evelyn Nompumelelo Kunene",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-170543",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-179450",
@@ -1182,12 +1182,12 @@
               "currency": "ZAR",
               "beneficiary": "Mthunzi Zazu Mthimkhulu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-179450",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-180054",
@@ -1197,12 +1197,12 @@
               "currency": "ZAR",
               "beneficiary": "Odwa Oscar Gxumisa",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-180054",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-181911",
@@ -1212,12 +1212,12 @@
               "currency": "CAD",
               "beneficiary": "Kathleen-Ann Mariano",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4ff947c6-6395-4dfa-996b-953aaf895afc",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-185581",
@@ -1227,12 +1227,12 @@
               "currency": "ZAR",
               "beneficiary": "Jonathan Mduduzi Gumbi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-185581",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-190564",
@@ -1242,12 +1242,12 @@
               "currency": "ZAR",
               "beneficiary": "Wakhe Mahamba",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-190564",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-191538",
@@ -1257,12 +1257,12 @@
               "currency": "USD",
               "beneficiary": "Millicent Eason Bozeman",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "a4121132-4ae6-4a8b-b5b3-f0b5ff15d3a0",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-199932",
@@ -1272,12 +1272,12 @@
               "currency": "ZAR",
               "beneficiary": "HKK Nkuna",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-199932",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-201436",
@@ -1287,12 +1287,12 @@
               "currency": "ZAR",
               "beneficiary": "Simphwevi Vilakazi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-201436",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-204929",
@@ -1302,12 +1302,12 @@
               "currency": "ZAR",
               "beneficiary": "KMS Mogomotsi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-204929",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-206049",
@@ -1317,12 +1317,12 @@
               "currency": "ZAR",
               "beneficiary": "Jabulani J Dhludhlu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-206049",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-206771",
@@ -1332,12 +1332,12 @@
               "currency": "ZAR",
               "beneficiary": "Dominique Bester",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-206771",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-209706",
@@ -1347,12 +1347,12 @@
               "currency": "USD",
               "beneficiary": "Andrea Marie Rahme",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b5a8f84a-14ef-4e4e-a0b3-19580aebabfb",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-217511",
@@ -1362,12 +1362,12 @@
               "currency": "ZAR",
               "beneficiary": "Nomfefe Zintle Mokoena",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-217511",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-225297",
@@ -1377,12 +1377,12 @@
               "currency": "ZAR",
               "beneficiary": "Pule Mokoena",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-225297",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-231181",
@@ -1392,12 +1392,12 @@
               "currency": "ZAR",
               "beneficiary": "Promise Ncube",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-231181",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-236355",
@@ -1407,12 +1407,12 @@
               "currency": "ZAR",
               "beneficiary": "Rueben Martin",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-236355",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-237221",
@@ -1422,12 +1422,12 @@
               "currency": "GBP",
               "beneficiary": "Zia  Mohammed Sheik",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4a29c903-cc98-40c6-978e-ed17a17611b2",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-238490",
@@ -1437,12 +1437,12 @@
               "currency": "ZAR",
               "beneficiary": "Princess Majali",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-238490",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-243160",
@@ -1452,12 +1452,12 @@
               "currency": "USD",
               "beneficiary": "Tiffani Terhune",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "668c282f-0018-4160-b7b8-a98f57c49e31",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-244653",
@@ -1467,12 +1467,12 @@
               "currency": "GBP",
               "beneficiary": "Roma Charline James",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "019bb691-bed9-4ea8-a114-e9fc4fb1ac17",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-258069",
@@ -1482,12 +1482,12 @@
               "currency": "ZAR",
               "beneficiary": "Hlanganisile A Ngwenya",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-258069",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-264795",
@@ -1497,12 +1497,12 @@
               "currency": "ZAR",
               "beneficiary": "JM Wilken",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-264795",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-267344",
@@ -1512,12 +1512,12 @@
               "currency": "ZAR",
               "beneficiary": "Nthabiseng D Mashego",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-267344",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-268769",
@@ -1527,12 +1527,12 @@
               "currency": "ZAR",
               "beneficiary": "Shela FM Moyo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-268769",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-276770",
@@ -1542,12 +1542,12 @@
               "currency": "USD",
               "beneficiary": "Linh Pham",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4df1ccdb-052d-45db-aefb-75dcf9d436e3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-279075",
@@ -1557,12 +1557,12 @@
               "currency": "USD",
               "beneficiary": "Manuel Portes Medina",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "599d2a51-775d-4069-893f-a09069dc5b16",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-282783",
@@ -1572,12 +1572,12 @@
               "currency": "ZAR",
               "beneficiary": "Eugene Joubert",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-282783",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-284096",
@@ -1587,12 +1587,12 @@
               "currency": "ZAR",
               "beneficiary": "Bhekithemba Cele",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-284096",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-290085",
@@ -1602,12 +1602,12 @@
               "currency": "ZAR",
               "beneficiary": "Solomon Kofi Nimako",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-290085",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-291442",
@@ -1617,12 +1617,12 @@
               "currency": "ZAR",
               "beneficiary": "Connor Ford",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-291442",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-299451",
@@ -1632,12 +1632,12 @@
               "currency": "ZAR",
               "beneficiary": "Lucas Ebersohn",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-299451",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-308736",
@@ -1647,12 +1647,12 @@
               "currency": "USD",
               "beneficiary": "Jesse Brookes",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "95ca683a-885c-4b30-86c2-f896b9f61619",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-308924",
@@ -1662,12 +1662,12 @@
               "currency": "EUR",
               "beneficiary": "Christopher Smith",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b51b9005-f156-486c-af0c-8fd193b17dab",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-310525",
@@ -1677,12 +1677,12 @@
               "currency": "USD",
               "beneficiary": "Micheal Ma",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "402f6ccf-1bab-4987-bb66-1487b4329ea6",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-311256",
@@ -1692,12 +1692,12 @@
               "currency": "USD",
               "beneficiary": "Quyen Huynh",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "0b902546-c15e-457c-b030-1d5c507053f4",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-311660",
@@ -1707,12 +1707,12 @@
               "currency": "ZAR",
               "beneficiary": "Johan Nicolaas Bouwer",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-311660",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-314663",
@@ -1722,12 +1722,12 @@
               "currency": "ZAR",
               "beneficiary": "Shaheed Desai",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-314663",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-321908",
@@ -1737,12 +1737,12 @@
               "currency": "ZAR",
               "beneficiary": "AJC Wilken",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-321908",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-322473",
@@ -1752,12 +1752,12 @@
               "currency": "ZAR",
               "beneficiary": "Anastasia Alexander",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-322473",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-328366",
@@ -1767,12 +1767,12 @@
               "currency": "ZAR",
               "beneficiary": "Corne Van Tonder",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-328366",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-332930",
@@ -1782,12 +1782,12 @@
               "currency": "EUR",
               "beneficiary": "Erica Swart",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "14663cf3-652b-453b-b737-71eed2053b98",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-333910",
@@ -1797,12 +1797,12 @@
               "currency": "ZAR",
               "beneficiary": "Mounkala Nkatansi Las Rudolph Steiner",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-333910",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-334202",
@@ -1812,12 +1812,12 @@
               "currency": "ZAR",
               "beneficiary": "Jan Hendrik Wilken",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-334202",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-335703",
@@ -1827,12 +1827,12 @@
               "currency": "ZAR",
               "beneficiary": "Francois Kotze",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-335703",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-340196",
@@ -1842,12 +1842,12 @@
               "currency": "ZAR",
               "beneficiary": "Maxmillian HA Van Wyk",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-340196",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-355287",
@@ -1857,12 +1857,12 @@
               "currency": "USD",
               "beneficiary": "Jonathan Adam",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ed101d40-6d54-4a27-9ff1-ef2df156cb0a",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-366705",
@@ -1872,12 +1872,12 @@
               "currency": "USD",
               "beneficiary": "Guy Vandal",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d151e09f-b85a-4793-bca3-0f9b8094244e",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-374197",
@@ -1887,12 +1887,12 @@
               "currency": "ZAR",
               "beneficiary": "Moeketsi Valashiya",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-374197",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-381933",
@@ -1902,12 +1902,12 @@
               "currency": "USD",
               "beneficiary": "John A. Goldring",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "68920504-5c50-46b4-9b92-c235902d4633",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-382517",
@@ -1917,12 +1917,12 @@
               "currency": "ZAR",
               "beneficiary": "Jody Bloch",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-382517",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-386428",
@@ -1932,12 +1932,12 @@
               "currency": "ZAR",
               "beneficiary": "Jerome Van Der Byl",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-386428",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-387406",
@@ -1947,12 +1947,12 @@
               "currency": "ZAR",
               "beneficiary": "Antonio M F Dos Santos",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-387406",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-388448",
@@ -1962,12 +1962,12 @@
               "currency": "ZAR",
               "beneficiary": "Oath Bonkolo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-388448",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-388952",
@@ -1977,12 +1977,12 @@
               "currency": "USD",
               "beneficiary": "Robert Beringer",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d9cdf570-6a5b-40db-b820-33388b811629",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-396062",
@@ -1992,12 +1992,12 @@
               "currency": "USD",
               "beneficiary": "Silumko Bushula",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "86828acd-9b9d-4da0-b1eb-8cd8db313cee",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-396879",
@@ -2007,12 +2007,12 @@
               "currency": "ZAR",
               "beneficiary": "LMA Badenhorst",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-396879",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-398832",
@@ -2022,12 +2022,12 @@
               "currency": "ZAR",
               "beneficiary": "Jemayne Andrews",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-398832",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-406077",
@@ -2037,12 +2037,12 @@
               "currency": "CAD",
               "beneficiary": "Joy I Hughes",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "5d5e1611-9a28-4a45-90e9-2178d6e357cc",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-412967",
@@ -2052,12 +2052,12 @@
               "currency": "USD",
               "beneficiary": "Brian Miller",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d6694e5b-601c-4568-83c4-86e0fa89e764",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-420258",
@@ -2067,12 +2067,12 @@
               "currency": "USD",
               "beneficiary": "Tahlia Torcat Iannucci",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ce284abd-ab52-4a50-ba56-5bb499082fa3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-435922",
@@ -2082,12 +2082,12 @@
               "currency": "ZAR",
               "beneficiary": "Christo Sean Visser",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-435922",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-436908",
@@ -2097,12 +2097,12 @@
               "currency": "ZAR",
               "beneficiary": "Dewald Reyenders",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-436908",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-444615",
@@ -2112,12 +2112,12 @@
               "currency": "ZAR",
               "beneficiary": "Francis Hendrika Van Heerden",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-444615",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-445563",
@@ -2127,12 +2127,12 @@
               "currency": "ZAR",
               "beneficiary": "Is Kgomo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-445563",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-447049",
@@ -2142,12 +2142,12 @@
               "currency": "ZAR",
               "beneficiary": "JJ Muller",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-447049",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-455192",
@@ -2157,12 +2157,12 @@
               "currency": "ZAR",
               "beneficiary": "Jackie Van Tonder",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-455192",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-457020",
@@ -2172,12 +2172,12 @@
               "currency": "USD",
               "beneficiary": "April Peebles",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "80039632-68ae-4ce1-aab7-ccb54b41b3e8",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-457485",
@@ -2187,12 +2187,12 @@
               "currency": "ZAR",
               "beneficiary": "Johannes P Jordaan",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-457485",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-457552",
@@ -2202,12 +2202,12 @@
               "currency": "ZAR",
               "beneficiary": "Deuron Ntshingila",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-457552",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-466482",
@@ -2217,12 +2217,12 @@
               "currency": "ZAR",
               "beneficiary": "LMA Badenhorst",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-466482",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-480554",
@@ -2232,12 +2232,12 @@
               "currency": "USD",
               "beneficiary": "Millicent Bozeman",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "0e44fd8c-abd5-4cce-89b3-94e9b96e3f24",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-483642",
@@ -2247,12 +2247,12 @@
               "currency": "ZAR",
               "beneficiary": "Sheree Carla Lavin",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-483642",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-484172",
@@ -2262,12 +2262,12 @@
               "currency": "EUR",
               "beneficiary": "Kate Maiden",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "cfc67861-4c6d-4608-b7be-1666940fbd5b",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-488431",
@@ -2277,12 +2277,12 @@
               "currency": "ZAR",
               "beneficiary": "Naledi Bolita",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-488431",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-494692",
@@ -2292,12 +2292,12 @@
               "currency": "USD",
               "beneficiary": "Smith Phillippus Lodewyk Jacobus",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "928b7513-a851-4dd7-b79b-23c25cdd297d",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-500204",
@@ -2307,12 +2307,12 @@
               "currency": "ZAR",
               "beneficiary": "Mazhar Iqbal",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-500204",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-509203",
@@ -2322,12 +2322,12 @@
               "currency": "ZAR",
               "beneficiary": "Johannes France Ford",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-509203",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-509702",
@@ -2337,12 +2337,12 @@
               "currency": "EUR",
               "beneficiary": "Antonia Maria van den Bedem (Lois)",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b08dd539-b5f6-4fc5-8f9d-938eda88d8af",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-516825",
@@ -2352,12 +2352,12 @@
               "currency": "ZAR",
               "beneficiary": "CBB Mahlati",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-516825",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-518112",
@@ -2367,12 +2367,12 @@
               "currency": "ZAR",
               "beneficiary": "Arista Williams",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-518112",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-518510",
@@ -2382,12 +2382,12 @@
               "currency": "USD",
               "beneficiary": "Robert Terhune IV",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "090754c2-c632-4e26-8802-3447a590d765",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-523141",
@@ -2397,12 +2397,12 @@
               "currency": "ZAR",
               "beneficiary": "Dan Plato",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-523141",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-523696",
@@ -2412,12 +2412,12 @@
               "currency": "ZAR",
               "beneficiary": "Ashley Stringer",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-523696",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-532273",
@@ -2427,12 +2427,12 @@
               "currency": "ZAR",
               "beneficiary": "Tumeka Nangu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-532273",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-536072",
@@ -2442,12 +2442,12 @@
               "currency": "ZAR",
               "beneficiary": "N Manaka",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-536072",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-547289",
@@ -2457,12 +2457,12 @@
               "currency": "ZAR",
               "beneficiary": "Neliswa Sobukwe",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-547289",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-547711",
@@ -2472,12 +2472,12 @@
               "currency": "ZAR",
               "beneficiary": "Dr. Thele L N Moema",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-547711",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-551423",
@@ -2487,12 +2487,12 @@
               "currency": "ZAR",
               "beneficiary": "Piliswa Makubalo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-551423",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-554665",
@@ -2502,12 +2502,12 @@
               "currency": "USD",
               "beneficiary": "Rokiah Binte Ahamed",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "dd305eb4-594a-4af5-99ca-61d3ebf1c5a5",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-555654",
@@ -2517,12 +2517,12 @@
               "currency": "ZAR",
               "beneficiary": "Jacobus Van Der Merwe",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-555654",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-557505",
@@ -2532,12 +2532,12 @@
               "currency": "EUR",
               "beneficiary": "Willem Jan Scheele",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "bac011e7-3610-43f5-87ff-2d6e8a72d244",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-565211",
@@ -2547,12 +2547,12 @@
               "currency": "USD",
               "beneficiary": "Leslie Peck Vierheilig",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ada9972c-e5dd-494f-97ce-ec1f080e229b",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-569101",
@@ -2562,12 +2562,12 @@
               "currency": "ZAR",
               "beneficiary": "Innocent Mabaso",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-569101",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-580720",
@@ -2577,12 +2577,12 @@
               "currency": "ZAR",
               "beneficiary": "Willem Adriaan Bezuidenhout",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-580720",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-583352",
@@ -2592,12 +2592,12 @@
               "currency": "ZAR",
               "beneficiary": "Mbulelo Mfuku",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-583352",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-589181",
@@ -2607,12 +2607,12 @@
               "currency": "USD",
               "beneficiary": "Donna Riley",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "8c0a4e9d-0deb-454a-bc2b-af481c9b536d",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-589457",
@@ -2622,12 +2622,12 @@
               "currency": "CAD",
               "beneficiary": "Katrina Giebelhaus",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "277a23be-6038-4fcc-80a1-1f232db9eeb0",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-600634",
@@ -2637,12 +2637,12 @@
               "currency": "CAD",
               "beneficiary": "Phillip Vandal",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "90660f23-4b43-41ef-bdc5-03b2161c735b",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-608725",
@@ -2652,12 +2652,12 @@
               "currency": "ZAR",
               "beneficiary": "Zelmari Botha",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-608725",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-612512",
@@ -2667,12 +2667,12 @@
               "currency": "ZAR",
               "beneficiary": "Monjenverley Mcs Van Heerden",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-612512",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-623879",
@@ -2682,12 +2682,12 @@
               "currency": "ZAR",
               "beneficiary": "Lungile John Fisanti",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-623879",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-630002",
@@ -2697,12 +2697,12 @@
               "currency": "ZAR",
               "beneficiary": "Wyatt Unoxio",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-630002",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-638081",
@@ -2712,12 +2712,12 @@
               "currency": "ZAR",
               "beneficiary": "Asindile E Sipungu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-638081",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
@@ -2727,12 +2727,12 @@
               "currency": "ZAR",
               "beneficiary": "Thabani Mabizela",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-642968",
@@ -2742,12 +2742,12 @@
               "currency": "ZAR",
               "beneficiary": "GS Zwane",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-642968",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-644622",
@@ -2757,12 +2757,12 @@
               "currency": "USD",
               "beneficiary": "Leslie P Vierheilig",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "2103736c-b7a2-423c-abad-92bf8c6eabc4",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-649117",
@@ -2772,12 +2772,12 @@
               "currency": "ZAR",
               "beneficiary": "Wakhe Mahamba",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-649117",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-651474",
@@ -2787,12 +2787,12 @@
               "currency": "ZAR",
               "beneficiary": "Mandisa Sibongile Mashego",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-651474",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-651744",
@@ -2802,12 +2802,12 @@
               "currency": "ZAR",
               "beneficiary": "A Nkosi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-651744",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-653293",
@@ -2817,12 +2817,12 @@
               "currency": "USD",
               "beneficiary": "Jeffrey Pey",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "c5d149ef-0046-413e-a533-f8f9c860e54d",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-656468",
@@ -2832,12 +2832,12 @@
               "currency": "ZAR",
               "beneficiary": "Linda Madikizela",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-656468",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-659993",
@@ -2847,12 +2847,12 @@
               "currency": "ZAR",
               "beneficiary": "Rabichunderan Selvanathan",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-659993",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-660774",
@@ -2862,12 +2862,12 @@
               "currency": "USD",
               "beneficiary": "Ike Olekaibe",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "2c33a273-4792-4567-87f8-4640f0e570f9",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-660782",
@@ -2877,12 +2877,12 @@
               "currency": "ZAR",
               "beneficiary": "Khutjo Kevin Moloto",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-660782",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-660964",
@@ -2892,12 +2892,12 @@
               "currency": "ZAR",
               "beneficiary": "Grant Hudson Veale",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-660964",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-663215",
@@ -2907,12 +2907,12 @@
               "currency": "ZAR",
               "beneficiary": "James S Chapman",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-663215",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-668960",
@@ -2922,12 +2922,12 @@
               "currency": "CAD",
               "beneficiary": "Rita Jolicoeur",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b3a0a57e-bcf1-48f2-ba95-c58e81f9fd3a",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-669320",
@@ -2937,12 +2937,12 @@
               "currency": "USD",
               "beneficiary": "Gregory Vierheilig",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "026fe627-92c7-49bc-bfa7-89b7f0eb2cc4",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-670742",
@@ -2952,12 +2952,12 @@
               "currency": "USD",
               "beneficiary": "Awanyo Mensah Vovo",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "42adb5fc-7abb-4f16-a7c0-58c435949c73",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-670858",
@@ -2967,12 +2967,12 @@
               "currency": "ZAR",
               "beneficiary": "Z Shabangu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-670858",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-671624",
@@ -2982,12 +2982,12 @@
               "currency": "ZAR",
               "beneficiary": "Victor Mudau",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-671624",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-673441",
@@ -2997,12 +2997,12 @@
               "currency": "EUR",
               "beneficiary": "Monique Mulder",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d2c65a0d-c83d-4539-8f08-fa096cc91b17",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-674114",
@@ -3012,12 +3012,12 @@
               "currency": "GBP",
               "beneficiary": "Max Macauley",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "bdae6f26-c27c-451c-a1fe-1c47d9be7d81",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-682523",
@@ -3027,12 +3027,12 @@
               "currency": "USD",
               "beneficiary": "Manasvi Atrey",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "04c56792-3ce7-4b10-b3bb-7b4ceb217aff",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-685119",
@@ -3042,12 +3042,12 @@
               "currency": "ZAR",
               "beneficiary": "Mazwi Lunga Genius Gono",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-685119",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-696386",
@@ -3057,12 +3057,12 @@
               "currency": "ZAR",
               "beneficiary": "G Modimoeng",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-696386",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-696850",
@@ -3072,12 +3072,12 @@
               "currency": "ZAR",
               "beneficiary": "Zethu Damane",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-696850",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-704462",
@@ -3087,12 +3087,12 @@
               "currency": "GBP",
               "beneficiary": "Nadia Tetrault",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "a0b601a8-4bb0-4946-9655-65fa6225d033",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-715100",
@@ -3102,12 +3102,12 @@
               "currency": "ZAR",
               "beneficiary": "TB Septipa",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-715100",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-717931",
@@ -3117,12 +3117,12 @@
               "currency": "ZAR",
               "beneficiary": "Evette Nareen De Beer",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-717931",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-720997",
@@ -3132,12 +3132,12 @@
               "currency": "USD",
               "beneficiary": "Basmah Rakad Abdelhadi Aldairiah",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ac88371b-34fa-4ef8-bdc9-0d62f0fa967c",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-725504",
@@ -3147,12 +3147,12 @@
               "currency": "ZAR",
               "beneficiary": "Anton P Vidima",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-725504",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-725665",
@@ -3162,12 +3162,12 @@
               "currency": "USD",
               "beneficiary": "Adam Fowler",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "41b624d4-7820-4310-8c50-8fce09b5d2e4",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-726869",
@@ -3177,12 +3177,12 @@
               "currency": "ZAR",
               "beneficiary": "Steve Crawford",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-726869",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-732172",
@@ -3192,12 +3192,12 @@
               "currency": "EUR",
               "beneficiary": "Suzanne Juliet Felix",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "17a88db4-675f-4eb8-9fa0-7e118a65332d",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-735074",
@@ -3207,12 +3207,12 @@
               "currency": "ZAR",
               "beneficiary": "Timothy Siganga",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-735074",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-748726",
@@ -3222,12 +3222,12 @@
               "currency": "USD",
               "beneficiary": "Maruma Holdings Ltd",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4791624e-1ae2-4026-b812-1e31a4d7d37c",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-753139",
@@ -3237,12 +3237,12 @@
               "currency": "USD",
               "beneficiary": "Abigail C Bozeman",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "55116e35-9b80-44ab-a93c-76d60f3aa667",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-759150",
@@ -3252,12 +3252,12 @@
               "currency": "ZAR",
               "beneficiary": "Adv R Thulare",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-759150",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-761748",
@@ -3267,12 +3267,12 @@
               "currency": "ZAR",
               "beneficiary": "Nj Nkosi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-761748",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-761967",
@@ -3282,12 +3282,12 @@
               "currency": "ZAR",
               "beneficiary": "M Ngoasheng",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-761967",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-762056",
@@ -3297,12 +3297,12 @@
               "currency": "ZAR",
               "beneficiary": "Thembelani S Mbolekwana",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-762056",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-772411",
@@ -3312,12 +3312,12 @@
               "currency": "EUR",
               "beneficiary": "Erwin Mulder",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d0fce645-2a3b-4d5e-b646-90f2681bb1c3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-776165",
@@ -3327,12 +3327,12 @@
               "currency": "EUR",
               "beneficiary": "Jan Willem de Boer",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "a360ff74-c35f-4383-a546-5c88270cefef",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-778718",
@@ -3342,12 +3342,12 @@
               "currency": "USD",
               "beneficiary": "Muhammad Bilal",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "e6bc4b4d-6fed-400d-8eca-e8d5d25999a8",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-780478",
@@ -3357,12 +3357,12 @@
               "currency": "ZAR",
               "beneficiary": "Mark Andrew Greenslade",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-780478",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-783484",
@@ -3372,12 +3372,12 @@
               "currency": "USD",
               "beneficiary": "William Bozeman III",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "6e8b3d7d-9e1e-406d-a96a-a99a17ec7adb",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-784656",
@@ -3387,12 +3387,12 @@
               "currency": "EUR",
               "beneficiary": "Richard Rudolf Ruijtenbeek",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "e00238d9-5349-43fb-904d-94d19b7087f9",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-790746",
@@ -3402,12 +3402,12 @@
               "currency": "USD",
               "beneficiary": "Max Dino Salazar",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "b27e0e6d-fea1-4f4c-baef-134396314686",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-790816",
@@ -3417,12 +3417,12 @@
               "currency": "ZAR",
               "beneficiary": "Leslie Loggenberg",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-790816",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-797228",
@@ -3432,12 +3432,12 @@
               "currency": "ZAR",
               "beneficiary": "Mbuleo M Singaphi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-797228",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-805272",
@@ -3447,12 +3447,12 @@
               "currency": "GBP",
               "beneficiary": "Zain Sheikh",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "15c63584-78e5-475a-bc77-ca3a0fc08298",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-809316",
@@ -3462,12 +3462,12 @@
               "currency": "ZAR",
               "beneficiary": "EC Smith",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-809316",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810285",
@@ -3477,12 +3477,12 @@
               "currency": "USD",
               "beneficiary": "Cameron Lavi-Jones",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "5c630c3c-b0bc-4d92-bc16-448788ccd674",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-810945",
@@ -3492,12 +3492,12 @@
               "currency": "GBP",
               "beneficiary": "Zaib Mohammed Sheikh",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "20282ee1-5cf0-4caa-b3ef-252ed60e1274",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-811549",
@@ -3507,12 +3507,12 @@
               "currency": "ZAR",
               "beneficiary": "Latham William Dixon",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-811549",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-816729",
@@ -3522,12 +3522,12 @@
               "currency": "ZAR",
               "beneficiary": "Winny WM Ramoloto",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-816729",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-817167",
@@ -3537,12 +3537,12 @@
               "currency": "ZAR",
               "beneficiary": "Irma Du Toit",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-817167",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-829087",
@@ -3552,12 +3552,12 @@
               "currency": "USD",
               "beneficiary": "Chen Wei",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "fce9e4db-578b-4264-9736-ef6103a3e77d",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-839218",
@@ -3567,12 +3567,12 @@
               "currency": "ZAR",
               "beneficiary": "Elise Tshilumba",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-839218",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-842947",
@@ -3582,12 +3582,12 @@
               "currency": "ZAR",
               "beneficiary": "Dr Gloria Neo Coangae",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-842947",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-844692",
@@ -3597,12 +3597,12 @@
               "currency": "ZAR",
               "beneficiary": "Nene  Reginald",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-844692",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-846649",
@@ -3612,12 +3612,12 @@
               "currency": "EUR",
               "beneficiary": "Marcus van Nierop",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "8f1512f5-2cc5-458d-b373-77f5c1b36177",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-852730",
@@ -3627,12 +3627,12 @@
               "currency": "ZAR",
               "beneficiary": "KL Matseke",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-852730",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-854309",
@@ -3642,12 +3642,12 @@
               "currency": "ZAR",
               "beneficiary": "Peter Nienaber",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-854309",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-855182",
@@ -3657,12 +3657,12 @@
               "currency": "ZAR",
               "beneficiary": "Dawn Ford",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-855182",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-856569",
@@ -3672,12 +3672,12 @@
               "currency": "ZAR",
               "beneficiary": "Jana Wilken",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-856569",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-863032",
@@ -3687,12 +3687,12 @@
               "currency": "USD",
               "beneficiary": "Paul Reichman",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "d84890f2-8862-4a5d-8561-ae56cccabbd3",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-866958",
@@ -3702,12 +3702,12 @@
               "currency": "ZAR",
               "beneficiary": "Cornelius T Hlatsiwayo",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-866958",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-867624",
@@ -3717,12 +3717,12 @@
               "currency": "ZAR",
               "beneficiary": "Sikhumbuzo Bhekinkosi Renold Kunene",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-867624",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-868882",
@@ -3732,12 +3732,12 @@
               "currency": "ZAR",
               "beneficiary": "Corn\u00e9 Kotze",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-868882",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-882899",
@@ -3747,12 +3747,12 @@
               "currency": "ZAR",
               "beneficiary": "Nhlanhla Xakaza",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-882899",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-882972",
@@ -3762,12 +3762,12 @@
               "currency": "EUR",
               "beneficiary": "Sandra Coetzee",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4eea9c83-412e-465b-86b1-0929a2992f3f",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-885943",
@@ -3777,12 +3777,12 @@
               "currency": "ZAR",
               "beneficiary": "Daniel Sekudu",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-885943",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-889662",
@@ -3792,12 +3792,12 @@
               "currency": "ZAR",
               "beneficiary": "King Dwafiba Ongama Koyana",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-889662",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-892579",
@@ -3807,12 +3807,12 @@
               "currency": "USD",
               "beneficiary": "Caitlin Riley",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ae0af527-d26d-4890-932b-0d1a1875e497",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-893038",
@@ -3822,12 +3822,12 @@
               "currency": "ZAR",
               "beneficiary": "Christiaan Sklar",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-893038",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-893130",
@@ -3837,12 +3837,12 @@
               "currency": "ZAR",
               "beneficiary": "Johannes Michael Wilken",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-893130",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-896610",
@@ -3852,12 +3852,12 @@
               "currency": "ZAR",
               "beneficiary": "Themba Hilton Sukumani",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-896610",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-902618",
@@ -3867,12 +3867,12 @@
               "currency": "USD",
               "beneficiary": "Thato Nono Motswetla",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "96ca7ca8-4a61-4ab9-bf99-b8f159bbe9cb",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-908049",
@@ -3882,12 +3882,12 @@
               "currency": "ZAR",
               "beneficiary": "Katrina Catherine Nandipha Gogela",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-908049",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-910412",
@@ -3897,12 +3897,12 @@
               "currency": "ZAR",
               "beneficiary": "Duduzile E. Mnqayi",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-910412",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-919906",
@@ -3912,12 +3912,12 @@
               "currency": "ZAR",
               "beneficiary": "L Shabalala",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-919906",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-925835",
@@ -3927,12 +3927,12 @@
               "currency": "ZAR",
               "beneficiary": "Mkhululi N Mtakatya",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-925835",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-937760",
@@ -3942,12 +3942,12 @@
               "currency": "ZAR",
               "beneficiary": "Samuel Fidelis",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-937760",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-945150",
@@ -3957,12 +3957,12 @@
               "currency": "ZAR",
               "beneficiary": "Neville S Peterson",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-945150",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-951788",
@@ -3972,12 +3972,12 @@
               "currency": "ZAR",
               "beneficiary": "Liezl Saunders",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-951788",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-951812",
@@ -3987,12 +3987,12 @@
               "currency": "EUR",
               "beneficiary": "Frans M.J. van Rijn",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "3a0fd54c-06c5-40f3-879e-d2eb1447bc4b",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-954948",
@@ -4002,12 +4002,12 @@
               "currency": "ZAR",
               "beneficiary": "Tandeka Toni",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-954948",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-958810",
@@ -4017,12 +4017,12 @@
               "currency": "GBP",
               "beneficiary": "Tina Sutcliffe",
               "bank": "International IBAN",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4d7c502e-0a17-4c5c-830a-1127c6d9ab98",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-964152",
@@ -4032,12 +4032,12 @@
               "currency": "USD",
               "beneficiary": "Matthew C Long",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "4178e059-9bb9-4c58-9b35-6941cc6c2d62",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-967716",
@@ -4047,12 +4047,12 @@
               "currency": "ZAR",
               "beneficiary": "Gilbert T Makotore",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-967716",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-972025",
@@ -4062,12 +4062,12 @@
               "currency": "ZAR",
               "beneficiary": "CN Jasper",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-972025",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-972306",
@@ -4077,12 +4077,12 @@
               "currency": "ZAR",
               "beneficiary": "Itumeleng Mokoena",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-972306",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-982501",
@@ -4092,12 +4092,12 @@
               "currency": "ZAR",
               "beneficiary": "Talitha Roxanne Du Rand",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-982501",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-987497",
@@ -4107,12 +4107,12 @@
               "currency": "ZAR",
               "beneficiary": "Naledi Boltina",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-987497",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-988624",
@@ -4122,12 +4122,12 @@
               "currency": "USD",
               "beneficiary": "Janine Lynn Moulton",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "71f11dd2-692e-4369-8525-44a01e5ddb47",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-993518",
@@ -4137,12 +4137,12 @@
               "currency": "ZAR",
               "beneficiary": "Iain J L Sturgeon",
               "bank": "FNB / PASA RTGS",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-993518",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-996444",
@@ -4152,12 +4152,12 @@
               "currency": "GBP",
               "beneficiary": "S.E Dawkins",
               "bank": "SWIFT MX",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "ff289fca-0022-4752-b73d-092c4a26b1fd",
               "settlement_time": "2026-06-08T16:15:45Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "UG-STANBIC-20260613-001",
@@ -4170,12 +4170,12 @@
               "jurisdiction": "BOU",
               "tenant": "stanbic-uganda",
               "corridor": "uganda-domestic",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "UG-STANBIC-20260613-001",
               "settlement_time": "2026-06-13T08:00:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "UG-ABSA-20260613-002",
@@ -4188,12 +4188,12 @@
               "jurisdiction": "BOU",
               "tenant": "absa-uganda",
               "corridor": "uganda-corporate",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "UG-ABSA-20260613-002",
               "settlement_time": "2026-06-13T09:15:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             },
             {
               "reference": "UG-NCBA-20260613-003",
@@ -4206,17 +4206,17 @@
               "jurisdiction": "BOU",
               "tenant": "ncba-uganda",
               "corridor": "uganda-trade",
-              "status": "SPENDABLE",
+              "status": "NOT_EVIDENCED",
               "portalVisibility": "FULLY_VISIBLE",
               "confirmation_code": "UG-NCBA-20260613-003",
               "settlement_time": "2026-06-13T10:30:00Z",
-              "visibilityLift": true,
-              "customerLayerPosted": true
+              "visibilityLift": false,
+              "customerLayerPosted": false
             }
           ],
-          "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+          "apoPipeline": "NOT_EVIDENCED",
           "sovereignProfile": "OMEGA_ULTRA omega777 godmode eternal",
-          "customerLayer": "VISIBLE"
+          "customerLayer": "NOT_EVIDENCED"
         }
       },
       "pnr": {
@@ -4257,5 +4257,6 @@
     }
   },
   "timestamp": "2026-06-17T19:00:50Z",
-  "status": "COMPLETED"
+  "status": "COMPLETED",
+  "truthNote": "W24 consistency pass: bodySample settlement flags aligned with korenet_portal/config portal visibility_settlements.json relabel \u2014 customerLayerPosted/visibilityLift true->false for unevidenced rows; status already NOT_EVIDENCED (W23)."
 }

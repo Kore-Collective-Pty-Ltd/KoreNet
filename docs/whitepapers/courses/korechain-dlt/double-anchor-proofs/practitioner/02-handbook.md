@@ -1402,3 +1402,4 @@ If `quorum_reached=false` at the 60-minute mark:
 | Ceiling | RSA-4096 | Bond Court artefacts; Sovereign Audit bundles | Yes (FIPS 140-2 Level 3 minimum) |
 
 The practitioner must confirm the signing level of any artefact before acceptance. An artefact signed below the floor (e.g., HMAC-MD5 or HMAC-SHA1) is automatically non-sovereign. The practitioner bears personal responsibility for rejecting such artefacts.
+

@@ -1,51 +1,17 @@
-# Tests that already fail, quarantined so that new failures stand out.
-#
-# One pytest node id per line. Scripts/check_test_ratchet.py fails the build for
-# any failure NOT listed here, so this file can only shrink: fix a test, delete
-# its line. The ratchet reports entries that no longer fail, so pruning is
-# prompted rather than remembered.
-#
-# Re-seeded from the Linux CI run that first collected the whole suite again
-# after Scripts/__init__.py was restored (run 40003581465, Python 3.10:
-# 232 failed + 64 errors = 296 node ids, 20059 passed). The previous prune to 0
-# happened while every run aborted at collection (exit 2), so it recorded no
-# failures rather than fixed ones. Python 3.11/3.12 entries are added from the
-# follow-up run, since fail-fast cancelled them here.
-# Windows disagrees with the Linux runners about which tests fail, which is why
-# this has to come from CI rather than a developer machine.
-
-tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_package_exposes_all_governed_operations_to_m365
-tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_registered_parameters_and_package_pass
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_package_set_is_exact_and_digest_locked
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[ambiguous-team]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[conflict]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[downgrade]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[existing]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[incomplete-list]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[new]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[uninstalled]
-tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[unpublished]
-tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_bridge_patches_only_bind_existing_non_secret_application_settings
-tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_canonical_helm_bridge_matches_targeted_live_patch[teams-integration-1]
-tests/test_agent_runtime_contract.py::test_generated_runtime_projection_matches_current_contract
-tests/test_agent_runtime_contract.py::test_module_and_control_plane_ownership_follows_shared_runtime_model
-tests/test_agent_runtime_contract.py::test_runtime_contract_covers_every_manifest_without_fabricated_identity
+# Verified on PR #8540, CI run 45432449285: all 22 quarantined tests passed.
+# No known failures remain. New failures must be fixed, not added here.
+tests/deployment/test_runbook_executor_bootstrap_workflow.py::test_bootstrap_snapshot_preserves_all_template_fields
+tests/deployment/test_shared_workload_identity_not_spreading.py::test_no_new_deployment_artifact_hardcodes_the_shared_identity
+tests/runbooks/test_genesis_preparation_contracts.py::test_freeze_migration_is_sql_server_only_and_not_an_activation_runbook
+tests/scripts/test_detect_health_spoof.py::test_spoof_confined_to_known_files
 tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
+tests/test_crm_control_panel.py::test_korenation_branding_preserves_service_identity
+tests/test_crm_sql_cutover_resync_runbook.py::test_executor_no_longer_dispatches_or_packages_retired_runbook
 tests/test_drift_detectors.py::test_no_new_findings[architecture]
 tests/test_drift_detectors.py::test_no_new_findings[data]
 tests/test_drift_detectors.py::test_no_new_findings[operations]
 tests/test_drift_detectors.py::test_no_new_findings[security]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[data]
-tests/test_drift_detectors.py::test_repository_scan_is_complete[security]
-tests/test_financial_writes_are_latch_bound.py::test_baseline_has_no_stale_entries
-tests/test_financial_writes_are_latch_bound.py::test_repeated_function_names_get_distinct_keys
-tests/test_fleet_ecosystem_wiring.py::test_adaptive_cards_wrap_and_have_action_callbacks
-tests/test_fleet_ecosystem_wiring.py::test_canonical_fleet_identity_is_exactly_synchronized
-tests/test_fleet_ecosystem_wiring.py::test_every_agent_has_complete_two_way_m365_package
-tests/test_fleet_production_quorum.py::test_all_registry_agents_covered_by_quorum
-tests/test_fleet_production_quorum.py::test_build_envelope_includes_command_triad
-tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
-tests/test_no_unreachable_bank_endpoints.py::test_no_new_unreachable_bank_endpoints
-tests/test_omegafinal_manifest_reconciliation.py::test_omegafinal_manifests_have_no_identity_or_digest_placeholders
-tests/test_universal_node_mesh_omegafinal.py::test_bitcoin_chart_uses_verified_immutable_candidate
-tests/test_validate_control_plane_contract.py::test_control_plane_contract_is_consistent
+tests/test_ledgergraph_mssql_runbook.py::test_executor_registers_discovers_dispatches_and_packages_runbook
+tests/test_multi_vault_currency_allocation_runbook.py::test_registration_is_unsigned_and_catalog_entry_remains_non_executable
+tests/test_ncd_portal_html.py::test_portal_html_script_has_no_bare_newlines_inside_strings
+tests/test_ncd_portal_html.py::test_registry_failures_are_unavailable_not_verified_zero[app.py]

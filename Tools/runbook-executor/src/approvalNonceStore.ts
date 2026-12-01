@@ -1,5 +1,5 @@
 import { DefaultAzureCredential } from '@azure/identity';
-import { TableClient, odata } from '@azure/data-tables';
+import { TableClient } from '@azure/data-tables';
 import type { ApprovalNonceStore } from './approvalEnvelope';
 import {
   type ApprovalProvenanceClaim,
@@ -39,12 +39,8 @@ export class AzureTableApprovalNonceStore implements ApprovalNonceStore {
     const matches: VerifiedApprovalProvenanceRecord[] = [];
     let scanned = 0;
     let scanComplete = true;
-    const filters = [odata`PartitionKey eq ${APPROVAL_NONCE_PARTITION}`];
-    if (query.correlationId) filters.push(odata`correlationId eq ${query.correlationId}`);
-    if (query.runbookId) filters.push(odata`runbookId eq ${query.runbookId}`);
-    if (query.authorityId) filters.push(odata`authorityId eq ${query.authorityId}`);
     for await (const entity of this.tableClient.listEntities({
-      queryOptions: { filter: filters.join(' and ') },
+      queryOptions: { filter: `PartitionKey eq '${APPROVAL_NONCE_PARTITION}'` },
     })) {
       if (scanned >= MAX_QUERY_SCAN) {
         scanComplete = false;

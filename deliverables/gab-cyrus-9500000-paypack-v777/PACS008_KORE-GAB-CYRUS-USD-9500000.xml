@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>KORE-GAB-CYRUS-USD-9500000</MsgId>
+      <CreDtTm>2026-11-07T19:40:58Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>GFS-13a9df67-3bd4-4387-8950-e90901ef2182</InstrId>
+        <EndToEndId>KORE-GAB-CYRUS-USD-9500000</EndToEndId>
+        <UETR>KORE-INT-UETR-60550234-202611071823336415</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">9500000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-07</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>KORENETHAXXX</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>SCBLUS33XXX</BICFI></FinInstnId>
+      </InstdAgt>
+      <IntrmyAgt1>
+        <FinInstnId>
+          <BICFI>CABLZAJJXXX</BICFI>
+        </FinInstnId>
+      </IntrmyAgt1>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>IVESZAJJXXX</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>IVESZAJJXXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SCBLUS33XXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>CYRUS TECHNOLOGY (PTY) LTD</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>1053638477</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT KORE-CYRUS-USD-9500000-20261102-01</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

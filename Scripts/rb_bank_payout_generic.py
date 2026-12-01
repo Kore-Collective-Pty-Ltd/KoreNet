@@ -57,6 +57,52 @@ from urllib.error import HTTPError, URLError
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import korenet_cluster_keys as keys  # noqa: E402
 
+# W6-PY-EXEC: durable per-instruction dedupe + outcome decisions.
+# payment_id is derived from the spec (runbookId + payment identity), so a
+# rerun of the same payout spec cannot double-dispatch; an ambiguous prior
+# attempt fails closed as INDETERMINATE.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _guarded_post(url: str, body: dict, payment_id: str,
+                  instruction: dict, use_lick: bool = True) -> dict:
+    """Claim -> dispatch -> finish. Raises Gate on guard refusal."""
+    try:
+        claim = _get_payment_guard().claim(
+            payment_id, instruction, channel=url.rsplit("/", 1)[-1])
+    except Exception as exc:
+        raise Gate(f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}") from exc
+    if claim.status == "duplicate":
+        raise Gate(
+            "IDEMPOTENCY_GUARD: identical instruction already dispatched "
+            "and acknowledged — not resubmitted")
+    if claim.status == "indeterminate":
+        raise Gate(
+            "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+            "outcome unknown — reconcile, never auto-resubmit")
+    result = _post(url, body, use_lick=use_lick)
+    code = result.get("status") or 0
+    outcome = ("acknowledged" if 200 <= code < 300
+               else "rejected" if 400 <= code < 500 else "indeterminate")
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome,
+                                    detail=f"HTTP {code}")
+    except Exception:
+        pass
+    return result
+
 EVIDENCE_DIR = Path(os.environ.get(
     "KORENET_SOVEREIGN_EVIDENCE_DIR",
     Path(__file__).resolve().parent.parent / "deployments" / "sovereign_evidence"))
@@ -292,6 +338,15 @@ def run(spec: dict, execute: bool, phrase: Optional[str]) -> dict:
             result["verdict"] = "DRY-RUN OK — all gates passable"
             return result
 
+        _dest = (ben["record"].get("account", {}).get("accountNumber")
+                 or ben["record"].get("accountNumber") or "")
+        _payment_id = (
+            f"{spec['runbookId']}:{p.get('reference')}:{p.get('amount')}:"
+            f"{p.get('currency')}:{rail}:{_dest}")
+        _instruction = {
+            "runbookId": spec["runbookId"], "payment": p, "rail": rail,
+            "destination": _dest, "beneficiarySource": ben.get("source"),
+        }
         if rail in ("INTRA_BANK_BOOK_TRANSFER", "PAYSHAP"):
             pack = emit_instruction_pack(spec, ben, run_id)
             result["instructionPack"] = str(pack)
@@ -302,19 +357,23 @@ def run(spec: dict, execute: bool, phrase: Optional[str]) -> dict:
                     "amount": str(p["amount"]), "currency": p["currency"],
                     "reference": p["reference"], "correlationId": CORR,
                     "uetr": str(uuid.uuid4())}
-            result["vaultRelease"] = _post(f"{API_BASE}/api/v1/vault-manager/release", body)
+            result["vaultRelease"] = _guarded_post(
+                f"{API_BASE}/api/v1/vault-manager/release", body,
+                _payment_id, _instruction)
             result["status"] = "VAULT_CREDIT_SUBMITTED"
         else:  # external rail
             body = {"uetr": str(uuid.uuid4()),
                     "sourceBankBic": p["sourceBic"], "destinationBankBic": ben["record"].get("account", {}).get("swiftCode") or ben["record"].get("swiftCode"),
                     "sourceAccountId": p["sourceAccount"],
-                    "destinationAccountId": ben["record"].get("account", {}).get("accountNumber") or ben["record"].get("accountNumber"),
+                    "destinationAccountId": _dest,
                     "amount": str(p["amount"]), "currency": p["currency"],
                     "reference": p["reference"],
                     "beneficiaryBranch": ben["record"].get("account", {}).get("branchCode") or ben["record"].get("branchCode"),
                     "sourceBranch": p.get("sourceBranch")}
-            result["railSubmit"] = _post(f"{INFRA_BASE}/api/v1/samos/submit" if "SAMOS" in rail
-                                       else f"{INFRA_BASE}/api/v1/rails/rtgs", body)
+            result["railSubmit"] = _guarded_post(
+                f"{INFRA_BASE}/api/v1/samos/submit" if "SAMOS" in rail
+                else f"{INFRA_BASE}/api/v1/rails/rtgs", body,
+                _payment_id, _instruction)
             result["status"] = "RAIL_DISPATCHED"
 
         (EVIDENCE_DIR / run_id).mkdir(parents=True, exist_ok=True)
@@ -323,6 +382,25 @@ def run(spec: dict, execute: bool, phrase: Optional[str]) -> dict:
             json.dumps(result, sort_keys=True, default=str).encode()).hexdigest()
         ep.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
         result["evidencePack"] = str(ep)
+        result["canonicalEvidenceClass"] = None
+        result["truthNote"] = (
+            "dispatch acknowledgement is transport-level only — settlement "
+            "and beneficiary credit require rail evidence")
+        # W6-PY-EXEC: outcome decision for dispatched instructions only.
+        # INSTRUCTION_ISSUED (pack emitted, nothing submitted) records no
+        # money-path decision.
+        if result.get("status") in ("VAULT_CREDIT_SUBMITTED", "RAIL_DISPATCHED"):
+            record_script_decision(
+                scope=f"payout:{run_id}",
+                decision="accept_for_purpose",
+                rule_id="BANK_PAYOUT_DISPATCH",
+                evidence_ref=f"evidence:{ep.name}",
+                next_authorised_action=(
+                    "verify rail settlement / beneficiary posting evidence "
+                    "before treating the payout as settled"
+                ),
+                service=spec["runbookId"],
+            )
         return result
     except Gate as g:
         result["status"] = "GATE-REFUSED"

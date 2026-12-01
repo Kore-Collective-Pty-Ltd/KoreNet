@@ -8,6 +8,7 @@ cannot be edited and are allowlisted by path.
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 # Path prefixes where PG references are permitted (frozen evidence, archives,
@@ -19,17 +20,26 @@ ALLOWED_PREFIXES = (
     "docs/retired/",
     "retired/",
     "Scripts/retired/",
-    ".tmp-work/", ".acr/", ".acr-uetr-ctx/", ".tmp-ctx/", ".tmp-m365-crm-ctx/",
-    ".tmp-sa-rail/", ".tmp-uo-build/", ".cutover-tmp/", ".stubs/",
-    "korenet-fresh/", "_verify_main/",
+    ".tmp-work/",
+    ".acr/",
+    ".acr-uetr-ctx/",
+    ".tmp-ctx/",
+    ".tmp-m365-crm-ctx/",
+    ".tmp-sa-rail/",
+    ".tmp-uo-build/",
+    ".cutover-tmp/",
+    ".stubs/",
+    "korenet-fresh/",
+    "_verify_main/",
     "KoreNet.Common/Persistence/KoreDb.cs",
     "src/KoreNet.Ksscp/Persistence/RegistryFactories.cs",
-    "db/azure-sql/",                       # migration DDL evidence comments
-    "Scripts/guards/",                     # this file + the baseline itself
-    "_publish/",                           # build/publish output
-    "config/certification/evidence/",      # certification evidence + SBOMs
-    "deliverables/",                       # generated deliverable packs
-    "Receipts/",                           # signed receipts/evidence
+    "db/azure-sql/",  # migration DDL evidence comments
+    "Scripts/guards/",  # this file + the baseline itself
+    "_publish/",  # build/publish output
+    "config/certification/evidence/",  # certification evidence + SBOMs
+    "deliverables/",  # generated deliverable packs
+    "Receipts/",  # signed receipts/evidence
+    "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
@@ -51,6 +61,7 @@ PATTERNS = [
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
 ]
 
+
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
@@ -59,6 +70,7 @@ def allowed(path: str, line: str) -> bool:
         return True
     return False
 
+
 def main() -> int:
     files = subprocess.run(
         ["git", "ls-files"], capture_output=True, text=True, check=True
@@ -66,9 +78,27 @@ def main() -> int:
     violations = []
     for f in files:
         lp = f.lower()
-        if not lp.endswith((".cs", ".csproj", ".sln", ".py", ".txt", ".json",
-                            ".yaml", ".yml", ".ps1", ".sh", ".ts", ".tsx",
-                            ".js", ".sql", ".toml", ".cfg", ".env.example")):
+        if not lp.endswith(
+            (
+                ".cs",
+                ".csproj",
+                ".sln",
+                ".py",
+                ".txt",
+                ".json",
+                ".yaml",
+                ".yml",
+                ".ps1",
+                ".sh",
+                ".ts",
+                ".tsx",
+                ".js",
+                ".sql",
+                ".toml",
+                ".cfg",
+                ".env.example",
+            )
+        ):
             continue
         try:
             for n, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
@@ -79,24 +109,52 @@ def main() -> int:
                         violations.append(f"{f}:{n}: [{desc}] {line.strip()[:140]}")
         except OSError:
             continue
+
+    # Baseline keying is line-number-free: keys are `file: [desc]` and matching
+    # is count-based. Line-keyed baselines broke on every unrelated edit that
+    # shifted a file's line numbers (perpetual re-pin whack-a-mole). Count
+    # keying is shift-proof while staying exact: removing some instances in a
+    # file is detected (count drops — the ratchet still shrinks), and any new
+    # instance beyond the baseline count fails.
+    def key_of(violation: str) -> str:
+        # violation format: "file:line: [desc] content..."
+        file_part, rest = violation.split(":", 1)
+        desc = rest.split("]", 1)[0].split("[", 1)[-1]
+        return f"{file_part}: [{desc}]"
+
     baseline_path = Path("Scripts/guards/pg_baseline.txt")
-    baseline = set()
+    baseline: Counter = Counter()
     if baseline_path.exists():
-        baseline = {
-            ln.strip()
-            for ln in baseline_path.read_text(encoding="utf-8").splitlines()
-            if ln.strip() and not ln.startswith("#")
-        }
-    new_violations = []
-    current = set()
+        for ln in baseline_path.read_text(encoding="utf-8").splitlines():
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            if ": [" in ln and ln.endswith("]"):
+                baseline[ln] += 1
+            else:
+                # Legacy line-keyed entry (file:line: [desc]) — tolerated during
+                # transition: re-key it line-number-free.
+                m = re.match(r"^(.*):\d+: (\[[^]]+\])$", ln)
+                if m:
+                    baseline[f"{m.group(1)}: {m.group(2)}"] += 1
+    current: Counter = Counter()
     for v in violations:
-        key = v.split("] ", 1)[0] + "]"
-        current.add(key)
-        if key not in baseline:
+        current[key_of(v)] += 1
+    new_violations = []
+    # Report every violation whose key is over baseline count. To attribute
+    # exactly, emit the first (current - baseline) occurrences per key.
+    excess_reported: Counter = Counter()
+    for v in violations:
+        key = key_of(v)
+        excess = current[key] - baseline.get(key, 0)
+        if excess > 0 and excess_reported[key] < excess:
             new_violations.append(v)
-    resolved = baseline - current
+            excess_reported[key] += 1
+    resolved = baseline - current  # Counter subtraction: keys where count dropped
     if new_violations:
-        print(f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:")
+        print(
+            f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:"
+        )
         print("\n".join(new_violations[:80]))
         if len(new_violations) > 80:
             print(f"... and {len(new_violations) - 80} more")
@@ -104,8 +162,11 @@ def main() -> int:
         return 1
     print(f"PASS: {len(violations)} known PG refs in baseline, 0 new.")
     if resolved:
-        print(f"NOTE: {len(resolved)} baseline entries resolved — regenerate baseline to shrink it.")
+        print(
+            f"NOTE: {sum(resolved.values())} baseline entries resolved — regenerate baseline to shrink it."
+        )
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -305,9 +305,14 @@ Same as Country monitoring, plus:
 
 ## 15. Go-Live Gates
 
-1. All verification checks pass or manually approved
-2. **Government approval chain complete**
-3. **Royal approval chain complete** (dual-control)
+1. All verification checks pass or manually approved *(mandatory: manual
+   approval on a failed check is explicit risk acceptance — role: GovOps lead;
+   resume automation: never for the approval itself)*
+2. **Government approval chain complete** *(mandatory: external sovereign
+   counterparty authority; role: government signatories; resume automation: none)*
+3. **Royal approval chain complete** (dual-control) *(mandatory: dual-control
+   sovereign signoff — two distinct signatories, never collapsible; role:
+   royal/ministerial signatories; resume automation: never)*
 4. Both Ministerial and Royal RBAC roles provisioned
 5. Government CA and Royal CA credentials issued
 6. Dual-control governance active and tested

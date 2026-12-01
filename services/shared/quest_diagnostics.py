@@ -27,6 +27,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -794,3 +795,50 @@ def run_diagnostics(
         notify_failure=notify_failure,
     )
     return diag.run()
+
+
+# ── verified-balance providers (read-only sql-mcp) ────────────────────────────
+
+_VERIFIED_BALANCE_ACCOUNT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+
+
+def verified_balance_providers(
+    reader: Any, *, sentinel_account: str = "QUEST_DIAGNOSTIC"
+) -> Tuple[Callable[[str], Decimal], Callable[[str], Decimal]]:
+    """Build Liquidity-layer balance probes from a read-only sql-mcp reader.
+
+    Both probes read ``exchange.verified_balances`` — the estate's chain-vs-bank
+    verification table. ``internal_ledger_balance`` is the chain side and
+    ``external_verified_balance`` the bank side. The sentinel account aggregates
+    across all custody accounts; any other account is scoped to
+    ``custody_account_id``. An unconfigured reader, an invalid account, or an
+    account with no verified rows raises — the Liquidity layer then reports a
+    probe failure and fails closed rather than inferring readiness.
+    """
+
+    def _balance(account: str, column: str) -> Decimal:
+        if column not in ("internal_ledger_balance", "external_verified_balance"):
+            raise ValueError(f"unexpected balance column {column!r}")
+        if not getattr(reader, "configured", False):
+            raise RuntimeError("SQL_MCP_URL not configured")
+        acct = (account or "").strip()
+        scoped = bool(acct) and acct != sentinel_account
+        if scoped and not _VERIFIED_BALANCE_ACCOUNT_RE.match(acct):
+            raise ValueError(f"invalid diagnostic account {acct!r}")
+        where = f"custody_account_id = '{acct}'" if scoped else "1 = 1"
+        sql = (
+            f"SELECT COUNT(*) AS n, COALESCE(SUM({column}), 0) AS bal "
+            f"FROM exchange.verified_balances WHERE {where}"
+        )
+        res = reader.query(sql, max_rows=1)
+        rows = res.get("rows") if isinstance(res, dict) else res
+        if not rows or int(rows[0].get("n") or 0) == 0:
+            raise RuntimeError(
+                f"no verified balances for account {acct or '<all>'!r}"
+            )
+        return Decimal(str(rows[0].get("bal") or 0))
+
+    return (
+        lambda account: _balance(account, "internal_ledger_balance"),
+        lambda account: _balance(account, "external_verified_balance"),
+    )

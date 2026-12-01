@@ -1,0 +1,59 @@
+{
+  "country": "AG",
+  "total_in_index": 14,
+  "generated": 10,
+  "banks": {
+    "FCIBAGAG": {
+      "bank_name": "Firstcaribbean International Bank (Barbados) Limited",
+      "swift": "FCIBAGAG",
+      "accounts": 3
+    },
+    "ANCBAGAG": {
+      "bank_name": "Antigua Commercial Bank",
+      "swift": "ANCBAGAG",
+      "accounts": 3
+    },
+    "AOBAAGA1": {
+      "bank_name": "Antigua Commercial Bank Ltd",
+      "swift": "AOBAAGA1",
+      "accounts": 3
+    },
+    "BOIBAGAG": {
+      "bank_name": "Boi Bank Corporation",
+      "swift": "BOIBAGAG",
+      "accounts": 3
+    },
+    "BRSFAGAG": {
+      "bank_name": "Brs Banque S.A.",
+      "swift": "BRSFAGAG",
+      "accounts": 3
+    },
+    "CUNBAGAG": {
+      "bank_name": "Caribbean Union Bank Ltd",
+      "swift": "CUNBAGAG",
+      "accounts": 3
+    },
+    "DANLAGAG": {
+      "bank_name": "D Bank Ltd.",
+      "swift": "DANLAGAG",
+      "accounts": 3
+    },
+    "ECABAGAG": {
+      "bank_name": "Eastern Caribbean Amalgamated Bank Ltd. (Ecab)",
+      "swift": "ECABAGAG",
+      "accounts": 3
+    },
+    "GBCLAGAG": {
+      "bank_name": "Global Bank Of Commerce, Ltd.",
+      "swift": "GBCLAGAG",
+      "accounts": 3
+    },
+    "NEXOAGA2": {
+      "bank_name": "Nexo Bank Inc",
+      "swift": "NEXOAGA2",
+      "accounts": 3
+    }
+  },
+  "zip": "AG_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 90
+}

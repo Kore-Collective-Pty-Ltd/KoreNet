@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Chase PDF Confirmation Slip of Deposit
 Professional Chase-branded deposit confirmation with balance details
@@ -76,7 +79,7 @@ def generate_chase_deposit_confirmation_slip(settlement_data: dict, balance_data
                 f'${settlement_data.get("credit_amount", 980070.00):,.2f} USD',
             ),
         ],
-        ["Status:", "COMPLETED - FUNDS AVAILABLE"],
+        ["Status:", "NOT_EVIDENCED - FUNDS AVAILABLE"],
     ]
 
     deposit_table = Table(deposit_data, colWidths=[2.5 * inch, 4 * inch])

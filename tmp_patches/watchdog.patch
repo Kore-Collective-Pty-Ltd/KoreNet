@@ -1,0 +1,56 @@
+commit 8e7be5ff3a7f43815001d8afa2770ad68c1c8e51
+Author: Bryan Maiden <bryan@korenet.cloud>
+Date:   Sat Nov 7 18:42:23 2026 +0200
+
+    feat(runbook-executor): register RB-WATCHDOG-ROLLOUT-001 exact-target rollout
+
+    Adds watchdog (default/watchdog) to the governed immutable-digest rollout
+    path alongside mcp-settlement/mcp-github/mcp-golive: digest-pinned image,
+    Ready-pod-attested rollback, server-side dry-run, PNR + RS256 + exact
+    confirmation, in-cluster /health verification (status=healthy,
+    module=Watchdog), automatic rollback on failure.
+
+    Generated with [Devin](https://devin.ai)
+
+diff --git a/Tools/runbook-executor/src/index.ts b/Tools/runbook-executor/src/index.ts
+index da2f0de307..3f56474347 100644
+--- a/Tools/runbook-executor/src/index.ts
++++ b/Tools/runbook-executor/src/index.ts
+@@ -279,6 +279,7 @@ import {
+   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
+   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
++  WATCHDOG_ROLLOUT_RUNBOOK_ID,
+ } from './omegaFinalRolloutRunbook';
+ import {
+   dispatchVerificationMcpRolloutRunbook,
+@@ -4732,6 +4733,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
+     implementationStatus: 'READY',
+     note: 'Exact target korenet-copilot/mcp-settlement only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /readyz verification (public ingress is mTLS client-cert gated), and automatic rollback.',
+   },
++  {
++    runbookId: WATCHDOG_ROLLOUT_RUNBOOK_ID,
++    title: 'Watchdog Immutable Digest Rollout',
++    registered: true,
++    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_WATCHDOG_ROLLOUT', false),
++    eligibleOnlyAfterArming: true,
++    executionIntentRequired: true,
++    executable: true,
++    executionPath: 'in-process-exact-target-rollout',
++    requiredParams: [
++      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
++      'executionIntentObject',
++    ],
++    optionalParams: ['execute'],
++    movesMoney: false,
++    setsCustomerVisible: false,
++    directExecutionSupported: true,
++    risk: 'HIGH',
++    specPath: 'config/runbooks/RB-WATCHDOG-ROLLOUT-001.yaml',
++    registrationStatus: 'ACTIVE',
++    implementationStatus: 'READY',
++    note: 'Exact target default/watchdog only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, in-cluster /health verification (status=healthy, module=Watchdog), and automatic rollback.',
++  },
+   {
+     runbookId: API_DEPLOYMENT_ROLLOUT_RUNBOOK_ID,
+     title: 'API Deployment Rollout - kore-net-api',

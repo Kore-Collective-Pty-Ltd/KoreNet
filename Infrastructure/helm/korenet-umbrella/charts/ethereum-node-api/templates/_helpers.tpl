@@ -45,7 +45,7 @@ Selector labels
 */}}
 {{- define "ethereum-node-api.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "ethereum-node-api.name" . }}
-app.kubernetes.io/instance: {{ .Values.helmInstance | default .Release.Name }}
+app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*

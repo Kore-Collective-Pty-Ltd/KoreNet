@@ -1,0 +1,171 @@
+{
+  "pay_pack_id": "PPK-9086dc5e-932d-4cf8-bfbb-b50cd0d46d2a",
+  "version": "7.7.7",
+  "generated_at": "2026-04-24T21:36:57.310447+00:00",
+  "kore_id": "KID-TXN-cc90a516-72c3-40a2-a192-e2ad0eccd945",
+  "uetr": "4a8037a6-d3ca-4d0e-ab84-17bd915cddc7",
+  "sections": {
+    "01_treasury_transfer_confirmation": {
+      "amount": "ZAR 50,000.00",
+      "amount_words": "Fifty Thousand South African Rand",
+      "sender": "KoreNet Test Sender 4",
+      "beneficiary": "KoreNet Beneficiary 4",
+      "reference": "KN-TEST-F627AC7F-20260424213657",
+      "settlement_type": "T+0 RTGS",
+      "status": "SETTLED - CREDITED - SPENDABLE"
+    },
+    "02_pacs008": {
+      "message_id": "PACS008-20260424213657-1148556B",
+      "instruction_id": "INSTR-2026-04-24-AF7E"
+    },
+    "03_mt103": {
+      "reference": "MT103-20260424213657-E45C2C86"
+    },
+    "04_mt910": {
+      "reference": "MT910-20260424213657-A91923C7"
+    },
+    "05_settlement_details": {
+      "rail": "SAMOS_RTGS",
+      "corridor": "ZA-ZA"
+    },
+    "06_uip": {
+      "kore_id": "KID-TXN-cc90a516-72c3-40a2-a192-e2ad0eccd945",
+      "uetr": "4a8037a6-d3ca-4d0e-ab84-17bd915cddc7"
+    },
+    "07_deep_ledger_trace": [
+      {
+        "hop": 1,
+        "entity": "CAPITEC (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "FNB (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "KoreNet Beneficiary 4 (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "08_hummingbird_trace": [
+      {
+        "hop": 1,
+        "entity": "CAPITEC (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "FNB (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "KoreNet Beneficiary 4 (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "09_sniff_sniff_trace": [
+      {
+        "hop": 1,
+        "entity": "CAPITEC (ORIGINATOR)",
+        "action": "DEBIT",
+        "status": "DEBITED"
+      },
+      {
+        "hop": 2,
+        "entity": "CLEARING (SAMOS_RTGS)",
+        "action": "SETTLE",
+        "status": "SETTLED"
+      },
+      {
+        "hop": 3,
+        "entity": "FNB (BENEFICIARY_BANK)",
+        "action": "RECEIVE",
+        "status": "RECEIVED"
+      },
+      {
+        "hop": 4,
+        "entity": "KoreNet Beneficiary 4 (BENEFICIARY)",
+        "action": "CREDIT",
+        "status": "CREDITED"
+      }
+    ],
+    "10_sender_ledger": {
+      "debit": "DR ZAR 50,000.00"
+    },
+    "11_receiver_ledger": {
+      "credit": "CR ZAR 50,000.00"
+    },
+    "12_nostro_reconciliation": {
+      "status": "RECONCILED"
+    },
+    "13_compliance_certificate": {
+      "cert_id": "CC-2026-04-24-8440BA54",
+      "aml": "CLEARED",
+      "kyc": "VERIFIED"
+    },
+    "14_remittance_advice": {
+      "beneficiary": "KoreNet Beneficiary 4"
+    },
+    "15_release_codes": {
+      "release_id": "REL-20260424213657-452A1F",
+      "settlement_tx_id": "KESF-2026-04-24-6febb371"
+    },
+    "16_dynamics_ledger_note": {
+      "note": "RELEASE_TO_BENEFICIARY_LEDGER"
+    },
+    "17_gbcc_monitoring": {
+      "status": "COMPLIANT"
+    },
+    "18_escrow_smart_contract": {
+      "escrow_id": "ESC-SAMOS_RTGS-2026-04-24-4B3F3E43",
+      "layers": 6,
+      "status": "RELEASED"
+    },
+    "19_gfo_force_local_post": {
+      "session": "GFO-18CF2244963C",
+      "operations": 16
+    },
+    "20_digital_notarization": {
+      "blockchain_anchor": "b4017f0d07d1402e88fe65090960b3eb377c84d74442e1bcd0cc65315e90e404"
+    },
+    "21_lick_authentication": {
+      "variants": 33
+    },
+    "22_uv_authentication": {
+      "variants": 9
+    },
+    "23_quantum_handshake": {
+      "entanglement_id": "QH-4062FBC849B646C7",
+      "status": "CONFIRMED"
+    }
+  },
+  "sections_count": 23,
+  "signatures": [
+    "BW Maiden Governor",
+    "Kore Society Sovereign DAO Cooperative",
+    "General Benjii",
+    "Notary Public"
+  ],
+  "verification_hash": "8261e4478243518f77f71796010ed790af9c3f2cc23e8669671f80713832e516"
+}

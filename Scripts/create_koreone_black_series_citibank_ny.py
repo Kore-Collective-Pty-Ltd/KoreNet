@@ -143,8 +143,10 @@ def create_koreone_black_series_card() -> Dict[str, Any]:
         "kore_id": kore_id,
         "vault_id": vault_id,
         "issuing_bank": CITIBANK_NY_CONFIG,
-        "status": "ACTIVE",
+        "status": "NOT_ISSUED",
         "created_at": datetime.now().isoformat(),
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated artifact — no card was issued by Citibank or any issuer; no dispatch performed",
         "limits": {
             "daily_limit_usd": 50000000,  # 50M USD
             "monthly_limit_usd": 500000000,  # 500M USD
@@ -195,8 +197,10 @@ def load_card_with_funds(
         "currency": "USD",
         "source": "KORENET-MASTER-VAULT",
         "destination": f"CITIBANK-NY-{card_details['card_number'][-4:]}",
-        "status": "COMPLETED",
+        "status": "NOT_DISPATCHED",
         "timestamp": datetime.now().isoformat(),
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated artifact — no vault funding or card load dispatched",
         "uetr": generate_uetr(),
         "settlement_type": "T+0",
         "funding_source": {
@@ -231,7 +235,9 @@ def sync_vault_funding(
         "vault_id": card_details["vault_id"],
         "funding_id": funding_record["funding_id"],
         "master_vault": "KORENET-MASTER-VAULT-001",
-        "sync_status": "COMPLETED",
+        "sync_status": "NOT_SYNCED",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated artifact — no vault sync or ledger posting performed",
         "sync_timestamp": datetime.now().isoformat(),
         "ledger_entries": [
             {
@@ -240,6 +246,7 @@ def sync_vault_funding(
                 "amount": funding_record["amount"],
                 "currency": "USD",
                 "reference": funding_record["funding_id"],
+                "status": "NOT_POSTED",
             },
             {
                 "entry_type": "CREDIT",
@@ -247,11 +254,13 @@ def sync_vault_funding(
                 "amount": funding_record["amount"],
                 "currency": "USD",
                 "reference": funding_record["funding_id"],
+                "status": "NOT_POSTED",
             },
         ],
         "ull_broadcast": {
             "broadcast_id": str(uuid.uuid4()),
-            "status": "BROADCASTED",
+            "status": "NOT_SENT",
+            "ack_received": False,
             "timestamp": datetime.now().isoformat(),
         },
     }
@@ -279,14 +288,16 @@ def execute_kip_resync(
         "card_id": card_details["kore_id"],
         "funding_id": funding_record["funding_id"],
         "resync_type": "FULL",
-        "status": "COMPLETED",
+        "status": "NOT_PERFORMED",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated artifact — no KIP resync or module sync performed",
         "timestamp": datetime.now().isoformat(),
         "modules_synced": [
-            {"module": "Vaults", "status": "SYNCED"},
-            {"module": "Sentinel", "status": "SYNCED"},
-            {"module": "KoreChain", "status": "SYNCED"},
-            {"module": "ULL", "status": "SYNCED"},
-            {"module": "LICK", "status": "SYNCED"},
+            {"module": "Vaults", "status": "NOT_SYNCED"},
+            {"module": "Sentinel", "status": "NOT_SYNCED"},
+            {"module": "KoreChain", "status": "NOT_SYNCED"},
+            {"module": "ULL", "status": "NOT_SYNCED"},
+            {"module": "LICK", "status": "NOT_SYNCED"},
         ],
         "payment_pack": {
             "pack_id": f"PACK-{datetime.now().strftime('%Y%m%d%H%M%S')}",
@@ -338,7 +349,9 @@ def execute_escrow_settlement(
         "funding_id": funding_record["funding_id"],
         "amount": funding_record["amount"],
         "currency": "USD",
-        "status": "SETTLED",
+        "status": "NOT_SETTLED",
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated artifact — no escrow was opened and no settlement occurred",
         "settlement_timestamp": datetime.now().isoformat(),
         "settlement_policy": "T+0",
         "signers": {
@@ -347,31 +360,37 @@ def execute_escrow_settlement(
                 {
                     "name": "BW Maiden",
                     "role": "Primary Authority",
-                    "signed": True,
+                    "signed": False,
+                    "note": "no signature collected — locally generated record",
                     "timestamp": datetime.now().isoformat(),
                 },
                 {
                     "name": "General Benjii",
                     "role": "Secondary Authority",
-                    "signed": True,
+                    "signed": False,
+                    "note": "no signature collected — locally generated record",
                     "timestamp": datetime.now().isoformat(),
                 },
                 {
                     "name": "Kore Society Sovereign DAO Cooperative",
                     "role": "DAO Authority",
-                    "signed": True,
+                    "signed": False,
+                    "note": "no signature collected — locally generated record",
                     "timestamp": datetime.now().isoformat(),
                 },
                 {
                     "name": "Governor",
                     "role": "System Authority",
-                    "signed": True,
+                    "signed": False,
+                    "note": "no signature collected — locally generated record",
                     "timestamp": datetime.now().isoformat(),
                 },
             ],
         },
         "on_chain_anchor": {
             "chain": "KoreChain",
+            "anchored": False,
+            "note": "local SHA-256 hashes only — no on-chain anchor transaction submitted",
             "block_hash": hashlib.sha256(escrow_id.encode()).hexdigest(),
             "transaction_hash": hashlib.sha256(
                 f"{escrow_id}-{datetime.now().isoformat()}".encode()
@@ -382,20 +401,20 @@ def execute_escrow_settlement(
             "bank": CITIBANK_NY_CONFIG["bank_name"],
             "swift_bic": CITIBANK_NY_CONFIG["swift_bic"],
             "uetr": funding_record["uetr"],
-            "status": "CREDITED",
-            "confirmation_timestamp": datetime.now().isoformat(),
+            "status": "NOT_CREDITED",
+            "confirmation_timestamp": None,
         },
         "release_conditions": {
-            "bank_credit_confirmation_received": True,
-            "treasury_release_approved": True,
-            "client_portal_visibility_flag_set": True,
+            "bank_credit_confirmation_received": False,
+            "treasury_release_approved": False,
+            "client_portal_visibility_flag_set": False,
         },
         "audit_trail": {
             "lick_signature": get_lick_signature(
                 escrow_id, str(int(datetime.now().timestamp()))
             ),
-            "immutable": True,
-            "compliance_verified": True,
+            "immutable": "LOCAL_ONLY",
+            "compliance_verified": "NOT_PERFORMED",
         },
     }
 
@@ -470,18 +489,21 @@ def generate_release_documentation(
             },
         ],
         "compliance": {
-            "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
-            "sanctions_check": "CLEARED",
-            "pacs_008_compliant": True,
-            "swift_compliant": True,
+            "aml_screening": "NOT_PERFORMED",
+            "kyc_verification": "NOT_PERFORMED",
+            "sanctions_check": "NOT_PERFORMED",
+            "pacs_008_compliant": "NOT_ASSESSED",
+            "swift_compliant": "NOT_ASSESSED",
         },
         "notarization": {
-            "notarized": True,
+            "notarized": False,
+            "note": "no notarization performed — locally generated record only",
             "notary": "KoreNet Digital Notary",
             "timestamp": datetime.now().isoformat(),
             "certificate_id": f"NOTARY-{secrets.token_hex(8).upper()}",
         },
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally generated documentation — no signatures, compliance checks, or notarization performed",
     }
 
     print(f"Document ID: {documentation['document_id']}")
@@ -543,6 +565,14 @@ def main():
         "kip_resync": kip_resync,
         "escrow_settlement": escrow_settlement,
         "documentation": documentation,
+        "status": "INSTRUCTION_PREPARED",
+        "dispatchPerformed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "all artifacts locally generated — no card issuance, vault "
+            "funding, ledger sync, KIP resync, escrow, settlement, or "
+            "beneficiary credit was dispatched by this script"
+        ),
     }
 
     with open(f"{output_dir}/complete_execution_record.json", "w") as f:
@@ -607,8 +637,10 @@ def main():
         "=" * 80,
     ]
 
+    # Digital signatures asserted in documentation are local record fields
+    # only — no signature was actually collected.
     for sig in documentation["digital_signatures"]:
-        summary_lines.append(f"  {sig['signatory']} ({sig['role']}): SIGNED")
+        summary_lines.append(f"  {sig['signatory']} ({sig['role']}): NOT_SIGNED (record only)")
 
     summary_lines.extend(
         [
@@ -629,7 +661,7 @@ def main():
             f"Certificate ID: {documentation['notarization']['certificate_id']}",
             "",
             "=" * 80,
-            "EXECUTION COMPLETE - PRODUCTION MODE",
+            "EXECUTION RECORD COMPLETE — NO DISPATCH PERFORMED (all artifacts locally generated)",
             "=" * 80,
         ]
     )
@@ -638,12 +670,12 @@ def main():
         f.write("\n".join(summary_lines))
 
     print("=" * 80)
-    print("EXECUTION COMPLETE")
+    print("EXECUTION RECORD COMPLETE — NO DISPATCH PERFORMED")
     print("=" * 80)
     print()
-    print(f"Card Created: {card_details['card_type']}")
+    print(f"Card Record Generated (NOT issued): {card_details['card_type']}")
     print(f"Card Number: {card_details['card_number']}")
-    print(f"Amount Loaded: ${funding_record['amount']:,.2f} USD")
+    print(f"Amount Recorded (NOT loaded): ${funding_record['amount']:,.2f} USD")
     print(f"Escrow Status: {escrow_settlement['status']}")
     print(f"KIP Resync: {kip_resync['status']}")
     print()
@@ -657,7 +689,7 @@ if __name__ == "__main__":
     try:
         os.chdir("/home/ubuntu/repos/KoreNet")
         result = main()
-        print("PRODUCTION EXECUTION SUCCESSFUL")
+        print("PRODUCTION EXECUTION RECORD PREPARED — NO DISPATCH PERFORMED")
         sys.exit(0)
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)

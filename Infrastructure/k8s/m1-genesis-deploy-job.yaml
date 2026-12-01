@@ -66,7 +66,7 @@ spec:
       restartPolicy: Never
       containers:
         - name: deployer
-          image: korenetsacr.azurecr.io/korechain-deployer:7.7.7
+          image: korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4@sha256:2f6e71b072a9755a24e9c4b1a44761cd5cbca76759f16be9b6760f19fb4266b8
           imagePullPolicy: IfNotPresent
           command: ["npx", "hardhat", "run", "Scripts/deploy-m1-genesis.js", "--config", "hardhat-v2.config.js", "--network", "korechain"]
           env:

@@ -11,6 +11,7 @@ the caller surfaces it; a refusal is always distinguishable from a success.
 
 from __future__ import annotations
 
+import os
 import time
 from typing import Any, Dict, Optional, Tuple
 
@@ -71,6 +72,59 @@ class FnbClient:
         if self._token and time.monotonic() < self._token_expiry:
             return self._token
         return self._fetch_token()
+
+    # -- oauth passthrough ---------------------------------------------------
+    def forward_token_request(
+        self,
+        body: bytes,
+        *,
+        content_type: Optional[str] = None,
+    ) -> Tuple[int, Dict[str, str], bytes]:
+        """Forward an OAuth token request verbatim to FNB's auth endpoint.
+
+        Callers that hold their own OAuth client credentials (e.g. KoreNet.API
+        under UseSovereignStack) still egress through the edge, so the token
+        exchange rides the same transport credential as proxied calls.
+        """
+        if not self._config.transport_configured:
+            raise FnbTransportError(
+                "FNB transport authentication is not provisioned (fail-closed)"
+            )
+        # Callers inside KoreNet attach a scope (e.g. "internal_transfer"),
+        # which FNB's issued profile does not grant — every scope value is
+        # refused. The edge's own token fetch omits scope and succeeds, so the
+        # passthrough strips it: scope belongs to the bank's contract, not
+        # the caller's.
+        if body and content_type and "x-www-form-urlencoded" in content_type:
+            try:
+                from urllib.parse import parse_qsl, urlencode
+
+                pairs = parse_qsl(body.decode("utf-8"), keep_blank_values=True)
+                # FNB's issued profile grants no explicit scope — the edge's own
+                # token fetch sends none and succeeds, so strip it for callers too.
+                pairs = [(k, v) for k, v in pairs if k != "scope"]
+                body = urlencode(pairs).encode("utf-8")
+            except (UnicodeDecodeError, ValueError):
+                pass  # forward the body verbatim — never block on a parse quirk
+        headers = {"Accept": "application/json"}
+        if content_type:
+            headers["Content-Type"] = content_type
+
+        try:
+            resp = self._http().post(
+                self._config.auth_url,
+                content=body,
+                headers=headers,
+            )
+        except httpx.HTTPError as exc:
+            raise FnbUpstreamError(f"FNB token transport failure: {exc}") from exc
+
+        passthrough = {
+            key: value
+            for key, value in resp.headers.items()
+            if key.lower() in {"content-type", "x-request-id", "x-correlation-id"}
+        }
+        return resp.status_code, passthrough, resp.content
 
     # -- proxy --------------------------------------------------------------
     def forward(

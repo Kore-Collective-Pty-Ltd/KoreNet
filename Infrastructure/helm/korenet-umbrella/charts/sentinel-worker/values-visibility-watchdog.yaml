@@ -72,8 +72,8 @@ visibilityWatchdog:
 database:
   # Azure SQL connection string (set via secrets in production)
   connectionString: ""
-  # Azure SQL host
+  # Azure SQL host (KoreNetProd)
   host: "korenet-sql-san-prod.database.windows.net"
-  database: "KoreNetProd"
+  database: "sentinel"
   username: "sentinel_admin"
   sslMode: "Require"

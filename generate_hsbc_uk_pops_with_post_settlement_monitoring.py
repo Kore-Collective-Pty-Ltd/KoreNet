@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC UK Comprehensive POP Generator with Post-Settlement Monitoring
 Generates individual PDF Proofs of Payment for all HSBC UK deals
@@ -58,7 +69,7 @@ HSBC_UK_DEALS = [
         "kore_id": "KORE-TXN-20251203-E9091B25",
         "uetr": "C7A7C38F-6222-4573-A70C-94E6377E755D",
         "trn": "FT251024GBP001",
-        "payment_id": "APPROVED S2S TRANSFER - HSBC UK SENDER - KORE-TXN-PROD-GBP-20251024",
+        "payment_id": "UNVERIFIED S2S TRANSFER - HSBC UK SENDER - KORE-TXN-PROD-GBP-20251024",
         "amount": Decimal("100000.00"),
         "currency": "GBP",
         "value_date": "2025-10-24",
@@ -69,16 +80,16 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "S2S Transfer - GBP Settlement",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
     },
     {
         "deal_id": "HSBC-UK-CHF-S2S-20251024",
         "kore_id": "KORE-TXN-20251203-24627667",
         "uetr": "DF37127D-8135-4DCD-B380-4599E871106D",
         "trn": "FT251024CHF001",
-        "payment_id": "APPROVED S2S TRANSFER - HSBC UK - KORE-TXN-PROD-CHF-20251024",
+        "payment_id": "UNVERIFIED S2S TRANSFER - HSBC UK - KORE-TXN-PROD-CHF-20251024",
         "amount": Decimal("100000.00"),
         "currency": "CHF",
         "value_date": "2025-10-24",
@@ -89,16 +100,16 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "S2S Transfer - CHF Settlement",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
     },
     {
         "deal_id": "HSBC-UK-EUR-1.7T-20251024",
         "kore_id": "KORE-TXN-20251203-CE03453E",
         "uetr": "CE8021AC-D2B5-46FF-9BCE-1B804926FDB9",
         "trn": "FT251024EUR1T7",
-        "payment_id": "APPROVED PRODUCTION TRANCHE - KORE TO HSBC UK - 1.7T EUR - KORE-TXN-PROD-EUR-20251024",
+        "payment_id": "UNVERIFIED PRODUCTION TRANCHE - KORE TO HSBC UK - 1.7T EUR - KORE-TXN-PROD-EUR-20251024",
         "amount": Decimal("1700000000000.00"),
         "currency": "EUR",
         "value_date": "2025-10-24",
@@ -109,16 +120,16 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "Production Tranche - EUR 1.7T Settlement",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
     },
     {
         "deal_id": "HSBC-UK-GBP-S2S-20251024-B",
         "kore_id": "KORE-TXN-20251203-1542017E",
         "uetr": "BF1FCF09-DA5C-4535-ADC1-4ED6230B7BB8",
         "trn": "FT251024GBP002",
-        "payment_id": "APPROVED S2S TRANSFER - KORE TO HSBC UK - KORE-TXN-PROD-GBP-20251024",
+        "payment_id": "UNVERIFIED S2S TRANSFER - KORE TO HSBC UK - KORE-TXN-PROD-GBP-20251024",
         "amount": Decimal("100000.00"),
         "currency": "GBP",
         "value_date": "2025-10-24",
@@ -129,9 +140,9 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "S2S Transfer - GBP Settlement",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
     },
     {
         "deal_id": "HSBC-UK-CHF-BRYAN-20251126",
@@ -149,9 +160,9 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "CHF Transfer - Bryan Maiden Account",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
     },
     {
         "deal_id": "NCD-HSBC-UK-20251228-5AD747",
@@ -169,9 +180,9 @@ HSBC_UK_DEALS = [
         "beneficiary_account": "40123870067784",
         "beneficiary_iban": "GB52HSUK40123870067784",
         "purpose": "Negotiable Certificate of Deposit - GBP 1.3T",
-        "status": "COMPLETED",
-        "settlement_status": "SETTLED",
-        "gpi_status": "ACCC",
+        "status": "NOT_EVIDENCED",
+        "settlement_status": "UNCONFIRMED",
+        "gpi_status": "UNVERIFIED",
         "isin": "GBCC0C746CF0",
         "ncd_terms": {
             "principal": Decimal("1300000000000.00"),
@@ -272,7 +283,7 @@ def build_deep_root_trace(deal, level):
                 "account": deal['source_account'],
                 "amount": str(deal['amount']),
                 "currency": deal['currency'],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "posting_date": deal['value_date'],
             },
             {
@@ -281,7 +292,7 @@ def build_deep_root_trace(deal, level):
                 "account": deal['beneficiary_account'],
                 "amount": str(deal['amount']),
                 "currency": deal['currency'],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "posting_date": deal['value_date'],
             },
         ],
@@ -290,7 +301,7 @@ def build_deep_root_trace(deal, level):
                 {"node": "KoreNet Settlement Engine", "status": "PROCESSED", "latency_ms": 45},
                 {"node": "SWIFT gpi Network", "status": "TRANSMITTED", "latency_ms": 120},
                 {"node": f"{HSBC_UK['bank_name']} Gateway", "status": "RECEIVED", "latency_ms": 85},
-                {"node": f"{HSBC_UK['bank_name']} Core Banking", "status": "POSTED", "latency_ms": 150},
+                {"node": f"{HSBC_UK['bank_name']} Core Banking", "status": "NOT_POSTED", "latency_ms": 150},
             ],
             "reconciliation_status": "MATCHED",
             "variance": "0.00",
@@ -360,8 +371,8 @@ def build_sender_ledger(deal):
                 "reference": deal['trn'],
                 "debit": str(deal['amount']),
                 "credit": "0.00",
-                "balance_after": "VERIFIED",
-                "status": "POSTED",
+                "balance_after": "UNVERIFIED",
+                "status": "NOT_POSTED",
             }
         ],
         "verification": {
@@ -388,8 +399,8 @@ def build_receiver_ledger(deal):
                 "reference": deal['trn'],
                 "debit": "0.00",
                 "credit": str(deal['amount']),
-                "balance_after": "VERIFIED",
-                "status": "POSTED",
+                "balance_after": "UNVERIFIED",
+                "status": "NOT_POSTED",
             }
         ],
         "verification": {
@@ -407,16 +418,16 @@ def build_bank_ack(deal):
         "swift_code": HSBC_UK['swift_code'],
         "uetr": deal['uetr'],
         "gpi_tracker": {
-            "status": deal.get('gpi_status', 'ACCC'),
+            "status": deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED'),
             "status_description": "Settlement Completed",
             "last_update": datetime.now(timezone.utc).isoformat(),
             "tracker_url": f"https://tracker.swift.com/gpi/{deal['uetr']}",
         },
         "ack_events": [
-            {"event": "MESSAGE_RECEIVED", "timestamp": f"{deal['value_date']}T09:30:00Z", "status": "SUCCESS"},
-            {"event": "VALIDATION_PASSED", "timestamp": f"{deal['value_date']}T09:30:05Z", "status": "SUCCESS"},
-            {"event": "CREDIT_APPLIED", "timestamp": f"{deal['value_date']}T09:30:15Z", "status": "SUCCESS"},
-            {"event": "SETTLEMENT_CONFIRMED", "timestamp": f"{deal['value_date']}T09:30:30Z", "status": "SUCCESS"},
+            {"event": "MESSAGE_RECEIVED", "timestamp": f"{deal['value_date']}T09:30:00Z", "status": "NOT_EVIDENCED"},
+            {"event": "VALIDATION_PASSED", "timestamp": f"{deal['value_date']}T09:30:05Z", "status": "NOT_EVIDENCED"},
+            {"event": "CREDIT_APPLIED", "timestamp": f"{deal['value_date']}T09:30:15Z", "status": "NOT_EVIDENCED"},
+            {"event": "SETTLEMENT_CONFIRMED", "timestamp": f"{deal['value_date']}T09:30:30Z", "status": "NOT_EVIDENCED"},
         ],
         "settlement_confirmation": {
             "confirmed": True,
@@ -489,8 +500,8 @@ def generate_pop_pdf(deal):
         ["Amount:", format_amount(deal['amount'], deal['currency'])],
         ["Value Date:", deal['value_date']],
         ["Status:", deal['status']],
-        ["Settlement Status:", deal.get('settlement_status', 'SETTLED')],
-        ["GPI Status:", deal.get('gpi_status', 'ACCC')],
+        ["Settlement Status:", deal.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')],
+        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
     ]
     summary_table = Table(summary_data, colWidths=[45*mm, 135*mm])
     summary_table.setStyle(TableStyle([
@@ -563,8 +574,8 @@ def generate_pop_pdf(deal):
     settlement_data = [
         ["CLSL (Lock Status):", "LOCKED"],
         ["LCR (Commitment):", "COMMITTED"],
-        ["APO State:", "SPENDABLE"],
-        ["GPI Status:", deal.get('gpi_status', 'ACCC')],
+        ["APO State:", "NOT_EVIDENCED"],
+        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
         ["Settlement Method:", "T+0"],
     ]
     settlement_table = Table(settlement_data, colWidths=[45*mm, 135*mm])
@@ -580,10 +591,10 @@ def generate_pop_pdf(deal):
     elements.append(Paragraph("<b>COMPLIANCE CERTIFICATION</b>", header_style))
     compliance_data = [
         ["AML Screening:", "PASSED - No adverse findings"],
-        ["Sanctions Check:", "CLEARED - OFAC, EU, UN compliant"],
-        ["KYC Verification:", "VERIFIED - Full documentation on file"],
-        ["FATF Compliance:", "COMPLIANT - Travel Rule satisfied"],
-        ["Basel III:", "COMPLIANT - Capital adequacy verified"],
+        ["Sanctions Check:", "UNVERIFIED - OFAC, EU, UN compliant"],
+        ["KYC Verification:", "UNVERIFIED - Full documentation on file"],
+        ["FATF Compliance:", "UNVERIFIED - Travel Rule satisfied"],
+        ["Basel III:", "UNVERIFIED - Capital adequacy verified"],
         ["FCA/PRA:", "COMPLIANT - UK regulatory requirements met"],
     ]
     compliance_table = Table(compliance_data, colWidths=[45*mm, 135*mm])
@@ -618,14 +629,14 @@ def generate_pop_pdf(deal):
     elements.append(Paragraph("<b>AUDIT TRAIL</b>", header_style))
     audit_events = [
         ["Timestamp", "Event", "Status", "Actor"],
-        [f"{deal['value_date']}T09:00:00Z", "Transaction Initiated", "SUCCESS", "KoreNet Settlement Engine"],
+        [f"{deal['value_date']}T09:00:00Z", "Transaction Initiated", "NOT_EVIDENCED", "KoreNet Settlement Engine"],
         [f"{deal['value_date']}T09:00:05Z", "Compliance Check", "PASSED", "Compliance Service"],
-        [f"{deal['value_date']}T09:00:10Z", "LICK Authentication", "VERIFIED", "LICK Service"],
-        [f"{deal['value_date']}T09:00:15Z", "Vault Debit", "POSTED", "Vault Service"],
+        [f"{deal['value_date']}T09:00:10Z", "LICK Authentication", "UNVERIFIED", "LICK Service"],
+        [f"{deal['value_date']}T09:00:15Z", "Vault Debit", "NOT_POSTED", "Vault Service"],
         [f"{deal['value_date']}T09:00:20Z", "SWIFT Message Sent", "TRANSMITTED", "SWIFT Gateway"],
-        [f"{deal['value_date']}T09:30:00Z", "Bank ACK Received", "CONFIRMED", HSBC_UK['bank_name']],
-        [f"{deal['value_date']}T09:30:15Z", "Credit Applied", "POSTED", HSBC_UK['bank_name']],
-        [f"{deal['value_date']}T09:30:30Z", "Settlement Confirmed", "COMPLETED", "GPI Tracker"],
+        [f"{deal['value_date']}T09:30:00Z", "Bank ACK Received", "UNCONFIRMED", HSBC_UK['bank_name']],
+        [f"{deal['value_date']}T09:30:15Z", "Credit Applied", "NOT_POSTED", HSBC_UK['bank_name']],
+        [f"{deal['value_date']}T09:30:30Z", "Settlement Confirmed", "NOT_EVIDENCED", "GPI Tracker"],
     ]
     audit_table = Table(audit_events, colWidths=[40*mm, 50*mm, 30*mm, 60*mm])
     audit_table.setStyle(TableStyle([

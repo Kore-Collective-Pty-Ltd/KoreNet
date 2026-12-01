@@ -15,7 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/entra")]
-    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
+    [Authorize]
     public class EntraController : ControllerBase
     {
         private readonly IEventPublisher _eventPublisher;

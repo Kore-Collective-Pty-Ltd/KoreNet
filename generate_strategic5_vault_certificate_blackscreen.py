@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Strategic Five Energy Pty Ltd — Vault Certificate & Comprehensive Black Screen PDF
 Standalone generator for vault certificate documentation and comprehensive black screen views.
@@ -510,7 +513,7 @@ def generate_blackscreen_images(output_dir):
         ("VISIBLE", "COMPLETE"),
         ("DEPENDABLE", "COMPLETE"),
         ("AVAILABLE", "COMPLETE"),
-        ("SPENDABLE", "ACTIVE"),
+        ("NOT_EVIDENCED", "ACTIVE"),
     ]
     for state, status in apo_states:
         d3.text((40, y), f"  [{status:^10}]  {state}", fill=green, font=font_small)
@@ -546,7 +549,7 @@ def generate_blackscreen_images(output_dir):
     y += 28
     d3.text(
         (40, y),
-        f"  LICK AUTH         : 21/21 SIGNATURES VERIFIED",
+        f"  LICK AUTH         : 21/21 SIGNATURES UNVERIFIED",
         fill=green,
         font=font_small,
     )

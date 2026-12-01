@@ -1,0 +1,50 @@
+{
+  "pep_bypass_allowed": false,
+  "allowed_instruments": [
+    "US-TBILL-3M",
+    "US-TBILL-6M",
+    "US-TBILL-12M",
+    "US-TNOTE-2Y",
+    "US-TNOTE-5Y",
+    "EUR-BUND-2Y",
+    "GBP-GILT-3M",
+    "USD-REPO-ON",
+    "USD-REPO-1W",
+    "USD-FED-FUNDS"
+  ],
+  "blacklisted_instruments": [
+    "CRYPTO-MEME-TOKEN",
+    "LEVERAGED-INVERSE-3X",
+    "UNRATED-CORP-BOND"
+  ],
+  "blacklisted_venues": [
+    "UNREGULATED-OTC-DARK",
+    "SANCTIONED-EXCHANGE"
+  ],
+  "counterparty_limits": [
+    { "name": "JPMORGAN", "limit": 100000000 },
+    { "name": "GOLDMAN", "limit": 75000000 },
+    { "name": "BARCLAYS", "limit": 50000000 },
+    { "name": "HSBC", "limit": 50000000 },
+    { "name": "LLOYDS", "limit": 50000000 },
+    { "name": "STANDARD-BANK", "limit": 25000000 },
+    { "name": "TRACE", "limit": 200000000 },
+    { "name": "BLOOMBERG", "limit": 20000000 },
+    { "name": "TRADEWEB", "limit": 10000000 },
+    { "name": "MARKETAXESS", "limit": 10000000 }
+  ],
+  "venue_kinds": [
+    { "name": "JPMORGAN", "kind": "DEALER" },
+    { "name": "GOLDMAN", "kind": "DEALER" },
+    { "name": "BARCLAYS", "kind": "DEALER" },
+    { "name": "HSBC", "kind": "DEALER" },
+    { "name": "LLOYDS", "kind": "DEALER" },
+    { "name": "STANDARD-BANK", "kind": "DEALER" },
+    { "name": "BLOOMBERG", "kind": "PLATFORM" },
+    { "name": "TRADEWEB", "kind": "PLATFORM" },
+    { "name": "MARKETAXESS", "kind": "PLATFORM" },
+    { "name": "TRACE", "kind": "PLATFORM" }
+  ],
+  "max_notional_per_order": 50000000,
+  "time_in_force_default": "IOC"
+}

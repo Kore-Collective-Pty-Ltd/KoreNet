@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispatch the governed KoreBank payroll seven-image build workflow."""
+"""Dispatch the governed payroll or banking-only image build workflow."""
 
 from __future__ import annotations
 
@@ -44,8 +44,17 @@ base.RECEIPT_FILENAME = "korebank-payroll-images-build-receipt.json"
 base_load_parameters = base.load_parameters
 
 
+def requested_scope() -> str:
+    raw = base.json.loads(base.os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    scope = raw.get("imageScope", "payroll")
+    if scope not in ("payroll", "banking"):
+        raise base.RunbookError("imageScope must be payroll or banking", 6)
+    return scope
+
+
 def load_parameters() -> dict[str, Any]:
     parameters = base_load_parameters()
+    scope = requested_scope()
     intent = parameters["executionIntentObject"]
     if (
         intent.get("runbookId") != RUNBOOK_ID
@@ -56,7 +65,28 @@ def load_parameters() -> dict[str, Any]:
         raise base.RunbookError(
             "executionIntentObject does not match the build-only contract", 6
         )
+    if intent.get("imageScope", "payroll") != scope:
+        raise base.RunbookError("executionIntentObject.imageScope mismatch", 6)
+    parameters["imageScope"] = scope
     return parameters
+
+
+def dispatch_workflow(token: str, source_sha: str, correlation_id: str) -> None:
+    base.github_request(
+        "POST",
+        f"/repos/{base.GITHUB_REPOSITORY}/actions/workflows/{base.WORKFLOW_FILE}/dispatches",
+        token,
+        {
+            "ref": base.WORKFLOW_REF,
+            "inputs": {
+                "sourceSha": source_sha,
+                "confirmationPhrase": EXPECTED_PHRASE,
+                "correlationId": correlation_id,
+                "imageScope": requested_scope(),
+            },
+        },
+        expected_statuses=(204,),
+    )
 
 
 def validate_receipt(
@@ -82,11 +112,17 @@ def validate_receipt(
         raise base.RunbookError(
             "Build workflow receipt does not match the approved request", 14
         )
+    scope = requested_scope()
+    if receipt.get("imageScope", "payroll") != scope:
+        raise base.RunbookError("Build workflow receipt imageScope mismatch", 14)
+    repositories = (
+        {"korebank": "korebank-portal"} if scope == "banking" else IMAGE_REPOSITORIES
+    )
     images = receipt.get("images")
-    if not isinstance(images, dict) or set(images) != set(IMAGE_REPOSITORIES):
+    if not isinstance(images, dict) or set(images) != set(repositories):
         raise base.RunbookError("Build workflow receipt has an invalid image map", 14)
     validated: dict[str, str] = {}
-    for key, repository in IMAGE_REPOSITORIES.items():
+    for key, repository in repositories.items():
         image = images.get(key)
         pattern = (
             rf"^korenetsacr\.azurecr\.io/{re.escape(repository)}@sha256:[a-f0-9]{{64}}$"
@@ -101,6 +137,7 @@ def validate_receipt(
 
 base.validate_receipt = validate_receipt
 base.load_parameters = load_parameters
+base.dispatch_workflow = dispatch_workflow
 
 
 if __name__ == "__main__":

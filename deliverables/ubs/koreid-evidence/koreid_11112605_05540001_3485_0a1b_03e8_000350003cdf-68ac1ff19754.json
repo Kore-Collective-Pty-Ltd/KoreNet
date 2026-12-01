@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "68ac1ff1975469245e9a5ac24bbf8a2b88a1208d983ce68fdd9dd3715c2696d9",
+  "evidence": {
+    "identity_class": "ESIM",
+    "identity_id": "11112605/05540001-3485-0a1b-03e8-000350003cdf",
+    "subject": "eSIM: UBS Group AG",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "bd2346aeab591d1b9554123b746fddd197af634d668738301c4251f512b24d86"
+}

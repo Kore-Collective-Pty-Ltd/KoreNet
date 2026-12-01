@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using Azure.Identity;
@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Graph;
 using Microsoft.Graph.Models;
+using Microsoft.Graph.Models.ODataErrors;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
@@ -109,6 +110,11 @@ public sealed class GraphTeamsClient : ITeamsClient
                 WebUrl = result.WebUrl
             };
         }
+        catch (ODataError oex) when (IsPermanentGraphError(oex))
+        {
+            _logger.LogError(oex, "Failed to post message to team {TeamId}, channel {ChannelId} (permanent Graph error {Status})", teamId, channelId, oex.ResponseStatusCode);
+            return new TeamsMessagePostResponse { Success = false, Error = oex.Error?.Message ?? oex.Message };
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to post message to team {TeamId}, channel {ChannelId}", teamId, channelId);
@@ -159,6 +165,11 @@ public sealed class GraphTeamsClient : ITeamsClient
                 ThreadId = parentMessageId,
                 WebUrl = result.WebUrl
             };
+        }
+        catch (ODataError oex) when (IsPermanentGraphError(oex))
+        {
+            _logger.LogError(oex, "Failed to reply to thread {ParentMessageId} (permanent Graph error {Status})", parentMessageId, oex.ResponseStatusCode);
+            return new TeamsMessagePostResponse { Success = false, Error = oex.Error?.Message ?? oex.Message };
         }
         catch (Exception ex)
         {
@@ -221,6 +232,11 @@ public sealed class GraphTeamsClient : ITeamsClient
                 WebUrl = result.WebUrl
             };
         }
+        catch (ODataError oex) when (IsPermanentGraphError(oex))
+        {
+            _logger.LogError(oex, "Failed to post adaptive card to team {TeamId}, channel {ChannelId} (permanent Graph error {Status})", teamId, channelId, oex.ResponseStatusCode);
+            return new TeamsMessagePostResponse { Success = false, Error = oex.Error?.Message ?? oex.Message };
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to post adaptive card to team {TeamId}, channel {ChannelId}", teamId, channelId);
@@ -282,6 +298,11 @@ public sealed class GraphTeamsClient : ITeamsClient
                 ThreadId = parentMessageId,
                 WebUrl = result.WebUrl
             };
+        }
+        catch (ODataError oex) when (IsPermanentGraphError(oex))
+        {
+            _logger.LogError(oex, "Failed to reply with adaptive card to thread {ParentMessageId} (permanent Graph error {Status})", parentMessageId, oex.ResponseStatusCode);
+            return new TeamsMessagePostResponse { Success = false, Error = oex.Error?.Message ?? oex.Message };
         }
         catch (Exception ex)
         {
@@ -411,6 +432,9 @@ public sealed class GraphTeamsClient : ITeamsClient
             return false;
         }
     }
+
+    private static bool IsPermanentGraphError(ODataError error)
+        => error.ResponseStatusCode is >= 400 and < 500 and not 429;
 
     private static ChatMessageImportance? ParseImportance(string importance)
     {

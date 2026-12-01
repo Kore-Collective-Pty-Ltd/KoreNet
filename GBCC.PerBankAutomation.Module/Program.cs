@@ -4,6 +4,9 @@ using Common.Fabric.GBCC;
 using Common.Fabric.Audit;
 using Fabric.Data;
 using OpenTelemetry.Trace;
+using RailSync.Module;
+using RailSync.Module.Reconciliation;
+using RailSync.Module.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,14 @@ builder.Services.AddGrpcReflection();
 
 // Add controllers
 builder.Services.AddControllers();
+
+// RailSync breaks/matching/reconciliation services. The module's controllers
+// are already discovered as application parts; without this registration every
+// breaks endpoint failed closed with IBreakWorkflowService resolution errors.
+builder.Services.AddRailSyncModule();
+// IBreakRepository has no durable implementation yet (railsync schema not
+// provisioned); the in-memory repository restores the breaks API.
+builder.Services.AddSingleton<IBreakRepository, InMemoryBreakRepository>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

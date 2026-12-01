@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>KoreNet.Tools.OmegaEvidenceClient</RootNamespace>
+    <AssemblyName>omega-evidence-client</AssemblyName>
+    <Description>Submits production evidence artefacts and dimension assessments to the Omega certification registry.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
+    <PackageReference Include="System.Text.Json" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\KoreNet.AzureSql\KoreNet.AzureSql.csproj" />
+  </ItemGroup>
+</Project>

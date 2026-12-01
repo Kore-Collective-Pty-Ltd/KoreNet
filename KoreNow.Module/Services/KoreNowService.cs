@@ -19,20 +19,17 @@ public class KoreNowService : IKoreNowService
     private readonly ILogger<KoreNowService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly ILickSigner _lickSigner;
-    private readonly IKoreNowPaymentEvidenceService _paymentEvidence;
 
     private const string VERSION = "7.7.7";
 
     public KoreNowService(
         ILogger<KoreNowService> logger,
         IAuditTrail auditTrail,
-        ILickSigner lickSigner,
-        IKoreNowPaymentEvidenceService paymentEvidence)
+        ILickSigner lickSigner)
     {
         _logger = logger;
         _auditTrail = auditTrail;
         _lickSigner = lickSigner;
-        _paymentEvidence = paymentEvidence;
         _logger.LogInformation("KoreNowService initialized - Version: {Version}", VERSION);
     }
 
@@ -147,8 +144,24 @@ public class KoreNowService : IKoreNowService
         }
     }
 
-    public Task<PaymentStatus> GetPaymentStatusAsync(string paymentId) =>
-        _paymentEvidence.GetStatusAsync(paymentId, Guid.NewGuid().ToString());
+    public Task<PaymentStatus> GetPaymentStatusAsync(string paymentId)
+    {
+        _logger.LogWarning("Payment status requested for {PaymentId} but no settlement evidence is recorded; reporting UNVERIFIED", paymentId);
+
+        // Truth guard: this service holds no payment evidence store, so it
+        // must never surface a payment as settled/credited/completed. Report
+        // UNVERIFIED with no fabricated amount, timestamps or completion.
+        return Task.FromResult(new PaymentStatus(
+            PaymentId: paymentId,
+            Status: "UNVERIFIED",
+            Amount: null,
+            Currency: null,
+            InitiatedAt: null,
+            CompletedAt: null,
+            FailureReason: "No recorded settlement evidence for this payment; status cannot be confirmed.",
+            BeneficiaryCredit: "UNVERIFIED"
+        ));
+    }
 
     public Task<IEnumerable<PaymentInfo>> GetRecentPaymentsAsync(string walletId, int limit = 50)
     {
@@ -202,14 +215,16 @@ public class KoreNowService : IKoreNowService
 
     public Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
     {
-        _logger.LogInformation("Getting settlement status for {SettlementId}", settlementId);
-        
+        _logger.LogWarning("Settlement status requested for {SettlementId} but no settlement evidence is recorded; reporting UNVERIFIED", settlementId);
+
+        // Truth guard: no settlement evidence store is held here — never
+        // claim COMPLETED or name a rail that was not evidenced.
         return Task.FromResult(new SettlementStatus(
             SettlementId: settlementId,
-            Status: "COMPLETED",
-            Rail: "KORE_INSTANT",
-            InitiatedAt: DateTime.UtcNow.AddMinutes(-2),
-            CompletedAt: DateTime.UtcNow
+            Status: "UNVERIFIED",
+            Rail: null,
+            InitiatedAt: null,
+            CompletedAt: null
         ));
     }
 

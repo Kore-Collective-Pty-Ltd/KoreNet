@@ -17,6 +17,14 @@ DOCTRINE — the edge is a conduit, never a simulator:
     distinguishable from a bank response.
   * It does not decide anything. Money-movement authorisation stays with the
     gated runbook executor; the edge only carries an already-authorised call.
+  * Payment-truth posture (canonical services/shared/payment_truth.py): the
+    edge is a transport conduit — it never mints, stores, or upgrades
+    evidence. Any upstream FNB response it relays is a bank-side transport
+    attestation at most; evidence-class labelling and outcome decisions are
+    the responsibility of the gated executor and the confirmation fabric
+    downstream. The edge therefore asserts no canonicalEvidenceClass of its
+    own and needs no dedupe/decision wiring of its own (W5 review verdict:
+    REVIEWED — conduit only, no value semantics to adjudicate).
 
 Secrets are projected from Azure Key Vault (never inline). Errors are logged as
 structured JSON and routed to Service Bus with the caller's correlationId.
@@ -110,6 +118,22 @@ def readyz() -> JSONResponse:
             "status": "ready" if not gaps else "degraded",
             "degraded": bool(gaps),
             "service": SERVICE,
+            # Audit health dimensions — per-dimension truth, not a single
+            # boolean. Probe paths never perform outbound I/O, so
+            # "externalConnectivity" is reported as a config fact, not a
+            # verified reachability result.
+            "healthDimensions": {
+                "process": "up",
+                "internalRegistration": "not-applicable",
+                "counterpartAuthConfigured": bool(
+                    _config.oauth_credentials_present
+                    and _config.transport_configured
+                ),
+                "sessionReadiness": "configured" if _config.transport_configured else "unconfigured",
+                "inboundChannel": "not-applicable (outbound proxy)",
+                "syncFreshness": "not-applicable",
+                "externalConnectivity": "not-probed-on-probe-path",
+            },
             "transportConfigured": _config.transport_configured,
             "transportMode": (
                 "client-certificate"
@@ -125,6 +149,103 @@ def readyz() -> JSONResponse:
             "advisories": _config.advisories(),
         },
     )
+
+
+@app.post("/auth/oauth2/token")
+async def oauth_token_passthrough(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Response:
+    """Carry a caller's OAuth client-credentials request to FNB.
+
+    KoreNet.API's FnbApiService performs its own client-credentials exchange
+    against ``{EdgeBaseUrl}/auth/oauth2/token`` when UseSovereignStack is on;
+    this route keeps that exchange on the edge's controlled egress (transport
+    credential + allowlisted origin) instead of refusing it. The body is
+    forwarded verbatim and the response returned verbatim — the edge still
+    fabricates nothing.
+    """
+    correlation_id = _corr(x_correlation_id)
+    body = await request.body()
+
+    try:
+        status, headers, content = _get_client().forward_token_request(
+            body,
+            content_type=request.headers.get("content-type"),
+        )
+    except FnbTransportError as exc:
+        _log(
+            correlation_id,
+            "CRITICAL",
+            "FNB edge refused token passthrough: transport not provisioned",
+            unmetRequirements=_config.unmet_requirements(),
+        )
+        eventbus.publish_error(
+            correlation_id,
+            "FNB_EDGE_TRANSPORT_NOT_PROVISIONED",
+            str(exc),
+            severity="CRITICAL",
+            context={"path": "auth/oauth2/token", "service": SERVICE},
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "FNB_EDGE_TRANSPORT_NOT_PROVISIONED",
+                "message": str(exc),
+                "unmetRequirements": _config.unmet_requirements(),
+                "correlationId": correlation_id,
+                "forwarded": False,
+            },
+        )
+    except FnbUpstreamError as exc:
+        _log(
+            correlation_id,
+            "HIGH",
+            "FNB edge token upstream failure",
+            upstreamStatus=exc.status,
+        )
+        eventbus.publish_error(
+            correlation_id,
+            "FNB_EDGE_UPSTREAM_FAILURE",
+            str(exc),
+            severity="HIGH",
+            context={"path": "auth/oauth2/token", "upstreamStatus": exc.status, "service": SERVICE},
+        )
+        return JSONResponse(
+            status_code=502,
+            content={
+                "error": "FNB_EDGE_UPSTREAM_FAILURE",
+                "message": str(exc),
+                "upstreamStatus": exc.status,
+                "correlationId": correlation_id,
+                "forwarded": True,
+            },
+        )
+
+    _log(
+        correlation_id,
+        "INFO",
+        "FNB edge token passthrough",
+        upstreamStatus=status,
+    )
+    headers.setdefault("X-Correlation-Id", correlation_id)
+    return Response(content=content, status_code=status, headers=headers)
+
+
+@app.api_route(
+    "/v1/{path:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+)
+async def proxy_v1(
+    path: str,
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Response:
+    """KoreNet.API's FnbApiService calls FNB-native ``/v1/...`` paths when
+    ``FnbApi:UseSovereignStack`` is on (leading-slash request URIs drop any
+    base-address path, so ``/api/v1/fnb`` prefixing cannot carry them). Map
+    them onto the same conduit: upstream sees ``{api_base}/v1/...``."""
+    return await proxy(f"v1/{path}", request, x_correlation_id)
 
 
 @app.api_route(

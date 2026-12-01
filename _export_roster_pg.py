@@ -1,5 +1,3 @@
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import json, os, sys
 from pathlib import Path
 sys.path.insert(0, ".")

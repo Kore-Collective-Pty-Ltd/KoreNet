@@ -3,11 +3,11 @@ mode: OBSERVE
 financialAuthority: false
 generatedFrom: config/fleet/universal-chain-tiers.omegafinal.yaml
 namespace: universal-validators
-totalValidatorReplicas: 427
+totalValidatorReplicas: 430
 regions:
   eastus2:
     cluster: akskoreneet-eastus2
-    replicas: 159
+    replicas: 160
     validators:
       bitcoin: 3
       ethereum: 3
@@ -118,9 +118,10 @@ regions:
       apechain: 1
       story_protocol: 1
       sonic: 1
+      amitis: 1
   japaneast:
     cluster: akskoreneet-japaneast
-    replicas: 149
+    replicas: 150
     validators:
       bitcoin: 2
       ethereum: 2
@@ -231,9 +232,10 @@ regions:
       apechain: 1
       story_protocol: 1
       sonic: 1
+      amitis: 1
   australiaeast:
     cluster: akskoreneet-australiaeast
-    replicas: 119
+    replicas: 120
     validators:
       bitcoin: 2
       ethereum: 2
@@ -344,6 +346,7 @@ regions:
       apechain: 1
       story_protocol: 1
       sonic: 1
+      amitis: 1
 podSizing:
   tier1:
     requests:

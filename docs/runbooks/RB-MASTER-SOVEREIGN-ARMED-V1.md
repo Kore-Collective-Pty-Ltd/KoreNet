@@ -59,8 +59,11 @@ Any missing prerequisite or policy mismatch is a hard stop with
    - reachable and well-formed (else fail-CLOSED).
    - If `PNR_PREFLIGHT_URL` unset and `PNR_PREFLIGHT_DISABLED != "true"` → fail-CLOSED.
 3. Quorum — verified distinct sovereign signatures `>= quorumSize`.
+   *(mandatory: AGENTS.md live-fire arming — the signatures ARE the gate;
+   role: distinct authorized sovereign signers; resume automation: never.)*
 4. Kill-switch — local kill-switch not armed.
-5. Confirmation phrase — exact string match:
+5. Confirmation phrase — exact string match *(mandatory: AGENTS.md
+   confirmation gate; role: human operator; resume automation: never)*:
    ```
    CONFIRM RUNBOOK EXECUTION: RB-MASTER-SOVEREIGN-ARMED-V1
    ```

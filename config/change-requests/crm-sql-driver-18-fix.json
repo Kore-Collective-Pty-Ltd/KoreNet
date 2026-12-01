@@ -1,0 +1,54 @@
+{
+  "crmSqlDriver18Fix": {
+    "target": "crm.korenet.cloud",
+    "environment": "PRODUCTION",
+    "driver": "ODBC Driver 18 for SQL Server",
+
+    "connection": {
+      "server": "<sql-server-fqdn>",
+      "database": "<crm-database>",
+      "port": 1433,
+      "encrypt": true,
+      "trustServerCertificate": false,
+      "credentialsInConfiguration": false
+    },
+
+    "certificate": {
+      "required": true,
+      "requireTrustedChain": true,
+      "requireHostnameMatch": true,
+      "allowExpiredCertificate": false
+    },
+
+    "secretManagement": {
+      "useManagedSecretStore": true,
+      "passwordInJson": false,
+      "connectionStringInLogs": false
+    },
+
+    "tests": [
+      "SQL18-T01_DRIVER_INSTALLED",
+      "SQL18-T02_DNS_RESOLUTION",
+      "SQL18-T03_TCP_1433_CONNECTIVITY",
+      "SQL18-T04_TLS_HANDSHAKE",
+      "SQL18-T05_CERTIFICATE_CHAIN",
+      "SQL18-T06_HOSTNAME_MATCH",
+      "SQL18-T07_DATABASE_LOGIN",
+      "SQL18-T08_READ_QUERY",
+      "SQL18-T09_CONTROLLED_WRITE_ROLLBACK",
+      "SQL18-T10_CRM_HEALTHCHECK"
+    ],
+
+    "errorHandling": {
+      "failClosed": true,
+      "silentFallback": false,
+      "category": "INFRASTRUCTURE",
+      "teamsChannel": "Infrastructure Errors"
+    },
+
+    "releaseGate": {
+      "status": "PENDING",
+      "requireAllTestsPass": true
+    }
+  }
+}

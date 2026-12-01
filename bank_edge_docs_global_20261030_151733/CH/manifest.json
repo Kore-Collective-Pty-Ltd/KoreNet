@@ -1,0 +1,109 @@
+{
+  "country": "CH",
+  "total_in_index": 662,
+  "generated": 20,
+  "banks": {
+    "FNECCHG1": {
+      "bank_name": "1875 Finance",
+      "swift": "FNECCHG1",
+      "accounts": 3
+    },
+    "XIDECHZ1": {
+      "bank_name": "2Xideas Ag",
+      "swift": "XIDECHZ1",
+      "accounts": 3
+    },
+    "KBAGCH22": {
+      "bank_name": "Aargauische Kantonalbank",
+      "swift": "KBAGCH22",
+      "accounts": 3
+    },
+    "CAGLCHGG": {
+      "bank_name": "Abanca Corporacion Bancaria S.A., Betanzos, Succursale De Geneve",
+      "swift": "CAGLCHGG",
+      "accounts": 3
+    },
+    "ABBCCHZH": {
+      "bank_name": "Abb Asea Brown Boveri Ltd",
+      "swift": "ABBCCHZH",
+      "accounts": 3
+    },
+    "ABBCCHZZ": {
+      "bank_name": "Abb Capital Ag",
+      "swift": "ABBCCHZZ",
+      "accounts": 3
+    },
+    "EMOBCH22": {
+      "bank_name": "Abb E-Mobility Ag",
+      "swift": "EMOBCH22",
+      "accounts": 3
+    },
+    "ABPGCH21": {
+      "bank_name": "Absolute Capital Group Ag",
+      "swift": "ABPGCH21",
+      "accounts": 3
+    },
+    "ACNOCHZZ": {
+      "bank_name": "Acino International Ag",
+      "swift": "ACNOCHZZ",
+      "accounts": 3
+    },
+    "ACRGCH22": {
+      "bank_name": "Acrevis Bank Ag",
+      "swift": "ACRGCH22",
+      "accounts": 3
+    },
+    "ADDACHG1": {
+      "bank_name": "Addax Energy Sa",
+      "swift": "ADDACHG1",
+      "accounts": 3
+    },
+    "ADDACHGG": {
+      "bank_name": "Addax Energy Sa",
+      "swift": "ADDACHGG",
+      "accounts": 3
+    },
+    "ADECCH2G": {
+      "bank_name": "Adecco Group Ag",
+      "swift": "ADECCH2G",
+      "accounts": 3
+    },
+    "AEKTCH22": {
+      "bank_name": "Aek Bank 1826 Genossenschaft",
+      "swift": "AEKTCH22",
+      "accounts": 3
+    },
+    "AGHOCH22": {
+      "bank_name": "Agl-Cedat Management Sagl",
+      "swift": "AGHOCH22",
+      "accounts": 3
+    },
+    "ACNRCHGG": {
+      "bank_name": "Agro Companies International Sa",
+      "swift": "ACNRCHGG",
+      "accounts": 3
+    },
+    "ALCECHG1": {
+      "bank_name": "Alcifinance Sa",
+      "swift": "ALCECHG1",
+      "accounts": 3
+    },
+    "ALCSCH21": {
+      "bank_name": "Alcom Securities Ag",
+      "swift": "ALCSCH21",
+      "accounts": 3
+    },
+    "APHACH22": {
+      "bank_name": "Alcon Pharmaceuticals Limited",
+      "swift": "APHACH22",
+      "accounts": 3
+    },
+    "MAHMCHG1": {
+      "bank_name": "Alias Partners Scm",
+      "swift": "MAHMCHG1",
+      "accounts": 3
+    }
+  },
+  "zip": "CH_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 180
+}

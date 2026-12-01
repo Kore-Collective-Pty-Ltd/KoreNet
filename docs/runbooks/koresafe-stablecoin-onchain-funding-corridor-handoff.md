@@ -75,6 +75,11 @@ hold it before initiating the fiat leg.
 
 ## 4. Prerequisite control gates (ALL must hold — executor fails closed)
 
+*(Items 1–7 are `mandatory: AGENTS.md gated action — money movement /
+settlement requires live-fire arming plus recorded human signoffs; the
+signature IS the gate; roles: sovereign signer / CEO+CFO / Ops / bank channel /
+Treasury_Signer + Legal_Signer as marked; resume automation: never.)*
+
 1. **PNR preflight / GO-LIVE armed**, kill switch disarmed.
 2. **CEO + CFO quorum signoff** per leg (amount-band: billions).
 3. **Ops PROCESS_ACK.**
@@ -86,6 +91,9 @@ hold it before initiating the fiat leg.
    (`POF-CERT-INV-4ONE7-NPO-FOUNDATION-001-20260406`) is a KoreNet-generated
    document with unsigned signatory lines; obtain bank-channel confirmation
    from Investec before treating the vault as spendable fiat.
+   *(mandatory: counterparty-direct confirmation — a self-issued POF is not
+   evidence; role: treasury operator; resume automation: only on a verified
+   bank feed.)*
 
 ## 5. Blocking gaps that must be closed before this runbook can execute
 

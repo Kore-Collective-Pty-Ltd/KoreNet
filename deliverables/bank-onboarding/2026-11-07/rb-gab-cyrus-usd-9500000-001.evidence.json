@@ -1,0 +1,38 @@
+{
+  "runbookId": "RB-GAB-CYRUS-USD-9500000-001",
+  "execute": true,
+  "startedAt": "2026-11-07T22:22:04.715363+00:00",
+  "leg": "KORE-GAB-CYRUS-USD-9500000",
+  "gab": {
+    "skipped": true,
+    "reason": "already submitted (audit_trail)"
+  },
+  "legResult": {
+    "escrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "status": "SETTLED_INTERNAL",
+    "created": false
+  },
+  "dispatch": {
+    "escrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "ok": true,
+    "status": 200,
+    "dispatched": false,
+    "skipped": true,
+    "reason": "Settlement leg already delivered (SETTLED_INTERNAL)",
+    "error": null
+  },
+  "finalState": {
+    "EscrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "Amount": "9500000.000000000000000000",
+    "Currency": "USD",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "BankCreditConfirmed": "False",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-07T19:40:49.603422+00:00|0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845|bryan@korenet.cloud|RB-GAB-CYRUS-USD-9500000-001",
+    "LegalSignature": "KZx1o1km5jMcKChnrmEWgLdmtj96MCZf78dsGgegLpE=",
+    "Uetr": "KORE-INT-UETR-60550234-202611071823336415",
+    "BankInstructionReference": "ESC-SETTLE-0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "treasurySigned": true,
+    "legalSigned": true
+  },
+  "completedAt": "2026-11-07T22:22:09.940385+00:00"
+}

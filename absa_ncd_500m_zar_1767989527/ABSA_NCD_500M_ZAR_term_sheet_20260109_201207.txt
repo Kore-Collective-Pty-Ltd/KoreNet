@@ -1,0 +1,125 @@
+
+================================================================================
+                              TERM SHEET
+                   Negotiable Certificate of Deposit (NCD)
+                          Absa Bank Limited
+================================================================================
+
+1. Issuer
+   Absa Bank Limited, a company incorporated under the laws of the Republic of
+   South Africa.
+
+2. Instrument
+   Negotiable Certificate of Deposit (NCD)
+   Senior, unsecured, unsubordinated deposit obligation of the Issuer.
+
+3. Issue Size
+   ZAR 500,000,000 (Five Hundred Million South African Rand)
+
+4. Currency
+   South African Rand (ZAR)
+
+5. Denominations
+   Standard marketable denominations (ZAR 1,000,000 and integral multiples
+   thereof) or as otherwise determined by the Issuer.
+
+6. Issue Date
+   2026-01-09
+
+7. Maturity Date
+   2031-01-08
+
+8. Term
+   5 years.
+
+9. Interest Rate
+   8.25% per annum (JIBAR + 125 basis points).
+
+10. Interest Payment
+    Quarterly in arrears.
+
+11. Interest Calculation Basis
+    Actual/365 (Fixed).
+
+12. Redemption
+    (a) Principal: 100% of the outstanding principal amount payable in a single
+        bullet payment on the Maturity Date.
+    (b) Early Redemption: Not permitted unless required by law or regulation.
+
+13. Status of Obligations
+    The NCD constitutes a senior, unsecured, unsubordinated obligation of the
+    Issuer, ranking pari passu with all other unsecured and unsubordinated
+    obligations of the Issuer, except those preferred by mandatory provisions
+    of law.
+
+14. Form of Instrument
+    Negotiable bearer form (or registered form if specified).
+    Transferable by delivery or endorsement, subject to applicable law.
+
+15. Transferability
+    Freely transferable in the secondary market.
+
+16. Taxation
+    Payments made free and clear of withholding taxes, except as required by
+    applicable law.
+
+17. Governing Law
+    The laws of the Republic of South Africa.
+
+================================================================================
+                    NEGOTIABLE CERTIFICATE OF DEPOSIT
+                          Absa Bank Limited
+================================================================================
+
+ISIN: ZANCDABS2604                                    Issue Number: ABSA/NCD/20260109/A50B80
+Issue Date: 2026-01-09                        Maturity Date: 2031-01-08
+
+--------------------------------------------------------------------------------
+
+FOR VALUE RECEIVED, Absa Bank Limited, 15 Troye Street, Johannesburg, 2001,
+South Africa, hereby issues and irrevocably promises to pay to the Bearer of
+this Negotiable Certificate of Deposit the Principal Amount of ZAR 500,000,000
+(Five Hundred Million South African Rand), on the Maturity Date.
+
+The Issuer further covenants to pay interest on the outstanding Principal Amount
+at the rate of 8.25% per annum (JIBAR + 125 basis points), payable quarterly in
+arrears on each Interest Payment Date.
+
+This Certificate constitutes a senior, unsecured, unsubordinated deposit
+obligation of the Issuer and shall rank pari passu with all other present and
+future unsecured and unsubordinated obligations of the Issuer.
+
+This Negotiable Certificate of Deposit shall be governed by the laws of the
+Republic of South Africa.
+
+--------------------------------------------------------------------------------
+
+Signed on behalf of Absa Bank Limited,
+
+
+_____________________________                _____________________________
+Bank Officer                                 Bank Officer
+Name: BW Maiden                              Name: General Benjii
+Title: Authorized Signatory                  Title: Authorized Signatory
+Date: 2026-01-09                           Date: 2026-01-09
+
+================================================================================
+                         CLEARSTREAM REGISTRATION
+================================================================================
+
+ISIN: ZANCDABS2604
+Clearstream Reference: CLR-1C94EFFD
+Registration Status: REGISTERED
+Settlement System: Clearstream Banking Luxembourg
+ULL Reference: ULL-NCD-ABSA-1767989527
+Blockchain Anchor: 5573d03513e6389a5faa698ffbc782ee5536654978141242c7e1de14d011269d
+
+================================================================================
+                         HOLDER INFORMATION
+================================================================================
+
+Holder: Kore Collective (Pty) Ltd
+Registration: 2020/118214/07
+Authorized Signatory: Bryan Maiden
+
+================================================================================

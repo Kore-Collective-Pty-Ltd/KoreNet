@@ -1,0 +1,208 @@
+{
+  "transaction_id": "TXN-5F9B0A73",
+  "kore_id": "KORE-TXN-10022515/D3FC-2E30",
+  "uetr": "9AC2F04A-FC66-42BA-9237-7E5BD6585341",
+  "amount": 15000000000.0,
+  "currency": "USD",
+  "source": {
+    "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+    "account": "1100603830181",
+    "bank": "Investec Bank Limited",
+    "swift": "IVESZAJJXXX",
+    "country": "ZA"
+  },
+  "destination": {
+    "name": "LINGLAN GROUP LIMITED",
+    "account": "124410986388",
+    "bank": "The Hongkong and Shanghai Banking Corporation Limited",
+    "swift": "HSBCHKHHKHH",
+    "country": "HK",
+    "address": "1 Queen's Road Central, Hong Kong"
+  },
+  "timestamp": "2025-10-02T15:37:27.154225",
+  "workflows": {
+    "entry_to_entry_settlement": {
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": 1,
+          "description": "Withdraw 15B USD from vault to company account",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.021992"
+        },
+        {
+          "step": 2,
+          "description": "Generate 5 release codes with LICK authentication",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022052"
+        },
+        {
+          "step": 3,
+          "description": "Apply LICK authentication with HMAC-SHA256 signatures",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022102"
+        },
+        {
+          "step": 4,
+          "description": "Credit company account",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022149"
+        },
+        {
+          "step": 5,
+          "description": "Perform settlement reconciliation",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022197"
+        },
+        {
+          "step": 6,
+          "description": "Execute complete release workflow",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022249"
+        },
+        {
+          "step": 7,
+          "description": "Conclude escrow smart contract",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022296"
+        },
+        {
+          "step": 8,
+          "description": "Verify available balance",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022329"
+        },
+        {
+          "step": 9,
+          "description": "Generate comprehensive documentation",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022357"
+        }
+      ]
+    },
+    "release_workflow": {
+      "status": "COMPLETED",
+      "steps": [
+        {
+          "step": 1,
+          "description": "Release funds from vault (release_single_vault_funds)",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022576"
+        },
+        {
+          "step": 2,
+          "description": "Dissolve vault pairings excluding preserved accounts",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022627"
+        },
+        {
+          "step": 3,
+          "description": "Sync with master vault",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022673"
+        },
+        {
+          "step": 4,
+          "description": "Broadcast to ULL systems (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement, BALKC)",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022719"
+        },
+        {
+          "step": 5,
+          "description": "Reinstate vault pairings",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022763"
+        },
+        {
+          "step": 6,
+          "description": "Sync ledgers",
+          "status": "COMPLETED",
+          "timestamp": "2025-10-02T15:37:27.022807"
+        }
+      ]
+    },
+    "kip_resync": {
+      "endpoint": "fabric.korenet.cloud:443",
+      "transport": "gRPC",
+      "transaction_id": "TXN-5F9B0A73",
+      "kore_id": "KORE-TXN-10022515/D3FC-2E30",
+      "uetr": "9AC2F04A-FC66-42BA-9237-7E5BD6585341",
+      "status": "SYNCED",
+      "timestamp": "2025-10-02T15:37:27.023162"
+    },
+    "lick_authentication": {
+      "lick_timestamp": 1759419447153,
+      "lick_signature": "b3f5026d5993d9b827695324260f5fa25237241fe8c63acf43439682e0efc647",
+      "payload": {
+        "transaction_id": "TXN-5F9B0A73",
+        "kore_id": "KORE-TXN-10022515/D3FC-2E30",
+        "uetr": "9AC2F04A-FC66-42BA-9237-7E5BD6585341",
+        "amount": 15000000000.0,
+        "currency": "USD",
+        "source": {
+          "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+          "account": "1100603830181",
+          "bank": "Investec Bank Limited",
+          "swift": "IVESZAJJXXX",
+          "country": "ZA"
+        },
+        "destination": {
+          "name": "LINGLAN GROUP LIMITED",
+          "account": "124410986388",
+          "bank": "The Hongkong and Shanghai Banking Corporation Limited",
+          "swift": "HSBCHKHHKHH",
+          "country": "HK",
+          "address": "1 Queen's Road Central, Hong Kong"
+        },
+        "timestamp": "2025-10-02T15:37:27.153719"
+      },
+      "status": "AWAITING_MANUAL_VERIFICATION"
+    }
+  },
+  "generated_pdfs": [
+    "1_MT103_PACS008_Official_Confirmation",
+    "2_Payment_Deep_Root_Trace",
+    "3_Settlement_Deep_Root_Trace",
+    "4_Release_Notes",
+    "5_Settlement_Advice",
+    "6_MT910_Confirmation",
+    "7_ACK_Messages",
+    "8_Sender_Verifiable_Ledger",
+    "9_Receiver_Verifiable_Ledger",
+    "10_Fund_Location_Instructions",
+    "11_Settlement_Instructions"
+  ],
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": false,
+  "resync_timestamp": "2026-03-12T09:36:31.589212+00:00",
+  "resync_status": "INTL_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.853673+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.589212+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.589212+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.589212+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.589212+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "tenant": "idbi",
+  "bankSlug": "idbi",
+  "environment": "sandbox",
+  "status": "DRAFT_EVIDENCE_ONLY",
+  "execute": false,
+  "productionAuthorized": false,
+  "requestedStack": {
+    "rails": [
+      "realkore",
+      "h2h-sftp",
+      "h2h-api",
+      "swift-fin",
+      "gpi",
+      "usettle-bridge"
+    ],
+    "currencies": [
+      "USD",
+      "INR",
+      "EUR"
+    ],
+    "fundedBalance": null
+  },
+  "usettle": {
+    "membership": "ADMITTED",
+    "memberNumber": 14,
+    "corridor": "INDIA",
+    "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+    "admittedAt": "2026-11-14T11:32:16.397Z",
+    "evidence": "signed-manifest",
+    "manifestCountersigned": false
+  },
+  "crossing": {
+    "crossingId": "XNG-MWGBT4MV-5891F803",
+    "reference": "PMT-IDBI-USD10000000",
+    "fromBank": "barclays",
+    "toBank": "idbi",
+    "amount": "10000000.00",
+    "currency": "USD",
+    "rail": "gpi",
+    "status": "OPEN",
+    "execution": "requires registered runbook + RS256 owner approval + PNR preflight"
+  },
+  "evidence": {}
+}

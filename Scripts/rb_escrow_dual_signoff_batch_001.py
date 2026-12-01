@@ -109,7 +109,18 @@ def sign(tok: str, escrow_id: str, role: str, signer: dict) -> dict:
 
 
 def main():
-    execute = "--execute" in sys.argv
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless --dry-run is passed explicitly. The standard confirmation phrase
+    # gates the live path.
+    execute = "--dry-run" not in sys.argv
+    if execute:
+        _expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE", "") != _expected:
+            print(
+                f"refusing live execution without KORENET_CONFIRMATION_PHRASE={_expected!r}",
+                flush=True,
+            )
+            return 2
     dsn = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
     secret = os.environ.get("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
     conn = _sql_connect(_normalize_dsn(dsn))
@@ -131,11 +142,20 @@ def main():
         return
 
     tokens = {role: mint_token(secret, s["sub"]) for role, s in SIGNERS.items()}
+    # Idempotency guard (SCRIPTS remediation item C): an escrow leg + signer
+    # role already marked signed is skipped — never double-signed.
+    from payment_idempotency import PaymentIdempotency  # noqa: WPS433
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
     jobs = []
     for r in rows:
-        if r["need_t"]:
+        if r["need_t"] and _idem.existing_marker(
+            _idem.key(str(r["EscrowId"]), {"role": "Treasury_Signer"})
+        ) is None:
             jobs.append((r["EscrowId"], "Treasury_Signer"))
-        if r["need_l"]:
+        if r["need_l"] and _idem.existing_marker(
+            _idem.key(str(r["EscrowId"]), {"role": "Legal_Signer"})
+        ) is None:
             jobs.append((r["EscrowId"], "Legal_Signer"))
 
     results = []
@@ -148,6 +168,17 @@ def main():
             res = f.result()
             res["escrowId"] = eid
             results.append(res)
+            if res.get("ok"):
+                try:
+                    _idem.record_executed(
+                        _idem.key(str(eid), {"role": role}), {"escrowId": str(eid)}
+                    )
+                except Exception as _marker_exc:  # noqa: BLE001 — loud, never silent
+                    print(
+                        f"[idempotency] marker write FAILED for {eid}/{role}: "
+                        f"{_marker_exc} — do NOT rerun before reconciling",
+                        flush=True,
+                    )
             done += 1
             if done % 50 == 0 or done == len(jobs):
                 ok = sum(1 for x in results if x["ok"])

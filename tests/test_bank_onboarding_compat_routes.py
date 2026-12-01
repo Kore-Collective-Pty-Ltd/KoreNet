@@ -166,11 +166,18 @@ def test_enhanced_orchestration_subroutes() -> None:
 
     gate = client.post(f"/api/onboard/enhanced/validation-gate/{app_id}", headers=headers)
     assert gate.status_code == 200
-    assert gate.json()["passed"] is True
+    # W12: gate is derived from store state — with no UV checks, LICK
+    # signatures, completed integrations, or recorded risk score it must
+    # fail honestly rather than assert a fabricated pass.
+    assert gate.json()["passed"] is False
+    assert gate.json()["overallResult"] == "fail"
 
     cross = client.post(f"/api/onboard/enhanced/cross-integration/run/{app_id}", headers=headers)
     assert cross.status_code == 200
-    assert cross.json()["succeededCount"] == 7
+    # W12: no integration executor is wired — targets are recorded
+    # NOT_DISPATCHED, never claimed succeeded.
+    assert cross.json()["succeededCount"] == 0
+    assert cross.json()["status"] == "NOT_DISPATCHED"
 
 
 def test_sovereign_standard_health_routes() -> None:

@@ -1,5 +1,5 @@
 runbookId: RB-KOREKYC-ENTRA-REGISTRATION-001
-version: "1.0.0"
+version: "1.1.0"
 status: CANDIDATE
 title: Dedicated KoreKYC API and Public Client Registration
 risk: HIGH
@@ -8,7 +8,9 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREKYC-ENTRA-REGISTRATION-00
 contract:
   movesMoney: false
   setsCustomerVisible: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   disabledByDefault: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true

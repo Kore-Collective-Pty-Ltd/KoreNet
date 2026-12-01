@@ -17,6 +17,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -115,7 +116,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     <span class="tier" style="background:linear-gradient(135deg,#0a1a0a,#001000);color:#3fb950;border:1px solid #1b4332">KOREIDENTITY PASSPORT | PAYMENT WORKFLOW | WORLD EXPERT SOVEREIGN QUANTUM APEX</span>
   </div>
   <div class="meta">
-    <span class="live">LIVE</span>
+    <span class="live" style="color:#fbbf24">UNVERIFIED</span>
     <span>Mode: __BLOCKCHAIN_MODE__</span>
     <span style="color:#8b949e">__TIMESTAMP__</span>
   </div>
@@ -163,127 +164,22 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <a href="https://overdraft.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Overdraft</a>
 </div>
 <div class="main">
-  <div style="background:linear-gradient(90deg,#3fb950,#00d4ff,#a78bfa,#ffd700,#ff6b6b,#3fb950);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
-  <div class="stats-row">
-<div class="stat-card"><div class="label">KIP Docs Generated (24h)</div><div class="value" style="color:#3fb950">8,421</div><div class="sub">Identity passports issued</div></div>
-<div class="stat-card"><div class="label">Pending Resyncs</div><div class="value" style="color:#d29922">47</div><div class="sub">Awaiting payment confirmation</div></div>
-<div class="stat-card"><div class="label">Validated Passports</div><div class="value" style="color:#3fb950">284,912</div><div class="sub">LICK-verified KIPs</div></div>
-<div class="stat-card"><div class="label">Active Workflows</div><div class="value" style="color:#00d4ff">1,247</div><div class="sub">In-flight payment KIPs</div></div>
-<div class="stat-card"><div class="label">Failed KIPs</div><div class="value" style="color:#3fb950">0</div><div class="sub">Zero KIP failures</div></div>
-<div class="stat-card"><div class="label">UETR Matches</div><div class="value" style="color:#a78bfa">8,421</div><div class="sub">SWIFT UETR correlated</div></div>
-<div class="stat-card"><div class="label">AML Cleared</div><div class="value" style="color:#3fb950">100%</div><div class="sub">All KIPs AML-screened</div></div>
-<div class="stat-card"><div class="label">Compliance Score</div><div class="value" style="color:#ffd700">AAA</div><div class="sub">World sovereign standard</div></div>
+
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">kip-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>KIP Transaction Registry <span class="badge badge-active">Live</span></h2>
-<table>
-<thead><tr><th>KIP ID</th><th>Txn Ref</th><th>Amount</th><th>UETR</th><th>LICK Seal</th><th>AML</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2847-A</td><td style="font-size:10px">PAY-8421847</td><td style="color:#ffd700">$248,000</td><td style="font-size:9px;color:#8b949e">9f2c-4e8a</td><td style="color:#3fb950;font-size:10px">LICK-PG</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2846-B</td><td style="font-size:10px">PAY-8421846</td><td style="color:#ffd700">$1,240,000</td><td style="font-size:9px;color:#8b949e">7a3d-1f9c</td><td style="color:#3fb950;font-size:10px">LICK-UV</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2845-C</td><td style="font-size:10px">PAY-8421845</td><td style="color:#ffd700">€84,000</td><td style="font-size:9px;color:#8b949e">3b8e-2c7f</td><td style="color:#3fb950;font-size:10px">LICK-STD</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-yellow"></span>Resyncing</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2844-A</td><td style="font-size:10px">PAY-8421844</td><td style="color:#ffd700">R2,847,000</td><td style="font-size:9px;color:#8b949e">5d1a-8b4e</td><td style="color:#3fb950;font-size:10px">LICK-PQ</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2843-D</td><td style="font-size:10px">PAY-8421843</td><td style="color:#ffd700">£420,000</td><td style="font-size:9px;color:#8b949e">2c9f-6d3a</td><td style="color:#3fb950;font-size:10px">LICK-CSQ</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2842-B</td><td style="font-size:10px">PAY-8421842</td><td style="color:#ffd700">$84,210</td><td style="font-size:9px;color:#8b949e">8e4c-7f2b</td><td style="color:#3fb950;font-size:10px">LICK-OV</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-green"></span>Confirmed</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#3fb950">KIP_TXN-2841-A</td><td style="font-size:10px">PAY-8421841</td><td style="color:#ffd700">$4,812,000</td><td style="font-size:9px;color:#8b949e">4a7d-9e1c</td><td style="color:#3fb950;font-size:10px">LICK-PG</td><td><span style="color:#3fb950">&#10003;</span>Clear</td><td><span class="dot dot-yellow"></span>Resyncing</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>KIP Workflow Pipeline <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<table>
-<thead><tr><th>Stage</th><th>Processed</th><th>Pending</th><th>Failed</th><th>Avg Time</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#3fb950">1. Identity Binding</td><td>8,421</td><td>0</td><td>0</td><td>12ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">2. LICK Seal</td><td>8,421</td><td>0</td><td>0</td><td>8ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">3. AML Screening</td><td>8,421</td><td>12</td><td>0</td><td>245ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">4. UETR Correlation</td><td>8,421</td><td>2</td><td>0</td><td>18ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">5. PDF Generation</td><td>8,421</td><td>35</td><td>0</td><td>142ms</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">6. Blockchain Anchor</td><td>8,421</td><td>8</td><td>0</td><td>2.4s</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#3fb950">7. Payment Resync</td><td>8,374</td><td>47</td><td>0</td><td>4.8s</td><td><span class="dot dot-yellow"></span>Running</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>KIP Audit Trail <span class="badge badge-active">Immutable</span></h2>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[GEN]</span> KIP_TXN-2847-A generated: KoreID 0x8421 bound, LICK-PG sealed</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[AML]</span> KIP_TXN-2847-A AML check: PASSED (0 hits, FATF clear)</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-info">[UETR]</span> KIP_TXN-2847-A UETR match: 9f2c4e8a confirmed via SWIFT</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[PDF]</span> KIP_TXN-2847-A PDF generated: 14 pages, SHA-256 anchored</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[BCH]</span> KIP_TXN-2847-A ETH block #8,421,891 anchor confirmed</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-info">[RSY]</span> KIP_TXN-2845-C resyncing: awaiting bank confirmation ACK</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-info">[RSY]</span> KIP_TXN-2841-A resyncing: SWIFT MT940 reconciliation</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[VAL]</span> Daily validation: 284,912 KIPs all LICK seals intact</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[AUD]</span> Compliance sweep: 0 expired, 0 revoked, 0 anomalies</div>
-<div class="log-entry"><span class="time">__TIMESTAMP__</span><span class="level-sec">[HSM]</span> KIP signing keys rotated: 8,421 docs re-signed</div>
-</div>
-<div class="card">
-<h2>KoreID Passport Issuance <span class="badge badge-quantum">QUANTUM IDENTITY</span></h2>
-<table>
-<thead><tr><th>KoreID Tier</th><th>Issued (24h)</th><th>Active</th><th>Revoked</th><th>Auth Method</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#ffd700">Sovereign Gold</td><td>142</td><td>14,821</td><td>0</td><td>CRYSTALS-Dil</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Institutional</td><td>284</td><td>28,491</td><td>0</td><td>ECDSA P-521</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#8b949e">Corporate</td><td>1,247</td><td>84,210</td><td>2</td><td>RSA-4096</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-weight:600;color:#8b949e">Retail</td><td>6,748</td><td>157,390</td><td>12</td><td>WebAuthn</td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: kip-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-<div class="grid" style="margin-top:0">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreID Auth</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">LICK Engine</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SWIFT</div><div style="font-size:9px;color:#8b949e">UETR MATCH</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">AML Engine</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Bank Rails</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Ledger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Blockchain ETH</div><div style="font-size:9px;color:#8b949e">ANCHORING</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">PDF Engine</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Vault</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">HSM Signing</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">GBCC</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-<div class="quantum-grid" style="margin-top:28px">
-<div class="quantum-card">
-<h3><span class="q-icon">&#128210;</span>KIP Identity Engine <span class="badge-quantum">POST-QUANTUM</span></h3>
-<div class="q-metric"><span class="q-label">Signature Algorithm</span><span class="q-val q-purple">CRYSTALS-Dilithium5</span></div>
-<div class="q-metric"><span class="q-label">Identity Binding</span><span class="q-val q-cyan">LICK + KoreID</span></div>
-<div class="q-metric"><span class="q-label">KIP Hash Function</span><span class="q-val q-purple">SHA3-512</span></div>
-<div class="q-metric"><span class="q-label">Blockchain Anchor</span><span class="q-val q-green">ETH Merkle Proof</span></div>
-<div class="q-metric"><span class="q-label">Key Management</span><span class="q-val q-gold">HSM FIPS 140-3 L4</span></div>
-<div class="q-metric"><span class="q-label">Quantum Resistance</span><span class="q-val q-green">NIST PQC Round 4</span></div>
-</div>
-<div class="quantum-card">
-<h3><span class="q-icon">&#9989;</span>AML &amp; Compliance Layer <span class="badge-military">MILITARY GRADE</span></h3>
-<div class="q-metric"><span class="q-label">Screening Engine</span><span class="q-val q-cyan">Benjii AML-v4</span></div>
-<div class="q-metric"><span class="q-label">Lists Checked</span><span class="q-val q-gold">OFAC, FATF, UN, EU</span></div>
-<div class="q-metric"><span class="q-label">False Positive Rate</span><span class="q-val q-green">0.003%</span></div>
-<div class="q-metric"><span class="q-label">Sanctions Hits</span><span class="q-val q-green">0</span></div>
-<div class="q-metric"><span class="q-label">KYC Tier</span><span class="q-val q-gold">Enhanced Due Diligence</span></div>
-<div class="q-metric"><span class="q-label">Audit Trail</span><span class="q-val q-green">Immutable Blockchain</span></div>
-</div>
-<div class="quantum-card">
-<h3><span class="q-icon">&#9889;</span>KIP Platform Status <span class="badge-apex">OMEGA PRIME</span></h3>
-<div class="q-metric"><span class="q-label">KIPs Generated (Total)</span><span class="q-val q-gold">284,912</span></div>
-<div class="q-metric"><span class="q-label">Success Rate</span><span class="q-val q-green">100.00%</span></div>
-<div class="q-metric"><span class="q-label">Avg Generation Time</span><span class="q-val q-cyan">420ms</span></div>
-<div class="q-metric"><span class="q-label">PDF Pages Generated</span><span class="q-val q-purple">4.2M pages</span></div>
-<div class="q-metric"><span class="q-label">Global Rank</span><span class="q-val q-gold">#1 Identity Passport</span></div>
-<div class="q-metric"><span class="q-label">Platform Status</span><span class="q-val q-gold">OMEGA PRIME APEX</span></div>
-</div>
 </div>
 </div>
 <style>
@@ -358,12 +254,12 @@ def dashboard():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "kip-dashboard"})
+    return jsonify(truth_panel.process_health('kip-dashboard'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready"})
+    return jsonify({"status": "ready", "service": 'kip-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.errorhandler(400)
