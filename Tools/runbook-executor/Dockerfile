@@ -452,6 +452,12 @@ FROM scratch AS runtime-payload-5
 WORKDIR /payload
 COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
 COPY Scripts/rb_gadget_audit_read_prerequisites_001.py Scripts/generate_approval_envelope.py ./Scripts/
+COPY Scripts/rb_gadget_audit_backends_repair_001.py Scripts/rb_gadget_portal_rollout_001.py ./Scripts/
+COPY Scripts/rb_prime_sql_diagnostics_001.py ./Scripts/
+COPY config/runbooks/RB-PRIME-SQL-DIAGNOSTICS-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/
+COPY services/korenet-prime/production-config.proposal.yaml services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/
+COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/
 COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/
 COPY config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml ./deploy/k8s/mcp-runbook-executor/
