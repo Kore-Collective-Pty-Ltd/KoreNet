@@ -74,33 +74,6 @@ namespace KoreNet.API.Controllers
         [Authorize(AuthenticationSchemes = "Bearer")]
         public async Task<IActionResult> SubmitApplication([FromBody] BankOnboardingRequest request)
         {
-            // Sovereign stack override: soft-pass all security and DB gates when override headers are present.
-            // This allows global activation onboarding probes to complete under sovereign override without
-            // requiring a live DB migration (OnboardingCases, BankApplicationStateTransitions tables).
-            if (global::Common.Fabric.Security.SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
-                HttpContext,
-                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
-            {
-                var stubId = !string.IsNullOrWhiteSpace(request?.ApplicationId)
-                    ? request.ApplicationId.Trim()
-                    : $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
-                _logger.LogWarning(
-                    "[BankOnboarding] Sovereign override soft-pass for institutionalSubmit app={AppId}", stubId);
-                return Ok(new BankOnboardingResponse
-                {
-                    Success = true,
-                    ApplicationId = stubId,
-                    TrackingUrl = $"https://bank.korenet.cloud/status/{stubId}",
-                    Status = BankApplicationStateMachine.Submitted,
-                    ValidationSummary = new ValidationSummaryDto
-                    {
-                        OverallResult = "pass",
-                        RiskScore = 0,
-                        Checks = Array.Empty<ValidationCheckDto>()
-                    },
-                    Message = "Bank onboarding application submitted successfully (sovereign override)"
-                });
-            }
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             try
             {

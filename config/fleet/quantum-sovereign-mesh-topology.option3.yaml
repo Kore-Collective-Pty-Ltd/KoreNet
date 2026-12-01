@@ -122,7 +122,7 @@ commsFabric:
       description: Microsoft Fabric read/write proxy <-> mesh
       direction: two-way
       inbound: fabric query results
-      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
+      outbound: fabric.execute / fabric.sqlExecute (write path via Fabric proxy)
       mcp: fabric-proxy-mcp
       module: MicrosoftFabric.Integration.Module
       transports: [mcp, https]
@@ -632,7 +632,7 @@ liveIntegrations:
       - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
       - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
       - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
-      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/sqlExecute/confirmRoute stay gated
       - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
     transport: mcp
     # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants

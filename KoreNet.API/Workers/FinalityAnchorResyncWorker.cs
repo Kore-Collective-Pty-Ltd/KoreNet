@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using PaymentFinality.Module.Services;
 
@@ -180,6 +181,14 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
                 continue;
             }
 
+            // Terminal rows are the honest record of non-settlement — never
+            // resurrected by resync, no matter what the anchor warrants.
+            if (current is not null && PaymentFinalityStates.IsTerminalState(current))
+            {
+                skipped++;
+                continue;
+            }
+
             var input = BuildInput(anchor);
             try
             {
@@ -263,6 +272,14 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
             if (uetr.HasValue && stateByUetr.TryGetValue(uetr.Value, out var byUetr)) current = byUetr;
             else if (stateByTransferKoreId.TryGetValue(koreId, out var byKore)) current = byKore;
             if (Rank(current) >= warrantedRank)
+            {
+                skipped++;
+                continue;
+            }
+
+            // Terminal rows are never resurrected — the canonical transfer state
+            // cannot outrun a payment that was honestly recorded as non-settled.
+            if (current is not null && PaymentFinalityStates.IsTerminalState(current))
             {
                 skipped++;
                 continue;
