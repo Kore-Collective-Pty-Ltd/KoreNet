@@ -77,7 +77,9 @@ Copy-RepoPath "config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql"
 Copy-RepoPath "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql"
-Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql"
+# 20260918000002_ShadowLedgerAmountNumeric.sql retired to retired/pg-fabric-migrations
+# (PG dialect); the T-SQL variant ships via runtime-payload-manifest.txt as
+# fabric-amount-migration.sql.
 Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
@@ -396,7 +398,9 @@ Copy-RepoPath "config/runbooks/rb-investec-capitec-kore-collective-zar7777777-00
 Copy-RepoPath "config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
-Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
+# 20260723021000_AddKoreIdForcedSettlementAttempts.sql retired to
+# retired/pg-fabric-migrations (PG dialect, no T-SQL variant yet);
+# RB-FORCE-SETTLEMENT-M365-DEPLOY-001 needs a SqlServer migration path first.
 Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
