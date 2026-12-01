@@ -47,6 +47,11 @@ export type GlobalPiOutboundSpec = {
   // The screening status the beneficiary record must carry for this runbook.
   // OWNER_WAIVED is a waiver, not a clearance — the flags above still apply.
   screeningStatus: string;
+  // When true, the handler must prepare a treasury reservation on this vault
+  // before dispatch and commit it only after bank acceptance. Presence of the
+  // vault id pins the exact source liquidity record into the signed approval.
+  reserveBeforeInstruction?: boolean;
+  sourceVaultId?: string;
 };
 
 const SHARED = {
@@ -188,6 +193,30 @@ export const GLOBALPI_OUTBOUND_SPECS: readonly GlobalPiOutboundSpec[] = Object.f
     requiredRiskAttestations: ['DR-01', 'DR-02', 'DR-03', 'DR-04', 'DR-05'],
     screeningStatus: 'OWNER_WAIVED',
   },
+  {
+    runbookId: 'RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001',
+    instructionId: 'GLOBALPI-OUT-20261201-001',
+    uetr: '4e0f5407-52d3-5f28-9901-19257bc862f2',
+    rail: 'SWIFT_GPI',
+    corridor: 'JPM-BBVA-MX',
+    amount: '688000.00',
+    currency: 'USD',
+    purpose: 'OWNER_DIRECTED_TRANSFER',
+    beneficiaryId: 'BEN-BCMR-012180001914237546',
+    beneficiaryName: 'AGRONEGOCIOS LAAD SA DE CV SOFOM ENR',
+    beneficiaryBank: 'BBVA México',
+    beneficiaryBic: 'BCMRMXMMXXX',
+    // Canonical execution identifier is the 18-digit CLABE, not the shorter
+    // local account number highlighted on the statement image.
+    beneficiaryAccountSuffix: '7546',
+    beneficiaryRecordPath: 'config/beneficiaries/agronegocios-laad-bbva-mx.yaml#bbva-mexico-usd-clabe',
+    // Screening is incomplete. Every open flag must be enumerated in the
+    // signed approval parameters as explicit owner risk acceptance.
+    requiredRiskAttestations: ['BBVA-MX-01', 'BBVA-MX-02', 'BBVA-MX-03', 'BBVA-MX-04', 'BBVA-MX-05'],
+    screeningStatus: 'UNSCREENED',
+    reserveBeforeInstruction: true,
+    sourceVaultId: 'CHASUS33_CORRIDOR',
+  },
 ]);
 
 export const GLOBALPI_OUTBOUND_RUNBOOK_IDS: readonly string[] =
@@ -204,6 +233,7 @@ export const GLOBALPI_JPM_DEFAULT_ENDPOINT_PATH = 'api/jpmorgan-treasury/payment
 export type GlobalPiOutboundConfig = {
   apiBaseUrl: string;
   endpointPath: string;
+  reservationPath: string;
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
@@ -247,6 +277,11 @@ export type GlobalPiOutboundResult = {
   // transition to SETTLED, and only on real bank evidence for this UETR.
   creditFinal: false;
   settlementEvidence: 'PENDING_BANK_CONFIRMATION';
+  // Present only for specs pinned to reserve-before-instruction. COMMITTED is
+  // the internal two-phase treasury reservation state; it is not bank credit.
+  sourceVaultId?: string;
+  treasuryReservationId?: string;
+  treasuryReservationStatus?: 'COMMITTED';
 };
 
 type ExecuteOptions = {
@@ -311,6 +346,8 @@ export function loadGlobalPiOutboundConfig(): GlobalPiOutboundConfig {
       || 'http://korenet-api.default.svc.cluster.local:8080',
     endpointPath: process.env['GLOBALPI_JPM_ENDPOINT_PATH']?.trim()
       || GLOBALPI_JPM_DEFAULT_ENDPOINT_PATH,
+    reservationPath: process.env['GLOBALPI_JPM_RESERVATIONS_PATH']?.trim()
+      || 'api/v1/treasury/reservations',
     apiToken: process.env['GLOBALPI_JPM_API_TOKEN']?.trim() || undefined,
     allowedHosts: (process.env['GLOBALPI_JPM_ALLOWED_HOSTS']
       || 'korenet-api.default.svc.cluster.local')
@@ -357,6 +394,10 @@ function parseResponse(body: string): Record<string, unknown> {
     throw new Error('GlobalPI outbound payment response is malformed JSON');
   }
   return requiredObject(parsed, 'GlobalPI outbound payment response');
+}
+
+function readApiField(record: Record<string, unknown>, name: string): unknown {
+  return record[name] ?? record[name.charAt(0).toUpperCase() + name.slice(1)];
 }
 
 export async function executeGlobalPiOutbound(
@@ -458,6 +499,17 @@ export async function executeGlobalPiOutbound(
     throw new Error('complianceCleared must be true and attested by the operator');
   }
 
+  let sourceVaultId: string | undefined;
+  if (spec.reserveBeforeInstruction === true) {
+    if (!spec.sourceVaultId) {
+      throw new Error(`Runbook ${spec.runbookId} requires a source vault reservation but has no pinned sourceVaultId`);
+    }
+    sourceVaultId = requiredString(parameters['sourceVaultId'], 'sourceVaultId');
+    if (sourceVaultId !== spec.sourceVaultId) {
+      throw new Error(`sourceVaultId must be ${spec.sourceVaultId}`);
+    }
+  }
+
   const amountNumber = Number(spec.amount);
   if (amountNumber.toFixed(2) !== spec.amount) {
     throw new Error('Amount does not round-trip exactly and cannot be transmitted');
@@ -472,15 +524,85 @@ export async function executeGlobalPiOutbound(
     return { status: response.status, body: await response.text() };
   });
   const token = resolveApiToken(config);
+  const baseUrl = validateBaseUrl(config);
+  const authHeaders = {
+    authorization: `Bearer ${token}`,
+    accept: 'application/json',
+    'content-type': 'application/json',
+    'x-correlation-id': correlationId,
+  };
+
+  let treasuryReservationId: string | undefined;
+  if (spec.reserveBeforeInstruction === true && sourceVaultId) {
+    const reservationBasePath = config.reservationPath.replace(/^\/+|\/+$/g, '');
+    const reservationMetadata = JSON.stringify(JSON.stringify({
+      runbookId: spec.runbookId,
+      instructionId: spec.instructionId,
+      uetr: spec.uetr,
+      rail: spec.rail,
+      corridor: spec.corridor,
+      beneficiaryBic: spec.beneficiaryBic,
+      beneficiaryAccountSuffix: spec.beneficiaryAccountSuffix,
+    }));
+    // Amount is emitted as the exact decimal literal. Passing money through a
+    // JavaScript number here would make large x.xx values depend on IEEE-754
+    // rounding before the API's decimal model binder sees them.
+    const prepareBody = `{"request":${JSON.stringify(`GlobalPI reserve-before-instruction ${spec.instructionId}`)},`
+      + `"vaultId":${JSON.stringify(sourceVaultId)},"amount":${spec.amount},`
+      + `"currency":${JSON.stringify(spec.currency)},"idempotencyKey":${JSON.stringify(spec.uetr)},`
+      + `"ttlSeconds":86400,"correlationId":${JSON.stringify(correlationId)},`
+      + `"metadata":${reservationMetadata},"purpose":${JSON.stringify(spec.purpose)}}`;
+    const prepareResponse = await request(
+      new URL(`${reservationBasePath}/prepare`, baseUrl),
+      {
+        method: 'POST',
+        headers: authHeaders,
+        body: prepareBody,
+        signal: AbortSignal.timeout(config.timeoutMs),
+      },
+    );
+    if (prepareResponse.status < 200 || prepareResponse.status >= 300) {
+      const detail = prepareResponse.body.replace(/\s+/g, ' ').trim().slice(0, 500);
+      throw new Error(
+        `${spec.instructionId} source treasury reservation was not prepared; payment instruction not sent`
+        + (detail ? `: HTTP ${prepareResponse.status} ${detail}` : `: HTTP ${prepareResponse.status}`),
+      );
+    }
+    let prepared: Record<string, unknown>;
+    try {
+      prepared = parseResponse(prepareResponse.body);
+    } catch {
+      throw new Error('Treasury reservation prepare response is malformed; payment instruction not sent');
+    }
+    const reservationId = requiredString(readApiField(prepared, 'reservationId'), 'reservationId');
+    if (
+      PLACEHOLDER_VALUES.has(reservationId.toLowerCase())
+      || !/^[A-Za-z0-9-]{8,64}$/.test(reservationId)
+    ) {
+      throw new Error('Treasury reservation response did not carry a usable reservationId; payment instruction not sent');
+    }
+    if (requiredString(readApiField(prepared, 'status'), 'reservation status').toUpperCase() !== 'RESERVED') {
+      throw new Error('Treasury reservation is not RESERVED; payment instruction not sent');
+    }
+    if (requiredString(readApiField(prepared, 'vaultId'), 'reservation vaultId') !== sourceVaultId) {
+      throw new Error('Treasury reservation echoed a different source vault; payment instruction not sent');
+    }
+    if (requiredString(readApiField(prepared, 'currency'), 'reservation currency') !== spec.currency) {
+      throw new Error('Treasury reservation echoed a different currency; payment instruction not sent');
+    }
+    const reservedAmount = Number(readApiField(prepared, 'amount'));
+    if (!Number.isFinite(reservedAmount) || reservedAmount.toFixed(2) !== spec.amount) {
+      throw new Error('Treasury reservation echoed a different amount; payment instruction not sent');
+    }
+    treasuryReservationId = reservationId;
+  }
+
   const response = await request(
-    new URL(config.endpointPath.replace(/^\/+/, ''), validateBaseUrl(config)),
+    new URL(config.endpointPath.replace(/^\/+/, ''), baseUrl),
     {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${token}`,
-        accept: 'application/json',
-        'content-type': 'application/json',
-        'x-correlation-id': correlationId,
+        ...authHeaders,
         // The UETR is the idempotency key: the ledger-sync instruction, the
         // payment order and the bank evidence all share one identity.
         'x-idempotency-key': spec.uetr,
@@ -564,6 +686,55 @@ export async function executeGlobalPiOutbound(
       ? result['acknowledgedAt'].trim()
       : null;
 
+  if (spec.reserveBeforeInstruction === true && treasuryReservationId && sourceVaultId) {
+    const reservationBasePath = config.reservationPath.replace(/^\/+|\/+$/g, '');
+    const commitResponse = await request(
+      new URL(`${reservationBasePath}/${encodeURIComponent(treasuryReservationId)}/commit`, baseUrl),
+      {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ correlationId }),
+        signal: AbortSignal.timeout(config.timeoutMs),
+      },
+    );
+    if (commitResponse.status < 200 || commitResponse.status >= 300) {
+      const detail = commitResponse.body.replace(/\s+/g, ' ').trim().slice(0, 500);
+      throw new Error(
+        `${spec.instructionId} bank instruction was accepted (paymentId ${paymentId}, bankReference ${bankReference}) `
+        + `but treasury reservation ${treasuryReservationId} could not be committed; treasury reconciliation required`
+        + (detail ? `: HTTP ${commitResponse.status} ${detail}` : `: HTTP ${commitResponse.status}`),
+      );
+    }
+    let committed: Record<string, unknown>;
+    try {
+      committed = parseResponse(commitResponse.body);
+    } catch {
+      throw new Error(
+        `${spec.instructionId} bank instruction was accepted (paymentId ${paymentId}, bankReference ${bankReference}) `
+        + `but treasury reservation ${treasuryReservationId} returned a malformed commit response; treasury reconciliation required`,
+      );
+    }
+    if (requiredString(readApiField(committed, 'reservationId'), 'committed reservationId') !== treasuryReservationId) {
+      throw new Error('Committed treasury reservation echoed a different reservationId; treasury reconciliation required');
+    }
+    if (requiredString(readApiField(committed, 'currency'), 'committed reservation currency') !== spec.currency) {
+      throw new Error('Committed treasury reservation echoed a different currency; treasury reconciliation required');
+    }
+    if (requiredString(readApiField(committed, 'status'), 'committed reservation status').toUpperCase() !== 'COMMITTED') {
+      throw new Error(
+        `${spec.instructionId} bank instruction was accepted (paymentId ${paymentId}, bankReference ${bankReference}) `
+        + `but treasury reservation ${treasuryReservationId} did not reach COMMITTED; treasury reconciliation required`,
+      );
+    }
+    if (requiredString(readApiField(committed, 'vaultId'), 'committed reservation vaultId') !== sourceVaultId) {
+      throw new Error('Committed treasury reservation echoed a different source vault; treasury reconciliation required');
+    }
+    const committedAmount = Number(readApiField(committed, 'amount'));
+    if (!Number.isFinite(committedAmount) || committedAmount.toFixed(2) !== spec.amount) {
+      throw new Error('Committed treasury reservation echoed a different amount; treasury reconciliation required');
+    }
+  }
+
   return {
     status: 'SUBMITTED',
     runbookId: spec.runbookId,
@@ -589,5 +760,12 @@ export async function executeGlobalPiOutbound(
     bankAcknowledgedAt: acknowledged ? bankAcknowledgedAt : null,
     creditFinal: false,
     settlementEvidence: 'PENDING_BANK_CONFIRMATION',
+    ...(treasuryReservationId && sourceVaultId
+      ? {
+        sourceVaultId,
+        treasuryReservationId,
+        treasuryReservationStatus: 'COMMITTED' as const,
+      }
+      : {}),
   };
 }
