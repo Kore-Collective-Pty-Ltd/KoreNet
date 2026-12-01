@@ -319,6 +319,10 @@ SQL_MIGRATION_SOURCES = [
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
+    # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
+    # path owns its ordering and execution.
+    "db/postgres/migrations": "PostgreSQL dialect owned by the Python PostgreSQL migration path; excluded from SQL Server bulk execution",
     # T-SQL service-schema scripts deferred from bulk execution pending review -
     # they may be owned by individual service deployments.
     "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - deferred pending ownership review",
