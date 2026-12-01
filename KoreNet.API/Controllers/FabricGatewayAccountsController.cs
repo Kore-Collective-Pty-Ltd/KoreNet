@@ -388,7 +388,7 @@ public class FabricGatewayAccountsController : ControllerBase
             var nostro = nostros
                 .Where(account =>
                     string.Equals(account.AccountNumber, row.AccountNumber, StringComparison.Ordinal) &&
-                    string.Equals(account.SwiftCode, row.SwiftCode, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(account.SwiftCode, row.SwiftCode ?? string.Empty, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(account.Currency, row.Currency, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(account => account.UpdatedAt)
                 .FirstOrDefault();
@@ -400,7 +400,7 @@ public class FabricGatewayAccountsController : ControllerBase
                 row.Role,
                 row.AccountNumber,
                 row.Currency,
-                row.SwiftCode,
+                row.SwiftCode ?? string.Empty,
                 nostro == null ? row.AvailableBalance : Convert.ToDecimal(nostro.CurrentBalance),
                 nostro == null ? row.PendingBalance : Convert.ToDecimal(nostro.PendingAmount),
                 nostro?.IsReconciled ?? row.IsReconciled,
