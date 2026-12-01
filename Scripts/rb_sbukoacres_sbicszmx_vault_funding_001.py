@@ -42,6 +42,8 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK = "RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
@@ -350,6 +352,10 @@ def phase_credit(params: dict, corr: str) -> int:
                 fail(f"canonical vault row missing for {BOUND['targetVaultId']} - "
                      "run RB-BANK-VAULT-CREATE-001 against a reviewed config/vaults "
                      "declaration first")
+
+            if execute:
+                require_autonomy(conn.cursor(), "sbukoacres_sbicszmx_vault_credit",
+                                 dialect="mssql")
 
             for i, leg in enumerate(legs):
                 entry_id = leg.get("statementEntryId")
