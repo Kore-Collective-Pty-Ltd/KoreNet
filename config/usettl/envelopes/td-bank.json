@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-canadacentral.banks.json",
-      "sha256": "e362e88f87d5e3c4719673d08ee78b143eeeccb37ca5572787d266c72cb59e13",
+      "sha256": "5d11ba84636b31f9499dcf4d7aab291d2057ee33b25dcd9ea5f82936a9a1822b",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=td-bank-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "00c9e13f-066a-5c07-b572-4aa33ba688f6",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "78ccafe48a7efcfa5a09115b84fe73ca2e97d52b7bdbce6a614d87c2b61bb503"
+  "eventId": "fa11d5a0-3d8c-5877-8072-400e715c3e8c",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "d4eb950ace7c57e21b312a274e1f3410b41cd00a23b39ef840e5613f5f19a84e"
 }
