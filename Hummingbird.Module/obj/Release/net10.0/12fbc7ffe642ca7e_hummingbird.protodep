@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Hummingbird.cs \
+obj\Release\net10.0\Protos/HummingbirdGrpc.cs: Protos/hummingbird.proto

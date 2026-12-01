@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Fx.cs \
+obj\Release\net10.0\Protos/FxGrpc.cs: Protos/fx.proto

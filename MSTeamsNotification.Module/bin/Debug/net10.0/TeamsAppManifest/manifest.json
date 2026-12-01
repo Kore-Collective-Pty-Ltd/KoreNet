@@ -1,0 +1,281 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.25/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.25",
+  "version": "90015.0.0",
+  "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "KoreNet Teams Integration",
+    "full": "KoreNet Teams Integration - Alerts, Approvals & Escalations"
+  },
+  "description": {
+    "short": "KoreNet Teams integration for alerts, approvals, and escalations",
+    "full": "KoreNet Teams Integration provides real-time operational alerts, dual-control approval workflows via Adaptive Cards, payment trace requests, case management, and bank escalation pipelines with evidence pack generation. Integrated with Sentinel, LICK authentication, and UV tracking for production-grade financial operations."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1E3A5F",
+  "bots": [
+    {
+      "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "help",
+              "description": "Show available commands"
+            },
+            {
+              "title": "status",
+              "description": "Get KoreNet system status overview"
+            },
+            {
+              "title": "health",
+              "description": "Check all service health endpoints"
+            },
+            {
+              "title": "trace",
+              "description": "Request payment trace by transaction ID, UETR, or TRN"
+            },
+            {
+              "title": "escalate",
+              "description": "Escalate a case to bank with evidence pack"
+            },
+            {
+              "title": "case",
+              "description": "View, create, or list cases"
+            },
+            {
+              "title": "notify",
+              "description": "Send a notification to a specific channel"
+            },
+            {
+              "title": "alert",
+              "description": "Create an alert with severity level"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "koreops-dashboard",
+      "name": "KoreOps Dashboard",
+      "contentUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/koreops-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "payments-dashboard",
+      "name": "Payments Dashboard",
+      "contentUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/payments-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "treasury-dashboard",
+      "name": "Treasury",
+      "contentUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/treasury-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "unified-dashboard",
+      "name": "Unified Hub",
+      "contentUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/unified-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "monitoring-dashboard",
+      "name": "Monitoring",
+      "contentUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/monitoring-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-omega50-command-centre",
+      "name": "OMEGA50 Command",
+      "contentUrl": "https://api.korenet.cloud/kalef/omega50-command-centre.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/omega50-command-centre.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-kpaef-campaigns",
+      "name": "K-PAEF Campaigns",
+      "contentUrl": "https://api.korenet.cloud/kalef/kpaef-campaigns.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/kpaef-campaigns.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-agent-fleet",
+      "name": "Agent Fleet",
+      "contentUrl": "https://api.korenet.cloud/kalef/agent-fleet.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/agent-fleet.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-agent-learning",
+      "name": "Agent Learning",
+      "contentUrl": "https://api.korenet.cloud/kalef/agent-learning.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/agent-learning.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-deployments",
+      "name": "Deployments",
+      "contentUrl": "https://api.korenet.cloud/kalef/deployments.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/deployments.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-incidents",
+      "name": "Incidents",
+      "contentUrl": "https://api.korenet.cloud/kalef/incidents.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/incidents.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-approvals",
+      "name": "Approvals",
+      "contentUrl": "https://api.korenet.cloud/kalef/approvals.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/approvals.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-node-health",
+      "name": "Node Health",
+      "contentUrl": "https://api.korenet.cloud/kalef/node-health.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/node-health.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-pipeline-health",
+      "name": "Pipeline Health",
+      "contentUrl": "https://api.korenet.cloud/kalef/pipeline-health.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/pipeline-health.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "kalef-mqsga-certification",
+      "name": "MQSGA Certification",
+      "contentUrl": "https://api.korenet.cloud/kalef/mqsga-certification.html",
+      "websiteUrl": "https://api.korenet.cloud/kalef/mqsga-certification.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/teams-tab-config.html?tab=payments",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+    "resource": "api://teams-bot.korenet.cloud/ec240c51-f030-4c33-8691-55d7a9dffb0b"
+  },
+  "authorization": {
+    "permissions": {
+      "resourceSpecific": [
+        {
+          "name": "ChannelMessage.Read.Group",
+          "type": "Application"
+        },
+        {
+          "name": "ChannelMessage.Send.Group",
+          "type": "Application"
+        }
+      ]
+    }
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "token.botframework.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net"
+  ],
+  "supportsChannelFeatures": "tier1"
+}

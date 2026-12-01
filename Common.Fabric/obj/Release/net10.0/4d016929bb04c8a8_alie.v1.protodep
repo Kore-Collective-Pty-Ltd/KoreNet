@@ -1,0 +1,5 @@
+obj\Release\net10.0\ALIE\alie-spec\proto/Alie.v1Grpc.cs \
+obj\Release\net10.0\ALIE\alie-spec\proto/AlieV1.cs: C:/Users/BryanMaiden/.nuget/packages/grpc.tools/2.85.0/build/native/include/google/protobuf/timestamp.proto\
+ C:/Users/BryanMaiden/.nuget/packages/grpc.tools/2.85.0/build/native/include/google/protobuf/struct.proto\
+ C:/Users/BryanMaiden/.nuget/packages/grpc.tools/2.85.0/build/native/include/google/protobuf/empty.proto\
+ ALIE/alie-spec/proto/alie.v1.proto

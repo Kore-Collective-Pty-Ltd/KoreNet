@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>OmegaOmega.KoreNet.Core</name>
+    </assembly>
+    <members>
+        <member name="T:OmegaOmega.KoreNet.Core.Domain.QuestLiquidityMap">
+            <summary>
+            QUEST Hyperledger Quantum domain model — mirrors the
+            /api/v1/quest-hyperledger/* contract served by KoreNet.API. All values are
+            declared spec registry entries, never live balances or verified coverage.
+            </summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Domain.QuestHyperledgerState">
+            <summary>
+            Aggregated QUEST Hyperledger view with an explicit availability flag — a
+            portal renders UNAVAILABLE rather than silently empty panels when the
+            spec backend cannot be reached (fail-visible, never fabricated).
+            </summary>
+        </member>
+        <member name="P:OmegaOmega.KoreNet.Core.Options.OmegaOmegaPortalOptions.PublicBaseUrl">
+            <summary>The portal's public host — used for absolute links and evidence references.</summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Services.EndStateActionResult`1">
+            <summary>Result carrier for write operations — the failure reason is part of the record.</summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.EndStateActionResult`1.#ctor(`0,System.String)">
+            <summary>Result carrier for write operations — the failure reason is part of the record.</summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Services.IEndStateService">
+             <summary>
+             §3/§5 OMEGAOMEGA end-state surface. Read operations evaluate the canonical
+             capability catalogue against recorded evidence plus measured probe results.
+             Entries with no evidence report Discovered, never assumed states. The
+             backing store declares its <see cref="P:OmegaOmega.KoreNet.Core.Services.IEndStateService.PersistenceMode"/> — session memory
+             is labelled as such and never presented as a durable certification record.
+            
+             Operator submissions enter as Asserted; an independent verifier (never the
+             submitter) transitions them to Verified or Rejected. Asserted evidence can
+             never reach Certified — §29: no certification without verifiable evidence.
+             </summary>
+        </member>
+        <member name="P:OmegaOmega.KoreNet.Core.Services.IEndStateService.PersistenceMode">
+            <summary>What backs the evidence store (e.g. "mssql:omega_endstate", "memory-session").</summary>
+        </member>
+        <member name="P:OmegaOmega.KoreNet.Core.Services.IEndStateService.LastIntegrationSources">
+            <summary>
+            Provenance of the most recent runtime-integration measurements
+            (api/events/permissions/deployment per criterion) for operational
+            diagnosis. Empty until the first collection.
+            </summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.GetEvidenceRecordsAsync(System.Threading.CancellationToken)">
+            <summary>All recorded evidence (latest per entry), including pending and rejected submissions.</summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.RefreshEvidenceAsync(System.Threading.CancellationToken)">
+            <summary>
+            Re-runs every registered capability's self-verification probe and
+            persists measured evidence for entries without operator submissions.
+            Returns the number of entries whose probe evidence was refreshed.
+            </summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.SubmitEvidenceAsync(KoreNet.OmegaEngine.EndState.OmegaEndStateEvidence,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Records operator-submitted evidence for a catalogue entry (Asserted).
+            Asserting <see cref="P:KoreNet.OmegaEngine.EndState.OmegaAcceptance.MqsgaRequirementsSatisfied"/>
+            requires MqsgaAuditId referencing a stored, seal-verified audit whose
+            outcome is ControlsVerified for the same catalogue entry.
+            </summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.VerifyEvidenceAsync(System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies or rejects a pending operator submission. The verifier must
+            be independent of the submitter and carry a verify/audit permission.
+            </summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.RecordRemediationActionAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>§6: records a remediation attempt against a catalogue entry (append-only history).</summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IEndStateService.GetRemediationHistoryAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Complete remediation history for an entry, oldest first.</summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Services.MqsgaGateSubmission">
+            <summary>Operator submission for running an MQSGA audit over a subject.</summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.MqsgaGateSubmission.#ctor(System.String,System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>Operator submission for running an MQSGA audit over a subject.</summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Services.MqsgaAuditSummary">
+            <summary>List-view projection of a sealed audit report, including live seal verification.</summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.MqsgaAuditSummary.#ctor(System.String,System.String,System.String,System.String,System.String,System.Boolean,System.DateTimeOffset,System.Int32,System.Int32,System.Int32,System.Boolean)">
+            <summary>List-view projection of a sealed audit report, including live seal verification.</summary>
+        </member>
+        <member name="T:OmegaOmega.KoreNet.Core.Services.IMqsgaService">
+            <summary>
+            §24 MQSGA surface. Runs the audit engine (auditor independence is enforced
+            structurally), seal-verifies the produced report, and persists it
+            immutably. A report is written once and never amended.
+            </summary>
+        </member>
+        <member name="M:OmegaOmega.KoreNet.Core.Services.IMqsgaService.VerifyAuditSealAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Re-verifies a stored report's seal against its content — false on tampering or unknown id.</summary>
+        </member>
+    </members>
+</doc>

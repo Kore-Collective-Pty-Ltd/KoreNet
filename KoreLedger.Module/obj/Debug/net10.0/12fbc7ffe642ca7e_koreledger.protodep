@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Koreledger.cs \
+obj\Debug\net10.0\Protos/KoreledgerGrpc.cs: Protos/koreledger.proto

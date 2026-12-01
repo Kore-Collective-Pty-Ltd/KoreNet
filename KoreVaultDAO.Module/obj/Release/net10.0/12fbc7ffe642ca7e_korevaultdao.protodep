@@ -1,0 +1,2 @@
+obj\Release\net10.0\Protos/Korevaultdao.cs \
+obj\Release\net10.0\Protos/KorevaultdaoGrpc.cs: Protos/korevaultdao.proto

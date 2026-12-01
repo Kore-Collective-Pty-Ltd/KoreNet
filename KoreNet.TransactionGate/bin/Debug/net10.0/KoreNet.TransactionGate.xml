@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.TransactionGate</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.TransactionGate.BypassDetectionService">
+            <summary>
+            Scans the codebase at runtime for potential governance bypass paths.
+            Detects methods that move funds, change ledger state, dispatch settlements,
+            or release vaults without governance evaluation or release revalidation.
+            </summary>
+        </member>
+        <member name="F:KoreNet.TransactionGate.BypassDetectionService.MoneyMovingPatterns">
+            <summary>Method name patterns that indicate money-moving operations.</summary>
+        </member>
+        <member name="F:KoreNet.TransactionGate.BypassDetectionService.GovernanceAwareTypes">
+            <summary>Type names that indicate governance-aware services.</summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.BypassDetectionService.ScanForBypasses(System.Collections.Generic.IEnumerable{System.Reflection.Assembly})">
+            <summary>
+            Scans loaded assemblies for potential governance bypass paths.
+            Returns a list of detected bypass findings.
+            </summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.BypassFinding">
+            <summary>A detected potential governance bypass.</summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.BypassSeverity">
+            <summary>Severity of a governance bypass finding.</summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.Extensions.TransactionGateServiceCollectionExtensions">
+            <summary>
+            DI registration for transaction gate services including context builder and settlement release gate.
+            </summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.GovernanceEnforcementMiddleware">
+            <summary>
+            Central governance enforcement middleware that wraps any money-moving operation.
+            Ensures no funds move without governance evaluation and settlement release revalidation.
+            </summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.GovernanceEnforcementMiddleware.EnforceGovernanceAsync(System.String,System.String,System.String,System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Threading.CancellationToken)">
+            <summary>
+            Evaluate governance for a transaction before allowing execution.
+            Throws GovernanceRejectionException if the transaction is not allowed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.GovernanceEnforcementMiddleware.EnforceGovernanceAsync(KoreNet.Governance.Models.TransactionContext,System.Threading.CancellationToken)">
+            <summary>
+            Evaluate governance for a pre-built TransactionContext.
+            </summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.GovernanceEnforcementMiddleware.EnforceReleaseGateAsync(System.String,System.String,System.String,System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Revalidate before irreversible settlement release operations.
+            Throws GovernanceRejectionException if release revalidation fails.
+            </summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.GovernanceEnforcementMiddleware.EnforceFullPipelineAsync(System.String,System.String,System.String,System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Threading.CancellationToken)">
+            <summary>
+            Full governance enforcement: pre-execution evaluation + settlement release gate.
+            Use this for operations that are both initiated and finalized in a single flow.
+            </summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.SettlementReleaseGate">
+            <summary>
+            Settlement release gate — performs final revalidation before irreversible operations
+            such as bank payment dispatch, blockchain broadcast, vault release, treasury transfer,
+            correspondent movement, external connector send, and final settlement adapter operations.
+            </summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.TransactionContextBuilder">
+            <summary>
+            Builds TransactionContext from various request types for governance evaluation.
+            Maps controller/handler/orchestrator request models into the canonical governance context.
+            </summary>
+        </member>
+        <member name="T:KoreNet.TransactionGate.TransactionGateTruthGuards">
+             <summary>
+             TRUTH-ADOPT settlement-truth guards for the settlement release gate —
+             the final checkpoint before irreversible operations (bank payment
+             dispatch, blockchain broadcast, vault release, treasury transfer,
+             correspondent movement, external connector send, final settlement
+             adapter operations).
+            
+             Process-wide in-memory implementations of the
+             Common.Fabric/SettlementTruth contracts; production deployments must
+             back them with a durable store — the fail-closed semantics are
+             identical.
+            
+             Wired controls:
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryInternalOutcomeDecisionLedger"/>: a durable
+                internal-outcome decision is required before a release verdict of
+                Allow may advance the transaction toward irreversible execution.
+                Absent, conflicting or ambiguous authority fails closed — the gate
+                downgrades the verdict instead of releasing.
+            
+             Not wired (documented, not vacuous):
+              - <see cref="T:Common.Fabric.SettlementTruth.BeneficiaryDestinationInvariant"/>: the gate revalidates a
+                transaction context that carries no authenticated destination
+                baseline (no stored instruction-of-record to compare an actual
+                destination against).
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemorySettlementEvidenceRegister"/>: the gate observes
+                governance layer verdicts, not rail/beneficiary evidence; it mints
+                no settlement facts.
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryDuplicateExecutionGuard"/>: the gate authorises
+                release; it does not execute the payment. Execution-level dedupe
+                belongs at the rail/executor, not at a re-runnable revalidation
+                checkpoint (a repeated Allow verdict for unchanged evidence is an
+                idempotent authorisation, not a second execution).
+              - <see cref="T:Common.Fabric.SettlementTruth.InMemoryAtomicityGuard"/>: release is a single-leg gate
+                decision, not a multi-leg atomic operation.
+             </summary>
+        </member>
+        <member name="F:KoreNet.TransactionGate.TransactionGateTruthGuards.ReleaseScope">
+            <summary>Scope under which release-advancement decisions are recorded.</summary>
+        </member>
+        <member name="F:KoreNet.TransactionGate.TransactionGateTruthGuards.ReleaseAction">
+            <summary>The single next action a release decision authorises.</summary>
+        </member>
+        <member name="M:KoreNet.TransactionGate.TransactionGateTruthGuards.AuthorizeReleaseAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Record the durable internal-outcome decision for a release and
+            verify the workflow may advance. The decision names exactly one
+            next authorised action; acceptance unlocks only that leg.
+            Returns the verdict — callers MUST fail closed when
+            <c>!Allowed</c>.
+            </summary>
+        </member>
+    </members>
+</doc>
