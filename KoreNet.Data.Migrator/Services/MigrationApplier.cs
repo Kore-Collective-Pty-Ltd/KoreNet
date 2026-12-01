@@ -6,9 +6,9 @@ public class MigrationApplier
 {
     private readonly ILogger<MigrationApplier> _logger;
 
-    public MigrationApplier(string pgCs, ILogger<MigrationApplier> logger)
+    public MigrationApplier(string sqlCs, ILogger<MigrationApplier> logger)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pgCs);
+        ArgumentException.ThrowIfNullOrWhiteSpace(sqlCs);
         _logger = logger;
     }
 

@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Payment Batch Scheduler - Round 14 Feature 7.
 Schedule batch payments for future execution with cron-like patterns.
@@ -51,8 +56,11 @@ class PaymentBatchScheduler:
         if batch.status == BatchScheduleStatus.CANCELLED: raise ValueError("Batch is cancelled")
         batch.status = BatchScheduleStatus.RUNNING
         for p in batch.payments:
-            p["kore_id"] = f"KID-BSC-{uuid.uuid4().hex[:8]}"
-            p["status"] = "COMPLETED"
+            # HONEST LABEL (W10-INFRA-ORCH): this scheduler performs NO
+            # payment transport — payments are queued for downstream
+            # dispatch only. No Kore ID is minted and nothing is COMPLETED.
+            p["kore_id"] = ""
+            p["status"] = "QUEUED"
         batch.status = BatchScheduleStatus.COMPLETED
         batch.last_run_at = datetime.now(timezone.utc).isoformat()
         batch.run_count += 1

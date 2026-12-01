@@ -44,3 +44,21 @@ class PaymentKorsSettlementOrchestrator:
             s = i.status
             status_breakdown[s] = status_breakdown.get(s, 0) + 1
         return {"service": "PaymentKorsSettlementOrchestrator", "total": len(items), "operation_count": self._operation_count, "initialized_at": self._initialized_at, "items": [i.to_dict() for i in items], "status_breakdown": status_breakdown}
+
+    def orchestrate_via_unified_settlement(self, payload: Any, *,
+                                            actor: Optional[str] = None,
+                                            maker: Optional[str] = None,
+                                            checker: Optional[str] = None,
+                                            submit: bool = False,
+                                            origin: str = "ISO20022",
+                                            **instruction_kwargs: Any) -> Optional[Dict[str, Any]]:
+        """Option: delegate settlement orchestration to the
+        ISO20022-DLT-UNIFIED-SETTLEMENT-001 engine.
+
+        submit=True only moves money for live-fire activated actors
+        (BENJII_PRIME / KORENET_PRIME / HARDKORE_TEAM); returns None when the
+        unified option is disabled."""
+        from korenet_infrastructure.services import unified_settlement_option
+        return unified_settlement_option.orchestrate(
+            payload, actor=actor, maker=maker, checker=checker,
+            submit=submit, origin=origin, **instruction_kwargs)

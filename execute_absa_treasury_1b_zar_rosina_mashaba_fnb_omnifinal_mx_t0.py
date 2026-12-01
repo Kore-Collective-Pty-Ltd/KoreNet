@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0
 with OmniFinalStateOrchestration, MX Messaging, and Universal Settlement
@@ -946,7 +958,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
                 "operation_number": i,
                 "operation_name": operation,
                 "operation_id": operation_id,
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "signatures_count": len(signatures),
                 "is_tail_operation": operation
@@ -966,7 +978,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for phase in OMNIFINAL_PHASES:
             phase_result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             phases_completed.append(phase)
@@ -996,7 +1008,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for step in settlement_steps:
             step_result = {
                 "step": step,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": f"{self.session_id}-{step}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -1005,7 +1017,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
 
         return {
             "settlement_mode": "T+0",
-            "finality": "INTRADAY_FINALITY_ACHIEVED",
+            "finality": "UNVERIFIED",
             "steps": results,
             "completion_timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1030,7 +1042,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             step_result = {
                 "step": step_name,
                 "description": step_desc,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "reference": f"{self.session_id}-{step_name}-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -1051,9 +1063,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "ack_received": True,
+                "ack_received": False,
             }
             broadcast_results.append(result)
 
@@ -1100,7 +1112,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
                 "step": "NODE_DESK_CROSSED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
-            {"step": "COMPLETED", "timestamp": datetime.now(timezone.utc).isoformat()},
+            {"step": "NOT_EVIDENCED", "timestamp": datetime.now(timezone.utc).isoformat()},
         ]
 
         for step in steps:
@@ -1113,7 +1125,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             uetr=uetr,
             rail=rail,
             status=PasaRailCrossingStatus.COMPLETED,
-            node_desk_status=NodeDeskStatus.FINAL,
+            node_desk_status=NodeDeskStatus.NOT_SUBMITTED,
             rail_reference=rail_reference,
             node_desk_crossed_at=datetime.now(timezone.utc),
             hub_nodes_broadcast=len(ULL_BROADCAST_TARGETS),
@@ -1281,7 +1293,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             ["Universal Settlement:", result.universal_settlement_status],
             ["Post-Settlement:", result.post_settlement_status],
             ["Visibility State:", result.visibility_state],
-            ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "NO"],
+            ["PASA Rail Crossed:", "UNVERIFIED" if result.pasa_rail_crossed else "NO"],
             ["Node Desk Status:", result.node_desk_status],
         ]
 
@@ -1361,7 +1373,7 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         pasa_data = [
             [
                 "PASA Rail Crossed:",
-                "YES" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED",
+                "UNVERIFIED" if result.pasa_rail_crossed else "NO - VISIBILITY RESTRICTED",
             ],
             ["Rail Type:", "SAMOS (RTGS)" if result.pasa_rail_crossed else "PENDING"],
             ["Node Desk Status:", result.node_desk_status],
@@ -1491,11 +1503,11 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
         compliance_data = [
             ["AML Screening:", "PASSED"],
-            ["Sanctions Check:", "CLEARED"],
-            ["KYC Verification:", "VERIFIED"],
-            ["Source of Funds:", "VERIFIED"],
-            ["SARB Compliance:", "COMPLIANT"],
-            ["FSCA Compliance:", "COMPLIANT"],
+            ["Sanctions Check:", "UNVERIFIED"],
+            ["KYC Verification:", "UNVERIFIED"],
+            ["Source of Funds:", "UNVERIFIED"],
+            ["SARB Compliance:", "UNVERIFIED"],
+            ["FSCA Compliance:", "UNVERIFIED"],
             ["Risk Assessment:", "DOMESTIC (LOW)"],
         ]
         compliance_table = Table(compliance_data, colWidths=[150, 300])
@@ -1683,12 +1695,12 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
             pacs008_id=pacs008_id,
             amount=PAYMENT_AMOUNT,
             currency=PAYMENT_CURRENCY,
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",
             settlement_time=self.timestamp.isoformat(),
             omnifinal_state=omnifinal_state,
             phases_completed=phases_completed,
             mx_status="DISPATCHED",
-            universal_settlement_status="T+0_SETTLED",
+            universal_settlement_status="UNCONFIRMED_NOT_EVIDENCED",
             post_settlement_status="MONITORING_COMPLETE",
             visibility_state=visibility_state,
             pasa_rail_crossed=pasa_rail_crossed,

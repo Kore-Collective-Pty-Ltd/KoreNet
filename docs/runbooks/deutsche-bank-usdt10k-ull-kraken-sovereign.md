@@ -170,7 +170,12 @@ All steps assume an authorized operator. **Steps 8�11 are state-changing** and
 ### Step 1 - Evidence and corridor lock (read-only)
 
 1. Verify `deutsche-bank-SOV-RESUME-ALL-20260521.json` board signoff and global activation entries for `DEUTSCHE` and `KRAKEN`.
-2. Record `correlationId`, `runbookId`, vault ids, and amount in the operator bridge channel.
+2. Bind `correlationId`, `runbookId`, vault ids, and amount into the signed
+   approval envelope — the executor emits the correlated audit/event record
+   automatically. *(automation-gap: on the operator-script path (not
+   `runbooks_execute`) there is no automatic parameter record — blocked on
+   registering this runbook in the governed executor catalog; until then the
+   operator notes the parameter set in the operator bridge channel.)*
 3. Stop on any mismatch between parameters and pairing config.
 
 ### Step 2 - ULL and API preflight (read-only)
@@ -208,7 +213,7 @@ If corridor policy requires shadow entry before draw:
 
 Expect `success: true`, `failGated: true`, `created: true`.
 
-### Step 6 - Operator confirmation (mandatory)
+### Step 6 - Operator confirmation (mandatory: AGENTS.md confirmation gate — money movement / settlement state; role: authorized operator; resume automation: never — the phrase IS the gate)
 
 Agent proposes runbook with parameters and expected outcome. Operator must reply with:
 
@@ -286,6 +291,10 @@ Optional withdraw to external address only if runbook scope extends (not default
 2. Write execution summary JSON under a timestamped folder; include `runbookId`, `correlationId`, `koreId`, phase outcomes, LICK/UV counts.
 3. Run GFO spot-check (16 ops on ULL chart or 36/777 per org policy) - record `operations_completed` without marking complete unless all required ops executed.
 4. Post Teams structured alert with `correlationId` (no secrets, no full wallet addresses in public channels).
+   *(automated when executed via `runbooks_execute` — the governed executor's
+   Teams routing emits the alert; manual post retained only for the
+   operator-script path. automation-gap: same executor registration dependency
+   as Step 1 item 2.)*
 
 ---
 

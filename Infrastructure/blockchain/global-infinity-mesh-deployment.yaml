@@ -263,6 +263,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "20"
+    korenet.io/scale-down-requires: "human-instruction"
   name: infinity-mesh
   namespace: infinity-mesh
 spec:
@@ -388,3 +391,17 @@ spec:
             name: infinity-mesh
             port:
               number: 50051
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: infinity-mesh-pdb
+  namespace: infinity-mesh
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: infinity-mesh

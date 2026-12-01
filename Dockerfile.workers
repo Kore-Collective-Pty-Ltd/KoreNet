@@ -1,0 +1,29 @@
+# KoreNet.Workers — settlement-boundary consumers split from the monolith
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
+WORKDIR /app
+ENV DOTNET_ENVIRONMENT=Production
+
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+COPY ["Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "./"]
+COPY ["KoreNet.Workers/KoreNet.Workers.csproj", "KoreNet.Workers/"]
+COPY ["PaymentFinality.Module/PaymentFinality.Module.csproj", "PaymentFinality.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
+COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
+
+RUN dotnet restore "KoreNet.Workers/KoreNet.Workers.csproj"
+
+COPY . .
+
+WORKDIR "/src/KoreNet.Workers"
+RUN dotnet publish "KoreNet.Workers.csproj" -c Release -o /app/publish /p:UseAppHost=false
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "KoreNet.Workers.dll"]

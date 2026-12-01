@@ -124,7 +124,10 @@ def sovereign_authority_seal(account_masked: str, kore_id: str) -> Dict[str, Any
         "authority": "KoreNet Sovereign Authority",
         "entity": "Kore Collective Pty Ltd",
         "registration": "2020/118214/07",
-        "status": "STAMPED_AND_SEALED",
+        # W24: seal_hash is computed locally in this function — no external
+        # stamp/seal authority exists. SELF_SEALED states only what the code
+        # actually did (W20-BOOL-TAIL convention).
+        "status": "SELF_SEALED",
         "seal_hash": seal_hash,
         "timestamp": ts,
         "lickVersion": "V6",

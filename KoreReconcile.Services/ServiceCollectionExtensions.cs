@@ -74,7 +74,7 @@ namespace KoreReconcile.Services
                 // Always use connection string from configuration or environment
                 var azureConnectionString = configuration.GetConnectionString("ReconcileDb")
                     ?? Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION_STRING")
-                    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+                    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
                 services.AddDbContext<ReconcileDbContext>(options =>
                     options.UseKoreDb(azureConnectionString, configuration, "ReconcileDb"));
             }

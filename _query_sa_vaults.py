@@ -49,11 +49,18 @@ if not PG_PASSWORD:
         "before running _query_sa_vaults.py"
     )
 
+_PG_USER = os.environ.get("KORENET_DB_USER") or os.environ.get("KORENET_PG_USER")
+if not _PG_USER:
+    raise SystemExit(
+        "KORENET_DB_USER (or KORENET_PG_USER) env var must be set "
+        "before running _query_sa_vaults.py"
+    )
+
 CONN = dict(
     host=os.environ.get("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com"),
     port=int(os.environ.get("KORENET_DB_PORT", "5432")),
     dbname=os.environ.get("KORENET_DB_NAME", "korenet_fabric"),
-    user=os.environ.get("KORENET_DB_USER", "bryanadmin"),
+    user=_PG_USER,
     password=PG_PASSWORD,
     sslmode="require",
 )

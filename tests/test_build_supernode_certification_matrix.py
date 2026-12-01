@@ -118,7 +118,12 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(gen.evaluate(node)["Omega"], gen.FAIL)
 
     def test_failed_probe_is_not_evidence(self):
-        cells = gen.evaluate(_node(REGISTRY, "SN-AI-BENJII-MIRROR"))
+        mirror = _node(REGISTRY, "SN-AI-BENJII-MIRROR")
+        mirror["status"] = "UNCLAIMED"
+        mirror["evidence"] = [
+            ev for ev in mirror["evidence"] if ev.get("result") == "FAILED"
+        ]
+        cells = gen.evaluate(mirror)
         self.assertEqual(cells["Observability"], gen.NOT_EVIDENCED)
         node = _node(REGISTRY, "SN-CORE-KOREID")
         node["status"] = "REPO_ONLY"
@@ -150,3 +155,54 @@ class CertificationMatrixTests(TestCase):
     def test_blockers_have_owners(self):
         for b in gen.build(REGISTRY)["blockers"]:
             self.assertTrue(b["owner"] and b["requirement"])
+
+    def test_remediation_queue_matches_all_33_nodes_without_promoting_any(self):
+        matrix = gen.build(REGISTRY)
+        remediation = matrix["remediation"]
+        self.assertEqual(remediation["mode"], "EVIDENCE_ONLY")
+        self.assertEqual(
+            remediation["summary"],
+            {
+                "pending": 33,
+                "internal": 30,
+                "externalOperator": 3,
+            },
+        )
+        self.assertEqual(len(remediation["nodes"]), 33)
+        rows = {row["id"]: row for row in remediation["nodes"]}
+        bank = rows["SN-BANK-ZA-FNB"]
+        self.assertEqual(bank["track"], "BANK_FACING")
+        self.assertIn("Settlement", bank["independentEvidenceDimensions"])
+        self.assertNotIn("Settlement", bank["engineeringEvidenceDimensions"])
+        external = rows["SN-AI-GENERAL-BENJII-EXTERNAL"]
+        self.assertEqual(external["track"], "EXTERNAL_OPERATOR")
+        self.assertEqual(external["engineeringEvidenceDimensions"], [])
+        self.assertIn("Federation", external["independentEvidenceDimensions"])
+        self.assertEqual(matrix["summary"]["byCertification"], {"NOT_CERTIFIED": 33})
+
+    def test_33_mqsga_audits_are_not_inferred_from_registry(self):
+        matrix = gen.build(REGISTRY)
+        self.assertEqual(
+            matrix["mqsga"]["summary"],
+            {"required": 33, "notEvidenced": 33, "independentlyVerified": 0},
+        )
+        self.assertEqual(
+            list(gen.registry_validator.MQSGA_GATES), matrix["mqsga"]["gates"]
+        )
+        for row in matrix["nodes"]:
+            audit = row["mqsga"]
+            self.assertEqual(audit["subjectId"], row["id"])
+            self.assertEqual(audit["requiredGateCount"], 16)
+            self.assertTrue(all(v == "NOT_RUN" for v in audit["gateVerdicts"].values()))
+            self.assertIsNone(audit["auditId"])
+            self.assertFalse(audit["sealVerified"])
+            self.assertEqual(row["certification"], "NOT_CERTIFIED")
+
+    def test_omega_part_xxi_pass_does_not_bypass_independent_mqsga(self):
+        reg = copy.deepcopy(REGISTRY)
+        node = self._fully_evidenced()
+        self.assertEqual(gen.evaluate(node)["Omega"], gen.PASS)
+        reg["nodes"] = [node if n["id"] == node["id"] else n for n in reg["nodes"]]
+        row = next(r for r in gen.build(reg)["nodes"] if r["id"] == node["id"])
+        self.assertEqual(row["certification"], "NOT_CERTIFIED")
+        self.assertEqual(row["mqsga"]["status"], "NOT_EVIDENCED")

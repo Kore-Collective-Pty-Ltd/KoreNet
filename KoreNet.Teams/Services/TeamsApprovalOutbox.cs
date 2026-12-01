@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Fabric.Data.Entities.Teams;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
@@ -90,10 +91,27 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
         var isSqlServer = database.Database.IsSqlServer();
+        // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
+        // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) without update
+        // locks; only the earliest due row of the two is then claimed with UPDLOCK.
         var entries = await database.Outbox.FromSqlRaw(isSqlServer ? """
-            SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
-            WHERE (bus_delivered = 0 OR teams_delivered = 0) AND next_attempt_at <= SYSUTCDATETIME()
-            ORDER BY next_attempt_at, id
+            WITH pick AS (
+                SELECT TOP 1 id FROM (
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE bus_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS bus_pending
+                    UNION ALL
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE teams_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS teams_pending
+                ) AS pending
+                ORDER BY next_attempt_at, id)
+            SELECT outbox.* FROM teams.teams_approval_outbox AS outbox WITH (UPDLOCK, READPAST)
+            JOIN pick ON outbox.id = pick.id
+            WHERE (outbox.bus_delivered = 0 OR outbox.teams_delivered = 0)
+              AND outbox.next_attempt_at <= SYSUTCDATETIME()
             """ : """
             SELECT * FROM teams.teams_approval_outbox
             WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
@@ -105,7 +123,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         entry.LastError = null;
         if (!entry.BusDelivered) entry.BusDelivered = await DeliverAsync("EventBus", sink.SendBusAsync, entry, cancellationToken);
         if (!entry.TeamsDelivered) entry.TeamsDelivered = await DeliverAsync("Teams", sink.SendTeamsAsync, entry, cancellationToken);
-        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5));
+        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5)).UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
@@ -140,7 +158,9 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                using var scope = scopes.CreateScope();
+                // Async scope: TeamsApprovalNotificationSink is IAsyncDisposable-only;
+                // a sync Dispose() throws InvalidOperationException every cycle.
+                await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }

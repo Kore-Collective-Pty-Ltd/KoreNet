@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/global-payment-escrow")]
+    [Authorize]
     public partial class GlobalPaymentEscrowController : ControllerBase
     {
         private readonly IGlobalPaymentEscrowOrchestrator _orchestrator;

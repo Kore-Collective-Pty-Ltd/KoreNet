@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Branded KoreDoctor Whitepaper PDF
 =================================================
@@ -217,7 +220,7 @@ def generate_koredoctor_whitepaper():
           ["State Machine Integrity", "Verify all state transitions follow canonical rules", "Alert + freeze"],
           ["LICK Chain Validity", "Verify HMAC-SHA256 chain for every ledger entry", "Alert + investigation"],
           ["Settlement SLA", "Verify settlement completes within SLA", "Retry + escalation"],
-          ["Duplicate Detection", "Check for duplicate POSTED entries", "Flag + reconciliation"],
+          ["Duplicate Detection", "Check for duplicate NOT_POSTED entries", "Flag + reconciliation"],
           ["Orphan Detection", "Find transactions stuck in intermediate states", "Auto-retry or manual review"],
           ["Balance Reconciliation", "Verify ledger balances match external sources", "Reconciliation report"]], "green"),
         ("10. NETWORK HEALTH ANALYSIS",

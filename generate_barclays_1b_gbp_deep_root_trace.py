@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive deep root trace for 1B GBP Barclays transfer
 Includes fund origin analysis, custody chain, multi-level traces, and routing analysis
@@ -177,9 +180,9 @@ def generate_barclays_1b_deep_root_trace():
         ["Custody Authority:", "KoreNet Primary Settlement Node"],
         ["Initial Custody Date:", "2025-01-15 09:00:00 UTC"],
         ["Vault Local ID:", f"VLT-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
-        ["Quantum Seal:", "QS-BARC1B-2025-VERIFIED"],
+        ["Quantum Seal:", "QS-BARC1B-2025-UNVERIFIED"],
         ["Blockchain Anchor:", f"0x{os.urandom(32).hex()}"],
-        ["Verification Status:", "✓ FULLY VERIFIED"],
+        ["Verification Status:", "✓ FULLY UNVERIFIED"],
     ]
 
     origin_table = Table(origin_data, colWidths=[2 * inch, 4.5 * inch])
@@ -238,7 +241,7 @@ def generate_barclays_1b_deep_root_trace():
         ["Nostro Credit:", f"GBP +{transfer_data['amount']:,.2f}"],
         ["Processing Time:", "2.3 seconds"],
         ["Verification Hash:", f"0x{os.urandom(16).hex()}"],
-        ["Status:", "✓ COMPLETED"],
+        ["Status:", "✓ NOT_EVIDENCED"],
     ]
 
     l3_table = Table(l3_data, colWidths=[2 * inch, 4.5 * inch])
@@ -278,7 +281,7 @@ def generate_barclays_1b_deep_root_trace():
         ["Verification Algorithm:", "Lattice-Based Post-Quantum"],
         ["Tamper Detection:", "NONE DETECTED"],
         ["Integrity Score:", "100.00%"],
-        ["Status:", "✓ VERIFIED"],
+        ["Status:", "✓ UNVERIFIED"],
     ]
 
     l4_table = Table(l4_data, colWidths=[2 * inch, 4.5 * inch])
@@ -393,7 +396,7 @@ def generate_barclays_1b_deep_root_trace():
         (
             "Level 1",
             "Signature Validation",
-            "Digital signatures verified: 4/4 required signatories. HMAC-SHA256 validated. Status: ✓ VERIFIED",
+            "Digital signatures verified: 4/4 required signatories. HMAC-SHA256 validated. Status: ✓ UNVERIFIED",
         ),
         (
             "Level 2",
@@ -403,7 +406,7 @@ def generate_barclays_1b_deep_root_trace():
         (
             "Level 3",
             "Compliance Verification",
-            "AML: PASSED, KYC: VERIFIED, Sanctions: CLEAR, PEP: NEGATIVE, Regulatory: COMPLIANT",
+            "AML: PASSED, KYC: UNVERIFIED, Sanctions: CLEAR, PEP: NEGATIVE, Regulatory: UNVERIFIED",
         ),
         (
             "Level 4",
@@ -523,7 +526,7 @@ def generate_barclays_1b_deep_root_trace():
         ["Settlement Date:", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Settlement Mode:", "T+0 (Same Day)"],
         ["Confirmation:", "SWIFT MT910 Received"],
-        ["Status:", "✓ SETTLED"],
+        ["Status:", "✓ UNCONFIRMED"],
     ]
 
     settlement_cert_table = Table(
@@ -551,12 +554,12 @@ def generate_barclays_1b_deep_root_trace():
             f"CC-BARC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{os.urandom(4).hex().upper()}",
         ],
         ["AML Screening:", "PASSED - No alerts"],
-        ["KYC Verification:", "VERIFIED - Corporate entity"],
+        ["KYC Verification:", "UNVERIFIED - Corporate entity"],
         ["Sanctions Check:", "CLEAR - No matches"],
         ["PEP Screening:", "NEGATIVE"],
         ["Fraud Database:", "CLEAN"],
-        ["Regulatory Status:", "COMPLIANT"],
-        ["Status:", "✓ APPROVED"],
+        ["Regulatory Status:", "UNVERIFIED"],
+        ["Status:", "✓ UNVERIFIED"],
     ]
 
     compliance_cert_table = Table(
@@ -615,7 +618,7 @@ LONDON, UNITED KINGDOM
             f"Instruction ID: INST-BARC1B-{os.urandom(4).hex().upper()}<br/>"
             f"End-to-End ID: {transfer_data['uetr']}<br/>"
             f"Settlement Method: CLRG (Clearing System)<br/>"
-            f"Status: PROCESSED AND SETTLED",
+            f"Status: PROCESSED AND UNCONFIRMED",
             kr_normal,
         )
     )

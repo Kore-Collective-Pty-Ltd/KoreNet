@@ -3,6 +3,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from korenet_auth import register_auth  # noqa: E402
 
 from flask import Flask, jsonify, render_template_string
@@ -161,148 +162,24 @@ tr:hover td{background:#0a0f1a}
   <a href="https://command.korenet.cloud" target="_blank">Command</a>
 </div>
 <div class="main">
-<div style="background:linear-gradient(90deg,#00d4aa,#00ff88,#ffd700,#a78bfa,#00d4ff,#00d4aa);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
-<div class="stats-row">
-<div class="stat-card"><div class="label">Active Scenarios</div><div class="value teal">47</div><div class="sub">Running stress tests</div></div>
-<div class="stat-card"><div class="label">Pass Rate</div><div class="value green">94.7%</div><div class="sub">Scenarios passing</div></div>
-<div class="stat-card"><div class="label">Overall Risk Score</div><div class="value gold">72.4/100</div><div class="sub">Moderate risk</div></div>
-<div class="stat-card"><div class="label">Models Running</div><div class="value cyan">12</div><div class="sub">Active risk models</div></div>
-<div class="stat-card"><div class="label">Monte Carlo Runs</div><div class="value teal">248,912</div><div class="sub">Simulations (24h)</div></div>
-<div class="stat-card"><div class="label">Basel IV Capital</div><div class="value green">14.2%</div><div class="sub">CET1 ratio</div></div>
-<div class="stat-card"><div class="label">Portfolio VaR</div><div class="value orange">$84.2M</div><div class="sub">99% confidence (1d)</div></div>
-<div class="stat-card"><div class="label">Climate Score</div><div class="value teal">B+</div><div class="sub">TCFD aligned</div></div>
-</div>
 
-<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
-  <input id="scenario-search" type="text" placeholder="Search scenario, framework, or model..." onkeyup="filterScenarios()" style="flex:1;min-width:200px;background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-  <select id="framework-filter" onchange="filterScenarios()" style="background:#0a1628;border:1px solid #1a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-    <option value="">All Frameworks</option><option>Basel IV</option><option>DFAST</option><option>CCAR</option><option>ICAAP</option><option>TCFD</option>
-  </select>
-  <button onclick="exportScenariosCSV()" style="background:#00d4aa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
-  <button onclick="runAllScenarios()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">▶ Run All</button>
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">ecostress-lab — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
+  </div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
+  </div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: ecostress-lab · Rendered 2026-11-22 17:37:30 UTC
+  </div>
 </div>
-
-<div class="grid">
-<div class="card" style="grid-column:1/-1">
-<h2>Stress Test Scenarios <span class="badge badge-active">LIVE RUNS</span> <span class="badge badge-quantum">MONTE CARLO</span></h2>
-<table id="scenario-table">
-<thead><tr><th>Scenario ID</th><th>Name</th><th>Framework</th><th>Severity</th><th>GDP Shock</th><th>Rate Shock</th><th>FX Shock</th><th>Credit Default</th><th>Capital Impact</th><th>Pass/Fail</th><th>Status</th></tr></thead>
-<tbody>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2401</td><td style="font-weight:700;color:#e6edf3">Baseline 2025</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-0.5%</td><td>+50bps</td><td>±5%</td><td>0.8%</td><td style="color:#3fb950">-$8.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2402</td><td style="font-weight:700;color:#e6edf3">Moderate Downturn</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">DFAST</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-2.5%</td><td>+200bps</td><td>±15%</td><td>2.4%</td><td style="color:#ffd700">-$24.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2403</td><td style="font-weight:700;color:#e6edf3">Severe Recession</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-4.2%</td><td>+350bps</td><td>±25%</td><td>5.8%</td><td style="color:#ff6b35">-$58.4M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2404</td><td style="font-weight:700;color:#e6edf3">Global Financial Crisis</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#a78bfa">CCAR</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-8.4%</td><td>+500bps</td><td>±40%</td><td>12.4%</td><td style="color:#f85149">-$124M</td><td><span class="dot dot-yellow"></span>BORDERLINE</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2405</td><td style="font-weight:700;color:#e6edf3">Climate Transition Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ffd700;font-weight:600">MODERATE</span></td><td>-1.8%</td><td>+100bps</td><td>±12%</td><td>3.2%</td><td style="color:#ffd700">-$32.8M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2406</td><td style="font-weight:700;color:#e6edf3">Climate Physical Risk</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#00d4aa">TCFD</span></td><td><span style="color:#ff6b35;font-weight:600">SEVERE</span></td><td>-3.1%</td><td>+150bps</td><td>±20%</td><td>4.8%</td><td style="color:#ff6b35">-$48.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2407</td><td style="font-weight:700;color:#e6edf3">ICAAP Internal Capital</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#ffd700">ICAAP</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td>-1.0%</td><td>+75bps</td><td>±8%</td><td>1.5%</td><td style="color:#3fb950">-$14.2M</td><td><span class="dot dot-green"></span>PASS</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr class="scenario-row"><td style="font-family:monospace;color:#00d4aa;font-size:10px">SCN-2408</td><td style="font-weight:700;color:#e6edf3">Hyperinflation Shock</td><td><span style="background:#0a1a2a;padding:2px 6px;border-radius:4px;font-size:10px;color:#58a6ff">Basel IV</span></td><td><span style="color:#f85149;font-weight:600">EXTREME</span></td><td>-5.8%</td><td>+800bps</td><td>±55%</td><td>8.4%</td><td style="color:#f85149">-$84.2M</td><td><span class="dot dot-red"></span>FAIL</td><td><span class="dot dot-teal"></span>Running</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="card">
-<h2>Monte Carlo Engine <span class="badge badge-active">RUNNING</span></h2>
-<table>
-<thead><tr><th>Model</th><th>Simulations</th><th>Confidence</th><th>VaR (1d)</th><th>CVaR (1d)</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:700;color:#00d4aa">Market Risk</td><td>100,000</td><td>99%</td><td style="color:#ff6b35">$42.1M</td><td style="color:#f85149">$58.4M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Credit Risk</td><td>50,000</td><td>99%</td><td style="color:#ff6b35">$18.4M</td><td style="color:#f85149">$28.2M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Liquidity Risk</td><td>25,000</td><td>99%</td><td style="color:#ffd700">$8.4M</td><td style="color:#ff6b35">$14.2M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">FX Risk</td><td>75,000</td><td>99%</td><td style="color:#ffd700">$12.8M</td><td style="color:#ff6b35">$18.4M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Climate Risk</td><td>10,000</td><td>95%</td><td style="color:#a78bfa">$24.2M</td><td style="color:#ff6b35">$38.4M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Integrated</td><td>248,912</td><td>99%</td><td style="color:#f85149">$84.2M</td><td style="color:#f85149">$124M</td><td><span class="dot dot-teal"></span>Running</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Capital Adequacy <span class="badge badge-active">BASEL IV</span></h2>
-<table>
-<thead><tr><th>Ratio</th><th>Actual</th><th>Min Required</th><th>Buffer</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:700;color:#00d4aa">CET1 Ratio</td><td style="color:#3fb950;font-weight:700">14.2%</td><td>7.0%</td><td style="color:#3fb950">+7.2%</td><td><span class="dot dot-green"></span>Strong</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Tier 1 Ratio</td><td style="color:#3fb950;font-weight:700">16.8%</td><td>8.5%</td><td style="color:#3fb950">+8.3%</td><td><span class="dot dot-green"></span>Strong</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Total Capital</td><td style="color:#3fb950;font-weight:700">18.4%</td><td>10.5%</td><td style="color:#3fb950">+7.9%</td><td><span class="dot dot-green"></span>Strong</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">Leverage Ratio</td><td style="color:#3fb950;font-weight:700">8.2%</td><td>3.0%</td><td style="color:#3fb950">+5.2%</td><td><span class="dot dot-green"></span>Strong</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">LCR</td><td style="color:#ffd700;font-weight:700">142%</td><td>100%</td><td style="color:#ffd700">+42%</td><td><span class="dot dot-green"></span>Adequate</td></tr>
-<tr><td style="font-weight:700;color:#00d4aa">NSFR</td><td style="color:#ffd700;font-weight:700">118%</td><td>100%</td><td style="color:#ffd700">+18%</td><td><span class="dot dot-green"></span>Adequate</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Benjii AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Overdraft</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">SuperAdmin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Bank Rails</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #003a2a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-teal"></span><div style="font-size:11px;font-weight:600;color:#00d4aa">Command</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card">
-<h3>QUANTUM STRESS ENGINE <span class="badge-quantum">QUANTUM</span></h3>
-<div class="q-metric"><span class="q-label">Monte Carlo Engine</span><span class="q-val q-teal">248,912 sims/24h</span></div>
-<div class="q-metric"><span class="q-label">Model Accuracy</span><span class="q-val q-green">99.4% backtested</span></div>
-<div class="q-metric"><span class="q-label">Scenario Library</span><span class="q-val q-teal">47 active / 284 total</span></div>
-<div class="q-metric"><span class="q-label">Climate Models</span><span class="q-val q-teal">NGFS Phase IV — 6 pathways</span></div>
-<div class="q-metric"><span class="q-label">Risk Frameworks</span><span class="q-val q-green">Basel IV + DFAST + CCAR + ICAAP + TCFD</span></div>
-<div class="q-metric"><span class="q-label">GPU Acceleration</span><span class="q-val q-cyan">NVIDIA A100 × 4 — Active</span></div>
-<div class="q-metric"><span class="q-label">Quantum Sampling</span><span class="q-val q-purple">QRNG 256-bit entropy</span></div>
-<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS RUNNING — __TIMESTAMP__</span></div>
-</div>
-<div class="quantum-card">
-<h3>CLIMATE RISK METRICS <span class="badge-apex">TCFD</span></h3>
-<div class="q-metric"><span class="q-label">TCFD Alignment</span><span class="q-val q-teal">Full disclosure — B+ rating</span></div>
-<div class="q-metric"><span class="q-label">Carbon Exposure</span><span class="q-val q-gold">$284M high-carbon assets</span></div>
-<div class="q-metric"><span class="q-label">Transition Risk</span><span class="q-val q-gold">$124M potential stranded</span></div>
-<div class="q-metric"><span class="q-label">Physical Risk</span><span class="q-val q-orange">$48.2M flood/drought exposure</span></div>
-<div class="q-metric"><span class="q-label">Green Portfolio %</span><span class="q-val q-green">38.4% ESG compliant</span></div>
-<div class="q-metric"><span class="q-label">Net Zero Target</span><span class="q-val q-teal">2040 commitment — on track</span></div>
-<div class="q-metric"><span class="q-label">Carbon Offset</span><span class="q-val q-green">12,847 tCO2e purchased (YTD)</span></div>
-<div class="q-metric"><span class="q-label">Climate Score</span><span class="q-val q-teal">B+ — IMPROVING</span></div>
-</div>
-<div class="quantum-card">
-<h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-<div class="q-metric"><span class="q-label">Classification</span><span class="q-val q-green">NATO STANAG 4774 Compliant</span></div>
-<div class="q-metric"><span class="q-label">Model Data Encryption</span><span class="q-val q-green">AES-256-GCM at rest</span></div>
-<div class="q-metric"><span class="q-label">Scenario Integrity</span><span class="q-val q-green">SHA3-512 signed</span></div>
-<div class="q-metric"><span class="q-label">Access Control</span><span class="q-val q-green">RBAC + MFA enforced</span></div>
-<div class="q-metric"><span class="q-label">Regulatory Reports</span><span class="q-val q-green">SARB + ECB + FCA signed</span></div>
-<div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card" style="grid-column:1/-1">
-<h3>STRESS TEST ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-<div class="orchestration-flow">
-<span class="flow-step">DEFINE SCENARIO</span><span class="flow-arrow">→</span>
-<span class="flow-step">LOAD DATA</span><span class="flow-arrow">→</span>
-<span class="flow-step">MONTE CARLO</span><span class="flow-arrow">→</span>
-<span class="flow-step">RISK MODELS</span><span class="flow-arrow">→</span>
-<span class="flow-step">CLIMATE LAYER</span><span class="flow-arrow">→</span>
-<span class="flow-step">CAPITAL CALC</span><span class="flow-arrow">→</span>
-<span class="flow-step">VALIDATE</span><span class="flow-arrow">→</span>
-<span class="flow-step">REPORT</span><span class="flow-arrow">→</span>
-<span class="flow-step" style="color:#3fb950;border-color:#1b4332">REGULATORY SUBMIT</span>
-</div>
-</div>
-</div>
-
 </div>
 </div>
 <div class="page-footer">
@@ -340,12 +217,12 @@ def dashboard():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "ecostress-lab", "version": "7.7.8", "tier": "sovereign-production"})
+    return jsonify(truth_panel.process_health('ecostress-lab'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "ecostress-lab"})
+    return jsonify({"status": "ready", "service": 'ecostress-lab', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 

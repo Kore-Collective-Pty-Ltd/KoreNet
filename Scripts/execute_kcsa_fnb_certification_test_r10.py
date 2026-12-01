@@ -56,6 +56,28 @@ EVIDENCE_DIR = (
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 
+# W6-PY-EXEC: durable per-leg dispatch identity — stable across runs (the
+# certification payment's business identity), never keyed on per-run UUIDs.
+_LEG_INSTRUCTION_BASE = {
+    "script": "execute_kcsa_fnb_certification_test_r10",
+    "runbook": RUNBOOK_ID,
+    "amount": AMOUNT_ZAR,
+    "currency": CURRENCY,
+    "sourceVault": SOURCE_VAULT,
+    "beneficiaryName": BENEFICIARY_NAME,
+    "beneficiaryBank": BENEFICIARY_BANK,
+    "beneficiaryAccount": BENEFICIARY_ACCOUNT,
+    "payshapProxy": PAYSHAP_PROXY,
+}
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    record_script_decision,
+)
+
 
 class RunbookGateError(RuntimeError):
     pass
@@ -106,12 +128,26 @@ def _jwt_token() -> Optional[str]:
     return None
 
 
-def _http_json(method: str, path: str, body: Dict[str, Any], token: str) -> Dict[str, Any]:
+def _http_json(method: str, path: str, body: Dict[str, Any], token: str,
+               idem: Optional[tuple] = None) -> Dict[str, Any]:
     import requests
     headers = {"Content-Type": "application/json", "Authorization": f"Bearer {token}",
                "X-Runbook-Id": RUNBOOK_ID}
-    resp = requests.request(method, f"{API_BASE}{path}", headers=headers,
-                            json=body, timeout=60)
+    url = f"{API_BASE}{path}"
+    try:
+        if method == "POST" and idem is not None:
+            # Durable (payment_id, instruction) claim before dispatch.
+            resp = payment_post(
+                url, payment_id=idem[0], instruction=idem[1],
+                json=body, headers=headers, timeout=60,
+            )
+        else:
+            resp = requests.request(method, url, headers=headers,
+                                    json=body, timeout=60)
+    except (DuplicateSubmission, IndeterminateSubmission,
+            PaymentConflict) as exc:
+        return {"status_code": None, "ok": False,
+                "body": {"error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"}}
     try:
         payload = resp.json()
     except Exception:
@@ -221,8 +257,19 @@ def main() -> int:
         raise RunbookGateError("No JWT/SENTINEL bearer available for api.korenet.cloud")
 
     failures = []
+    idempotency_blocked = []
     for leg, payload in zip(LEGS, legs):
-        result = _http_json("POST", leg["endpoint"], payload, token)
+        result = _http_json(
+            "POST", leg["endpoint"], payload, token,
+            idem=(
+                f"kcsa-fnb-cert-r10:{leg['legId']}",
+                {**_LEG_INSTRUCTION_BASE, "leg": leg["legId"],
+                 "rail": leg["rail"]},
+            ),
+        )
+        if isinstance(result["body"], dict) and str(
+                result["body"].get("error", "")).startswith("IDEMPOTENCY_GUARD"):
+            idempotency_blocked.append(leg["legId"])
         receipt = {"runbookId": RUNBOOK_ID, "legId": leg["legId"],
                    "correlationId": correlation_id, "httpStatus": result["status_code"],
                    "response": result["body"],
@@ -232,10 +279,33 @@ def main() -> int:
         if not result["ok"]:
             failures.append((leg["legId"], result["status_code"], result["body"]))
 
-    if failures:
+    # W6-PY-EXEC: durable internal outcome decision — transport-level leg
+    # submissions only; never settlement or beneficiary-credit evidence.
+    record_script_decision(
+        scope=f"{RUNBOOK_ID}:{correlation_id}",
+        decision=(
+            "fail_closed"
+            if (failures or idempotency_blocked)
+            else "accept_for_purpose"
+        ),
+        rule_id="kcsa_fnb_cert_test_r10.execute",
+        evidence_ref=uetr if not (failures or idempotency_blocked) else "",
+        next_authorised_action=(
+            "rail submissions acknowledged at transport level only; verify "
+            "settlement/credit evidence independently"
+            if not (failures or idempotency_blocked)
+            else "do not resubmit; reconcile original dispatches and "
+            "remediate failed/blocked legs"
+        ),
+        service="execute_kcsa_fnb_cert_test_r10",
+    )
+
+    if failures or idempotency_blocked:
         raise RunbookGateError(
             "Certification test legs failed: "
-            + json.dumps([{ "leg": f[0], "http": f[1]} for f in failures]))
+            + json.dumps([{"leg": f[0], "http": f[1]} for f in failures])
+            + (f" idempotency_blocked={idempotency_blocked}"
+               if idempotency_blocked else ""))
     print("EXECUTE complete - all 3 rails submitted")
     return 0
 

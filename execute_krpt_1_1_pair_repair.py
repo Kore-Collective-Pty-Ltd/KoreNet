@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KRPT.1.1 PAIR-REPAIR Execution Script
 --------------------------------------
@@ -967,7 +971,7 @@ class KRPT11PairRepairExecutor:
                     "visibility_state": "VISIBLE",
                     "dependable_state": "DEPENDABLE",
                     "available_state": "AVAILABLE",
-                    "spendable_state": "SPENDABLE",
+                    "spendable_state": "NOT_EVIDENCED",
                     "sync_timestamp": datetime.now(timezone.utc).isoformat(),
                     "sync_hash": self.generate_integrity_hash(
                         {
@@ -985,7 +989,7 @@ class KRPT11PairRepairExecutor:
                 "master_vault_id": "KV-MASTER-EUR-500B",
                 "sync_timestamp": datetime.now(timezone.utc).isoformat(),
                 "synced_pairs": len(sync_result["synced_entities"]),
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
             }
 
             # Ledger sync

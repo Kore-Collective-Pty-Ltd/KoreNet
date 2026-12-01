@@ -290,6 +290,9 @@ public static class OmegaCapabilityCatalogue
         E("OMEGA-A16", "OmegaInfinity", OmegaTier.Advanced,
             "§2: continuous capability lifecycle and controlled evolution framework",
             "OMEGA-A16"),
+        E("OMEGA-A17", "OmegaInfinityPrime", OmegaTier.Advanced,
+            "Approval- and evidence-gated advancement of the capability lifecycle",
+            "OMEGA-A17", dependencies: ["OMEGA-04", "OMEGA-A16"]),
     ];
 
     private static OmegaCatalogueEntry E(

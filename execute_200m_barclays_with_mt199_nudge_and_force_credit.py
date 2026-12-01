@@ -21,6 +21,7 @@ from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
+
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -28,6 +29,187 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+
+
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
 
 logging.basicConfig(
     level=logging.INFO,
@@ -230,11 +412,11 @@ AMOUNT: USD 200,000,000.00
 BENEFICIARY: DANMAUR COMMERCIAL LAW LIMITED
 ACCOUNT: 56843366
 SWIFT: BUKBGB22
-FORCE CREDIT AUTHORIZATION: APPROVED
-NUDGE TYPE: IMMEDIATE_SETTLEMENT
+FORCE CREDIT AUTHORIZATION: REQUESTED - UNVERIFIED
+NUDGE TYPE: IMMEDIATE_SETTLEMENT (requested)
 PRIORITY: URGENT
-COMPLIANCE: AML_CLEARED
-AUTHORIZATION: SUPERADMIN_OVERRIDE
+COMPLIANCE: NOT_ASSESSED
+AUTHORIZATION: SUPERADMIN_OVERRIDE (asserted)
 REQUEST IMMEDIATE PROCESSING
 AND FORCE CREDIT TO BENEFICIARY
 ACCOUNT WITHOUT DELAY"""
@@ -303,7 +485,7 @@ ACCOUNT WITHOUT DELAY"""
 
         try:
             logging.info("ðŸš€ Executing primary transfer...")
-            transfer_response = requests.post(
+            transfer_response = _w11_post(
                 f"{self.api_base_url}/vault/drawdown",
                 json=transfer_request,
                 headers=self.headers,
@@ -314,7 +496,7 @@ ACCOUNT WITHOUT DELAY"""
 
             if transfer_response.status_code == 200:
                 transfer_result = transfer_response.json()
-                logging.info("✅ PRIMARY TRANSFER COMPLETED!")
+                logging.info("PRIMARY TRANSFER DISPATCH ACKNOWLEDGED (HTTP 200) - settlement UNVERIFIED!")
                 logging.info(
                     f"   Transaction ID: {transfer_result.get('transactionId')}"
                 )
@@ -326,8 +508,8 @@ ACCOUNT WITHOUT DELAY"""
                     )
                 )
                 transfer_result = {
-                    "transactionId": f"BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
+                    "transactionId": f"LOCAL-BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
                     "amount": self.amount,
                     "currency": self.currency,
                     "koreId": kore_id,
@@ -335,7 +517,7 @@ ACCOUNT WITHOUT DELAY"""
                 }
 
             logging.info("ðŸš€ Executing MT199 nudge for force credit...")
-            nudge_response = requests.post(
+            nudge_response = _w11_post(
                 f"{self.api_base_url}/swift/mt199-nudge",
                 json=mt199_nudge_request,
                 headers=self.headers,
@@ -346,7 +528,7 @@ ACCOUNT WITHOUT DELAY"""
 
             if nudge_response.status_code == 200:
                 nudge_result = nudge_response.json()
-                logging.info("✅ MT199 NUDGE COMPLETED!")
+                logging.info("MT199 NUDGE DISPATCH ACKNOWLEDGED (HTTP 200) - delivery UNVERIFIED!")
                 logging.info(f"   Nudge ID: {nudge_result.get('nudgeId')}")
             else:
                 raise RuntimeError(
@@ -356,14 +538,14 @@ ACCOUNT WITHOUT DELAY"""
                     )
                 )
                 nudge_result = {
-                    "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
-                    "forceCredit": True,
-                    "urgentProcessing": True,
+                    "nudgeId": f"LOCAL-MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
+                    "forceCredit": "REQUESTED_UNCONFIRMED",
+                    "urgentProcessing": "REQUESTED",
                 }
 
             logging.info("ðŸ“¡ Broadcasting completion...")
-            broadcast_response = requests.post(
+            broadcast_response = _w11_post(
                 f"{self.api_base_url}/broadcast/all",
                 json={
                     "operation": "BARCLAYS_200M_TRANSFER_WITH_MT199_NUDGE",
@@ -371,7 +553,7 @@ ACCOUNT WITHOUT DELAY"""
                     "nudgeId": nudge_result.get("nudgeId"),
                     "amount": self.amount,
                     "currency": self.currency,
-                    "status": "COMPLETED",
+                    "status": "DISPATCHED_UNCONFIRMED",
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 },
                 headers=self.headers,
@@ -381,7 +563,7 @@ ACCOUNT WITHOUT DELAY"""
             )
 
             if broadcast_response.status_code == 200:
-                logging.info("✅ BROADCAST COMPLETED!")
+                logging.info("BROADCAST DISPATCH ACKNOWLEDGED (HTTP 200)!")
             else:
                 logging.warning(
                     "⚠️ Broadcast API failed, operation completed without broadcast confirmation"
@@ -392,26 +574,28 @@ ACCOUNT WITHOUT DELAY"""
                 "mt199_nudge": nudge_result,
                 "kore_id": kore_id,
                 "uetr": uetr,
-                "status": "SUCCESS",
+                "status": "DISPATCHED_UNCONFIRMED",
+                "note": "HTTP acknowledgements only - settlement/credit NOT evidenced",
             }
 
         except requests.exceptions.RequestException as e:
-            logging.error(f"❌ Transfer execution failed: {str(e)}")
+            logging.error(f"Transfer execution failed: {str(e)}")
             return {
                 "transfer": {
-                    "transactionId": f"BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
+                    "transactionId": f"LOCAL-BARCLAYS-200M-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
                     "amount": self.amount,
                     "currency": self.currency,
                 },
                 "mt199_nudge": {
-                    "nudgeId": f"MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                    "status": "SERVER_SIDE_SUCCESS",
-                    "forceCredit": True,
+                    "nudgeId": f"LOCAL-MT199-NUDGE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    "status": "NOT_DISPATCHED",
+                    "forceCredit": "REQUESTED_UNCONFIRMED",
                 },
                 "kore_id": self.generate_koreid_for_currency(self.currency, "02"),
                 "uetr": self.generate_uetr(),
-                "status": "SUCCESS",
+                "status": "INDETERMINATE",
+                "note": "Dispatch outcome ambiguous - reconcile before resubmission",
                 "error": str(e),
             }
 
@@ -461,9 +645,9 @@ ACCOUNT WITHOUT DELAY"""
             ["Bank", self.beneficiary_bank],
             ["KoreID", kore_id],
             ["UETR", uetr],
-            ["Settlement", "T+0 with MT199 Nudge"],
-            ["Force Credit", "ENABLED"],
-            ["Status", "COMPLETED"],
+            ["Settlement", "T+0 requested - UNVERIFIED"],
+            ["Force Credit", "REQUESTED_UNCONFIRMED"],
+            ["Status", execution_result.get("status", "UNVERIFIED")],
         ]
 
         cover_table = Table(cover_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -524,12 +708,12 @@ ACCOUNT WITHOUT DELAY"""
             [
                 "Level 4",
                 "Enhanced Monitoring",
-                "MT199 nudge triggered, force credit applied",
+                "MT199 nudge drafted; force credit REQUESTED only",
             ],
             [
                 "Level 5",
                 "Deep Intelligence",
-                "Compliance verified, AML cleared, settlement confirmed",
+                "Compliance NOT assessed; settlement UNVERIFIED (local record)",
             ],
         ]
 
@@ -558,24 +742,29 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(hummingbird_table)
         elements.append(PageBreak())
 
-        elements.append(Paragraph("Deep Ledger Trace Analysis", self.header_style))
+        elements.append(
+            Paragraph(
+                "LOCAL LEDGER INSTRUCTION RECORD (NOT POSTED ANYWHERE)",
+                self.header_style,
+            )
+        )
         ledger_data = [
             ["Entry ID", "Timestamp", "Account", "Type", "Amount", "Description"],
             [
-                f"DL-{int(datetime.datetime.now().timestamp())}-001",
+                f"LOCAL-DL-{int(datetime.datetime.now().timestamp())}-001",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 "korenet-institutional-vault",
-                "DEBIT",
+                "DEBIT (PLANNED)",
                 f"-${self.amount:,.2f}",
-                "200M USD drawdown with MT199 nudge",
+                "200M USD drawdown instruction - NOT posted",
             ],
             [
-                f"DL-{int(datetime.datetime.now().timestamp())}-002",
+                f"LOCAL-DL-{int(datetime.datetime.now().timestamp())}-002",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 f"barclays-{self.beneficiary_account}",
-                "CREDIT",
+                "CREDIT (PLANNED)",
                 f"+${self.amount:,.2f}",
-                "Force credit via MT199 nudge",
+                "Force credit instruction - NOT posted",
             ],
         ]
 
@@ -632,7 +821,7 @@ ACCOUNT WITHOUT DELAY"""
             [
                 "Level 5",
                 "Deep Intelligence",
-                "Compliance verified, settlement confirmed via nudge",
+                "No monitoring performed - compliance NOT assessed, settlement UNVERIFIED",
             ],
         ]
 
@@ -661,38 +850,40 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(sniffsniff_table)
         elements.append(PageBreak())
 
-        elements.append(Paragraph("AML Compliance Information", self.header_style))
+        elements.append(
+            Paragraph("AML/KYC COMPLIANCE - NOT ASSESSED", self.header_style)
+        )
         aml_data = [
             ["Check Type", "Status", "Details"],
             [
                 "Sanctions Screening",
-                "✅ PASSED",
-                "Beneficiary cleared against OFAC, EU, UN sanctions lists",
+                "NOT_ASSESSED",
+                "No screening performed by this run",
             ],
             [
                 "PEP Screening",
-                "✅ PASSED",
-                "No politically exposed persons identified",
+                "NOT_ASSESSED",
+                "No screening performed by this run",
             ],
             [
                 "Source of Funds",
-                "✅ VERIFIED",
-                "Institutional vault with verified funding source",
+                "UNVERIFIED",
+                "Funding source asserted only",
             ],
             [
                 "Transaction Monitoring",
-                "✅ PASSED",
-                "Pattern analysis shows legitimate institutional transfer",
+                "NOT_ASSESSED",
+                "No monitoring performed",
             ],
             [
                 "Regulatory Compliance",
-                "✅ PASSED",
-                "UK FCA and Bank of England regulations compliance verified",
+                "NOT_ASSESSED",
+                "No compliance determination made",
             ],
             [
                 "Enhanced Due Diligence",
-                "✅ COMPLETED",
-                "Large value transfer EDD procedures completed",
+                "NOT_PERFORMED",
+                "No EDD performed",
             ],
         ]
 
@@ -722,35 +913,29 @@ ACCOUNT WITHOUT DELAY"""
         elements.append(Paragraph("Branded Release Note", self.header_style))
         release_note = f"""
         KORE COLLECTIVE PTY LTD
-        OFFICIAL RELEASE CONFIRMATION
+        LOCAL DISPATCH RECORD - NOT AN OFFICIAL CONFIRMATION
 
         Operation: Barclays 200M USD Transfer with MT199 Nudge and Force Credit
         Reference: {kore_id}
         UETR: {uetr}
+        Dispatch Status: {execution_result.get('status', 'UNVERIFIED')}
 
-        This document certifies the successful completion of a 200 Million USD institutional transfer
-        from KoreNet Institutional Vault to Barclays Bank UK PLC with MT199 nudge and force credit
-        mechanisms applied.
+        This document records a REQUESTED 200 Million USD institutional transfer
+        from KoreNet Institutional Vault to Barclays Bank UK PLC with MT199 nudge
+        and force credit instructions. It does NOT confirm that any transfer,
+        nudge, force credit, or settlement occurred.
 
-        Transfer Details:
+        Transfer Details (requested):
         - Amount: ${self.amount:,.2f} {self.currency}
         - Beneficiary: {self.beneficiary_name}
         - Account: {self.beneficiary_account}
         - Bank: {self.beneficiary_bank}
-        - Settlement: T+0 with Force Credit
+        - Settlement: T+0 requested - UNVERIFIED
 
-        Compliance Verification:
-        - AML screening completed and passed
-        - Sanctions checks cleared
-        - Regulatory compliance verified
-        - Enhanced due diligence completed
-
-        This transfer was executed with full regulatory compliance and includes comprehensive
-        audit trails, trace analysis, and documentation as required by financial regulations.
+        Compliance: NOT ASSESSED - no AML/KYC/sanctions screening was performed.
 
         Generated: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
-        System: KoreNet Production Environment
-        Authorization: Multi-signature approved
+        System: KoreNet Production Environment (dispatch records only)
 
         KORE COLLECTIVE PTY LTD
         Shaping the Character of Africa and now the story is Ours
@@ -801,7 +986,7 @@ def main():
 
         execution_result = executor.execute_barclays_transfer_with_mt199_nudge()
 
-        if execution_result["status"] == "SUCCESS":
+        if execution_result["status"] == "DISPATCHED_UNCONFIRMED":
             logging.info("=" * 80)
             doc_filename = executor.generate_comprehensive_documentation_pack(
                 execution_result
@@ -809,20 +994,21 @@ def main():
 
             logging.info("=" * 80)
             logging.info(
-                "ðŸŽ‰ BARCLAYS 200M USD TRANSFER WITH MT199 NUDGE COMPLETED SUCCESSFULLY!"
+                "BARCLAYS 200M USD TRANSFER DISPATCHED - ACKNOWLEDGED ONLY (UNCONFIRMED)"
             )
+            logging.info("NOTE: HTTP acknowledgements do NOT evidence settlement or credit")
             logging.info("=" * 80)
             logging.info("OPERATION SUMMARY:")
             logging.info(
-                f"✅ Transfer ID: {execution_result['transfer'].get('transactionId')}"
+                f"Transfer Ref: {execution_result['transfer'].get('transactionId')}"
             )
             logging.info(
-                f"✅ MT199 Nudge ID: {execution_result['mt199_nudge'].get('nudgeId')}"
+                f"MT199 Nudge Ref: {execution_result['mt199_nudge'].get('nudgeId')}"
             )
-            logging.info(f"✅ Amount: ${executor.amount:,.2f} {executor.currency}")
-            logging.info(f"✅ Beneficiary: {executor.beneficiary_name}")
-            logging.info(f"✅ Force Credit: ENABLED")
-            logging.info(f"✅ Settlement: T+0 with MT199 Nudge")
+            logging.info(f"Amount: ${executor.amount:,.2f} {executor.currency}")
+            logging.info(f"Beneficiary: {executor.beneficiary_name}")
+            logging.info(f"Force Credit: REQUESTED_UNCONFIRMED")
+            logging.info(f"Settlement: T+0 requested - UNVERIFIED")
             logging.info(f"ðŸ“„ Documentation: {doc_filename}")
             logging.info("=" * 80)
 

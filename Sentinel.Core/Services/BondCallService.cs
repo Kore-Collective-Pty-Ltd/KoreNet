@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
@@ -19,12 +19,12 @@ public class BondCallService : IBondCallService
 {
     private readonly ILogger<BondCallService> _logger;
     private readonly LICKValidationService _lickValidation;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
 
     public BondCallService(
         ILogger<BondCallService> logger, 
         LICKValidationService lickValidation,
-        SentinelDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _lickValidation = lickValidation;
@@ -61,7 +61,7 @@ public class BondCallService : IBondCallService
 
     public async Task<bool> ValidateBondCall(Guid bondId)
     {
-        var bond = await _dbContext.Bonds.FindAsync(bondId);
+        var bond = await _dbContext.SentinelCoreBonds.FindAsync(bondId);
         return bond != null && bond.IsActive;
     }
 
@@ -69,7 +69,7 @@ public class BondCallService : IBondCallService
     {
         try
         {
-            return await _dbContext.Bonds
+            return await _dbContext.SentinelCoreBonds
                 .Where(b => b.IsActive)
                 .ToListAsync();
         }
@@ -147,7 +147,7 @@ public class BondCallService : IBondCallService
         
         try
         {
-            var bond = await _dbContext.Bonds.FindAsync(request.BondId);
+            var bond = await _dbContext.SentinelCoreBonds.FindAsync(request.BondId);
             if (bond != null)
             {
                 bond.IsActive = false;

@@ -1,0 +1,67 @@
+name: SQL-only Common.Fabric dependency pilot
+
+on:
+  pull_request:
+    branches: [fix/omega777-node-desk-finality-integrity]
+    paths:
+      - 'Common.Fabric/**'
+      - '.github/workflows/sql-only-common-fabric-pilot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Regenerate dependency locks using NuGet
+        run: |
+          dotnet restore tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj --force-evaluate
+          dotnet restore CardCorrespondence.Module/CardCorrespondence.Module.csproj --force-evaluate
+      - name: Verify regenerated provider dependency graph
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for path in (
+              Path("Common.Fabric/packages.lock.json"),
+              Path("tests/Omega.MasterStateMachine.Tests/packages.lock.json"),
+              Path("CardCorrespondence.Module/packages.lock.json"),
+          ):
+              document = json.loads(path.read_text(encoding="utf-8"))
+              for framework, packages in document["dependencies"].items():
+                  for package, data in packages.items():
+                      references = [package, *data.get("dependencies", {})]
+                      if any(ref.lower().startswith("npgsql") for ref in references):
+                          raise SystemExit(f"Legacy provider remains: {path} {framework} {package}")
+              print(f"SQL-only provider dependency check passed: {path}")
+          PY
+      - name: Verify locked restore and compilation
+        run: |
+          dotnet restore tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj --locked-mode
+          dotnet restore CardCorrespondence.Module/CardCorrespondence.Module.csproj --locked-mode
+          dotnet build CardCorrespondence.Module/CardCorrespondence.Module.csproj -c Release --no-restore
+      - name: Offline Omega state-machine regression suite
+        run: dotnet test tests/Omega.MasterStateMachine.Tests/Omega.MasterStateMachine.Tests.csproj -c Release --no-restore
+      - name: Upload generated lockfiles for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: common-fabric-regenerated-lockfiles
+          path: |
+            Common.Fabric/packages.lock.json
+            tests/Omega.MasterStateMachine.Tests/packages.lock.json
+            CardCorrespondence.Module/packages.lock.json
+          if-no-files-found: error
+          retention-days: 7

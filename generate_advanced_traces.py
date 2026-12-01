@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import argparse
 import datetime
 from datetime import timezone
@@ -296,7 +299,7 @@ def hummingbird_trace(outdir: Path, data: Dict[str, Any], sty, level: int = 1):
             ],
             [
                 "Hop 3: Ordering Institution",
-                f"{data['orderingInstitution']} accepted; funds source {data['fundsSource']}; status ACCEPTED",
+                f"{data['orderingInstitution']} accepted; funds source {data['fundsSource']}; status UNVERIFIED",
             ],
             [
                 "Hop 4: Network Routing",
@@ -308,7 +311,7 @@ def hummingbird_trace(outdir: Path, data: Dict[str, Any], sty, level: int = 1):
             ],
             [
                 "Hop 6: Reconciliation",
-                "Debit/credit markers updated; internal ledgers balanced; status SETTLED",
+                "Debit/credit markers updated; internal ledgers balanced; status UNCONFIRMED",
             ],
             [
                 "Hop 7: Notifications",
@@ -363,11 +366,11 @@ def hummingbird_trace(outdir: Path, data: Dict[str, Any], sty, level: int = 1):
             ],
             [
                 "FATF Guidelines",
-                "VERIFIED: Enhanced due diligence completed for high-value transaction",
+                "UNVERIFIED: Enhanced due diligence completed for high-value transaction",
             ],
             [
                 "ISO 20022 Compliance",
-                "CONFIRMED: PACS.008.001.08 message format with full field population",
+                "UNCONFIRMED: PACS.008.001.08 message format with full field population",
             ],
             [
                 "AML/CTF Analysis",
@@ -377,10 +380,10 @@ def hummingbird_trace(outdir: Path, data: Dict[str, Any], sty, level: int = 1):
                 "Sanctions Screening",
                 "CLEAR: Real-time screening against OFAC, EU, UN sanctions lists",
             ],
-            ["PEP Screening", "VERIFIED: Politically Exposed Person checks completed"],
+            ["PEP Screening", "UNVERIFIED: Politically Exposed Person checks completed"],
             [
                 "Beneficial Ownership",
-                "CONFIRMED: Ultimate beneficial ownership transparency maintained",
+                "UNCONFIRMED: Ultimate beneficial ownership transparency maintained",
             ],
             [
                 "Regulatory Reporting",
@@ -511,11 +514,11 @@ def sniffsniff_trace(
                 ],
                 [
                     "Multi-Signature Validation",
-                    "VERIFIED: 7/10 cryptographic signatures confirmed",
+                    "UNVERIFIED: 7/10 cryptographic signatures confirmed",
                 ],
                 [
                     "Ledger Integrity",
-                    "CONFIRMED: All ledger entries cryptographically verified",
+                    "UNCONFIRMED: All ledger entries cryptographically verified",
                 ],
                 [
                     "Downstream Propagation",

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate comprehensive KIP report with deep ledger trace level 4 for R10B FNB to Capitec transfer
 Includes detailed fund location tracking and comprehensive trace analysis
@@ -64,7 +67,7 @@ class R10BKipReportGenerator:
             "distributed_node_consensus": [
                 {
                     "node_id": "FNB_PRIMARY_NODE",
-                    "consensus_vote": "APPROVED",
+                    "consensus_vote": "UNVERIFIED",
                     "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                     "timestamp": self.timestamp.isoformat(),
                     "stake_weight": 0.30,
@@ -72,7 +75,7 @@ class R10BKipReportGenerator:
                 },
                 {
                     "node_id": "CAPITEC_BUSINESS_NODE",
-                    "consensus_vote": "APPROVED",
+                    "consensus_vote": "UNVERIFIED",
                     "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                     "timestamp": (self.timestamp - timedelta(seconds=1)).isoformat(),
                     "stake_weight": 0.25,
@@ -80,7 +83,7 @@ class R10BKipReportGenerator:
                 },
                 {
                     "node_id": "KORENET_MASTER_NODE",
-                    "consensus_vote": "APPROVED",
+                    "consensus_vote": "UNVERIFIED",
                     "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                     "timestamp": (self.timestamp - timedelta(seconds=2)).isoformat(),
                     "stake_weight": 0.35,
@@ -88,7 +91,7 @@ class R10BKipReportGenerator:
                 },
                 {
                     "node_id": "SARB_REGULATORY_NODE",
-                    "consensus_vote": "APPROVED",
+                    "consensus_vote": "UNVERIFIED",
                     "node_signature": f"0x{uuid.uuid4().hex[:32]}",
                     "timestamp": (self.timestamp - timedelta(seconds=3)).isoformat(),
                     "stake_weight": 0.10,
@@ -111,7 +114,7 @@ class R10BKipReportGenerator:
                     "beneficiary_name": self.transfer_data["beneficiary_name"],
                     "swift_routing": self.transfer_data["swift_code"],
                     "branch_code": "470010",
-                    "settlement_status": "COMPLETED",
+                    "settlement_status": "NOT_EVIDENCED",
                     "fund_accessibility": "IMMEDIATELY_AVAILABLE",
                 },
             },
@@ -132,7 +135,7 @@ class R10BKipReportGenerator:
                         "fund_anchor_hash": f"0x{hashlib.sha256(f'R10B_SETTLEMENT_{uetr}'.encode()).hexdigest()}",
                     },
                 ],
-                "cross_chain_verification": "VERIFIED",
+                "cross_chain_verification": "UNVERIFIED",
                 "immutable_proof": f"0x{uuid.uuid4().hex[:64]}",
                 "blockchain_fund_tracking": {
                     "fund_movement_hash": f"0x{hashlib.sha256(('R10B_MOVEMENT_' + self.transfer_data['transfer_id']).encode()).hexdigest()}",
@@ -160,7 +163,7 @@ class R10BKipReportGenerator:
                     "account_holder": self.transfer_data["beneficiary_name"],
                     "swift_code": self.transfer_data["swift_code"],
                     "branch_code": "470010",
-                    "status": "FUNDS_AVAILABLE",
+                    "status": "UNCONFIRMED",
                     "accessibility": "IMMEDIATE_ACCESS",
                 },
                 "how_to_locate_funds": {
@@ -261,7 +264,7 @@ class R10BKipReportGenerator:
                         "timestamp": "2025-09-26T13:28:13.143940Z",
                         "action": "VAULT_DEBIT_INITIATION",
                         "amount": f"ZAR {self.transfer_data['amount']}",
-                        "status": "FUNDS_RELEASED",
+                        "status": "FUNDS_RELEASE_UNCONFIRMED",
                         "verification_hash": f"0x{uuid.uuid4().hex[:64]}",
                         "operator": "FNB_CORE_BANKING_SYSTEM",
                         "fund_location": f"Released from FNB Vault {self.transfer_data['source_account']}",
@@ -360,19 +363,19 @@ class R10BKipReportGenerator:
             "regulatory_compliance": {
                 "sarb_certificate": {
                     "certificate_id": f"SARB_R10B_{uuid.uuid4().hex[:16]}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "compliance_level": "FULL_COMPLIANCE",
                     "regulatory_hash": f"0x{uuid.uuid4().hex[:64]}",
                 },
                 "treasury_certificate": {
                     "certificate_id": f"TREAS_R10B_{uuid.uuid4().hex[:16]}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "compliance_level": "FULL_COMPLIANCE",
                     "regulatory_hash": f"0x{uuid.uuid4().hex[:64]}",
                 },
                 "fic_certificate": {
                     "certificate_id": f"FIC_R10B_{uuid.uuid4().hex[:16]}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "compliance_level": "FULL_COMPLIANCE",
                     "regulatory_hash": f"0x{uuid.uuid4().hex[:64]}",
                 },
@@ -384,11 +387,11 @@ class R10BKipReportGenerator:
                 "Notary Public",
             ],
             "verification_summary": {
-                "quantum_verification": "VERIFIED",
-                "blockchain_anchoring": "VERIFIED",
-                "settlement_integrity": "VERIFIED",
-                "fund_location_confirmed": "VERIFIED",
-                "regulatory_compliance": "VERIFIED",
+                "quantum_verification": "UNVERIFIED",
+                "blockchain_anchoring": "UNVERIFIED",
+                "settlement_integrity": "UNVERIFIED",
+                "fund_location_confirmed": "UNVERIFIED",
+                "regulatory_compliance": "UNVERIFIED",
                 "all_traces_complete": True,
             },
         }

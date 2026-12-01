@@ -1,5 +1,5 @@
 runbookId: RB-CRONJOB-SUSPEND-DUPLICATE-001
-version: "1.0.0"
+version: "1.1.0"
 status: DRAFT
 title: Suspend duplicate CronJobs in the shadow korenetprod namespace
 risk: MEDIUM
@@ -14,7 +14,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 # Observed live state at authoring time (2026-08-14):
 #   27 CronJobs are defined in more than one of default/korenet/korenetprod, all

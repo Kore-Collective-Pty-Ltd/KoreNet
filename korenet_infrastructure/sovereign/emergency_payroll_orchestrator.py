@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -44,6 +45,7 @@ from korenet_infrastructure.sovereign.emergency_payroll_rails import (
     build_swift_mx_payload,
     is_za_domestic_rail,
     resolve_employee_iban,
+    resolve_payroll_destination_account,
     resolve_payroll_rail,
     split_roster_by_channel,
     split_roster_by_rail,
@@ -82,6 +84,21 @@ CFO_ALT_AUTHORITY = "Buddy Ford CFO"
 REQUIRED_APPROVAL_STATEMENT = "APPROVED FOR EMERGENCY PAYROLL RELEASE"
 EXECUTION_STATUS_READY = "READY"
 EXECUTION_STATUS_BLOCKED = "BLOCKED"
+
+# W9-PAYROLL-ORCH: durable per-leg idempotency. Resolution is delegated to
+# the canonical shared-first loader in
+# korenet_infrastructure/payment/idempotency.py, which resolves
+# services/shared/payment_idempotency.py first and keeps Scripts/ only as a
+# last-resort fallback. The module is imported lazily so this file still
+# loads where neither location is present — dispatch then fails closed
+# rather than moving money unguarded.
+def _load_payment_idempotency_module():
+    """Return the canonical PaymentGuard module via shared-first resolution."""
+    from korenet_infrastructure.payment.idempotency import (
+        load_payment_idempotency_module,
+    )
+
+    return load_payment_idempotency_module()
 
 
 @dataclass
@@ -133,6 +150,8 @@ class EmergencyPayrollOrchestrationResult:
     iban_amd_batch_reference: str = ""
     corridor_bank_channel_ack: str = ""
     corridor_bank_channel_ack_by: str = ""
+    run_id: str = ""
+    payroll_period: str = ""
 
 
 class EmergencyPayrollOrchestrator:
@@ -171,6 +190,12 @@ class EmergencyPayrollOrchestrator:
             self._api_base(),
         )
         self._crm = EmergencyPayrollCrmClient(self._env)
+        # W9-PAYROLL-ORCH idempotency state (lazy).
+        self._idem_guard = None
+        self._idem_guard_loaded = False
+        self._run_claim = None  # (guard, payment_id, instruction) once claimed
+        self._payroll_period = ""
+        self._run_id = ""
 
     def execute(
         self,
@@ -181,6 +206,8 @@ class EmergencyPayrollOrchestrator:
         payroll_funds_zar: Optional[float] = None,
         require_operator_handover: Optional[bool] = None,
         allow_dispatch_without_human: Optional[bool] = None,
+        run_id: Optional[str] = None,
+        payroll_period: Optional[str] = None,
     ) -> EmergencyPayrollOrchestrationResult:
         if require_operator_handover is None:
             require_operator_handover = self._config.operator_handover_required or self._env_bool(
@@ -189,7 +216,27 @@ class EmergencyPayrollOrchestrator:
         if allow_dispatch_without_human is not None:
             require_operator_handover = not allow_dispatch_without_human
 
-        runbook_id = f"EPR-RB-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
+        # W9-PAYROLL-ORCH: optional stable run identity. When ``run_id`` (or
+        # env EPR_RUN_ID / PAYROLL_RUN_ID) is supplied the runbook_id becomes
+        # deterministic so reruns of the same payroll batch dedupe at run
+        # level via the PaymentGuard run claim. Without it the historical
+        # timestamp+uuid runbook is minted and every call is a distinct run.
+        self._run_id = (
+            (run_id or "").strip()
+            or (self._env.get("EPR_RUN_ID") or "").strip()
+            or (self._env.get("PAYROLL_RUN_ID") or "").strip()
+        )
+        self._payroll_period = (
+            (payroll_period or "").strip()
+            or (self._env.get("PAYROLL_PERIOD") or "").strip()
+            or (self._env.get("EPR_PAYROLL_PERIOD") or "").strip()
+        )
+        self._run_claim = None
+        if self._run_id:
+            safe_run = re.sub(r"[^A-Za-z0-9._-]+", "-", self._run_id).strip("- ")[:80]
+            runbook_id = f"EPR-RB-{safe_run or 'STABLE-RUN'}"
+        else:
+            runbook_id = f"EPR-RB-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
         audit_ref = hashlib.sha256(runbook_id.encode()).hexdigest()[:24]
         pack_dir = Path(self._evidence_root) / "emergency_payroll" / runbook_id
         pack_dir.mkdir(parents=True, exist_ok=True)
@@ -209,6 +256,8 @@ class EmergencyPayrollOrchestrator:
             employee_payments=[],
             evidence_pack_dir=str(pack_dir),
             korechain_anchor="",
+            run_id=self._run_id,
+            payroll_period=self._payroll_period,
         )
 
         phases: List[str] = []
@@ -304,6 +353,12 @@ class EmergencyPayrollOrchestrator:
             "employees": roster.get("employees", []),
             "all_employees": roster.get("all_employees") or roster.get("employees", []),
         }
+        # Resolve the payroll period used for per-leg idempotency identity:
+        # explicit param/env first, then roster meta, then current UTC month.
+        self._payroll_period = self._resolve_payroll_period(roster)
+        result.payroll_period = self._payroll_period
+        result.run_id = self._run_id
+
         total_zar = sum(
             float(e.get("amount", 0))
             for e in roster.get("employees", [])
@@ -455,9 +510,62 @@ class EmergencyPayrollOrchestrator:
             phases.append("DISPATCH_HALTED_OPERATOR_HANDOVER")
             return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
 
-        return self._complete_automated_execution(
-            result, roster, pack_dir, phases, wp_ids, approvals or [], kip, funds, total_zar
-        )
+        # W9-PAYROLL-ORCH run-level claim: taken only after every pre-dispatch
+        # gate (KIP, corridor, CRM sync, compliance, funds, locks, quorum,
+        # treasury) has passed, so earlier halts never poison the run record.
+        # With a stable run_id a rerun of the same batch hits "duplicate" /
+        # "indeterminate" here and halts before any state-changing leg.
+        run_guard = self._payment_guard()
+        is_dry_run = self._env_bool("PAYROLL_DRY_RUN", False)
+        run_payment_id = f"EPR-RUN:{runbook_id}"
+        run_instruction = {
+            "runbook_id": runbook_id,
+            "run_id": self._run_id,
+            "payroll_period": self._payroll_period,
+            "roster_hash": self._roster_hash(roster),
+            "employee_count": len(roster.get("employees", [])),
+            "total_zar": round(total_zar, 2),
+            "source_vault_id": self._primary.vault_id,
+            "source_account_ref": str(self._primary.account_ref or ""),
+        }
+        if is_dry_run:
+            # Simulation-only run: never claim (a dry-run record must not
+            # poison a later real dispatch of the same stable run_id).
+            self._run_claim = None
+        elif run_guard is not None:
+            try:
+                run_claim = run_guard.claim(
+                    run_payment_id, run_instruction, channel="emergency-payroll-run"
+                )
+            except Exception as exc:  # noqa: BLE001 - PaymentConflict etc: fail closed
+                result.blocked_reason = f"Run idempotency claim failed (fail-closed): {exc}"
+                return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
+            if run_claim.status != "proceed":
+                result.blocked_reason = (
+                    f"Run idempotency {run_claim.status}: "
+                    f"{run_claim.detail or 'prior attempt recorded — reconcile before rerun'}"
+                )
+                return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
+            self._run_claim = (run_guard, run_payment_id, run_instruction)
+        elif run_guard is None:
+            # No durable guard available: fail closed for automated dispatch.
+            result.blocked_reason = (
+                "Payment idempotency guard unavailable (Scripts/payment_idempotency.py "
+                "or payment_truth store not importable) — refusing automated dispatch"
+            )
+            result.dispatch_halted = True
+            phases.append("DISPATCH_HALTED_IDEMPOTENCY_UNAVAILABLE")
+            return self._halt(result, phases, wp_ids, roster, approvals or [], pack_dir)
+
+        try:
+            return self._complete_automated_execution(
+                result, roster, pack_dir, phases, wp_ids, approvals or [], kip, funds, total_zar
+            )
+        except Exception:
+            # Crash/exception mid-run: mark the run claim indeterminate so any
+            # rerun fails closed instead of silently re-dispatching legs.
+            self._finish_run_claim("indeterminate", "unhandled exception during automated execution")
+            raise
 
     def _complete_automated_execution(
         self,
@@ -490,6 +598,7 @@ class EmergencyPayrollOrchestrator:
         wp_ids.append(wp.waypoint_id)
         if not wp.success and self._env_bool("PAYROLL_REQUIRE_LIVE_API", False):
             result.blocked_reason = f"Vault pairing verify failed: {wp.detail}"
+            self._finish_run_claim("rejected", "halted before dispatch: vault pairing verify failed")
             return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
 
         hub_def = self._config.hub_to_corridor
@@ -508,12 +617,63 @@ class EmergencyPayrollOrchestrator:
                 prefund_zar = intl_zar
                 prefund_reason = "INTL_SWIFT_MX_PREFUND"
         if prefund_zar > 0:
+            # W9-PAYROLL-ORCH: the hub->corridor vault settle is a
+            # state-changing leg — claim it durably so a rerun cannot
+            # double-record the prefund. Identity = period + vault pair +
+            # amount (rerun-pending filters change the amount legitimately).
+            vault_guard = self._payment_guard()
+            vault_claim = None
+            vault_payment_id = ""
+            vault_instruction: Dict[str, Any] = {}
+            if vault_guard is not None and not self._env_bool("PAYROLL_DRY_RUN", False):
+                vault_payment_id = (
+                    f"EPR-VAULT-SETTLE:{self._payroll_period or 'UNSPECIFIED'}:"
+                    f"{self._primary.vault_id}>{self._corridor.vault_id}:{prefund_zar:.2f}"
+                )
+                vault_instruction = {
+                    "leg": "hub_to_corridor_settle",
+                    "payroll_period": self._payroll_period,
+                    "source_vault_id": self._primary.vault_id,
+                    "destination_vault_id": self._corridor.vault_id,
+                    "amount_zar": round(prefund_zar, 2),
+                    "currency": "ZAR",
+                    "prefund_reason": prefund_reason,
+                }
+                try:
+                    vault_claim = vault_guard.claim(
+                        vault_payment_id, vault_instruction,
+                        channel="emergency-payroll-vault",
+                    )
+                except Exception as exc:  # noqa: BLE001 - fail closed
+                    result.blocked_reason = f"Vault settle idempotency claim failed: {exc}"
+                    self._finish_run_claim("indeterminate", "vault settle claim error")
+                    return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
+                if vault_claim.status == "duplicate":
+                    result.blocked_reason = (
+                        "Hub->corridor prefund already recorded for this "
+                        f"period/amount ({vault_claim.detail or 'duplicate'}) — "
+                        "reconcile before rerun"
+                    )
+                    self._finish_run_claim("rejected", "prefund duplicate — halted pre-dispatch")
+                    return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
+                if vault_claim.status == "indeterminate":
+                    result.blocked_reason = (
+                        f"Hub->corridor prefund prior attempt indeterminate: "
+                        f"{vault_claim.detail or 'outcome unknown'}"
+                    )
+                    self._finish_run_claim("indeterminate", "prefund prior attempt indeterminate")
+                    return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
             settlement = self._vault.settle(
                 self._primary.vault_id,
                 self._corridor.vault_id,
                 prefund_zar,
                 "ZAR",
             )
+            if vault_claim is not None and vault_claim.status == "proceed":
+                self._finish_leg_guard(
+                    vault_guard, vault_payment_id, vault_instruction,
+                    "acknowledged", f"settlement {settlement.settlement_id}",
+                )
             seal_phase(
                 self._hmac_key,
                 pack_dir,
@@ -609,6 +769,7 @@ class EmergencyPayrollOrchestrator:
         wp_ids.append(wp.waypoint_id)
         if not ack_ok:
             result.blocked_reason = ack_detail
+            self._finish_run_claim("rejected", "halted before dispatch: corridor bank channel ACK gate failed")
             return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
 
         phases.append("DISPATCH")
@@ -688,6 +849,8 @@ class EmergencyPayrollOrchestrator:
                 failures = [f for f in failures if "missing bank ACK" not in f]
         if failures:
             result.blocked_reason = f"Automated dispatch failed: {'; '.join(failures)}"
+            # Legs may have partially dispatched — outcome ambiguous.
+            self._finish_run_claim("indeterminate", f"dispatch failures: {'; '.join(failures)[:300]}")
             return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
 
         wp = self._waypoints.run(
@@ -715,6 +878,7 @@ class EmergencyPayrollOrchestrator:
         wp_ids.append(wp.waypoint_id)
         if not wp.success:
             result.blocked_reason = f"KIP reconcile failed: {wp.detail}"
+            self._finish_run_claim("indeterminate", f"post-dispatch reconcile failed: {wp.detail}")
             return self._halt(result, phases, wp_ids, roster, approvals, pack_dir)
 
         local_anchor = self._anchor_korechain(result, phases)
@@ -769,6 +933,7 @@ class EmergencyPayrollOrchestrator:
         result.dispatch_halted = False
         result.phases_completed = phases
         result.waypoints_completed = wp_ids
+        self._finish_run_claim("acknowledged", f"runbook {result.runbook_id} reached READY")
 
         self._generate_evidence_artifacts(result, roster, approvals)
         self._finalize_pack(result, phases, approvals, wp_ids)
@@ -922,9 +1087,20 @@ class EmergencyPayrollOrchestrator:
         for pt in parallel_batch.tasks:
             if pt.status.value != "COMPLETED" or not pt.result:
                 failures.append(f"{pt.task_name}: {pt.error or 'parallel task failed'}")
+                # A task that raised may have dispatched before failing —
+                # mark the leg INDETERMINATE, never leave it PENDING/SETTLED.
+                task_prefix = f"PAYROLL-{rail}-"
+                fail_bid = (
+                    pt.task_name[len(task_prefix):]
+                    if pt.task_name.startswith(task_prefix)
+                    else pt.task_name
+                )
+                fail_pay = pay_by_id.get(fail_bid)
+                if fail_pay is not None:
+                    fail_pay.status = "INDETERMINATE"
                 dispatch_records.append(
                     {
-                        "beneficiary_id": pt.task_name,
+                        "beneficiary_id": fail_bid or pt.task_name,
                         "success": False,
                         "eft_reference": "",
                         "bank_ack": "",
@@ -944,6 +1120,7 @@ class EmergencyPayrollOrchestrator:
             eft_ref = str(payload.get("eft_reference", ""))
             bank_ack = str(payload.get("bank_ack", ""))
             detail = str(payload.get("detail", ""))
+            idem_status = str((payload.get("api") or {}).get("idempotency") or "")
             pay.eft_reference = eft_ref
             pay.bank_ack = bank_ack
             dispatch_records.append(
@@ -956,20 +1133,35 @@ class EmergencyPayrollOrchestrator:
                     "duration_ms": pt.duration_ms,
                     "worker_id": pt.worker_id,
                     "seal_hash": pt.seal_hash,
+                    "idempotency": idem_status,
                 }
             )
-            if ok and is_payment_bank_ack_satisfied(bank_ack, self._env):
-                pay.status = "SETTLED"
+            # W19-MICRO truthNote: pass the raw dispatch API response so the
+            # ACK gate verifies provenance (the ref must appear in the rail
+            # response's ack fields), not just ACK* syntax.
+            if ok and is_payment_bank_ack_satisfied(
+                bank_ack, self._env, dispatch_response=payload.get("api")
+            ):
+                pay.status = "UNCONFIRMED_NOT_EVIDENCED"
             elif ok:
                 override = evaluate_sovereign_stack_override(self._env)
                 if override.active and self._env_bool("PAYROLL_SOVEREIGN_OVERRIDE_ACKS", False):
-                    pay.status = "SETTLED"
+                    pay.status = "UNCONFIRMED_NOT_EVIDENCED"
                     pay.bank_ack = bank_ack or f"ACK-SOVEREIGN-OVERRIDE-{eft_ref}"
                 else:
                     pay.status = "SENT_AWAITING_ACK"
                     failures.append(f"{bid}: missing bank ACK")
             else:
-                pay.status = "REJECTED"
+                # Honest leg status from the idempotency outcome: a prior
+                # acknowledged leg is DUPLICATE_SKIPPED (never re-dispatched),
+                # an ambiguous prior attempt is INDETERMINATE, a definitive
+                # refusal is REJECTED.
+                if idem_status == "duplicate":
+                    pay.status = "DUPLICATE_SKIPPED"
+                elif idem_status in ("indeterminate", "claim_error", "guard_unavailable"):
+                    pay.status = "INDETERMINATE"
+                else:
+                    pay.status = "REJECTED"
                 failures.append(f"{bid}: {detail}")
 
             emp = emp_by_name.get(pt.task_name)
@@ -1042,7 +1234,10 @@ class EmergencyPayrollOrchestrator:
                 emp,
                 batch_ref,
                 result.runbook_id,
-                source_account_number=acct_num or "62792142095",
+                # W9: no fabricated account fallback — empty stays empty and
+                # the rail/API layer must fail honestly rather than send a
+                # hardcoded account number.
+                source_account_number=acct_num,
                 source_holder=self._primary.entity or "The 4one7 Movement NPO",
                 source_ssi=self._primary.ssi_ref,
                 source_bic=self._primary.bic or "FIRNZAJJ",
@@ -1082,7 +1277,51 @@ class EmergencyPayrollOrchestrator:
         if self._env_bool("PAYROLL_DRY_RUN", False):
             if production_forbids_payroll_simulation(self._env):
                 return False, pay_ref, "", "DRY_RUN_BLOCKED_IN_PRODUCTION", {}
+            # Dry-run never touches the idempotency store: a simulated leg
+            # must not be recorded as dispatched for a later real run.
             return True, pay_ref, "ACK-DRY-RUN", "DRY_RUN", {}
+
+        # W9-PAYROLL-ORCH: claim the durable (payment_id, instruction) leg
+        # BEFORE any rail dispatch. duplicate -> already acknowledged,
+        # never re-dispatch; indeterminate/conflict -> fail closed.
+        guard = self._payment_guard()
+        if guard is None:
+            return (
+                False,
+                pay_ref,
+                "",
+                "IDEMPOTENCY_GUARD_UNAVAILABLE",
+                {"idempotency": "guard_unavailable"},
+            )
+        leg_payment_id, leg_instruction = self._leg_identity(emp, rail)
+        try:
+            leg_claim = guard.claim(
+                leg_payment_id, leg_instruction, channel="emergency-payroll-rail"
+            )
+        except Exception as exc:  # noqa: BLE001 - PaymentConflict etc.
+            return (
+                False,
+                pay_ref,
+                "",
+                f"IDEMPOTENCY_CLAIM_FAILED:{type(exc).__name__}:{exc}",
+                {"idempotency": "claim_error"},
+            )
+        if leg_claim.status == "duplicate":
+            return (
+                False,
+                pay_ref,
+                "",
+                f"IDEMPOTENT_DUPLICATE:{leg_claim.detail or 'prior identical leg already acknowledged'}",
+                {"idempotency": "duplicate"},
+            )
+        if leg_claim.status == "indeterminate":
+            return (
+                False,
+                pay_ref,
+                "",
+                f"IDEMPOTENT_INDETERMINATE:{leg_claim.detail or 'prior attempt outcome unknown'}",
+                {"idempotency": "indeterminate"},
+            )
 
         if rail == RAIL_SWIFT_MX:
             ok, data, detail = self._waypoints._api_swift_mx(
@@ -1121,11 +1360,29 @@ class EmergencyPayrollOrchestrator:
             )
             ack = str(data.get("bankAck") or data.get("ackReference") or "").strip()
             if not ack:
-                return False, ref, "", "missing_bank_ack_from_api", data
+                # Rail accepted the call but returned no bank ACK — the
+                # payment may exist bank-side: indeterminate, never resubmit.
+                self._finish_leg_guard(
+                    guard, leg_payment_id, leg_instruction, "indeterminate",
+                    "missing_bank_ack_from_api",
+                )
+                return False, ref, "", "missing_bank_ack_from_api", {
+                    **data, "idempotency": "indeterminate",
+                }
             if is_synthetic_ack_reference(ack) and not allow_payroll_synthetic_completion(
                 self._env, detail
             ):
-                return False, ref, "", "synthetic_bank_ack_rejected", data
+                self._finish_leg_guard(
+                    guard, leg_payment_id, leg_instruction, "indeterminate",
+                    "synthetic_bank_ack_rejected",
+                )
+                return False, ref, "", "synthetic_bank_ack_rejected", {
+                    **data, "idempotency": "indeterminate",
+                }
+            self._finish_leg_guard(
+                guard, leg_payment_id, leg_instruction, "acknowledged",
+                detail or "rail accepted dispatch",
+            )
             return True, ref, ack, detail, data
 
         if allow_payroll_synthetic_completion(self._env, detail):
@@ -1135,9 +1392,144 @@ class EmergencyPayrollOrchestrator:
                 f"dispatch-sovereign-{bid}",
                 {"rail": rail, "payload": payload, "fallback_detail": detail},
             )
-            return True, pay_ref, f"ACK-AUTO-{pay_ref}", f"SOVEREIGN_FALLBACK:{detail}", {}
+            # Sovereign fallback performs NO bank transport — record the leg
+            # as rejected (retry-safe) rather than acknowledged so a later
+            # real run may dispatch it, and never as indeterminate.
+            self._finish_leg_guard(
+                guard, leg_payment_id, leg_instruction, "rejected",
+                f"SOVEREIGN_FALLBACK no transport: {detail}",
+            )
+            return True, pay_ref, f"ACK-AUTO-{pay_ref}", f"SOVEREIGN_FALLBACK:{detail}", {
+                "idempotency": "synthetic_fallback"
+            }
 
-        return False, pay_ref, "", detail or "dispatch_failed", {}
+        outcome = self._leg_failure_outcome(detail or "dispatch_failed")
+        self._finish_leg_guard(
+            guard, leg_payment_id, leg_instruction, outcome,
+            detail or "dispatch_failed",
+        )
+        return False, pay_ref, "", detail or "dispatch_failed", {
+            "idempotency": outcome
+        }
+
+    # ------------------------------------------------------------------ #
+    # W9-PAYROLL-ORCH: durable per-leg idempotency helpers
+    # ------------------------------------------------------------------ #
+
+    def _payment_guard(self):
+        """Lazy PaymentGuard backed by the durable JSONL store.
+
+        Store path: ``KORENET_PAYMENT_IDEMPOTENCY_PATH`` env override, else
+        ``<evidence_root>/emergency-payroll-leg-idempotency.jsonl`` — the
+        evidence root is the durable mounted volume in production and a
+        per-test tmp dir under pytest, so legs dedupe across runs/restarts
+        on the same host without leaking between environments.
+        """
+        if self._idem_guard_loaded:
+            return self._idem_guard
+        self._idem_guard_loaded = True
+        mod = _load_payment_idempotency_module()
+        guard_cls = getattr(mod, "PaymentGuard", None) if mod is not None else None
+        if guard_cls is None:
+            self._idem_guard = None
+            return None
+        store_path = (
+            (self._env.get("KORENET_PAYMENT_IDEMPOTENCY_PATH") or "").strip()
+            or str(Path(self._evidence_root) / "emergency-payroll-leg-idempotency.jsonl")
+        )
+        try:
+            self._idem_guard = guard_cls(store_path=store_path)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("PaymentGuard init failed: %s", exc)
+            self._idem_guard = None
+        return self._idem_guard
+
+    def _resolve_payroll_period(self, roster: Dict[str, Any]) -> str:
+        """Payroll period for leg identity: param/env > roster meta > YYYY-MM."""
+        if self._payroll_period:
+            return self._payroll_period
+        meta = roster.get("meta") or {}
+        for key in ("payrollPeriod", "payroll_period", "period", "salaryPeriod"):
+            val = str(meta.get(key) or "").strip()
+            if val:
+                return val
+        return datetime.now(timezone.utc).strftime("%Y-%m")
+
+    def _leg_identity(
+        self, emp: Dict[str, Any], rail: str
+    ) -> tuple[str, Dict[str, Any]]:
+        """Stable (payment_id, instruction) for one payroll leg.
+
+        payment_id identifies the *obligation* — employee + period only.
+        Every economic field (rail, amount, currency, destination
+        account/IBAN/BIC/holder, source vault/account) lives in the
+        instruction, so ANY mutation of the payment content produces a
+        PaymentConflict (fail-closed) rather than a silent second payment.
+        Timestamps, runbook ids, batch refs and UUIDs are deliberately
+        excluded: a rerun of the same payroll period must collide.
+        """
+        bid = str(emp.get("beneficiaryId", "")).strip()
+        period = self._payroll_period or self._env.get("PAYROLL_PERIOD", "").strip()
+        if not period:
+            period = datetime.now(timezone.utc).strftime("%Y-%m")
+        payment_id = f"EPR-LEG:{period}:{bid}"
+        acct = (
+            resolve_payroll_destination_account(emp)
+            or resolve_employee_iban(emp)
+            or str(emp.get("destinationAccountNumber", "") or "")
+        )
+        instruction = {
+            "payroll_period": period,
+            "beneficiary_id": bid,
+            "rail": str(rail or "").strip().upper(),
+            "amount": float(emp.get("amount", 0) or 0),
+            "currency": str(emp.get("currency", "ZAR")).strip().upper(),
+            "destination_account": acct,
+            "destination_bic": str(emp.get("bic", "") or "").strip().upper(),
+            "destination_account_holder": str(
+                emp.get("destinationAccountHolder", "") or ""
+            ).strip(),
+            "source_vault_id": self._primary.vault_id,
+            "source_account_ref": str(self._primary.account_ref or ""),
+            "source_ssi_ref": str(self._primary.ssi_ref or ""),
+        }
+        return payment_id, instruction
+
+    @staticmethod
+    def _leg_failure_outcome(detail: str) -> str:
+        """Classify a failed leg: only an explicit HTTP 4xx is a definitive
+        bank-side refusal (safe retry). Everything else — 5xx, transport
+        errors, missing ACKs, unknown detail — is indeterminate."""
+        d = (detail or "").strip().lower()
+        if re.match(r"^http\s+4\d\d\b", d):
+            return "rejected"
+        return "indeterminate"
+
+    def _finish_leg_guard(
+        self,
+        guard,
+        payment_id: str,
+        instruction: Dict[str, Any],
+        outcome: str,
+        detail: str = "",
+    ) -> None:
+        if guard is None:
+            return
+        try:
+            guard.finish(payment_id, instruction, outcome, detail=detail[:500])
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("leg idempotency finish failed for %s: %s", payment_id, exc)
+
+    def _finish_run_claim(self, outcome: str, detail: str = "") -> None:
+        claim = self._run_claim
+        if not claim:
+            return
+        self._run_claim = None
+        guard, payment_id, instruction = claim
+        try:
+            guard.finish(payment_id, instruction, outcome, detail=detail[:500])
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("run idempotency finish failed for %s: %s", payment_id, exc)
 
     def _build_mt199_text(
         self,

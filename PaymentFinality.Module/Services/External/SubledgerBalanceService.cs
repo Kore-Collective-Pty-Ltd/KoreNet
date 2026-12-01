@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -22,14 +23,14 @@ namespace PaymentFinality.Module.Services.External
     public class SubledgerBalanceService : ISubledgerBalanceService, IDisposable
     {
         private readonly ILogger<SubledgerBalanceService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly string _accountsEndpoint;
         private readonly GrpcChannel? _grpcChannel;
         private readonly HttpClient? _httpClient;
 
         public SubledgerBalanceService(
             ILogger<SubledgerBalanceService> logger,
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             string accountsEndpoint = "https://accounts.korenet.cloud:443")
         {
             _logger = logger;
@@ -90,7 +91,7 @@ namespace PaymentFinality.Module.Services.External
             try
             {
                 // Query reconciliation records for subledger balance data
-                var latestReconciliation = await _dbContext.ReconciliationRecords
+                var latestReconciliation = await _dbContext.FinalityReconciliationRecords
                     .Where(r => r.SubledgerAccountRef == request.SubledgerAccount)
                     .OrderByDescending(r => r.SubledgerBalanceAt)
                     .FirstOrDefaultAsync(ct);
@@ -150,7 +151,7 @@ namespace PaymentFinality.Module.Services.External
             var now = DateTime.UtcNow;
 
             // Query reconciliation records for the subledger account
-            var reconciliationRecord = await _dbContext.ReconciliationRecords
+            var reconciliationRecord = await _dbContext.FinalityReconciliationRecords
                 .Where(r => r.SubledgerAccountRef == request.SubledgerAccount)
                 .OrderByDescending(r => r.CreatedAt)
                 .FirstOrDefaultAsync(ct);

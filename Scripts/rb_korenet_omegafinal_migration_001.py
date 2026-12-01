@@ -214,7 +214,7 @@ def transform_double_entry(rows_by_table: dict):
                 "amount": row.get("amount"),
                 "currency": row.get("currency") or row.get("ccy"),
                 "correlationId": row.get("correlation_id") or row.get("correlationId"),
-                "status": "POSTED" if debit and credit else "MIGRATED_UNPAIRED",
+                "status": "NOT_POSTED" if debit and credit else "MIGRATED_UNPAIRED",
                 "sourceTable": table,
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
             })

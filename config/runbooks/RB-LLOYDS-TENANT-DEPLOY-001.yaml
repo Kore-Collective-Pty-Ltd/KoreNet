@@ -1,5 +1,5 @@
 runbookId: RB-LLOYDS-TENANT-DEPLOY-001
-version: "1.0.0"
+version: "1.1.0"
 status: DRAFT
 title: Lloyds tenant deploy - give lloyds.korenet.cloud and lloyds-sandbox.korenet.cloud a real backend
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   additiveOnly: true
 
 # Observed live state at authoring time (2026-08-03), verified not assumed:

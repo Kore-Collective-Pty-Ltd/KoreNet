@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "sohar-international:BAP-BSOTOMRU-KORE-TREASURY-OM-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BSOTOMRU",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BSOTOMRU-KORE-TREASURY-OM-001",
+    "BSOTOMRU"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BSOTOMRU",
+    "nodeId": "sohar-international",
+    "pairingId": "BAP-BSOTOMRU-KORE-TREASURY-OM-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "sohar-international-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "sohar-international",
+      "bic": "BSOTOMRU",
+      "bankName": "Sohar International",
+      "jurisdiction": "OM",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BSOTOMRU-KORE-TREASURY-OM-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "sohar-international-agent-node",
+      "namespace": "bank-bsotomru",
+      "cluster": "aks-korenet-banks-uaenorth",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/62"
+    },
+    {
+      "ref": "config/desired-state/cluster-uaenorth.banks.json",
+      "sha256": "a41139fba2142b9e65c0f5d83fd63e0541d0ef62316d0e5f4fda090ee6e057eb",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=sohar-international-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "sohar-international",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "a9d31911-1f08-5fcb-8027-a572515f0805",
+  "eventTimeUtc": "2026-11-30T06:10:20Z",
+  "correlationId": "8b4183f9-e429-54fb-9c3d-1035923eb118",
+  "runId": "949fe244-a304-56c4-866c-1693e20fb770",
+  "idempotencyKey": "e8935d8c50abc706bb8bdb421b18a658c32acc28a093f8cd2d4be2d2a1c586ee"
+}

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Official SWIFT MT199 Confirmation Document
 Proof of transmission and receipt confirmation for MT199 bank-to-bank message
@@ -82,8 +85,8 @@ def generate_official_swift_confirmation():
     
     # Confirmation stamp
     stamp_data = [
-        ["TRANSMISSION STATUS:", "CONFIRMED"],
-        ["DELIVERY STATUS:", "DELIVERED"],
+        ["TRANSMISSION STATUS:", "UNCONFIRMED"],
+        ["DELIVERY STATUS:", "UNVERIFIED"],
         ["ACKNOWLEDGMENT:", "RECEIVED"],
     ]
     stamp_table = Table(stamp_data, colWidths=[2.5*inch, 2.5*inch])
@@ -252,10 +255,10 @@ def generate_official_swift_confirmation():
     auth_details = [
         ["Universal LICK:", "AUTHENTICATED"],
         ["Sovereign LICK:", "AUTHENTICATED"],
-        ["JWT Bearer Token:", "VERIFIED"],
+        ["JWT Bearer Token:", "UNVERIFIED"],
         ["Database Record:", "COMMITTED"],
         ["Audit Trail:", "COMPLETE"],
-        ["Compliance Status:", "APPROVED"],
+        ["Compliance Status:", "UNVERIFIED"],
     ]
     
     auth_table = Table(auth_details, colWidths=[2*inch, 4*inch])

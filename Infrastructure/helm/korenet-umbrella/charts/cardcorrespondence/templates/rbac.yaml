@@ -1,4 +1,4 @@
-{{- if .Values.rbac.create }}
+{{- if (.Values.rbac | default dict).create }}
 {{- if not .Values.serviceAccount.create }}
 {{- fail "rbac.create requires serviceAccount.create to be true" }}
 {{- end }}

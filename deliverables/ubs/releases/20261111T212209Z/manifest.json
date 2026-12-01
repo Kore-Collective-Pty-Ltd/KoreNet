@@ -1,0 +1,323 @@
+{
+  "package": "KoreNation UBS Welcome Pack",
+  "version": "1.0",
+  "createdAt": "20261111T212209Z",
+  "execute": false,
+  "files": [
+    {
+      "path": "credentials/jwt/jwks.json",
+      "bytes": 650,
+      "sha256": "3d51d058c3102cfd7f7aa5aa454bb2ad4aa589c5b8018d1e2e5d4b89f58b1356"
+    },
+    {
+      "path": "credentials/jwt/ubs_sandbox.jwt",
+      "bytes": 792,
+      "sha256": "bfa8d9428eeba624aede5d7387ab5b40a765bc03f2da3f8739c4a4de88602af3"
+    },
+    {
+      "path": "credentials/jwt/ubs_sandbox_claims.json",
+      "bytes": 465,
+      "sha256": "184da292b0d38d3f5e07d80ab6e5a6392e61e4619435cc6dba0b9cfa69b755f2"
+    },
+    {
+      "path": "credentials/jwt/ubs_sandbox_signing.key",
+      "bytes": 1704,
+      "sha256": "fcaa448d5c98dd0a9153925d741624022d8b8f0c4d0fb73631ea7a4557f122a0"
+    },
+    {
+      "path": "credentials/jwt/ubs_sandbox_signing.pub",
+      "bytes": 451,
+      "sha256": "e151ba65216f9463df34d14e7127a8d2dd9f9594b700729f19411e3dc8a6282a"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_3482_0a1b_03e8_0001500011f7-0c0cae678fce.json",
+      "bytes": 382,
+      "sha256": "e68a221823d553bec53d91f461a0c1b9520c60967b36d8bc644f964c7b5b81e0"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_3485_0a1b_03e8_000350003cdf-68ac1ff19754.json",
+      "bytes": 372,
+      "sha256": "ecd230a7a140c0d781bf7b8b37dfe14c7175690c356c8de8e8f3882005a8bbf4"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_348a_0a1b_03e8_000250002735-6f631de67bed.json",
+      "bytes": 380,
+      "sha256": "5b895df40b442e3f2f8e482d72439c5226a65c7598c44f314ebef537eb0c4463"
+    },
+    {
+      "path": "credentials/koreid/evidence/koreid_11112605_05540001_348e_0a1b_03e8_000050000b86-11afeaf7b9f2.json",
+      "bytes": 368,
+      "sha256": "6f148bfa6c5c275b74f9d64ae6a97504e371bb6ed9d0dacb73883ea7a75b3423"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-3482-0a1b-03e8-0001500011f7.json",
+      "bytes": 773,
+      "sha256": "5e396aa0978ebd1d41147257dffb6a9cfba9895bba7a9d6c891ecd138ed96975"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-3485-0a1b-03e8-000350003cdf.json",
+      "bytes": 760,
+      "sha256": "946ce4b29a3ba6615d612486c20977b42d3e5838c12601269b5c44a37b9fb282"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-348a-0a1b-03e8-000250002735.json",
+      "bytes": 776,
+      "sha256": "0db54e3fe1aed80fa937b5890f0cf6bc0ad3fbd28027114288493212b0cb8706"
+    },
+    {
+      "path": "credentials/koreid/records/11112605_05540001-348e-0a1b-03e8-000050000b86.json",
+      "bytes": 643,
+      "sha256": "f55babb106bd3af6bdfc87eef89681b3b125480d69d2704fc0d01809ee8eefae"
+    },
+    {
+      "path": "credentials/korid.json",
+      "bytes": 3672,
+      "sha256": "8343b579b44ddde10b7307b31b1c301b66e7dca4a787280b9cc630d79566f760"
+    },
+    {
+      "path": "credentials/korpassport/UBS_KorePassport_20261111_212212.json",
+      "bytes": 2362,
+      "sha256": "288a069c08ea8491176a7e4a2561fff2bd966cfbebd8d005ff2eb7e9de32184e"
+    },
+    {
+      "path": "credentials/lick/lick_key.json",
+      "bytes": 498,
+      "sha256": "0daeb145a8efd7f24ac659c566b72ffa3b16e50ad8fafb993824887b241e1b47"
+    },
+    {
+      "path": "credentials/mtls/ca/korenet-sandbox-issuing-ca.crt",
+      "bytes": 1931,
+      "sha256": "8d861503d99a6dced8eb53607fc0f38fc4db03890cf590ea31f11021015e08ee"
+    },
+    {
+      "path": "credentials/mtls/client/ubs_client.crt",
+      "bytes": 1643,
+      "sha256": "7095e93954e820c681ce452006894f5210f2ac65fdded4138de162fb3cd0dd8b"
+    },
+    {
+      "path": "credentials/mtls/client/ubs_client.key",
+      "bytes": 1704,
+      "sha256": "6849c411afa0d6ebd7db0571ce60276320e984e98aac33467e7888875c5ee503"
+    },
+    {
+      "path": "credentials/mtls/client/ubs_client.pfx",
+      "bytes": 4195,
+      "sha256": "553370b9b0bb306f48fca4a22bbb9f24fa906acad821d424a4709a81c62001e0"
+    },
+    {
+      "path": "credentials/mtls/client/ubs_client_chain.pem",
+      "bytes": 3574,
+      "sha256": "30fec2bef53a1539c425e3fb32bed051b179690b4f927a5c0735740d3b373f3d"
+    },
+    {
+      "path": "credentials/README.txt",
+      "bytes": 484,
+      "sha256": "226ae64ab6223d091f13121cff2ae9077dfa892ac7dffbd8d532c3e9ca28f5c8"
+    },
+    {
+      "path": "documents/00_START_HERE.pdf",
+      "bytes": 519765,
+      "sha256": "0e1f90b9f5538c239c44eaaaff17d82f40443c34fd18246c998d90a201a9ebb0"
+    },
+    {
+      "path": "documents/01_ONBOARDING_WIZARD.pdf",
+      "bytes": 533016,
+      "sha256": "3c622aab6626344a3775577ab1e6c4f295efa5d1a7fc0e6bc0b9ead8af904de0"
+    },
+    {
+      "path": "documents/02_TENANT_HANDBOOK.pdf",
+      "bytes": 518627,
+      "sha256": "60d8fffd817bf27755a3875ea7f406a808430b90a26a377822c323e95da45b3f"
+    },
+    {
+      "path": "documents/03_USETTLE_FOUNDING_MEMBERSHIP.pdf",
+      "bytes": 518952,
+      "sha256": "936c198fb86828b8d2c64c14cc9c95d809e5ba5655cb16ce166c0aba07b4c535"
+    },
+    {
+      "path": "documents/04_BANK_STACK_REALKORE_H2H.pdf",
+      "bytes": 518318,
+      "sha256": "6a9708de6fd331178dc7a30d329e5fc30ff9e175e6518d080634ebffe047d76e"
+    },
+    {
+      "path": "documents/05_H2H_CREDENTIAL_REQUIREMENTS.pdf",
+      "bytes": 518260,
+      "sha256": "4b02c5faaca4bd0527cf0c00035da6d5e7de67adc727d14fd1912be283d499ef"
+    },
+    {
+      "path": "documents/06_TECHNICAL_BIBLE.pdf",
+      "bytes": 518583,
+      "sha256": "f2fcc2a4f271805e90c7808e6f82c37c68800a95923cdb3eb166e11669033452"
+    },
+    {
+      "path": "documents/07_SECURITY_CREDENTIALS_MTLS_JWT_LICK.pdf",
+      "bytes": 518905,
+      "sha256": "8c90978eb28c8db108e3a7480bd86e6c47368612a0cabeb267e78384097caeba"
+    },
+    {
+      "path": "documents/08_TENANT_ORCHESTRATOR.pdf",
+      "bytes": 516788,
+      "sha256": "86392873c7eb68b3d93606c8422f00add123a348f7a8b47e8ab618073cd3ece7"
+    },
+    {
+      "path": "documents/09_TENANT_RUNBOOKS.pdf",
+      "bytes": 530561,
+      "sha256": "d65e940c4f4fcbcd69a720d161c90c39257300d120fd57880384f36b5e20d029"
+    },
+    {
+      "path": "documents/10_OPERATIONAL_PLAYBOOKS.pdf",
+      "bytes": 523414,
+      "sha256": "747fc56e53c551fd335207f1476fb2690a3e34e20dce567b831788bf2fee13e0"
+    },
+    {
+      "path": "documents/11_OPERATIONS_MANUAL.pdf",
+      "bytes": 518227,
+      "sha256": "bb0d3c1b17877507067c5ed711fa2c89d2abfa8298eb5c30bf5fdd854b96aca9"
+    },
+    {
+      "path": "documents/12_TOOLS_AND_OPERATOR_CONSOLE.pdf",
+      "bytes": 517004,
+      "sha256": "f3a5ab56097a3c36163581644cfd1d2824a89444d613763e54f1868b5323ecf3"
+    },
+    {
+      "path": "documents/13_APPROVAL_AND_HANDOVER_FORMS.pdf",
+      "bytes": 518735,
+      "sha256": "095facdcfd659d3b98638beeb800759a3a54e5382380996b9c4ccf49e0a8e4f6"
+    },
+    {
+      "path": "documents/14_EVIDENCE_AND_SOURCE_REGISTER.pdf",
+      "bytes": 518885,
+      "sha256": "6d8698e17aa832f7ffc66be7ce847a6e6f03865bc782773c65233a9c27fe611a"
+    },
+    {
+      "path": "documents/15_RELEASE_VALIDATION.pdf",
+      "bytes": 514157,
+      "sha256": "651c5af6e8b0166f3f667743161231311b8482b0523bebf6c87bb140eb77056a"
+    },
+    {
+      "path": "documents/16_KBOND_FOUNDING_SERIES.pdf",
+      "bytes": 517704,
+      "sha256": "99103627930d6617c55a60307b0f0d72dc8c5a365f31e27a0fc2bb704f6c5b1e"
+    },
+    {
+      "path": "kbond/kbond_certificate.json",
+      "bytes": 1664,
+      "sha256": "746abebc033fa37a68dfb7db2e41799476ed555356e8003f19b1a5e8555e448b"
+    },
+    {
+      "path": "kbond/kbond_series_source.json",
+      "bytes": 524,
+      "sha256": "1a1cc8212537139cdf0012959bf6f315d57cbd0798e0c188ccbc82bed86c966c"
+    },
+    {
+      "path": "onboarding/h2h-credential-capture.html",
+      "bytes": 6595,
+      "sha256": "41216779fd96fa526d8e3df5c7a3dc6e3a7c824a12b2022414a3a32163e1bf4f"
+    },
+    {
+      "path": "onboarding/ONBOARDING_LINKS.md",
+      "bytes": 1382,
+      "sha256": "55a27f293e8dbae471faf6f9fda144fcedb0109a680ef5d0df1ba9022cd4fd85"
+    },
+    {
+      "path": "rails/rails.production.yaml",
+      "bytes": 3905,
+      "sha256": "4dfff62fb61b0cd4cc4ca69e2d18d37b6d2f7b7cfc2a1e957c828250ffbec1a3"
+    },
+    {
+      "path": "rails/rails.sandbox.yaml",
+      "bytes": 3958,
+      "sha256": "dbed82cd3928af1bc150a6c677ab28fa1735f1837a690b0fdf5d099a7c446a69"
+    },
+    {
+      "path": "scripts/first_login.md",
+      "bytes": 1221,
+      "sha256": "403a5a80f178ea1066dd9e17ec809f1ae8198d910ee2bad14d9c76a72c651e7b"
+    },
+    {
+      "path": "scripts/h2h_check.ps1",
+      "bytes": 701,
+      "sha256": "777b2de468ea37f811d03debb1848a0214e84c9765af4ec1d78b5fc526c0ad27"
+    },
+    {
+      "path": "scripts/h2h_check.sh",
+      "bytes": 839,
+      "sha256": "d98dfeebe78f18f9f22d10ae6fc74434e0f00442742bdaf29444c3f65d99fe59"
+    },
+    {
+      "path": "scripts/mtls_probe.ps1",
+      "bytes": 682,
+      "sha256": "0a77609d5595de14f222e94e6c5e8e36ba4a878578fed023e72345a812374773"
+    },
+    {
+      "path": "scripts/mtls_probe.sh",
+      "bytes": 805,
+      "sha256": "fe2f45c3846dbe2b97d21a0d62401d32f69bdedfa549cf917eaa3fe6d165f82a"
+    },
+    {
+      "path": "templates/approval_register.csv",
+      "bytes": 661,
+      "sha256": "ab2b51829a45002c74d5e0d4ab265bcc0c4b10ea3b811e945ca1cb4929dccce9"
+    },
+    {
+      "path": "templates/credential_references.json",
+      "bytes": 2661,
+      "sha256": "e1f271d9531a2d7f00daa3b6ff6934a342cb824fe38304b62cdfab18822a0b74"
+    },
+    {
+      "path": "templates/h2h_intake.csv",
+      "bytes": 1233,
+      "sha256": "2232573b39f78fc3278f7e02eab418a657bbc8d5aea26e773338def1e0716d4c"
+    },
+    {
+      "path": "templates/onboarding_state.json",
+      "bytes": 703,
+      "sha256": "23b69f0844ee64830b6c55749d98f5401696704fddfd081e36f1fb50b0cc9c1c"
+    },
+    {
+      "path": "templates/source_register.json",
+      "bytes": 1808,
+      "sha256": "bf824d714c3520a06b4a8831c2d18d7264acbd1b63e555c27eb19d99d172f14c"
+    },
+    {
+      "path": "templates/tenant_request.json",
+      "bytes": 1312,
+      "sha256": "5d262df98994390a70d011f8c5f75e050273073eff962d29faa13e2c9a214d3a"
+    },
+    {
+      "path": "templates/trusted_topology.json",
+      "bytes": 2309,
+      "sha256": "50c2754910de8ece38b1113696eb976312f8328f4c43d5eb63c5c0e2752cc6ab"
+    },
+    {
+      "path": "tenant/tenant.dry-run.parameters.json",
+      "bytes": 328,
+      "sha256": "da76914449128d58968272af9bc96d5b478ae4b9fa2aa3be485ec408e1ebbbff"
+    },
+    {
+      "path": "tenant/tenant.execute.parameters.json",
+      "bytes": 327,
+      "sha256": "2440b4845c8decd1f29250eab2059355c87d3905181ab31a128aeb2ee4ac7ceb"
+    },
+    {
+      "path": "tooling/requirements.txt",
+      "bytes": 29,
+      "sha256": "85a5040f52edd6c8bca91f1bd50c5d4e34b34d56ca0d519c2006093d15a100b8"
+    },
+    {
+      "path": "tooling/test_ubs.py",
+      "bytes": 8251,
+      "sha256": "ae0994b01ac4c97c8068b14281315cc4a639fafd670d8d566566c122002a7e5a"
+    },
+    {
+      "path": "tooling/ubs_console.py",
+      "bytes": 12093,
+      "sha256": "970a4d4eb848ea49aa604507ad9058a0a0edcdf5da4d8baaa5ca430d8fa9794e"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 2479,
+      "sha256": "f90484749b5e3c4b6ff91a9eff91daa0b02f77a6b6fc6da3ef71285392669693"
+    }
+  ]
+}

@@ -45,7 +45,12 @@ print("Password reset successful!")
 # Connect to postgres database to list all databases
 print("\nConnecting to list databases...")
 host = "korenetprog.postgres.database.azure.com"
-username = "bryanadmin"
+username = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not username:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
 
 try:
     conn = psycopg2.connect(

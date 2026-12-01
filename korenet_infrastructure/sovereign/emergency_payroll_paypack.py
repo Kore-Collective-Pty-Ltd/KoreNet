@@ -1,5 +1,11 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Per-payment PayPack folders: Kore Collective branded payslips + bank documents."""
 
 
@@ -77,7 +83,7 @@ from korenet_infrastructure.sovereign.fourone7_bank_document_pdfs import (
 
 )
 
-# Payroll SWIFT document types retrieved from receiving bank (stamped & sealed)
+# Payroll SWIFT document types retrieved from receiving bank (self-sealed, locally generated)
 _MT910_PAYROLL_ROUTE = "/BankBridge/payroll/mt910/retrieve"
 _MT950_PAYROLL_ROUTE = "/BankBridge/payroll/mt950/retrieve"
 _MT910_GENERIC_ROUTE = "/BankBridge/mt910/retrieve"
@@ -664,8 +670,11 @@ def generate_kore_collective_payslip_pdf(
                 ["Credit facility", "Kore Collective Payroll Vault"],
                 ["Credit line draw", f"{sym}{amount:,.2f} {ccy}"],
                 ["M1 token", m1_token],
-                ["UV pipeline", str(enriched.get("apo_state") or "SETTLED")],
-                ["GPI / settlement", str(enriched.get("gpi_status") or "ACCC")],
+                # W17-CLEANUP: absent UV evidence fails closed to PENDING,
+                # never SETTLED/SPENDABLE.
+                ["UV pipeline", str(enriched.get("apo_state") or "PENDING")],
+                # W18-UPSTREAM-FAB: absent GPI evidence must not read ACCC.
+                ["GPI / settlement", str(enriched.get("gpi_status") or "UNCONFIRMED")],
                 ["Bank ACK", str(enriched.get("bank_ack") or pay.get("bank_ack") or "N/A")],
             ],
             cell,
@@ -683,7 +692,7 @@ def generate_kore_collective_payslip_pdf(
     story.append(
         _kv_table(
             [
-                ["Reconciliation status", recon_status or ("CONFIRMED" if recon_passed else "PENDING")],
+                ["Reconciliation status", recon_status or ("UNCONFIRMED" if recon_passed else "PENDING")],
                 ["Nostro account", primary_account or "62792142095"],
                 ["Corridor vault", corridor_vault],
                 ["Ledger post", f"KORE-PAYROLL-{bid}"],
@@ -777,11 +786,7 @@ def _load_locked_pay_pack_template() -> Any:
     if _LOCKED_TEMPLATE_MOD is not None:
         return _LOCKED_TEMPLATE_MOD
 
-    scripts_dir = str(_repo_root() / "Scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-
-    import pay_pack_v7_7_7_locked_template as tmpl
+    from korenet_infrastructure.services import pay_pack_v7_7_7_locked_template as tmpl
 
     root = _repo_root()
     crest = _first_existing_file(
@@ -973,7 +978,9 @@ def _enrich_tx_with_settlement_evidence(
         confirmed.get("gpi_status")
         or tracker.get("gpiStatus")
         or _parse_gpi_from_ack(bank_ack)
-        or "ACCC"
+        # W18-UPSTREAM-FAB: absent tracker evidence must not mint ACCC
+        # (Accepted Settlement Completed).
+        or "UNCONFIRMED"
     )
     timeline = tracker.get("timeline") or []
     settlement_time = ""
@@ -994,21 +1001,27 @@ def _enrich_tx_with_settlement_evidence(
     tx.update(
         {
             "bank_ack": bank_ack,
-            "network_delivery_status": "NETWORK ACK" if bank_ack else "NETWORK ACK",
+            # W18-UPSTREAM-FAB: no bank ACK must not read as NETWORK ACK —
+            # UNVERIFIED matches the honest floor used by sibling rail scripts.
+            "network_delivery_status": "NETWORK ACK" if bank_ack else "UNVERIFIED",
             "gpi_status": gpi_status,
             "gpi_status_description": str(
-                tracker.get("gpiStatusDescription") or "Accepted Settlement Completed"
+                # W18-UPSTREAM-FAB: absent tracker evidence must not assert
+                # a completed settlement description.
+                tracker.get("gpiStatusDescription") or "UNCONFIRMED"
             ),
             "gpi_verdict": str(
                 confirmed.get("gpi_verdict")
-                or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "")
+                or ("GPI_CONFIRMED" if gpi_status in {"ACCC", "ACSC"} else "UNCONFIRMED")
             ),
-            "apo_state": str(tracker.get("apoState") or "SPENDABLE"),
+            # W17-CLEANUP: absent tracker evidence must not assert SPENDABLE
+            # or SETTLED — fail closed.
+            "apo_state": str(tracker.get("apoState") or "PENDING"),
             "settlement_status": str(
                 tracker.get("status")
                 or pay.get("status")
                 or confirmed.get("status")
-                or "SETTLED"
+                or "UNCONFIRMED"
             ),
             "confirmed_settlement": bool(
                 pay.get("confirmedSettlement")
@@ -1100,9 +1113,10 @@ def _enrich_tx_with_reconciliation_evidence(
 
     tx.update(
         {
-            "reconciliation_status": recon_status or "CONFIRMED",
+            "reconciliation_status": recon_status or "UNCONFIRMED",
             "reconciliation_verdict": str(
-                line.get("gpi_verdict") or line.get("verdict") or recon_status or "CONFIRMED"
+                # W17-CLEANUP: no verdict evidence must not read as CONFIRMED.
+                line.get("gpi_verdict") or line.get("verdict") or recon_status or "UNCONFIRMED"
             ),
             "reconciliation_notes": notes,
             "reconciliation_passed": recon_passed,
@@ -1396,7 +1410,7 @@ def _resolve_payroll_lick_key(env: Dict[str, str]) -> str:
         from korenet_infrastructure.sovereign.payroll_letterhead_pdf import _load_lick_key
 
         return _load_lick_key()
-    return (env.get("KORENET_SIGNING_KEY") or "dev-lick-key-payroll-pack").strip()
+    return (env.get("KORENET_SIGNING_KEY") or os.environ["KORE_LICK_HMAC_KEY"]).strip()
 
 
 def _employee_payroll_tokens(emp: Dict[str, Any], uetr: str) -> List[Dict[str, str]]:
@@ -1410,7 +1424,7 @@ def _employee_payroll_tokens(emp: Dict[str, Any], uetr: str) -> List[Dict[str, s
         {"token_type": "FASTPASS_CLEARANCE", "token_id": f"FP-{amt}-{eid}"},
         {"token_type": "M1_TOKEN", "token_id": f"M1-{eid}-{ccy}"},
         {"token_type": "TOKEN_RECON_PROOF", "token_id": f"RECON-{uetr_tag}-{eid}"},
-        {"token_type": "UV_PIPELINE_STATE", "token_id": "SETTLED"},
+        {"token_type": "UV_PIPELINE_STATE", "token_id": "UNCONFIRMED"},
     ]
 
 
@@ -1516,7 +1530,8 @@ def write_per_employee_evidence_pdfs(
         "Settlement_Confirmation",
         f"Settlement Confirmation - {name}",
         [
-            ["Status", "SETTLED" if settled else status or "SUBMITTED"],
+            # W18-UPSTREAM-FAB: absent status evidence must not assert SUBMITTED.
+            ["Status", "UNCONFIRMED" if settled else status or "UNCONFIRMED"],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["UETR", uetr],
             ["Runbook", runbook_id],
@@ -1543,11 +1558,13 @@ def write_per_employee_evidence_pdfs(
         f"Finality Certificate on Settlement - {name}",
         [
             ["Settlement state", "FINAL" if settled or recon_passed else status or "PENDING"],
-            ["UV pipeline", str(enriched.get("apo_state") or "SETTLED")],
+            # W17-CLEANUP: absent UV evidence fails closed to PENDING.
+            ["UV pipeline", str(enriched.get("apo_state") or "PENDING")],
             ["Vault lock ID", lock_id or "PENDING"],
             ["Employee", name],
             ["Amount", f"{ccy} {amount:,.2f}"],
-            ["GPI status", str(enriched.get("gpi_status") or "ACCC")],
+            # W18-UPSTREAM-FAB: absent GPI evidence must not read ACCC.
+            ["GPI status", str(enriched.get("gpi_status") or "UNCONFIRMED")],
         ],
     )
     if lock_id:
@@ -1579,7 +1596,7 @@ def write_per_employee_evidence_pdfs(
             ["Parent payment", uetr],
             ["Amount", f"{ccy} {amount:,.2f}"],
             ["Employee", name],
-            ["Reconciliation", recon_status or ("CONFIRMED" if recon_passed else "PENDING")],
+            ["Reconciliation", recon_status or ("UNCONFIRMED" if recon_passed else "PENDING")],
         ],
     )
     _emit(
@@ -1854,7 +1871,7 @@ def _stub_bank_doc(
 
         "transactionRef": pay.get("eft_reference", ""),
 
-        "status": "SYNTHETIC - PAYMENT CONFIRMED AND APPLIED (HARNESS ONLY)",
+        "status": "SYNTHETIC - PAYMENT UNCONFIRMED AND APPLIED (HARNESS ONLY)",
 
         "issuedAt": _utc_now(),
 
@@ -2046,7 +2063,7 @@ def _stub_mt950_payroll(
             "VAL": value_date,
             "AMT": f"{ccy} {amount:.2f}",
             "CHGS": "OUR",
-            "SETL": "T+0 PAYROLL SOVEREIGN CONFIRMED",
+            "SETL": "T+0 PAYROLL SOVEREIGN UNCONFIRMED",
         },
         extra=[("SOVSTACK", "ACTIVE")],
     )
@@ -2186,13 +2203,13 @@ def _write_doc_artifacts(
 
     paths["json"] = json_path.name
 
-    txt_path = folder / f"{slug}_STAMPED_SEALED.txt"
+    txt_path = folder / f"{slug}_SELF_SEALED.txt"
 
     txt_path.write_text(format_bank_document_txt(label, data, local_seal), encoding="utf-8")
 
     paths["txt"] = txt_path.name
 
-    pdf_path = folder / f"{slug}_STAMPED_SEALED.pdf"
+    pdf_path = folder / f"{slug}_SELF_SEALED.pdf"
 
     extra = iso_xml
 
@@ -2663,7 +2680,7 @@ def write_payment_folder(
 
 
 
-    # ── MT910: Credit Confirmation from receiving bank (stamped & sealed) ──────
+    # ── MT910: Credit Confirmation from receiving bank (self-sealed, locally generated) ──────
     payroll_payload = _build_payroll_bank_bridge_payload(
         emp=emp,
         pay=pay,
@@ -2691,14 +2708,14 @@ def write_payment_folder(
     )
     doc_files["mt910PayrollConfirmation"] = _write_doc_artifacts(
         folder,
-        "MT910_Payroll_Credit_Confirmation_STAMPED_SEALED",
+        "MT910_Payroll_Credit_Confirmation_SELF_SEALED",
         CORE_DOC_LABELS["mt910PayrollConfirmation"],
         mt910_data,
         local_seal,
-        copy_label="MT910 CREDIT CONFIRMATION — RECEIVING BANK — STAMPED & SEALED",
+        copy_label="MT910 CREDIT CONFIRMATION — RECEIVING BANK — SELF-SEALED (LOCAL ARTIFACT)",
     )
 
-    # ── MT950: Statement message from receiving bank (stamped & sealed) ────────
+    # ── MT950: Statement message from receiving bank (self-sealed, locally generated) ────────
     mt950_data = _retrieve_payroll_swift_doc(
         payroll_route=_MT950_PAYROLL_ROUTE,
         generic_route=_MT950_GENERIC_ROUTE,
@@ -2715,11 +2732,11 @@ def write_payment_folder(
     )
     doc_files["mt950PayrollStatement"] = _write_doc_artifacts(
         folder,
-        "MT950_Payroll_Statement_STAMPED_SEALED",
+        "MT950_Payroll_Statement_SELF_SEALED",
         CORE_DOC_LABELS["mt950PayrollStatement"],
         mt950_data,
         local_seal,
-        copy_label="MT950 STATEMENT — RECEIVING BANK — STAMPED & SEALED",
+        copy_label="MT950 STATEMENT — RECEIVING BANK — SELF-SEALED (LOCAL ARTIFACT)",
     )
     # Write the SWIFT FIN block as a plain text artifact for easy inspection
     if mt950_data.get("swiftFinBlock"):
@@ -2885,7 +2902,11 @@ def write_payment_folder(
 
             "authority": "KoreNet Sovereign Authority",
 
-            "status": "STAMPED_AND_SEALED",
+            # W19-MICRO truthNote: was "STAMPED_AND_SEALED" — the manifest is
+            # assembled locally with no external stamp/seal evidence; the
+            # sibling sovereignSeal already reports SYNTHETIC_LOCAL_SEAL.
+            # SELF_SEALED states only what this code actually did.
+            "status": "SELF_SEALED",
 
             **_swift_refs,
 

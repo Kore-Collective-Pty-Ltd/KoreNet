@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """RB-ONE-KORE-BLUEPRINT-VALIDATE-001 — ONE KORE blueprint integrity + no-stub validator.
 
 READ + PUBLISH ONLY. This runbook evaluates the ONE KORE sovereign blueprint for
@@ -530,7 +537,7 @@ def main() -> int:
         "runbookId": context.runbook_id,
         "correlationId": context.correlation_id,
         "timestamp": utc_now_iso(),
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "mode": mode,
         "movesMoney": False,
         "deploys": False,

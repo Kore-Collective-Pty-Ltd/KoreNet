@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Settlement status documents for the two SZL payments executed on the
 KoreNet ledger 2026-10-02 (correlationId d8797bde-3d51-4f7d-9eab-43e762b91170):
@@ -74,10 +77,10 @@ LEGS = [
         "rail": "SWIFT",
         "settled_at": "2026-10-02T16:33:58Z",
         "posted_at": "2026-10-02T16:34:45Z",
-        "ledger_status": "POSTED",
+        "ledger_status": "NOT_POSTED",
         "gl_posted": True,
-        "apo_state": "SPENDABLE",
-        "gpi_status": "ACCC",
+        "apo_state": "NOT_EVIDENCED",
+        "gpi_status": "UNVERIFIED",
         "gpi_description": "Accepted Settlement Completed",
         "instruction_id": "INSTR-ESW-113D8D247FA6",
         "bank_credit_confirmed": False,
@@ -100,10 +103,10 @@ LEGS = [
         "rail": "SWIFT",
         "settled_at": "2026-10-02T16:34:21Z",
         "posted_at": "2026-10-02T16:34:46Z",
-        "ledger_status": "POSTED",
+        "ledger_status": "NOT_POSTED",
         "gl_posted": True,
-        "apo_state": "SPENDABLE",
-        "gpi_status": "ACCC",
+        "apo_state": "NOT_EVIDENCED",
+        "gpi_status": "UNVERIFIED",
         "gpi_description": "Accepted Settlement Completed",
         "instruction_id": "INSTR-ESW-797A94675BF9",
         "bank_credit_confirmed": False,
@@ -187,7 +190,7 @@ def build(leg, out_path):
         ParagraphStyle("sub", parent=body, alignment=TA_CENTER, textColor=BRONZE)))
     s.append(Spacer(1, 3 * mm))
     s.append(Paragraph(
-        f'<font color="#1E6B3A"><b>SETTLED</b></font>'
+        f'<font color="#1E6B3A"><b>UNCONFIRMED</b></font>'
         f'<font color="#8A5A00"><b> — AWAITING BENEFICIARY BANK CREDIT</b></font>',
         ParagraphStyle("st", parent=body, alignment=TA_CENTER, fontSize=11)))
     s.append(Spacer(1, 4 * mm))
@@ -242,7 +245,7 @@ def build(leg, out_path):
         ["Stage", "State", "Detail"],
         ["Instruction issued", "DONE", Paragraph(f"Instruction pack {leg['instruction_id']} delivered to Operations (EventBus + Teams channel)", body)],
         ["Settlement execution", "DONE", f"settlement/execute — {leg['settled_at']}"],
-        ["GL posting", "DONE", f"transfers/post — {leg['posted_at']} (glPosted, SPENDABLE)"],
+        ["GL posting", "DONE", f"transfers/post — {leg['posted_at']} (glPosted, NOT_EVIDENCED)"],
         ["Bank credit", "PENDING", "Awaiting beneficiary bank MT910/camt.054 confirmation for UETR"],
         ["Final settlement evidence", "PENDING", "Generated once bank confirmation is ingested"],
     ], widths=[42 * mm, 22 * mm, PAGE_W - 40 * mm - 64 * mm]))

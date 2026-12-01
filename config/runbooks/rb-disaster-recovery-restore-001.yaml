@@ -13,10 +13,12 @@
 
 runbookId: RB-DISASTER-RECOVERY-RESTORE-001
 title: Sovereign Stack Disaster Recovery and Point-in-Time Restore
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 purpose: >-
   Recover the KoreNet sovereign stack after data loss, region failure, or

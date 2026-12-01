@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreOne Global Black Series World Elite Visa Infinity Card Issuance
 --------------------------------------------------------------------
@@ -227,7 +230,7 @@ def generate_lick_signature(payload: str, variant: str = "any") -> tuple:
     """Generate LICK signature for authentication"""
     timestamp = datetime.now(timezone.utc).isoformat()
     try:
-        key = os.getenv("LICK_HMAC_KEY", "koreone-global-black-visa-infinity-hmac-key")
+        key = os.environ["LICK_HMAC_KEY"]
         message = f"{payload}:{timestamp}:{variant}"
         signature = hmac.new(key.encode(), message.encode(), hashlib.sha256).hexdigest()
         return signature, timestamp
@@ -781,7 +784,7 @@ def main():
     logger.info("=" * 80)
 
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "session_id": session_id,
         "output_dir": output_dir,
         "pdf_path": pdf_path,

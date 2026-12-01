@@ -49,7 +49,7 @@ namespace KoreNet.API.Controllers
             string operation,
             CancellationToken ct)
         {
-            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct))
+            if (await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct))
                 return null;
 
             _logger.LogWarning(
@@ -107,21 +107,23 @@ namespace KoreNet.API.Controllers
                     Uetr = uetr,
                     Description = $"GFO777 Transfer to {beneficiaryName}",
                     CreatedAt = DateTime.UtcNow,
-                    SettledAt = DateTime.UtcNow,
-                    PostedAt = DateTime.UtcNow,
+                    SettledAt = null,
+                    PostedAt = null,
                     Metadata = JsonSerializer.Serialize(new
                     {
                         koreId,
                         settlementRail,
                         senderAccount,
                         senderName,
-                        apoState = "SPENDABLE",
+                        // Recorded pre-confirmation metadata: spendability is not
+                        // evidenced until a bank-originated confirmation is captured.
+                        apoState = "UNVERIFIED",
                         gfoSession = Request.Headers["X-GFO-Session"].FirstOrDefault() ?? "GFO-777",
                         executedAt = DateTime.UtcNow.ToString("O")
                     })
                 };
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", success = false, glPosted = false });
                 txn.GlPosted = confirmedByBank;
@@ -147,7 +149,9 @@ namespace KoreNet.API.Controllers
                     settlementRail,
                     status = "POSTED",
                     glPosted = txn.GlPosted,
-                    apoState = "SPENDABLE",
+                    bankConfirmationCaptured = confirmedByBank,
+                    evidenceClass = "BANK_CONFIRMATION",
+                    apoState = "POSTED",
                     settledAt = txn.SettledAt?.ToString("O"),
                     postedAt = txn.PostedAt?.ToString("O"),
                     timestamp = DateTime.UtcNow.ToString("O")
@@ -180,6 +184,12 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found", uetr, koreId, trn });
 
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
+                // Spendable is only claimable on bank-originated evidence (inward
+                // confirmation for this UETR) AND a recorded settlement timestamp.
+                // The internal GlPosted flag alone never promotes to SPENDABLE.
+                var spendable = bankConfirmed && txn.SettledAt.HasValue;
+
                 return Ok(new
                 {
                     transactionId = txn.Id.ToString(),
@@ -193,7 +203,9 @@ namespace KoreNet.API.Controllers
                     bankSwift = txn.BankSwift,
                     status = txn.Status,
                     glPosted = txn.GlPosted,
-                    apoState = txn.GlPosted ? "SPENDABLE" : "VISIBLE",
+                    bankConfirmationCaptured = bankConfirmed,
+                    evidenceClass = bankConfirmed ? "BANK_CONFIRMATION" : "NONE",
+                    apoState = spendable ? "SPENDABLE" : (txn.GlPosted ? "POSTED_UNVERIFIED" : "VISIBLE"),
                     settledAt = txn.SettledAt?.ToString("O"),
                     postedAt = txn.PostedAt?.ToString("O"),
                     createdAt = txn.CreatedAt.ToString("O")
@@ -254,7 +266,7 @@ namespace KoreNet.API.Controllers
                     return BadRequest(new { error = "Settlement already posted to GL", settlementId = txn.Id, glPosted = txn.GlPosted });
                 }
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -322,7 +334,7 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
-                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, ct);
+                var confirmedByBank = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
                 if (!confirmedByBank)
                     return StatusCode(409, new { error = "BANK_CONFIRMATION_REQUIRED", settlementId = txn.Id, glPosted = false });
 
@@ -332,12 +344,18 @@ namespace KoreNet.API.Controllers
                 if (!txn.PostedAt.HasValue) txn.PostedAt = DateTime.UtcNow;
                 await _dbContext.SaveChangesAsync(ct);
 
+                // The SETTLED status and creditedAt are only reported because a
+                // bank-originated confirmation (MT910 / camt.054 / gpi) was captured
+                // for this UETR — that is the beneficiary-credit evidence class.
+                // No internal flag or caller assertion produced this outcome.
                 return Ok(new
                 {
                     success = true,
                     uetr,
                     koreId = txn.PaymentId,
                     status = "SETTLED",
+                    evidenceClass = "BANK_CONFIRMATION",
+                    beneficiaryCreditEvidence = "inward_confirmations",
                     apoState = "SPENDABLE",
                     settledAt = txn.SettledAt?.ToString("O"),
                     creditedAt = DateTime.UtcNow.ToString("O")
@@ -366,25 +384,32 @@ namespace KoreNet.API.Controllers
                 if (txn == null)
                     return NotFound(new { error = "Transaction not found" });
 
+                var bankConfirmed = await _bankConfirmations.HasConfirmationAsync(txn.Uetr, txn.Amount, txn.Currency, ct);
+
                 return Ok(new
                 {
                     uetr = txn.Uetr,
                     trn = txn.SettlementReference,
                     koreId = txn.PaymentId,
                     status = txn.Status,
-                    gpiStatus = txn.SettledAt.HasValue ? "ACCC" : "ACSP",
-                    gpiStatusDescription = txn.SettledAt.HasValue ? "Accepted Settlement Completed" : "Accepted Settlement in Process",
+                    gpiStatus = bankConfirmed && txn.SettledAt.HasValue ? "ACCC" : null,
+                    gpiStatusDescription = bankConfirmed && txn.SettledAt.HasValue
+                        ? "Accepted Settlement Completed"
+                        : "No bank-originated gpi evidence captured for this UETR",
+                    bankEvidenceStatus = bankConfirmed ? "BANK_CONFIRMATION_CAPTURED" : "AWAITING_BANK_CONFIRMATION",
                     amount = txn.Amount,
                     currency = txn.Currency,
                     beneficiaryName = txn.CustomerName,
                     beneficiaryAccount = txn.AccountNumber,
-                    apoState = txn.GlPosted ? "SPENDABLE" : "VISIBLE",
+                    apoState = bankConfirmed && txn.SettledAt.HasValue
+                        ? "SPENDABLE"
+                        : (txn.GlPosted ? "POSTED_UNVERIFIED" : "VISIBLE"),
                     timeline = new[]
                     {
                         new { stage = "INITIATED", at = txn.CreatedAt.ToString("O"), status = "COMPLETE" },
                         new { stage = "POSTED", at = (txn.PostedAt ?? txn.CreatedAt).ToString("O"), status = txn.GlPosted ? "COMPLETE" : "PENDING" },
-                        new { stage = "SETTLED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" },
-                        new { stage = "CREDITED", at = (txn.SettledAt ?? DateTime.UtcNow).ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" }
+                        new { stage = "SETTLED", at = txn.SettledAt?.ToString("O"), status = txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" },
+                        new { stage = "CREDITED", at = txn.SettledAt?.ToString("O"), status = bankConfirmed && txn.SettledAt.HasValue ? "COMPLETE" : "PENDING" }
                     }
                 });
             }

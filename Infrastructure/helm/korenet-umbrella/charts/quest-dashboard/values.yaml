@@ -2,14 +2,13 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/quest-dashboard
   pullPolicy: Always
-  tag: "3.0.0"
+  tag: "817f4a243a"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
   create: true
-  annotations:
-    azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
+  annotations: {}
   name: ''
 podAnnotations: {}
 podSecurityContext:
