@@ -1,22 +1,22 @@
-"""Standard Bank sovereign edge — transparent egress relay (FastAPI).
+"""Standard Bank sovereign edge ? transparent egress relay (FastAPI).
 
 Exists for exactly one reason: Standard Bank's edge admits traffic only from the
 allowlisted KoreNet topology egress (the banks-cluster southafricanorth source
 IP documented in the 2026-11-08 H2H enablement pack). KoreNet.API runs in the
-main cluster, whose egress the bank does not know — so bank-bound calls are
+main cluster, whose egress the bank does not know ? so bank-bound calls are
 posted here and this relay forwards them byte-for-byte with the trusted egress
 identity.
 
-DOCTRINE — conduit, never a simulator (mirrors services/fnb-edge):
+DOCTRINE ? conduit, never a simulator (mirrors services/fnb-edge):
   * never fabricates a response: anything it returns came from the bank or is
     an explicit transport error
   * never retries a received response; never retries payment traffic at all
-  * asserts no evidence semantics — upstream answers are bank-side transport
+  * asserts no evidence semantics ? upstream answers are bank-side transport
     attestations at most; evidence classification happens downstream
   * money-movement authorisation is upstream (gated runbook); the edge only
     carries an already-authorised call
 
-Ingress discipline: every forwarded request must carry X-KoreNet-AP-Number —
+Ingress discipline: every forwarded request must carry X-KoreNet-AP-Number ?
 the topology identity header KoreNet.API attaches to every bank-bound call.
 Requests without it are refused before any upstream contact. This is not a
 general-purpose open proxy and must never become one.
@@ -37,7 +37,7 @@ VERSION = "1.0.0"
 SERVICE = "sb-edge"
 
 # The only upstream this relay will ever talk to. Hardcoded deliberately:
-# the bank hostname comes from the bank, not from caller input — a caller
+# the bank hostname comes from the bank, not from caller input ? a caller
 # choosing the upstream would make this an open proxy.
 UPSTREAM_BASE = os.environ.get(
     "SB_EDGE_UPSTREAM_BASE", "https://openbanking.standardbank.co.za"
@@ -66,7 +66,7 @@ async def health() -> dict:
 @app.get("/readyz")
 async def readyz() -> dict:
     # Conduit readiness: process is up. Credential absence must never take the
-    # module offline — failures are reported at the request boundary (200 here).
+    # module offline ? failures are reported at the request boundary (200 here).
     return {"status": "ready", "service": SERVICE, "at": _utcnow()}
 
 
@@ -78,7 +78,7 @@ async def relay(path: str, request: Request) -> Response:
         return JSONResponse(
             status_code=403,
             content={
-                "error": "refused — X-KoreNet-AP-Number topology identity header absent; "
+                "error": "refused ? X-KoreNet-AP-Number topology identity header absent; "
                          "this relay carries KoreNet.API bank-bound calls only",
                 "correlationId": correlation_id,
                 "upstreamContacted": False,
