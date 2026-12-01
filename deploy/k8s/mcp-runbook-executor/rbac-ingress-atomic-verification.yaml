@@ -4,7 +4,7 @@ metadata:
   name: ingress-atomic-verification
   namespace: ingress-nginx
   annotations:
-    korenet.cloud/review-status: proposal-not-applied
+    korenet.cloud/artifact-status: source-only-not-applied
     korenet.cloud/purpose: fixed-target-ingress-atomic-rollout-verification
 rules:
   - apiGroups: [apps]
@@ -23,7 +23,7 @@ metadata:
   name: ingress-atomic-verification
   namespace: ingress-nginx
   annotations:
-    korenet.cloud/review-status: proposal-not-applied
+    korenet.cloud/artifact-status: source-only-not-applied
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
