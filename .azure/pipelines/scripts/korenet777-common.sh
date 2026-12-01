@@ -10,9 +10,15 @@ mkdir -p "${RECEIPTS_DIR}"
 
 connect_aks() {
   # RBAC user credentials (the WIF service connection is not cluster-admin;
-  # --admin is a valueless flag, never pass false to it). If RBAC denies access,
-  # grant the service connection principal Azure Kubernetes Service Cluster User Role.
+  # --admin is a valueless flag, never pass false to it). The cluster is
+  # AAD-managed, so kubectl needs kubelogin: install it and convert the
+  # kubeconfig to the azurecli token flow (AzureCLI@2 already did az login).
+  if ! command -v kubelogin >/dev/null 2>&1; then
+    az aks install-cli --only-show-errors >/dev/null 2>&1 || true
+  fi
+  export PATH="${PATH}:${HOME}/.azure/bin:/usr/local/bin"
   az aks get-credentials --resource-group "${AKS_RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing >/dev/null
+  kubelogin convert-kubeconfig -l azurecli
   kubectl config current-context
 }
 
