@@ -14,6 +14,7 @@ import sys
 
 AGENTS = pathlib.Path(".github/agents")
 GOVERNANCE_MARKER = "korenet:governance:v777"
+HUMAN_AUTHORITY_MARKER = "korenet:human-authority:v1"
 # `auto` = gateway selects per request (Fable 5.1 -> Opus 5.5 -> model-router ->
 # gpt-6-astra). Concrete names are still allowed as an explicit per-agent pin.
 ALLOWED_MODELS = {
@@ -130,6 +131,14 @@ def main() -> int:
             )
         elif marker_count > 1:
             failures.append(f"{name}: governance block duplicated {marker_count} times")
+
+        human_count = text.count(HUMAN_AUTHORITY_MARKER)
+        if human_count == 0:
+            failures.append(
+                f"{name}: human-authority block missing (run propagate_agent_governance.py)"
+            )
+        elif human_count > 1:
+            failures.append(f"{name}: human-authority block duplicated {human_count} times")
 
         model = re.search(r"^model:\s*(\S+)", fm.group(1), re.M)
         if not model:
