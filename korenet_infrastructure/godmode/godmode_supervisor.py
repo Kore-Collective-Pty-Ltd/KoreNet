@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Godmode Autonomous Master Supervisor
 =====================================
@@ -496,7 +501,7 @@ class GodmodeSupervisor:
             "utf-8"
         )
         summary = {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "phase_count": len(report.get("phases") or []),
             "mode": report.get("mode"),
             "report_sha256": hashlib.sha256(canonical).hexdigest(),
@@ -609,7 +614,7 @@ class GodmodeSupervisor:
                     "finished_at": rt.finished_at,
                     "result": rt.result or {},
                     "error": rt.error,
-                    "status": "FAILED" if rt.error else "COMPLETED",
+                    "status": "FAILED" if rt.error else "NOT_EVIDENCED",
                 }
             )
 
@@ -636,7 +641,7 @@ class GodmodeSupervisor:
             )
 
         logger.info(
-            "Godmode supervisor COMPLETED (id=%s, daemons=%d, lick=%s)",
+            "Godmode supervisor NOT_EVIDENCED (id=%s, daemons=%d, lick=%s)",
             self._supervisor_id,
             len(daemon_payload),
             report.lick_signature[:16],

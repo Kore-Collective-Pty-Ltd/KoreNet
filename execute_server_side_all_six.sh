@@ -33,7 +33,7 @@ total=${#TRANSFERS[@]}
 
 for transfer_name in "${!TRANSFERS[@]}"; do
     IFS='|' read -r amount currency uetr beneficiary swift <<< "${TRANSFERS[$transfer_name]}"
-
+    
     echo "────────────────────────────────────────────────────────────────────────────────────────────"
     echo "Transfer $counter/$total: $transfer_name"
     echo "────────────────────────────────────────────────────────────────────────────────────────────"
@@ -42,7 +42,7 @@ for transfer_name in "${!TRANSFERS[@]}"; do
     echo "SWIFT: $swift"
     echo "UETR: $uetr"
     echo ""
-
+    
     # Create execution script
     cat > /tmp/execute_${transfer_name}.sh << EXEC_EOF
 #!/bin/sh
@@ -65,18 +65,18 @@ curl -X POST http://localhost:8080/api/transfer/vault-to-vault \\
   }' 2>&1
 
 EXEC_EOF
-
+    
     # Copy script to pod
     kubectl cp /tmp/execute_${transfer_name}.sh korenet/$API_POD:/tmp/execute_${transfer_name}.sh 2>&1 | grep -v "tar:"
-
+    
     # Execute
     echo "Executing server-side..."
     kubectl exec -n korenet $API_POD -- sh /tmp/execute_${transfer_name}.sh 2>&1 | head -20
-
+    
     echo ""
     echo "✅ Transfer $counter/$total executed"
     echo ""
-
+    
     counter=$((counter + 1))
     sleep 2
 done
@@ -84,3 +84,4 @@ done
 echo "================================================================================================"
 echo "✅ ALL 6 TRANSFERS EXECUTED SERVER-SIDE"
 echo "================================================================================================"
+

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the full korenet-secrets for STAGING and apply it.
 
-Real staging endpoints (SB / Azure SQL / Storage / Redis) are read from the
+Real staging endpoints (SB / Postgres / Storage / Redis) are read from the
 existing staging secrets; everything else is a generated NON-PROD placeholder so
 the korenet-api monolith clears CreateContainerConfigError. Backing services are
-Azure-managed only; there is no in-cluster RabbitMQ, SQL or Redis.
+Azure-managed only; there is no in-cluster RabbitMQ, Postgres or Redis.
 """
 
 import base64
@@ -39,12 +39,7 @@ def rand(n=32):
 
 
 # --- pull the real endpoints we already provisioned ---
-
-sql = (
-    get_secret_value("korenet-sql-connection", "KORENET_SQL_CONNECTION_STRING")
-    or get_secret_value("korenet-secrets", "KORENET_SQL_CONNECTION_STRING")
-    or ""
-)
+pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
 sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING") or ""
 storage = (
     get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
@@ -58,7 +53,9 @@ if ".redis.cache.windows.net" not in redis_cs:
 redis_pw = ""
 if "password=" in redis_cs:
     redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
-
+pg_pw = ""
+if "Password=" in pg:
+    pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
 
 lick = rand(32)
 jwt = rand(48)
@@ -66,41 +63,26 @@ jwt = rand(48)
 # --- categorised key -> value map (all 87+ referenced keys) ---
 values = {}
 
-# DB connection strings — Azure SQL (KoreNetProd-style) is the only
-# authority. All connection keys take the SQL string.
-sql_db_keys = [
+# DB connection strings -> real staging Postgres
+db_keys = [
     "ConnectionStrings__DefaultConnection",
-    "ConnectionStrings__FabricDb",
     "ConnectionStrings__GenesisDb",
-    "ConnectionStrings__KoreNetDb",
-    "ConnectionStrings__KoreId",
     "ConnectionStrings__LedgerFinalityDb",
     "ConnectionStrings__ReadinessDb",
     "ConnectionStrings__SentinelDb",
-    "Database__ConnectionString",
-    "database-connection-string",
     "fabricdb-connection-string",
     "bank-onboarding-db-connection-string",
     "DATABASE_CONNECTION_STRING",
-    "DB_CONNECTION_STRING",
-    "FABRIC_DB_CONNECTION_STRING",
     "GENESIS_DB_CONNECTION_STRING",
     "LEDGER_DB_CONNECTION_STRING",
     "ledger-finality-db-connection",
     "ledger-finality-db-connection-string",
     "SOVEREIGN_DB_CONNECTION_STRING",
     "sql-connection-string",
-    "KORENET_SQL_CONNECTION_STRING",
+    "KORENET_CRM_PG_CONNECTION_STRING",
 ]
-sql_db_keys += [
-    "ConnectionStrings__FabricSqlDb",
-    "AZURE_SQL_CONNECTION_STRING",
-]
-if sql:
-    for k in sql_db_keys:
-        values[k] = sql
-else:
-    sys.exit("No Azure SQL connection secret found; run provision-backing-and-secrets.sh first")
+for k in db_keys:
+    values[k] = pg
 
 # Service Bus -> real
 for k in [
@@ -150,6 +132,7 @@ for k in [
 values["korevault-jwt-secret"] = jwt
 values["encryption-key"] = rand(32)
 values["KORENET_SERVICE_SECRET"] = rand(32)
+values["postgres-password"] = pg_pw
 
 # Azure identity / graph (dev placeholders)
 for k in [

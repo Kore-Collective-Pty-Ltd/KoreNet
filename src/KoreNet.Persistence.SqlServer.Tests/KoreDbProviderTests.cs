@@ -15,7 +15,7 @@ public sealed class KoreDbProviderTests : IDisposable
         "KORENET_SQL_CONNECTION_STRING", "AZURE_SQL_CONNECTION_STRING",
         "FABRIC_SQL_CONNECTION_STRING", "SQLSERVER_CONNECTION_STRING",
         "KORENET_PG_CONNECTION_STRING", "FABRIC_DB_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING"
+        "AZURE_POSTGRESQL_CONNECTION_STRING", "KORENET_SQL_MAX_POOL_SIZE"
     ];
 
     private const string SqlConnection = "Server=localhost;Database=ModelOnly;Integrated Security=true;Encrypt=true";
@@ -90,6 +90,36 @@ public sealed class KoreDbProviderTests : IDisposable
             new DbContextOptionsBuilder().UseKoreDb("Host=legacy;Database=legacy"));
         Assert.Throws<InvalidOperationException>(() =>
             KoreDb.CreateResolved("Host=legacy;Database=legacy"));
+    }
+
+    [Fact]
+    public void PoolCapAppendedToSqlServerStrings()
+    {
+        var capped = KoreDb.ApplySqlPoolCap("Server=db;Database=KoreNetProd;User Id=u;Password=p;");
+        Assert.EndsWith("Max Pool Size=50", capped);
+        var parsed = new SqlConnectionStringBuilder(capped);
+        Assert.Equal(50, parsed.MaxPoolSize);
+    }
+
+    [Fact]
+    public void PoolCapHonoursOverrideAndDisable()
+    {
+        Environment.SetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE", "25");
+        Assert.EndsWith("Max Pool Size=25",
+            KoreDb.ApplySqlPoolCap("Server=db;Database=d"));
+        Environment.SetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE", "0");
+        Assert.Equal("Server=db;Database=d",
+            KoreDb.ApplySqlPoolCap("Server=db;Database=d"));
+    }
+
+    [Theory]
+    [InlineData("Server=db;Database=d;Max Pool Size=200")]
+    [InlineData("Server=db;Database=d;Pooling=false")]
+    [InlineData("Driver={ODBC Driver 18};Server=db;Database=d")]
+    [InlineData("Host=pg;Database=d;Username=u")]
+    public void PoolCapLeavesDeclaredOrForeignStringsUnchanged(string connectionString)
+    {
+        Assert.Equal(connectionString, KoreDb.ApplySqlPoolCap(connectionString));
     }
 
     [Fact]

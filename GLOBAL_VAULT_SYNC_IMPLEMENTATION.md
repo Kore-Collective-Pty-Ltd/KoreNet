@@ -123,45 +123,6 @@ OMEGA777_ENABLED=true  # Enable AlphaOmega integration
 
 **Note:** This feature is DISABLED by default until production infrastructure and credentials are available.
 
-### Phase 6: Vault Oracle Layer (Etherscan)
-**Script:** `vault_oracle_publish.py`
-
-Builds and optionally publishes the on-chain oracle report for EVERY vault of EVERY type. Each report exposes on `VaultReserveOracle` (Ethereum mainnet, readable on Etherscan):
-
-- On-chain value on KoreChain and Ethereum (`koreChainValueUsd6`, `ethereumValueUsd6`)
-- Vault contents in currency and coin (`currencyContentsHash`, `coinContentsHash` commitments)
-- Liquidity in M1 tokens (`kusdM1Liquidity` — KUSDv2 units) backing the vault and its dollar value (`m1BackingUsd6`, `totalValueUsd6`)
-- Custody address for independent cross-check via `custodyM1Balance` → `KUSDv2.balanceOf(custody)`
-
-**Contract:** `KoreNet.Blockchain/contracts/oracle/VaultReserveOracle.sol`
-
-- `ORACLE_REPORTER_ROLE` writes reports; `reportNonce` strictly monotonic per vault
-- `issueProofOfFunds` / `verifyProofOfFunds` — revocable PoF records capped at reported vault value (lending/collateral surface)
-- `snapshotGlobalAudit` — Master Sovereign Global Audit event over the whole estate
-- Live aggregates: `aggregateVaultValueUsd6`, `aggregateM1BackingUsd6`, `totalVaults`
-
-**Features:**
-- All vault types covered (Standard, PayLockX, Institutional, Sovereign, Reserve, Perpetual, Callable, Infinity, Ultra, Exchange, Mirror, System)
-- Omega777 flag recorded per report
-- FX via `VAULT_ORACLE_FX_JSON` — unpriced assets flagged, never estimated
-- Strictly increasing nonce state (`artifacts/vault_oracle/nonce_state.json`)
-- Prepare-only by default; on-chain publish requires `VAULT_ORACLE_PUBLISH=true` + `VAULT_ORACLE_ADDRESS`
-
-**Output:**
-- `artifacts/vault_oracle/vault_reports_YYYYMMDD_HHMMSS.json`
-- `artifacts/vault_oracle/vault_reports_latest.json`
-- `artifacts/vault_oracle/vault_reports_YYYYMMDD_HHMMSS.txt`
-
-**Publish path:**
-```bash
-# 1. Deploy oracle (once) — writes deployments/vault-oracle-<chain>-*.json
-node KoreNet.Blockchain/scripts/deploy-vault-oracle.js
-# 2. Verify on Etherscan (shows Read Contract panel + decoded events)
-npx hardhat verify --network ethereum <oracle> <admin> <kusdv2>
-# 3. Build + publish reports
-VAULT_ORACLE_PUBLISH=true VAULT_ORACLE_ADDRESS=0x... ./vault_oracle_publish.py
-```
-
 ## Master Orchestrator
 
 **Script:** `master_vault_orchestrator.py`
@@ -253,12 +214,6 @@ Or use DefaultAzureCredential (Azure CLI, Managed Identity, etc.)
 
 # Phase 5: AlphaOmega Mirror Sync (optional)
 OMEGA777_ENABLED=true ./alphaomega_mirror_sync.py
-
-# Phase 6: Vault Oracle Layer — build reports (prepare-only by default)
-./vault_oracle_publish.py
-
-# Phase 6: build + publish to VaultReserveOracle on Ethereum (Etherscan)
-VAULT_ORACLE_PUBLISH=true VAULT_ORACLE_ADDRESS=0x... ./vault_oracle_publish.py
 ```
 
 ### Running Master Orchestrator

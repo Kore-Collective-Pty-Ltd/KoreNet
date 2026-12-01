@@ -8,7 +8,7 @@ describe('LedgerGraph export query construction', () => {
       account_id: payload,
     });
 
-    expect(query.text).toContain(`JSON_VALUE(props, '$.account_id') = @p1`);
+    expect(query.text).toContain(`props->>'account_id' = $1`);
     expect(query.text).not.toContain(payload);
     expect(query.values).toEqual([payload]);
   });
@@ -29,9 +29,9 @@ describe('LedgerGraph export query construction', () => {
       to_ts: '2026-09-01T00:00:00Z',
     });
 
-    expect(query.text).toContain(`JSON_VALUE(props, '$.account_id') = @p1`);
-    expect(query.text).toContain('TRY_CONVERT(datetime2, @p2, 127)');
-    expect(query.text).toContain('TRY_CONVERT(datetime2, @p3, 127)');
+    expect(query.text).toContain(`props->>'account_id' = $1`);
+    expect(query.text).toContain('$2::timestamptz');
+    expect(query.text).toContain('$3::timestamptz');
     expect(query.values).toEqual([
       'acct-001',
       '2026-08-01T00:00:00Z',
@@ -48,7 +48,7 @@ describe('LedgerGraph export query construction', () => {
 
     expect(query.text).toContain('natural_key IN');
     expect(query.text).toContain('korenet_graph.v_nodes_posting');
-    expect(query.text).toContain(`JSON_VALUE(props, '$.account_id')`);
+    expect(query.text).toContain(`props->>'account_id'`);
   });
 
   test('rejects incomplete or inverted time windows', () => {

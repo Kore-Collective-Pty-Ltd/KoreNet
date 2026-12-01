@@ -1,0 +1,780 @@
+{
+  "workflow_id": "FNB-CAPITEC-20260104120808-1FBEC8F8",
+  "timestamp": "2026-01-04T12:08:08.121095+00:00",
+  "transfer": {
+    "source_bank": "First National Bank",
+    "source_account": "62792142095",
+    "source_account_name": "FNB Treasury - Kore Collective Pty Ltd",
+    "source_swift": "FIRNZAJJ",
+    "source_branch": "250655",
+    "source_vault_id": "FNB-ZAR-VAULT-TREASURY-627921",
+    "destination_bank": "Capitec Business",
+    "destination_account": "1053597150",
+    "destination_account_name": "Kore Collective (Pty) Ltd",
+    "destination_swift": "CABLZAJJ",
+    "destination_branch": "470010",
+    "destination_vault_id": "VAULT-CAPITEC-BUSINESS-1053597150",
+    "amount": 5000.0,
+    "currency": "ZAR",
+    "settlement_type": "T+0",
+    "note_from": "Muzi",
+    "note_to": "Dynamics Release to Beneficiary Ledger",
+    "note_text": "Release to Beneficiary ledger"
+  },
+  "kore_id": "KORE-TXN-136C7953-20260104",
+  "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+  "pid": "PID-20260104120808-AFBB9D94",
+  "escrow_id": "ESC-FNB-CAP-20260104-3F63AD",
+  "lick_signatures": {
+    "standard": {
+      "variant": "standard",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "ZxtMYN6RS1zw8EmsZRe85bgb5ROlDyhkB8m4mezL3Fs=",
+      "nonce": "6239092f6fe740cb9f6858e5d89c91b9",
+      "signer_id": "korenet-fnb-capitec-standard",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "uv": {
+      "variant": "uv",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "6ln3kvdAaVl3IuLrC+WOz1yeAS23R7MFYA3jyo6rPpo=",
+      "nonce": "89d31fda5fd94a0cb9f9062dbc63b40b",
+      "signer_id": "korenet-fnb-capitec-uv",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omniView": {
+      "variant": "omniView",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "JeyHL3pHjFISCz1hDr4eHtYfdN/9yCInTLhyAyYOUBc=",
+      "nonce": "8e165d77d132400e98e88ece7497e405",
+      "signer_id": "korenet-fnb-capitec-omniview",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaCelestial": {
+      "variant": "omegaCelestial",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "4kwQFLtWPg6HCGY+mCVt2GidCuNI+rfvI6gAILUqE1I=",
+      "nonce": "365e6fdf4b9b42f68f0254546c225515",
+      "signer_id": "korenet-fnb-capitec-omegacelestial",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraPrimeInfinity": {
+      "variant": "omegaUltraPrimeInfinity",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "s6Vhw7fzqhakLLXMvhZvFjhovFq3M1KEuUeIfTudA58=",
+      "nonce": "5eac934dc9894be89d41e2abe55a1b39",
+      "signer_id": "korenet-fnb-capitec-omegaultraprimei",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraPrimeInfinity++": {
+      "variant": "omegaUltraPrimeInfinity++",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "TEkcDB+5DxWtBkc+Zp7T3KCPXykSo1VxxCLwqQG9quU=",
+      "nonce": "01344e4081db473ab94cc9a9c4ad521d",
+      "signer_id": "korenet-fnb-capitec-omegaultraprimei",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaCelestialSovereign0": {
+      "variant": "omegaCelestialSovereign0",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "ScNWvSWTCtbYgIyx2VZ2fhzsZP4g7/maA4aOyI+97nE=",
+      "nonce": "c5b3947307a14635b3f3a2d59d6358b4",
+      "signer_id": "korenet-fnb-capitec-omegacelestialso",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "universal": {
+      "variant": "universal",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "qx1m0MU0/yjfN6zUw0tVIqi+3S3VLidBPO9bD5lfXEg=",
+      "nonce": "0c1961f6545c4c64bdb490c049e55c57",
+      "signer_id": "korenet-fnb-capitec-universal",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "sovereign": {
+      "variant": "sovereign",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "VbbEdAx6eunk+FOt/owJ3a8ijmQttc31Ul05mb8P92U=",
+      "nonce": "cf1dc206104545ce87ef31b12a31f105",
+      "signer_id": "korenet-fnb-capitec-sovereign",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "quantum": {
+      "variant": "quantum",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "S/1SPzd2G9uX1dkOtKqM1O1WaaGlWHPMRdy39On8nJY=",
+      "nonce": "534fefc3b17a4b319a7afc4705355d16",
+      "signer_id": "korenet-fnb-capitec-quantum",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "audit": {
+      "variant": "audit",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "+xpWTdtnJXGIfAjaPBjBtCFDVPQFoGg5zlEFDToU/fA=",
+      "nonce": "0825baaa90864fd8bfd521fde5ee90da",
+      "signer_id": "korenet-fnb-capitec-audit",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "global": {
+      "variant": "global",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "wJ5671mO3REBtQOxzygAZR67JPCbMn7M0Z/i4R+lJg0=",
+      "nonce": "dcadab2eb45849bd977f22040398f90a",
+      "signer_id": "korenet-fnb-capitec-global",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omegaUltraInfinityPrime": {
+      "variant": "omegaUltraInfinityPrime",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "3PZSvdb9m3tSOIshQWds1ABbF76xt96IufQfgwpg6Iw=",
+      "nonce": "0f9353b53be14d21bce6baf2133eb661",
+      "signer_id": "korenet-fnb-capitec-omegaultrainfini",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "infinite": {
+      "variant": "infinite",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "VFUMBfDl7DIA85xebFmHkV5e7Z2l7UjbyZMteb4F2xQ=",
+      "nonce": "c83bd5717216461fa22421bc0ebd3d89",
+      "signer_id": "korenet-fnb-capitec-infinite",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "passport": {
+      "variant": "passport",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "C+lAjh9i5MGE2g/UUHGFKDAYJYSn78B60O23ckXp6qI=",
+      "nonce": "f998a420397b4156a47ed5b85459fd14",
+      "signer_id": "korenet-fnb-capitec-passport",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "symbolic": {
+      "variant": "symbolic",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "jC7RZOwPzJSIP50GQ8vclIqDFqcp724/P1NuFbsn8jI=",
+      "nonce": "f7e1cf3f65134f1cb417ce8ab178ed90",
+      "signer_id": "korenet-fnb-capitec-symbolic",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "koreHQ": {
+      "variant": "koreHQ",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "hfI7m3L7J/RzW7OH6CvF7tWhYqIN7pgrvYdl/JYXTDc=",
+      "nonce": "2c4857dbaeb4407bb42994518fa31ce9",
+      "signer_id": "korenet-fnb-capitec-korehq",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "kesf": {
+      "variant": "kesf",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "ChU2bq4R4yj+m35dGhziKebMl6a8IJ1ocSGCuIbq9UQ=",
+      "nonce": "bd0450c37a174572b81343098389d44d",
+      "signer_id": "korenet-fnb-capitec-kesf",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "enhancedUniversal": {
+      "variant": "enhancedUniversal",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "jk2ahAQ4V8BwLPu8Z5wB3KyuLrSTDS6161DzVwxEQPY=",
+      "nonce": "4834681fce92486caf29024ba3f076f1",
+      "signer_id": "korenet-fnb-capitec-enhanceduniversa",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omniversal": {
+      "variant": "omniversal",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "H2meIS7yvwZrTe+Aqq4nvRm99TVPSe6y8srxRRyVGUo=",
+      "nonce": "973a559fdaab43ee9336287bf695d338",
+      "signer_id": "korenet-fnb-capitec-omniversal",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omnivision": {
+      "variant": "omnivision",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "4jXYbLKtjJzsd/BqUAXUfoz34KtZ7CxfgNcpk8cuFso=",
+      "nonce": "7950554824464dfc8a4020bc1759dade",
+      "signer_id": "korenet-fnb-capitec-omnivision",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "multiversal": {
+      "variant": "multiversal",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "wtxnLUKuOys6LbUCn0+1zXXDy0YpKfDLfH9IlB/fusQ=",
+      "nonce": "489be2d2ba01438f8357f49c8e7a5e89",
+      "signer_id": "korenet-fnb-capitec-multiversal",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "transcendental": {
+      "variant": "transcendental",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "lhWyXoG7Yrvn9VglFLkpE2g86x0hU62vFcXtS9o/xMI=",
+      "nonce": "cf4a162beaad4ef497d6fe58900f7e9e",
+      "signer_id": "korenet-fnb-capitec-transcendental",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "lorequest": {
+      "variant": "lorequest",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "lSbDL7QRVDxW8DOk+dCMD7Ig6Uo3Mo6PfRKPUgdB/zE=",
+      "nonce": "c3fa97d96b584834b66f7b55c3149b9a",
+      "signer_id": "korenet-fnb-capitec-lorequest",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "oneKoree": {
+      "variant": "oneKoree",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "Sr55l4RkZqztJC4zmU+UOOGx13tGP5ygKMK3GqcaCuk=",
+      "nonce": "4cd7c48c124042658cc47fe936ebfae9",
+      "signer_id": "korenet-fnb-capitec-onekoree",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "primevalGrandmaster": {
+      "variant": "primevalGrandmaster",
+      "classic_signature": "e4c8db464a9d8c202ce72a8247d49d41a4bdea8280197cbbfc3bd9d7685e1d57",
+      "universal_signature": "jxcmuz+nNYgbCzSlNOJKTseyIoDw0KZKKYk7hcxpjNA=",
+      "nonce": "1b0d1237aae142cdb3e3c79be74cd921",
+      "signer_id": "korenet-fnb-capitec-primevalgrandmas",
+      "timestamp": 1767528490926,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "worldExpertMilitary": {
+      "variant": "worldExpertMilitary",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "6dBXV2Tw1aDKWzBqHXBHNHaxcROMkZTxD5Iw0bf9vlI=",
+      "nonce": "44d7024f7e564a21b2753155a2f226e9",
+      "signer_id": "korenet-fnb-capitec-worldexpertmilit",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "globalPassport": {
+      "variant": "globalPassport",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "N6oVzTr0LPEKpqRacSlgeddDSCyNOiCd6BwqtKsQlCE=",
+      "nonce": "735545b7fa054b73abef029ad7a987f9",
+      "signer_id": "korenet-fnb-capitec-globalpassport",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "symbolicGenesis": {
+      "variant": "symbolicGenesis",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "YMThxrN/dVbxbj9E7VevvzZkcjSOQGnXfgtrNmN0iCQ=",
+      "nonce": "4aec6097213a411fb2beeba05a206649",
+      "signer_id": "korenet-fnb-capitec-symbolicgenesis",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "cinematicImaxUltra": {
+      "variant": "cinematicImaxUltra",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "e1fUIK6QefbKyz64VN2s2WEWAgFvQlKETJfnA6ac7uY=",
+      "nonce": "2205ad87069743018651fa17c706c2a4",
+      "signer_id": "korenet-fnb-capitec-cinematicimaxult",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "infiniteOmega777": {
+      "variant": "infiniteOmega777",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "wPEke9l9PopZNGfJZfC0Q1PtPwCUzREwGkHsIXIxuVA=",
+      "nonce": "7da1673f47d34c299638e16d90d095a9",
+      "signer_id": "korenet-fnb-capitec-infiniteomega777",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "globalAuditOverride": {
+      "variant": "globalAuditOverride",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "DJ9hkASJCTnW9qUcectWPaMhYUOonKi2x7UOm5irS/4=",
+      "nonce": "fcef7cbc42a948258e39294a46e1a835",
+      "signer_id": "korenet-fnb-capitec-globalauditoverr",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "gemini": {
+      "variant": "gemini",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "yyRtqFGkwh9GmtrwpB6nIJvZL8pvfT3hjSauN/ECpBc=",
+      "nonce": "8d5e216d85bd4e2e801e57d1b6ae5131",
+      "signer_id": "korenet-fnb-capitec-gemini",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "geminiUltra": {
+      "variant": "geminiUltra",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "1TOthlAC4i/UGUxf+aqQsZC+32WQIZfeJ5qS/NDoonE=",
+      "nonce": "49d6e002d2c54994b1c99c6f1659e242",
+      "signer_id": "korenet-fnb-capitec-geminiultra",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "totality": {
+      "variant": "totality",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "dQAJTY7ggJbrL9UEXS7pFQWo3WtCl+p/Hi9reuGkTqY=",
+      "nonce": "7444910fff194d1d8c66994a872dde3e",
+      "signer_id": "korenet-fnb-capitec-totality",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "omega": {
+      "variant": "omega",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "rPTwG+itYXPe+SkPkypvUDP5Xo2KdJ+Mwd5zQ4tKpgI=",
+      "nonce": "b235af1c1ee640da9a3ac2c4e6a77439",
+      "signer_id": "korenet-fnb-capitec-omega",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "noVision": {
+      "variant": "noVision",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "T6IqVH19x03hu9ltlCJ4HZWdpvZ19cTiJpt9VrCOnaI=",
+      "nonce": "8453dfd1ad8c42e7ac2864729dd7aa2f",
+      "signer_id": "korenet-fnb-capitec-novision",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "celestialSovereignQuantum": {
+      "variant": "celestialSovereignQuantum",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "YprWBEEUpaxKLnGX+LLIwPBenYn9e5g1Xf25aSXv+6o=",
+      "nonce": "9a441c7230134af8966d5707b2b7f3d7",
+      "signer_id": "korenet-fnb-capitec-celestialsoverei",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "primeInfinity+++": {
+      "variant": "primeInfinity+++",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "+E0A2RuRGpqdUd3khQaD9cZf+ZS1XAEiGA8Qh427ils=",
+      "nonce": "2b6f87ea1ff34637aeaf9003641f1ceb",
+      "signer_id": "korenet-fnb-capitec-primeinfinity+++",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "genesis": {
+      "variant": "genesis",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "MX7mlSstTA8S/hu8sBVA7lpvxDPiYIBdI6o10lMoOp0=",
+      "nonce": "c668385077334b1196f6792600c60abb",
+      "signer_id": "korenet-fnb-capitec-genesis",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    },
+    "totalityImaxGlobalAudit": {
+      "variant": "totalityImaxGlobalAudit",
+      "classic_signature": "574e004ad445c9b483f803284bef6a2f5ec4a0163e3758c40d5e2ed9eb066b5e",
+      "universal_signature": "7OYb2niFzPE+n37cGfm5z2LxrHWdsBr7yqm+cPrkA7k=",
+      "nonce": "2eca44db8c5c489aaa32bb2c9a4def7a",
+      "signer_id": "korenet-fnb-capitec-totalityimaxglob",
+      "timestamp": 1767528490927,
+      "algorithm": "HMAC-SHA256",
+      "status": "VERIFIED"
+    }
+  },
+  "uv_acknowledgments": {
+    "UV_STANDARD": {
+      "variant": "UV_STANDARD",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-D3DEE04A",
+      "signature": "01456651214f143005ef90b7fdca255e9d5cab86d6502f9c6816f55f060260e1",
+      "timestamp": "2026-01-04T12:08:10.495030+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_ENHANCED": {
+      "variant": "UV_ENHANCED",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-5D6D987E",
+      "signature": "b39a2c70d33b7791fafd6d74466e46be16f7daea565a69148c047311c6faa201",
+      "timestamp": "2026-01-04T12:08:10.495052+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_SOVEREIGN": {
+      "variant": "UV_SOVEREIGN",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-AD08BC8A",
+      "signature": "65fcbbc9bb9a08520fad8d4442575f4b27b409a482ee1ae1578dc8271c63296f",
+      "timestamp": "2026-01-04T12:08:10.495066+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_UNIVERSAL": {
+      "variant": "UV_UNIVERSAL",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-3648F497",
+      "signature": "2bf42962d5d81ac64b22815213ab9009ef0982f764c2a0e58ed4d09b08fc3539",
+      "timestamp": "2026-01-04T12:08:10.495078+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_GENESIS": {
+      "variant": "UV_GENESIS",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-205C6386",
+      "signature": "cfa6f24cbd73b56461f8d43ba53af4e11c106dcc10ee1aa6e6fb839209056fb3",
+      "timestamp": "2026-01-04T12:08:10.495090+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_PRIMEVAL": {
+      "variant": "UV_PRIMEVAL",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-DD072E87",
+      "signature": "7c3c57f40ae15c1e6c31954715ad3e17de59ecf7a1f5d8dd2906d479ae74f6c6",
+      "timestamp": "2026-01-04T12:08:10.495101+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_OMNISCIENT": {
+      "variant": "UV_OMNISCIENT",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-700EB70B",
+      "signature": "d76214d1075269fd8bcc25bf8f49a62a578af3287451ed7b5c68d4bd6ecc7713",
+      "timestamp": "2026-01-04T12:08:10.495113+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    },
+    "UV_TRANSCENDENT": {
+      "variant": "UV_TRANSCENDENT",
+      "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+      "kore_id": "KORE-TXN-136C7953-20260104",
+      "acknowledgment_id": "UV-ACK-DC109823",
+      "signature": "bca6ad3a7d24e36d82ea71b18b9cd4abaf5f73b705e1537d10198bdc9e0d4a1e",
+      "timestamp": "2026-01-04T12:08:10.495124+00:00",
+      "status": "ACKNOWLEDGED",
+      "visibility": "FULL_SPECTRUM",
+      "apo_state": "SPENDABLE"
+    }
+  },
+  "dynamics_note": {
+    "note_id": "NOTE-20260104120810-E995C6",
+    "kore_id": "KORE-TXN-136C7953-20260104",
+    "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+    "note_type": "RELEASE_TO_BENEFICIARY_LEDGER",
+    "note_text": "Release to Beneficiary ledger",
+    "note_from": "Muzi",
+    "created_by": "Muzi Mavuso",
+    "created_at": "2026-01-04T12:08:10.495315+00:00",
+    "entity": "msdyn_payment",
+    "operation": "UPDATE",
+    "override_auth_ack_global": true
+  },
+  "escrow_result": {
+    "status": "success",
+    "escrow_id": "ESC-FNB-CAP-20260104-3F63AD",
+    "local": true
+  },
+  "orchestrator_result": {
+    "status": "success",
+    "local": true,
+    "orchestrator_id": "ORCH-29C0CA41"
+  },
+  "router_result": {
+    "status": "success",
+    "local": true,
+    "route_id": "ROUTE-F55EDD66"
+  },
+  "settlement_result": {
+    "status": "success",
+    "local": true,
+    "settlement_id": "SETTLE-20260104120811-7E11BD"
+  },
+  "release_workflow": {
+    "workflow_id": "FNB-CAPITEC-20260104120808-1FBEC8F8",
+    "release_steps": [
+      {
+        "step": 1,
+        "operation": "RELEASE_FUNDS_FROM_VAULT",
+        "status": "COMPLETED",
+        "release_id": "REL-B67F025E",
+        "timestamp": "2026-01-04T12:08:11.670931+00:00"
+      },
+      {
+        "step": 2,
+        "operation": "DISSOLVE_VAULT_PAIRINGS",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T12:08:11.670940+00:00"
+      },
+      {
+        "step": 3,
+        "operation": "SYNC_WITH_MASTER_VAULT",
+        "status": "COMPLETED",
+        "sync_id": "SYNC-3DF18AC4",
+        "timestamp": "2026-01-04T12:08:11.670952+00:00"
+      },
+      {
+        "step": 4,
+        "operation": "BROADCAST_TO_ULL",
+        "status": "COMPLETED",
+        "targets": [
+          "KoreNetwork",
+          "KorePulse",
+          "KoreGuard",
+          "KoreRouter",
+          "KoreSettlement",
+          "MasterVault",
+          "BALKC",
+          "KoreLedger",
+          "KoreOracle",
+          "KoreOrchestrator",
+          "ULL-GLOBAL-NETWORK"
+        ],
+        "timestamp": "2026-01-04T12:08:11.670956+00:00"
+      },
+      {
+        "step": 5,
+        "operation": "REINSTATE_VAULT_PAIRINGS",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T12:08:11.670959+00:00"
+      },
+      {
+        "step": 6,
+        "operation": "SETTLEMENT_CONFIRMATION",
+        "status": "COMPLETED",
+        "confirmation_id": "CONF-B53E43F8",
+        "timestamp": "2026-01-04T12:08:11.670968+00:00"
+      },
+      {
+        "step": 7,
+        "operation": "FINAL_ULL_SYNC",
+        "status": "COMPLETED",
+        "timestamp": "2026-01-04T12:08:11.670971+00:00"
+      }
+    ],
+    "overall_status": "COMPLETED",
+    "timestamp": "2026-01-04T12:08:11.670974+00:00"
+  },
+  "kip_resync": {
+    "kip_id": "KIP-E18C3F93",
+    "kore_id": "KORE-TXN-136C7953-20260104",
+    "uetr": "da1c611f-68e2-40fd-8389-ae52881404c2",
+    "phases": [
+      {
+        "phase": "DETECTION",
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "REBUILD_MISSING",
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "RECONCILE",
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "REPORT_GENERATION",
+        "status": "COMPLETED"
+      },
+      {
+        "phase": "ULL_ANCHOR",
+        "status": "COMPLETED"
+      }
+    ],
+    "artifacts_generated": [
+      "MT103",
+      "PACS008",
+      "VAULT_CERT",
+      "LEDGER_TRACE",
+      "COMPLIANCE_CERT",
+      "PAYMENT_SLIP",
+      "RELEASE_NOTES"
+    ],
+    "status": "COMPLETED",
+    "timestamp": "2026-01-04T12:08:11.671342+00:00"
+  },
+  "pdf_documentation": {
+    "report_path": "FNB_Treasury_5K_Capitec_20260104_120808/comprehensive_report_20260104_120811.json",
+    "mt103_path": "FNB_Treasury_5K_Capitec_20260104_120808/MT103_KORE-TXN-136C7953-20260104_20260104_120811.fin",
+    "pacs008_path": "FNB_Treasury_5K_Capitec_20260104_120808/PACS008_KORE-TXN-136C7953-20260104_20260104_120811.json",
+    "status": "GENERATED"
+  },
+  "ull_broadcast": {
+    "broadcast_count": 11,
+    "targets": [
+      {
+        "target": "KoreNetwork",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-E343E535",
+        "timestamp": "2026-01-04T12:08:11.671122+00:00"
+      },
+      {
+        "target": "KorePulse",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-CA624D90",
+        "timestamp": "2026-01-04T12:08:11.671136+00:00"
+      },
+      {
+        "target": "KoreGuard",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-84D7866E",
+        "timestamp": "2026-01-04T12:08:11.671145+00:00"
+      },
+      {
+        "target": "KoreRouter",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-4D8DFF50",
+        "timestamp": "2026-01-04T12:08:11.671152+00:00"
+      },
+      {
+        "target": "KoreSettlement",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-02B03911",
+        "timestamp": "2026-01-04T12:08:11.671160+00:00"
+      },
+      {
+        "target": "MasterVault",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-89A9B243",
+        "timestamp": "2026-01-04T12:08:11.671167+00:00"
+      },
+      {
+        "target": "BALKC",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-8DEFE037",
+        "timestamp": "2026-01-04T12:08:11.671174+00:00"
+      },
+      {
+        "target": "KoreLedger",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-91F843EA",
+        "timestamp": "2026-01-04T12:08:11.671181+00:00"
+      },
+      {
+        "target": "KoreOracle",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-87FAA16E",
+        "timestamp": "2026-01-04T12:08:11.671188+00:00"
+      },
+      {
+        "target": "KoreOrchestrator",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-47A468E9",
+        "timestamp": "2026-01-04T12:08:11.671195+00:00"
+      },
+      {
+        "target": "ULL-GLOBAL-NETWORK",
+        "status": "BROADCAST_COMPLETE",
+        "broadcast_id": "BC-FAA8FC78",
+        "timestamp": "2026-01-04T12:08:11.671202+00:00"
+      }
+    ],
+    "overall_status": "COMPLETED"
+  },
+  "overall_status": "COMPLETED",
+  "pasa_rail_crossed": true,
+  "pasa_crossing_timestamp": "2026-03-12T09:36:17.146009+00:00",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.574479+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.864503+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.574479+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.574479+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.574479+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.574479+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
 
@@ -31,7 +31,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
 
     public class EvidencePackGenerator : IEvidencePackGenerator
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<EvidencePackGenerator> _logger;
         private readonly MLGAnomalyHuntConfig _config;
         private readonly ILICKSigningService _lickService;
@@ -39,7 +39,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
         private readonly IOmnivisionTraceService _omnivisionService;
 
         public EvidencePackGenerator(
-            MLGAnomalyHuntDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<EvidencePackGenerator> logger,
             MLGAnomalyHuntConfig config,
             ILICKSigningService lickService,
@@ -356,7 +356,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
 
         public async Task<string> GenerateTimelineAnnexAsync(MLGCaseEntity caseEntity, CancellationToken ct = default)
         {
-            var timelineEvents = await _dbContext.CaseTimelineEvents
+            var timelineEvents = await _dbContext.MlgCaseTimelineEvents
                 .Where(e => e.CaseId == caseEntity.Id)
                 .OrderBy(e => e.EventOrder)
                 .ToListAsync(ct);
@@ -562,7 +562,7 @@ namespace MLG.AnomalyHunt.Module.Evidence
                     CreatedAt = DateTime.UtcNow
                 };
 
-                _dbContext.EvidenceArtifacts.Add(entity);
+                _dbContext.MlgEvidenceArtifacts.Add(entity);
             }
 
             await _dbContext.SaveChangesAsync(ct);

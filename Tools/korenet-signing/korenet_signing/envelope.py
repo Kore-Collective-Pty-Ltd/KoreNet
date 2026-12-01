@@ -29,45 +29,21 @@ def canonical_sha256(payload: dict) -> str:
     return hashlib.sha256(canon.encode("utf-8")).hexdigest()
 
 
-def sign_payload(payload: dict, identity: dict, key_name: str, algorithm: str = "auto") -> dict:
-    """Sign payload with a Key Vault key; returns a sealed envelope dict.
-
-    algorithm="auto" (default) resolves the signature algorithm from the
-    key's actual type in the vault — EC/EC-HSM -> ES256, RSA/RSA-HSM -> RS256.
-    Explicit "RS256"/"ES256" still honoured but must match the key type or
-    the vault rejects the call.
-    """
+def sign_payload(payload: dict, identity: dict, key_name: str, algorithm: str = "RS256") -> dict:
+    """Sign payload with a Key Vault key; returns a sealed envelope dict."""
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.keys.crypto import CryptographyClient, EncryptionAlgorithm, SignatureAlgorithm
 
     vault_url = os.environ.get("KORENET_KEY_VAULT_URL", "").strip()
     if not vault_url:
         fail("KORENET_KEY_VAULT_URL is not configured")
+    if algorithm not in ("RS256", "ES256"):
+        fail("algorithm must be RS256 or ES256")
 
     digest_hex = canonical_sha256(payload)
     credential = DefaultAzureCredential()
     client = CryptographyClient(f"{vault_url}/keys/{key_name}", credential)
-
-    if algorithm == "auto":
-        from azure.keyvault.keys import KeyClient
-
-        jwk = KeyClient(vault_url, credential).get_key(key_name).key
-        kty = str(jwk.kty).upper()
-        crv = str(getattr(jwk, "crv", "") or "").upper()
-        if kty.startswith("EC"):
-            algorithm = "ES256K" if "SECP256K1" in crv else "ES256"
-        elif kty.startswith("RSA"):
-            algorithm = "RS256"
-        else:
-            fail(f"unsupported key type for signing: {kty}")
-    if algorithm not in ("RS256", "ES256", "ES256K"):
-        fail("algorithm must be RS256, ES256 or ES256K")
-
-    sig_alg = {
-        "RS256": SignatureAlgorithm.rs256,
-        "ES256": SignatureAlgorithm.es256,
-        "ES256K": SignatureAlgorithm.es256_k,
-    }[algorithm]
+    sig_alg = SignatureAlgorithm.rs256 if algorithm == "RS256" else SignatureAlgorithm.es256
     result = client.sign(sig_alg, bytes.fromhex(digest_hex))
 
     return {

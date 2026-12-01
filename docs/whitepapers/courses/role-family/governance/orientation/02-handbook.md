@@ -1403,3 +1403,4 @@ The conduct standards set out in this section are mandatory from the first day o
 - KoreChain Distributed Ledger Protocol, internal reference KN-DLP-001, current edition.
 - LICK Signature Specification, internal reference KN-LSS-001, current edition.
 - KN-RF-GOV Credential Standard, reference KN-CM-RF-GOV-ORI-001, current edition.
+

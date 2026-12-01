@@ -1,4 +1,7 @@
-"""Bank-branded stamped & sealed PDFs for 4ONE7 sovereign bank documents."""
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
+"""Bank-branded self-sealed (local) PDFs for 4ONE7 sovereign bank documents."""
 
 from __future__ import annotations
 
@@ -186,7 +189,7 @@ def _draw_header_footer(canvas, doc, profile: Dict[str, str], title: str, copy_l
     canvas.drawString(
         20,
         10,
-        f"STAMPED & SEALED | {profile.get('regulator', '')} | SWIFT {profile.get('swift', '')}",
+        f"SELF-SEALED (LOCAL) | {profile.get('regulator', '')} | SWIFT {profile.get('swift', '')}",
     )
     canvas.drawRightString(w - 20, 10, f"Page {doc.page}")
     canvas.restoreState()
@@ -322,7 +325,7 @@ def generate_iso_message_pdf(
     data["sovereignSeal"] = {
         "sealId": f"SEAL-ISO-{data['documentId']}",
         "authority": "KoreNet Sovereign Authority",
-        "status": "STAMPED_AND_SEALED",
+        "status": "SELF_SEALED",
         "sealHash": hashlib.sha256(
             json.dumps(envelope, sort_keys=True).encode()
         ).hexdigest(),
@@ -387,7 +390,7 @@ def generate_pdfs_from_bilateral_index(bank_docs_dir: Path) -> Dict[str, Any]:
             data = json.loads(json_path.read_text(encoding="utf-8"))
             label = CORE_DOC_LABELS[doc_key]
             slug = _doc_slug(doc_key)
-            pdf_name = f"{side_name}_{slug}_STAMPED_SEALED_{ts}.pdf"
+            pdf_name = f"{side_name}_{slug}_SELF_SEALED_{ts}.pdf"
             extra = None
             if doc_key == "mt950Statement" and data.get("swiftFinBlock"):
                 extra = str(data["swiftFinBlock"])

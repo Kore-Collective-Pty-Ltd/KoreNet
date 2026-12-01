@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate FINAL PACK PDF - Consolidated Comprehensive Documentation
 -------------------------------------------------------------------
@@ -58,7 +61,7 @@ TRANSFERS = [
             "risk_class": "MEDIUM",
             "sla": "24h",
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "name": "Khadija Perfume",
@@ -86,7 +89,7 @@ TRANSFERS = [
             "branch": "034",
         },
         "gbcc": None,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "name": "Media Law Group IOLTA (BofA)",
@@ -118,7 +121,7 @@ TRANSFERS = [
             "risk_class": "MEDIUM",
             "sla": "12h",
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
     {
         "name": "Media Law Group IOLTA (Wells)",
@@ -150,7 +153,7 @@ TRANSFERS = [
             "risk_class": "MEDIUM",
             "sla": "12h",
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     },
 ]
 
@@ -303,7 +306,7 @@ def generate_official_stamp(story, styles):
         [Paragraph(f"Stamp Hash: {stamp_hash}", styles['KoreFooter'])],
         [Paragraph(f"Generated: {TIMESTAMP.isoformat()}", styles['KoreFooter'])],
         [Paragraph("=" * 40, styles['KoreFooter'])],
-        [Paragraph("VERIFIED & AUTHENTICATED", styles['StampText'])],
+        [Paragraph("UNVERIFIED & AUTHENTICATED", styles['StampText'])],
     ]
     
     stamp_table = Table(stamp_content, colWidths=[4*inch])
@@ -402,7 +405,7 @@ def generate_final_pack_pdf():
         ["Total USD", f"USD {total_usd:,.2f}"],
         ["Settlement Date", "2026-01-21"],
         ["Settlement Type", "T+0 Real-Time Gross Settlement"],
-        ["Status", "ALL COMPLETED"],
+        ["Status", "ALL NOT_EVIDENCED"],
     ]
     table = Table(cover_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -582,13 +585,13 @@ def generate_final_pack_pdf():
     compliance_data = [
         ["Requirement", "Status"],
         ["AML/CFT Screening", "PASSED"],
-        ["OFAC Sanctions Check", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
-        ["Source of Funds Verification", "VERIFIED"],
-        ["Beneficiary Due Diligence", "COMPLETED"],
+        ["OFAC Sanctions Check", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
+        ["Source of Funds Verification", "UNVERIFIED"],
+        ["Beneficiary Due Diligence", "NOT_EVIDENCED"],
         ["Transaction Monitoring", "ACTIVE"],
-        ["SWIFT GPI Compliance", "COMPLIANT"],
-        ["ISO 20022 Compliance", "COMPLIANT"],
+        ["SWIFT GPI Compliance", "UNVERIFIED"],
+        ["ISO 20022 Compliance", "UNVERIFIED"],
     ]
     compliance_table = Table(compliance_data, colWidths=[3*inch, 3.5*inch])
     compliance_table.setStyle(create_table_style())
@@ -628,7 +631,7 @@ def generate_final_pack_pdf():
         ["Total Transfers", str(len(TRANSFERS))],
         ["Total ZAR Value", f"ZAR {total_zar:,.2f}"],
         ["Total USD Value", f"USD {total_usd:,.2f}"],
-        ["Authentication Status", "VERIFIED"],
+        ["Authentication Status", "UNVERIFIED"],
         ["Blockchain Anchor", f"ETH:0x{doc_hash[:40]}"],
     ]
     auth_table = Table(auth_data, colWidths=[2.5*inch, 4*inch])

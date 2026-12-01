@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/restrictions")]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class GlobalRestrictionsDeployController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

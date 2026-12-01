@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate SEPA EUR payment documentation for Fractal Pty Ltd
 1,000 EUR to IBAN DK5489000040175309 (Denmark)
@@ -146,10 +149,10 @@ def generate_payment_documentation():
         "compliance": {
             "settlement_type": "T+0",
             "regulatory_compliance": "SEPA Regulation Compliant",
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
             "sanctions_check": "CLEAR",
-            "psd2_compliance": "VERIFIED",
+            "psd2_compliance": "UNVERIFIED",
         },
         "processing_details": {
             "generated_by": "KoreNet Payment System",
@@ -295,9 +298,9 @@ def create_compliance_table() -> Table:
     """Create compliance verification table for PDF"""
     rows = [
         ["Regulatory Compliance", "SEPA Regulation Compliant"],
-        ["PSD2 Compliance", "VERIFIED"],
-        ["AML Status", "CLEARED"],
-        ["KYC Status", "VERIFIED"],
+        ["PSD2 Compliance", "UNVERIFIED"],
+        ["AML Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
         ["Sanctions Check", "CLEAR"],
         ["Settlement Compliance", "T+0 Approved"],
         ["Authorization Status", "Multi-signature Required"],

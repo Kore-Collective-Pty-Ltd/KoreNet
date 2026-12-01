@@ -32,12 +32,14 @@ import json
 import logging
 import os
 import sys
+import uuid
 from typing import Any, Dict, List, Optional
 
 import models
 import store as storemod
 from events import EventPublisher, EventValidationError
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import JSONResponse
 from kernel import KernelError, LeaseLost, PrimeKernel
 from pydantic import BaseModel, Field
 from registry import (
@@ -51,7 +53,7 @@ from registry import (
 
 import db as dbmod
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 SERVICE = "omegaprime"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
@@ -66,6 +68,54 @@ _registry = MissionRegistry(_store, _publisher)
 _kernel = PrimeKernel(_store, _publisher)
 
 app = FastAPI(title="KoreNet OmegaPrime", version=VERSION)
+
+
+@app.get("/livez")
+def liveness():
+    return {"service": SERVICE, "status": "alive"}
+
+
+@app.get("/readyz")
+def production_readiness():
+    correlation_id = str(uuid.uuid4())
+    try:
+        connected = dbmod.get_connection() is not None
+        durable = type(_store).__name__ == "MssqlStore"
+        confirmed = (
+            _publisher.confirm_transport(correlation_id)
+            if connected and durable
+            else False
+        )
+        ready = connected and durable and confirmed
+        return JSONResponse(
+            status_code=200 if ready else 503,
+            content={
+                "service": SERVICE,
+                "ready": ready,
+                "mssqlConnected": connected,
+                "durable": durable,
+                "serviceBusDeliveryConfirmed": confirmed,
+            },
+        )
+    except Exception as error:
+        _publisher.emit(
+            "omegaprime.readiness.failed",
+            correlation_id,
+            {
+                "reasonType": type(error).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+            causation_id=correlation_id,
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "service": SERVICE,
+                "ready": False,
+                "reason": "Audit backend readiness failed",
+            },
+        )
 
 
 class ProgramRequest(BaseModel):
@@ -368,6 +418,22 @@ def list_agents(status: Optional[str] = None) -> Dict[str, Any]:
 @app.get("/api/v1/agents/{agent_id}")
 def get_agent(agent_id: str) -> Dict[str, Any]:
     return _call(_registry.get_agent, agent_id)
+
+
+# ---------------------------------------------------------- fleet control
+
+
+@app.get("/api/v1/fleet/overview")
+def fleet_overview(staleSeconds: int = 90) -> Dict[str, Any]:
+    """Wave 003: universal agent fleet control-plane snapshot — agents,
+    kernel workers (heartbeat staleness), work items, dead letters,
+    missions and the approval backlog. Read-only."""
+    return _call(_registry.fleet_overview, staleSeconds)
+
+
+@app.get("/api/v1/fleet/agents/{agent_id}")
+def fleet_agent_detail(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.fleet_agent_detail, agent_id)
 
 
 # ----------------------------------------------------- approval inbox

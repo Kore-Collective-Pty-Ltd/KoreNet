@@ -1,0 +1,124 @@
+# Azure DevOps Pipeline - Build and deploy KoreNet Workflow Fabric (Elsa 3 on Azure SQL)
+#
+# ADO pipeline name: korewf-fabric-deploy
+# Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
+# Service connection: azure   Environment: korenet-production
+#
+# Activation prerequisites (the pod stays not-ready / the console reports
+# activation_required until these exist):
+#   - Key Vault koreconfigsa secrets: kwf-sql-connection, kwf-lick-hmac-key
+#   - Azure SQL database for the fabric (schema kwf + Elsa tables are migrated on start)
+#   - Pipeline variable WORKLOAD_IDENTITY_CLIENT_ID (federated identity with Key Vault get
+#     and Service Bus send on korenet-servicebus)
+
+trigger: none
+
+pr: none
+
+parameters:
+  - name: skipBuild
+    displayName: Skip ACR build (rollout existing tag only)
+    type: boolean
+    default: false
+  - name: imageTag
+    displayName: ACR image tag (empty = 12-char build source version)
+    type: string
+    default: ''
+  - name: clusterTarget
+    displayName: Target AKS cluster
+    type: string
+    default: akskoreneet
+    values:
+      - akskoreneet
+      - akskoreneet-australiaeast
+      - akskoreneet-southafricanorth
+
+variables:
+  registryName: korenetsacr
+  resourceGroup: korenetprod
+  imageRepo: korewf-fabric
+  azureServiceConnection: azure
+
+pool:
+  vmImage: ubuntu-24.04
+
+stages:
+  - stage: Test
+    displayName: Unit tests
+    jobs:
+      - job: UnitTests
+        steps:
+          # The full repo does not fit on a hosted agent's disk; root-level files
+          # (global.json, Directory.*.props, NuGet.config) come with cone-mode sparse checkout.
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: KoreWorkflow.Fabric.Module KoreWorkflow.Fabric.Module.Tests
+          - task: UseDotNet@2
+            inputs:
+              version: '10.0.x'
+          - script: dotnet test KoreWorkflow.Fabric.Module.Tests/KoreWorkflow.Fabric.Module.Tests.csproj --configuration Release
+            displayName: dotnet test (MSSQL integration runs in GitHub workflow-fabric-ci)
+
+  - stage: Deploy
+    displayName: Build and roll out Workflow Fabric
+    dependsOn: Test
+    jobs:
+      - deployment: RolloutWorkflowFabric
+        environment: korenet-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  fetchDepth: 1
+                  sparseCheckoutDirectories: KoreWorkflow.Fabric.Module
+
+                - task: AzureCLI@2
+                  displayName: ACR build korewf-fabric
+                  condition: eq('${{ parameters.skipBuild }}', 'false')
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      az acr build --registry "$(registryName)" --image "$(imageRepo):${TAG}" \
+                        --file KoreWorkflow.Fabric.Module/Dockerfile .
+
+                - task: AzureCLI@2
+                  displayName: Apply manifest and roll out
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      test -n "$(WORKLOAD_IDENTITY_CLIENT_ID)" || { echo "WORKLOAD_IDENTITY_CLIENT_ID pipeline variable is required"; exit 1; }
+                      TAG="${{ parameters.imageTag }}"
+                      [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
+                      IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
+                      az aks get-credentials -g "$(resourceGroup)" -n "${{ parameters.clusterTarget }}" --overwrite-existing
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
+                      WORKLOAD_IDENTITY_CLIENT_ID="$(WORKLOAD_IDENTITY_CLIENT_ID)" \
+                        envsubst '${WORKLOAD_IDENTITY_CLIENT_ID}' < KoreWorkflow.Fabric.Module/k8s.yaml | kubectl apply -f -
+                      kubectl set image deployment/korewf-fabric "korewf-fabric=${IMAGE}" -n default
+                      # Readiness requires MSSQL connectivity, so a missing database or secret fails the rollout.
+                      kubectl rollout status deployment/korewf-fabric -n default --timeout=600s
+
+                - task: AzureCLI@2
+                  displayName: Report activation dependencies
+                  inputs:
+                    azureSubscription: $(azureServiceConnection)
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -euo pipefail
+                      kubectl run kwf-readyz-$(Build.BuildId) -n default --rm -i --restart=Never --image=curlimages/curl:8.10.1 \
+                        --labels=app=command-dashboard -- -sf http://korewf-fabric.default.svc.cluster.local:8080/readyz

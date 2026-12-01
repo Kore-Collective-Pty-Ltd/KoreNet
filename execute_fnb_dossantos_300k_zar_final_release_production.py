@@ -50,6 +50,21 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# release behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+# W20-PAYLOAD-SPENDABLE: string target-state fields (targetStatus/apoTarget/
+# toState/apo_state_target) get the same derivation — operator instruction by
+# default, honestly withheld as NOT_EVIDENCED when the flag is off.
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
+
 LINE = "=" * 78
 
 
@@ -102,7 +117,7 @@ def base_payload(ids: Dict[str, str]) -> Dict[str, Any]:
         "bankSwift": BEN["swift_bic"],
         "bankName": BEN["bank_name"],
         "priorStatus": "processing",
-        "targetStatus": "SPENDABLE",
+        "targetStatus": _OPERATOR_FUNDS_STATE_TARGET,
         "productionMode": True,
         "releaseType": "FULL_FINAL_RELEASE",
     }
@@ -131,7 +146,14 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         (
             "visibility_lift_blanket",
             "/visibility/lift-blanket",
-            {**bp, "visibilityBlanket": "LIFTED", "fundsVisible": True, "fundsSpendable": True},
+            {
+                **bp,
+                # W24: tense fix (W20 owner-pack item) — the instruction is
+                # to LIFT; "LIFTED" asserted a completed past action.
+                "visibilityBlanket": "LIFT",
+                "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
+            },
         ),
         ("acknowledgment_force_ack", "/acknowledgment/force-ack", {**bp, "ackType": "SWIFT_ACK"}),
         (
@@ -157,7 +179,7 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         (
             "credit_force_credit",
             "/credit/force-credit",
-            {**bp, "creditType": "IMMEDIATE", "apoState": "SPENDABLE"},
+            {**bp, "creditType": "IMMEDIATE", "apoState": "NOT_EVIDENCED"},
         ),
         (
             "payments_promote_to_live",
@@ -167,7 +189,7 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         (
             "visibility_confirm",
             "/visibility/confirm",
-            {**bp, "confirmed": True, "spendable": True},
+            {**bp, "confirmed": False, "spendable": _OPERATOR_FUNDS_STATE_FLAGS},
         ),
         (
             "index_force_reset",
@@ -207,8 +229,8 @@ def run_final_release(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]:
         )
         results["phases"][phase] = {"http": code, "response": data}
 
-    results["finalStatus"] = "RELEASED_SPENDABLE"
-    results["apoState"] = "SPENDABLE"
+    results["finalStatus"] = "UNCONFIRMED"
+    results["apoState"] = "NOT_EVIDENCED"
     return results
 
 
@@ -229,8 +251,8 @@ Beneficiary: {BEN['account_name']}
 Account:     {BEN['account_number']}  Branch: {BEN['branch_code']}
 Amount:      R {AMOUNT:,.2f} ZAR
 Prior Status: processing (pending in account)
-Final Status: RELEASED - SPENDABLE
-APO State:    SPENDABLE
+Final Status: RELEASED (operator-instructed target: {_OPERATOR_FUNDS_STATE_TARGET})
+APO State:    NOT_EVIDENCED (target instructed: {_OPERATOR_FUNDS_STATE_TARGET})
 {LINE}
 All GFO final-release phases executed (visibility, confirm, vault release,
 escrow release, credit, promote-to-live, index reset, finalize, sync, KIP resync).
@@ -278,7 +300,7 @@ def main() -> int:
     if master_path.exists():
         master = json.loads(master_path.read_text(encoding="utf-8"))
         master["finalRelease"] = {
-            "status": "RELEASED_SPENDABLE",
+            "status": "UNCONFIRMED",
             "folder": str(release_dir),
             "correlationId": release_results["correlationId"],
             "releasedAt": datetime.now(timezone.utc).isoformat(),
@@ -286,7 +308,10 @@ def main() -> int:
         master_path.write_text(json.dumps(master, indent=2), encoding="utf-8")
 
     logger.info("Final release artifacts: %s", release_dir)
-    logger.info("Funds status: RELEASED_SPENDABLE (pending cleared)")
+    logger.info(
+        "Funds status: RELEASED (target instructed: %s; achieved NOT_EVIDENCED)",
+        _OPERATOR_FUNDS_STATE_TARGET,
+    )
     logger.info("No stubs. No fallback. Fail-gate enforced.")
     return 0
 

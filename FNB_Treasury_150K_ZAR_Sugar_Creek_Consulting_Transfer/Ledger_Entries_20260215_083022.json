@@ -1,0 +1,27 @@
+{
+  "sender_ledger": {
+    "account": "62792142095",
+    "account_name": "Kore Collective Pty Ltd - FNB Treasury",
+    "entry_type": "DEBIT",
+    "amount": 150000.0,
+    "currency": "ZAR",
+    "reference": "Deposit on consulting",
+    "kore_id": "KORE-TXN-15022608/A13A0AAA",
+    "core_status": "POSTED",
+    "kore_status": "SYNCED",
+    "status": "VERIFIED"
+  },
+  "receiver_ledger": {
+    "account": "63061661401",
+    "account_name": "Sugar Creek Consulting",
+    "entry_type": "CREDIT",
+    "amount": 150000.0,
+    "currency": "ZAR",
+    "reference": "Deposit on consulting",
+    "kore_id": "KORE-TXN-15022608/A13A0AAA",
+    "core_status": "POSTED",
+    "kore_status": "SYNCED",
+    "apo_state": "SPENDABLE",
+    "status": "VERIFIED"
+  }
+}

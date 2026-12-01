@@ -1,0 +1,42 @@
+# card.korenet.cloud -> shared card control authority (default/cardportal).
+#
+# card.korenet.cloud is the CARD_CONTROL_AUTHORITY host: the full authorized
+# card-operations console. It fronts the same KoreOne Card Management Portal
+# backend (default/cardportal) that backs KCM2, so there is exactly one card
+# control plane — host + RBAC decide which surface an operator sees.
+# Customer issuance remains at cards.korenet.cloud (cards-portal); KCM2
+# oversight remains at kcm2.korenet.cloud.
+#
+#   kubectl apply -f deploy/k8s/card-authority-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-card-authority
+  namespace: default
+  annotations:
+    korenet.cloud/role: CARD_CONTROL_AUTHORITY
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: card.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: cardportal
+            port:
+              number: 8080
+  tls:
+  - hosts:
+    - card.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

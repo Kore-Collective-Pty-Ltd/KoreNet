@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using System.Net.Http.Json;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 
 namespace Sentinel.Core.Services;
 
@@ -18,13 +18,13 @@ public interface IEmergencyPaymentService
 public class EmergencyPaymentService : IEmergencyPaymentService
 {
     private readonly ILogger<EmergencyPaymentService> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IPaymentRoutingService _paymentRoutingService;
     private readonly IConfiguration _configuration;
 
     public EmergencyPaymentService(
         ILogger<EmergencyPaymentService> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IPaymentRoutingService paymentRoutingService,
         IConfiguration configuration)
     {

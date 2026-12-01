@@ -5,7 +5,7 @@
 
 runbookId: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1
 title: Cluster Workload Repair and Resync (infrastructure only)
-version: "2.0.0"
+version: "2.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CLUSTER-WORKLOAD-REPAIR-RESYNC-V1"
 
@@ -32,7 +32,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 targets:
   sa-api: [aks-korenet-banks-southafricanorth, korenet, korenet-api]

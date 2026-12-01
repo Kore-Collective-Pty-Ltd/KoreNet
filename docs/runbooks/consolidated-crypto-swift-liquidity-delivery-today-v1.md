@@ -5,7 +5,7 @@
 **Confirmation phrase (exact):** `CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1`  
 **Correlation alias:** `SOV-LIQUIDITY-CRYPTO-SWIFT-TODAY-V1`
 
-Single operator path to move **spendable liquidity** out of the sovereign stack for urgent obligations. Covers **fiat SWIFT/nostro** (primary for bank payments) and **on-chain crypto** (exchange / corridor / bridge settlement) as parallel lanes — not substitutes for each other.
+Single operator path to move **spendable liquidity** out of the sovereign stack for urgent obligations. Covers **fiat SWIFT/nostro** (primary for bank payments) and **on-chain crypto** (exchange / corridor / bridge settlement) as parallel lanes â€” not substitutes for each other.
 
 > **Hard rule:** Bridge tokens (`kETH`, `kKUSD`, KMIRROR) are **not** SWIFT-spendable. Urgent SWIFT requires **nostro / M1 cleared balance** on a live correspondent rail. Crypto lanes fund exchange wallets or on-chain corridors only.
 
@@ -15,10 +15,10 @@ Single operator path to move **spendable liquidity** out of the sovereign stack 
 
 | Need | Use lane | Do **not** use |
 |------|----------|----------------|
-| Urgent outbound **SWIFT / Fedwire / RTGS** to a bank beneficiary | **Lane B — SWIFT / nostro** | kETH, kKUSD, KMIRROR, bridge escrow `PENDING_CALLER_LOCK` |
-| **Native ETH / USDT** at an exchange (e.g. Binance) | **Lane A — Crypto** (USDC deposit + atomic swap, or liquidity-bridge USDT) | Expecting `mintFromLock` kETH to credit as native ETH on Binance |
-| KoreChain ? mainnet **USDC** for swap gas | **Lane A.2 — KUSD bridge** | kKUSD on treasury (no Uniswap pool; not USDC) |
-| Policy / corridor **arming only** (no funds move) | `sovereign-liquidity-production-deploy-v1` | This runbook — that runbook does not release nostro |
+| Urgent outbound **SWIFT / Fedwire / RTGS** to a bank beneficiary | **Lane B â€” SWIFT / nostro** | kETH, kKUSD, KMIRROR, bridge escrow `PENDING_CALLER_LOCK` |
+| **Native ETH / USDT** at an exchange (e.g. Binance) | **Lane A â€” Crypto** (USDC deposit + atomic swap, or liquidity-bridge USDT) | Expecting `mintFromLock` kETH to credit as native ETH on Binance |
+| KoreChain ? mainnet **USDC** for swap gas | **Lane A.2 â€” KUSD bridge** | kKUSD on treasury (no Uniswap pool; not USDC) |
+| Policy / corridor **arming only** (no funds move) | `sovereign-liquidity-production-deploy-v1` | This runbook â€” that runbook does not release nostro |
 
 **Current posture (2026-06-15):**
 
@@ -27,7 +27,7 @@ Single operator path to move **spendable liquidity** out of the sovereign stack 
 | Treasury `0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524` | ~0 USDC, ~0.003 native ETH, 387,600 kKUSD | **Atomic swap blocked** until real USDC lands in treasury |
 | Binance dest `0x189e68461cde198755291c35933a2191ac7915d0` | **1,000 kETH** (wrapped ERC-20) | Not native ETH; Binance deposit credit requires unwrap/off-ramp path |
 | KoreChain operator | ~8,694 KC native ETH | Gas source for `fund_mainnet_gas_from_korechain` only |
-| Live EscrowVault | `0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8` | **All lock jobs must target this vault** (not `0x655354…`) |
+| Live EscrowVault | `0x742489F22807ebB4C36ca6cD95c3e1C044B7B6c8` | **All lock jobs must target this vault** (not `0x655354â€¦`) |
 
 ---
 
@@ -54,7 +54,7 @@ python docs/treasury/sovereign-liquidity/scripts/spendable_gates.py \
 
 Require gate 9.2 **SPENDABLE** approvals sealed. Pools/corridors **CATALOGUED / ARMED** alone do not release nostro.
 
-### 1.3 Secrets (names only — never paste values)
+### 1.3 Secrets (names only â€” never paste values)
 
 | Variable | Purpose |
 |----------|---------|
@@ -67,6 +67,8 @@ Require gate 9.2 **SPENDABLE** approvals sealed. Pools/corridors **CATALOGUED / 
 ### 1.4 Confirmation phrase
 
 Operator types at execution time:
+*(mandatory: AGENTS.md confirmation gate â€” money movement; role: authorized
+operator; resume automation: never.)*
 
 ```
 CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1
@@ -74,7 +76,7 @@ CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1
 
 ---
 
-## 2. Lane A — Crypto liquidity delivery
+## 2. Lane A â€” Crypto liquidity delivery
 
 Use when the obligation is **on-chain** (exchange wallet, DeFi corridor, or native ETH/USDT/USDC transfer).
 
@@ -89,7 +91,7 @@ kubectl -n korenet logs job/sweep-eth-usdc-treasury
 
 Confirm: native ETH ? swap gas (~0.002 ETH), USDC ? target notional if using atomic swap.
 
-### A.2 Path A — USDC ? native ETH (treasury hot wallet ? destination)
+### A.2 Path A â€” USDC ? native ETH (treasury hot wallet ? destination)
 
 **When:** Treasury holds **real mainnet USDC** (not kKUSD).
 
@@ -110,9 +112,9 @@ kubectl -n korenet apply -f deploy/k8s/jobs/eth-draw-combined-20260615-job.yaml
 
 **Whitelist:** `0x189e68461cde198755291c35933a2191ac7915d0`, `0xe905f24afb6cba5d507570adbfd77aaceca29473`.
 
-**API surface:** `POST /api/blockchain/atomic-swap` — **USDC?ETH only** from `ETHEREUM_PRIVATE_KEY` wallet.
+**API surface:** `POST /api/blockchain/atomic-swap` â€” **USDC?ETH only** from `ETHEREUM_PRIVATE_KEY` wallet.
 
-### A.3 Path B — KoreChain KUSD lock ? mainnet USDC (bridge leg)
+### A.3 Path B â€” KoreChain KUSD lock ? mainnet USDC (bridge leg)
 
 **When:** KoreChain holds KUSD/KUSDv2; need mainnet USDC before swap.
 
@@ -131,10 +133,10 @@ python runbooks/RB-ETH-PRODUCTION-WITHDRAWAL-20260612.py
 **Known failure modes:**
 
 - KoreBridge returns `success: true` but escrow `PENDING_CALLER_LOCK` ? USDC **not** credited; relay lock against **live** vault.
-- `parsed_lock None` ? wrong vault address in job ConfigMap; fix to `0x742489…`.
-- **kKUSD ? USDC** — 387,600 kKUSD on treasury cannot be swapped via API.
+- `parsed_lock None` ? wrong vault address in job ConfigMap; fix to `0x742489â€¦`.
+- **kKUSD ? USDC** â€” 387,600 kKUSD on treasury cannot be swapped via API.
 
-### A.4 Path C — Liquidity-bridge ERC20 USDT (OVEX)
+### A.4 Path C â€” Liquidity-bridge ERC20 USDT (OVEX)
 
 **When:** Large USDT to ERC20 address; OVEX withdrawal rail live.
 
@@ -147,7 +149,7 @@ bash docs/runbooks/execute-liquidity-bridge-via-k8s.sh docs/requests/liquidity-b
 Endpoint: `POST /api/transfer/liquidity-bridge-crypto-transfer`  
 Requires: `approvedExecution: true`, signers `["bryan-maiden","general-benjii"]`, `OVEX_JWT_TOKEN` on API pods.
 
-### A.5 Path D — KoreChain native ETH ? mainnet gas
+### A.5 Path D â€” KoreChain native ETH ? mainnet gas
 
 **When:** Treasury lacks gas for swap/transfer.
 
@@ -156,16 +158,16 @@ python Scripts/fund_mainnet_gas_from_korechain.py
 # or cluster ConfigMap job: fund-mainnet-gas-bundle
 ```
 
-### A.6 Path E — kETH corridor (wrapped, not native ETH)
+### A.6 Path E â€” kETH corridor (wrapped, not native ETH)
 
 Lock-mint delivers **kETH** (`0xeEc6f8E8E653993880b80A530aBCB66F39B613ea`) on mainnet.  
-**1,000 kETH** already at Binance dest from lock #15 — this is **not** a Binance-native ETH deposit.
+**1,000 kETH** already at Binance dest from lock #15 â€” this is **not** a Binance-native ETH deposit.
 
 `burnForUnlock` releases on **KoreChain**, not mainnet fiat/SWIFT.
 
 ---
 
-## 3. Lane B — SWIFT / nostro liquidity delivery
+## 3. Lane B â€” SWIFT / nostro liquidity delivery
 
 Use for **bank beneficiaries**, payroll funding nostro, correspondent payments, GPI tracking.
 
@@ -180,7 +182,7 @@ curl -sS "${KORENET_API_BASE:-https://api.korenet.cloud}/api/v1/nostro/accounts"
 # config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml
 ```
 
-Confirm: `AVAILABLE_SPENDABLE` or cleared nostro balance ? payment amount **per funding bank confirmation** (MT950 / bank portal — not PoF PDF alone).
+Confirm: `AVAILABLE_SPENDABLE` or cleared nostro balance ? payment amount **per funding bank confirmation** (MT950 / bank portal â€” not PoF PDF alone).
 
 ### B.2 SWIFT MT103 / ISO 20022 pacs.008
 
@@ -231,7 +233,7 @@ flowchart TD
 | 3 | If SWIFT: submit payment runbook / API | Operator |
 | 4 | If crypto needed in parallel: fund USDC ? atomic swap **or** OVEX USDT bridge | Operator |
 | 5 | Record evidence under `evidence/sovereign-liquidity/` + `deployments/sovereign_evidence/` | Scribe |
-| 6 | Post Teams ops alert with `correlationId` | Operator |
+| 6 | Post Teams ops alert with `correlationId` | Operator â€” automation-gap: governed-executor Teams routing already emits the alert when this run is dispatched via `runbooks_execute`; the manual post is retained for the operator-script lane â€” blocked on executor registration of this consolidated runbook |
 
 ---
 
@@ -285,11 +287,11 @@ PNR preflight runs before confirmation phrase acceptance (fail-closed per `AGENT
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | PNR 401 on cluster job | Missing bearer on preflight GET | Mount `SENTINEL_BEARER` / `PNR_PREFLIGHT_TOKEN` |
-| 0 USDC after bridge poll | Escrow not completed / wrong vault | Relay lock on `0x742489…`; verify KoreBridge escrow state |
+| 0 USDC after bridge poll | Escrow not completed / wrong vault | Relay lock on `0x742489â€¦`; verify KoreBridge escrow state |
 | Swap API 400 | No USDC in treasury wallet | Deposit real USDC or complete bridge to USDC |
 | kKUSD on treasury | Minted wrapper, no Uniswap pool | Bridge KUSD?USDC leg first |
 | SWIFT rejected | Nostro not funded / RMA not armed | Fund nostro; run Wells RMA runbook prerequisites |
-| Binance shows no ETH | kETH is ERC-20 wrapper | Off-ramp or swap kETH — not a native deposit |
+| Binance shows no ETH | kETH is ERC-20 wrapper | Off-ramp or swap kETH â€” not a native deposit |
 
 ---
 

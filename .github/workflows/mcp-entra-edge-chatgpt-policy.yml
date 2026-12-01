@@ -1,0 +1,40 @@
+name: mcp-entra-edge-chatgpt-policy
+
+# Tests the fail-closed ChatGPT tool policy enforced by services/mcp-entra-edge
+# (OMEGA777 Workstream F), including that every tool the sovereign gateway
+# declares is classified in chatgpt-tool-policy.v1.yaml.
+
+on:
+  pull_request:
+    paths:
+      - "services/mcp-entra-edge/**"
+      - "Tools/mcp-sovereign-gateway-server/src/index.ts"
+      - "tests/test_mcp_entra_edge_chatgpt_policy.py"
+      - ".github/workflows/mcp-entra-edge-chatgpt-policy.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            services/mcp-entra-edge
+            Tools/mcp-sovereign-gateway-server/src
+            tests/test_mcp_entra_edge_chatgpt_policy.py
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: python -m pip install -r services/mcp-entra-edge/requirements.txt pytest
+
+      - name: Test
+        run: python -m pytest tests/test_mcp_entra_edge_chatgpt_policy.py -q --noconftest -o addopts='' -p no:cacheprovider

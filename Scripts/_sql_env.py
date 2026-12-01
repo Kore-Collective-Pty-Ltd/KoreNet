@@ -167,7 +167,7 @@ def to_pyodbc(connstr: str) -> str:
         database = "master"
 
     out = [
-        "DRIVER={ODBC Driver 18 for SQL Server}",
+        f"DRIVER={{{_pick_sql_driver()}}}",
         f"SERVER={server}",
         f"DATABASE={database}",
     ]
@@ -194,6 +194,68 @@ def to_pyodbc(connstr: str) -> str:
     out.append("Encrypt=yes")
     out.append("TrustServerCertificate=no")
     return ";".join(out)
+
+
+def _pick_sql_driver() -> str:
+    """Choose the best installed SQL Server ODBC driver.
+
+    Prefers Driver 18, falls back to Driver 17 (or any installed
+    'ODBC Driver NN for SQL Server', highest version first). Fails closed
+    when none is installed.
+    """
+    import pyodbc
+
+    installed = [
+        d for d in pyodbc.drivers()
+        if re.match(r"(?i)^ODBC Driver \d+ for SQL Server$", d)
+    ]
+    if not installed:
+        raise RuntimeError(
+            "FAIL-CLOSED: no 'ODBC Driver NN for SQL Server' installed "
+            f"(have: {pyodbc.drivers()!r})"
+        )
+    return sorted(installed, key=lambda d: int(re.search(r"\d+", d).group()), reverse=True)[0]
+
+
+def _aad_access_token() -> str:
+    """Resolve an Azure AD access token for database.windows.net.
+
+    Order: KORENET_SQL_ACCESS_TOKEN env var, then `az account get-access-token`
+    on the CLI PATH. Returns "" when neither yields a token (fail-open — the
+    caller decides whether token auth is required).
+    """
+    token = _nonempty(os.environ.get("KORENET_SQL_ACCESS_TOKEN"))
+    if token:
+        return token
+    az = shutil.which("az")
+    if not az:
+        return ""
+    try:
+        import subprocess, json as _json
+
+        out = subprocess.run(
+            [az, "account", "get-access-token", "--resource",
+             "https://database.windows.net", "--query", "accessToken", "-o", "tsv"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if out.returncode == 0:
+            return _nonempty(out.stdout)
+    except Exception:
+        pass
+    return ""
+
+
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+
+
+def _token_attrs_before(token: str):
+    """Pack an AAD access token for pyodbc attrs_before
+    (SQL_COPT_SS_ACCESS_TOKEN), per MS docs."""
+    import struct
+
+    tok_bytes = token.encode("utf-16-le")
+    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+        f"<I{len(tok_bytes)}s", len(tok_bytes), tok_bytes)}
 
 
 def _translate_dollar(sql: str, params):
@@ -320,9 +382,10 @@ class _CompatConnection:
 
     def cursor(self, *args, **kwargs):
         factory = kwargs.pop("cursor_factory", None)
-        dict_rows = factory is not None and "dict" in getattr(
-            factory, "__name__", str(factory)
-        ).lower()
+        dict_rows = (
+            factory is not None
+            and "dict" in getattr(factory, "__name__", str(factory)).lower()
+        )
         if args or kwargs:  # named/server-side cursors have no pyodbc analogue
             raise RuntimeError("named/server-side cursors are not supported on pyodbc")
         return _CompatCursor(self._conn.cursor(), dict_rows=dict_rows)
@@ -373,8 +436,9 @@ class _CompatConnection:
     def autocommit(self, value):
         self._conn.autocommit = value
 
-    def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
-                    **legacy):
+    def set_session(
+        self, readonly: bool | None = None, autocommit: bool | None = None, **legacy
+    ):
         """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
         ported scripts are read-only by construction, and SQL Server has no
         session-wide read-only mode; the flag is recorded for audit only."""
@@ -384,9 +448,18 @@ class _CompatConnection:
 
     def set_isolation_level(self, level):
         """pyodbc has no per-connection isolation API; map common levels."""
-        mapping = {0: None, 1: "READ UNCOMMITTED", 2: "READ COMMITTED",
-                   3: "REPEATABLE READ", 4: "SERIALIZABLE"}
-        stmt = mapping.get(level, "READ COMMITTED") if isinstance(level, int) else str(level)
+        mapping = {
+            0: None,
+            1: "READ UNCOMMITTED",
+            2: "READ COMMITTED",
+            3: "REPEATABLE READ",
+            4: "SERIALIZABLE",
+        }
+        stmt = (
+            mapping.get(level, "READ COMMITTED")
+            if isinstance(level, int)
+            else str(level)
+        )
         if stmt:
             self._conn.cursor().execute(
                 f"SET TRANSACTION ISOLATION LEVEL {stmt}"
@@ -413,7 +486,8 @@ def _decode_timestamptz(value):
     """Decode a raw SQL_SS_TIMESTAMPOFFSET struct for pyodbc builds that
     cannot bind ODBC type -155 (breaks SELECTs over datetimeoffset columns)."""
     import struct
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
+
     if value is None:
         return None
     if isinstance(value, str):
@@ -426,24 +500,36 @@ def _decode_timestamptz(value):
         "<h5HI2h", bytes(value[:20])
     )
     tz = timezone(timedelta(hours=tzh, minutes=tzm))
-    return datetime(year, month, day, hour, minute, second,
-                    fraction // 1000, tzinfo=tz)
+    return datetime(year, month, day, hour, minute, second, fraction // 1000, tzinfo=tz)
 
 
-def connect(connstr: str | None = None, autocommit: bool = False, timeout: int = 30,
-            database: str | None = None, **legacy_kwargs):
+def connect(
+    connstr: str | None = None,
+    autocommit: bool = False,
+    timeout: int = 30,
+    database: str | None = None,
+    **legacy_kwargs,
+):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
-    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
+    ``legacy_kwargs`` swallows legacy-driver connect kwargs that are meaningless
     on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
     user-style kwargs are NOT accepted — callers must pass a connstring.
     """
     import pyodbc
 
     timeout = int(legacy_kwargs.pop("connect_timeout", timeout) or timeout)
-    dropped = {"sslmode", "options", "keepalives", "keepalives_idle",
-               "keepalives_interval", "keepalives_count", "application_name",
-               "client_encoding", "connect_timeout"}
+    dropped = {
+        "sslmode",
+        "options",
+        "keepalives",
+        "keepalives_idle",
+        "keepalives_interval",
+        "keepalives_count",
+        "application_name",
+        "client_encoding",
+        "connect_timeout",
+    }
     leftover = {k: v for k, v in legacy_kwargs.items() if k not in dropped}
     if leftover:
         raise RuntimeError(
@@ -460,7 +546,21 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
             odbc = re.sub(r"(?i)DATABASE=[^;]*", f"DATABASE={database}", odbc)
         else:
             odbc += f";DATABASE={database}"
-    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    # AAD token auth: when a token is resolvable and the string carries no
+    # SQL credentials, connect via SQL_COPT_SS_ACCESS_TOKEN instead. This is
+    # required for servers enforcing 'Azure Active Directory only' auth where
+    # 'Authentication=Active Directory Default' (a SqlClient concept) cannot
+    # be used by ODBC.
+    attrs_before = None
+    token = _aad_access_token()
+    if token and not re.search(r"(?i)(UID|PWD)=", odbc):
+        odbc = re.sub(r"(?i);?Authentication=[^;]*", "", odbc)
+        attrs_before = _token_attrs_before(token)
+        if "Encrypt=" not in odbc:
+            odbc += ";Encrypt=yes"
+    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit,
+                          attrs_before=attrs_before) if attrs_before else \
+        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
     try:
         conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
     except Exception:
@@ -483,14 +583,31 @@ class _SqlErrors:
     def __getattr__(self, name):
         import pyodbc
 
-        if name in ("IntegrityError", "UniqueViolation", "CheckViolation",
-                    "ForeignKeyViolation", "NotNullViolation"):
+        if name in (
+            "IntegrityError",
+            "UniqueViolation",
+            "CheckViolation",
+            "ForeignKeyViolation",
+            "NotNullViolation",
+        ):
             return pyodbc.IntegrityError
-        if name in ("ProgrammingError", "RaiseException", "UndefinedTable",
-                    "UndefinedColumn", "SyntaxError"):
+        if name in (
+            "ProgrammingError",
+            "RaiseException",
+            "UndefinedTable",
+            "UndefinedColumn",
+            "SyntaxError",
+        ):
             return pyodbc.ProgrammingError
-        if name in ("OperationalError", "InterfaceError", "InternalError",
-                    "DataError", "DatabaseError", "Error", "Warning"):
+        if name in (
+            "OperationalError",
+            "InterfaceError",
+            "InternalError",
+            "DataError",
+            "DatabaseError",
+            "Error",
+            "Warning",
+        ):
             return getattr(pyodbc, name, pyodbc.Error)
         return getattr(pyodbc, name, pyodbc.Error)
 

@@ -1,0 +1,48 @@
+name: supernode-production-validation
+
+# OMEGA777 Workstream L: read-only production validation harness. Runs the
+# static security verification (financial capabilities, write gate, inline
+# secrets, embedded governance, external identity) against the SuperNode
+# registry and the committed live probe evidence. No network probes run in
+# CI; live evidence is captured by an operator with --live and committed.
+
+on:
+  pull_request:
+    paths:
+      - "config/supernodes/**"
+      - ".github/agents/**"
+      - "Scripts/supernode_production_validation.py"
+      - "Scripts/validate_supernode_registry.py"
+      - "Scripts/build_supernode_certification_matrix.py"
+      - "tests/test_supernode_production_validation.py"
+      - "docs/omegafinal/evidence/production-validation/**"
+      - ".github/workflows/supernode-production-validation.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install deps
+        run: pip install "pyyaml>=6.0"
+
+      - name: Production validation (static + committed live evidence)
+        run: python Scripts/supernode_production_validation.py
+
+      - name: Unit tests
+        run: python -m unittest tests.test_supernode_production_validation -v

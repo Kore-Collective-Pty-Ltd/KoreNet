@@ -1,8 +1,3 @@
-
-# RETIRED (PostgreSQL): ad-hoc probe against the decommissioned
-# korenetprog estate. KoreNetProd (Azure SQL) is authoritative; this file is
-# provenance only.
-raise RuntimeError("RETIRED: PostgreSQL-era ad-hoc tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import asyncio, asyncpg, os
 async def main():
     conn = await asyncpg.connect(os.environ["KORENET_CRM_PG_CONNECTION_STRING"])
@@ -15,3 +10,7 @@ async def main():
     for r in by_type: print(" ", r["account_type"], "->", r["count"])
     await conn.close()
 asyncio.run(main())
+
+
+
+

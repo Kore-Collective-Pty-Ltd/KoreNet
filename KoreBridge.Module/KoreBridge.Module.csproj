@@ -32,7 +32,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
     <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

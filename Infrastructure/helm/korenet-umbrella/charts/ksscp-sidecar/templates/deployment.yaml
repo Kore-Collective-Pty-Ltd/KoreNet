@@ -50,7 +50,12 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 30
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "KORENET_PAIRING_MANIFEST" true "KSSCP_SIDECAR_HEARTBEAT_SECONDS" true }}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             - name: KORENET_PAIRING_MANIFEST
               value: {{ .Values.ksscp.pairingManifestPath | quote }}
             - name: KSSCP_SIDECAR_HEARTBEAT_SECONDS

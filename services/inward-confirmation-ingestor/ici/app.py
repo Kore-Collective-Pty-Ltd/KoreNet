@@ -66,7 +66,7 @@ from .service import (
     capture_statement,
     capture_system_ack,
 )
-from .store import build_store
+from .store import EvidenceConflictError, build_store
 
 logger = logging.getLogger("ici.app")
 
@@ -136,6 +136,8 @@ async def _ingest_raw(
             correlation_id=cid,
             explicit_uetr=explicit_uetr,
         )
+    except EvidenceConflictError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=409)
     except ParseError as exc:
         return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
     return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
@@ -223,6 +225,8 @@ async def _ingest_statement(
             raw=raw.decode("utf-8", errors="replace"),
             correlation_id=cid,
         )
+    except EvidenceConflictError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=409)
     except (ParseError, ProvenanceError) as exc:
         return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
     return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)
@@ -290,6 +294,8 @@ async def _ingest_system_ack(
             raw=raw.decode("utf-8", errors="replace"),
             correlation_id=cid,
         )
+    except EvidenceConflictError as exc:
+        return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=409)
     except ParseError as exc:
         return JSONResponse({"error": str(exc), "correlationId": cid}, status_code=422)
     return JSONResponse({"correlationId": cid, **result.to_dict()}, status_code=201)

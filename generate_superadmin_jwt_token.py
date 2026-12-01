@@ -20,7 +20,7 @@ def _get_secret() -> str:
         or os.getenv("JWT_SECRET_KEY")
     )
     if not s:
-        s = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        s = os.environ["KORENET_JWT_SECRET"]
     return s
 
 

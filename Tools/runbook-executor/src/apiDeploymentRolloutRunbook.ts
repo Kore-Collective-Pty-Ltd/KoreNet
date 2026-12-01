@@ -10,14 +10,13 @@ export type ApiDeploymentRolloutResult = {
   stderrTail: string;
 };
 
-const NAMESPACE = 'korenet';
-const DEPLOYMENT = 'korenet-akskoreneet-korenet-api';
-const CONTAINER = 'korenet-api';
-const SELECTOR = 'app.kubernetes.io/instance=korenet-akskoreneet,app.kubernetes.io/name=korenet-api';
+const NAMESPACE = 'default';
+const DEPLOYMENT = 'korenet-korenet-api';
+const CONTAINER = 'korenet-korenet-api';
+const SELECTOR = 'app.kubernetes.io/instance=korenet,app.kubernetes.io/name=korenet-api';
 const VECTOR_ZULU_SPC = 'korenet-api-vector-zulu-credentials';
 const VECTOR_ZULU_SECRET = 'korenet-api-vector-zulu-credentials';
-const AGENT_AUTH_SECRET = 'korenet-akskoreneet-korenet-api-vector-zulu-credentials';
-const AGENT_AUTH_SECRET_KEY = 'AGENT_AUTH_KEY';
+const AGENT_AUTH_SECRET = 'korenet-agent-auth-key';
 const IMAGE = /^korenetsacr\.azurecr\.io\/korenet-api@sha256:[a-f0-9]{64}$/;
 
 function fail(message: string, exitCode = 2): ApiDeploymentRolloutResult {
@@ -163,7 +162,7 @@ export function dispatchApiDeploymentRolloutRunbook(
             env: [
               { name: 'VECTOR_ZULU_JWT_SECRET', valueFrom: { secretKeyRef: { name: VECTOR_ZULU_SECRET, key: 'VECTOR_ZULU_JWT_SECRET' } } },
               { name: 'VECTOR_ZULU_LICK_KEY', valueFrom: { secretKeyRef: { name: VECTOR_ZULU_SECRET, key: 'VECTOR_ZULU_LICK_KEY' } } },
-              { name: 'KORENET_AGENT_AUTH_KEY', valueFrom: { secretKeyRef: { name: AGENT_AUTH_SECRET, key: AGENT_AUTH_SECRET_KEY } } },
+              { name: 'KORENET_AGENT_AUTH_KEY', valueFrom: { secretKeyRef: { name: AGENT_AUTH_SECRET, key: 'KORENET_AGENT_AUTH_KEY' } } },
             ],
           }],
         },

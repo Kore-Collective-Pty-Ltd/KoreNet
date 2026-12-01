@@ -1,0 +1,28 @@
+[
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/volumes/0/configMap/name",
+    "value": "korenet-sentinel-yaml"
+  },
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/volumes/1/configMap/name",
+    "value": "korenet-krpt-yaml"
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/volumeMounts",
+    "value": [
+      {
+        "name": "sentinel-config",
+        "mountPath": "/config/sentinel",
+        "readOnly": true
+      },
+      {
+        "name": "krpt-config",
+        "mountPath": "/config/krpt",
+        "readOnly": true
+      }
+    ]
+  }
+]

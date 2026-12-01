@@ -19,15 +19,18 @@ namespace KoreNet.API.Services
         private readonly string? _rpcPassword;
         private readonly string _walletName;
         private readonly bool _broadcastEnabled;
+        private readonly IDltFinalityProjectionService _dltFinalityProjection;
 
         public RealBitcoinCoreValidatorService(
             ILogger<RealBitcoinCoreValidatorService> logger,
             IConfiguration configuration,
-            IHttpClientFactory httpClientFactory)
+            IHttpClientFactory httpClientFactory,
+            IDltFinalityProjectionService dltFinalityProjection)
         {
             _logger = logger;
             _configuration = configuration;
             _httpClient = httpClientFactory.CreateClient();
+            _dltFinalityProjection = dltFinalityProjection;
 
             // Resolved here but never enforced here: throwing in the constructor takes down the
             // read-only paths too, and DI surfaces it as an opaque 500 on unrelated endpoints.
@@ -241,10 +244,14 @@ namespace KoreNet.API.Services
                 }
 
                 var txid = await CreateTransactionAsync("", toAddress, (decimal)amountBTC);
-                
-                _logger.LogInformation("REAL Bitcoin transaction created: {TransactionId} to {ToAddress} for {Amount} BTC - MODE: PRODUCTION", 
+
+                _logger.LogInformation("REAL Bitcoin transaction created: {TransactionId} to {ToAddress} for {Amount} BTC - MODE: PRODUCTION",
                     txid, toAddress, amountBTC);
-                
+
+                await _dltFinalityProjection.ProjectAsync(
+                    "bitcoin", "BTC", (decimal)amountBTC, toAddress, txid,
+                    txid, "RealBitcoinCoreValidatorService.SendBitcoinAsync");
+
                 return new BitcoinTransactionResult
                 {
                     Success = true,
@@ -318,10 +325,14 @@ namespace KoreNet.API.Services
 
                 var sendRawTxResult = await CallRpcAsync("sendrawtransaction", signedTx);
                 var txid = sendRawTxResult.RootElement.GetProperty("result").GetString();
-                
-                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction broadcasted: {TransactionId} to {ToAddress} for {Amount} BTC with {FeeRate} sat/vB", 
+
+                _logger.LogWarning("REAL PRODUCTION Bitcoin transaction broadcasted: {TransactionId} to {ToAddress} for {Amount} BTC with {FeeRate} sat/vB",
                     txid, toAddress, amountBTC, feeRate);
-                
+
+                await _dltFinalityProjection.ProjectAsync(
+                    "bitcoin", "BTC", (decimal)amountBTC, toAddress, txid,
+                    txid, "RealBitcoinCoreValidatorService.BroadcastSignedTransaction");
+
                 return new BitcoinTransactionResult
                 {
                     Success = true,

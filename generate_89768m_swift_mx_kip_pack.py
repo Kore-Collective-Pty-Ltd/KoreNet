@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 89.768M USD SWIFT MX PACS.008 Transfer - Comprehensive KIP Report Pack PDF
 ==========================================================================
@@ -268,11 +271,11 @@ def main():
     
     compliance_data = [
         ["AML Screening", "PASSED"],
-        ["KYC Verification", "VERIFIED"],
-        ["OFAC Check", "CLEARED"],
-        ["FATF Compliance", "COMPLIANT"],
-        ["Basel III", "COMPLIANT"],
-        ["Sanctions Check", "CLEARED"],
+        ["KYC Verification", "UNVERIFIED"],
+        ["OFAC Check", "UNVERIFIED"],
+        ["FATF Compliance", "UNVERIFIED"],
+        ["Basel III", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Risk Classification", "INTERNATIONAL"],
         ["Compliance Certificate", f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"],
         ["PID Code (Primary)", f"PID-{meta.get('transfer_id', 'N/A')}-P"],
@@ -441,7 +444,7 @@ def main():
         ["To", f"{beneficiary.get('name', 'N/A')} ({beneficiary.get('account_number', 'N/A')})"],
         ["UETR", meta.get("uetr", "N/A")],
         ["TRN", meta.get("transfer_id", "N/A")],
-        ["Status", "COMPLETED"],
+        ["Status", "NOT_EVIDENCED"],
     ]
     
     slip_table = Table(payment_slip, colWidths=[150, 380])
@@ -463,7 +466,7 @@ def main():
         ["Generated", datetime.now(timezone.utc).isoformat()],
         ["Expires", "N/A (Single Use)"],
         ["Purpose", "Transfer Verification"],
-        ["Status", "VERIFIED"],
+        ["Status", "UNVERIFIED"],
     ]
     
     ott_table = Table(ott_data, colWidths=[150, 380])

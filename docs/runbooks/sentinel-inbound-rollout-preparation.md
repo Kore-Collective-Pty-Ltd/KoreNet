@@ -37,6 +37,11 @@ its contents in general logs or alerts. Audit identifiers and hashes instead.
 
 ## Required Before Execution
 
+*(Items 1–5 below are all `mandatory: pre-execution governed review/signature —
+the runbook is REVIEW_REQUIRED/NOT EXECUTABLE; every review is evidence bound
+into a signed approval; role: reviewing/signing operator; resume automation:
+none — these are the gates, not workarounds.)*
+
 1. Independently review a meaningful worker readiness signal. The observed live
    inbound worker has no readiness probe; the current planner therefore rejects
    that snapshot. It never adds a fabricated HTTP probe or disables a health gate.

@@ -80,7 +80,7 @@ namespace KorePulse.Module.Services
 
             ILogger<KoreDoctorDiagnosticService> logger)
 
-
+            
 
         {
 
@@ -100,7 +100,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+            
 
             try
 
@@ -178,7 +178,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+            
 
             try
 
@@ -242,7 +242,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+                
 
                 return diagnosis;
 
@@ -270,7 +270,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+            
 
             try
 
@@ -330,7 +330,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+                
 
                 return diagnosis;
 
@@ -358,7 +358,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+            
 
             try
 
@@ -446,7 +446,7 @@ namespace KorePulse.Module.Services
 
 
 
-
+            
 
             foreach (var transaction in transactionHistory)
 
@@ -490,7 +490,7 @@ namespace KorePulse.Module.Services
 
 
 
-        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents,
+        private double CalculateOverallHealthScore(object validatorHealth, List<object> auditEvents, 
 
             List<SystemAnomaly> anomalies, object complianceStatus)
 
@@ -498,7 +498,7 @@ namespace KorePulse.Module.Services
 
             var baseScore = 100.0;
 
-
+            
 
             if (anomalies.Any(a => a.Severity == "CRITICAL"))
 
@@ -530,7 +530,7 @@ namespace KorePulse.Module.Services
 
 
 
-        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth,
+        private List<TreatmentRecommendation> GenerateTreatmentRecommendations(object validatorHealth, 
 
             List<SystemAnomaly> anomalies, object complianceStatus)
 
@@ -873,3 +873,4 @@ namespace KorePulse.Module.Services
     }
 
 }
+

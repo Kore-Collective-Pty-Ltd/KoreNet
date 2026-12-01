@@ -1,0 +1,395 @@
+{
+  "endpoints": [
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "benjiimirror.korenet.cloud",
+      "paths": [
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/health",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/healthz",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/api/v1/runtime/health",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/swagger/index.html",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/openapi.json",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/.well-known/agent-card.json",
+          "result": "PATH_NOT_FOUND"
+        }
+      ],
+      "route_classification": "DISTINCT_FROM_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "benji-prime.korenet.cloud",
+      "paths": [
+        {
+          "http_status": 400,
+          "path": "/",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/health",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/healthz",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/api/v1/runtime/health",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/swagger/index.html",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/openapi.json",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/.well-known/agent-card.json",
+          "result": "OTHER_HTTP_RESPONSE"
+        }
+      ],
+      "route_classification": "UNCLAIMED_MATCHES_WILDCARD_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "gadget.korenet.cloud",
+      "paths": [
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/health",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/healthz",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/api/v1/runtime/health",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/swagger/index.html",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/openapi.json",
+          "result": "HTML_FALLBACK_NOT_JSON"
+        },
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/.well-known/agent-card.json",
+          "result": "HTML_FALLBACK_NOT_JSON"
+        }
+      ],
+      "route_classification": "DISTINCT_FROM_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "benjii-prime.korenet.cloud",
+      "paths": [
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/health",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/healthz",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/api/v1/runtime/health",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/swagger/index.html",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/openapi.json",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/.well-known/agent-card.json",
+          "result": "PATH_NOT_FOUND"
+        }
+      ],
+      "route_classification": "DISTINCT_FROM_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "benjiiprime.korenet.cloud",
+      "paths": [
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/health",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/healthz",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/api/v1/runtime/health",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/swagger/index.html",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/openapi.json",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/.well-known/agent-card.json",
+          "result": "PATH_NOT_FOUND"
+        }
+      ],
+      "route_classification": "DISTINCT_FROM_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "koreai-integration.korenet.cloud",
+      "paths": [
+        {
+          "http_status": 404,
+          "path": "/",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "content_type": "application/json",
+          "http_status": 200,
+          "path": "/health",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/healthz",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/api/v1/runtime/health",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "content_type": "text/html",
+          "http_status": 200,
+          "path": "/swagger/index.html",
+          "result": "HTTP_REACHABLE"
+        },
+        {
+          "http_status": 404,
+          "path": "/openapi.json",
+          "result": "PATH_NOT_FOUND"
+        },
+        {
+          "http_status": 404,
+          "path": "/.well-known/agent-card.json",
+          "result": "PATH_NOT_FOUND"
+        }
+      ],
+      "route_classification": "DISTINCT_FROM_CONTROL"
+    },
+    {
+      "dns": {
+        "address_count": 1,
+        "status": "RESOLVED"
+      },
+      "host": "ai.korenet.cloud",
+      "paths": [
+        {
+          "http_status": 400,
+          "path": "/",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/health",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/healthz",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/api/v1/runtime/health",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/swagger/index.html",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/openapi.json",
+          "result": "OTHER_HTTP_RESPONSE"
+        },
+        {
+          "http_status": 400,
+          "path": "/.well-known/agent-card.json",
+          "result": "OTHER_HTTP_RESPONSE"
+        }
+      ],
+      "route_classification": "UNCLAIMED_MATCHES_WILDCARD_CONTROL"
+    }
+  ],
+  "interpretation": "HTTP success proves only route reachability; internal mirrors and Swagger do not prove external Kore.ai federation. Every probed host is KoreNet-owned, so none can be the original external General Benjii; see config/federation/general-benjii-external-enrollment.v1.yaml",
+  "kubernetes": {
+    "status": "NOT_REQUESTED"
+  },
+  "original_koreai_general_benjii": {
+    "authenticated_session_verified": false,
+    "external_agent_identity_verified": false,
+    "federation_status": "NOT_VERIFIED",
+    "memory_authorization_verified": false,
+    "operator_verified": false,
+    "reason": "No authenticated owner-provided upstream identity/permission evidence supplied"
+  },
+  "scope": "read_only_benjii_external_federation_discovery",
+  "timestamp_utc": "2026-11-22T21:21:09.797256+00:00",
+  "wildcard_control": {
+    "dns": {
+      "address_count": 1,
+      "status": "RESOLVED"
+    },
+    "host": "benjii-federation-control-72e61b9a0e5b.korenet.cloud",
+    "note": "DNS resolution under the *.korenet.cloud wildcard proves nothing",
+    "paths": [
+      {
+        "http_status": 400,
+        "path": "/",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/health",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/healthz",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/api/v1/runtime/health",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/swagger/index.html",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/openapi.json",
+        "result": "OTHER_HTTP_RESPONSE"
+      },
+      {
+        "http_status": 400,
+        "path": "/.well-known/agent-card.json",
+        "result": "OTHER_HTTP_RESPONSE"
+      }
+    ]
+  }
+}

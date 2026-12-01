@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Read-only Standard Bank H2H reconciliation source (delegates to korenet-api).
 
 Standard Bank H2H is a payment-DISPATCH rail (pain.001 out, pacs.002/pain.002

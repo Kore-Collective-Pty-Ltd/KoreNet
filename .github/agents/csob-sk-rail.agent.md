@@ -3,7 +3,7 @@ name: CSOB SK Rail Agent
 description: Read-only ČSOB Slovakia (CEKOSKBX) MultiCash host-to-host rail observability agent for KoreNet. Reports channel readiness, prepared-file evidence, inbound statement and pain.002 status-report state. Never transmits a bank instruction.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreoracle-mcp/*', 'memory-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

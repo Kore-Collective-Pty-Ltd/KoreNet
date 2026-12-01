@@ -21,6 +21,9 @@ inactive, absent, paused or non-Deployment workload cannot be enabled by this ha
 It does not scale workloads, change probes, grant RBAC, alter sidecars, write registry
 tags, migrate schemas, or execute financial operations. Image deployment can change
 application behavior: the operator must review that behavior and its financial impact.
+*(mandatory: eyes-on behavioral review bound into the signed approval envelope —
+an agent cannot self-certify image safety; role: approving operator; resume
+automation: none — this review IS the approval.)*
 
 ## Approval Contract
 
@@ -57,6 +60,9 @@ Evidence hashes are references bound into signed approval. The handler does not
 retrieve evidence bundles, verify build provenance or certify image safety from
 these hashes. Review the actual bundles, registry manifests, architecture, application
 health, persistence/schema compatibility and recovery procedure before signing.
+*(mandatory: pre-signature evidence review — the signature is the gate per the
+Approval Contract above; role: signing operator; resume automation: none —
+delegating review to the requester would collapse separation of duties.)*
 Likewise `sourceCommit` is an approval reference, not automatic source-to-image proof.
 Never invent an image, evidence hash, UID or snapshot to satisfy validation.
 
@@ -95,7 +101,11 @@ verification is mandatory, and this is not a transaction across the cluster.
 The handler verifies unchanged Deployment identity, exact expected spec, complete
 owned Ready pod set and exact selected digest after rollout. Readiness is Kubernetes
 readiness, not authenticated UI, ingress or business-flow verification. Verify
-those separately before claiming release completion. OCI index/child equivalence
+those separately before claiming release completion.
+*(automation-gap: authenticated UI/business-flow smoke verification — blocked on
+synthetic-transaction/probe coverage for the affected services; until then an
+operator runs the separate verification pass.)*
+OCI index/child equivalence
 is not inferred: use a reviewed image reference whose reported image IDs satisfy
 the exact-digest contract, or stop and review the registry relationship.
 
@@ -111,7 +121,10 @@ The handler has a bounded five-hour asynchronous wrapper, Kubernetes query deadl
 of 30 seconds and rollout deadlines of 180 seconds per attempt. Process death,
 executor replacement or hard timeout can still interrupt recovery; there is no
 durable restart/resume journal. Keep batches small and require an operator recovery
-plan and durable executor audit storage before live use. Do not replace the executor
+plan *(mandatory: recovery governance — rollback path must be human-reviewed
+before a state-changing run; role: operator; resume automation: none — an
+unreviewed recovery plan is the failure mode this guards)* and durable executor
+audit storage before live use. Do not replace the executor
 while a run is active.
 
 The existing executor failure path publishes infrastructure audit events; HIGH and
@@ -130,3 +143,6 @@ ignores ambient kubeconfig; outside the cluster, context is pinned to `akskorene
 For UMA, neither observed running digest is automatically an approved recovery
 baseline. The earlier payroll build receipt is also not recovery approval. Human
 selection of reviewed target and recovery artifacts remains required.
+*(mandatory: artifact selection is part of the signed approval — the signer, not
+the handler, chooses what is converged to; role: signing operator; resume
+automation: none.)*

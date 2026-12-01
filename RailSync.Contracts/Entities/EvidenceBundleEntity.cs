@@ -52,55 +52,55 @@ namespace RailSync.Module.Entities
         public string Status { get; set; } = EvidenceBundleStatus.BUILDING;
 
         /// <summary>All matched external events (JSON array of event summaries)</summary>
-        [Column("external_events_json", TypeName = "nvarchar(max)")]
+        [Column("external_events_json", TypeName = "jsonb")]
         public string? ExternalEventsJson { get; set; }
 
         /// <summary>Settlement confirmations (JSON array)</summary>
-        [Column("settlement_confirmations_json", TypeName = "nvarchar(max)")]
+        [Column("settlement_confirmations_json", TypeName = "jsonb")]
         public string? SettlementConfirmationsJson { get; set; }
 
         /// <summary>Statement lines (JSON array)</summary>
-        [Column("statement_lines_json", TypeName = "nvarchar(max)")]
+        [Column("statement_lines_json", TypeName = "jsonb")]
         public string? StatementLinesJson { get; set; }
 
         /// <summary>Ledger postings - GL entries (JSON array)</summary>
-        [Column("gl_postings_json", TypeName = "nvarchar(max)")]
+        [Column("gl_postings_json", TypeName = "jsonb")]
         public string? GlPostingsJson { get; set; }
 
         /// <summary>Ledger postings - Sub-ledger entries (JSON array)</summary>
-        [Column("subledger_postings_json", TypeName = "nvarchar(max)")]
+        [Column("subledger_postings_json", TypeName = "jsonb")]
         public string? SubledgerPostingsJson { get; set; }
 
         /// <summary>Matching decisions with confidence scores (JSON array)</summary>
-        [Column("matching_decisions_json", TypeName = "nvarchar(max)")]
+        [Column("matching_decisions_json", TypeName = "jsonb")]
         public string? MatchingDecisionsJson { get; set; }
 
         /// <summary>Break history and resolutions (JSON array)</summary>
-        [Column("break_history_json", TypeName = "nvarchar(max)")]
+        [Column("break_history_json", TypeName = "jsonb")]
         public string? BreakHistoryJson { get; set; }
 
         /// <summary>State transition history (JSON array)</summary>
-        [Column("state_transitions_json", TypeName = "nvarchar(max)")]
+        [Column("state_transitions_json", TypeName = "jsonb")]
         public string? StateTransitionsJson { get; set; }
 
         /// <summary>Reversal/return history (JSON array)</summary>
-        [Column("reversals_json", TypeName = "nvarchar(max)")]
+        [Column("reversals_json", TypeName = "jsonb")]
         public string? ReversalsJson { get; set; }
 
         /// <summary>Compliance checks performed (JSON array)</summary>
-        [Column("compliance_checks_json", TypeName = "nvarchar(max)")]
+        [Column("compliance_checks_json", TypeName = "jsonb")]
         public string? ComplianceChecksJson { get; set; }
 
         /// <summary>Risk flags and assessments (JSON array)</summary>
-        [Column("risk_assessments_json", TypeName = "nvarchar(max)")]
+        [Column("risk_assessments_json", TypeName = "jsonb")]
         public string? RiskAssessmentsJson { get; set; }
 
         /// <summary>Timeline of all events in chronological order (JSON array)</summary>
-        [Column("timeline_json", TypeName = "nvarchar(max)")]
+        [Column("timeline_json", TypeName = "jsonb")]
         public string? TimelineJson { get; set; }
 
         /// <summary>Summary statistics</summary>
-        [Column("summary_json", TypeName = "nvarchar(max)")]
+        [Column("summary_json", TypeName = "jsonb")]
         public string? SummaryJson { get; set; }
 
         /// <summary>Total number of artifacts in bundle</summary>
@@ -206,7 +206,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

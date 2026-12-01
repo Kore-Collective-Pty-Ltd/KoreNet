@@ -95,7 +95,19 @@ def generate() -> dict[str, Any]:
         key=lambda item: item["key"],
     )
     core_service_keys = {"kcm1", "kcm2"}
-    entries = list(CORE_APIS)
+    # A core API whose id is also a public inventory service (kcm1) is ONE
+    # service, not two: the core entry is its APIM representation, so it
+    # absorbs the fleet serviceKey/aliases instead of emitting a duplicate
+    # service- entry with a colliding path.
+    public_by_key = {service["key"]: service for service in public_services}
+    entries = []
+    for core in CORE_APIS:
+        entry = dict(core)
+        service = public_by_key.get(core["id"])
+        if service is not None:
+            entry["serviceKey"] = service["key"]
+            entry["aliases"] = service.get("aliases", [])
+        entries.append(entry)
     entries.extend(
         _catalog_entry(service)
         for service in public_services

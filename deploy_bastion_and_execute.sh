@@ -48,6 +48,17 @@ echo "Step 2: Copying transfer execution script to bastion pod..."
 # Get bryan-maiden LICK key
 BRYAN_LICK_KEY=$(az keyvault secret show --vault-name koreconfigsa --name bryan-maiden-lick-key --query value -o tsv)
 
+# W26 credential scrub: JWT signing secret comes from Key Vault / env —
+# never a literal. Fail closed when unavailable.
+JWT_SECRET="${KORENET_JWT_SECRET:-}"
+if [ -z "$JWT_SECRET" ]; then
+  JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || true)
+fi
+if [ -z "$JWT_SECRET" ]; then
+  echo "ERROR: jwt-secret not found in Azure Key Vault and KORENET_JWT_SECRET env var unset. No literal fallback permitted (W26)." >&2
+  exit 1
+fi
+
 # Create execution script
 cat > execute_transfers_internal.py << PYTHON_EOF
 #!/usr/bin/env python3
@@ -61,7 +72,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 
 BRYAN_LICK_KEY = "${BRYAN_LICK_KEY}"
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = "${JWT_SECRET}"
 
 def generate_jwt():
     payload = {
@@ -93,7 +104,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
     print(f"\n{'='*80}")
     print(f"🚀 {name}: {amount:,.2f} {currency}")
     print(f"{'='*80}")
-
+    
     payload = {
         "fromVaultId": "INF-01-SOV",
         "toVaultId": f"{name.upper()}-VAULT",
@@ -104,10 +115,10 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
         "escrowEnabled": True,
         "blockchainAnchoring": True
     }
-
+    
     lick_sig, timestamp, nonce = generate_universal_lick(payload)
     jwt_token = generate_jwt()
-
+    
     headers = {
         "Authorization": f"Bearer {jwt_token}",
         "Content-Type": "application/json",
@@ -118,7 +129,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
         "x-sentinel-trace": uetr,
         "idempotency-key": uetr
     }
-
+    
     # Try internal service first
     try:
         print("  Trying internal service: http://korenet-api.korenet.svc.cluster.local/api/transfer/vault-to-vault")
@@ -135,7 +146,7 @@ def execute_transfer(name, amount, currency, uetr, beneficiary_name, swift):
             return True
     except Exception as e:
         print(f"  Internal service error: {e}")
-
+    
     return False
 
 # Execute all 6 transfers
@@ -174,3 +185,4 @@ echo ""
 echo "================================================================================================"
 echo "✅ EXECUTION COMPLETE"
 echo "================================================================================================"
+

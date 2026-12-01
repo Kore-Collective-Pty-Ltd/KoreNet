@@ -14,6 +14,8 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("visibility-metrics")]
+    // TODO(owner): GET-only surface left anonymous, but it exposes live escrow/settlement/payment
+    // metrics and per-transaction flow tracing — review whether dashboard consumers need JWT auth.
     [AllowAnonymous]
     public class VisibilityMetricsApiController : ControllerBase
     {

@@ -10,7 +10,6 @@ using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.ALIE.Venues;
 using Common.Fabric.Audit;
 using Common.Fabric.Persistence;
-using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 using AlieOperationKind = Common.Fabric.ALIE.Models.AlieOperationKind;
 

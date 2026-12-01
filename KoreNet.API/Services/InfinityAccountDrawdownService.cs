@@ -153,7 +153,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                _logger.LogInformation("Executing {Currency} drawdown: {Amount} to {Address}",
+                _logger.LogInformation("Executing {Currency} drawdown: {Amount} to {Address}", 
                     drawdown.Currency, drawdown.Amount, drawdown.DestinationAddress);
 
                 var vaultId = $"{infinityAccountId}-{drawdown.Currency.ToLower()}";
@@ -172,8 +172,7 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false,
-                        approvalRequestId: drawdown.ApprovalRequestId);
+                        useHotWallet: false);
                 }
                 else if (drawdown.Currency.ToUpper() == "ETH" || drawdown.Currency.ToUpper() == "ETHEREUM")
                 {
@@ -187,8 +186,7 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false,
-                        approvalRequestId: drawdown.ApprovalRequestId);
+                        useHotWallet: false);
                 }
                 else if (drawdown.Currency.ToUpper() == "USDT")
                 {
@@ -202,8 +200,7 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false,
-                        approvalRequestId: drawdown.ApprovalRequestId);
+                        useHotWallet: false);
                 }
                 else
                 {
@@ -321,9 +318,6 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string DestinationAddress { get; set; } = string.Empty;
         public string? Network { get; set; }
-
-        /// <summary>Approved maker-checker request authorising exactly this drawdown leg.</summary>
-        public string? ApprovalRequestId { get; set; }
     }
 
     public class InfinityDrawdownResult

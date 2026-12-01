@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Branded Sentinel Whitepaper PDF
 ===============================================
@@ -205,7 +208,7 @@ def generate_sentinel_whitepaper():
          "for integrity violations, state inconsistencies, and finality failures.",
          [["Monitor", "Check", "Action on Failure"],
           ["State Progression", "Verify forward-only state transitions", "LedgerStateMismatchException"],
-          ["Duplicate Detection", "Check for duplicate POSTED entries", "Auto-freeze + escalation"],
+          ["Duplicate Detection", "Check for duplicate NOT_POSTED entries", "Auto-freeze + escalation"],
           ["SLA Monitoring", "Verify state transition SLA compliance", "Violation record + escalation"],
           ["LICK Verification", "Verify LICK signature chain integrity", "Tamper alert + lockdown"],
           ["Invariant Check", "Validate all global invariants continuously", "Auto-freeze + investigation"],

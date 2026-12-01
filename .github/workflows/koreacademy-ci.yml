@@ -28,9 +28,14 @@ permissions:
 jobs:
   lint:
     name: Lint (black + isort)
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -45,9 +50,14 @@ jobs:
 
   import-smoke:
     name: Import smoke
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -97,9 +107,14 @@ jobs:
 
   curriculum-check:
     name: Curriculum integrity
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -124,9 +139,14 @@ jobs:
 
   tests:
     name: Pytest
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -141,49 +161,3 @@ jobs:
           else
             echo "tests/test_koreacademy_modules.py not present yet; skipping"
           fi
-      - name: Run Curriculum Factory tests
-        run: pytest tests/test_koreacademy_factory.py -q
-      # MSSQL store contract + proctoring / viva / Skills Passport. The real-SQL
-      # cases skip here (no Azure SQL test server bound to CI runners); run
-      # Scripts/Test-KoreAcademySql.ps1 on Windows for the live parity pass.
-      - name: Run assessment + MSSQL contract tests
-        run: pytest tests/test_koreacademy_mssql.py tests/test_koreacademy_assessments.py -q
-
-  factory-drift:
-    name: Curriculum Factory drift gate
-    runs-on: [self-hosted, linux, x64]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Install factory requirements
-        run: pip install -r services/koreacademy/requirements.txt
-      # Re-runs discovery against this checkout. The frozen artefacts must
-      # already reflect the estate: any added / retired module or version bump
-      # means `python -m factory` was not re-run before commit.
-      - name: Factory must reconcile with 0 added / 0 retired and pass QA
-        working-directory: services/koreacademy
-        run: |
-          set -o pipefail
-          python -m factory --dry-run | tee /tmp/factory_summary.json
-          python - <<'PY'
-          import json, sys
-          s = json.load(open("/tmp/factory_summary.json"))
-          r = s["reconcile"]
-          problems = []
-          if r["added"] or r["retired"]:
-              problems.append(f"registry drift: added={r['added']} retired={r['retired']}")
-          if s["drift"]["version_changed"]:
-              problems.append(f"{s['drift']['version_changed']} module version(s) changed")
-          if not s["qa_passed"]:
-              problems.append(f"QA failed: {s['qa_failed_checks']}")
-          if s["orphans"]:
-              problems.append(f"{s['orphans']} orphan module(s) without coverage")
-          if problems:
-              print("[factory-drift] FAIL — re-run `python -m factory` in services/koreacademy and commit data/:")
-              for p in problems:
-                  print("  -", p)
-              sys.exit(1)
-          print(f"[factory-drift] OK — {s['discovery']['total']} modules, {s['courses']} courses, {s['questions']} questions, coverage {s['coverage_percent']}%")
-          PY

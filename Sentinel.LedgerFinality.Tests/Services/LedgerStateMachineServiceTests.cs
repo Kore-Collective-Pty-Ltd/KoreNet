@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
 using Xunit;
@@ -12,7 +12,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class LedgerStateMachineServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _service;
     private readonly ILoggerFactory _loggerFactory;
@@ -20,11 +20,11 @@ public class LedgerStateMachineServiceTests : IDisposable
 
     public LedgerStateMachineServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_StateMachine_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -246,6 +246,32 @@ public class LedgerStateMachineServiceTests : IDisposable
 
         var updated = await _service.GetTransactionAsync(transaction.Id);
         updated!.StateVersion.Should().Be(initialVersion + 1);
+    }
+
+    [Fact]
+    public async Task TransitionHashBindsStoredTimestampEvidenceAndPreviousLink()
+    {
+        var transaction = await CreateTestTransaction();
+        var previousHash = transaction.StateChainHash;
+        var result = await _service.TransitionStateAsync(transaction.Id, LedgerState.ACKNOWLEDGED,
+            new StateTransitionEvidence { EvidenceType = "OFFLINE_OBSERVATION", TriggerEvidence = "Synthetic observation" });
+        var transition = result.StateTransitions.Single(t => t.ToState == LedgerState.ACKNOWLEDGED);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Schema = "sentinel-ledger-transition.v2",
+            TransactionId = transition.TransactionId,
+            FromState = transition.FromState.ToString(),
+            ToState = transition.ToState.ToString(),
+            TransitionedAt = transition.TransitionedAt.ToString("O"),
+            KoreId = transition.KoreId,
+            EvidenceType = transition.EvidenceType,
+            TriggerEvidence = transition.TriggerEvidence,
+            PreviousTransitionHash = transition.PreviousTransitionHash
+        });
+        var expected = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+        transition.PreviousTransitionHash.Should().Be(previousHash);
+        transition.TransitionHash.Should().Be(expected);
+        result.StateChainHash.Should().Be(expected);
     }
 
     private async Task<Entities.LedgerFinalityTransaction> CreateTestTransaction()

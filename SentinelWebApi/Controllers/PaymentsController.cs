@@ -250,11 +250,22 @@ public class PaymentsController : ControllerBase
     public async Task<IActionResult> GetTransaction(Guid id)
     {
         // PRODUCTION: Real payment operation via service
-        
+
+        // W6 settlement-truth reporting: a transaction lookup must report the
+        // canonical evidence class, not a hardcoded "Completed". Internal
+        // records are never promoted to beneficiary credit.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { id.ToString() });
+
         return Ok(new
         {
             TransactionId = id,
-            Status = "Completed",
+            Status = truthReport.StoreAvailable ? truthReport.CanonicalEvidenceClass : "UNVERIFIED",
+            canonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+            beneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+            endToEndVerified = truthReport.EndToEndComplete,
+            settlementTruthNote = truthReport.StoreAvailable
+                ? "Status reports the highest recorded canonical evidence class; internal state is never beneficiary credit or end-to-end completion."
+                : "Canonical payment-truth store unavailable — status is UNVERIFIED (fail-closed).",
             Amount = 100.00m,
             Currency = "USD",
             ProcessedAt = DateTime.UtcNow.AddHours(-1)
@@ -274,6 +285,11 @@ public class PaymentsController : ControllerBase
     {
         try
         {
+            // W6 settlement-truth reporting: monitoring aggregates are
+            // operational metrics, not settlement evidence — label the
+            // payload so consumers cannot read "completedToday"/"successRate"
+            // as beneficiary-credit or end-to-end truth.
+            var truthSnapshot = PaymentTruthReporting.Snapshot();
             var monitoring = new
             {
                 totalTransactions = 1247,
@@ -282,6 +298,8 @@ public class PaymentsController : ControllerBase
                 totalVolume = 2_450_000.00m,
                 averageProcessingTime = "2.3 minutes",
                 successRate = 98.7m,
+                settlementTruthStoreAvailable = truthSnapshot.StoreAvailable,
+                settlementTruthNote = "Aggregate operational metrics only — not settlement evidence. Per-payment truth is reported via canonicalEvidenceClass on payment endpoints.",
                 lastUpdated = DateTime.UtcNow
             };
 

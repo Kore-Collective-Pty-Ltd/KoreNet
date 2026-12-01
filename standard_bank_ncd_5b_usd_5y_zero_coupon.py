@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank NCD Issuance Script
 5B USD Zero Coupon 5 Year Certificate of Deposit
@@ -144,7 +147,7 @@ certificate_data = {
     "status": {
         "registration_status": "REGISTERED",
         "clearstream_status": "ACTIVE",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "custody_status": "IN_CUSTODY"
     },
     

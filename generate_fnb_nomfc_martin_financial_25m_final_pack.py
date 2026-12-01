@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 FNB Internal Book Transfer — Final Pack PDF v7.7.7
 ===================================================
@@ -495,7 +500,7 @@ def build_mt910():
         f":52A:{FNB['swift_bic_11']}",
         f":72:/KORE/{KORE_ID}",
         f"/UETR/{UETR}",
-        "/ACK/CREDIT CONFIRMED",
+        "/ACK/CREDIT UNCONFIRMED",
         "-}",
     ]
     return "\n".join(lines)
@@ -515,7 +520,7 @@ def build_mt199():
         f"UETR: {UETR}",
         f"KOREID: {KORE_ID}",
         "SETTLEMENT: T+0 SAME DAY VALUE — FNB INTERNAL BOOK",
-        "GFO: 777 OPERATIONS FAILGATED — ESCROW SETTLED",
+        "GFO: 777 OPERATIONS FAILGATED — ESCROW UNCONFIRMED",
         "PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION",
         "/ACK/REQUEST ACKNOWLEDGMENT",
         "-}",
@@ -540,7 +545,7 @@ def generate_trace_entries(trace_type: str, levels: List[int]) -> List[Dict[str,
                 "timestamp": NOW.isoformat() + "Z",
                 "uetr": UETR,
                 "kore_id": KORE_ID,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "source": ORIGINATOR["account_number"],
                 "destination": BENEFICIARY["account_number"],
                 "amount": f"ZAR {PAYMENT_AMOUNT:,.2f}",
@@ -638,7 +643,7 @@ class FNBFinalPackPDF:
         e.append(Spacer(1, 6 * mm))
 
         # Customer-visible flags
-        flags = ["CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT CONFIRMED"]
+        flags = ["NOT CREDITED", "RELEASE_UNCONFIRMED", "NOT_EVIDENCED", "SETTLEMENT UNCONFIRMED"]
         for flag in flags:
             e.append(Paragraph(f"[  {flag}  ]", self.s["flag"]))
         e.append(Spacer(1, 4 * mm))
@@ -646,12 +651,12 @@ class FNBFinalPackPDF:
         # APO State
         e.append(
             Paragraph(
-                "APO State: VISIBLE > DEPENDABLE > AVAILABLE > <b>SPENDABLE</b>",
+                "APO State: VISIBLE > DEPENDABLE > AVAILABLE > <b>NOT_EVIDENCED</b>",
                 self.s["center"],
             )
         )
         e.append(
-            Paragraph("Escrow Status: SETTLED — RELEASED — ANCHORED", self.s["center"])
+            Paragraph("Escrow Status: UNCONFIRMED — RELEASE_UNCONFIRMED — ANCHORED", self.s["center"])
         )
         e.append(Spacer(1, 6 * mm))
 
@@ -666,7 +671,7 @@ class FNBFinalPackPDF:
             ["Settlement", "T+0 — Same Day Value"],
             ["Transfer Type", "FNB Internal Book Transfer"],
             ["GFO Protocol", "777/777 Operations — FAILGATED — NO STUBS"],
-            ["Escrow", f"{ESCROW_ID} — SETTLED"],
+            ["Escrow", f"{ESCROW_ID} — UNCONFIRMED"],
             ["Date", VALUE_DATE],
             [
                 "Source",
@@ -730,7 +735,7 @@ class FNBFinalPackPDF:
                 "How to Claim Funds",
                 "Funds are immediately available (T+0 settlement). No release code "
                 "is required for the beneficiary. The escrow smart contract has been "
-                "settled and released. Funds are in SPENDABLE state on the "
+                "settled and released. Funds are in NOT_EVIDENCED state on the "
                 "beneficiary ledger.",
             ),
             (
@@ -849,8 +854,8 @@ class FNBFinalPackPDF:
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
             ["Amount (Words)", PAYMENT_AMOUNT_WORDS],
             ["Transfer Type", "FNB Internal Book Transfer"],
-            ["Settlement", "T+0 — Same Day Value — SETTLED"],
-            ["Status", "COMPLETED — CREDITED — RELEASED — SPENDABLE"],
+            ["Settlement", "T+0 — Same Day Value — UNCONFIRMED"],
+            ["Status", "NOT_EVIDENCED — NOT CREDITED — RELEASE_UNCONFIRMED — NOT_EVIDENCED"],
             ["Bank", f"{FNB['bank_name']} ({FNB['swift_code']})"],
             ["Branch", f"{FNB['branch_name']} ({FNB['branch_code']})"],
         ]
@@ -899,7 +904,7 @@ class FNBFinalPackPDF:
             ],
             ["Type", "Internal Book Transfer — Credit"],
             ["Value Date", VALUE_DATE],
-            ["Status", "POSTED — CONFIRMED — SPENDABLE"],
+            ["Status", "NOT_POSTED — UNCONFIRMED — NOT_EVIDENCED"],
             ["Branch", f"{FNB['branch_name']} ({FNB['branch_code']})"],
             [
                 "Bank Officer",
@@ -1025,7 +1030,7 @@ class FNBFinalPackPDF:
             ["Payee Account", BENEFICIARY["account_number"]],
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
             ["Type", "Internal Book Transfer"],
-            ["Status", "PAID — T+0 SETTLED"],
+            ["Status", "UNCONFIRMED — T+0 UNCONFIRMED"],
         ]
         e.append(std_table(slip_data))
         e.append(Spacer(1, 4 * mm))
@@ -1048,7 +1053,7 @@ class FNBFinalPackPDF:
             ["KoreID", KORE_ID],
             ["Generated", NOW.isoformat() + "Z"],
             ["Valid For", "Single use — this transaction only"],
-            ["Status", "CONSUMED — VERIFIED"],
+            ["Status", "CONSUMED — UNVERIFIED"],
             [
                 "Purpose",
                 "One-time authentication token for transaction verification "
@@ -1090,7 +1095,7 @@ class FNBFinalPackPDF:
             ["KoreID", KORE_ID],
             ["TRN", TRN],
             ["Wire Confirmation", WIRE_CONF_ID],
-            ["Status", "DELIVERED — SETTLED — CREDITED"],
+            ["Status", "UNVERIFIED — UNCONFIRMED — NOT CREDITED"],
         ]
         e.append(kore_table(rem_data))
         e.append(Spacer(1, 4 * mm))
@@ -1119,11 +1124,11 @@ class FNBFinalPackPDF:
             ["Entry Type", "DEBIT"],
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
             ["Value Date", VALUE_DATE],
-            ["Core Banking Status", "POSTED"],
+            ["Core Banking Status", "NOT_POSTED"],
             ["KoreNet Status", "SYNCED — ULL BROADCAST COMPLETE"],
             ["Ledger Name", "FNB-CORE-NOMFC-LEDGER"],
             ["Ledger Server", "fnb-core-banking.firstrand.co.za"],
-            ["Verifiable", "YES — BLOCKCHAIN ANCHORED"],
+            ["Verifiable", "UNVERIFIED — BLOCKCHAIN ANCHORED"],
             ["Anchor Hash", BLOCKCHAIN_ANCHOR[:32]],
         ]
         e.append(std_table(data))
@@ -1147,13 +1152,13 @@ class FNBFinalPackPDF:
             ["Entry Type", "CREDIT"],
             ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
             ["Value Date", VALUE_DATE],
-            ["Core Banking Status", "POSTED — SETTLED"],
-            ["KoreNet Status", "ANCHORED — SPENDABLE"],
+            ["Core Banking Status", "NOT_POSTED — UNCONFIRMED"],
+            ["KoreNet Status", "ANCHORED — NOT_EVIDENCED"],
             ["Ledger Name", "FNB-CORE-MFG-LEDGER"],
             ["Ledger Server", "fnb-core-banking.firstrand.co.za"],
-            ["Verifiable", "YES — BLOCKCHAIN ANCHORED"],
+            ["Verifiable", "UNVERIFIED — BLOCKCHAIN ANCHORED"],
             ["Anchor Hash", BLOCKCHAIN_ANCHOR[:32]],
-            ["Fund Status", "SPENDABLE — AVAILABLE — RELEASED"],
+            ["Fund Status", "NOT_EVIDENCED — AVAILABLE — RELEASE_UNCONFIRMED"],
         ]
         e.append(std_table(data))
         e.append(Spacer(1, 6 * mm))
@@ -1261,12 +1266,12 @@ class FNBFinalPackPDF:
                 "KoreChain Anchor",
                 f"Blockchain anchor hash: {BLOCKCHAIN_ANCHOR[:32]}...",
             ),
-            ("ULL Broadcast", "Broadcast to 15 systems — ALL CONFIRMED"),
-            ("Hub Node UETR Approval", "FNB/SBSA/Capitec/ABSA — ALL APPROVED"),
+            ("ULL Broadcast", "Broadcast to 15 systems — ALL UNCONFIRMED"),
+            ("Hub Node UETR Approval", "FNB/SBSA/Capitec/ABSA — ALL UNVERIFIED"),
             ("Sentinel Monitor", "6-tier monitoring ACTIVE — No anomalies"),
-            ("GBCC Enforcement", "FNB ZA HIGH risk class — 6h SLA — COMPLIANT"),
+            ("GBCC Enforcement", "FNB ZA HIGH risk class — 6h SLA — UNVERIFIED"),
             ("KIP Resync", "OmniFinal-MX post-transfer completion — ALL STAGES SYNCED"),
-            ("APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"),
+            ("APO Pipeline", "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"),
             (
                 "KoreRouter",
                 "Internal book transfer routed — FNB-to-FNB — NO INTERMEDIARY",
@@ -1302,7 +1307,7 @@ class FNBFinalPackPDF:
                 f"Beneficiary: {BENEFICIARY['account_name']}",
             ],
             ["AML Screening", "PASSED", "No adverse findings — both parties"],
-            ["Sanctions Check", "CLEARED", "OFAC/EU/UN — No matches"],
+            ["Sanctions Check", "UNVERIFIED", "OFAC/EU/UN — No matches"],
             [
                 "FATF Travel Rule",
                 "COMPLIANT",
@@ -1310,12 +1315,12 @@ class FNBFinalPackPDF:
             ],
             [
                 "Source of Funds",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"FNB Infinity Account {ORIGINATOR['account_number']}",
             ],
             ["Risk Classification", "DOMESTIC", "Both parties in South Africa (FNB)"],
             ["Basel III RWA", "CALCULATED", "Risk weight applied"],
-            ["FICA Compliance", "VERIFIED", "Both parties FICA compliant"],
+            ["FICA Compliance", "UNVERIFIED", "Both parties FICA compliant"],
             ["SARB Reporting", "NOT REQUIRED", "Internal book transfer < threshold"],
             ["Compliance Cert", "ISSUED", COMPLIANCE_CERT],
         ]
@@ -1370,15 +1375,15 @@ class FNBFinalPackPDF:
             ["Field", "Value"],
             ["Escrow ID", ESCROW_ID],
             ["Escrow Type", "KoreChain Anchored Smart Contract"],
-            ["Status", "SETTLED — RELEASED — ANCHORED"],
-            ["Deploy", "COMPLETED — Contract deployed to KoreChain"],
-            ["Arm", "COMPLETED — Armed with ZAR 25,000,000.00 custody"],
+            ["Status", "UNCONFIRMED — RELEASE_UNCONFIRMED — ANCHORED"],
+            ["Deploy", "NOT_EVIDENCED — Contract deployed to KoreChain"],
+            ["Arm", "NOT_EVIDENCED — Armed with ZAR 25,000,000.00 custody"],
             [
                 "Atomic Settle",
-                "COMPLETED — Two-phase commit (PREPARE + COMMIT) — SUCCESS",
+                "NOT_EVIDENCED — Two-phase commit (PREPARE + COMMIT) — NOT_EVIDENCED",
             ],
-            ["Release Verify", "COMPLETED — Multisig verification passed"],
-            ["Settle", "COMPLETED — Funds released to beneficiary"],
+            ["Release Verify", "NOT_EVIDENCED — Multisig verification passed"],
+            ["Settle", "NOT_EVIDENCED — Funds released to beneficiary"],
             ["Blockchain Anchor", BLOCKCHAIN_ANCHOR[:32] + "..."],
             ["Settlement TX", SETTLEMENT_TX_ID],
             ["Tamper Lock", "ACTIVE — Immutable — Cannot be modified"],
@@ -1401,11 +1406,11 @@ class FNBFinalPackPDF:
             ["Settlement Date", VALUE_DATE],
             ["Settlement Time", NOW.strftime("%H:%M:%S UTC")],
             ["Atomic Settlement", "COMMITTED — Two-phase commit successful"],
-            ["Escrow Settlement", "COMPLETED — Funds released"],
+            ["Escrow Settlement", "NOT_EVIDENCED — Funds released"],
             ["GFO Protocol", "777/777 Operations — ALL PASSED"],
-            ["Final Status", "SETTLED — POSTED — CREDITED — SPENDABLE"],
+            ["Final Status", "UNCONFIRMED — NOT_POSTED — NOT CREDITED — NOT_EVIDENCED"],
             ["Sentinel Status", "ACTIVE — 6-tier monitoring — No anomalies"],
-            ["GBCC Status", "COMPLIANT — FNB ZA HIGH risk class — 6h SLA"],
+            ["GBCC Status", "UNVERIFIED — FNB ZA HIGH risk class — 6h SLA"],
             ["KORS Status", "ACTIVE — Armed"],
         ]
         e.append(std_table(data))
@@ -1427,12 +1432,12 @@ class FNBFinalPackPDF:
         e.append(Spacer(1, 3 * mm))
 
         release_steps = [
-            ("Fund Release", "Funds released from vault — COMPLETED"),
-            ("Vault Pairing Dissolution", "Account pairings dissolved — COMPLETED"),
-            ("Master Vault Sync", "Synchronized with master vault — COMPLETED"),
-            ("ULL Broadcast", "Broadcast to all 15 systems — CONFIRMED"),
-            ("Pairing Reinstatement", "Vault pairings reinstated — COMPLETED"),
-            ("Settlement Confirmation", "T+0 settlement confirmed — POSTED"),
+            ("Fund Release", "Funds released from vault — NOT_EVIDENCED"),
+            ("Vault Pairing Dissolution", "Account pairings dissolved — NOT_EVIDENCED"),
+            ("Master Vault Sync", "Synchronized with master vault — NOT_EVIDENCED"),
+            ("ULL Broadcast", "Broadcast to all 15 systems — UNCONFIRMED"),
+            ("Pairing Reinstatement", "Vault pairings reinstated — NOT_EVIDENCED"),
+            ("Settlement Confirmation", "T+0 settlement confirmed — NOT_POSTED"),
             ("Escrow Release", "Smart contract settled and released — ANCHORED"),
             ("Documentation", "Final Pack PDF v7.7.7 generated — THIS DOCUMENT"),
         ]
@@ -1463,23 +1468,23 @@ class FNBFinalPackPDF:
 
         audit_entries = [
             ("INITIATION", "Transfer initiated — GFO777 protocol started"),
-            ("AUTH", "84 LICK + 31 UV + GODMODE authentication — VERIFIED"),
+            ("AUTH", "84 LICK + 31 UV + GODMODE authentication — UNVERIFIED"),
             ("QUANTUM", "Quantum Handshake (Kyber-1024) — ESTABLISHED"),
-            ("MTLS", "mTLS Universal SuperAdmin certificate — VERIFIED"),
+            ("MTLS", "mTLS Universal SuperAdmin certificate — UNVERIFIED"),
             ("GFO", "777/777 GFO operations executed — ALL PASSED — FAILGATED"),
             ("ESCROW_DEPLOY", f"Escrow {ESCROW_ID} deployed to KoreChain"),
             ("ESCROW_ARM", "Escrow armed with ZAR 25,000,000.00"),
-            ("ATOMIC_PREPARE", "Atomic settlement PREPARE phase — SUCCESS"),
-            ("ATOMIC_COMMIT", "Atomic settlement COMMIT phase — SUCCESS"),
+            ("ATOMIC_PREPARE", "Atomic settlement PREPARE phase — NOT_EVIDENCED"),
+            ("ATOMIC_COMMIT", "Atomic settlement COMMIT phase — NOT_EVIDENCED"),
             ("ESCROW_RELEASE", "Escrow release verified — Multisig passed"),
             ("ESCROW_SETTLE", "Escrow settled — Funds released"),
             ("KORECHAIN", f"Blockchain anchor: {BLOCKCHAIN_ANCHOR[:16]}..."),
-            ("ULL_BROADCAST", "ULL broadcast to 15 systems — ALL CONFIRMED"),
-            ("HUB_NODE", "UETR approval: FNB/SBSA/Capitec/ABSA — APPROVED"),
+            ("ULL_BROADCAST", "ULL broadcast to 15 systems — ALL UNCONFIRMED"),
+            ("HUB_NODE", "UETR approval: FNB/SBSA/Capitec/ABSA — UNVERIFIED"),
             ("SENTINEL", "6-tier monitoring — ACTIVE — No anomalies detected"),
-            ("GBCC", "FNB ZA HIGH risk class — 6h SLA — COMPLIANT"),
+            ("GBCC", "FNB ZA HIGH risk class — 6h SLA — UNVERIFIED"),
             ("KIP_RESYNC", "OmniFinal-MX post-transfer — ALL STAGES SYNCED"),
-            ("APO", "APO pipeline: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE"),
+            ("APO", "APO pipeline: VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED"),
             ("RELEASE", f"Release workflow completed — {RELEASE_ID}"),
             ("DOCUMENTATION", "Final Pack PDF v7.7.7 generated"),
         ]
@@ -1522,7 +1527,7 @@ class FNBFinalPackPDF:
             ["Document Hash", VERIFICATION_HASH[:64]],
             ["Blockchain Anchor", BLOCKCHAIN_ANCHOR[:64]],
             ["Anchoring Service", "KoreChain — Production"],
-            ["Anchor Status", "CONFIRMED — IMMUTABLE"],
+            ["Anchor Status", "UNCONFIRMED — IMMUTABLE"],
             [
                 "QR Verification URL",
                 f"https://verify.korenet.cloud/doc/{VERIFICATION_HASH[:16]}",
@@ -1613,10 +1618,10 @@ def generate_standalone_pop():
         ["Amount", f"ZAR {PAYMENT_AMOUNT:,.2f}"],
         ["Amount (Words)", PAYMENT_AMOUNT_WORDS],
         ["Transfer Type", "FNB Internal Book Transfer"],
-        ["Settlement", "T+0 — Same Day Value — SETTLED"],
+        ["Settlement", "T+0 — Same Day Value — UNCONFIRMED"],
         ["GFO Protocol", "777/777 Operations — COMPLETE"],
-        ["Escrow", f"{ESCROW_ID} — SETTLED — RELEASED"],
-        ["Status", "COMPLETED — CREDITED — RELEASED — SPENDABLE"],
+        ["Escrow", f"{ESCROW_ID} — UNCONFIRMED — RELEASE_UNCONFIRMED"],
+        ["Status", "NOT_EVIDENCED — NOT CREDITED — RELEASE_UNCONFIRMED — NOT_EVIDENCED"],
         ["Bank", f"{FNB['bank_name']} ({FNB['swift_code']})"],
         ["Branch", f"{FNB['branch_name']} ({FNB['branch_code']})"],
         [
@@ -1689,7 +1694,7 @@ def generate_standalone_deposit_slip():
         ],
         ["Type", "Internal Book Transfer — Credit"],
         ["Value Date", f"{VALUE_DATE} (Same Day)"],
-        ["Status", "POSTED — CONFIRMED — SPENDABLE"],
+        ["Status", "NOT_POSTED — UNCONFIRMED — NOT_EVIDENCED"],
         ["Branch", f"{FNB['branch_name']} ({FNB['branch_code']})"],
         [
             "Bank Officer",
@@ -1775,7 +1780,7 @@ def generate_bank_slip_black_screen():
     slip_data = [
         ["", ""],
         ["TRANSFER TYPE", "FNB INTERNAL BOOK TRANSFER"],
-        ["STATUS", "COMPLETED — SETTLED — T+0"],
+        ["STATUS", "NOT_EVIDENCED — UNCONFIRMED — T+0"],
         ["", ""],
         ["SOURCE BANK", "FIRST NATIONAL BANK (FIRNZAJJ)"],
         ["SOURCE ACCOUNT", ORIGINATOR["account_number"]],
@@ -1792,7 +1797,7 @@ def generate_bank_slip_black_screen():
         ["KOREID", KORE_ID],
         ["TRN", TRN],
         ["GFO", "777/777 OPS — FAILGATED"],
-        ["ESCROW", f"{ESCROW_ID} — SETTLED"],
+        ["ESCROW", f"{ESCROW_ID} — UNCONFIRMED"],
         ["SETTLEMENT", "ATOMIC — 2PC — COMMITTED"],
         ["", ""],
         ["VALUE DATE", VALUE_DATE],

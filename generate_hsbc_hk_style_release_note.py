@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import datetime
 import hashlib
 import json
@@ -157,7 +160,7 @@ class HSBCHKStyleReleaseNote:
             ["Destination Bank:", "CITIBANK F.S.B"],
             ["SWIFT Code:", "CTIUS33"],
             ["Account Number:", "3200708998"],
-            ["Release Status:", "COMPLETED - FUNDS RELEASED"],
+            ["Release Status:", "NOT_EVIDENCED - FUNDS RELEASE_UNCONFIRMED"],
             ["Settlement Mode:", "T+0 REAL TIME SETTLEMENT"],
             ["Priority Level:", "IMMEDIATE EXECUTION"],
         ]

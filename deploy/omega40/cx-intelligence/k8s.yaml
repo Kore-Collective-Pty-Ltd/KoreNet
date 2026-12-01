@@ -1,0 +1,325 @@
+# KoreNet Omega 40 — Customer Experience Intelligence (CX)
+#
+#   kubectl apply -f deploy/omega40/cx-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega40-cx
+  namespace: default
+  labels:
+    app: omega40-cx-intelligence
+  annotations:
+    azure.workload.identity/client-id: "6a997046-6907-4547-8297-2bf85fa08c2a"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega40-cx-config
+  namespace: default
+  labels:
+    app: omega40-cx-intelligence
+data:
+  CX_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega40-cx-intelligence"
+  CX_AUTH_ENFORCE: "true"
+  CX_AUTH_AUDIENCE: "korenet-fleet"
+  CX_AUTH_ISSUER: "https://auth.korenet.cloud"
+  CX_EVENT_TOPIC: "sentinel-events"
+  CX_ERROR_TOPIC: "korenet-infrastructure-errors"
+  CX_UPSTREAM_TIMEOUT_SECONDS: "15"
+  CX_MIN_ACTIVATION_RATE: "0.60"
+  CX_MAX_DROPOFF_RATE: "0.30"
+  CX_FRICTION_CEILING: "0.20"
+  CX_MAX_TIME_TO_VALUE_HOURS: "48"
+  CX_MIN_CONVERSION_RATE: "0.40"
+  CX_DROPOFF_WARN_RATIO: "0.80"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega40-cx-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "6a997046-6907-4547-8297-2bf85fa08c2a"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: cx-lick-key
+          objectType: secret
+  secretObjects:
+    - secretName: omega40-cx-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: cx-lick-key
+          key: CX_LICK_KEY
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: omega40-cx-intelligence
+  namespace: default
+  labels:
+    app: omega40-cx-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega40-cx-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega40-cx-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega40-cx
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega40-cx-intelligence
+      containers:
+        - name: cx
+          image: korenetsacr.azurecr.io/omega40-cx-intelligence@sha256:96d0884d96293259cdfe6dcc89750cbe7e46bc6cef9efea606f95ae2c3b2618c
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega40-cx-config
+            - secretRef:
+                name: omega40-cx-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega40-cx-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega40-cx-intelligence
+  namespace: default
+  labels:
+    app: omega40-cx-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega40-cx-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: mcp-cx-intelligence
+  namespace: default
+  labels:
+    app: mcp-cx-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-cx-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-cx-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+      annotations:
+        autoheal.korenet.cloud/enabled: "true"
+    spec:
+      restartPolicy: Always
+      serviceAccountName: omega40-cx
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-cx-intelligence-server@sha256:6ee2b392f533a098da91e5b2657a250a21273c33c5c519bcc5f699f0ae3fe826
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: CX_API_BASE_URL
+              value: "http://omega40-cx-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega40-cx-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-cx-intelligence
+  namespace: default
+  labels:
+    app: mcp-cx-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-cx-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega40-cx-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega40-cx-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega40-cx-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega40-cx-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-cx-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-cx-intelligence

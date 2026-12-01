@@ -50,7 +50,7 @@ public sealed class TreatyRegistryService : ITreatyRegistryService
             AuditHash = auditHash,
             CorrelationId = correlationId,
             RegisteredAt = DateTimeOffset.UtcNow,
-            SqlRef = $"treaty_records/{treaty.TreatyId}/{auditHash[..16]}",
+            PostgresRef = $"treaty_records/{treaty.TreatyId}/{auditHash[..16]}",
             ChainRef = $"CHAIN:TREATY:{treaty.TreatyId}:{auditHash[..16]}"
         };
         _treaties[treaty.TreatyId] = registered;

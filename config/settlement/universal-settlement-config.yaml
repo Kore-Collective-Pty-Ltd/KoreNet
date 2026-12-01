@@ -47,6 +47,9 @@ countries:
     timezone: "Africa/Johannesburg"
     primaryCurrency: "ZAR"
     pasaRailsEnabled: true
+    # Governing production manifest (fail-closed until per-adapter
+    # certification evidence is attested):
+    policyManifest: "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json"
     settlementInfrastructure:
       rtgs: "SAMOS"
       ach: "PASA_EFT"

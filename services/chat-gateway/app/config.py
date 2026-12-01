@@ -169,8 +169,22 @@ class Settings:
     stt_deployment: str = field(
         default_factory=lambda: _env("BENJII_STT_DEPLOYMENT", "whisper")
     )
+    # Image generation lives on the vantis-foundry Foundry account — the
+    # dall-e-3 deployment is retired on Azure OpenAI. Live image deployments
+    # on vantis-foundry: gpt-image-2, gpt-image-1.5, FLUX.2-pro.
+    azure_image_endpoint: str = field(
+        default_factory=lambda: _env(
+            "AZURE_IMAGE_ENDPOINT",
+            "https://vantis-foundry.cognitiveservices.azure.com",
+        ).rstrip("/")
+    )
+    # vantis-foundry has its own key; falls back to the shared OpenAI key or
+    # the Entra/Workload-Identity token when unset.
+    azure_image_api_key: str = field(
+        default_factory=lambda: _env("AZURE_IMAGE_API_KEY")
+    )
     image_deployment: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "dall-e-3")
+        default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "gpt-image-2")
     )
     embedding_deployment: str = field(
         default_factory=lambda: _env(

@@ -194,12 +194,23 @@ class PairingGuard:
         return PairingDecision(allowed=True, trusted=True)
 
     def provenance(self) -> Dict[str, Any]:
-        """Fields stamped onto forwarded evidence so downstream classifies it."""
+        """Fields stamped onto forwarded evidence so downstream classifies it.
+
+        ``issuance`` is the provenance gate: BANK_DELEGATED only when an active
+        pairing vouches for the channel — i.e. the bank granted access and the
+        node acts as its proxy. Anything else is INTERNAL_OBSERVATION, which
+        must never be presented as bank-issued.
+        """
         if self._manifest is None or not self.active:
-            return {"trusted": False, "pairingState": self.state}
+            return {
+                "trusted": False,
+                "pairingState": self.state,
+                "issuance": "INTERNAL_OBSERVATION",
+            }
         return {
             "trusted": True,
             "pairingState": "active",
+            "issuance": "BANK_DELEGATED",
             "pairingId": self._manifest.pairing_id,
             "delegationId": self._manifest.delegation_id,
             "mandateId": self._manifest.mandate_id,

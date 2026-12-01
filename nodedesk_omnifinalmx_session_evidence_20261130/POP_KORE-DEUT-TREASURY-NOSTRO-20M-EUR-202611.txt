@@ -1,0 +1,25 @@
+KORENET NODE DESK - PROOF OF PAYMENT
+=================================================
+Generated      : 2026-11-30T14:18:23.530565+00:00Z
+Crossing ID    : XNG-MX3BUXOG-11385090
+Reference      : KORE-DEUT-TREASURY-NOSTRO-20M-EUR-20261130
+Status         : SETTLED
+Rail           : internal (ISO 20022) / unified settlement
+UETR           : 4e555a5d-935d-4a1e-b7b6-a7fb05961dc5
+Message ID     : PACS008-20261130-4F736571
+Match leg      : KORE-DEUT-TREASURY-NOSTRO-20M-EUR-20261130-LEG
+Settlement ref : SETTLE-KORE-DEUT-TREASURY-NOSTRO-20M-EUR-20261130
+
+AMOUNT         : EUR 20,000,000.00
+
+DEBIT
+  Member       : deutsche-bank
+  Account      : SOV-DEUTDEFF-M-TREASURY
+
+CREDIT
+  Member       : deutsche-bank
+  Account      : SOV-DEUTDEFF-1002050012345678
+  Name         : Deutsche Bank AG - nostro 1002050012345678
+
+Remittance     : Treasury-to-nostro EUR 20M hydration - funds XNG-MX3BTFHF-B36A10FB
+Provenance     : LOCAL_IMPLEMENTATION (fabricated: false)

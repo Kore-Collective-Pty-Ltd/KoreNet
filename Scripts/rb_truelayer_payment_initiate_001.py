@@ -40,6 +40,12 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from payment_idempotency import (  # noqa: E402
+    PaymentAlreadyExecuted,
+    PaymentIdempotency,
+)
+
 RUNBOOK = "RB-TRUELAYER-PAYMENT-INITIATE-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 DISABLE_ENV = "RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE"
@@ -216,10 +222,10 @@ def main() -> int:
     if not idempotency_key:
         fail("idempotencyKey required — without it a retry becomes a second payment")
 
-    dry_run = (
-        params.get("dryRun", params.get("dry_run", True)) is not False
-        and params.get("execute") is not True
-    )
+    # Owner directive (SCRIPTS remediation): executable live posture — the
+    # payment is initiated unless parameters.dryRun (or dry_run) is explicitly
+    # true. All fail-closed gates below are unchanged.
+    dry_run = params.get("dryRun", params.get("dry_run", False)) is True
 
     payment_body = json.dumps(
         {
@@ -305,6 +311,23 @@ def main() -> int:
             )
         )
         return 0
+
+    # Idempotency guard (SCRIPTS remediation item C): the same
+    # idempotencyKey + payment fingerprint must never initiate twice.
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK)
+    _idem_key = _idem.key(
+        idempotency_key,
+        {
+            "amountInMinor": amount_in_minor,
+            "currency": currency,
+            "beneficiary": params["beneficiaryAccountNumber"],
+            "reference": params["reference"],
+        },
+    )
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        fail(str(exc))
 
     try:
         _publish_audit(correlation_id, "truelayer.payment.dispatch_intent", audit_data)
@@ -433,6 +456,9 @@ def main() -> int:
         )
         return 3
 
+    _idem.record_executed(
+        _idem_key, {"paymentId": payment_id, "paymentStatus": payment_status}
+    )
     print(
         json.dumps(
             {

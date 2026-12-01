@@ -18,7 +18,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- if .Values.ingress.tls }}
+  {{- if (.Values.ingress | default dict).tls }}
   tls:
     {{- range .Values.ingress.tls }}
     - hosts:
@@ -45,7 +45,7 @@ spec:
     {{- end }}
 {{- end }}
 
-{{- if .Values.grpcIngress.enabled }}
+{{- if (.Values.grpcIngress | default dict).enabled }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -66,7 +66,7 @@ metadata:
   {{- end }}
 spec:
   ingressClassName: {{ .Values.grpcIngress.className }}
-  {{- if .Values.grpcIngress.tls }}
+  {{- if (.Values.grpcIngress | default dict).tls }}
   tls:
     {{- range .Values.grpcIngress.tls }}
     - hosts:

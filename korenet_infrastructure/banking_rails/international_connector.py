@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet International Banking Rail Connector
 
@@ -2180,6 +2185,7 @@ class InternationalConnector(BankingRailConnector):
 
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             logger.info(
                 "Connected to %s (%s): rail=%s",
                 self._bank_name,
@@ -2193,7 +2199,7 @@ class InternationalConnector(BankingRailConnector):
             require_live_oauth_or_raise(self._bank_name, exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def _live_api_configured(self) -> bool:

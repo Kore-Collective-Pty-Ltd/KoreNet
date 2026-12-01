@@ -1,12 +1,13 @@
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Messaging;
+using KoreNet.API.Services;
 using Microsoft.EntityFrameworkCore;
-using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Text.Json;
@@ -33,9 +34,8 @@ namespace KoreNet.API.Workers.Rails;
 /// an explicit DLQ + alert instead of silently marking the transfer dispatched.
 ///
 /// Idempotency: instruction mint is keyed on <c>idempotency_key = TransferId</c>
-/// (unique index UX_payment_instructions_idempotency). A retry replays the bus
-/// publish with the same instruction identifiers — delivery is idempotent, never
-/// a second posting.
+/// (unique index UX_payment_instructions_idempotency). An existing instruction is held for reconciliation rather than republished
+/// from mutable recipient details.
 /// </summary>
 public sealed class UniversalSettlementRailProvider : IMovementRailProvider
 {
@@ -53,6 +53,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
     private readonly IPaymentFinalityService _finality;
     private readonly IHttpClientFactory _httpFactory;
     private readonly IConfiguration _configuration;
+    private readonly ISettlementLedgerPostingService _ledgerPostings;
     private readonly ILogger<UniversalSettlementRailProvider> _logger;
 
     public string ProviderKey => "UNIVERSAL_SETTLEMENT";
@@ -63,6 +64,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         IPaymentFinalityService finality,
         IHttpClientFactory httpFactory,
         IConfiguration configuration,
+        ISettlementLedgerPostingService ledgerPostings,
         ILogger<UniversalSettlementRailProvider> logger)
     {
         _context = context;
@@ -70,6 +72,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         _finality = finality;
         _httpFactory = httpFactory;
         _configuration = configuration;
+        _ledgerPostings = ledgerPostings;
         _logger = logger;
     }
 
@@ -113,12 +116,35 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         creditorBic = creditorBic!.Trim().ToUpperInvariant();
 
         var agent = await FindBankAgentAsync(creditorBic, ct);
-        var postboxDelivery = agent is null;
+        if (agent is null)
+            return Hold("No production-enabled bank-facing node is registered. Authorized institutional delivery must be independently established; no automatic internal or postbox substitution.");
+
+        // An existing instruction may already have been delivered. Do not reserve,
+        // mint, or rebuild its envelope from the current mutable recipient.
+        if (await InstructionExistsAsync(transfer.TransferId, ct))
+            return Hold("Existing instruction requires read-only reconciliation before any further delivery; do not redispatch.");
 
         var uetr = string.IsNullOrWhiteSpace(transfer.Uetr)
             ? Guid.NewGuid().ToString("D")
             : transfer.Uetr!;
         var instructionId = $"INSTR-US-{transfer.TransferId}";
+
+        // DEFECT-20261027 fix — reserve the source funds BEFORE the cheque is
+        // minted. A failed reservation blocks dispatch entirely: no unfunded
+        // instruction may exist. Idempotent on USETLE-DISPATCH:{transferId}, so
+        // dispatch retries reuse the same reservation rather than double-locking.
+        var reservation = await _ledgerPostings.EnsureDispatchReservationAsync(transfer, ct);
+        if (!reservation.Success || reservation.ReservationId is null)
+        {
+            return new RailDispatchResult
+            {
+                Success = false,
+                SafeToRetry = reservation.Retryable,
+                Provider = ProviderKey,
+                Rail = "UNIVERSAL_SETTLEMENT",
+                Error = reservation.Error ?? "Dispatch funding reservation failed."
+            };
+        }
 
         var mint = await MintInstructionAsync(
             transfer, recipient, creditorBic, uetr, instructionId, ct);
@@ -135,6 +161,25 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         }
         uetr = mint.Uetr;
 
+        // DEFECT-20261027 fix — commit the reservation (funds leave the vault)
+        // and post the DR nostro-in-transit / CR vault ledger pair + nostro leg
+        // before delivery. Idempotent on LE-{instructionId}-*, so a post-mint
+        // failure retries the posting without a second instruction or debit.
+        var funded = await _ledgerPostings.CommitDispatchFundingAsync(
+            transfer, reservation.ReservationId, reservation.AlreadyCommitted,
+            instructionId, uetr, creditorBic, ct);
+        if (!funded.Success)
+        {
+            return new RailDispatchResult
+            {
+                Success = false,
+                SafeToRetry = funded.Retryable,
+                Provider = ProviderKey,
+                Rail = "UNIVERSAL_SETTLEMENT",
+                Error = funded.Error ?? "Dispatch funding commit failed."
+            };
+        }
+
         // The finality row is what the settlement/posting sentinels monitor. Mint
         // it alongside the cheque so every dispatched instruction enters the
         // armed post-settlement window (SLA deadline -> 6-tier escalation).
@@ -142,44 +187,11 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
         // proceeds and the gap is surfaced as an explicit ops error event.
         await EnsureFinalityLifecycleAsync(transfer, recipient, creditorBic, uetr, instructionId, ct);
 
-        if (postboxDelivery)
-        {
-            // No bank-agent node for this BIC — the NOMFC postbox is the delivery
-            // boundary (bank picks up from kv-nomfc-<bic>). The instruction row
-            // is already minted; postman deposits the envelope. Fail-closed when
-            // postman cannot deliver: the row is tagged NOMFC_POSTBOX so the
-            // pull-mode sweep still owns the retry.
-            var postman = await DeliverViaPostmanAsync(
-                transfer, recipient, creditorBic, uetr, instructionId, ct);
-            if (!postman.Success)
-            {
-                await MarkInstructionRailAsync(instructionId, NomfcRail, ct);
-                _logger.LogError(
-                    "Transfer {TransferId}: no bank-agent node AND postman delivery failed for BIC {Bic}: {Error}",
-                    transfer.TransferId, creditorBic, postman.Error);
-                return new RailDispatchResult
-                {
-                    Success = false,
-                    SafeToRetry = postman.Retryable,
-                    Provider = ProviderKey,
-                    Rail = NomfcRail,
-                    Error = postman.Error
-                };
-            }
-
-            await MarkInstructionRailAsync(instructionId, NomfcRail, ct);
-            _logger.LogInformation(
-                "Transfer {TransferId}: instruction {InstructionId} delivered to NOMFC postbox for BIC {Bic}, uetr={Uetr}.",
-                transfer.TransferId, instructionId, creditorBic, uetr);
-            return new RailDispatchResult
-            {
-                Success = true,
-                Uetr = uetr,
-                ProviderRef = instructionId,
-                Rail = NomfcRail,
-                Provider = ProviderKey
-            };
-        }
+        // ledger_finality.transactions row (INITIATED) — the finality-mesh view
+        // of this instruction. Fail-soft inside the service.
+        await _ledgerPostings.EnsureLedgerFinalityTransactionAsync(
+            transfer, instructionId, uetr, creditorBic,
+            ReadMetadata(transfer.Metadata, "koreId"), ct);
 
         await PublishInstructionAsync(transfer, recipient, agent!.Value, creditorBic, uetr, instructionId, ct);
 
@@ -195,6 +207,33 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             Rail = "UNIVERSAL_SETTLEMENT",
             Provider = ProviderKey
         };
+    }
+
+    private RailDispatchResult Hold(string error) => new()
+    {
+        Success = false,
+        SafeToRetry = false,
+        Provider = ProviderKey,
+        Rail = "UNIVERSAL_SETTLEMENT",
+        Error = error
+    };
+
+    private async Task<bool> InstructionExistsAsync(string transferId, CancellationToken ct)
+    {
+        var conn = _context.Database.GetDbConnection();
+        var openedHere = conn.State != ConnectionState.Open;
+        if (openedHere) await conn.OpenAsync(ct);
+        try
+        {
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT_BIG(*) FROM payments.payment_instructions WHERE idempotency_key = @key";
+            AddParam(cmd, "@key", transferId);
+            return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct)) != 0;
+        }
+        finally
+        {
+            if (openedHere) await conn.CloseAsync();
+        }
     }
 
     // ── Instruction mint (idempotent on TransferId) ──────────────────────────
@@ -213,8 +252,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
 
         try
         {
-            // Replay: an existing instruction for this transfer returns its stored
-            // UETR so a retried dispatch can never mint a second cheque.
+            // Existing instructions are held for reconciliation; never rebuild the outbound envelope.
             string? existingUetr;
             await using (var sel = conn.CreateCommand())
             {
@@ -225,12 +263,7 @@ public sealed class UniversalSettlementRailProvider : IMovementRailProvider
             }
 
             if (existingUetr is not null)
-            {
-                _logger.LogInformation(
-                    "Instruction for transfer {TransferId} already exists (uetr={Uetr}); replaying publish only.",
-                    transfer.TransferId, existingUetr);
-                return (true, false, existingUetr, null);
-            }
+                return (false, false, existingUetr, "Existing instruction requires reconciliation; redispatch blocked.");
 
             await using (var ins = conn.CreateCommand())
             {
@@ -264,18 +297,18 @@ VALUES
         }
         catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number is 2601 or 2627)
         {
-            // Lost an idempotency race — the stored row is the cheque; reuse its UETR.
+            // Lost an idempotency race — do not republish; reconcile the existing row.
             await using var sel = conn.CreateCommand();
             sel.CommandText =
                 "SELECT uetr FROM payments.payment_instructions WHERE idempotency_key = @key";
             AddParam(sel, "@key", transfer.TransferId);
             var stored = (await sel.ExecuteScalarAsync(ct)) as string;
-            return (true, false, stored ?? uetr, null);
+            return (false, false, stored ?? uetr, "Concurrent instruction registration; reconcile stored instruction and do not redispatch.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Instruction mint failed for transfer {TransferId}", transfer.TransferId);
-            return (false, true, uetr, $"Instruction mint failed: {ex.Message}");
+            return (false, false, uetr, "Instruction persistence outcome unknown; reconcile and do not redispatch.");
         }
         finally
         {
@@ -441,7 +474,41 @@ VALUES
             dispatchedAt = DateTime.UtcNow
         };
 
-        await _eventPublisher.PublishAsync(RailEventsTopic, envelope, ct);
+        var applicationProperties = BuildRailEventsApplicationProperties(agent.BankId);
+        if (applicationProperties is null)
+        {
+            // Fail-soft on the broker property only: the body still carries bankId (the bank
+            // agent's body-level scope guard is unchanged), but SQL-filtered <slug>-ledger-sync
+            // subscriptions cannot match this message.
+            _logger.LogWarning(
+                "Transfer {TransferId}: bank-agent node {NodeId} has no BankId; publishing instruction {InstructionId} to {Topic} without the bankId application property. correlationId={CorrelationId} causationId={CausationId}",
+                transfer.TransferId, agent.NodeId, instructionId, RailEventsTopic,
+                transfer.TransferId, $"usetle-dispatch:{transfer.TransferId}");
+            await _eventPublisher.PublishAsync(RailEventsTopic, envelope, ct);
+            return;
+        }
+
+        await _eventPublisher.PublishAsync(RailEventsTopic, envelope, applicationProperties, ct);
+    }
+
+    /// <summary>Broker-visible application property the per-bank SQL filter matches on.</summary>
+    internal const string BankIdApplicationProperty = "bankId";
+
+    /// <summary>
+    /// Builds the plain (unencrypted) Service Bus application properties for a rail-events
+    /// instruction: <c>bankId</c> = trimmed, upper-invariant body <c>bankId</c>, so per-bank
+    /// subscriptions can filter with <c>bankId = '&lt;KEY&gt;'</c>. Returns <c>null</c> when the
+    /// bank id is null/empty/whitespace (caller keeps the legacy no-property publish).
+    /// </summary>
+    internal static IReadOnlyDictionary<string, object>? BuildRailEventsApplicationProperties(string? bankId)
+    {
+        if (string.IsNullOrWhiteSpace(bankId))
+            return null;
+
+        return new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            [BankIdApplicationProperty] = bankId.Trim().ToUpperInvariant(),
+        };
     }
 
     // ── NOMFC postbox delivery (postman) ─────────────────────────────────────
@@ -550,7 +617,7 @@ VALUES
             cmd.CommandText = @"
 SELECT TOP 1 bank_id, node_id, [namespace]
 FROM railsync.bank_agent_node
-WHERE bank_swift = @bic AND node_side = 'BANK_FACING' AND enabled = 1
+WHERE bank_swift = @bic AND node_side = 'BANK_FACING' AND enabled = 1 AND production_enabled = 1
 ORDER BY production_enabled DESC, registered_at DESC";
             AddParam(cmd, "@bic", bic);
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -562,23 +629,7 @@ ORDER BY production_enabled DESC, registered_at DESC";
                     reader.IsDBNull(2) ? null : reader.GetString(2));
             }
 
-            // A KORENET-side node without a bank-facing twin can still carry the
-            // subscription; accept it as the delivery scope.
-            await reader.CloseAsync();
-            await using var fallback = conn.CreateCommand();
-            fallback.CommandText = @"
-SELECT TOP 1 bank_id, node_id, [namespace]
-FROM railsync.bank_agent_node
-WHERE bank_swift = @bic AND enabled = 1
-ORDER BY production_enabled DESC, registered_at DESC";
-            AddParam(fallback, "@bic", bic);
-            await using var fbReader = await fallback.ExecuteReaderAsync(ct);
-            return await fbReader.ReadAsync(ct)
-                ? new BankAgentNode(
-                    fbReader.GetString(0),
-                    fbReader.GetString(1),
-                    fbReader.IsDBNull(2) ? null : fbReader.GetString(2))
-                : null;
+            return null;
         }
         finally
         {

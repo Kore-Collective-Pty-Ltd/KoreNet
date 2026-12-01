@@ -1,0 +1,9 @@
+[
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "ASPNETCORE_ENVIRONMENT", "value": "Production"}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "MessageBus__Type", "value": "AzureServiceBus"}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "MessageBus__Namespace", "value": "korenet-servicebus.servicebus.windows.net"}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "MessageBus__Port", "value": "5671"}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "SERVICE_BUS_NAMESPACE_FQDN", "value": "korenet-servicebus.servicebus.windows.net"}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "MessageBus__ConnectionString", "valueFrom": {"secretKeyRef": {"name": "korenet-secrets", "key": "azure-servicebus-connection-string"}}}},
+  {"op": "add", "path": "/spec/template/spec/containers/0/env/-", "value": {"name": "MessageBus__ServiceBusConnectionString", "valueFrom": {"secretKeyRef": {"name": "korenet-secrets", "key": "azure-servicebus-connection-string"}}}}
+]

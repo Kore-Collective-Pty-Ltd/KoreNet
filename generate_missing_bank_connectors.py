@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 generate_missing_bank_connectors.py
 ====================================
@@ -317,7 +320,7 @@ def _generate_connector(bank: dict, output_dir: str, dry_run: bool) -> tuple[str
                     "to_bic": to_bic,
                     "amount": amount,
                     "currency": currency,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }}
                 self._transactions.append(txn)

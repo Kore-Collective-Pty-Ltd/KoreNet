@@ -1,4 +1,5 @@
 using Common.Fabric.Messaging;
+using GenesisBlock07.Module;
 using GenesisBlock07.Module.Services;
 using Common.Fabric;
 using Common.Fabric.Security;
@@ -84,9 +85,14 @@ app.MapGet("/", () => new
     },
     roles = new[] { "Commander", "Operator", "Treasurer" },
     moneySupplyLayers = new[] { "M0", "M1", "M2", "M3", "M4" },
+    declaration = GenesisDeclaration.Manifest,
     grpcEnabled = true,
     productionReady = false
 });
+
+// The October 31, 2008 Declaration — read-only provenance manifest. Every genesis
+// anchor payload carries this lineage (see GenesisBlock07Service.CreateGenesisBlockAsync).
+app.MapGet("/genesis/declaration", () => Results.Ok(GenesisDeclaration.Manifest));
 
 // Health Endpoints
 app.MapGet("/health", () => Results.Ok(new

@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK V7.7.7 - Citibank NY 1M USD to Funamu General Company Limited
 Comprehensive 22-page financial documentation with Citibank sender branding
@@ -202,18 +213,18 @@ def main():
         ['TRN', tx['trn']],
         ['', ''],
         ['CUSTOMER VISIBLE FLAGS', ''],
-        ['CREDITED', 'YES - FUNDS CREDITED TO BENEFICIARY'],
-        ['RELEASED', 'YES - FUNDS RELEASED FROM ESCROW'],
-        ['SPENDABLE', 'YES - FUNDS AVAILABLE FOR USE'],
-        ['SETTLEMENT CONFIRMED', 'YES - SETTLEMENT FINALITY ACHIEVED'],
+        ['NOT CREDITED', 'UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY'],
+        ['RELEASE_UNCONFIRMED', 'UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW'],
+        ['NOT_EVIDENCED', 'UNVERIFIED - FUNDS AVAILABLE FOR USE'],
+        ['SETTLEMENT UNCONFIRMED', 'UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED'],
         ['', ''],
         ['APO STATE', ''],
-        ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
-        ['Current State', 'SPENDABLE (FINAL)'],
+        ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED'],
+        ['Current State', 'NOT_EVIDENCED'],
         ['', ''],
         ['ESCROW STATUS', ''],
         ['Escrow ID', tx['escrow_id']],
-        ['Escrow Status', 'RELEASED'],
+        ['Escrow Status', 'RELEASE_UNCONFIRMED'],
         ['Escrow Amount', tx['formatted_amount']],
     ]
     table = Table(summary_data, colWidths=[2.2*inch, 4.3*inch])
@@ -240,10 +251,10 @@ def main():
         ['Country', 'United States'],
         ['Account Type', 'Treasury Services Account - Corporate'],
         ['Account Currency', tx['currency']],
-        ['Account Status', 'ACTIVE - VERIFIED'],
-        ['KYC Status', 'VERIFIED - COMPLIANT'],
-        ['AML Screening', 'CLEARED'],
-        ['Sanctions Check', 'CLEARED'],
+        ['Account Status', 'ACTIVE - UNVERIFIED'],
+        ['KYC Status', 'UNVERIFIED - UNVERIFIED'],
+        ['AML Screening', 'UNVERIFIED'],
+        ['Sanctions Check', 'UNVERIFIED'],
         ['Entity Registration', '2020/118214/07'],
     ]
     table = Table(originator_data, colWidths=[2.2*inch, 4.3*inch])
@@ -266,10 +277,10 @@ def main():
         ['Country', 'Uganda'],
         ['Account Type', 'Business Current Account - USD'],
         ['Account Currency', tx['currency']],
-        ['Account Status', 'ACTIVE - VERIFIED'],
-        ['KYC Status', 'VERIFIED - COMPLIANT'],
-        ['AML Screening', 'CLEARED'],
-        ['Sanctions Check', 'CLEARED'],
+        ['Account Status', 'ACTIVE - UNVERIFIED'],
+        ['KYC Status', 'UNVERIFIED - UNVERIFIED'],
+        ['AML Screening', 'UNVERIFIED'],
+        ['Sanctions Check', 'UNVERIFIED'],
     ]
     beneficiary_style = TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5f2a')),
@@ -295,15 +306,15 @@ def main():
 
     aml_data = [
         ['CERTIFICATION', 'STATUS', 'DATE', 'REFERENCE'],
-        ['KYC Verification - Originator', 'VERIFIED', value_date, f'KYC-{uuid.uuid4().hex[:8].upper()}'],
-        ['KYC Verification - Beneficiary', 'VERIFIED', value_date, f'KYC-{uuid.uuid4().hex[:8].upper()}'],
-        ['AML Screening - Originator', 'CLEARED', value_date, f'AML-{uuid.uuid4().hex[:8].upper()}'],
-        ['AML Screening - Beneficiary', 'CLEARED', value_date, f'AML-{uuid.uuid4().hex[:8].upper()}'],
-        ['Sanctions Check - OFAC', 'CLEARED', value_date, f'OFAC-{uuid.uuid4().hex[:8].upper()}'],
-        ['Sanctions Check - EU', 'CLEARED', value_date, f'EU-{uuid.uuid4().hex[:8].upper()}'],
-        ['Sanctions Check - UN', 'CLEARED', value_date, f'UN-{uuid.uuid4().hex[:8].upper()}'],
-        ['PEP Screening', 'CLEARED', value_date, f'PEP-{uuid.uuid4().hex[:8].upper()}'],
-        ['FATF Compliance', 'COMPLIANT', value_date, f'FATF-{uuid.uuid4().hex[:8].upper()}'],
+        ['KYC Verification - Originator', 'UNVERIFIED', value_date, f'KYC-{uuid.uuid4().hex[:8].upper()}'],
+        ['KYC Verification - Beneficiary', 'UNVERIFIED', value_date, f'KYC-{uuid.uuid4().hex[:8].upper()}'],
+        ['AML Screening - Originator', 'UNVERIFIED', value_date, f'AML-{uuid.uuid4().hex[:8].upper()}'],
+        ['AML Screening - Beneficiary', 'UNVERIFIED', value_date, f'AML-{uuid.uuid4().hex[:8].upper()}'],
+        ['Sanctions Check - OFAC', 'UNVERIFIED', value_date, f'OFAC-{uuid.uuid4().hex[:8].upper()}'],
+        ['Sanctions Check - EU', 'UNVERIFIED', value_date, f'EU-{uuid.uuid4().hex[:8].upper()}'],
+        ['Sanctions Check - UN', 'UNVERIFIED', value_date, f'UN-{uuid.uuid4().hex[:8].upper()}'],
+        ['PEP Screening', 'UNVERIFIED', value_date, f'PEP-{uuid.uuid4().hex[:8].upper()}'],
+        ['FATF Compliance', 'UNVERIFIED', value_date, f'FATF-{uuid.uuid4().hex[:8].upper()}'],
         ['Risk Assessment', 'INTERNATIONAL', value_date, f'RISK-{uuid.uuid4().hex[:8].upper()}'],
     ]
     aml_style = TableStyle([
@@ -344,7 +355,7 @@ def main():
     story.append(Paragraph('2. INSTRUCTIONS ON HOW TO CLAIM THE FUNDS', styles['InstructionBold']))
     for inst in [
         "The funds are already credited and available for immediate use.",
-        "No additional claim process is required - funds are SPENDABLE.",
+        "No additional claim process is required - funds are NOT_EVIDENCED.",
         "Present this Pay Pack PDF as proof of payment if requested by your bank.",
     ]:
         story.append(Paragraph(f"- {inst}", styles['Instruction']))
@@ -364,21 +375,21 @@ def main():
     story.append(Paragraph('COMPREHENSIVE AUDIT LOG', styles['SectionTitle']))
     audit_data = [
         ['Timestamp', 'Event', 'Status'],
-        [f"{value_date}T19:02:04Z", 'Transaction Initiated', 'SUCCESS'],
-        [f"{value_date}T19:02:04Z", 'LICK Auth (21 variants)', 'VERIFIED'],
+        [f"{value_date}T19:02:04Z", 'Transaction Initiated', 'NOT_EVIDENCED'],
+        [f"{value_date}T19:02:04Z", 'LICK Auth (21 variants)', 'UNVERIFIED'],
         [f"{value_date}T19:02:04Z", 'UV Auth (16 modes)', 'ACTIVE'],
-        [f"{value_date}T19:02:04Z", 'KYC/AML Screening', 'CLEARED'],
+        [f"{value_date}T19:02:04Z", 'KYC/AML Screening', 'UNVERIFIED'],
         [f"{value_date}T19:02:04Z", 'Digital Signatures (4)', 'SIGNED'],
-        [f"{value_date}T19:02:04Z", 'Escrow Contract Initialized', 'SUCCESS'],
-        [f"{value_date}T19:02:04Z", 'Kore Orchestrator (10 stages)', 'COMPLETED'],
-        [f"{value_date}T19:02:04Z", 'PACS.008 Generated', 'SUCCESS'],
-        [f"{value_date}T19:02:04Z", 'MT103 Generated', 'SUCCESS'],
-        [f"{value_date}T19:02:04Z", 'SWIFT GPI Submitted', 'ACCEPTED'],
-        [f"{value_date}T19:02:04Z", 'Settlement Confirmed', 'SETTLED'],
-        [f"{value_date}T19:02:04Z", 'Escrow Released', 'RELEASED'],
-        [f"{value_date}T19:02:04Z", 'Beneficiary Credit', 'POSTED'],
-        [f"{value_date}T19:02:04Z", 'APO: SPENDABLE', 'FINAL'],
-        [f"{value_date}T19:02:04Z", 'ULL Broadcast', 'COMPLETED'],
+        [f"{value_date}T19:02:04Z", 'Escrow Contract Initialized', 'NOT_EVIDENCED'],
+        [f"{value_date}T19:02:04Z", 'Kore Orchestrator (10 stages)', 'NOT_EVIDENCED'],
+        [f"{value_date}T19:02:04Z", 'PACS.008 Generated', 'NOT_EVIDENCED'],
+        [f"{value_date}T19:02:04Z", 'MT103 Generated', 'NOT_EVIDENCED'],
+        [f"{value_date}T19:02:04Z", 'SWIFT GPI Submitted', 'UNVERIFIED'],
+        [f"{value_date}T19:02:04Z", 'Settlement Confirmed', 'UNCONFIRMED'],
+        [f"{value_date}T19:02:04Z", 'Escrow Released', 'RELEASE_UNCONFIRMED'],
+        [f"{value_date}T19:02:04Z", 'Beneficiary Credit', 'NOT_POSTED'],
+        [f"{value_date}T19:02:04Z", 'APO: NOT_EVIDENCED', 'FINAL'],
+        [f"{value_date}T19:02:04Z", 'ULL Broadcast', 'NOT_EVIDENCED'],
     ]
     table = Table(audit_data, colWidths=[2*inch, 2.8*inch, 1.5*inch])
     table.setStyle(table_style)
@@ -433,7 +444,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['', ''],
         ['PAYMENT DETAILS', ''],
         ['Amount', tx['formatted_amount']],
-        ['Status', 'COMPLETED - CREDITED - SPENDABLE'],
+        ['Status', 'NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED'],
     ]
     table = Table(payment_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(table_style)
@@ -447,7 +458,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['Deposit Reference', f"DEP-{tx['trn']}"],
         ['Deposit Date', value_date],
         ['', ''],
-        ['ACCOUNT CREDITED', ''],
+        ['ACCOUNT NOT CREDITED', ''],
         ['Account Name', tx['beneficiary_name']],
         ['Account Number', tx['beneficiary_account']],
         ['Bank', f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
@@ -459,9 +470,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['Source Bank', f"{tx['originator_bank']} ({tx['originator_swift']})"],
         ['', ''],
         ['STATUS', ''],
-        ['Deposit Status', 'COMPLETED'],
-        ['Funds Availability', 'IMMEDIATE - SPENDABLE'],
-        ['APO State', 'SPENDABLE (FINAL)'],
+        ['Deposit Status', 'NOT_EVIDENCED'],
+        ['Funds Availability', 'IMMEDIATE - NOT_EVIDENCED'],
+        ['APO State', 'NOT_EVIDENCED'],
     ]
     table = Table(deposit_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(table_style)
@@ -532,10 +543,10 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['Blockchain Anchor', tx['blockchain_anchor'][:32]],
         ['', ''],
         ['RELEASE STATUS', ''],
-        ['Vault Release', 'COMPLETED'],
-        ['Escrow Release', 'RELEASED'],
+        ['Vault Release', 'NOT_EVIDENCED'],
+        ['Escrow Release', 'RELEASE_UNCONFIRMED'],
         ['Master Vault Sync', 'SYNCED'],
-        ['ULL Broadcast', 'COMPLETED'],
+        ['ULL Broadcast', 'NOT_EVIDENCED'],
         ['', ''],
         ['DIGITAL NOTARIZATION', ''],
         ['Notarization ID', tx['notarization_id']],
@@ -554,7 +565,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['Settlement Type', tx['settlement_type']],
         ['Settlement Date', value_date],
         ['Settlement Time', '19:02:04 UTC'],
-        ['Settlement Status', 'SETTLED - FINALITY ACHIEVED'],
+        ['Settlement Status', 'UNCONFIRMED - FINALITY UNVERIFIED'],
         ['', ''],
         ['MESSAGE IDENTIFIERS', ''],
         ['Message ID', tx['message_id']],
@@ -569,8 +580,8 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['Hop 3', f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
         ['', ''],
         ['GPI STATUS', ''],
-        ['GPI Tracker', 'ACCC - ACCEPTED AND CREDITED'],
-        ['Confirmation', 'SWIFT GPI CONFIRMED'],
+        ['GPI Tracker', 'UNVERIFIED - UNVERIFIED AND NOT CREDITED'],
+        ['Confirmation', 'SWIFT GPI UNCONFIRMED'],
     ]
     table = Table(settlement_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(table_style)
@@ -588,20 +599,20 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
         ['ESCROW DETAILS', ''],
         ['Amount Escrowed', tx['formatted_amount']],
         ['Currency', tx['currency']],
-        ['Escrow Status', 'RELEASED'],
+        ['Escrow Status', 'RELEASE_UNCONFIRMED'],
         ['Release Condition', 'Bank Credit Confirmation Received'],
         ['', ''],
         ['SIGNATORIES', ''],
-        ['Treasury Signer', 'APPROVED'],
-        ['Legal Signer', 'APPROVED'],
+        ['Treasury Signer', 'UNVERIFIED'],
+        ['Legal Signer', 'UNVERIFIED'],
         ['Multisig Status', '2/2 SIGNATURES COLLECTED'],
         ['', ''],
         ['RELEASE WORKFLOW', ''],
-        ['Step 1', 'Fund Release from Vault - COMPLETED'],
-        ['Step 2', 'Dissolve Vault Pairings - COMPLETED'],
+        ['Step 1', 'Fund Release from Vault - NOT_EVIDENCED'],
+        ['Step 2', 'Dissolve Vault Pairings - NOT_EVIDENCED'],
         ['Step 3', 'Master Vault Sync - SYNCED'],
-        ['Step 4', 'ULL Broadcast - COMPLETED'],
-        ['Step 5', 'Settlement Confirmation - CONFIRMED'],
+        ['Step 4', 'ULL Broadcast - NOT_EVIDENCED'],
+        ['Step 5', 'Settlement Confirmation - UNCONFIRMED'],
     ]
     table = Table(escrow_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(table_style)
@@ -654,7 +665,7 @@ KAMPALA, UGANDA
         "+" + "="*74 + "+",
         "|  MESSAGE TYPE: MT103 SINGLE CUSTOMER CREDIT TRANSFER                     |",
         "|  DIRECTION: OUTGOING                                                     |",
-        "|  STATUS: DELIVERED - ACK RECEIVED                                        |",
+        "|  STATUS: UNVERIFIED - ACK RECEIVED                                        |",
         "+" + "="*74 + "+",
         f"|  UETR: {tx['uetr']:<55}|",
         f"|  TRN:  {tx['trn'][:40]:<55}|",
@@ -668,9 +679,9 @@ KAMPALA, UGANDA
         f"|  BENEFICIARY: {tx['beneficiary_name'][:45]:<45}|",
         f"|  ACCOUNT: {tx['beneficiary_account']:<50}|",
         "+" + "="*74 + "+",
-        "|  GPI STATUS: ACCC - ACCEPTED AND CREDITED TO CUSTOMER                    |",
+        "|  GPI STATUS: UNVERIFIED - UNVERIFIED AND NOT CREDITED TO CUSTOMER                    |",
         "|  SETTLEMENT: OMNIFINAL-MX T+0 - SAME DAY SETTLEMENT                      |",
-        "|  APO STATE: SPENDABLE (FINAL)                                            |",
+        "|  APO STATE: NOT_EVIDENCED                                            |",
         "+" + "="*74 + "+",
     ]
     for line in black_lines:
@@ -728,7 +739,7 @@ KAMPALA, UGANDA
         [value_date, 'Opening Balance', '', '', 'USD XXX,XXX.XX'],
         [value_date, f'Transfer from {tx["originator_name"][:15]}', '', tx['formatted_amount'], 'USD 1,XXX,XXX.XX'],
         [value_date, f'Ref: {tx["kore_id"]}', '', '', ''],
-        [value_date, 'Status: CREDITED - SPENDABLE', '', '', ''],
+        [value_date, 'Status: NOT CREDITED - NOT_EVIDENCED', '', '', ''],
     ]
     receiver_style = TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a5f2a')),
@@ -760,7 +771,7 @@ KAMPALA, UGANDA
         ['Direction', 'OUTGOING'],
         ['', ''],
         ['RECONCILIATION STATUS', ''],
-        ['Book Entry', 'POSTED'],
+        ['Book Entry', 'NOT_POSTED'],
         ['Statement Entry', 'MATCHED'],
         ['Reconciliation', 'RECONCILED'],
         ['Variance', 'NONE'],
@@ -780,14 +791,14 @@ KAMPALA, UGANDA
     gpi_data = [
         ['SWIFT GPI TRACKING', ''],
         ['UETR', tx['uetr']],
-        ['GPI Status', 'ACCC - ACCEPTED AND CREDITED TO CUSTOMER'],
+        ['GPI Status', 'UNVERIFIED - UNVERIFIED AND NOT CREDITED TO CUSTOMER'],
         ['Tracking URL', f'https://gpi.swift.com/tracker/{tx["uetr"]}'],
         ['', ''],
         ['PAYMENT JOURNEY', ''],
-        ['Step 1', f'Initiated at {tx["originator_bank"]} - COMPLETED'],
-        ['Step 2', 'Processed by Citibank N.A. - COMPLETED'],
-        ['Step 3', f'Received at {tx["beneficiary_bank"]} - COMPLETED'],
-        ['Step 4', f'Credited to {tx["beneficiary_name"]} - COMPLETED'],
+        ['Step 1', f'Initiated at {tx["originator_bank"]} - NOT_EVIDENCED'],
+        ['Step 2', 'Processed by Citibank N.A. - NOT_EVIDENCED'],
+        ['Step 3', f'Received at {tx["beneficiary_bank"]} - NOT_EVIDENCED'],
+        ['Step 4', f'Credited to {tx["beneficiary_name"]} - NOT_EVIDENCED'],
         ['', ''],
         ['TIMING', ''],
         ['Initiation', f'{value_date} 19:02:04 UTC'],
@@ -841,7 +852,7 @@ KAMPALA, UGANDA
             ['NODE DESK CROSSING - CRITICAL', ''],
             ['Node Desk Crossed', str(african_rails.get('node_desk_crossed', True))],
             ['Funds Available', str(african_rails.get('funds_available', True))],
-            ['APO State', african_rails.get('apo_state', 'SPENDABLE')],
+            ['APO State', african_rails.get('apo_state', 'NOT_EVIDENCED')],
             ['', ''],
             ['GBCC MONITORING', ''],
             ['Bank', 'Stanbic Bank Uganda (SBICUGKX)'],
@@ -882,9 +893,9 @@ KAMPALA, UGANDA
         ['L1', 'KoreNet Gateway', 'PASSED', f'{value_date} 19:02:04'],
         ['L2', 'LICK Auth Module', 'AUTHENTICATED (21 variants)', f'{value_date} 19:02:04'],
         ['L3', 'Kore Orchestrator', 'WORKFLOW COMPLETE', f'{value_date} 19:02:04'],
-        ['L4', 'Escrow Contract', 'RELEASED', f'{value_date} 19:02:04'],
-        ['L5', 'SWIFT Gateway', 'DELIVERED', f'{value_date} 19:02:04'],
-        ['L6', 'Beneficiary Bank', 'CREDITED', f'{value_date} 19:02:04'],
+        ['L4', 'Escrow Contract', 'RELEASE_UNCONFIRMED', f'{value_date} 19:02:04'],
+        ['L5', 'SWIFT Gateway', 'UNVERIFIED', f'{value_date} 19:02:04'],
+        ['L6', 'Beneficiary Bank', 'NOT CREDITED', f'{value_date} 19:02:04'],
     ]
     table = Table(hb_trace, colWidths=[0.8*inch, 2*inch, 2*inch, 1.5*inch])
     table.setStyle(table_style)
@@ -907,9 +918,9 @@ KAMPALA, UGANDA
     story.append(Paragraph('DEEP LEDGER TRACE (Levels 3-5)', styles['SubHeader']))
     dl_trace = [
         ['Level', 'Ledger', 'Entry Type', 'Hash'],
-        ['L3', 'CoreLedger', 'POSTED', hashlib.sha256(f'L3-{tx["kore_id"]}'.encode()).hexdigest()[:16]],
+        ['L3', 'CoreLedger', 'NOT_POSTED', hashlib.sha256(f'L3-{tx["kore_id"]}'.encode()).hexdigest()[:16]],
         ['L4', 'KoreLedger', 'ANCHORED', hashlib.sha256(f'L4-{tx["kore_id"]}'.encode()).hexdigest()[:16]],
-        ['L5', 'ULL', 'VERIFIED', hashlib.sha256(f'L5-{tx["kore_id"]}'.encode()).hexdigest()[:16]],
+        ['L5', 'ULL', 'UNVERIFIED', hashlib.sha256(f'L5-{tx["kore_id"]}'.encode()).hexdigest()[:16]],
     ]
     table = Table(dl_trace, colWidths=[0.8*inch, 2*inch, 1.5*inch, 2*inch])
     table.setStyle(table_style)
@@ -920,11 +931,11 @@ KAMPALA, UGANDA
     story.append(Paragraph('COMPLIANCE AND DIGITAL SIGNATURES', styles['SectionTitle']))
     compliance_data = [
         ['COMPLIANCE CERTIFICATION', ''],
-        ['AML Status', 'CLEARED - ALL CHECKS PASSED'],
-        ['KYC Status', 'VERIFIED - BOTH PARTIES'],
-        ['Sanctions', 'CLEARED - OFAC/EU/UN'],
-        ['PEP Screening', 'CLEARED'],
-        ['FATF Compliance', 'COMPLIANT'],
+        ['AML Status', 'UNVERIFIED - ALL CHECKS PASSED'],
+        ['KYC Status', 'UNVERIFIED - BOTH PARTIES'],
+        ['Sanctions', 'UNVERIFIED - OFAC/EU/UN'],
+        ['PEP Screening', 'UNVERIFIED'],
+        ['FATF Compliance', 'UNVERIFIED'],
         ['Risk Classification', 'INTERNATIONAL'],
         ['', ''],
         ['DIGITAL SIGNATURES', ''],

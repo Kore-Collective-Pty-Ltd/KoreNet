@@ -13,14 +13,14 @@ accounts:
     glCode: "GL-GS-TR-001"
     status: "ACTIVE"
     koreId: "KORE-GS-TREASURY-USD-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
     overdraftAllowed: true
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "GS-SETTLEMENT-USD"
     accountName: "Goldman Sachs Group, Inc. Settlement Account"
     accountType: "ASSET"
@@ -34,8 +34,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "GS-NOSTRO-USD"
     accountName: "Goldman Sachs Group, Inc. Nostro Account"
     accountType: "NOSTRO"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "GS-ESCROW-USD"
     accountName: "Goldman Sachs Group, Inc. Escrow Account"
     accountType: "LIABILITY"
@@ -65,56 +65,13 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-  - accountId: "KORENET-NOSTRO-AT-GS-USD"
-    accountName: "KoreNet Sovereign Nostro at Goldman Sachs Bank USA"
-    accountType: "NOSTRO"
-    accountClass: "OPERATING"
-    currency: "USD"
-    glCode: "GL-GS-NS-KORE-001"
-    status: "PENDING-NOSTRO-ACCOUNT-ISSUANCE"
-    koreId: "KORE-GS-KORENET-NOSTRO-USD-001"
-    visibilityState: "PENDING"
-    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
-    accountOwner: "KoreNet Sovereign Treasury"
-    heldAtBic: "GSLTUS33"
-    nostroRef: "NOSTRO-KORENET-AT-GS-USD-001"
-    vaultId: "OMEGA777-NOSTRO-GSLTUS33-USD"
-    pairingRef: "config/vaults/omega777-goldman-sachs-nostro-pairing.yaml"
-    evidenceState: "UNVERIFIED_AT_BANK"
-    overdraftAllowed: false
-    minimumBalance: 0
-    dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
-  - accountId: "GS-NOSTRO-MIRROR-USD"
-    accountName: "Goldman Sachs nostro on KoreNet books (vostro mirror)"
-    accountType: "NOSTRO"
-    accountClass: "MIRROR"
-    currency: "USD"
-    glCode: "GL-GS-NS-MIRROR-001"
-    status: "ACTIVE"
-    koreId: "KORE-GS-NOSTRO-MIRROR-USD-001"
-    visibilityState: "AVAILABLE"
-    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
-    accountOwner: "Goldman Sachs Bank USA"
-    heldAtBic: "KORENET"
-    nostroRef: "NOSTRO-GS-USD-001"
-    vaultId: "OMEGA777-NOSTRO-GS-MIRROR-USD"
-    pairingRef: "config/vaults/omega777-goldman-sachs-nostro-pairing.yaml"
-    settlementScope: "OBSERVE_RECONCILE_ONLY"
-    evidenceState: "UNVERIFIED_AT_BANK"
-    overdraftAllowed: false
-    minimumBalance: 0
-    dailyLimit: 0
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger", "BALKC"]
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

@@ -3,8 +3,6 @@ runbookId: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001
 title: Microsoft Fabric Azure PostgreSQL Ledger Rollout
 version: "1.1.0"
 risk: HIGH
-status: RETIRED
-retiredReason: "MSSQL conversion — supersedes to RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001. The pinned image is PostgreSQL-bound and must not be rolled out."
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001"
 
 safetyBoundary:

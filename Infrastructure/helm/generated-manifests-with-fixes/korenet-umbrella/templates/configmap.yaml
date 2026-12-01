@@ -7,7 +7,7 @@ metadata:
   namespace: korenet
 data:
   # Azure PostgreSQL Flexible Server
-  database-host: "korenet-sql-san-prod.database.windows.net"
+  database-host: "korenetprog.postgres.database.azure.com"
   database-port: "5432"
   database-name: "korenet_fabric"
   # Azure Service Bus - replaces RabbitMQ

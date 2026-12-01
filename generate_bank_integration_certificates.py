@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KoreNet Integration Certificates (one PDF per fully integrated bank)
 and bundle them into a single zip.
@@ -466,7 +469,7 @@ def page_decorator(doc_title: str):
         c.drawRightString(w - 10 * mm, 8.5 * mm, f"Page {doc.page}")
         c.setFont("Helvetica", 6)
         c.drawCentredString(
-            w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL VERIFIED"
+            w / 2, 3.5 * mm, f"Generated: {TS_DISPLAY}  |  KORE NATION SEAL UNVERIFIED"
         )
 
         # Kore Collective signed-and-dated stamp on every page
@@ -624,7 +627,7 @@ def build_certificate_story(
         ["GBCC Status:", "ACTIVE — Compliance Gating Active"],
         ["KORS Status:", "ACTIVE — Orchestration Armed"],
         ["LICK Signing:", "REQUIRED — HMAC Enforced"],
-        ["UV (Universal Visibility):", "VISIBLE → SPENDABLE"],
+        ["UV (Universal Visibility):", "VISIBLE → NOT_EVIDENCED"],
         ["ULL (Universal Ledger Layer):", "SYNCHRONIZED"],
         ["Fail-Closed Policy:", "ENFORCED"],
     ]

@@ -23,6 +23,9 @@ public sealed class KrptSystemDegradedWorker07RegressionTests
         public List<(string Topic, JsonElement Payload)> Events { get; } = [];
         public bool Fail { get; init; }
 
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();

@@ -54,24 +54,6 @@ recovery shortcut. Reconcile live state and use a separately reviewed recovery.
 The deferred manifest continues to omit the governance CSI mount; evidence storage
 does not change that mode's existing governance configuration.
 
-## Azure SQL Persistence Prerequisite
-
-Both deployment variants require `EXECUTOR_SQL_CONNECTION_STRING` from
-`runbook-executor-sql` and pin `EXECUTOR_SQL_DATABASE=KoreNetProd`. The SQL-only
-SecretProviderClass and read-only CSI mount are separate from governance sync,
-so the deferred variant can hydrate SQL without requiring unprovisioned
-governance objects. The referenced Key Vault object is
-`koreconfigsa/korenet-sql-connection-string`; never embed its value.
-
-Before a governed rollout, verify Workload Identity access, the object, CSI
-availability and secret hydration in `korenet-copilot`. These candidate
-manifests do not provision the object, change RBAC, migrate historical runs or
-prove the database schema is ready. Missing SQL configuration blocks startup;
-it never enables a legacy-database or memory fallback. The optional durable source
-reference serves only separately specified migration/legacy runbooks.
-Azure Files evidence retention remains the existing explicitly specified
-storage requirement; `/tmp` remains non-authoritative scratch space.
-
 ## Operator procedure
 
 For the standalone export and independent recovery-copy checklist, see

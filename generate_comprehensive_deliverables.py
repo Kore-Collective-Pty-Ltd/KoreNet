@@ -8,10 +8,6 @@ Generate comprehensive deliverables for all 33 Investec accounts:
 5. Test vault pairing endpoints
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import json
 import os
 import psycopg2
@@ -21,8 +17,19 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 POSTGRES_HOST = "korenetprog.postgres.database.azure.com"
-POSTGRES_USER = "bryanadmin"
-POSTGRES_PASS = "S!exy123!@#"
+POSTGRES_USER = os.getenv("KORENET_PG_USER") or os.getenv("KORENET_DB_USER")
+if not POSTGRES_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+POSTGRES_PASS = os.getenv("KORENET_PG_PASSWORD") or os.getenv("KORENET_DB_PASSWORD")
+if not POSTGRES_PASS:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
 POSTGRES_DB = "korenet_fabric"
 
 REGION_BANKS = {

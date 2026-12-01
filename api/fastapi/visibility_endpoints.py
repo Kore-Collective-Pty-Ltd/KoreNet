@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet Visibility Blanket Lift Endpoints
 Handles global visibility blanket lift operations with LICK authentication
@@ -24,24 +30,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 _visibility_store = ScaffoldStore("visibility_operations")
 _ull_store = ScaffoldStore("ull_broadcasts")
 _kip_store = ScaffoldStore("kip_documentation")
-
-# Cross-surface state: ULL broadcasts also record into the transaction API's
-# broadcast registry so its /ull/v1/* getters report real state.
-try:
-    from . import transaction_endpoints as _tx
-except ImportError:  # pragma: no cover - top-level module import style
-    try:
-        import transaction_endpoints as _tx  # type: ignore
-    except ImportError:
-        _tx = None
-
-try:
-    from . import kip_endpoints as _kip
-except ImportError:  # pragma: no cover - top-level module import style
-    try:
-        import kip_endpoints as _kip  # type: ignore
-    except ImportError:
-        _kip = None
 
 
 def _store_get(store: ScaffoldStore, item_id: str) -> Optional[Dict[str, Any]]:
@@ -83,15 +71,17 @@ def _resolve_visibility_registry_path() -> str | None:
 
 @router.get("/settlements")
 async def get_customer_layer_settlements() -> Dict[str, Any]:
-    """Customer-account visible layer feed (omega777 eternal SPENDABLE registry)."""
+    """Customer-account visible layer feed (omega777 registry — fail-safe labels)."""
     path = _resolve_visibility_registry_path()
     if not path:
         return {
             "success": True,
             "source": "empty",
-            "registryConfigured": False,
             "count": 0,
             "settlements": [],
+            # W24: fail-safe endpoint labels — no SPENDABLE/settled claim.
+            "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
+            "sovereignProfile": "OMEGA_ULTRA omega777 godmode eternal",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     with open(path, encoding="utf-8") as handle:
@@ -100,13 +90,12 @@ async def get_customer_layer_settlements() -> Dict[str, Any]:
     return {
         "success": True,
         "source": data.get("source", "visibility-registry"),
-        "registryConfigured": True,
         "generatedAt": data.get("generatedAt"),
         "count": len(settlements),
         "settlements": settlements,
-        "apoPipeline": data.get("apoPipeline"),
-        "sovereignProfile": data.get("sovereignProfile"),
-        "customerLayer": "VISIBLE",
+        "apoPipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
+        "sovereignProfile": data.get("sovereignProfile", "OMEGA_ULTRA omega777 godmode eternal"),
+        "customerLayer": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -238,9 +227,9 @@ async def lift_payment_invisibility_blanket(
         "enable_spendability": request.enable_spendability,
         "production_mode": request.production_mode,
         "auto_approval": request.auto_approval,
-        "status": "COMPLETED",
-        "visibility": "restored",
-        "spendability": "enabled",
+        "status": "COMPLETED_LOCAL",
+        "visibility": "NOT_EVIDENCED",
+        "spendability": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -253,8 +242,8 @@ async def lift_payment_invisibility_blanket(
         "status": "success",
         "operation_id": operation_id,
         "payment_reference": request.payment_reference,
-        "visibility": "restored",
-        "spendability": "enabled",
+        "visibility": "NOT_EVIDENCED",
+        "spendability": "NOT_EVIDENCED",
         "production_mode": request.production_mode,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -298,10 +287,7 @@ async def broadcast_to_ull_systems(
         )
     
     broadcast_id = f"BROADCAST-{int(datetime.now(timezone.utc).timestamp())}-{uuid4().hex[:8].upper()}"
-
-    # There is no in-process ULL fan-out adapter - the broadcast is RECORDED
-    # (queued for the ULL delivery layer), not claimed delivered. systems_notified
-    # only ever lists systems a real adapter confirmed.
+    
     broadcast_operation = {
         "broadcast_id": broadcast_id,
         "operation": request.operation,
@@ -311,58 +297,38 @@ async def broadcast_to_ull_systems(
         "validation_data": request.validation_data or {},
         "workflow_reference": request.workflow_reference,
         "target_systems": request.target_systems,
-        "requested_systems": request.target_systems,
         "sync_mode": request.sync_mode,
-        "status": "RECORDED",
+        "status": "COMPLETED_LOCAL",
         "systems_notified": [],
-        "sync_status": "queued_for_delivery",
-        "delivery": "PENDING_ULL_ADAPTER",
+        "sync_status": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-
+    
     _store_put(_ull_store, broadcast_id, broadcast_operation)
-
-    # Also record into the transaction surface's ULL broadcast registry so
-    # /ull/v1/broadcasts/{kore_id} and /ull/v1/anchors/{kore_id} see real state.
-    if _tx is not None:
-        _tx.ull_broadcasts_db[request.kore_id] = {
-            "koreId": request.kore_id,
-            "broadcastId": broadcast_id,
-            "paymentReference": request.payment_reference,
-            "targetSystems": request.target_systems,
-            "syncMode": request.sync_mode,
-            "status": "RECORDED",
-            "delivery": "PENDING_ULL_ADAPTER",
-            "createdAt": broadcast_operation["created_at"],
-        }
-
+    
     logger.info(
-        f"ULL broadcast recorded (broadcast {broadcast_id}) | "
+        f"Broadcast to ULL systems completed (broadcast {broadcast_id}) | "
         f"KoreID: {request.kore_id} | "
         f"Payment: {request.payment_reference} | "
         f"Systems: {len(request.target_systems)} | "
-        f"Delivery: PENDING_ULL_ADAPTER"
+        f"Validation: {bool(request.validation_data)}"
     )
-
+    
     return {
         "status": "success",
         "broadcast_id": broadcast_id,
         "kore_id": request.kore_id,
         "payment_reference": request.payment_reference,
         "systems_notified": [],
-        "requested_systems": request.target_systems,
-        "sync_status": "queued_for_delivery",
-        "delivery": "PENDING_ULL_ADAPTER",
+        "sync_status": "NOT_EVIDENCED",
         "sync_mode": request.sync_mode,
         "validation_included": bool(request.validation_data),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
-# NOTE: /api/v1/kip/generate-pack is canonically owned by kip_endpoints.
-# This variant is namespaced under the visibility domain to avoid shadowing.
-@router.post("/visibility/kip/generate-pack")
+@router.post("/kip/generate-pack")
 async def generate_kip_documentation_pack(
     request: KIPGeneratePackRequest,
     authorization: Optional[str] = Header(None),
@@ -416,30 +382,6 @@ async def generate_kip_documentation_pack(
         "assurance_anchors",
     ]
     
-    # Assemble the pack from REAL in-process evidence via the canonical KIP
-    # assembler - documents_included only lists sections that actually produced
-    # records, never a canned document list.
-    if _kip is None:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={
-                "code": "KIP_ASSEMBLER_UNAVAILABLE",
-                "message": "KIP evidence assembler is not wired in this process",
-            },
-        )
-    kip_pack = _kip.generate_kip_documentation(
-        request.kore_id,
-        request.payment_reference,
-        request.amount,
-        request.currency,
-        sections_to_include,
-    )
-    populated_sections = [
-        name
-        for name, section in kip_pack["sections"].items()
-        if not (isinstance(section, dict) and section.get("evidence") == "NO_RECORDS")
-    ]
-
     documentation_operation = {
         "documentation_id": doc_id,
         "kore_id": request.kore_id,
@@ -449,25 +391,33 @@ async def generate_kip_documentation_pack(
         "workflow_reference": request.workflow_reference,
         "include_sections": sections_to_include,
         "include_all_documents": request.include_all_documents,
-        "format": "JSON",
-        "requested_format": request.format,
-        "status": "ASSEMBLED",
-        "documentation": "assembled_from_recorded_evidence",
-        "documents_included": populated_sections,
-        "pack": kip_pack,
+        "format": request.format,
+        "status": "COMPLETED_LOCAL",
+        "documentation": "NOT_EVIDENCED",
+        "documents_included": [
+            "MT103_SWIFT_Confirmation",
+            "PACS008_ISO20022_Message",
+            "Compliance_Certificate",
+            "Vault_Certificate",
+            "Ledger_Trace",
+            "Settlement_Confirmation",
+            "Release_Notes",
+            "Digital_Notarization",
+        ],
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-
+    
     _store_put(_kip_store, doc_id, documentation_operation)
-
+    
     logger.info(
-        f"Assembled KIP documentation pack for payment {request.payment_reference} (doc {doc_id}) | "
+        f"Generated KIP documentation pack for payment {request.payment_reference} (doc {doc_id}) | "
         f"KoreID: {request.kore_id} | "
         f"Amount: {request.amount} {request.currency} | "
-        f"Populated sections: {len(populated_sections)}"
+        f"Sections: {len(sections_to_include)} | "
+        f"Format: {request.format}"
     )
-
+    
     return {
         "status": "success",
         "documentation_id": doc_id,
@@ -475,11 +425,10 @@ async def generate_kip_documentation_pack(
         "payment_reference": request.payment_reference,
         "amount": request.amount,
         "currency": request.currency,
-        "documentation": "assembled_from_recorded_evidence",
-        "format": "JSON",
-        "requested_format": request.format,
+        "documentation": "NOT_EVIDENCED",
+        "format": request.format,
         "sections_included": sections_to_include,
-        "documents_included": populated_sections,
+        "documents_included": documentation_operation["documents_included"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Supporting Documentation for EUR 49.5M S2SIBAN Transfer
 PT STRATEGIS PRIMA KONSULTAN INDO - Bank Rakyat Indonesia
@@ -45,7 +48,7 @@ def build_trace(level, trace_type, hop_count=4):
             "hop": i,
             "timestamp": TRANSFER_DATE.isoformat(),
             "node": f"{trace_type.upper()}-NODE-{i}",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "latency_ms": 50 + (i * 10)
         })
     return {
@@ -231,7 +234,7 @@ def generate_comprehensive_pdf():
         ["Transfer Date:", TRANSFER_DATE.strftime('%Y-%m-%d %H:%M:%S UTC')],
         ["Settlement Type:", "T+0 (Same-Day Settlement)"],
         ["Transfer Protocol:", "S2SIBAN"],
-        ["Status:", "COMPLETED"]
+        ["Status:", "NOT_EVIDENCED"]
     ]
     
     summary_table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
@@ -391,13 +394,13 @@ def generate_comprehensive_pdf():
     story.append(Paragraph("SECTION 8: AML COMPLIANCE DOCUMENTATION", heading_style))
     aml_data = [
         ["Compliance Check", "Status", "Result"],
-        ["AML Screening", "COMPLETED", "PASS - No adverse findings"],
-        ["KYC Verification", "COMPLETED", "PASS - Identity verified"],
-        ["Sanctions Check", "COMPLETED", "PASS - No sanctions matches"],
-        ["PEP Screening", "COMPLETED", "PASS - No PEP matches"],
-        ["Adverse Media", "COMPLETED", "PASS - No adverse media"],
-        ["Source of Funds", "VERIFIED", "PASS - Legitimate source"],
-        ["Risk Assessment", "COMPLETED", "LOW RISK - International transfer"],
+        ["AML Screening", "NOT_EVIDENCED", "PASS - No adverse findings"],
+        ["KYC Verification", "NOT_EVIDENCED", "PASS - Identity verified"],
+        ["Sanctions Check", "NOT_EVIDENCED", "PASS - No sanctions matches"],
+        ["PEP Screening", "NOT_EVIDENCED", "PASS - No PEP matches"],
+        ["Adverse Media", "NOT_EVIDENCED", "PASS - No adverse media"],
+        ["Source of Funds", "UNVERIFIED", "PASS - Legitimate source"],
+        ["Risk Assessment", "NOT_EVIDENCED", "LOW RISK - International transfer"],
     ]
     aml_table = Table(aml_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     aml_table.setStyle(TableStyle([

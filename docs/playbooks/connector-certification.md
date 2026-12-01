@@ -62,7 +62,11 @@ Once `EXECUTION_ENABLED`, the connector is registered with the orchestrator:
 Re-certification is required when:
 - Connector code changes are deployed.
 - Rolling SLA drops below threshold (auto-demotion).
-- Manual demotion by operations team.
+- Manual demotion by operations team. *(mandatory: discretionary demotion is an
+  ops judgement on evidence the SLA engine doesn't see (e.g. reported bank-side
+  issues); role: operations team; resume automation: the SLA auto-demotion path
+  already covers measured regressions — manual demotion exists for unmeasured
+  causes.)*
 
 ## Rolling SLA Monitoring
 

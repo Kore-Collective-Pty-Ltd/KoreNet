@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute $10M USD T+0 Flash Settlement to Infinite Power Systems
 Comprehensive documentation package with multi-level trace analysis
@@ -110,10 +114,10 @@ class InfinitePowerPaymentExecutor:
             "settlementMethod": self.settlement_data["settlementMethod"],
             "chargeBearer": self.settlement_data["chargeBearer"],
             "purpose": "ENERGY_INFRASTRUCTURE",
-            "remittanceInfo": f"T+0 FLASH SETTLEMENT - INFINITE POWER SYSTEMS\\nKoreID: {self.kore_id}\\nAUTHORIZATION: LICK-APPROVED\\nENERGY SECTOR PAYMENT",
+            "remittanceInfo": f"T+0 FLASH SETTLEMENT - INFINITE POWER SYSTEMS\\nKoreID: {self.kore_id}\\nAUTHORIZATION: LICK-UNVERIFIED\\nENERGY SECTOR PAYMENT",
             "flashSettle": True,
             "t0Settlement": True,
-            "energySectorCompliance": True,
+            "energySectorCompliance": False,
         }
 
         pacs_headers = {
@@ -148,7 +152,7 @@ class InfinitePowerPaymentExecutor:
 
             if response.status_code == 200:
                 print(
-                    "✅ $10M USD T+0 FLASH SETTLEMENT TO INFINITE POWER SYSTEMS EXECUTED"
+                    "✅ $10M USD T+0 FLASH SETTLEMENT TO INFINITE POWER SYSTEMS UNVERIFIED"
                 )
                 return {
                     "status": "success",
@@ -267,8 +271,8 @@ class InfinitePowerPaymentExecutor:
     def _generate_energy_sector_analysis(self, level: int) -> Dict[str, Any]:
         return {
             "energy_compliance_score": f"{93 + level}/100",
-            "renewable_energy_validation": "VERIFIED",
-            "infrastructure_authorization": "CONFIRMED",
+            "renewable_energy_validation": "UNVERIFIED",
+            "infrastructure_authorization": "UNCONFIRMED",
             "sustainability_metrics": "ESG_COMPLIANT",
             "energy_sector_compliance": "RENEWABLE_ENERGY_CERTIFIED",
         }
@@ -279,7 +283,7 @@ class InfinitePowerPaymentExecutor:
             "energy_behavioral_score": f"{88 + level}/100",
             "infrastructure_indicators": f"Level {level} analysis - SUSTAINABLE",
             "corporate_behavior": "CONSISTENT_WITH_ENERGY_SECTOR",
-            "sustainability_commitment": "VERIFIED",
+            "sustainability_commitment": "UNVERIFIED",
         }
 
     def _generate_renewable_energy_monitoring(self, level: int) -> Dict[str, Any]:
@@ -309,7 +313,7 @@ class InfinitePowerPaymentExecutor:
     def _generate_infrastructure_monitoring(self, level: int) -> Dict[str, Any]:
         return {
             "infrastructure_status": "OPERATIONAL_OPTIMAL",
-            "energy_grid_integration": "VERIFIED",
+            "energy_grid_integration": "UNVERIFIED",
             "sustainability_compliance": "ESG_CERTIFIED",
             "monitoring_depth": f"Level {level}",
         }
@@ -327,7 +331,7 @@ class InfinitePowerPaymentExecutor:
             "downstream_hops": 3 + level,
             "bofa_energy_network_latency": f"{max(35 - (level * 3), 6)}ms",
             "infrastructure_routing_efficiency": f"{90 + (level * 2)}%",
-            "energy_settlement_prediction": "T+0 CONFIRMED",
+            "energy_settlement_prediction": "T+0 UNCONFIRMED",
         }
 
     def _build_sender_ledger(self) -> Dict[str, Any]:
@@ -338,7 +342,7 @@ class InfinitePowerPaymentExecutor:
             "post_balance": "USD 20,000,000.00",
             "debit_amount": f"USD {self.amount:,.2f}",
             "transaction_fee": "USD 175.00",
-            "authorization": "MULTI-SIG APPROVED",
+            "authorization": "MULTI-SIG UNVERIFIED",
             "signers": self.required_signers,
             "funding_source": "Bank Cashbox",
             "energy_sector_flag": "RENEWABLE_ENERGY",
@@ -356,7 +360,7 @@ class InfinitePowerPaymentExecutor:
             "post_balance": "USD 18,500,000.00",
             "credit_amount": f"USD {self.amount:,.2f}",
             "value_date": datetime.datetime.now().strftime("%Y-%m-%d"),
-            "settlement_status": "CREDITED",
+            "settlement_status": "NOT CREDITED",
             "energy_compliance": "RENEWABLE_VERIFIED",
             "sustainability_flag": "ESG_COMPLIANT",
             "timestamp": datetime.datetime.now().isoformat(),
@@ -370,7 +374,7 @@ class InfinitePowerPaymentExecutor:
                 "role": "ORIGINATOR",
                 "processing_time": "35 seconds",
                 "status": "PROCESSED",
-                "energy_sector_validation": "VERIFIED",
+                "energy_sector_validation": "UNVERIFIED",
             },
             {
                 "bank": "BANK OF AMERICA",
@@ -378,7 +382,7 @@ class InfinitePowerPaymentExecutor:
                 "role": "BENEFICIARY_BANK_ENERGY",
                 "processing_time": "75 seconds",
                 "status": "CREDITED_TO_CORPORATE",
-                "energy_compliance_check": "COMPLETED",
+                "energy_compliance_check": "NOT_EVIDENCED",
                 "sustainability_verification": "PASSED",
             },
         ]
@@ -386,11 +390,11 @@ class InfinitePowerPaymentExecutor:
     def _build_energy_compliance_ledger(self) -> Dict[str, Any]:
         return {
             "energy_sector_verification": "PASSED",
-            "renewable_energy_certification": "VERIFIED",
+            "renewable_energy_certification": "UNVERIFIED",
             "sustainability_compliance": "ESG_CERTIFIED",
-            "carbon_neutral_validation": "CONFIRMED",
-            "infrastructure_audit": "COMPLIANT",
-            "clean_energy_standards": "VERIFIED",
+            "carbon_neutral_validation": "UNCONFIRMED",
+            "infrastructure_audit": "UNVERIFIED",
+            "clean_energy_standards": "UNVERIFIED",
         }
 
     def _generate_blockchain_anchoring(self) -> Dict[str, Any]:
@@ -398,7 +402,7 @@ class InfinitePowerPaymentExecutor:
             "anchor_hash": f"0x{uuid.uuid4().hex}",
             "block_number": 18750000 + int(self.timestamp[-6:]),
             "confirmation_count": 12,
-            "immutable_record": "VERIFIED",
+            "immutable_record": "UNVERIFIED",
             "energy_blockchain_compliance": "ACTIVE",
             "carbon_tracking": "ENABLED",
             "timestamp": datetime.datetime.now().isoformat(),
@@ -407,9 +411,9 @@ class InfinitePowerPaymentExecutor:
     def _generate_energy_compliance_trail(self) -> Dict[str, Any]:
         return {
             "aml_screening": "PASSED",
-            "kyc_verification": "VERIFIED",
-            "energy_sector_compliance": "VERIFIED",
-            "renewable_certification": "CONFIRMED",
+            "kyc_verification": "UNVERIFIED",
+            "energy_sector_compliance": "UNVERIFIED",
+            "renewable_certification": "UNCONFIRMED",
             "sustainability_audit": "ESG_COMPLIANT",
             "infrastructure_verification": "PASSED",
             "carbon_footprint": "NEGATIVE_EMISSIONS",
@@ -452,7 +456,7 @@ def main():
                 "field_52a": "KORENETVXXX",
                 "field_57a": executor.settlement_data["creditorBIC"],
                 "field_59": f"/{executor.creditor_info['accountId']} {executor.creditor_info['name']}",
-                "field_70": f"T+0 FLASH SETTLEMENT - INFINITE POWER SYSTEMS\\nKoreID: {executor.kore_id}\\nAUTHORIZATION: LICK-APPROVED\\nENERGY SECTOR PAYMENT",
+                "field_70": f"T+0 FLASH SETTLEMENT - INFINITE POWER SYSTEMS\\nKoreID: {executor.kore_id}\\nAUTHORIZATION: LICK-UNVERIFIED\\nENERGY SECTOR PAYMENT",
                 "field_71a": "OUR",
                 "classification": "DOMESTIC",
             },
@@ -462,7 +466,7 @@ def main():
                 "end_to_end_id": executor.settlement_data["endToEndId"],
                 "transaction_id": executor.settlement_data["transactionId"],
                 "iso_compliance": "PACS.008.001.08",
-                "energy_compliance": "VERIFIED",
+                "energy_compliance": "UNVERIFIED",
             },
             "aml_package": {
                 "screening_results": "ALL_PASSED",
@@ -475,8 +479,8 @@ def main():
             "energy_specific_compliance": {
                 "renewable_energy_verification": "PASSED",
                 "sustainability_audit": "ESG_COMPLIANT",
-                "infrastructure_compliance": "VERIFIED",
-                "carbon_neutral_validation": "CONFIRMED",
+                "infrastructure_compliance": "UNVERIFIED",
+                "carbon_neutral_validation": "UNCONFIRMED",
                 "clean_energy_standards": "CERTIFIED",
             },
             "generation_timestamp": datetime.datetime.now().isoformat(),

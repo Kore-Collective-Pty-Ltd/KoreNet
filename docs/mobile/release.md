@@ -22,6 +22,29 @@ properties secret is the complete set (`storeFile`, `storePassword`,
 `AndroidSigningKeyStore` / `AndroidSigningStorePass` / `AndroidSigningKeyAlias`
 / `AndroidSigningKeyPass` MSBuild properties plus `AndroidKeyStore=true`.
 
+Owner/CI release build (reads both secrets under the caller's own `az login`,
+passes passwords via `env:` indirection, verifies with `apksigner`, deletes the
+temporary keystore):
+
+```powershell
+pwsh -File Scripts/mobile/Build-SignedKoreNetMobileApk.ps1   # -AppVariant SuperAdmin|InspectorGadget
+```
+
+## Sign-in
+
+Two paths, both ending in the standard KoreNet session JWT:
+
+- **KoreID** — email/password against `{IdentityBaseUrl}/auth/login`.
+- **Microsoft 365** — Entra authorization code + PKCE in the system browser
+  (public client `e7fa1d72-1ab8-4cee-91ba-1e8bbbe16cda`, tenant `korenet.cloud`,
+  redirect `msauth.cloud.korenet.mobile://auth`). The ID token is exchanged at
+  `POST /api/ssoauth/validate-token`, which validates signature, issuer, audience
+  (`AzureAd:SsoAllowedAudiences`) and tenant before minting a session. Silent
+  renewal uses the Entra refresh token.
+
+Prerequisite: `msauth.cloud.korenet.mobile://auth` must be registered as a
+public-client (mobile) redirect URI on that app registration.
+
 ## Version
 
 `ApplicationDisplayVersion`/`ApplicationVersion` in the csproj (currently

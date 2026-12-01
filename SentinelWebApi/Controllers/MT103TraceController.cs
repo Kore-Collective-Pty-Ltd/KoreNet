@@ -35,11 +35,16 @@ public class MT103TraceController : ControllerBase
         try
         {
             var trace = await _barclaysService.GetMT103TraceAsync(transactionId);
-            
+
             var formattedTrace = FormatMT103Trace(trace, transactionId);
             var amount = ExtractAmountFromTrace(trace);
             var currency = ExtractCurrencyFromTrace(trace);
-            
+
+            // W6 settlement-truth reporting: trace retrieval status is API
+            // success only — annotate with the canonical evidence projection
+            // so callers see the true evidence class for this payment.
+            var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { transactionId });
+
             return Ok(new
             {
                 transactionId = transactionId,
@@ -48,7 +53,13 @@ public class MT103TraceController : ControllerBase
                 amount = amount,
                 currency = currency,
                 formattedAmount = $"{currency} {amount:N2}",
-                status = "SUCCESS"
+                status = "SUCCESS",
+                canonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+                beneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+                endToEndVerified = truthReport.EndToEndComplete,
+                settlementTruthNote = truthReport.StoreAvailable
+                    ? "Trace/status fields reflect internal records; canonical evidence class above is the strongest recorded settlement fact. Internal state is never beneficiary credit."
+                    : "Canonical payment-truth store unavailable — settlement state is UNVERIFIED (fail-closed)."
             });
         }
         catch (Exception ex)
@@ -83,14 +94,20 @@ public class MT103TraceController : ControllerBase
             }
             
             var trace = await GenerateProductionTraceAsync(request);
-            
+
+            // W6: annotate generated trace with canonical evidence projection.
+            var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { request.TransactionId });
+
             return Ok(new
             {
                 transactionId = request.TransactionId,
                 timestamp = DateTime.UtcNow,
                 trace = trace,
                 status = "SUCCESS",
-                mode = "PRODUCTION"
+                mode = "PRODUCTION",
+                canonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+                beneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+                endToEndVerified = truthReport.EndToEndComplete
             });
         }
         catch (Exception ex)
@@ -112,7 +129,8 @@ public class MT103TraceController : ControllerBase
 === MT103 TRACE RESULTS ===
 Transaction ID: {transactionId}
 Timestamp: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC
-Status: COMPLETED
+Status: TRACE RETRIEVED (API success — not a settlement/credit confirmation)
+Settlement truth: see canonicalEvidenceClass in the JSON response
 
 {rawTrace}
 
