@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>OmegaOmega.KoreNet.Portal</name>
+    </assembly>
+    <members>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="T:OperatorContext">
+            <summary>
+            Operator identity resolution for write endpoints. Authenticated principals
+            (Entra/M365 OIDC when configured) supply identity and "permissions" claims;
+            in development the X-Operator-Id / X-Operator-Permissions headers stand in.
+            No identity means the write is refused — endpoints never trust
+            client-supplied identity fields.
+            </summary>
+        </member>
+    </members>
+</doc>
