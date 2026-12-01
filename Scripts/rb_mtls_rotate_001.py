@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """RB-MTLS-ROTATE-001 — Sovereign mTLS certificate credential rotation.
 
 Dispatched by the runbook executor (Tools/runbook-executor). Reads its inputs
@@ -163,7 +168,7 @@ def main() -> int:
             "note": "Dry-run only. No Key Vault write, no bundle re-key. "
                     "Re-run with parameters {\"execute\": true} to rotate.",
         })
-        report["status"] = "COMPLETED"
+        report["status"] = "NOT_EVIDENCED"
         _emit(report)
         return 0
 
@@ -269,7 +274,7 @@ def main() -> int:
             "performed": False,
         })
 
-    report["status"] = "COMPLETED"
+    report["status"] = "NOT_EVIDENCED"
     _emit(report)
     return 0
 

@@ -45,12 +45,14 @@ module.exports = {
       accounts: process.env.KORECHAIN_DEPLOYER_KEY
         ? [process.env.KORECHAIN_DEPLOYER_KEY]
         : [],
+      gasPrice: parseInt(process.env.KORECHAIN_GAS_PRICE || "0"),
     },
     korechain_testnet: {
       url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY
         ? [process.env.KORECHAIN_DEPLOYER_KEY]
         : [],
+      gasPrice: parseInt(process.env.KORECHAIN_TESTNET_GAS_PRICE || "0"),
     },
   },
 };

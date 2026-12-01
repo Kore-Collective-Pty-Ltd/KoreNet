@@ -1,121 +1,22 @@
 {
   "schema": "korenet.omega-certification-evidence/v1",
-  "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
+  "releaseId": "UNASSIGNED",
   "checks": {
-    "BUILD": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/build-digest-map.json"
-      ],
-      "detail": "Run 63 built all 18 fleet images with required org.korenet.* branding labels; digest-bound map."
-    },
-    "UNIT": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/unit-tests.json"
-      ],
-      "detail": "Omega truth suite 10/10 passed (runs 63/64)."
-    },
-    "INTEGRATION": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/integration-validation.json"
-      ],
-      "detail": "OmegaFinal product/fleet/fabric contract validation passed in run 64."
-    },
-    "SECURITY": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "No security assessment run for this release \u2014 requires a real security review pass."
-    },
-    "CRYPTO": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "No cryptography verification run \u2014 signing/key-verification evidence not produced."
-    },
-    "POLICY": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Policy-gate evaluation not executed for this release."
-    },
-    "AUTHORIZATION": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Authorization test suite not run for this release."
-    },
-    "RECONCILIATION": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "External reconciliation not performed for this release."
-    },
-    "FAILURE": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Failure-path test suite not run for this release."
-    },
-    "CHAOS": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Chaos testing not executed for this release."
-    },
-    "RECOVERY": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Recovery testing not executed for this release."
-    },
-    "SBOM": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/sbom-manifest.json"
-      ],
-      "detail": "CycloneDX SBOMs for all 18 labeled images (8391 components), trivy 0.76.0."
-    },
-    "CONTAINER_SCAN": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/container-scan-summary.json"
-      ],
-      "detail": "Trivy scans on all 18 deployed labeled images. Real findings disclosed: 33 CRITICAL / 688 HIGH / 1003 MEDIUM / 882 LOW / 7 UNKNOWN."
-    },
-    "DEPLOYMENT": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/deployment-receipt.json"
-      ],
-      "detail": "Run 64 rolled all 17 fleet deployments to c6d03ceb7f07; runbook-executor via governed digest-pin deployer; 19 ingresses applied."
-    },
-    "POST_DEPLOYMENT": {
-      "status": "PASS",
-      "evidence": [
-        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/post-deployment-health.json"
-      ],
-      "detail": "17/17 deployments Ready in-cluster; 17/17 external boundaries enforce client mTLS."
-    },
-    "AUDIT": {
-      "status": "NOT_RUN",
-      "evidence": [],
-      "detail": "Audit-completeness verification not executed for this release."
-    }
-  },
-  "expectedImages": [
-    "korenetsacr.azurecr.io/mcp/atomic-settlement@sha256:b55921824e097549b6eb40882d34c55992376494d7c50763b017aa3859c6fe77",
-    "korenetsacr.azurecr.io/mcp/control-plane@sha256:4e460c1e0929ebd7d501e633e8f5f82a6d95d8faf2cc0e646224448fe07c4150",
-    "korenetsacr.azurecr.io/mcp/devin@sha256:6d82d2dead71e23bdd61b53725ea3d9b68088d10b2e1ad5ab900d065882d022a",
-    "korenetsacr.azurecr.io/mcp/escrow-smart-contracts@sha256:c09e233f26894e59a57f5aa530ae2a3d7208a8d55b2b3f54c18962f04ef078c9",
-    "korenetsacr.azurecr.io/mcp/eventbus@sha256:8d2af3de68cdbbfb13242b1540fb5bfc3efa004ab8006b92e9ef753af30e6ce6",
-    "korenetsacr.azurecr.io/mcp/fabric-proxy@sha256:edb8acbfec8810207cfd9725c9d3453ba3fdeca1118ae01dbbaf82c6828f6822",
-    "korenetsacr.azurecr.io/mcp/foundry-toolkit@sha256:1d4e0e4f3a0f2c1873e60cf21064d57cefe9de099de6928932573ef1a80f8d11",
-    "korenetsacr.azurecr.io/mcp/github@sha256:5058dfe9104912ca60fb3376e8924271a21fc9c231a11296618548ae4a30726b",
-    "korenetsacr.azurecr.io/mcp/golive@sha256:0a3a0eaf9e0437960a7cc8a1cecd18360c67d2b71c1ececb8c05c5b1367806fe",
-    "korenetsacr.azurecr.io/mcp/graph@sha256:16f8a056c8adc0a9473192629e421f567db8740777adb345165bdbc12a0c9afe",
-    "korenetsacr.azurecr.io/mcp/korenet@sha256:56573cb9ea2f3d198c8d98faefd91dbcf19eae96fad98a913ee4b3b3b67417ad",
-    "korenetsacr.azurecr.io/mcp/koreoracle@sha256:53640cb1b8f2cbe5b6063086b86e2f21f985a90eadfc88ccf88b8bb77842e206",
-    "korenetsacr.azurecr.io/mcp/payments@sha256:1ac70a0e27c2999e5461cf50001374ba85ccbb0c97f1de85916707478ff68fdf",
-    "korenetsacr.azurecr.io/mcp/redis@sha256:7a80bee3e35a0ba58e5b5b762346d77936fe6468bc18f1e2c2a6b6f873859d25",
-    "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:64abadce05a917323e2911bf1319f6b4511478f1415d212b0bd240c371ce182f",
-    "korenetsacr.azurecr.io/mcp/settlement@sha256:8dac637b2579e19b585d8b3a9e1ae42f745baabb7e66956a301d7b8fe5637621",
-    "korenetsacr.azurecr.io/mcp/sql@sha256:c49194309e224c2aa86dc3a10308171264a2f74e8ba5574396e2bea25d38a7dc",
-    "korenetsacr.azurecr.io/mcp/ull@sha256:2c3bb8c3095e4936021afe30849a7a0a421061663c1b2ceebacc47539b162bf6"
-  ],
-  "images": []
+    "BUILD": { "status": "NOT_RUN", "evidence": [], "detail": "No release build evidence supplied." },
+    "UNIT": { "status": "NOT_RUN", "evidence": [], "detail": "No complete unit-test evidence supplied." },
+    "INTEGRATION": { "status": "NOT_RUN", "evidence": [], "detail": "No integration-test evidence supplied." },
+    "SECURITY": { "status": "NOT_RUN", "evidence": [], "detail": "No security assessment evidence supplied." },
+    "CRYPTO": { "status": "NOT_RUN", "evidence": [], "detail": "No cryptography verification evidence supplied." },
+    "POLICY": { "status": "NOT_RUN", "evidence": [], "detail": "No policy-gate evidence supplied." },
+    "AUTHORIZATION": { "status": "NOT_RUN", "evidence": [], "detail": "No authorization test evidence supplied." },
+    "RECONCILIATION": { "status": "NOT_RUN", "evidence": [], "detail": "No external reconciliation evidence supplied." },
+    "FAILURE": { "status": "NOT_RUN", "evidence": [], "detail": "No failure-path test evidence supplied." },
+    "CHAOS": { "status": "NOT_RUN", "evidence": [], "detail": "No chaos-test evidence supplied." },
+    "RECOVERY": { "status": "NOT_RUN", "evidence": [], "detail": "No recovery-test evidence supplied." },
+    "SBOM": { "status": "NOT_RUN", "evidence": [], "detail": "No release-scoped SBOM supplied." },
+    "CONTAINER_SCAN": { "status": "NOT_RUN", "evidence": [], "detail": "No release image scan supplied." },
+    "DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No deployment receipt supplied." },
+    "POST_DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No post-deployment verification supplied." },
+    "AUDIT": { "status": "NOT_RUN", "evidence": [], "detail": "No audit-completeness evidence supplied." }
+  }
 }

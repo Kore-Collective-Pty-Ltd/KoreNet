@@ -3,11 +3,12 @@
 Test LICK bypass behavior for /api/credit-facilities endpoint
 """
 
+import os
 import requests
 import json
 
 API_URL = "https://api.korenet.cloud/api/credit-facilities/register-and-fund"
-PRODUCTION_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGVzIjoia29yZXZhdWx0LndyaXRlLHRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSxibG9ja2NoYWluOnByb2R1Y3Rpb24sdmF1bHRfYWRtaW46YWNjZXNzLGNyZWRpdF9mYWNpbGl0eTphY3RpdmF0ZSx1bGw6YnJvYWRjYXN0LHNldHRsZW1lbnQ6ZXhlY3V0ZSxzdXBlcmFkbWluIiwiaXNzIjoia29yZW5ldC5jbG91ZCIsImF1ZCI6ImFwaS5rb3JlbmV0LmNsb3VkIiwiaWF0IjoxNzYzOTAxMjg3LCJleHAiOjE3NjM5ODc2ODcsIm5iZiI6MTc2MzkwMTI4N30.Ob6buOS5Q6tFXQ2yNiAPhAS7Jy2qNc3Zwi92NMYZPJc"
+PRODUCTION_JWT = os.environ["KORENET_SUPERADMIN_JWT"]
 
 test_body = {
     "IoltaAccount": {

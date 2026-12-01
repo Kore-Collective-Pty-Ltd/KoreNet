@@ -6,7 +6,7 @@ using KoreNet.Sentinel.Contracts.Validation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentinel.Escalation.Module.Config;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Escalation.Module.Data.Entities;
 using Sentinel.Escalation.Module.StateMachine;
 using System.Security.Cryptography;
@@ -20,7 +20,7 @@ namespace Sentinel.Escalation.Module.Services;
 public sealed class SentinelWorkflowService
 {
     private readonly ILogger<SentinelWorkflowService> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly SentinelStateMachine _stateMachine;
     private readonly SlaResolutionService _slaService;
     private readonly SentinelDocumentService _documentService;
@@ -35,7 +35,7 @@ public sealed class SentinelWorkflowService
 
     public SentinelWorkflowService(
         ILogger<SentinelWorkflowService> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         SentinelStateMachine stateMachine,
         SlaResolutionService slaService,
         SentinelDocumentService documentService,
@@ -78,7 +78,7 @@ public sealed class SentinelWorkflowService
             }
 
             // Check for idempotency - if request_id already processed, return existing result
-            var existingEvent = await _dbContext.Events
+            var existingEvent = await _dbContext.SentinelEscalationEvents
                 .FirstOrDefaultAsync(e => e.RequestId == request.RequestId, cancellationToken);
             
             if (existingEvent != null)
@@ -210,7 +210,7 @@ public sealed class SentinelWorkflowService
             "TIER_ENTERED", $"Entered tier {targetTier}",
             artifactUri, artifactHash, hashManifestUri);
 
-        _dbContext.Events.Add(eventEntity);
+        _dbContext.SentinelEscalationEvents.Add(eventEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         response.Ok = true;
@@ -234,7 +234,7 @@ public sealed class SentinelWorkflowService
             Errors = new List<string>()
         };
 
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == request.Case.KoreId, cancellationToken);
 
         if (caseEntity == null)
@@ -289,7 +289,7 @@ public sealed class SentinelWorkflowService
             "CASE_CLOSED", $"Case closed: {closureState}",
             null, null, null);
 
-        _dbContext.Events.Add(eventEntity);
+        _dbContext.SentinelEscalationEvents.Add(eventEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         response.Ok = true;
@@ -312,7 +312,7 @@ public sealed class SentinelWorkflowService
             Errors = new List<string>()
         };
 
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == request.Case.KoreId, cancellationToken);
 
         if (caseEntity == null)
@@ -342,7 +342,7 @@ public sealed class SentinelWorkflowService
                 "REGULATORY_PACK_GENERATED", "Regulatory readiness pack generated (PREP ONLY)",
                 docResult?.ArtifactUri, docResult?.ArtifactHash, docResult?.HashManifestUri);
 
-            _dbContext.Events.Add(eventEntity);
+            _dbContext.SentinelEscalationEvents.Add(eventEntity);
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             response.Ok = true;
@@ -374,7 +374,7 @@ public sealed class SentinelWorkflowService
             "TIER5_PREP_COMPLETE", "Tier 5 regulatory pack prepared (PREP ONLY - not submitted)",
             packResult?.ArtifactUri, packResult?.ArtifactHash, packResult?.HashManifestUri);
 
-        _dbContext.Events.Add(evt);
+        _dbContext.SentinelEscalationEvents.Add(evt);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         response.Ok = true;
@@ -398,7 +398,7 @@ public sealed class SentinelWorkflowService
         };
 
         // Bryan-only validation is done by FluentValidation
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == request.Case.KoreId, cancellationToken);
 
         if (caseEntity == null)
@@ -434,7 +434,7 @@ public sealed class SentinelWorkflowService
         eventEntity.HumanGateAcknowledged = true;
         eventEntity.HumanGateAcknowledger = request.HumanGate.Ack.Actor;
 
-        _dbContext.Events.Add(eventEntity);
+        _dbContext.SentinelEscalationEvents.Add(eventEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         response.Ok = true;
@@ -459,7 +459,7 @@ public sealed class SentinelWorkflowService
         };
 
         // Bryan-only validation is done by FluentValidation
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == request.Case.KoreId, cancellationToken);
 
         if (caseEntity == null)
@@ -502,7 +502,7 @@ public sealed class SentinelWorkflowService
         eventEntity.HumanGateAcknowledger = request.HumanGate.Ack.Actor;
         eventEntity.Severity = "SEV-1";
 
-        _dbContext.Events.Add(eventEntity);
+        _dbContext.SentinelEscalationEvents.Add(eventEntity);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         response.Ok = true;
@@ -519,7 +519,7 @@ public sealed class SentinelWorkflowService
         SentinelCaseActionRequestDto request,
         CancellationToken cancellationToken)
     {
-        var existing = await _dbContext.Cases
+        var existing = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == request.Case.KoreId, cancellationToken);
 
         if (existing != null)
@@ -559,7 +559,7 @@ public sealed class SentinelWorkflowService
             IsTerminal = false
         };
 
-        _dbContext.Cases.Add(newCase);
+        _dbContext.SentinelCases.Add(newCase);
         return newCase;
     }
 
@@ -602,7 +602,7 @@ public sealed class SentinelWorkflowService
             IsCancelled = false
         };
 
-        _dbContext.Timers.Add(timer);
+        _dbContext.SentinelTimers.Add(timer);
     }
 
     private async Task CancelPendingTimersAsync(
@@ -610,7 +610,7 @@ public sealed class SentinelWorkflowService
         string reason,
         CancellationToken cancellationToken)
     {
-        var pendingTimers = await _dbContext.Timers
+        var pendingTimers = await _dbContext.SentinelTimers
             .Where(t => t.CaseId == caseId && !t.IsProcessed && !t.IsCancelled)
             .ToListAsync(cancellationToken);
 
@@ -669,7 +669,7 @@ public sealed class SentinelWorkflowService
         SentinelEscalationEventEntity existingEvent,
         CancellationToken cancellationToken)
     {
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.Id == existingEvent.CaseId, cancellationToken);
 
         return new SentinelCaseActionResponseDto

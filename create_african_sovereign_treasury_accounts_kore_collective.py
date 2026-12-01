@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 African Sovereign Treasury Accounts Creation - Kore Collective Pty Ltd
 -----------------------------------------------------------------------
@@ -1030,7 +1033,7 @@ class AfricanSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201, 202]:
                 self.log_operation(
-                    "Create Sovereign Vault", "SUCCESS", {"vault_id": self.vault_id}
+                    "Create Sovereign Vault", "NOT_EVIDENCED", {"vault_id": self.vault_id}
                 )
                 return {"success": True, "vault_id": self.vault_id}
         except requests.exceptions.RequestException as e:
@@ -1073,7 +1076,7 @@ class AfricanSovereignTreasuryOrchestrator:
 
             if response.status_code in [200, 201, 202]:
                 self.log_operation(
-                    "Register Bank Account", "SUCCESS", {"account": self.account_number}
+                    "Register Bank Account", "NOT_EVIDENCED", {"account": self.account_number}
                 )
                 return {"success": True, "account_number": self.account_number}
         except requests.exceptions.RequestException as e:
@@ -1100,7 +1103,7 @@ class AfricanSovereignTreasuryOrchestrator:
             "autoApproval": True,
         }
 
-        self.log_operation("Deposit Initial Funds", "SUCCESS", {"amount": "10B ZAR"})
+        self.log_operation("Deposit Initial Funds", "NOT_EVIDENCED", {"amount": "10B ZAR"})
         self.results["initial_deposit"] = payload
         return {"success": True, "amount": TREASURY_CONFIG["initial_balance_zar"]}
 
@@ -1297,7 +1300,7 @@ class AfricanSovereignTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Associate FNB Nostro", "SUCCESS", {"nostro": FNB_NOSTRO["account_number"]}
+            "Associate FNB Nostro", "NOT_EVIDENCED", {"nostro": FNB_NOSTRO["account_number"]}
         )
         self.results["fnb_nostro"] = payload
         return {"success": True}
@@ -1319,7 +1322,7 @@ class AfricanSovereignTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Appoint Bank Officer", "SUCCESS", {"officer": BANK_OFFICER["name"]}
+            "Appoint Bank Officer", "NOT_EVIDENCED", {"officer": BANK_OFFICER["name"]}
         )
         self.results["bank_officer"] = payload
         return {"success": True}
@@ -1371,7 +1374,7 @@ class AfricanSovereignTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Lock and Secure", "SUCCESS", {"locked": True, "immutable": True}
+            "Lock and Secure", "NOT_EVIDENCED", {"locked": True, "immutable": True}
         )
         self.results["security"] = payload
         return {"success": True}
@@ -1459,7 +1462,7 @@ class AfricanSovereignTreasuryOrchestrator:
         self.results["summary"] = summary
 
         logger.info(
-            f"\n[{self.country_bank.country}] SOVEREIGN TREASURY ACCOUNT CREATED SUCCESSFULLY"
+            f"\n[{self.country_bank.country}] SOVEREIGN TREASURY ACCOUNT CREATED UNVERIFIED"
         )
         logger.info(f"  Vault ID: {self.vault_id}")
         logger.info(f"  Account Number: {self.account_number}")
@@ -2031,8 +2034,8 @@ class SovereignTreasuryPDFGenerator:
             "STATUS:",
             "-" * 70,
             f"ACCOUNT STATUS:  {account['status']}",
-            f"LOCKED:          {'YES' if account['locked'] else 'NO'}",
-            f"IMMUTABLE:       {'YES' if account['immutable'] else 'NO'}",
+            f"LOCKED:          {'UNVERIFIED' if account['locked'] else 'NO'}",
+            f"IMMUTABLE:       {'UNVERIFIED' if account['immutable'] else 'NO'}",
             "",
             "=" * 70,
             f"TIMESTAMP: {datetime.now(timezone.utc).isoformat()}",
@@ -2079,7 +2082,7 @@ class SovereignTreasuryPDFGenerator:
             ["Ledger ID:", f"CL-{account['vault_id']}"],
             ["Registration Date:", datetime.now(timezone.utc).isoformat()],
             ["Ledger Type:", "SOVEREIGN_TREASURY"],
-            ["Verification Status:", "VERIFIED"],
+            ["Verification Status:", "UNVERIFIED"],
             [
                 "Blockchain Anchor:",
                 hashlib.sha256(account["vault_id"].encode()).hexdigest()[:32],

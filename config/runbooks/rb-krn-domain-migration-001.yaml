@@ -16,11 +16,13 @@
 
 runbookId: RB-KRN-DOMAIN-MIGRATION-001
 title: Domain Migration Orchestration (CRM / NCD / Trading / KCM1 / Treasury / Compliance)
-version: "0.1.0"
+version: "0.2.0"
 status: DRAFT
 risk: LOW
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-DOMAIN-MIGRATION-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 executable: false                 # registration-only; no script bound
 disabledForExecution: true        # fail-closed until human ratification
 ratifiedBy: null                  # requires human PR — never an agent

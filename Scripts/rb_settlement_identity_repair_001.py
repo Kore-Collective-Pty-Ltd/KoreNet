@@ -100,7 +100,7 @@ def _connection_string() -> str:
         encoding="utf-8",
         check=True,
     ).stdout
-    raw = json.loads(out)["data"]["SQL_CONNECTION_STRING"]
+    raw = json.loads(out)["data"]["POSTGRES_CONNECTION_STRING"]
     conn = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{DATABASE}\\2", conn, count=1)
 
@@ -169,7 +169,7 @@ def assert_identifiers_are_unique(cursor, repairs: list[Repair]) -> None:
 
     cursor.execute(
         "SELECT uetr FROM settlement_transactions "
-        "WHERE uetr = ANY(?) AND uetr IS NOT NULL AND btrim(uetr) <> ''",
+        "WHERE uetr = ANY(%s) AND uetr IS NOT NULL AND btrim(uetr) <> ''",
         (list(seen),),
     )
     clash = [r[0] for r in cursor.fetchall()]
@@ -206,7 +206,7 @@ def execute(cursor, repairs: list[Repair]) -> int:
     updated = 0
     for r in repairs:
         cursor.execute(
-            "UPDATE settlement_transactions SET uetr = ? "
+            "UPDATE settlement_transactions SET uetr = %s "
             f"WHERE id = %s AND {_UNIDENTIFIED}",
             (r.uetr, r.row_id),
         )
@@ -225,16 +225,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--confirm", default="")
     args = parser.parse_args(argv)
 
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg
 
     try:
-        with _sql_connect(_connection_string(), connect_timeout=30) as conn:
+        with psycopg.connect(_connection_string(), connect_timeout=30) as conn:
             with conn.cursor() as cursor:
                 repairs = plan(cursor)
                 report(repairs)

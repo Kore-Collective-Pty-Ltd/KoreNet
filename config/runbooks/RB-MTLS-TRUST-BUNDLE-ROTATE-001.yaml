@@ -1,9 +1,11 @@
 runbookId: RB-MTLS-TRUST-BUNDLE-ROTATE-001
 title: KoreNet Ingress mTLS Trust Bundle G3 Rotation
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MTLS-TRUST-BUNDLE-ROTATE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 purpose: >-
   Append the recoverable KoreNet mTLS CA G3 public certificate to the fixed API
   and MCP ingress trust bundles while preserving all existing trust anchors.

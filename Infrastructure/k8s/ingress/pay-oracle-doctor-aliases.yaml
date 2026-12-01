@@ -18,7 +18,7 @@ metadata:
     nginx.ingress.kubernetes.io/enable-modsecurity: "true"
     nginx.ingress.kubernetes.io/limit-rps: "50"
     nginx.ingress.kubernetes.io/limit-connections: "20"
-    nginx.ingress.kubernetes.io/auth-url: "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-snippet: |
       proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
       proxy_set_header X-Original-URI $request_uri;
@@ -66,7 +66,7 @@ metadata:
     nginx.ingress.kubernetes.io/enable-modsecurity: "true"
     nginx.ingress.kubernetes.io/limit-rps: "100"
     nginx.ingress.kubernetes.io/limit-connections: "50"
-    nginx.ingress.kubernetes.io/auth-url: "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-snippet: |
       proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
       proxy_set_header X-Original-URI $request_uri;
@@ -113,7 +113,7 @@ metadata:
     nginx.ingress.kubernetes.io/enable-modsecurity: "true"
     nginx.ingress.kubernetes.io/limit-rps: "50"
     nginx.ingress.kubernetes.io/limit-connections: "20"
-    nginx.ingress.kubernetes.io/auth-url: "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+    nginx.ingress.kubernetes.io/auth-url: "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
     nginx.ingress.kubernetes.io/auth-snippet: |
       proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
       proxy_set_header X-Original-URI $request_uri;

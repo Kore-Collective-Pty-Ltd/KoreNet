@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Bank of China Escrow Ledger Documentation
 Creates dedicated ledger for 20B USD Bank of China escrow transfer
@@ -146,7 +149,7 @@ def generate_boc_escrow_ledger():
         ["Source Vault:", "KoreNet Master USD Vault"],
         ["Destination:", "BOC Dedicated Escrow Account"],
         ["Settlement Method:", "T+0 Real-time Settlement"],
-        ["Transfer Status:", "COMPLETED"],
+        ["Transfer Status:", "NOT_EVIDENCED"],
         ["Confirmation Code:", "BOC-CONF-20250908-ESC001"],
     ]
 
@@ -180,7 +183,7 @@ def generate_boc_escrow_ledger():
         ["Available Balance:", "USD 0.00 (Escrow Locked)"],
         ["Pending Transactions:", "USD 0.00"],
         ["Last Updated:", "2025-09-08 14:06:55 UTC"],
-        ["Balance Verification:", "VERIFIED"],
+        ["Balance Verification:", "UNVERIFIED"],
         ["Escrow Lock Status:", "ACTIVE"],
         ["Release Authorization:", "Multi-signature Required"],
         ["Authorized Signatories:", "3 of 5 Required"],
@@ -221,7 +224,7 @@ def generate_boc_escrow_ledger():
             "BOC-ESCROW-20250908140655-40838C75",
             "Escrow Deposit",
             "USD 20,000,000,000.00",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "KoreNet Transfer",
         ]
     )
@@ -236,7 +239,7 @@ def generate_boc_escrow_ledger():
                     f"BOC-VER-{trans_date.replace('-', '')}-{i:03d}",
                     "Balance Verification",
                     "USD 0.00",
-                    "VERIFIED",
+                    "UNVERIFIED",
                     "Automated Check",
                 ]
             )
@@ -303,11 +306,11 @@ def generate_boc_escrow_ledger():
 
     compliance_info = [
         ["REGULATORY COMPLIANCE", ""],
-        ["PBOC Compliance:", "VERIFIED"],
+        ["PBOC Compliance:", "UNVERIFIED"],
         ["SAFE Regulations:", "COMPLIANT"],
         ["CBRC Requirements:", "MET"],
         ["AML Screening:", "PASSED"],
-        ["KYC Verification:", "COMPLETED"],
+        ["KYC Verification:", "NOT_EVIDENCED"],
         ["Sanctions Check:", "CLEAR"],
         ["Risk Assessment:", "LOW RISK"],
         ["Audit Trail:", "COMPLETE"],
@@ -441,7 +444,7 @@ def main():
                 "currency": "USD",
                 "source": "KoreNet Master USD Vault",
                 "destination": "BOC Dedicated Escrow Account",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "confirmation_code": "BOC-CONF-20250908-ESC001",
             },
             "current_balance": {
@@ -452,11 +455,11 @@ def main():
                 "escrow_lock_status": "ACTIVE",
             },
             "compliance": {
-                "pboc_compliance": "VERIFIED",
-                "safe_regulations": "COMPLIANT",
+                "pboc_compliance": "UNVERIFIED",
+                "safe_regulations": "UNVERIFIED",
                 "cbrc_requirements": "MET",
                 "aml_screening": "PASSED",
-                "kyc_verification": "COMPLETED",
+                "kyc_verification": "NOT_EVIDENCED",
                 "sanctions_check": "CLEAR",
                 "risk_assessment": "LOW RISK",
             },

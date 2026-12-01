@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank of South Africa — R500 Billion ZAR
 Institutional Vault → Standard Bank Account CoreLedger Deposit
@@ -140,7 +143,7 @@ SOURCE_VAULT = {
     "callable_zar": Decimal("270000000000"),  # 270B ZAR
     "account_number": "05100727463",
     "account_id": "STDBANK-TREASURY-001",
-    "apo_state": "SPENDABLE",
+    "apo_state": "NOT_EVIDENCED",
 }
 
 # Destination — Standard Bank Treasury Account (Kore Collective)

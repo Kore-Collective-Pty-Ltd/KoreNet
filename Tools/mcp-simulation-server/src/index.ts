@@ -23,7 +23,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import sql from 'mssql';
+import { Pool } from 'pg';
+import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -39,18 +40,12 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const SIM_EVENT_TOPIC = process.env['SIM_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-// ---------------------------------------------------------------------------
-// Azure SQL connectivity (mssql + Entra workload identity)
-// ---------------------------------------------------------------------------
-
-const SQL_CONNECTION_STRING =
-  process.env['SIM_SQL_CONNECTION_STRING'] ??
-  process.env['KORENET_SQL_CONNECTION_STRING'] ??
-  process.env['SQL_CONNECTION_STRING'];
-const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
-const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
-const SQL_DATABASE = process.env['SQL_DATABASE'];
-const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
+const PG_CONNECTION_STRING = process.env['SIM_PG_CONNECTION_STRING'] ?? process.env['POSTGRES_CONNECTION_STRING'] ?? process.env['PG_CONNECTION_STRING'] ?? process.env['DATABASE_URL'];
+const PG_HOST = process.env['PGHOST'];
+const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
+const PG_DATABASE = process.env['PGDATABASE'];
+const PG_USER = process.env['PGUSER'];
+const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
 const STATEMENT_TIMEOUT_MS = parseInt(process.env['SIM_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
 const POOL_MAX = parseInt(process.env['SIM_POOL_MAX'] ?? '5', 10);
 const SCHEMA = process.env['SIM_SCHEMA'] ?? 'sim_lab';
@@ -81,119 +76,17 @@ async function publishSimEvent(evt: { eventType: string; correlationId: string; 
   finally { await sender.close(); }
 }
 
-function poolConfigured(): boolean {
-  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
-}
+let pool: Pool | undefined;
+function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
 
-function translateSql(text: string): string {
-  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
-  let t = text;
-  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
-  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
-  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
-  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
-  t = t.replace(/\$(\d+)/g, '@p$1');
-  return t;
-}
-
-interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
-
-async function runRequest(
-  request: sql.Request,
-  text: string,
-  values: unknown[] | undefined,
-): Promise<CompatResult> {
-  const translated = translateSql(text);
-  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-  values?.forEach((v, i) => {
-    const name = `p${i + 1}`;
-    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
-    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
-    else if (typeof v === 'number') request.input(name, sql.Float, v);
-    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
-    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
-    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
-    else request.input(name, sql.NVarChar(sql.MAX), String(v));
-  });
-  const r = await request.query(translated);
-  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
-}
-
-class CompatClient {
-  private tx?: sql.Transaction;
-  constructor(private readonly p: sql.ConnectionPool) {}
-  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
-    const text = typeof arg === 'string' ? arg : arg.text;
-    const vals = typeof arg === 'string' ? values : arg.values;
-    const translated = translateSql(text);
-    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
-      this.tx = new sql.Transaction(this.p);
-      await this.tx.begin();
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'COMMIT_SENTINEL') {
-      try { await this.tx?.commit(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'ROLLBACK_SENTINEL') {
-      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
-      return { rows: [], rowCount: 0 };
-    }
-    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
-    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
-    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
-  }
-  release(): void {
-    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
-  }
-}
-
-let pool: sql.ConnectionPool | undefined;
-
-async function getPool(): Promise<sql.ConnectionPool> {
+async function getPool(): Promise<Pool> {
   if (pool) return pool;
-  if (!poolConfigured()) {
-    throw new Error('Simulation Azure SQL is not configured: set SIM_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
-  }
-  let config: sql.config;
-  if (SQL_CONNECTION_STRING) {
-    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
-    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
-    if (!connAuth.includes('active directory')) {
-      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
-    } else {
-      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
-      config = {
-        server: sm?.[1] ?? '',
-        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
-        database: connEntries['database'] ?? '',
-        options: { encrypt: true, trustServerCertificate: false },
-        authentication: connAuth.includes('service principal')
-          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-          : connAuth.includes('password')
-            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
-            : { type: 'azure-active-directory-default', options: {} },
-      } as sql.config;
-    }
-  } else {
-    const token = await credential.getToken(SQL_AAD_SCOPE);
-    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
-    config = {
-      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
-      options: { encrypt: true, trustServerCertificate: false },
-      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
-    };
-  }
-  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
-  p.on('error', (err: Error) => { void routeError(uuidv4(), 'SIM_POOL_ERROR', `Pool error: ${err.message}`); });
-  pool = await p.connect();
+  if (!poolConfigured()) throw new Error('Simulation PostgreSQL is not configured: set SIM_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
+  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
+  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
+  else { pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true }, password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } }); }
+  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'SIM_POOL_ERROR', `Idle client error: ${err.message}`); });
   return pool;
-}
-
-/** Pool-level parameterized query (pg pool.query(text, values) equivalent). */
-async function poolQuery<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<CompatResult<T>> {
-  const client = new CompatClient(await getPool());
-  try { return await client.query<T>(text, values) as CompatResult<T>; } finally { client.release(); }
 }
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -202,22 +95,17 @@ const S = assertIdentifier('schema', SCHEMA);
 const SCENARIOS = `"${S}"."scenarios"`;
 const RUNS = `"${S}"."runs"`;
 
-async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN TRANSACTION READ ONLY'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const result = await client.query<T>({ text: sql, values: params }); return { rows: result.rows, rowCount: result.rows.length }; }
   finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
 }
 
-async function withTxn<T>(fn: (client: CompatClient) => Promise<T>): Promise<T> {
-  const client: CompatClient = new CompatClient(await getPool());
+async function withTxn<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client: PoolClient = await (await getPool()).connect();
   try { await client.query('BEGIN'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const r = await fn(client); await client.query('COMMIT'); return r; }
   catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
   finally { client.release(); }
-}
-
-/** Former jsonb columns are NVARCHAR(MAX) under Azure SQL — parse on read to preserve pg semantics. */
-function parseJsonColumn<T>(v: unknown): T {
-  return (typeof v === 'string' ? JSON.parse(v) : v) as T;
 }
 
 function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
@@ -269,21 +157,15 @@ function createMcpServer(): McpServer {
       return simTool('sim_defineScenario', corrId, async () => {
         // Fail-closed: reject a scenario that cannot run (validates vars/ops/decimals).
         runScenario(args.initialState, args.steps, DEFAULT_SCALE);
-        const res = await withTxn(async (c) => {
-          await c.query(
-            `MERGE ${SCENARIOS} AS target
-             USING (SELECT $1 AS name, $2 AS description, $3 AS initial_state, $4 AS steps, $5 AS agent_id) AS source
-             ON target.name = source.name
-             WHEN MATCHED THEN UPDATE SET description = source.description, initial_state = source.initial_state, steps = source.steps, updated_at = SYSUTCDATETIME()
-             WHEN NOT MATCHED THEN INSERT (name, description, initial_state, steps, agent_id) VALUES (source.name, source.description, source.initial_state, source.steps, source.agent_id);`,
-            [args.name, args.description, JSON.stringify(args.initialState), JSON.stringify(args.steps), args.agentId]
-          );
-          const r = await c.query(`SELECT scenario_id, name, created_at, updated_at FROM ${SCENARIOS} WHERE name = $1`, [args.name]);
-          // steps is always replaced/written wholesale, so the returned step count is known here.
-          return { ...(r.rows[0] as Record<string, unknown>), step_count: args.steps.length };
-        });
+        const res = await withTxn((c) => c.query(
+          `INSERT INTO ${SCENARIOS} (name, description, initial_state, steps, agent_id)
+           VALUES ($1, $2, $3::jsonb, $4::jsonb, $5)
+           ON CONFLICT (name) DO UPDATE SET description = EXCLUDED.description, initial_state = EXCLUDED.initial_state, steps = EXCLUDED.steps
+           RETURNING scenario_id, name, jsonb_array_length(steps) AS step_count, created_at, updated_at`,
+          [args.name, args.description, JSON.stringify(args.initialState), JSON.stringify(args.steps), args.agentId]
+        ));
         await publishSimEvent({ eventType: 'SIM_SCENARIO_DEFINED', correlationId: corrId, agentId: args.agentId, detail: { name: args.name, steps: args.steps.length } });
-        return { correlationId: corrId, scenario: res };
+        return { correlationId: corrId, scenario: res.rows[0] };
       }, { name: args.name, steps: args.steps.length });
     }
   );
@@ -299,18 +181,16 @@ function createMcpServer(): McpServer {
         if (!args.scenarioId && !args.name) throw new Error('Provide scenarioId or name');
         const clause = args.scenarioId ? 'scenario_id = $1' : 'name = $1';
         const key = args.scenarioId ?? args.name;
-        const sc = await runReadOnly<{ scenario_id: string; initial_state: unknown; steps: unknown }>(
-          `SELECT scenario_id, initial_state, steps FROM ${SCENARIOS} WHERE ${clause} ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [key]
+        const sc = await runReadOnly<{ scenario_id: string; initial_state: Record<string, string>; steps: Step[] }>(
+          `SELECT scenario_id, initial_state, steps FROM ${SCENARIOS} WHERE ${clause} LIMIT 1`, [key]
         );
         if (sc.rowCount === 0) throw new Error(`Scenario '${key}' not found`);
-        const scenario_id = sc.rows[0]!.scenario_id;
-        const initial_state = parseJsonColumn<Record<string, string>>(sc.rows[0]!.initial_state);
-        const steps = parseJsonColumn<Step[]>(sc.rows[0]!.steps);
+        const { scenario_id, initial_state, steps } = sc.rows[0]!;
         const { finalState, trace } = runScenario(initial_state, steps, args.scale);
         const ins = await withTxn((c) => c.query(
           `INSERT INTO ${RUNS} (scenario_id, final_state, trace, step_count, scale, agent_id, correlation_id)
-           OUTPUT INSERTED.run_id, INSERTED.scenario_id, INSERTED.step_count, INSERTED.scale, INSERTED.created_at
-           VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+           VALUES ($1, $2::jsonb, $3::jsonb, $4, $5, $6, $7)
+           RETURNING run_id, scenario_id, step_count, scale, created_at`,
           [scenario_id, JSON.stringify(finalState), JSON.stringify(trace), trace.length, args.scale, args.agentId, corrId]
         ));
         await publishSimEvent({ eventType: 'SIM_RUN', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, detail: { scenarioId: scenario_id, steps: trace.length } });
@@ -342,9 +222,9 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return simTool('sim_compare', corrId, async () => {
         const load = async (name: string): Promise<Record<string, string>> => {
-          const sc = await runReadOnly<{ initial_state: unknown; steps: unknown }>(`SELECT initial_state, steps FROM ${SCENARIOS} WHERE name = $1 ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [name]);
+          const sc = await runReadOnly<{ initial_state: Record<string, string>; steps: Step[] }>(`SELECT initial_state, steps FROM ${SCENARIOS} WHERE name = $1 LIMIT 1`, [name]);
           if (sc.rowCount === 0) throw new Error(`Scenario '${name}' not found`);
-          return runScenario(parseJsonColumn<Record<string, string>>(sc.rows[0]!.initial_state), parseJsonColumn<Step[]>(sc.rows[0]!.steps), scale).finalState;
+          return runScenario(sc.rows[0]!.initial_state, sc.rows[0]!.steps, scale).finalState;
         };
         const a = await load(scenarioA);
         const b = await load(scenarioB);
@@ -363,10 +243,8 @@ function createMcpServer(): McpServer {
       return simTool('sim_getScenario', corrId, async () => {
         if (!scenarioId && !name) throw new Error('Provide scenarioId or name');
         const clause = scenarioId ? 'scenario_id = $1' : 'name = $1';
-        const res = await runReadOnly(`SELECT scenario_id, name, description, initial_state, steps, agent_id, created_at, updated_at FROM ${SCENARIOS} WHERE ${clause} ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, [scenarioId ?? name]);
-        const row = res.rows[0];
-        const scenario = row ? { ...row, initial_state: parseJsonColumn(row['initial_state']), steps: parseJsonColumn(row['steps']) } : null;
-        return { correlationId: corrId, found: res.rowCount > 0, scenario };
+        const res = await runReadOnly(`SELECT scenario_id, name, description, initial_state, steps, agent_id, created_at, updated_at FROM ${SCENARIOS} WHERE ${clause} LIMIT 1`, [scenarioId ?? name]);
+        return { correlationId: corrId, found: res.rowCount > 0, scenario: res.rows[0] ?? null };
       }, { scenarioId, name });
     }
   );
@@ -378,7 +256,7 @@ function createMcpServer(): McpServer {
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return simTool('sim_listScenarios', corrId, async () => {
-        const res = await runReadOnly(`SELECT scenario_id, name, description, (SELECT COUNT_BIG(*) FROM OPENJSON(steps)) AS step_count, created_at, updated_at FROM ${SCENARIOS} ORDER BY updated_at DESC OFFSET 0 ROWS FETCH NEXT $1 ROWS ONLY`, [limit]);
+        const res = await runReadOnly(`SELECT scenario_id, name, description, jsonb_array_length(steps) AS step_count, created_at, updated_at FROM ${SCENARIOS} ORDER BY updated_at DESC LIMIT $1`, [limit]);
         return { correlationId: corrId, scenarios: res.rows, count: res.rowCount };
       }, { limit });
     }
@@ -394,9 +272,8 @@ function createMcpServer(): McpServer {
         const params: unknown[] = []; let where = '';
         if (scenarioId) { params.push(scenarioId); where = `WHERE scenario_id = $${params.length}`; }
         params.push(limit);
-        const res = await runReadOnly(`SELECT run_id, scenario_id, final_state, step_count, scale, agent_id, correlation_id, created_at FROM ${RUNS} ${where} ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`, params);
-        const runs = res.rows.map((r) => ({ ...r, final_state: parseJsonColumn(r['final_state']) }));
-        return { correlationId: corrId, runs, count: res.rowCount };
+        const res = await runReadOnly(`SELECT run_id, scenario_id, final_state, step_count, scale, agent_id, correlation_id, created_at FROM ${RUNS} ${where} ORDER BY created_at DESC LIMIT $${params.length}`, params);
+        return { correlationId: corrId, runs: res.rows, count: res.rowCount };
       }, { scenarioId, limit });
     }
   );
@@ -432,12 +309,12 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), shadowMode: true, timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), shadowMode: true, timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Simulation Azure SQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Simulation PostgreSQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }

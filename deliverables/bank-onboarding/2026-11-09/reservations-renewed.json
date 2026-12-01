@@ -1,0 +1,43 @@
+{
+ "KORE-GAB-CYRUS-USD-9500000": {
+  "reservationId": "97956978-0262-425a-9560-9499acc1c321",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:04.0540749Z"
+ },
+ "KORE-EIB-KHADIJA-USD-7777777": {
+  "reservationId": "693b2113-5e32-4830-9596-5a287a63c62f",
+  "status": "RESERVED",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:05.4326617Z"
+ },
+ "KORE-FNB-BWMAIDEN-ZAR-7777777": {
+  "reservationId": "240a4697-d0d7-4c16-8a1b-62923428111a",
+  "status": "RESERVED",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:06.8045521Z"
+ },
+ "KORE-FNB-KORECHAIN-ZAR-7777777": {
+  "reservationId": "95fa0c53-335c-4e47-8e6f-c91a93956b6d",
+  "status": "RESERVED",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:08.1873069Z"
+ },
+ "KORE-FNB-KORECOLL-ZAR-7777777": {
+  "reservationId": "592ac64d-21dc-4682-bf6f-479b1412b6b4",
+  "status": "RESERVED",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:09.5691355Z"
+ },
+ "KORE-CABL-KORECOLL-ZAR-7777777": {
+  "reservationId": "ca671a89-a4c3-4c75-9bd6-32aa80e83525",
+  "status": "RESERVED",
+  "commitHttp": 200,
+  "finalStatus": "COMMITTED",
+  "committedAt": "2026-11-10T13:49:10.9381032Z"
+ }
+}

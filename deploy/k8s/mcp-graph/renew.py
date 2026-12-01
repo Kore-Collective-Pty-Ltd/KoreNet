@@ -111,10 +111,29 @@ def renew_all(token: str) -> int:
         # Channel/chat caps at 60 min; mail caps at 4230 min.
         minutes = 55 if is_channel else 4200
         new_exp = (datetime.now(timezone.utc) + timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        # Reconcile notificationUrl drift: a subscription created under an old
+        # ingress/host keeps delivering there until PATCHed to the current URL.
+        patch: dict = {"expirationDateTime": new_exp}
+        url_updated = False
+        desired_url = os.environ.get("GRAPH_NOTIFICATION_URL", "")
+        if desired_url and sub.get("notificationUrl") != desired_url:
+            patch["notificationUrl"] = desired_url
+            url_updated = True
         try:
-            _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, {"expirationDateTime": new_exp})
+            try:
+                _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, patch)
+            except urllib.error.HTTPError:
+                if patch.get("notificationUrl"):
+                    # Some tenants/SKUs reject notificationUrl updates; retry
+                    # expiry-only so renewal is never blocked by the drift fix.
+                    patch.pop("notificationUrl")
+                    url_updated = False
+                    _http("PATCH", f"{GRAPH}/subscriptions/{sub_id}", token, patch)
+                else:
+                    raise
             renewed += 1
-            log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp)
+            log("LOW", "subscription renewed", subscriptionId=sub_id, resource=resource, expirationDateTime=new_exp,
+                notificationUrlUpdated=url_updated)
         except urllib.error.HTTPError as exc:
             log("MEDIUM", "subscription renew failed", subscriptionId=sub_id, resource=resource, status=exc.code)
         if resource in want_resources:

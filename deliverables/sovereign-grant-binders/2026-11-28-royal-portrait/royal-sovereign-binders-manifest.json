@@ -1,0 +1,25 @@
+{
+  "schema": "korenet.royal-sovereign-binders-portrait/v1",
+  "generatedAt": "2026-11-28T17:21:53.028185+00:00",
+  "outputDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28-royal-portrait",
+  "files": [
+    {
+      "name": "KoreNation_AbuDhabi_Royal_Family_Sovereign_Grant_Debt_Writeoff_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28-royal-portrait\\KoreNation_AbuDhabi_Royal_Family_Sovereign_Grant_Debt_Writeoff_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "sizeBytes": 1969742,
+      "sha256": "acdf042a73c4e1eb1109b87637dc95c6111e5f63cdeee68a042bc573b76377a0"
+    },
+    {
+      "name": "KoreNation_Imperial_Family_Japan_Sovereign_Grant_Disbursement_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28-royal-portrait\\KoreNation_Imperial_Family_Japan_Sovereign_Grant_Disbursement_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "sizeBytes": 1965743,
+      "sha256": "36d280b5e7500671598b1a47dc286daffb3c28aecedc5f5d9bf16b106c886c0e"
+    },
+    {
+      "name": "KoreNation_Marine_Foundation_Sovereign_Grant_Disbursement_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "path": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28-royal-portrait\\KoreNation_Marine_Foundation_Sovereign_Grant_Disbursement_Binder_20261128_ROYAL_PORTRAIT.pdf",
+      "sizeBytes": 1965681,
+      "sha256": "3263b675f92d4b7a1348628529104979f5115f7b07cd0306cf9964c54a841926"
+    }
+  ]
+}

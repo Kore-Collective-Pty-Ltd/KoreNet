@@ -1,12 +1,15 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korenet-api-abnamro
   namespace: korenet
   labels:
     app: korenet-api-abnamro
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: korenet-api-abnamro
@@ -81,3 +84,17 @@ spec:
     - name: http
       port: 8080
       targetPort: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-api-abnamro-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-api-abnamro

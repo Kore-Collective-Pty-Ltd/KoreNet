@@ -35,3 +35,4 @@ services:
       path: ./Dockerfile
       context: .
       remoteBuild: true
+

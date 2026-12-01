@@ -1,6 +1,12 @@
-import asyncio, asyncpg
+import asyncio, asyncpg, os
 
-BASE = "postgresql://bryanadmin:S%21exy%21%40%2312345@korenetprog.postgres.database.azure.com:5432/"
+# W26 credential scrub: no hardcoded DSN/password. Fail closed when unset.
+BASE = os.environ.get("KORENET_PG_BASE_URL")
+if not BASE:
+    raise RuntimeError(
+        "KORENET_PG_BASE_URL env var is required (postgres base DSN ending in '/') — "
+        "no hardcoded DSN fallback permitted (W26)."
+    )
 
 DATABASES = [
     "postgres", "korenet", "korenet_accounts", "korenet_accounts_orchestrator",

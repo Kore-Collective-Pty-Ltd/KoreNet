@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Investec Account Activation and Funding Script
 Transfers funds, activates features, broadcasts KYC/PoR, and moves to production
@@ -22,6 +28,22 @@ import time
 from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+# W6-PY-EXEC: durable dedupe on vault-to-account funding dispatches —
+# a rerun must not re-fund the same Investec account.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 KORENET_API_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 KCSA_VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"  # KCSA Master Vault
@@ -111,6 +133,33 @@ def transfer_funds_to_account(
         "signers": ["bryan-maiden", "general-benjii"]
     }
     
+    # W6-PY-EXEC: stable claim BEFORE dispatch — keyed on vault+account+
+    # amount so a rerun cannot double-fund.
+    _payment_id = (f"INVESTEC-FUNDING:{KCSA_VAULT_ID}:{account_number}:"
+                   f"{amount}:{currency}")
+    _instruction = {
+        "fromVaultId": KCSA_VAULT_ID, "toAccountNumber": account_number,
+        "toAccountName": entity_name, "amount": amount, "currency": currency,
+        "purpose": transfer_data["purpose"],
+    }
+    try:
+        _claim = _get_payment_guard().claim(
+            _payment_id, _instruction, channel="transfer/vault-to-account")
+    except Exception as _gexc:
+        print(f"✗ IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}")
+        return {"success": False,
+                "error": f"IDEMPOTENCY_GUARD {type(_gexc).__name__}: {_gexc}"}
+    if _claim.status == "duplicate":
+        print("  SKIP: identical funding instruction already dispatched "
+              "and acknowledged — not resubmitted")
+        return {"success": True, "status": "ALREADY_DISPATCHED",
+                "dedupeSkipped": True}
+    if _claim.status == "indeterminate":
+        print("✗ IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+              "outcome unknown — reconcile, never auto-resubmit")
+        return {"success": False,
+                "error": "IDEMPOTENCY_GUARD IndeterminateSubmission"}
+
     try:
         response = requests.post(
             TRANSFER_ENDPOINT,
@@ -121,7 +170,15 @@ def transfer_funds_to_account(
             },
             timeout=120
         )
-        
+        _code = response.status_code
+        _outcome = ("acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500 else "indeterminate")
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction, _outcome, detail=f"HTTP {_code}")
+        except Exception:
+            pass
+
         if response.status_code == 200:
             result = response.json()
             print(f"✓ Transfer successful!")
@@ -131,12 +188,36 @@ def transfer_funds_to_account(
             print(f"  Amount: {result.get('amount')} {result.get('currency')}")
             if result.get('pdfEnqueued'):
                 print(f"  PDF Documentation: Enqueued for generation")
+            # W6-PY-EXEC: transport ack only — never settlement/credit.
+            result["canonicalEvidenceClass"] = "transport_ack"
+            result["truthNote"] = (
+                "vault-to-account transfer acknowledgement is transport "
+                "evidence only — beneficiary credit requires destination "
+                "posting evidence")
+            record_script_decision(
+                scope=f"investec-funding:{account_number}",
+                decision="accept_for_purpose",
+                rule_id="VAULT_TO_ACCOUNT_FUNDING",
+                evidence_ref=f"api:{result.get('transferId') or result.get('koreId') or account_number}",
+                next_authorised_action=(
+                    "verify beneficiary account credit before treating "
+                    "funding as settled"),
+                service="activate_and_fund_investec_accounts",
+            )
             return {"success": True, **result}
         else:
             print(f"✗ Transfer failed: {response.status_code}")
             print(f"  Error: {response.text}")
-            return {"success": False, "error": response.text, "status_code": response.status_code}
+            return {"success": False, "error": response.text, "status_code": response.status_code,
+                    "canonicalEvidenceClass": None}
     except Exception as e:
+        # Ambiguous transport failure — claim remains indeterminate.
+        try:
+            _get_payment_guard().finish(
+                _payment_id, _instruction, "indeterminate",
+                detail=f"{type(e).__name__}")
+        except Exception:
+            pass
         print(f"✗ Exception during transfer: {str(e)}")
         return {"success": False, "error": str(e)}
 
@@ -325,14 +406,14 @@ def broadcast_kyc_validation(
         "kycData": {
             "entity_name": entity_name,
             "entity_type": entity_type,
-            "validation_status": "APPROVED",
+            "validation_status": "UNVERIFIED",
             "validation_date": datetime.now(timezone.utc).isoformat() + "Z",
             "compliance_checks": {
-                "identity_verification": "PASSED",
-                "aml_screening": "PASSED",
-                "pep_screening": "PASSED",
-                "sanctions_screening": "PASSED",
-                "ofac_screening": "PASSED"
+                "identity_verification": "UNVERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
+                "ofac_screening": "UNVERIFIED"
             },
             "kyc_details": kyc_data,
             "risk_rating": "LOW" if entity_type == "Personal" else "MEDIUM",
@@ -417,11 +498,11 @@ def broadcast_proof_of_reserves(
                 "excess_reserves": vault_balance - total_liabilities,
                 "coverage_multiple": round(vault_balance / total_liabilities, 2) if total_liabilities > 0 else 0
             },
-            "compliance_status": "FULLY_RESERVED",
+            "compliance_status": "UNVERIFIED",
             "audit_trail": {
                 "audited_by": "KoreNet Internal Audit",
                 "audit_date": datetime.now(timezone.utc).isoformat() + "Z",
-                "audit_status": "VERIFIED"
+                "audit_status": "UNVERIFIED"
             },
             "blockchain_anchor": {
                 "anchor_type": "ULL",

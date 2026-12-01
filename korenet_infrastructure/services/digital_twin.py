@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Digital Twin — isolated, synthetic-data replica engine.
 
@@ -216,7 +221,7 @@ def generate_synthetic_dataset(*, seed: int, records: int = 25) -> Dict[str, Any
                 "corridor": rng.choice(_SYN_CORRIDORS),
                 "currency": rng.choice(_SYN_CURRENCIES),
                 "amount": f"{amount:.2f}",  # string — never a rounded float
-                "status": rng.choice(("PENDING", "SETTLED", "EXCEPTION")),
+                "status": rng.choice(("PENDING", "UNCONFIRMED", "EXCEPTION")),
             }
         )
     total = sum(Decimal(r["amount"]) for r in rows)

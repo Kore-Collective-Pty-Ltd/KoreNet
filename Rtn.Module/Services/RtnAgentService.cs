@@ -28,6 +28,9 @@ namespace Rtn.Module.Services
     {
         public const string AgentId = "rtn-prime";
 
+        /// <summary>Durable subscription owned by this agent on each domain topic.</summary>
+        public const string SubscriptionName = "rtn-service";
+
         // topics the fleet registry advertises for this agent
         private static readonly string[] DomainTopics =
         {
@@ -158,16 +161,20 @@ namespace Rtn.Module.Services
         {
             await _audit.LogAsync("RtnAgentStarted", new { agentId = AgentId, DomainTopics, ErrorTopics });
 
-            await _bus.SubscribeAsync<BankTransactionVisible>(
-                "bank.transaction.visible", OnBankTransactionVisible);
-            await _bus.SubscribeAsync<ChainTxIndexed>(
-                "chain.tx.indexed", OnChainTxIndexed);
-            await _bus.SubscribeAsync<SwiftPayload>(
-                "rtn.swift.inbound", OnSwiftPayload);
-            await _bus.SubscribeAsync<BridgeTransferEvent>(
-                "bridge.transfer.status", OnBridgeTransfer);
-            await _bus.SubscribeAsync<BridgeTransferEvent>(
-                "bridge.swap.status", OnBridgeTransfer);
+            // All five are Service Bus topics — subscribe through the
+            // topic/subscription path so this agent holds its own durable
+            // subscription cursor instead of a doomed receiver on the
+            // topic path itself.
+            await _bus.SubscribeToTopicAsync<BankTransactionVisible>(
+                "bank.transaction.visible", SubscriptionName, OnBankTransactionVisible);
+            await _bus.SubscribeToTopicAsync<ChainTxIndexed>(
+                "chain.tx.indexed", SubscriptionName, OnChainTxIndexed);
+            await _bus.SubscribeToTopicAsync<SwiftPayload>(
+                "rtn.swift.inbound", SubscriptionName, OnSwiftPayload);
+            await _bus.SubscribeToTopicAsync<BridgeTransferEvent>(
+                "bridge.transfer.status", SubscriptionName, OnBridgeTransfer);
+            await _bus.SubscribeToTopicAsync<BridgeTransferEvent>(
+                "bridge.swap.status", SubscriptionName, OnBridgeTransfer);
         }
 
         private sealed record SwiftPayload(string RawMessage, string ReceivedFrom);

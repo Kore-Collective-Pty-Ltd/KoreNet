@@ -15,7 +15,7 @@ spec:
         {{- include "native-chain-node.selectorLabels" . | nindent 8 }}
         chain: {{ .Values.chain }}
         korenet.cloud/tier: {{ .Values.tier }}
-        {{- if .Values.serviceAccount.workloadIdentityClientId }}
+        {{- if (.Values.serviceAccount | default dict).workloadIdentityClientId }}
         azure.workload.identity/use: "true"
         {{- end }}
     spec:
@@ -29,7 +29,7 @@ spec:
       {{- with .Values.affinity }}
       affinity: {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.topologySpread.enabled }}
+      {{- if (.Values.topologySpread | default dict).enabled }}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: {{ .Values.topologySpread.topologyKey }}
@@ -92,7 +92,7 @@ spec:
           resources: {{- toYaml .Values.resources | nindent 12 }}
           securityContext: {{- toYaml .Values.containerSecurityContext | nindent 12 }}
           volumeMounts:
-            {{- if .Values.persistence.enabled }}
+            {{- if (.Values.persistence | default dict).enabled }}
             - name: chain-data
               mountPath: {{ .Values.persistence.mountPath }}
             {{- end }}
@@ -116,7 +116,7 @@ spec:
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-  {{- if .Values.persistence.enabled }}
+  {{- if (.Values.persistence | default dict).enabled }}
   volumeClaimTemplates:
     - metadata:
         name: chain-data

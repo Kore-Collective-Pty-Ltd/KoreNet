@@ -180,7 +180,7 @@ def test_executor_python_install_is_isolated_and_fail_closed(
 def test_ledger_ci_runs_both_suites_without_suppressing_failures():
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     job = workflow["jobs"]["korebank-ledger-tests"]
-    assert job["runs-on"] == ["self-hosted", "linux", "x64"]
+    assert job["runs-on"] == "ubuntu-latest"
     assert job["permissions"] == {"contents": "read"}
     assert job["env"] == {
         "KORENET_SQL_CONNECTION_STRING": "",

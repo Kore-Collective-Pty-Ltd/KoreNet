@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 133M ZAR ABSA Marjorie Bingham Hold Release - Comprehensive PDF Generator
 Generates professional, bank-verifiable release documentation with digital notarization
@@ -287,14 +290,14 @@ class ReleaseDocumentationPDFGenerator:
 
         workflow_status = [
             ["Stage", "Status", "Details"],
-            ["1. Vault Hold Check", "✅ COMPLETED", "Holds identified and verified"],
-            ["2. Hold Release", "✅ COMPLETED", "All holds successfully released"],
-            ["3. Pairing Dissolution", "✅ COMPLETED", "Escrow accounts preserved"],
-            ["4. Master Vault Sync", "✅ COMPLETED", "Synchronization verified"],
-            ["5. ULL Broadcast", "✅ COMPLETED", "All systems notified"],
-            ["6. Settlement Execution", "✅ COMPLETED", "Funds settled to ABSA"],
-            ["7. ULL Ledger Sync", "✅ COMPLETED", "Ledgers synchronized"],
-            ["8. Documentation", "✅ COMPLETED", "This comprehensive package"],
+            ["1. Vault Hold Check", "✅ NOT_EVIDENCED", "Holds identified and verified"],
+            ["2. Hold Release", "✅ NOT_EVIDENCED", "All holds successfully released"],
+            ["3. Pairing Dissolution", "✅ NOT_EVIDENCED", "Escrow accounts preserved"],
+            ["4. Master Vault Sync", "✅ NOT_EVIDENCED", "Synchronization verified"],
+            ["5. ULL Broadcast", "✅ NOT_EVIDENCED", "All systems notified"],
+            ["6. Settlement Execution", "✅ NOT_EVIDENCED", "Funds settled to ABSA"],
+            ["7. ULL Ledger Sync", "✅ NOT_EVIDENCED", "Ledgers synchronized"],
+            ["8. Documentation", "✅ NOT_EVIDENCED", "This comprehensive package"],
         ]
 
         table = Table(workflow_status, colWidths=[1.8 * inch, 1.5 * inch, 2.7 * inch])
@@ -529,9 +532,9 @@ class ReleaseDocumentationPDFGenerator:
             ["Compliance Area", "Status", "Verification Date"],
             ["AML Screening", "✅ PASSED", datetime.now().strftime("%Y-%m-%d")],
             ["KYC Verification", "✅ PASSED", datetime.now().strftime("%Y-%m-%d")],
-            ["Sanctions Check", "✅ CLEARED", datetime.now().strftime("%Y-%m-%d")],
-            ["FATF Compliance", "✅ COMPLIANT", datetime.now().strftime("%Y-%m-%d")],
-            ["FICA Requirements", "✅ COMPLIANT", datetime.now().strftime("%Y-%m-%d")],
+            ["Sanctions Check", "✅ UNVERIFIED", datetime.now().strftime("%Y-%m-%d")],
+            ["FATF Compliance", "✅ UNVERIFIED", datetime.now().strftime("%Y-%m-%d")],
+            ["FICA Requirements", "✅ UNVERIFIED", datetime.now().strftime("%Y-%m-%d")],
         ]
 
         table = Table(compliance_summary, colWidths=[2.5 * inch, 1.5 * inch, 2 * inch])

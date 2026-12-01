@@ -71,7 +71,7 @@ ZAR_299M = {
     "uetr": "0787cb5b-bd68-5964-a0cd-22959beeb41c",
     "transaction_ref": "LBT-20260601-29900000",
     "settlement_time": "2026-06-13T13:21:09Z",
-    "status": "SPENDABLE",
+    "status": "NOT_EVIDENCED",
     "rail": "FNB_LOCAL_BOOK_TRANSFER",
 }
 

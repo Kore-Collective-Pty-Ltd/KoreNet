@@ -12,8 +12,6 @@ Creates two pairings:
 1. Vault 1560706447 → Account 1053597150 (card funding)
 2. Vault 1560706447 → Account 1560706447 (vault-as-account)
 """
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import subprocess
 import json

@@ -10,8 +10,7 @@ registration:
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
-  executionApproved: true
-  production: true
+  executionApproved: false
   blockedReason: >-
     Read-only against Postgres; writes a hash-addressed OmegaFinal migration
     pack to the evidence volume. Gated on the stage-1 preservation digest —
@@ -23,7 +22,7 @@ implementation:
   dispatcher: Tools/runbook-executor/src/index.ts
   dispatcherChangesApplied: true
   runtimePrerequisites:
-    - KORENET_SQL_CONNECTION_STRING mounted (read-only credential)
+    - KORENET_PG_CONNECTION_STRING mounted (read-only credential)
     - KORENET_EVIDENCE_DIR on the mounted evidence volume
     - config/blockchain/omegafinal-ledger-target.v1.json present in image
     - preserveEvidenceFile + preserveEvidenceSha256 from RB-KORENET-DATA-PRESERVE-001

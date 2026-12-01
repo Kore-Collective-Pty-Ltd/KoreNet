@@ -1,0 +1,21 @@
+{
+  "title": "T+0 RTGS Deposit -- KoreNet Beneficiary 9",
+  "amount": "ZAR 100,000.00",
+  "kore_id": "KID-TXN-2d7fa3d7-7a73-4390-8157-b2b0203c2d7a",
+  "uetr": "4ca8aba4-a29b-4fc7-8d8e-c94b091dd1cd",
+  "reference": "KN-TEST-E06687C3",
+  "sender": "KoreNet Test Sender 9 (CABLZAJJ)",
+  "beneficiary": "KoreNet Beneficiary 9 -- Acct KNBA-0009",
+  "rail": "SAMOS_RTGS",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "pipeline": [
+    "Kore Router -> SAMOS_RTGS (ZA-ZA)",
+    "Kore Oracle -> ZAR/ZAR 1.0, fee $140.00",
+    "Kore Orchestrator -> 33 phases, 23 variants, quantum handshake",
+    "Last Mile Closing -> 10 phases COMPLETED",
+    "Force Local Posting -> FORCED_POSTED, APO: SPENDABLE",
+    "GFO -> 16 operations COMPLETED",
+    "Pay Pack PDF 7.7.7 -> 23 sections, 4 signatures"
+  ],
+  "generated_at": "2026-04-24T21:46:22.932419+00:00"
+}

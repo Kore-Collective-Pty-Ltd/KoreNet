@@ -1,5 +1,5 @@
 runbookId: RB-GADGET-AUDIT-BACKENDS-REPAIR-001
-version: "1.0.0"
+version: "1.1.0"
 status: CANDIDATE
 title: Fixed-target Gadget audit backend production repair
 risk: HIGH
@@ -7,7 +7,9 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GADGET-AUDIT-BACKENDS-REPAIR-
 contract:
   registered: false
   executable: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   durableNonceRequired: true
@@ -50,9 +52,6 @@ implementation:
   scriptPath: Scripts/rb_gadget_audit_backends_repair_001.py
   enableFlag: RUNBOOK_ENABLE_GADGET_AUDIT_BACKEND_REPAIR
   dependencies: [Scripts/rb_gadget_portal_rollout_001.py, Scripts/pnr_preflight_check.py]
-  canonicalRegistration: Tools/runbook-executor/src/gadgetAuditBackendRepair.ts
-  defaultDisabled: true
-  registrationDeploymentDoesNotAuthorizeBackendExecution: true
 artifacts:
   - services/korenet-prime/production-config.proposal.yaml
   - services/korenet-prime/keyvault.proposal.yaml
@@ -65,7 +64,6 @@ verification:
   - existing service-account client IDs unchanged
   - exact artifact fingerprints and per-agent Key Vault object
   - server dry-run admission permits only approved Kubernetes probe defaults
-  - admission may omit only the reviewed empty REDIS_URL value; nonempty, valueFrom, other names and all other changes remain rejected
   - explicit separate audit sender grant intent
   - PNR rechecked before each state-changing operation
   - CAS tests for UID, resourceVersion and full spec

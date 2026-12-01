@@ -1,0 +1,36 @@
+# APIM facade for external consumers (partner banks) — Phase 4.
+# NOTE: provisioning the APIM instance itself is cost-bearing Azure spend
+# and is intentionally NOT applied by automation — owner confirms the tier
+# (Consumption vs Developer vs Premium) and it is provisioned once, then
+# this API definition + policy set is imported.
+#
+# apiVersion: APIM API object (imported via `az apim api import`)
+metadata:
+  apiId: korenet-settlement-boundary
+  displayName: KoreNet Settlement Boundary
+  path: settlement
+  protocols: [https]
+spec:
+  # Backend services are internal ClusterIP services reached through the
+  # ingress above; APIM terminates partner TLS + keys, then forwards.
+  serviceUrl: https://api.korenet.cloud
+  operations:
+    - name: submit-rtn-evidence
+      method: POST
+      urlTemplate: /api/settlement/callback/rtn
+    - name: submit-usettle-evidence
+      method: POST
+      urlTemplate: /api/settlement/callback/usettle
+    - name: finality-status
+      method: GET
+      urlTemplate: /api/settlement/finality/{instructionId}
+policies:
+  inbound:
+    - rate-limit-by-key: { calls: 120, renewal-period: 60, counter-key: "@(context.Subscription.Id)" }
+    - validate-jwt:
+        header-name: Authorization
+        failed-validation-httpcode: "401"
+        issuer-signing-keys: []   # RS256 keys from Key Vault — never inline
+        issuers: ["https://auth.korenet.cloud"]
+        audiences: ["korenet-fleet"]
+    - check-header: { name: X-Kore-LICK-Signature, failed-check-httpcode: "401" }

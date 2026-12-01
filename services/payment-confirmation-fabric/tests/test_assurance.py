@@ -5,6 +5,12 @@ exact-identifier matching, hold classification/ageing, blocking localisation,
 route mutation, failover gate (incl. §64 tests 17/18), false DELIVERY_FINAL
 rejection (test 19), selective-treatment statistics, case lifecycle.
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import os
 import sys
@@ -228,7 +234,7 @@ def test_false_delivery_final_event_rejected():
     ev = {
         "agent_observations": [],  # no bank channel evidence
         "payment_status_view": [
-            {"payment_id": "sp1", "customer_visible": True, "funds_available": True}
+            {"payment_id": "sp1", "customer_visible": True, "funds_available": "NOT_EVIDENCED"}
         ],
     }
     r = evaluate_convergence(

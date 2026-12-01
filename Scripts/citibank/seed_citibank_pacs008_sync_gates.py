@@ -7,13 +7,6 @@ import json
 import os
 import sys
 from pathlib import Path
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -24,14 +17,14 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_FULL_DDL,
     SYNC_LEDGER_UPGRADE,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    pyodbc_connect,
+    psycopg2_connect,
     seed_service_sync_gates_sql,
     seed_service_uetr_sql,
 )
 
 
-def _sql_database() -> str:
-    return os.environ.get("KORENET_SQL_DATABASE", "").strip() or None  # type: ignore[return-value]
+def _pg_database() -> str:
+    return os.environ.get("KORENET_DB_PERSISTENCE", "").strip() or None  # type: ignore[return-value]
 
 
 def seed_sync(
@@ -40,12 +33,12 @@ def seed_sync(
     uetr: str | None = None,
     correlation_id: str | None = None,
 ) -> dict:
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not conn_str:
-        raise RuntimeError("KORENET_SQL_CONNECTION_STRING is required")
+        raise RuntimeError("KORENET_PG_CONNECTION_STRING is required")
 
-    db = _sql_database()
-    conn = pyodbc_connect(conn_str, database=db)
+    db = _pg_database()
+    conn = psycopg2_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)
@@ -68,7 +61,7 @@ def seed_sync(
         """SELECT COUNT(*) FILTER (WHERE sync_status = 'SYNCED'),
                   COUNT(*) FILTER (WHERE sync_status = 'PENDING'),
                   COUNT(*) FILTER (WHERE sync_status = 'FAILED')
-           FROM uetr_sync_ledger WHERE service_name = ?""",
+           FROM uetr_sync_ledger WHERE service_name = %s""",
         (service_name,),
     )
     row = cur.fetchone()

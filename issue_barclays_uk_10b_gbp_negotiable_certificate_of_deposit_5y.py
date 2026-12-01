@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue 10B GBP Negotiable Certificate of Deposit (NCD) from Barclays Bank Plc London
 5-Year Term - Listed on Clearstream with Verifiable ISIN
@@ -226,7 +229,7 @@ class BarclaysNCDPDF(FPDF):
         self.cell(0, 4, f"Timestamp: {int(datetime.now().timestamp())}", ln=True)
         self.set_x(15)
         self.set_text_color(0, 128, 0)
-        self.cell(0, 4, "Status: VERIFIED & LISTED ON CLEARSTREAM", ln=True)
+        self.cell(0, 4, "Status: UNVERIFIED & LISTED ON CLEARSTREAM", ln=True)
         self.set_text_color(0, 0, 0)
         self.ln(25)
 
@@ -433,13 +436,13 @@ class BarclaysNCDIssuanceOrchestrator:
         
         validations = {
             "kyc_aml_clearance": "PASSED",
-            "sanctions_screening": "CLEARED",
+            "sanctions_screening": "UNVERIFIED",
             "source_of_funds": "BARCLAYS_TREASURY_VERIFIED",
             "treasury_balance_check": "SUFFICIENT",
             "regulatory_approval": "FCA_PRA_APPROVED",
-            "board_authorization": "APPROVED",
+            "board_authorization": "UNVERIFIED",
             "compliance_review": "PASSED",
-            "clearstream_eligibility": "CONFIRMED"
+            "clearstream_eligibility": "UNCONFIRMED"
         }
         
         phase_result = {
@@ -499,7 +502,7 @@ class BarclaysNCDIssuanceOrchestrator:
             "purpose": "NCD_ISSUANCE",
             "ncd_reference": self.ncd_id,
             "status": "LOCKED_FOR_NCD",
-            "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+            "apo_state_transition": "NOT_EVIDENCED -> HELD_IN_NCD"
         }
         
         phase_result = {
@@ -755,28 +758,28 @@ class BarclaysNCDIssuanceOrchestrator:
             "ncd_reference": self.ncd_id,
             "isin": self.isin,
             "kyc_status": {
-                "issuer_kyc": "VERIFIED",
-                "holder_kyc": "VERIFIED",
+                "issuer_kyc": "UNVERIFIED",
+                "holder_kyc": "UNVERIFIED",
                 "verification_level": "ENHANCED_DUE_DILIGENCE"
             },
             "aml_status": {
-                "screening_status": "CLEARED",
+                "screening_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
                 "pep_check": "PASSED",
                 "adverse_media": "NONE"
             },
             "regulatory_compliance": {
-                "fca_approval": "APPROVED",
-                "pra_approval": "APPROVED",
-                "basel_iii": "COMPLIANT",
-                "mifid_ii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
-                "uk_sanctions": "CLEARED"
+                "fca_approval": "UNVERIFIED",
+                "pra_approval": "UNVERIFIED",
+                "basel_iii": "UNVERIFIED",
+                "mifid_ii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
+                "uk_sanctions": "UNVERIFIED"
             },
             "source_of_funds": {
                 "source": "BARCLAYS_TREASURY_ACCOUNT",
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_rating": "LOW",
@@ -1184,21 +1187,21 @@ Head of Corporate Banking                 Head of Treasury Operations""",
             "holder_compliance": {
                 "entity_name": HOLDER_CONFIG['entity_name'],
                 "registration_number": HOLDER_CONFIG['registration_number'],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED"
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED"
             },
             "instrument_compliance": {
-                "basel_iii": "COMPLIANT",
-                "mifid_ii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
-                "uk_sanctions": "CLEARED",
+                "basel_iii": "UNVERIFIED",
+                "mifid_ii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
+                "uk_sanctions": "UNVERIFIED",
                 "sanctions_screening": "PASSED"
             },
             "source_of_funds": {
                 "source": "BARCLAYS_TREASURY_ACCOUNT",
                 "account": BARCLAYS_TREASURY_CONFIG['account_number'],
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_assessment": {

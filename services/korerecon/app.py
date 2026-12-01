@@ -24,6 +24,23 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-adjustment/resolve/write-off transitions are internal outcomes
+# that advance workflow — each is preceded by a durable
+# InternalOutcomeDecision. This service compares caller-supplied snapshots
+# and NEVER verifies settlement (settlementVerified=False is already
+# asserted on every comparison result); payment-adjacent responses carry
+# canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     Break,
     MatchProfile,
@@ -53,6 +70,41 @@ _publisher = EventPublisher()
 _profiles = Repository(_store, _publisher, MatchProfile.rehydrate)
 _recons = Repository(_store, _publisher, Reconciliation.rehydrate)
 _breaks = Repository(_store, _publisher, Break.rehydrate)
+
+# Durable internal-outcome decisions (KORERECON_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORERECON_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korerecon",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -351,6 +403,17 @@ def propose_adjustment(
         _cid(x_correlation_id),
         runbook_id=ADJUST_RUNBOOK,
     )
+    _record_decision(
+        scope=f"korerecon:break:{break_id}",
+        decision="accept_for_purpose",
+        rule_id="recon.propose-adjustment",
+        evidence_ref=ADJUST_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before adjustment",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         ADJUST_RUNBOOK,
         "Corrective adjustment is not posted here — confirm the runbook to adjust.",
@@ -362,21 +425,46 @@ def propose_adjustment(
 def resolve_break(
     break_id: str, req: ResolveReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_break(
+    snap = _mutate_break(
         break_id,
         "resolve",
         _cid(x_correlation_id),
         resolution_reference=req.resolution_reference,
     )
+    _record_decision(
+        scope=f"korerecon:break:{break_id}",
+        decision="accept_for_purpose",
+        rule_id="recon.resolve-break",
+        evidence_ref=req.resolution_reference or "unspecified",
+        next_action="confirm resolution evidence via break audit trail",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "resolved status is an internal claim against caller-supplied "
+        "reference — not settlement evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/breaks/{break_id}/write-off")
 def write_off_break(
     break_id: str, req: ReasonReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_break(
+    snap = _mutate_break(
         break_id, "write_off", _cid(x_correlation_id), reason=req.reason
     )
+    _record_decision(
+        scope=f"korerecon:break:{break_id}",
+        decision="accept_for_purpose",
+        rule_id="recon.write-off-break",
+        evidence_ref="break-write-off",
+        next_action="written-off variance tracked via break audit trail",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "write-off is an internal recon state — not settlement evidence"
+    )
+    return snap
 
 
 @app.get("/api/v1/breaks/{break_id}")

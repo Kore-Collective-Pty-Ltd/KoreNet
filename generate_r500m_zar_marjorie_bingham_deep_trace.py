@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 R500M ZAR Marjorie Bingham Deep Trace Analysis
 ===============================================
@@ -192,13 +195,13 @@ def generate_hummingbird_trace() -> Dict[str, Any]:
             "level": 3,
             "name": "COMPLIANCE & AML SCREENING",
             "timestamp": timestamp.isoformat(),
-            "status": "CLEARED",
+            "status": "UNVERIFIED",
             "details": {
                 "sanctions_check": "PASSED",
                 "pep_screening": "PASSED",
                 "adverse_media": "PASSED",
                 "source_of_funds": "VERIFIED_NOSTRO_VAULT",
-                "beneficiary_kyc": "VERIFIED",
+                "beneficiary_kyc": "UNVERIFIED",
                 "regulatory_framework": "SARB_REGULATIONS",
             },
             "risk_assessment": {
@@ -256,8 +259,8 @@ def generate_hummingbird_trace() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
             "status": "MONITORED",
             "details": {
-                "execution_phase": "COMPLETED",
-                "settlement_status": "SETTLED",
+                "execution_phase": "NOT_EVIDENCED",
+                "settlement_status": "UNCONFIRMED",
                 "credit_status": "APPLIED",
                 "monitoring_systems": [
                     "KorePulse",
@@ -282,7 +285,7 @@ def generate_hummingbird_trace() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
             "status": "ANALYZED",
             "details": {
-                "settlement_finality": "CONFIRMED",
+                "settlement_finality": "UNCONFIRMED",
                 "beneficiary_notification": "SENT",
                 "ledger_reconciliation": "RECONCILED",
                 "audit_trail_sealed": True,
@@ -343,13 +346,13 @@ def generate_sniffsniff_trace() -> Dict[str, Any]:
                     "account": TRANSFER["source"]["vault_id"],
                     "amount": f"-{TRANSFER['formatted_amount']}",
                     "timestamp": timestamp.isoformat(),
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                 },
                 "credit": {
                     "account": TRANSFER["beneficiary"]["account_number"],
                     "amount": f"+{TRANSFER['formatted_amount']}",
                     "timestamp": timestamp.isoformat(),
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                 },
             },
             "hash": hashlib.sha256(
@@ -383,7 +386,7 @@ def generate_sniffsniff_trace() -> Dict[str, Any]:
             "level": 3,
             "name": "SETTLEMENT SYSTEM VERIFICATION",
             "timestamp": timestamp.isoformat(),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "details": {
                 "settlement_system": "SAMOS_RTGS",
                 "settlement_cycle": TRANSFER["settlement_type"],
@@ -405,7 +408,7 @@ def generate_sniffsniff_trace() -> Dict[str, Any]:
             "level": 4,
             "name": "BENEFICIARY CREDIT TRACE",
             "timestamp": timestamp.isoformat(),
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "details": {
                 "beneficiary_bank": TRANSFER["beneficiary"]["bank_name"],
                 "beneficiary_swift": TRANSFER["beneficiary"]["swift_code"],
@@ -417,7 +420,7 @@ def generate_sniffsniff_trace() -> Dict[str, Any]:
                 "credit_timestamp": timestamp.isoformat(),
                 "available_balance_updated": True,
                 "notification_sent": True,
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
             },
             "hash": hashlib.sha256(
                 f"SS-L4-{TRANSFER['uetr']}-CREDIT".encode()
@@ -487,7 +490,7 @@ def generate_sniffsniff_trace() -> Dict[str, Any]:
             "total_levels": 6,
             "all_levels_passed": True,
             "overall_status": "CLEAN",
-            "ledger_integrity": "VERIFIED",
+            "ledger_integrity": "UNVERIFIED",
             "reconciliation_status": "ALL_MATCHED",
         },
     }
@@ -508,7 +511,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
             "level": 3,
             "name": "LEDGER POSTING VERIFICATION",
             "timestamp": timestamp.isoformat(),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "details": {
                 "posting_type": "DUAL_ENTRY",
                 "debit_posting_verified": True,
@@ -522,7 +525,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
                     "amount": -TRANSFER["amount"],
                     "currency": TRANSFER["currency"],
                     "posting_timestamp": timestamp.isoformat(),
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "ledger": "CoreLedger",
                 },
                 "credit": {
@@ -531,7 +534,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
                     "amount": TRANSFER["amount"],
                     "currency": TRANSFER["currency"],
                     "posting_timestamp": timestamp.isoformat(),
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "ledger": "CoreLedger",
                 },
             },
@@ -545,7 +548,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
             "status": "FINAL",
             "details": {
-                "finality_type": "IRREVOCABLE",
+                "finality_type": "UNVERIFIED",
                 "settlement_system": "SAMOS_RTGS",
                 "finality_timestamp": timestamp.isoformat(),
                 "reversal_possible": False,
@@ -599,7 +602,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
         "summary": {
             "total_levels": 3,
             "all_levels_passed": True,
-            "overall_status": "VERIFIED",
+            "overall_status": "UNVERIFIED",
             "finality_achieved": True,
             "reconciliation_complete": True,
         },
@@ -621,7 +624,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "ORIGINATION",
             "component": "KoreNet Treasury Gateway",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "TRANSFER_INITIATED",
                 "source_vault": TRANSFER["source"]["vault_id"],
@@ -639,7 +642,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "3-SIGNER AUTHORIZATION",
             "component": "Multi-Signature Authorization Engine",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "MULTI_SIG_AUTHORIZATION",
                 "required_signers": 3,
@@ -649,7 +652,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
                     "Kore Society Sovereign DAO Cooperative",
                 ],
                 "threshold_reason": TRANSFER["validation_reason"],
-                "authorization_status": "APPROVED",
+                "authorization_status": "UNVERIFIED",
             },
             "hash": hashlib.sha256(f"DRT-H2-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32
@@ -660,11 +663,11 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "ESCROW EXECUTION",
             "component": "Kore Escrow Smart Contract",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "ESCROW_HOLD_AND_RELEASE",
                 "escrow_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
-                "escrow_status": "RELEASED",
+                "escrow_status": "RELEASE_UNCONFIRMED",
                 "anchor_hash": hashlib.sha256(
                     f"ESCROW-{TRANSFER['uetr']}".encode()
                 ).hexdigest(),
@@ -678,12 +681,12 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "INVESTEC DEBIT",
             "component": f"{TRANSFER['source']['bank_name']} ({TRANSFER['source']['swift_code']})",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "DEBIT_INSTRUCTION",
                 "account": TRANSFER["source"]["vault_id"],
                 "amount": f"-{TRANSFER['formatted_amount']}",
-                "debit_status": "POSTED",
+                "debit_status": "NOT_POSTED",
             },
             "hash": hashlib.sha256(f"DRT-H4-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32
@@ -694,7 +697,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "FIRSTRAND INTERMEDIARY ROUTING",
             "component": f"{TRANSFER['intermediary']['bank_name']} ({TRANSFER['intermediary']['swift_code']})",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "INTERMEDIARY_PASS_THROUGH",
                 "routing_type": TRANSFER["intermediary"]["routing_type"],
@@ -711,13 +714,13 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "SAMOS RTGS SETTLEMENT",
             "component": "South African Multiple Option Settlement (SAMOS)",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "RTGS_SETTLEMENT",
                 "settlement_system": "SAMOS",
                 "settlement_type": TRANSFER["settlement_type"],
                 "settlement_reference": f"SAMOS-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                "finality": "IRREVOCABLE",
+                "finality": "UNCONFIRMED_NOT_EVIDENCED",
             },
             "hash": hashlib.sha256(f"DRT-H6-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32
@@ -728,14 +731,14 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "ABSA CREDIT",
             "component": f"{TRANSFER['beneficiary']['bank_name']} ({TRANSFER['beneficiary']['swift_code']})",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "CREDIT_APPLICATION",
                 "account": TRANSFER["beneficiary"]["account_number"],
                 "account_holder": TRANSFER["beneficiary"]["account_holder"],
                 "amount": f"+{TRANSFER['formatted_amount']}",
                 "credit_status": "APPLIED",
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
             },
             "hash": hashlib.sha256(f"DRT-H7-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32
@@ -746,12 +749,12 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "ULL BROADCAST",
             "component": "Universal Ledger Layer",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "UNIVERSAL_BROADCAST",
                 "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
                 "systems_notified": 15,
-                "broadcast_status": "DELIVERED",
+                "broadcast_status": "UNVERIFIED",
             },
             "hash": hashlib.sha256(f"DRT-H8-{TRANSFER['uetr']}".encode()).hexdigest()[
                 :32
@@ -762,7 +765,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "LEDGER MERGE",
             "component": "Ledger Merge Service",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "LEDGER_SYNCHRONIZATION",
                 "merge_id": f"MERGE-{uuid.uuid4().hex[:12].upper()}",
@@ -778,12 +781,12 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "name": "SETTLEMENT CONFIRMATION",
             "component": "Settlement Confirmation Service",
             "timestamp": timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "details": {
                 "action": "FINAL_CONFIRMATION",
-                "settlement_status": "SETTLED",
-                "credit_status": "CREDITED",
-                "apo_visibility": "SPENDABLE",
+                "settlement_status": "UNCONFIRMED",
+                "credit_status": "NOT CREDITED",
+                "apo_visibility": "NOT_EVIDENCED",
                 "confirmation_id": f"CONF-{uuid.uuid4().hex[:12].upper()}",
             },
             "hash": hashlib.sha256(f"DRT-H10-{TRANSFER['uetr']}".encode()).hexdigest()[
@@ -833,10 +836,10 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
         "summary": {
             "total_hops": 10,
             "all_hops_completed": True,
-            "overall_status": "COMPLETED",
-            "settlement_finality": "IRREVOCABLE",
+            "overall_status": "NOT_EVIDENCED",
+            "settlement_finality": "UNVERIFIED",
             "beneficiary_credited": True,
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         },
     }
 
@@ -867,7 +870,7 @@ def generate_comparative_analysis() -> Dict[str, Any]:
                 "date": "2026-01-08",
                 "purpose_code": "6110",
                 "validation_type": "STANDARD",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "transferId": "TT-20250915-133M-MB",
@@ -875,7 +878,7 @@ def generate_comparative_analysis() -> Dict[str, Any]:
                 "date": "2025-09-15",
                 "purpose_code": "6110",
                 "validation_type": "STANDARD",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "transferId": "TT-20250905-30M-MB",
@@ -883,7 +886,7 @@ def generate_comparative_analysis() -> Dict[str, Any]:
                 "date": "2025-09-05",
                 "purpose_code": "6110",
                 "validation_type": "STANDARD",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ],
         "keyDifferences": [
@@ -971,14 +974,14 @@ def generate_comprehensive_trace_report() -> Dict[str, Any]:
         "comparativeAnalysis": comparative_analysis,
         "overallSummary": {
             "allTracesCompleted": True,
-            "overallStatus": "VERIFIED",
-            "settlementFinality": "IRREVOCABLE",
+            "overallStatus": "UNVERIFIED",
+            "settlementFinality": "UNVERIFIED",
             "beneficiaryCredited": True,
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "riskScore": 0.02,
             "riskCategory": "LOW",
             "anomaliesDetected": "NONE",
-            "complianceStatus": "CLEARED",
+            "complianceStatus": "UNVERIFIED",
         },
         "digitalSignatures": {
             "primarySignatory": {

@@ -1,0 +1,30 @@
+{
+  "chainId": 7777,
+  "rpc": "https://rpc.korenet.cloud",
+  "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+  "contracts": {
+    "KoreStableV2": {
+      "address": "0x8D4F74c409e9070CfC6dFBe443e828846C43d262"
+    },
+    "KoreSovereignV2": {
+      "address": "0x6540355dF00e57104A8025E2A6bFD2F661ac827e"
+    },
+    "MonetaryLayerV2": {
+      "address": "0x7654315e805A24470270A1ECD9f320DE8d78BA83"
+    },
+    "KoreTimelock": {
+      "address": "0x34dc0951BF681B4016Fc9e814ab1e42F9F274888"
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0x3fD04F698F687CF1F94dDF2750b00B378E1C0b99"
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0x6F69f6c0e63e1D4cb8440cdAb02a956F8EB34508"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "address": "0x8A01ee281293990768420925e7fD89274614edF6"
+    }
+  },
+  "pairKUSDv2_KSOVv2": "0x648f71ec59ee61ce2390b5f80cf9b473b17b41a2",
+  "wiringComplete": true
+}

@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.SettlementTruth;
 using KoreISO20022.Module.Models;
 
 namespace KoreISO20022.Module.Services;
@@ -35,6 +36,36 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
     {
         var orchestrationId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
         var startTime = DateTime.UtcNow;
+        string? orchestrationExecutionId = null;
+
+        // TRUTH CONTROL: payment-identity dedupe — the same orchestration
+        // can never commit twice across retries, concurrent callers,
+        // delayed callbacks or failover. The instruction hash binds txid,
+        // UETR, amount, currency, accounts, message type, vault and escrow;
+        // ambiguous outcomes are marked indeterminate and block resubmission
+        // until resolved with evidence.
+        var orchestrationIdentity = ISO20022TruthGuards.PaymentIdentityFor(request);
+        var orchestrationGate = await ISO20022TruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(orchestrationIdentity, ISO20022TruthGuards.InstructionHashFor(request)),
+            $"ISO20022-ORCH-{Guid.NewGuid():N}", "KOREISO20022-MODULE", CancellationToken.None);
+        if (!orchestrationGate.Granted)
+        {
+            _logger.LogWarning(
+                "ISO 20022 orchestration blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                orchestrationIdentity, orchestrationGate.Code, orchestrationGate.Detail);
+            return new ISO20022OrchestrationResult
+            {
+                OrchestrationId = orchestrationId,
+                Success = false,
+                BitcoinTxId = request.BitcoinTxId,
+                Uetr = request.Uetr,
+                MessageType = request.MessageType,
+                ErrorMessage = $"Duplicate execution blocked: {orchestrationGate.Code}",
+                ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds,
+                Timestamp = DateTime.UtcNow
+            };
+        }
+        orchestrationExecutionId = orchestrationGate.ExecutionId!;
 
         try
         {
@@ -119,6 +150,8 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
 
             if (!validationResult.Success)
             {
+                await ISO20022TruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    orchestrationExecutionId, CancellationToken.None);
                 return new ISO20022OrchestrationResult
                 {
                     OrchestrationId = orchestrationId,
@@ -150,6 +183,26 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
 
             var bridgeResult = await _bridgeRelayService.ProcessBridgeTransferAsync(bridgeRequest);
 
+            // TRUTH CONTROL: bridge-relay commit acceptance is TransportAck
+            // evidence only — never rail settlement, beneficiary credit or
+            // end-to-end completion. The result Success flag mirrors the
+            // relay acknowledgement, a non-terminal commit status.
+            if (bridgeResult.Success)
+            {
+                await ISO20022TruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, orchestrationIdentity, request.Amount,
+                    request.Currency, "KOREISO20022-BRIDGE-RELAY",
+                    bridgeResult.ProofHash ?? orchestrationId, orchestrationId,
+                    request.Uetr, CancellationToken.None);
+                await ISO20022TruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    orchestrationExecutionId, bridgeResult.ProofHash ?? orchestrationId, CancellationToken.None);
+            }
+            else
+            {
+                await ISO20022TruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    orchestrationExecutionId, CancellationToken.None);
+            }
+
             var auditHash = await _validatorService.GenerateUnifiedAuditHashAsync(
                 request.BitcoinTxId,
                 request.Uetr,
@@ -179,6 +232,14 @@ public class ISO20022OrchestrationService : IISO20022OrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "ISO 20022 orchestration failed for {OrchestrationId}", orchestrationId);
+            // TRUTH CONTROL: an exception after the bridge commit may be an
+            // ambiguous outcome — mark indeterminate so resubmission is
+            // blocked until resolved with evidence.
+            if (orchestrationExecutionId is not null)
+            {
+                await ISO20022TruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    orchestrationExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }

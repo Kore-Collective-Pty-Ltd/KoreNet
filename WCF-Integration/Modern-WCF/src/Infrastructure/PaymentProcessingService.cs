@@ -25,13 +25,33 @@ public class PaymentProcessingService : IPaymentProcessingService
     
     public async Task<PaymentResponse> ProcessPaymentAsync(PaymentRequest request)
     {
+        string? truthExecutionId = null;
         try
         {
             _logger.LogInformation("Processing {Type} payment: {Amount} {Currency}",
                 request.PaymentType, request.Amount, request.Currency);
             
             var transactionId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
-            
+
+            // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+            // dedupe before the KoreNetAPI submission. Fail closed on denial.
+            var instructionHash = WcfTruthGuards.InstructionHash(request);
+            var paymentKey = string.IsNullOrWhiteSpace(request.Reference)
+                ? $"WCF-{instructionHash[..16]}"
+                : $"WCF-REF-{request.Reference}";
+            var truthGate = await WcfTruthGuards.GateAsync(
+                paymentKey, instructionHash, request.Amount, request.Currency ?? string.Empty, CancellationToken.None);
+            if (!truthGate.Granted)
+            {
+                return new PaymentResponse
+                {
+                    Success = false,
+                    Status = $"Failed: settlement-truth gate denied — {truthGate.Detail}",
+                    ProcessedAt = DateTime.UtcNow
+                };
+            }
+            truthExecutionId = truthGate.ExecutionId;
+
             string? mt103 = null;
             if (request.PaymentType?.ToUpperInvariant() == "SWIFT")
             {
@@ -60,30 +80,43 @@ public class PaymentProcessingService : IPaymentProcessingService
             requestMessage.Content = new StringContent(json, Encoding.UTF8, "application/json");
             
             var response = await client.SendAsync(requestMessage);
-            
+
             byte[]? pdfData = null;
             if (request.GeneratePDF)
             {
                 pdfData = await GeneratePaymentPDFAsync(transactionId);
             }
-            
-            await _rabbitMQ.PublishAsync("payments.completed", new
-            {
-                TransactionId = transactionId,
-                Amount = request.Amount,
-                Currency = request.Currency,
-                PaymentType = request.PaymentType,
-                Timestamp = DateTime.UtcNow
-            });
-            
+
             if (response.IsSuccessStatusCode)
             {
+                // TRUTH-ADOPT: KoreNetAPI 2xx is a submission acknowledgement
+                // (TransportAck) at most — never beneficiary credit. The
+                // truthful status is "Submitted"; "Completed" requires
+                // authenticated end-to-end settlement evidence this path
+                // does not have.
+                await WcfTruthGuards.RecordTransportAckAsync(
+                    paymentKey, request.Amount, request.Currency ?? string.Empty, instructionHash, CancellationToken.None);
+                await WcfTruthGuards.CompleteAsync(truthExecutionId, instructionHash, CancellationToken.None);
+
+                // TRUTH-ADOPT: "payments.completed" may only be published on a
+                // successful submission — previously it fired unconditionally,
+                // including on API failure.
+                await _rabbitMQ.PublishAsync("payments.completed", new
+                {
+                    TransactionId = transactionId,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    PaymentType = request.PaymentType,
+                    Status = "Submitted",
+                    Timestamp = DateTime.UtcNow
+                });
+
                 return new PaymentResponse
                 {
                     Success = true,
                     PaymentId = transactionId,
                     TransactionReference = request.Reference,
-                    Status = "Completed",
+                    Status = "Submitted",
                     SwiftMT103 = mt103,
                     PaymentPDF = pdfData,
                     ProcessedAt = DateTime.UtcNow
@@ -91,6 +124,8 @@ public class PaymentProcessingService : IPaymentProcessingService
             }
             else
             {
+                // Definitive API rejection — release the dedupe slot.
+                await WcfTruthGuards.MarkFailedAsync(truthExecutionId, CancellationToken.None);
                 return new PaymentResponse
                 {
                     Success = false,
@@ -102,6 +137,12 @@ public class PaymentProcessingService : IPaymentProcessingService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing payment");
+            // TRUTH-ADOPT: ambiguous submission outcome — mark indeterminate so
+            // re-submission stays blocked until resolved with evidence.
+            if (truthExecutionId is not null)
+            {
+                await WcfTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(truthExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }
@@ -117,7 +158,10 @@ public class PaymentProcessingService : IPaymentProcessingService
     
     public async Task<string> GenerateSWIFTMT103Async(PaymentRequest request, string transactionId)
     {
-        
+        // TRUTH-ADOPT: this method only renders the MT103 instruction document.
+        // It is not evidence of submission or settlement — the dedupe gate,
+        // evidence record and outcome decision all live in
+        // ProcessPaymentAsync, the sole caller on the money path.
         var mt103 = new StringBuilder();
         mt103.AppendLine("{1:F01KORENETZAXXX0000000000}");
         mt103.AppendLine("{2:O1031234567890KORENETZAXXX0000000000}");

@@ -2,7 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 
 namespace Sentinel.Core.Services;
 
@@ -17,13 +17,13 @@ public class KCSASasginService : IKCSASasginService
 {
     private readonly ILogger<KCSASasginService> _logger;
     private readonly IConfiguration _configuration;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly string _sasginFilePath;
 
     public KCSASasginService(
         ILogger<KCSASasginService> logger,
         IConfiguration configuration,
-        SentinelDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _configuration = configuration;
@@ -33,9 +33,9 @@ public class KCSASasginService : IKCSASasginService
 
     public async Task<decimal> GetAvailableBalance()
     {
-        var integration = await _dbContext.KCSASasginIntegrations
+        var integration = await _dbContext.SentinelCoreKcsaSasginIntegrations
             .FirstOrDefaultAsync();
-        
+
         if (integration == null)
         {
             integration = new KCSASasginIntegration
@@ -45,25 +45,25 @@ public class KCSASasginService : IKCSASasginService
                 IsLegitimized = true,
                 LastSync = DateTime.UtcNow
             };
-            _dbContext.KCSASasginIntegrations.Add(integration);
+            _dbContext.SentinelCoreKcsaSasginIntegrations.Add(integration);
             await _dbContext.SaveChangesAsync();
         }
-        
+
         return integration.AvailableBalance;
     }
 
     public async Task<bool> ProcessPayment(decimal amount, string purpose)
     {
-        var integration = await _dbContext.KCSASasginIntegrations
+        var integration = await _dbContext.SentinelCoreKcsaSasginIntegrations
             .FirstOrDefaultAsync();
-        
-        if (integration == null || integration.AvailableBalance < amount)
+
+        if (amount <= 0 || integration == null || integration.AvailableBalance < amount)
             return false;
-        
+
         integration.AvailableBalance -= amount;
         integration.LastSync = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync();
-        
+
         _logger.LogInformation("KCSA Sasgin payment processed: {Amount} for {Purpose}", amount, purpose);
         return true;
     }

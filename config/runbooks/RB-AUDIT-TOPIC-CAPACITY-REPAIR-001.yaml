@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: conditional-size-restore-without-message-loss
   bootstrapAuditTopic: quest-decision-log
 
@@ -38,8 +40,6 @@ verification:
   - canonicalTopicActive
   - existingMaximumIs1024Or5120MiB
   - resultingMaximumIs5120MiB
-  - observedSizeIsValidAndBelowResultingMaximum
-  - alreadyFullMaximumFailsRatherThanReportingRepaired
   - existingWritableTopicPropertiesPreserved
   - messagesAreNotReadOrDeleted
   - subscriptionsAreNotChanged

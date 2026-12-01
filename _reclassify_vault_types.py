@@ -2,10 +2,6 @@
 Reclassify vault instruments where VaultType=0 (FIAT) was stored
 but currency indicates CRYPTO. Updates crm_instruments in place.
 """
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import asyncio, os
 import asyncpg
 

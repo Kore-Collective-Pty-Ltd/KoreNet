@@ -1,0 +1,14 @@
+{
+  "country": "CD",
+  "banks": {
+    "CENTRAL_BANK_CONGO": {
+      "bank_name": "Banque Centrale du Congo",
+      "swift_code": "BCCBCDK1",
+      "accounts": 3,
+      "vaults": 1,
+      "documents": 9
+    }
+  },
+  "zip": "CD_Bank_Edge_Docs_20261030_104002.zip",
+  "total_documents": 9
+}

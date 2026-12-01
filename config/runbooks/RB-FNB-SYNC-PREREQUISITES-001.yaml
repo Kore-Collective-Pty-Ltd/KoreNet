@@ -12,7 +12,7 @@ implementation:
   handler: Tools/runbook-executor/src/fnbSyncPrerequisites.ts
   tests: Tools/runbook-executor/src/fnbSyncPrerequisites.test.ts
 target:
-  host: korenet-sql-san-prod.database.windows.net
+  host: korenetprog.postgres.database.azure.com
   database: korenet_fabric
   role: fnb_agent_node
 requiredParameters: [tenantId, correlationId, statementsSha256, executionIntentObject]

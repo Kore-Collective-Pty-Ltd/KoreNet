@@ -1,0 +1,45 @@
+runbookId: RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001
+version: "1.1.0"
+status: ACTIVE
+title: QUEST Hyperledger Quantum Spec-Integrity Diagnostics
+risk: LOW
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001"
+summary: >
+  Runs the QUEST Hyperledger Quantum spec-integrity diagnostics against
+  config/quest/quest-hyperledger-quantum-001.json — smart-contract pool
+  groups, payment-rail groups, insurance coverage keys, compliance control
+  lists, contract features/security, dashboard contract and deployment
+  registry — and writes a PASS/FAIL evidence report to docs/reports.
+  Read-only: no writes to any system of record, no money movement, no
+  bank instructions.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  assertsBalance: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  createOnly: false
+parameterisation:
+  signedOverApprovalEnvelope: true
+  required: {}
+  optional:
+    specPath: {type: string, description: "Override for QUEST_HYPERLEDGER_SPEC_PATH"}
+    failOnFindings: {type: boolean, default: true, description: "Exit non-zero when any check FAILs"}
+execution:
+  executor: korenet-python
+  script: runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001.py
+  environment:
+    KORENET_RUNBOOK_ID: RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001
+evidence:
+  - source: "docs/reports/quest-hyperledger-diagnostics-*.json"
+    description: "Per-check PASS/FAIL report with correlationId and recommended actions"
+  - source: "quest_hyperledger_events audit stream"
+    description: "diagnostics.requested and diagnostic.failure events"
+audit:
+  eventBus: korenet-runbook-executions
+  events: [REJECTED, DRY_RUN, STEP_COMPLETED, COMPLETED, FAILED]

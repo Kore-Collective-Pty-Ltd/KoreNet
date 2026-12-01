@@ -38,6 +38,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/[controller]")]
 
+[Authorize]
+
 public class KoreBridgeRelayController : ControllerBase
 
 {
@@ -1278,7 +1280,7 @@ public class KoreBridgeRelayController : ControllerBase
 
         [AllowAnonymous]
 
-        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreBridgeRelay");
 
         /// <summary>
 
@@ -1368,9 +1370,9 @@ public class KoreBridgeRelayController : ControllerBase
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

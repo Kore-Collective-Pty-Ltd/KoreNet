@@ -36,6 +36,41 @@ except ImportError:
     sys.stderr.write("requests required\n")
     sys.exit(2)
 
+# W7-SCRIPTS-SWEEP: durable idempotency on the FNB EFT payment POST.
+# uetr/idempotency_key are regenerated per run, so the claim keys on the
+# semantic instruction (accounts + FFC target + amount) with volatile
+# fields stripped from the instruction hash.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+_VOLATILE = frozenset({
+    "uetr", "correlation_id", "instruction_id", "idempotency_key",
+    "timestamp", "nonce", "requestId", "initiated_by",
+})
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        return {k: _strip_volatile(v) for k, v in value.items()
+                if str(k) not in _VOLATILE}
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
 FNB_AUTH_URL = os.environ.get(
     "FNB_AUTH_URL", "https://api.p.fnb.co.za/apigateway/oauth2/token/v2")
 FNB_API_BASE = os.environ.get(
@@ -132,12 +167,50 @@ def main() -> int:
         "X-Request-Id": idem,
         "Idempotency-Key": idem,
     }
+    # W7: claim before dispatch on stable semantic payment identity.
+    _guard = _get_payment_guard()
+    _pid = (f"FNB-FFC-PROBE:{DEBTOR_ACCOUNT}:{CREDITOR_ACCOUNT}:"
+            f"{FFC_TARGET}:{payload['amount']}:{payload['currency']}")
+    _instruction = _strip_volatile(payload)
+    _claimed = False
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _instruction, channel="fnb-eft")
+        except Exception as exc:
+            print(f"SEND: IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
+            return 1
+        if _claim.status == "duplicate":
+            print("SEND: identical probe already acknowledged on a prior "
+                  "run — not resubmitted")
+            return 0
+        if _claim.status == "indeterminate":
+            print("SEND: IDEMPOTENCY_GUARD IndeterminateSubmission — "
+                  "prior attempt outcome unknown; reconcile, never "
+                  "auto-resubmit")
+            return 1
+        _claimed = True
     try:
         resp = requests.post(f"{FNB_API_BASE}/v1/eft/payments", json=payload,
                              headers=headers, timeout=30)
     except requests.RequestException as exc:
+        if _claimed:
+            try:
+                _guard.finish(_pid, _instruction, "indeterminate",
+                              detail=f"transport:{exc}")
+            except Exception:
+                pass
         print(f"SEND: transport failure — {exc}")
         return 1
+    if _claimed:
+        _code = getattr(resp, "status_code", 0) or 0
+        _outcome = ("acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500
+                    else "indeterminate")
+        try:
+            _guard.finish(_pid, _instruction, _outcome,
+                          detail=f"HTTP {_code}")
+        except Exception:
+            pass
 
     result = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -163,6 +236,18 @@ def main() -> int:
     print(f"\nevidence -> {out_path}")
 
     if resp.ok:
+        if record_script_decision is not None:
+            record_script_decision(
+                scope=f"FNB-FFC-PROBE:{_pid}",
+                decision="accept_for_purpose",
+                rule_id="FNB_EFT_SUBMISSION",
+                evidence_ref=f"fnb-response:{resp.status_code}",
+                next_authorised_action=(
+                    "watch ledger puller + bank statements for the FFC "
+                    "credit line — gateway acceptance is transport "
+                    "evidence only, not settlement evidence"),
+                service="fnb_ffc_probe_send",
+            )
         print("ACCEPTED by FNB gateway — watch the ledger puller for the "
               "nostro credit line, and Investec/FNB statements for the FFC leg.")
         return 0

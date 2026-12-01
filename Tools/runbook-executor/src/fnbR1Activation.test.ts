@@ -243,7 +243,7 @@ describe('fixed R1 provisioning path', () => {
         '--image', options.image, '--binding', bindingPath,
         '--projection', '../../deploy/k8s/mcp-runbook-executor/fnb-r1-qa-secretproviderclass.yaml'];
       const invoke = () => spawnSync(process.execPath, args, {
-        cwd: path.resolve(__dirname, '..'), encoding: 'utf8', timeout: 60000,
+        cwd: path.resolve(__dirname, '..'), encoding: 'utf8', timeout: 30000,
       });
       const first = invoke();
       expect(first.status).toBe(0);
@@ -261,5 +261,5 @@ describe('fixed R1 provisioning path', () => {
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }
-  }, 120000);
+  }, 60000);
 });

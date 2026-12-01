@@ -527,7 +527,7 @@ public class KrptConformanceTests(Xunit.Abstractions.ITestOutputHelper output)
     public async Task A_declared_rbac_role_list_is_enforced()
     {
         var registry = Registry();
-        var spec = registry.All.FirstOrDefault(t => t.IsGated && t.RbacRoles.Count > 0);
+        var spec = registry.All.FirstOrDefault(t => t.Enabled && t.IsGated && t.RbacRoles.Count > 0);
 
         Assert.NotNull(spec);
 

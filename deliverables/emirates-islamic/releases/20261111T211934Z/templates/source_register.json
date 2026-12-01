@@ -1,0 +1,54 @@
+{
+  "generatedAt": "20261111T211934Z",
+  "userSources": {
+    "U1": "Owner instruction in conversation 2026-11-11: EIB tenant + bank stack + USettle founding + credential pack"
+  },
+  "repositorySources": [
+    {
+      "id": "S1",
+      "path": "AGENTS.md",
+      "sha256": "ade35e1caba5d220f285d94b82c15d9aee05a8065e48136be4731e75bca713e6"
+    },
+    {
+      "id": "S2",
+      "path": "config/banks/emirates-islamic.yaml",
+      "sha256": "811cd36dff22c2f9af8d17e854139733b5d0da3a84c23e0adfe85d1b5a50d177"
+    },
+    {
+      "id": "S3",
+      "path": "config/settlement/bank-install-package/examples/ae/emirates-islamic-bank-settlement.yaml",
+      "sha256": "17d10cc1cc41cf7f1396f7c2a5f475bda1a4f3af69d99becb6573ff24a8e62e8"
+    },
+    {
+      "id": "S4",
+      "path": "config/runbooks/RB-EIB-TENANT-DNS-001.yaml",
+      "sha256": "dea0bc950f5f114c9dd57cb44a4511ef5050043f8520d95a8c3deac6ccac26bf"
+    },
+    {
+      "id": "S5",
+      "path": "config/runbooks/RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001.yaml",
+      "sha256": "9455cac9ad0e6397ed392cc16f51ec98fe0ba05763b130df6927dc963906a3fa"
+    },
+    {
+      "id": "S6",
+      "path": "config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml",
+      "sha256": "a284ec4c4a5a199e70636a46e912ae2e9e0b652435c412546dbfa116ed0fe3b7"
+    },
+    {
+      "id": "S7",
+      "path": "config/runbooks/RB-MATILDA-TENANT-PROVISION-001.yaml",
+      "sha256": "9bb2271b7c10d2b9af69dfa9d167eb0c60f6ba66a9807233d10f7eb3e70a1739"
+    },
+    {
+      "id": "S9",
+      "path": "Scripts/issue_fleet_koreids.py",
+      "sha256": "ef446db951c6b4fe200206f14510fe0d48ab01a25c8fc8166f08cf25d261bd58"
+    },
+    {
+      "id": "S10",
+      "path": "config/fleet/hybrid-shared-contract.option3.yaml",
+      "sha256": "db754771ee80e02361d1b59abf3d546e95345b365d332399a322ae5ca792eca3"
+    }
+  ],
+  "liveVerification": false
+}

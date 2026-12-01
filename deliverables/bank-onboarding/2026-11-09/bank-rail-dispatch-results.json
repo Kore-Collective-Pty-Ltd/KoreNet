@@ -1,0 +1,77 @@
+{
+ "bw-maiden-fnb": {
+  "endpoint": "/api/v1/rails/pasa",
+  "http": 500,
+  "response": "Internal Server Error"
+ },
+ "korechain-fnb": {
+  "endpoint": "/api/v1/rails/pasa",
+  "http": 500,
+  "response": "Internal Server Error"
+ },
+ "korecoll-fnb": {
+  "endpoint": "/api/v1/rails/pasa",
+  "http": 500,
+  "response": "Internal Server Error"
+ },
+ "korecoll-capitec": {
+  "endpoint": "/api/v1/rails/pasa",
+  "http": 200,
+  "response": {
+   "success": true,
+   "paymentId": "SA-SAMOS_RTGS-C174B3A3DCF9476E",
+   "PaymentId": "SA-SAMOS_RTGS-C174B3A3DCF9476E",
+   "railType": "PASA",
+   "status": "DISPATCHED",
+   "uetr": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+   "Uetr": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+   "bankAck": "CNF-53A4B56253",
+   "ackReference": "CNF-53A4B56253",
+   "amount": 7777777.77,
+   "currency": "ZAR",
+   "sarbReference": "SARB-SAMOS-20261110-1095C477",
+   "errorCode": "",
+   "errorMessage": ""
+  }
+ },
+ "khadija-eib": {
+  "endpoint": "/api/v1/rails/swift",
+  "http": 200,
+  "response": {
+   "success": true,
+   "paymentId": "WF-SWIFT_GPI-18B02AFCE7A94F3E",
+   "PaymentId": "WF-SWIFT_GPI-18B02AFCE7A94F3E",
+   "railType": "SWIFT",
+   "status": "DISPATCHED",
+   "uetr": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+   "Uetr": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+   "bankAck": "WF-CNF-787C86B8DB",
+   "ackReference": "WF-CNF-787C86B8DB",
+   "amount": 7777777.77,
+   "currency": "USD",
+   "sarbReference": "",
+   "errorCode": "",
+   "errorMessage": ""
+  }
+ },
+ "cyrus-capitec": {
+  "endpoint": "/api/v1/rails/swift",
+  "http": 200,
+  "response": {
+   "success": true,
+   "paymentId": "WF-SWIFT_GPI-8A9C1B5E71404B38",
+   "PaymentId": "WF-SWIFT_GPI-8A9C1B5E71404B38",
+   "railType": "SWIFT",
+   "status": "DISPATCHED",
+   "uetr": "ad960391-4861-42a3-9d34-40baa3ee719d",
+   "Uetr": "ad960391-4861-42a3-9d34-40baa3ee719d",
+   "bankAck": "WF-CNF-73161BC62C",
+   "ackReference": "WF-CNF-73161BC62C",
+   "amount": 9500000.0,
+   "currency": "USD",
+   "sarbReference": "",
+   "errorCode": "",
+   "errorMessage": ""
+  }
+ }
+}

@@ -26,13 +26,39 @@ def test_load_credit_line_ack_reference():
 def test_arm_payroll_live_rail_skips_network(monkeypatch, tmp_path):
     os.environ["LICK_HMAC_KEY"] = "0123456789abcdef0123456789abcdef"
     monkeypatch.setenv("LICK_HMAC_KEY", os.environ["LICK_HMAC_KEY"])
+    # The arm claims a durable (period, target-runbook) idempotency key in
+    # data/payment-idempotency.jsonl. A prior run that finished "acknowledged"
+    # makes every later identical claim return status="duplicate" — the
+    # ALREADY_ARMED_DEDUPE report carries no envUpdates key (KeyError). Point
+    # the store at tmp_path so each test run starts from a clean claim while
+    # still exercising the real PaymentGuard claim/finish path.
+    monkeypatch.setenv(
+        "KORENET_PAYMENT_IDEMPOTENCY_PATH", str(tmp_path / "idem.jsonl")
+    )
 
     with patch.dict(sys.modules):
         from Scripts import arm_payroll_live_rail_v1 as mod
 
+    import korenet_infrastructure.sovereign.payroll_funding_attestation as pfa
+    from types import SimpleNamespace
+
     monkeypatch.setattr(mod, "_resolve_lick_key", lambda: None)
     monkeypatch.setattr(mod, "_update_dotenv", lambda updates: updates)
     monkeypatch.setattr(mod, "_record_corridor_ack", lambda *a, **k: {"recorded": True})
+    # Keep the funding attestation hermetic: the real one rewrites .env and
+    # drops artifact/evidence files under the repo on every call.
+    monkeypatch.setattr(
+        pfa,
+        "attest_payroll_funding",
+        lambda **kwargs: SimpleNamespace(
+            ok=True,
+            env_updates={"PAYROLL_VAULT_BALANCE_ZAR": "0"},
+            evidence_path=str(tmp_path / "funding-attestation.json"),
+            currencies=[],
+        ),
+    )
+    # record_script_decision appends to the durable outcome log; not under test.
+    monkeypatch.setattr(mod, "record_script_decision", None)
     monkeypatch.setattr(
         mod,
         "_execute_statutory_live",

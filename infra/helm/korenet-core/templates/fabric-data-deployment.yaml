@@ -6,9 +6,12 @@ metadata:
   labels:
     {{- include "korenet-core.labels" . | nindent 4 }}
     app.kubernetes.io/component: data
+  annotations:
+    korenet.io/approved-replicas: "{{ max 3 (.Values.fabricData.replicaCount | default 3) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
   {{- if not .Values.fabricData.autoscaling.enabled }}
-  replicas: {{ .Values.fabricData.replicaCount }}
+  replicas: {{ max 3 (.Values.fabricData.replicaCount | default 3) }}
   {{- end }}
   selector:
     matchLabels:

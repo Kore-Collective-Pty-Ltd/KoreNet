@@ -48,8 +48,8 @@ describe('managed database secret sync runbook', () => {
       aliases: [
         'DATABASE_CONNECTION_STRING',
         'database-connection-string',
-        'KORENET_SQL_CONNECTION_STRING',
-        'sql-connection-string',
+        'KORENET_PG_CONNECTION_STRING',
+        'postgres-connection-string',
       ],
     });
   });
@@ -129,7 +129,7 @@ describe('managed database secret sync runbook', () => {
       liveReplaceCount += 1;
       current = JSON.parse(stdin ?? '{}') as ReturnType<typeof baseline>;
       current.metadata.resourceVersion = String(liveReplaceCount + 1);
-      if (liveReplaceCount === 1) current.data['sql-connection-string'] = '';
+      if (liveReplaceCount === 1) current.data['postgres-connection-string'] = '';
       return { status: 0, stdout: 'replaced', stderr: '' };
     };
     const result = await dispatchManagedDbSecretSyncRunbook(

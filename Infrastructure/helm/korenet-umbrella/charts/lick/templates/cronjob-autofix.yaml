@@ -1,4 +1,4 @@
-{{- if .Values.autoRecovery.enabled }}
+{{- if (.Values.autoRecovery | default dict).enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -24,17 +24,26 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: autofix
-            image: "{{ .Values.autoRecovery.image.repository }}{{- if .Values.autoRecovery.image.digest }}@{{ .Values.autoRecovery.image.digest }}{{- else }}:{{ .Values.autoRecovery.image.tag }}{{- end }}"
+            image: {{ .Values.autoRecovery.image.repository }}:{{ .Values.autoRecovery.image.tag }}
             imagePullPolicy: {{ .Values.autoRecovery.image.pullPolicy }}
             command:
             - /bin/bash
             - /scripts/run_all.sh
             env:
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: Redis__ConnectionString
               valueFrom:
                 secretKeyRef:

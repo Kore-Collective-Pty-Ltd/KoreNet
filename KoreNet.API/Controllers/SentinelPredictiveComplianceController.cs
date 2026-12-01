@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Predictive Compliance Controller — AI compliance prediction with full sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelPredictiveComplianceController : ControllerBase
     {
         private readonly ILogger<SentinelPredictiveComplianceController> _logger;

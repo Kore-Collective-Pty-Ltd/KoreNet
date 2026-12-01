@@ -80,7 +80,7 @@ public sealed class IoTDeviceController(IIoTDeviceService iot) : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", module = "eSIM.IoT", version = "1.0.0" });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM.IoT");
 }
 
 /// <summary>eSIM billing — usage records, cost alerts, billing cycles, dispute handling.</summary>
@@ -137,7 +137,7 @@ public sealed class BillingController(IBillingService billing) : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new { status = "healthy", module = "eSIM.Billing", version = "1.0.0" });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "eSIM.Billing");
 }
 
 // ── Request DTOs ──────────────────────────────────────────────────────────────

@@ -37,7 +37,6 @@ that flows through the runbook-executor confirmation gate.
 | `PNR_PREFLIGHT_TOKEN` | no | — | Bearer for the PNR status endpoint |
 | `GOLIVE_DEPLOYMENT_STATUS_PATH` | no | `/api/v1/fleet/deployments` | Read path for deployment status |
 | `GOLIVE_ROLLOUT_HEALTH_PATH` | no | `/api/v1/fleet/deployments` | Read path for rollout health |
-| `GOLIVE_DEPLOYMENT_STATUS_SOURCE` | no | `k8s` | `k8s` reads deployments using the existing in-cluster service account; `api` requires the configured API route; `auto` explicitly permits API-first fallback. Invalid values fail closed. |
 | `MCP_HTTP_ENABLED` | no | `false` | `true` → Streamable HTTP transport at `/mcp`; otherwise stdio |
 | `HEALTH_PORT` | no | `8080` | Health/readiness + MCP HTTP port |
 
@@ -47,14 +46,7 @@ that flows through the runbook-executor confirmation gate.
 npm install
 npm run typecheck
 npm run build
-npm test -- --runInBand
 node dist/index.js
 ```
 
 Health: `GET /healthz` (liveness), `GET /readyz` (PNR-gated readiness).
-
-Deployment and rollout reads default to Kubernetes because the legacy fleet
-deployment API route is not implemented. This changes only the read source,
-not permissions, PNR checks, signing or execution authority. Roll out the new
-immutable server image through the existing confirmed runbook; changing a
-ConfigMap cannot add Kubernetes support to an older server image.

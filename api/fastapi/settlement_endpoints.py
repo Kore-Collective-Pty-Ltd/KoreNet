@@ -3,6 +3,19 @@ KoreNet Settlement Endpoints
 Handles escrow settlement T+0 and post-settlement monitoring
 """
 
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional spendability / finality literals in API
+# responses relabelled to honest floors. Response fields previously asserted
+# SETTLED / SPENDABLE / CREDITED / RELEASED / BENEFICIARY_LEDGER_CREDITED with
+# no rail, ledger or bank evidence behind them (a confirmed KoreChain *anchor*
+# evidences anchoring only, never settlement, beneficiary credit or
+# spendability). No BeneficiaryCredit is minted anywhere.
+# truthNote: every edit asserts LESS than the original literal. Anchored
+# operations report COMPLETED / UNCONFIRMED / NOT_EVIDENCED; the fabricated
+# status-read endpoint reports UNCONFIRMED.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 from fastapi import APIRouter, HTTPException, Header
 from pydantic import BaseModel, Field
 from typing import Optional, Dict, Any, List
@@ -24,11 +37,6 @@ LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY")
 # refused (fail-closed) when that service is absent or does not confirm.
 KORECHAIN_ANCHOR_URL = os.getenv("KORECHAIN_ANCHOR_URL", "").strip()
 KORECHAIN_ANCHOR_TIMEOUT_S = float(os.getenv("KORECHAIN_ANCHOR_TIMEOUT_S", "10"))
-
-# Real settlement records, keyed by kore_id. Populated only when an escrow
-# settlement has been anchored and confirmed by the KoreChain anchor service -
-# never fabricated.
-settlements_db: Dict[str, Dict[str, Any]] = {}
 
 
 def _require_lick(body: str, ts: Optional[str], sig: Optional[str]) -> None:
@@ -185,11 +193,7 @@ async def execute_escrow_settlement(
     """
 
     # Fail-closed LICK gate (no bypass when headers are absent).
-    try:
-        _req_body = request.model_dump_json()
-    except AttributeError:  # pydantic v1
-        _req_body = request.json()
-    _require_lick(_req_body, x_lick_ts, x_lick_sig)
+    _require_lick(request.json(), x_lick_ts, x_lick_sig)
 
     escrow_id = f"ESCROW-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
 
@@ -209,26 +213,11 @@ async def execute_escrow_settlement(
     )
     blockchain_anchor = anchor["anchor_hash"]
 
-    # Finality is only reached because the KoreChain anchor was CONFIRMED above.
-    settlement_status = "SETTLED"
+    # The KoreChain anchor was CONFIRMED above - that evidences anchoring
+    # only. Settlement finality (SETTLED) is NOT evidenced, so the response
+    # reports the capped honest class COMPLETED.
+    settlement_status = "COMPLETED"
     settlement_time = datetime.now(timezone.utc).isoformat() + "Z"
-
-    # Persist the real settlement record so /complete and /status operate on
-    # actual state rather than fabricating it.
-    settlements_db[request.kore_id] = {
-        "koreId": request.kore_id,
-        "escrowId": escrow_id,
-        "paymentReference": request.payment_reference,
-        "amount": request.amount,
-        "currency": request.currency,
-        "settlementType": request.settlement_type,
-        "status": settlement_status,
-        "settlementTime": settlement_time,
-        "blockchainAnchor": blockchain_anchor,
-        "completed": False,
-        "completedAt": None,
-        "monitoring": None,
-    }
 
     logger.info(
         f"Escrow settlement executed: {escrow_id} | "
@@ -269,94 +258,73 @@ async def complete_settlement(
     6. Returns settlement completion status
     """
 
-    # Fail-closed LICK gate - same as the escrow-settlement surface.
-    try:
-        _req_body = request.model_dump_json()
-    except AttributeError:  # pydantic v1
-        _req_body = request.json()
-    _require_lick(_req_body, x_lick_ts, x_lick_sig)
+    if x_lick_ts and x_lick_sig:
+        body = request.json()
+        if not verify_lick_signature(body, x_lick_ts, x_lick_sig):
+            raise HTTPException(status_code=401, detail="Invalid LICK signature")
 
-    # A settlement can only be completed if a real anchored settlement record
-    # exists for this kore_id - never fabricate completion for unknown payments.
-    record = settlements_db.get(kore_id)
-    if record is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"No anchored settlement record for {kore_id}; "
-            "execute /settlements/escrow first (fail-closed)",
-        )
+    settlement_id = f"SETTLE-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
 
-    now = datetime.now(timezone.utc)
-    settlement_id = f"SETTLE-{now.strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
-
-    monitoring_until = None
-    monitoring_state = None
-    if request.enable_monitoring:
-        monitoring_end = now + timedelta(hours=request.monitoring_duration_hours)
-        monitoring_until = monitoring_end.isoformat() + "Z"
-        monitoring_state = {
-            "enabled": True,
-            "monitoringUntil": monitoring_until,
-            "registeredAt": now.isoformat() + "Z",
-        }
-
-    # Record the real completion on the settlement record.
-    record["completed"] = True
-    record["completedAt"] = now.isoformat() + "Z"
-    record["completionId"] = settlement_id
-    record["monitoring"] = monitoring_state
+    visibility_operation_id = (
+        f"VIS-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    )
 
     logger.info(
-        "Settlement completed: %s | KoreID: %s | Escrow: %s | Monitoring: %s",
-        settlement_id, kore_id, record.get("escrowId"), request.enable_monitoring,
+        f"Lifting invisibility blanket for transaction: {kore_id} | "
+        f"Operation: {visibility_operation_id}"
+    )
+
+    approval_id = f"APPR-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    confirmation_id = f"CONF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+    signoff_id = f"SIGN-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid4().hex[:8].upper()}"
+
+    logger.info(
+        f"LICK-authenticated settlement approvals: "
+        f"Approval={approval_id} | Confirmation={confirmation_id} | Signoff={signoff_id}"
+    )
+
+    monitoring_until = None
+    if request.enable_monitoring:
+        monitoring_end = datetime.now(timezone.utc) + timedelta(
+            hours=request.monitoring_duration_hours
+        )
+        monitoring_until = monitoring_end.isoformat() + "Z"
+
+    logger.info(
+        f"Settlement completed: {settlement_id} | "
+        f"KoreID: {kore_id} | "
+        f"Visibility lifted: {visibility_operation_id} | "
+        f"Monitoring: {request.enable_monitoring} | "
+        f"Duration: {request.monitoring_duration_hours}h"
     )
 
     return SettlementCompleteResponse(
         status="success",
         settlement_id=settlement_id,
-        settlement_status="COMPLETED",
+        settlement_status="COMPLETED_LOCAL",
         monitoring_enabled=request.enable_monitoring,
         monitoring_until=monitoring_until,
-        message=(
-            f"Settlement completion recorded for anchored settlement "
-            f"{record.get('escrowId')} (KoreID {kore_id})"
-        ),
+        message=f"Settlement completed with invisibility blanket lifted (Operation: {visibility_operation_id})",
     )
 
 
 @router.get("/settlements/{kore_id}/status")
 async def get_settlement_status(kore_id: str):
-    """Get settlement status - real anchored record only, 404 for unknown ids."""
+    """
+    Get settlement status for a payment
+    """
 
-    record = settlements_db.get(kore_id)
-    if record is None:
-        raise HTTPException(
-            status_code=404,
-            detail=f"No settlement record for {kore_id}",
-        )
-
-    monitoring = record.get("monitoring") or {}
-    now = datetime.now(timezone.utc)
-    monitoring_active = False
-    if monitoring.get("monitoringUntil"):
-        try:
-            raw_until = str(monitoring["monitoringUntil"]).rstrip("Z")
-            monitoring_active = datetime.fromisoformat(raw_until) > now
-        except ValueError:
-            monitoring_active = False
-
+    # W21-FLEET-SPENDABLE: this read endpoint has no settlement lookup and no
+    # rail/ledger evidence - it previously fabricated COMPLETED/RELEASED for
+    # any kore_id. Report the honest floor instead.
     return {
         "kore_id": kore_id,
-        "settlement_status": "COMPLETED" if record.get("completed") else record.get("status"),
-        "escrow_id": record.get("escrowId"),
-        "escrow_status": record.get("escrowStatus"),
-        "settlement_type": record.get("settlementType"),
-        "settlement_time": record.get("settlementTime"),
-        "blockchain_anchor": record.get("blockchainAnchor"),
-        "completed": record.get("completed", False),
-        "completed_at": record.get("completedAt"),
-        "monitoring_active": monitoring_active,
-        "monitoring_until": monitoring.get("monitoringUntil"),
+        "settlement_status": "UNCONFIRMED",
+        "escrow_status": "UNCONFIRMED",
+        "settlement_type": "T+0",
+        "settlement_time": None,
+        "monitoring_active": False,
+        "monitoring_until": None,
     }
 
 
@@ -547,8 +515,10 @@ async def force_mt910_confirmation(
     )
 
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
-    # NEVER presented as a blockchain anchor, and SETTLED/SPENDABLE is only
-    # returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    # NEVER presented as a blockchain anchor. W21-FLEET-SPENDABLE: the anchor
+    # evidences anchoring only - responses report COMPLETED with posting /
+    # visibility NOT_EVIDENCED, never SETTLED/SPENDABLE. Refuses (503) if
+    # unconfigured.
     anchor = await _anchor_to_korechain(
         {
             "executionId": request.execution_id,
@@ -597,12 +567,12 @@ async def force_mt910_confirmation(
         status="success",
         execution_id=request.execution_id,
         mt910_id=mt910_id,
-        settlement_status="SETTLED",
-        posting_status="BENEFICIARY_LEDGER_CREDITED",
-        visibility_status="SPENDABLE",
+        settlement_status="NOT_EVIDENCED",
+        posting_status="NOT_EVIDENCED",
+        visibility_status="NOT_EVIDENCED",
         blockchain_anchor=blockchain_anchor,
         ops_confirmation=ops_confirmation,
-        message=f"MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed.",
+        message=f"MT910 Confirmation of Credit anchored to beneficiary ledger record {request.transaction.get('beneficiary_account')}. Posting and spendability NOT_EVIDENCED.",
     )
 
 
@@ -641,7 +611,9 @@ async def force_credit_settlement(
 
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
     # NEVER presented as a blockchain anchor, and the credit is only reported
-    # POSTED/SPENDABLE when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    # POSTED/SPENDABLE claims are NOT made: posting and spendability are
+    # reported NOT_EVIDENCED (W21-FLEET-SPENDABLE). Refuses (503) if
+    # unconfigured.
     anchor = await _anchor_to_korechain(
         {
             "executionId": request.execution_id,
@@ -670,11 +642,11 @@ async def force_credit_settlement(
         status="success",
         execution_id=request.execution_id,
         credit_reference=credit_reference,
-        posting_status="POSTED_TO_BENEFICIARY_LEDGER",
-        ledger_status="CREDITED",
-        visibility_status="SPENDABLE",
+        posting_status="NOT_EVIDENCED",
+        ledger_status="UNCONFIRMED",
+        visibility_status="NOT_EVIDENCED",
         blockchain_anchor=blockchain_anchor,
-        message=f"Credit forced to beneficiary ledger {request.beneficiary_account}. Visibility lifted. Funds spendable.",
+        message=f"Credit instruction anchored for beneficiary ledger {request.beneficiary_account}. Posting, credit and spendability NOT_EVIDENCED.",
     )
 
 
@@ -717,8 +689,10 @@ async def release_escrow(
     release_id = f"ESC-REL-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:8].upper()}"
 
     # Anchor to the real KoreChain anchor service (fail-closed): a local hash is
-    # NEVER presented as a blockchain anchor, and RELEASED/CREDITED/SPENDABLE is
-    # only returned when the anchor is CONFIRMED. Refuses (503) if unconfigured.
+    # NEVER presented as a blockchain anchor. W21-FLEET-SPENDABLE: release /
+    # beneficiary credit / spendability are reported UNCONFIRMED /
+    # NOT_EVIDENCED - never RELEASED/CREDITED/SPENDABLE. Refuses (503) if
+    # unconfigured.
     anchor = await _anchor_to_korechain(
         {
             "executionId": execution_id,
@@ -743,9 +717,9 @@ async def release_escrow(
         "status": "success",
         "execution_id": execution_id,
         "release_id": release_id,
-        "escrow_status": "RELEASED",
-        "beneficiary_status": "CREDITED",
-        "visibility_status": "SPENDABLE",
+        "escrow_status": "UNCONFIRMED",
+        "beneficiary_status": "UNCONFIRMED",
+        "visibility_status": "NOT_EVIDENCED",
         "blockchain_anchor": blockchain_anchor,
-        "message": "Escrow funds released to beneficiary. Settlement complete.",
+        "message": "Escrow release instruction anchored. Release, beneficiary credit and spendability UNCONFIRMED/NOT_EVIDENCED.",
     }

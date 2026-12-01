@@ -1,0 +1,25 @@
+{{- /* HELM-SCALE: PodDisruptionBudgets — approved floor 2 per component,
+       minAvailable 1 keeps service live through drains/rollouts. */ -}}
+{{- range $pair := list (list "quantumV13Router" "quantum-v13-router") (list "dashboard" "dashboard") (list "mcpServer" "mcp-quantum-v13") }}
+{{- $key := index $pair 0 -}}
+{{- $component := index $pair 1 -}}
+{{- if (index $.Values $key).enabled }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "korenet.fullname" $ }}-{{ $component }}
+  labels:
+    {{- include "korenet.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $component }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ (index $.Values $key).pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "korenet.selectorLabels" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $component }}
+{{- end }}
+{{- end }}

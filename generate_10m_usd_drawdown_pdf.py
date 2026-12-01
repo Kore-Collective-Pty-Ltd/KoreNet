@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for 10M USD Equity Uganda drawdown
 Professional PDF documentation with deep ledger tracing and compliance verification
@@ -160,7 +163,7 @@ class EquityUgandaDrawdownPDFGenerator:
                     "account": drawdown_data["destination"]["account_number"],
                     "amount": 10000000.00,
                     "currency": "USD",
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "timestamp": drawdown_data.get(
                         "timestamp", datetime.datetime.now().isoformat()
                     ),
@@ -226,7 +229,7 @@ class EquityUgandaDrawdownPDFGenerator:
             [
                 "Multi-Signature Validation",
                 (
-                    "VERIFIED"
+                    "UNVERIFIED"
                     if compliance_info.get("multi_signature_validation")
                     else "PENDING"
                 ),
@@ -326,7 +329,7 @@ class EquityUgandaDrawdownPDFGenerator:
                 "5",
                 "LENS ADVOCATES Firm Account",
                 "Final Settlement Confirmation",
-                "T+0 COMPLETED",
+                "T+0 NOT_EVIDENCED",
             ],
         ]
 

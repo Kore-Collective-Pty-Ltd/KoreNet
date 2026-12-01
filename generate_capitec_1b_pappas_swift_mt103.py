@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet SWIFT MT103 Generator for Capitec 1B ZAR Transfer to Pappas via Citibank
 Generate official SWIFT MT103 confirmation copy and comprehensive tracer documentation
@@ -369,7 +372,7 @@ Phone: +27 73 855 5959 | Email: bryan@korenet.cloud<br/>
                 f"{self.transfer_data['intermediary_bank_name']} ({self.transfer_data['intermediary_swift_code']})",
             ],
             ["Settlement Network", "KoreNet Settlement Network (KORENETVXXX)"],
-            ["Processing Status", "COMPLETED - Real-time settlement"],
+            ["Processing Status", "NOT_EVIDENCED - Real-time settlement"],
         ]
 
         tracking_table = Table(tracking_data, colWidths=[3 * inch, 3 * inch])

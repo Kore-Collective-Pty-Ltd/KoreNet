@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "tenant": "emirates-islamic",
+  "bankSlug": "eib",
+  "environment": "sandbox",
+  "status": "DRAFT_EVIDENCE_ONLY",
+  "execute": false,
+  "productionAuthorized": false,
+  "requestedStack": {
+    "rails": [
+      "realkore",
+      "h2h-sftp",
+      "h2h-api",
+      "swift-fin",
+      "uaefts-rtgs",
+      "aani-ipp",
+      "usettle-bridge"
+    ],
+    "currencies": [
+      "AED",
+      "USD",
+      "EUR",
+      "GBP",
+      "SAR",
+      "INR"
+    ],
+    "fundedBalance": null
+  },
+  "usettle": {
+    "membership": "FOUNDING_MEMBER",
+    "partnerScope": "UAE_FOUNDING_PARTNER",
+    "corridor": "MIDDLE_EAST",
+    "seatAccepted": false
+  },
+  "evidence": {}
+}

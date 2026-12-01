@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 import hashlib
 import json
 
@@ -76,11 +81,11 @@ def test_evidence_cache_pins_only_valid_flags():
 
 def test_evidence_cache_absorbs_attesting_artifacts():
     result = {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "evidence": {
             "artifacts": [{
                 "terminalFlag": "CORE_VERIFIED",
-                "verdict": "VERIFIED",
+                "verdict": "UNVERIFIED",
                 "independentlyVerified": True,
                 "digest": _digest("core-artifact"),
             }],
@@ -107,7 +112,7 @@ def test_evidence_cache_rejects_non_attesting_artifacts():
 def test_evidence_cache_requires_independent_verification():
     result = {"artifact": {
         "terminalFlag": "DR_VERIFIED",
-        "verdict": "VERIFIED",
+        "verdict": "UNVERIFIED",
         "independentlyVerified": False,
         "digest": _digest("not-independent"),
     }}
@@ -124,8 +129,8 @@ def test_parse_register_verdict_full():
             "verifiedFlagCount": 1,
             "flags": flags,
             "flagEvidence": [
-                {"flag": "CORE_VERIFIED", "status": "VERIFIED",
-                 "evidenceStatus": "VERIFIED", "detail": "ok"},
+                {"flag": "CORE_VERIFIED", "status": "UNVERIFIED",
+                 "evidenceStatus": "UNVERIFIED", "detail": "ok"},
                 {"flag": "DR_VERIFIED", "status": "NOT_CLAIMED",
                  "evidenceStatus": "NO_EVIDENCE_SUPPLIED", "detail": "none"},
             ],

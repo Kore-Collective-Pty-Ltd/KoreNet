@@ -77,6 +77,26 @@ from korenet_infrastructure.sovereign.emergency_payroll_preflight import (  # no
     run_emergency_payroll_preflight,
 )
 
+# W8-DELEGATORS: this script delegates the actual rail dispatch to
+# korenet_infrastructure.sovereign.emergency_payroll_orchestrator (outside
+# Scripts/). A durable run-level PaymentGuard claim is taken BEFORE
+# orchestrator.execute() so an identical re-run cannot double-dispatch and
+# an ambiguous prior attempt fails closed. Readiness-only probes never
+# dispatch and are not claimed.
+sys.path.insert(0, str(REPO / "Scripts"))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - fail closed at runtime
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
+RUNBOOK_ID = "execute-emergency-payroll-sovereign-orchestration"
+PAYROLL_GUARD_PAYMENT_ID = f"PAYROLL-ORCHESTRATION:{RUNBOOK_ID}"
+_DISPATCHED_PAYMENT_STATES = {"SETTLED", "SENT_AWAITING_ACK", "PENDING_DISPATCH"}
+
 
 def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -279,16 +299,194 @@ def main() -> int:
     if args.require_operator_handover:
         os.environ["PAYROLL_OPERATOR_HANDOVER_REQUIRED"] = "1"
 
-    result = orchestrator.execute(
-        approvals=approvals,
-        emergency_override=args.emergency_override,
-        override_justification=args.override_justification,
-        payroll_funds_zar=funds,
-        require_operator_handover=args.require_operator_handover,
-    )
+    # W8-DELEGATORS: stable run-level claim. The instruction covers every
+    # parameter that changes WHAT is dispatched; volatile correlation ids,
+    # timestamps and output paths are deliberately excluded so a byte-identical
+    # re-run dedupes while a materially different run proceeds.
+    run_instruction = {
+        "runbook": RUNBOOK_ID,
+        "rosterPath": args.roster,
+        "rosterSource": os.environ.get("PAYROLL_ROSTER_SOURCE", ""),
+        "approvals": sorted(a.authority_ref for a in approvals),
+        "emergencyOverride": args.emergency_override,
+        "overrideJustification": args.override_justification,
+        "sovereignOverride": args.sovereign_override,
+        "allowAutoComplete": args.allow_auto_complete,
+        "rerunPending": bool(
+            args.rerun_pending or args.rerun_new or args.rerun_changed
+        ),
+        "rerunNew": args.rerun_new,
+        "rerunChanged": args.rerun_changed,
+        "rerunIbanAmd": args.rerun_iban_amd,
+        "priorRunbook": args.prior_runbook,
+        "includeBeneficiary": sorted(args.include_beneficiary),
+        "includeName": args.include_name,
+        "payrollFundsZar": funds,
+        "requireOperatorHandover": args.require_operator_handover,
+        "parallelTier": os.environ.get("PAYROLL_PARALLEL_TIER", ""),
+    }
+
+    _guard = None
+    if not args.readiness_only:
+        if PaymentGuard is None:
+            print(
+                json.dumps(
+                    {
+                        "execution_status": "BLOCKED",
+                        "blocked_reason": (
+                            "payment_idempotency unavailable — refusing "
+                            "delegated payroll dispatch without durable "
+                            "run-level idempotency (fail-closed)"
+                        ),
+                        "runbookId": RUNBOOK_ID,
+                    }
+                ),
+                file=sys.stderr,
+            )
+            return 2
+        _guard = PaymentGuard()
+        try:
+            _claim = _guard.claim(
+                PAYROLL_GUARD_PAYMENT_ID,
+                run_instruction,
+                channel="payroll-orchestration",
+            )
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            print(
+                json.dumps(
+                    {
+                        "execution_status": "BLOCKED",
+                        "blocked_reason": (
+                            f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+                        ),
+                        "runbookId": RUNBOOK_ID,
+                    }
+                ),
+                file=sys.stderr,
+            )
+            return 2
+        if _claim.status == "duplicate":
+            print(
+                json.dumps(
+                    {
+                        "execution_status": "DUPLICATE_SKIPPED",
+                        "blocked_reason": (
+                            "identical payroll orchestration run already "
+                            "dispatched and acknowledged — not resubmitted; "
+                            "reconcile the original runbook before retrying"
+                        ),
+                        "idempotency": {"status": "duplicate", "detail": _claim.detail},
+                        "runbookId": RUNBOOK_ID,
+                    },
+                    indent=2,
+                )
+            )
+            return 2
+        if _claim.status == "indeterminate":
+            print(
+                json.dumps(
+                    {
+                        "execution_status": "INDETERMINATE",
+                        "blocked_reason": (
+                            "prior identical run outcome unknown — reconcile "
+                            "the original dispatch, never auto-resubmit"
+                        ),
+                        "idempotency": {
+                            "status": "indeterminate",
+                            "detail": _claim.detail,
+                        },
+                        "runbookId": RUNBOOK_ID,
+                    },
+                    indent=2,
+                )
+            )
+            return 2
+
+    try:
+        result = orchestrator.execute(
+            approvals=approvals,
+            emergency_override=args.emergency_override,
+            override_justification=args.override_justification,
+            payroll_funds_zar=funds,
+            require_operator_handover=args.require_operator_handover,
+        )
+    except Exception as exc:
+        # Delegated dispatch raised — outcome ambiguous, never auto-resubmit.
+        if _guard is not None:
+            try:
+                _guard.finish(
+                    PAYROLL_GUARD_PAYMENT_ID,
+                    run_instruction,
+                    "indeterminate",
+                    detail=f"{type(exc).__name__}: {exc}",
+                )
+            except Exception:
+                pass
+        raise
+
+    if _guard is not None:
+        payment_states = [
+            str(getattr(p, "status", "") or "") for p in result.employee_payments
+        ]
+        if result.execution_status == "READY":
+            _outcome = "acknowledged"
+        elif any(s in _DISPATCHED_PAYMENT_STATES for s in payment_states):
+            # BLOCKED after some legs reached a dispatched state — the run
+            # outcome is ambiguous; reconcile, do not treat as clean retry.
+            _outcome = "indeterminate"
+        else:
+            _outcome = "rejected"  # blocked before any rail dispatch
+        try:
+            _guard.finish(
+                PAYROLL_GUARD_PAYMENT_ID,
+                run_instruction,
+                _outcome,
+                detail=(
+                    f"execution_status={result.execution_status} "
+                    f"runbook={result.runbook_id}"
+                ),
+            )
+        except Exception:
+            pass
+        if record_script_decision is not None:
+            _dispatched = [
+                s for s in payment_states if s in _DISPATCHED_PAYMENT_STATES
+            ]
+            record_script_decision(
+                scope=f"{RUNBOOK_ID}:{result.runbook_id}",
+                decision=(
+                    "accept_for_purpose"
+                    if result.execution_status == "READY"
+                    else "fail_closed"
+                ),
+                rule_id="PAYROLL_ORCHESTRATION_RUN",
+                evidence_ref=result.evidence_pack_dir or "",
+                next_authorised_action=(
+                    "per-payment rail statuses live in the evidence pack; "
+                    "await bank ACK/settlement confirmation before treating "
+                    "any leg as complete — READY is transport/orchestration "
+                    "evidence only"
+                    if result.execution_status == "READY"
+                    else "reconcile blocked run evidence pack before any "
+                    "re-run; never auto-resubmit an indeterminate attempt"
+                ),
+                service=RUNBOOK_ID,
+            )
+
+    _pay_status_counts: dict = {}
+    for _p in result.employee_payments:
+        _s = str(getattr(_p, "status", "") or "UNKNOWN")
+        _pay_status_counts[_s] = _pay_status_counts.get(_s, 0) + 1
 
     out = {
         "1_execution_status": result.execution_status,
+        "paymentStatusCounts": _pay_status_counts,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "READY means the delegated orchestrator completed its pipeline; "
+            "per-payment rail/ACK truth lives in employee_payments and the "
+            "evidence pack — no beneficiary credit is asserted here"
+        ),
         "2_vault_pairing_chain": result.vault_pairing_chain,
         "3_standard_bank_vault_status": result.standard_bank_vault_status,
         "4_employee_payment_summary": [

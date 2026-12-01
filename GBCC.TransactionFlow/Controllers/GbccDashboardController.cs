@@ -105,6 +105,22 @@ public class GbccDashboardController : ControllerBase
     public async Task<IActionResult> GetSettlementLedger([FromQuery] int limit = 100, CancellationToken ct = default)
     {
         var entries = await _ledgerAuthority.GetSettlementEntriesAsync(limit, ct);
+
+        // W6 settlement-truth reporting: label each settlement-ledger entry
+        // with its canonical evidence class. Internal promotion is not
+        // beneficiary credit; entries without recorded facts are
+        // PENDING_EVIDENCE/UNVERIFIED, never "settled".
+        var truthSnapshot = PaymentTruthReporting.Snapshot();
+        foreach (var entry in entries)
+        {
+            var truth = PaymentTruthReporting.Find(truthSnapshot, entry.TransactionId);
+            entry.Metadata["canonicalEvidenceClass"] = truth?.CanonicalEvidenceClass ?? "PENDING_EVIDENCE";
+            entry.Metadata["beneficiaryCreditVerified"] = (truth?.BeneficiaryCredited ?? false) ? "true" : "false";
+            entry.Metadata["settlementTruthNote"] = truthSnapshot.StoreAvailable
+                ? "Settlement-ledger promotion is an internal state; canonical evidence class above is the strongest recorded fact. Rail/destination facts are never beneficiary credit."
+                : "Canonical payment-truth store unavailable — entry state is UNVERIFIED (fail-closed).";
+        }
+
         return Ok(entries);
     }
 

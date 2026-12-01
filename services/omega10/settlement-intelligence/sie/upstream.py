@@ -156,6 +156,16 @@ class UpstreamClient:
         return resp.json()
 
     # ---- typed reads ------------------------------------------------------
+    @staticmethod
+    def _validate(model: Any, data: Any, window: str, surface: str) -> Any:
+        try:
+            return model.model_validate({**data, "window": window})
+        except Exception as exc:
+            raise UpstreamError(
+                "UPSTREAM_SCHEMA_MISMATCH",
+                f"{surface} payload failed validation: {exc}",
+            ) from exc
+
     async def get_totals(
         self, window: str, correlation_id: str, corridor: Optional[str] = None
     ) -> SettlementTotals:
@@ -165,7 +175,7 @@ class UpstreamClient:
         data = await self._get_json(
             "/api/v1/korenet/settlement/totals", correlation_id, params
         )
-        return SettlementTotals.model_validate({**data, "window": window})
+        return self._validate(SettlementTotals, data, window, "settlement totals")
 
     async def get_pending(self, window: str, correlation_id: str) -> PendingQueue:
         data = await self._get_json(
@@ -173,7 +183,13 @@ class UpstreamClient:
             correlation_id,
             {"window": window, "agingBuckets": "true"},
         )
-        return PendingQueue.model_validate({**data, "window": window})
+        aging = data.get("agingBuckets") if isinstance(data, dict) else None
+        if isinstance(aging, dict):
+            data["agingBuckets"] = [
+                {"label": label, "count": count, "value": 0, "maxAgeMinutes": 0}
+                for label, count in aging.items()
+            ]
+        return self._validate(PendingQueue, data, window, "pending queue")
 
     async def get_reconciliation(
         self, window: str, correlation_id: str
@@ -183,7 +199,9 @@ class UpstreamClient:
             correlation_id,
             {"window": window},
         )
-        return ReconciliationSummary.model_validate({**data, "window": window})
+        return self._validate(
+            ReconciliationSummary, data, window, "reconciliation summary"
+        )
 
     async def get_exceptions(
         self, window: str, correlation_id: str
@@ -193,7 +211,7 @@ class UpstreamClient:
             correlation_id,
             {"window": window},
         )
-        return ExceptionSummary.model_validate({**data, "window": window})
+        return self._validate(ExceptionSummary, data, window, "exception summary")
 
     async def get_sla(self, window: str, correlation_id: str) -> SlaStatus:
         data = await self._get_json(
@@ -201,7 +219,7 @@ class UpstreamClient:
             correlation_id,
             {"window": window},
         )
-        return SlaStatus.model_validate({**data, "window": window})
+        return self._validate(SlaStatus, data, window, "sla status")
 
     async def snapshot(self, window: str, correlation_id: str) -> ObservabilitySnapshot:
         """Fetch all upstream surfaces into one snapshot.
@@ -211,15 +229,18 @@ class UpstreamClient:
         a total upstream outage (all None) is surfaced by callers.
         """
         snap = ObservabilitySnapshot(window=window)
-        for name, coro in (
-            ("totals", self.get_totals(window, correlation_id)),
-            ("pending", self.get_pending(window, correlation_id)),
-            ("reconciliation", self.get_reconciliation(window, correlation_id)),
-            ("exceptions", self.get_exceptions(window, correlation_id)),
-            ("sla", self.get_sla(window, correlation_id)),
+        for name, fetch in (
+            ("totals", lambda: self.get_totals(window, correlation_id)),
+            ("pending", lambda: self.get_pending(window, correlation_id)),
+            (
+                "reconciliation",
+                lambda: self.get_reconciliation(window, correlation_id),
+            ),
+            ("exceptions", lambda: self.get_exceptions(window, correlation_id)),
+            ("sla", lambda: self.get_sla(window, correlation_id)),
         ):
             try:
-                setattr(snap, name, await coro)
+                setattr(snap, name, await fetch())
             except UpstreamError:
                 # Already routed by _get_json; leave surface None.
                 setattr(snap, name, None)

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CELESTIAL.PRIME.INFINITY+++ Deployment Script
 Military-Sovereign Omniversal Universal Authority System
@@ -307,13 +310,13 @@ class CelestialPrimeInfinityDeployer:
                 "beneficiary_validation": {
                     "is_valid": True,
                     "validation_level": "FULL_KYC",
-                    "compliance_status": "COMPLIANT"
+                    "compliance_status": "UNVERIFIED"
                 },
                 "paired_account_settlement": {
                     "total_accounts_settled": 25,
                     "total_amount_settled": 650000000000,
                     "settlement_type": "IMMEDIATE",
-                    "settlement_status": "COMPLETED"
+                    "settlement_status": "NOT_EVIDENCED"
                 },
                 "output_file": "vault_mobilisation_certificate.pdf"
             })
@@ -775,7 +778,7 @@ class CelestialPrimeInfinityDeployer:
         
         for phase in self.results.get("phases", []):
             story.append(Paragraph(f"Phase {phase['phase_number']}: {phase['phase_name']}", styles['Heading3']))
-            story.append(Paragraph(f"Status: {'SUCCESS' if phase['success'] else 'FAILED'}", styles['Normal']))
+            story.append(Paragraph(f"Status: {'NOT_EVIDENCED' if phase['success'] else 'FAILED'}", styles['Normal']))
             story.append(Paragraph(f"Completed: {phase['completed_at']}", styles['Normal']))
             story.append(Spacer(1, 10))
         
@@ -824,7 +827,7 @@ class CelestialPrimeInfinityDeployer:
         
         for phase in self.results.get("phases", []):
             lines.append(f"Phase {phase['phase_number']}: {phase['phase_name']}")
-            lines.append(f"  Status: {'SUCCESS' if phase['success'] else 'FAILED'}")
+            lines.append(f"  Status: {'NOT_EVIDENCED' if phase['success'] else 'FAILED'}")
             lines.append(f"  Completed: {phase['completed_at']}")
             lines.append("")
         

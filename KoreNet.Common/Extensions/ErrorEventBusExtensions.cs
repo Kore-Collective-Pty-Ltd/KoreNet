@@ -47,6 +47,8 @@ public static class ErrorEventBusExtensions
 
     /// <summary>
     /// Registers the error event bus with configuration from IConfiguration.
+    /// A null configuration degrades to environment-variable resolution —
+    /// it never throws.
     /// </summary>
     public static IServiceCollection AddSovereignErrorEventBus(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration? configuration)
     {

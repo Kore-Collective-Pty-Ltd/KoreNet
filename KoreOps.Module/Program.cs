@@ -3,8 +3,8 @@ using Common.Fabric.Auth;
 using KoreOps.Module.Services;
 using Common.Fabric.Messaging;
 using KoreNet.Messaging.Extensions;
-using KoreNet.Common.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,10 +29,10 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var sqlConnectionString = KoreOpsDb.Resolve(builder.Configuration);
+var sqlConnectionString = KoreOpsStore.Resolve(builder.Configuration);
 KoreOpsEncryptionConfiguration.Validate(builder.Configuration);
-builder.Services.AddSingleton<System.Data.Common.DbDataSource>(_ => KoreDb.CreateDataSource(sqlConnectionString, KoreDb.Provider(builder.Configuration)));
-builder.Services.AddHealthChecks().AddCheck<KoreOpsSqlHealthCheck>("azure-sql", tags: new[] { "ready" });
+builder.Services.AddSingleton(_ => new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sqlConnectionString));
+builder.Services.AddHealthChecks().AddCheck<KoreOpsHealthCheck>("azure-sql", tags: new[] { "ready" });
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 

@@ -432,7 +432,7 @@ public class UniversalOrchestratorService : IUniversalOrchestratorService
                 new IntegrationLevel { Level = 2, Name = "API Gateway", Status = "operational", Services = new List<string> { "KoreNet API", "Authentication Service" } },
                 new IntegrationLevel { Level = 3, Name = "Business Logic", Status = "operational", Services = new List<string> { "KoreID", "KorePulse", "LICK Orchestrator" } },
                 new IntegrationLevel { Level = 4, Name = "Integration", Status = "operational", Services = new List<string> { "Escrow", "Symbolic AI", "Passport", "KoreNow", "KoreRouter" } },
-                new IntegrationLevel { Level = 5, Name = "Data", Status = "operational", Services = new List<string> { "Fabric.Data", "Azure SQL", "Redis" } },
+                new IntegrationLevel { Level = 5, Name = "Data", Status = "operational", Services = new List<string> { "Fabric.Data", "PostgreSQL", "Redis" } },
                 new IntegrationLevel { Level = 6, Name = "Infrastructure", Status = "operational", Services = new List<string> { "Kubernetes", "Azure AKS", "Load Balancer" } },
                 new IntegrationLevel { Level = 7, Name = "Hardware", Status = "operational", Services = new List<string> { "NVIDIA GPUs", "HSM Modules", "Quantum Encryption" } }
             }

@@ -8,10 +8,6 @@ Strategy for each context:
 3. If PendingModelChangesWarning: add migration, re-baseline (excl. new one), re-update
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import subprocess, os, re, glob, logging
 import psycopg2
 

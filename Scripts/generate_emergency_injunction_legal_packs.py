@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 """Generate per-bank emergency injunction legal packs from repo evidence only.
 
 correlationId: EPR-LEGAL-INJUNCTION-SYLVESTER-JEWELL
+
+W20-RESIDUAL truthNote: hardcoded 'latestStatus' values below assert payment
+states without bank evidence — relabelled to carry UNVERIFIED provenance.
 """
 from __future__ import annotations
 
@@ -347,8 +353,8 @@ def _write_subject_employee(out: Path, row: dict[str, Any] | None) -> None:
 ## Annex references
 
 - `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/payment_record.json`
-- `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/MT950_Payroll_Statement_STAMPED_SEALED.json`
-- `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.json`
+- `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/MT950_Payroll_Statement_SELF_SEALED.json`
+- `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/MT910_Payroll_Credit_Confirmation_SELF_SEALED.json`
 - `evidence/customer-visible-go-live/emergency_payroll/{PAYPACK_RUNBOOK}/payments/SYLVESTER_C_JEWELL_EMP-451950/EFT_Confirmation.json`
 - `evidence/customer-visible-go-live/emergency_payroll/{LATEST_RUNBOOK}/dispatch-batch-8752db910ac3.json` (bank_ack `{row['latestBankAck'] or '[REQUIRES VERIFICATION]'}`)
 - `artifacts/payroll-audit-pack/20260618_payrun_202606_full/` - full audit trail folder `SYLVESTER_C_JEWELL_EMP-451950`
@@ -369,7 +375,9 @@ def _write_outstanding(out: Path, rows: list[dict[str, Any]]) -> None:
             "amount": 65500.0,
             "currency": "USD",
             "rail": "Pacs008",
-            "latestStatus": "SPENDABLE (prior runbook)",
+            # W20-RESIDUAL: was 'SPENDABLE (prior runbook)' — unconditional
+            # spendability claim. Now carries explicit UNVERIFIED provenance.
+            "latestStatus": "SPENDABLE (prior runbook - UNVERIFIED, NOT BANK-EVIDENCED)",
             "latestBankAck": "55116e35-9b80-44ab-a93c-76d60f3aa667",
             "destinationBank": "Navy Federal Credit Union (US) - NFCUUS33XXX",
             "notes": "Settled in EPR-RB-20260607211128-BCB3D24B per visibility_settlements.json - listed for counsel awareness, not outstanding in latest batch",

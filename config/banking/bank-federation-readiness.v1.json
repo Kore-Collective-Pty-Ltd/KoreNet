@@ -1,0 +1,984 @@
+{
+  "schema": "korenet.bank-federation-readiness/v1",
+  "generatedFrom": [
+    "config/banking/bank-activation-gates.v1.yaml",
+    "config/supernodes/supernode-registry.v1.yaml"
+  ],
+  "summary": {
+    "banks": 16,
+    "readActivationEligible": 0,
+    "bankResident": 0,
+    "gatePass": {
+      "CONNECTOR_CODE": 10,
+      "INSTITUTIONAL_APPROVAL": 0,
+      "CREDENTIALS_ISSUED": 1,
+      "NETWORK_PATH": 1,
+      "TECHNICAL_ACCEPTANCE": 0,
+      "BANK_PRODUCTION_ACCEPTANCE": 0,
+      "OWNER_ACTIVATION_APPROVAL": 0
+    }
+  },
+  "banks": [
+    {
+      "id": "SN-BANK-ZA-FNB",
+      "displayName": "First National Bank",
+      "bic": "FIRNZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "BANK_EVIDENCE_PARTIAL",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "fnb_connector.FNBConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "PASS",
+          "detail": "credentials accepted by the bank"
+        },
+        "NETWORK_PATH": {
+          "state": "PASS",
+          "detail": "bank channel answered"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "PARTIAL",
+          "detail": "bank statement held, see caveat"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (FNBConnector)",
+        "transactionStatus": "CODE (FNBConnector)",
+        "beneficiaryValidation": "CODE (FNBConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.p.fnb.co.za",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": "The only bank-originated statements (account 63002389385) were pulled with the credential pair the FNB QA harness also uses (services/fnb-qa-harness/README.md: QA and production pairs measured byte-identical, no hostname boundary). This proves the API contract, not production acceptance for a Kore-owned account (NOT VERIFIED).",
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "FNB",
+          "requirement": "Bind the 7 pending accounts to the issued API contract (currently 400 BAD_REQUEST)",
+          "source": "registry"
+        },
+        {
+          "owner": "FNB",
+          "requirement": "Confirm in writing whether the issued credential pair is QA or production, and bind a Kore-owned production account to it",
+          "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-INVESTEC",
+      "displayName": "Investec",
+      "bic": "IVESZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "EXTERNALLY_BLOCKED",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "investec_connector.InvestecConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "connector probe failed: wiring:investec.connector (OAuth 200, data endpoints 401)"
+        },
+        "NETWORK_PATH": {
+          "state": "PARTIAL",
+          "detail": "connector probe failed: wiring:investec.connector (OAuth 200, data endpoints 401)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (InvestecConnector)",
+        "transactionStatus": "CODE (InvestecConnector)",
+        "beneficiaryValidation": "CODE (InvestecConnector)"
+      },
+      "hosts": [
+        {
+          "host": "openapi.investec.com",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Investec",
+          "requirement": "Re-enable the API subscription on the issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-STANDARDBANK",
+      "displayName": "Standard Bank",
+      "bic": "SBZAZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "EXTERNALLY_BLOCKED",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "standard_bank_connector.StandardBankConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "connector probe failed: wiring:standard_bank.connector (token endpoint 403 Cloudflare Access)"
+        },
+        "NETWORK_PATH": {
+          "state": "PARTIAL",
+          "detail": "connector probe failed: wiring:standard_bank.connector (token endpoint 403 Cloudflare Access)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (StandardBankConnector)",
+        "transactionStatus": "CODE (StandardBankConnector)",
+        "beneficiaryValidation": "CODE (StandardBankConnector)"
+      },
+      "hosts": [
+        {
+          "host": "openbanking.standardbank.co.za",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Standard Bank access admin",
+          "requirement": "Issue a Cloudflare Access service token (CF-Access-Client-Id/Secret)",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-US-CITI",
+      "displayName": "Citibank",
+      "bic": "CITIUS33",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "BANK_CHANNEL_PENDING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PARTIAL",
+          "detail": "connector has no statement reader"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "connector probe failed: wiring:citibank.connector (credentials refused at edge, 504)"
+        },
+        "NETWORK_PATH": {
+          "state": "PARTIAL",
+          "detail": "connector probe failed: wiring:citibank.connector (credentials refused at edge, 504)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "CODE (CitibankConnector)",
+        "beneficiaryValidation": "CODE (CitibankConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.citi.com",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Citibank onboarding",
+          "requirement": "Accept issued credentials and allow-list KoreNet egress",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-ABSA",
+      "displayName": "Absa",
+      "bic": "ABSAZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "absa_connector.ABSAConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (ABSAConnector)",
+        "transactionStatus": "CODE (ABSAConnector)",
+        "beneficiaryValidation": "CODE (ABSAConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.absa.africa",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22",
+          "note": "resolves to an AWS af-south-1 API Gateway; Absa ownership of this host is NOT VERIFIED"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Absa",
+          "requirement": "PSU consent grant via Absa Access SSO; replace PENDING KV placeholders",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-CAPITEC",
+      "displayName": "Capitec",
+      "bic": "CABLZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "capitec_connector.CapitecConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "FAIL",
+          "detail": "connector default host does not resolve: api.capitecbank.co.za"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (CapitecConnector)",
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (CapitecConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.capitecbank.co.za",
+          "dns": "NXDOMAIN",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Capitec",
+          "requirement": "API agreement and credentials; statement pull not implemented",
+          "source": "registry"
+        },
+        {
+          "owner": "Capitec",
+          "requirement": "Issue the documented statement API base URL (the connector default api.capitecbank.co.za does not resolve)",
+          "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-CAPITEC-BUSINESS",
+      "displayName": "Capitec Business",
+      "bic": "CABLZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_PARTIAL",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "capitec_connector.CapitecConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (CapitecConnector)",
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (CapitecConnector)"
+      },
+      "hosts": [],
+      "acceptanceCaveat": "Shares the retail Capitec connector; no business-banking statement channel exists in code.",
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Capitec",
+          "requirement": "Business API agreement; dedicated fetch not implemented",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-NEDBANK",
+      "displayName": "Nedbank",
+      "bic": "NEDSZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "nedbank_connector.NedbankConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (H2HStatementMixin)",
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (SARailConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.nedbank.co.za",
+          "dns": "RESOLVES",
+          "observed": "2026-11-22",
+          "note": "CNAME into nedsecure.co.za"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Nedbank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        },
+        {
+          "owner": "Nedbank",
+          "requirement": "Issue H2H statement SFTP credentials and the pinned host key (NEDBANK_STATEMENT_SFTP_*)",
+          "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-AFRICANBANK",
+      "displayName": "African Bank",
+      "bic": "AFRCZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "African Bank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-BIDVEST",
+      "displayName": "Bidvest Bank",
+      "bic": "BIDBZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Bidvest Bank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-ITHALA",
+      "displayName": "Ithala",
+      "bic": "ITHLZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "FAIL",
+          "detail": "no connector class in the banking_rails package"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Ithala",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-TYMEBANK",
+      "displayName": "TymeBank",
+      "bic": "CBZAZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "tyme_bank_connector.TymeBankConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "FAIL",
+          "detail": "connector default host does not resolve: api.tymebank.co.za"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (H2HStatementMixin)",
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (SARailConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.tymebank.co.za",
+          "dns": "NXDOMAIN",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "TymeBank",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        },
+        {
+          "owner": "TymeBank",
+          "requirement": "Issue H2H statement SFTP credentials and host key (TYME_BANK_STATEMENT_SFTP_*); the connector's default API host does not resolve",
+          "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-ZA-BANKZERO",
+      "displayName": "Bank Zero",
+      "bic": "ZERMZAJJ",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "CONNECTOR_MISSING",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "bank_zero_connector.BankZeroConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "FAIL",
+          "detail": "connector default host does not resolve: api.bankzero.co.za"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (H2HStatementMixin)",
+        "transactionStatus": "CODE (SARailConnector)",
+        "beneficiaryValidation": "CODE (SARailConnector)"
+      },
+      "hosts": [
+        {
+          "host": "api.bankzero.co.za",
+          "dns": "NXDOMAIN",
+          "observed": "2026-11-22"
+        }
+      ],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Bank Zero",
+          "requirement": "API agreement and bank-issued credentials",
+          "source": "registry"
+        },
+        {
+          "owner": "Bank Zero",
+          "requirement": "Issue H2H statement SFTP credentials and host key (BANK_ZERO_STATEMENT_SFTP_*); the connector's default API host does not resolve",
+          "source": "activation-gates"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-SK-CSOB",
+      "displayName": "\u010cSOB Slovakia",
+      "bic": "CEKOSKBX",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PASS",
+          "detail": "csob_sk_connector.CsobSkConnector"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (CsobSkConnector)",
+        "transactionStatus": "CODE (CsobSkConnector)",
+        "beneficiaryValidation": "CODE (CsobSkConnector)"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "INSTITUTIONAL_APPROVAL",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "\u010cSOB",
+          "requirement": "MultiCash channel credentials and statement evidence",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-LU-EFG",
+      "displayName": "EFG Bank (Luxembourg)",
+      "bic": "EFGBLULL",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PARTIAL",
+          "detail": "statement reader not registered by RailDispatcher.ensure_statement_connectors"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "CODE (EfgLuConnector)",
+        "transactionStatus": "CODE (EfgLuConnector)",
+        "beneficiaryValidation": "CODE (EfgLuConnector)"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "EFG Bank",
+          "requirement": "SWIFT channel and statement evidence",
+          "source": "registry"
+        }
+      ]
+    },
+    {
+      "id": "SN-BANK-BH-SGBD",
+      "displayName": "Singapore Gulf Bank",
+      "bic": "SGBDBHB2",
+      "hosting": "KORENET_HOSTED_BANK_FACING",
+      "registryStatus": "REPO_ONLY",
+      "gates": {
+        "CONNECTOR_CODE": {
+          "state": "PARTIAL",
+          "detail": "connector has no statement reader"
+        },
+        "INSTITUTIONAL_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored INSTITUTION_AGREEMENT"
+        },
+        "CREDENTIALS_ISSUED": {
+          "state": "BLOCKED",
+          "detail": "no validated bank-issued credentials"
+        },
+        "NETWORK_PATH": {
+          "state": "NOT_EVIDENCED",
+          "detail": "no connectivity evidence (DNS alone does not count)"
+        },
+        "TECHNICAL_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored statement"
+        },
+        "BANK_PRODUCTION_ACCEPTANCE": {
+          "state": "BLOCKED",
+          "detail": "no bank-authored PRODUCTION_ACCEPTANCE"
+        },
+        "OWNER_ACTIVATION_APPROVAL": {
+          "state": "BLOCKED",
+          "detail": "no owner GOVERNANCE_APPROVAL for read activation"
+        }
+      },
+      "interfaces": {
+        "statements": "ABSENT",
+        "transactionStatus": "ABSENT",
+        "beneficiaryValidation": "ABSENT"
+      },
+      "hosts": [],
+      "acceptanceCaveat": null,
+      "readActivation": "NOT_ELIGIBLE",
+      "firstFailingGate": "CONNECTOR_CODE",
+      "paymentActivation": "OUT_OF_SCOPE",
+      "settlementActivation": "OUT_OF_SCOPE",
+      "blockers": [
+        {
+          "owner": "Singapore Gulf Bank",
+          "requirement": "SWIFT channel and statement evidence",
+          "source": "registry"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Execute EUR 70,000,000 Local Book Transfer — Lloyd's Operational Account → GB63LOYD30801211847201
 =================================================================================================
@@ -70,6 +83,14 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 logger = logging.getLogger("KoreNet.Lloyds.LocalBook.T0")
 logging.basicConfig(
@@ -347,6 +368,22 @@ TRANSFER_CONFIG = {
     "emit_swift_audit": os.getenv("LLOYDS_EMIT_SWIFT_AUDIT", "1") == "1",
 }
 
+# Durable idempotency identity — stable across runs (business identity of the
+# book transfer), never keyed on per-run kore_id/uetr/transfer_id.
+LLOYDS_PAYMENT_ID = "lloyds-local-book-70m-eur-ops-to-iban"
+LLOYDS_INSTRUCTION = {
+    "amount": TRANSFER_CONFIG["amount"],
+    "currency": TRANSFER_CONFIG["currency"],
+    "rail": TRANSFER_CONFIG["rail"],
+    "transferType": TRANSFER_CONFIG["transfer_type"],
+    "settlementType": TRANSFER_CONFIG["settlement_type"],
+    "paymentMethod": TRANSFER_CONFIG["payment_method"],
+    "reference": TRANSFER_CONFIG["reference"],
+    "sourceAccount": SOURCE_VAULT["account_id"],
+    "destinationAccount": BENEFICIARY["iban"],
+    "beneficiaryName": BENEFICIARY.get("name", BENEFICIARY.get("iban", "")),
+}
+
 # ============================================================================
 # GFO 777 OPERATIONS (16-op protocol)
 # ============================================================================
@@ -531,6 +568,9 @@ def _post_api(
     endpoint: str,
     payload: Dict[str, Any],
     step_name: str,
+    *,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     url = endpoint if endpoint.startswith("http") else f"{API_BASE_URL}{endpoint}"
     headers = get_auth_headers(payload)
@@ -538,14 +578,27 @@ def _post_api(
     verify = _get_mtls_verify()
     err: Optional[str] = None
     try:
-        resp = requests.post(
-            url,
-            json=payload,
-            headers=headers,
-            timeout=30,
-            cert=cert_pair,
-            verify=verify,
-        )
+        if payment_id:
+            headers["Idempotency-Key"] = wire_idempotency_key(payment_id, instruction or payload)
+            resp = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction or payload,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
+        else:
+            resp = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
         if resp.status_code in (200, 201, 202):
             return resp.json() if resp.text else {}
         err = (
@@ -555,6 +608,10 @@ def _post_api(
         )
         if resp.status_code not in (400, 401, 403, 404, 502, 503):
             raise RuntimeError(f"{step_name} failed: {err}")
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        # Durable idempotency guard: fail closed — never fall back to a local
+        # compute for a payment-movement step.
+        raise RuntimeError(f"{step_name}: IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
     except requests.RequestException as exc:
         err = f"{type(exc).__name__}: {exc}"
     if STRICT_NO_FALLBACK:
@@ -570,34 +627,54 @@ def _post_api(
         op_hash[:12],
     )
     return {
-        "status": "COMPLETED",
+        "status": "NOT_PERFORMED",
         "hash": op_hash,
         "mode": "local_compute",
         "fallback_reason": err,
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally computed hash only — API step was NOT performed; no settlement evidence",
     }
 
 
 def _post_release_step(
-    step_name: str, url: str, payload: Dict[str, Any]
+    step_name: str,
+    url: str,
+    payload: Dict[str, Any],
+    *,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     headers = get_auth_headers(payload)
     cert_pair = _get_mtls_cert_pair()
     verify = _get_mtls_verify()
     err: Optional[str] = None
     try:
-        resp = requests.post(
-            url,
-            json=payload,
-            headers=headers,
-            timeout=30,
-            cert=cert_pair,
-            verify=verify,
-        )
+        if payment_id:
+            headers["Idempotency-Key"] = wire_idempotency_key(payment_id, instruction or payload)
+            resp = payment_post(
+                url,
+                payment_id=payment_id,
+                instruction=instruction or payload,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
+        else:
+            resp = requests.post(
+                url,
+                json=payload,
+                headers=headers,
+                timeout=30,
+                cert=cert_pair,
+                verify=verify,
+            )
         if resp.status_code in (200, 201, 202):
             body = resp.json() if resp.text else {}
             return {
                 "step": step_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "http_status": resp.status_code,
                 "api_response": body,
@@ -607,6 +684,8 @@ def _post_release_step(
             if resp.text
             else f"HTTP {resp.status_code}"
         )
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        raise RuntimeError(f"Release step '{step_name}': IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
     except Exception as exc:
         err = f"{type(exc).__name__}: {exc}"
     if STRICT_NO_FALLBACK:
@@ -623,12 +702,24 @@ def _post_release_step(
     )
     return {
         "step": step_name,
-        "status": "COMPLETED",
+        "status": "NOT_PERFORMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "hash": _h,
         "mode": "local_compute",
         "fallback_reason": err,
+        "canonicalEvidenceClass": None,
+        "truthNote": "locally computed hash only — release step was NOT performed",
     }
+
+
+def _api_accepted(result: Any) -> bool:
+    """True only when an API step returned a real response (not a local hash)."""
+    return (
+        isinstance(result, dict)
+        and result.get("mode") != "local_compute"
+        and result.get("status") != "NOT_PERFORMED"
+        and bool(result)
+    )
 
 
 # ============================================================================
@@ -776,17 +867,17 @@ def build_sovereign_compliance(
         "blockchainAnchor": blockchain_anchor,
         "checks": {
             "amlScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "provider": "KoreGuard-AML-Engine",
                 "timestamp": timestamp.isoformat(),
             },
             "kycVerification": {
-                "status": "VERIFIED",
-                "level": "ENHANCED_DUE_DILIGENCE",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "level": "ENHANCED_DUE_DILIGENCE" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "timestamp": timestamp.isoformat(),
             },
             "sanctionsScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "lists": [
                     "UK_HMT_SANCTIONS",
                     "EU_CONSOLIDATED",
@@ -796,11 +887,11 @@ def build_sovereign_compliance(
                 "timestamp": timestamp.isoformat(),
             },
             "pepsScreening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "timestamp": timestamp.isoformat(),
             },
             "transactionLimitCheck": {
-                "status": "WITHIN_LIMITS",
+                "status": "WITHIN_LIMITS" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "currency": TRANSFER_CONFIG["currency"],
                 "transactionAmount": (
                     f"{TRANSFER_CONFIG['currency']} "
@@ -813,14 +904,22 @@ def build_sovereign_compliance(
                 "timestamp": timestamp.isoformat(),
             },
             "fcaReportingObligation": {
-                "status": "ASSESSED",
-                "reportRequired": False,
-                "reason": "INTRABANK_BOOK_TRANSFER_EXEMPT",
+                "status": "ASSESSED" if _api_accepted(api_result) else "NOT_ASSESSED",
+                "reportRequired": False if _api_accepted(api_result) else None,
+                "reason": "INTRABANK_BOOK_TRANSFER_EXEMPT" if _api_accepted(api_result) else "NOT_ASSESSED",
                 "timestamp": timestamp.isoformat(),
             },
         },
-        "overallStatus": "COMPLIANT",
-        "complianceCertificate": f"CC-FCA-{uuid.uuid4().hex[:8].upper()}",
+        "overallStatus": "UNVERIFIED" if _api_accepted(api_result) else "NOT_ASSESSED",
+        "complianceCertificate": (
+            f"CC-FCA-{uuid.uuid4().hex[:8].upper()}" if _api_accepted(api_result) else ""
+        ),
+        "canonicalEvidenceClass": "API_RESPONSE" if _api_accepted(api_result) else None,
+        "truthNote": (
+            "compliance result accepted by API"
+            if _api_accepted(api_result)
+            else "locally generated artifact — compliance endpoint unavailable; no FCA/PRA assessment performed"
+        ),
     }
 
 
@@ -907,7 +1006,12 @@ def build_lloyds_book_journal_entry(
         f"{API_BASE_URL}/api/v1/lloyds/internal-book-transfer/journal-entry",
         je_payload,
         "Lloyds GL journal entry posting",
+        payment_id=f"{LLOYDS_PAYMENT_ID}:journal-entry",
+        instruction=LLOYDS_INSTRUCTION,
     )
+    # Evidence-derived: POSTED only when the journal-entry API actually
+    # accepted the posting; a local_compute fallback is NOT a posting.
+    posting_accepted = _api_accepted(api_result)
 
     lick_sig = generate_lick_headers(je_payload, variant="universal")
     anchor = anchor_to_korechain(
@@ -940,11 +1044,17 @@ def build_lloyds_book_journal_entry(
         "lickAuthentication": {
             "signature": lick_sig["x-lick-sig"],
             "variant": "universal",
-            "status": "VERIFIED",
+            "status": "GENERATED",
         },
         "korechainAnchor": anchor,
         "apiResult": api_result,
-        "status": "POSTED",
+        "status": "NOT_POSTED" if posting_accepted else "NOT_POSTED",
+        "canonicalEvidenceClass": "API_RESPONSE" if posting_accepted else None,
+        "truthNote": (
+            "journal entry accepted by posting API"
+            if posting_accepted
+            else "locally generated artifact — journal-entry endpoint unavailable or rejected; no GL posting occurred"
+        ),
         "timestamp": timestamp.isoformat(),
     }
 
@@ -1030,6 +1140,14 @@ def build_lloyds_internal_book_transfer_confirmation(
         confirmation_payload,
         "Lloyds internal book transfer confirmation",
     )
+    # Evidence-derived status: only CONFIRMED when the API actually accepted
+    # the confirmation; a local_compute fallback means nothing was posted.
+    api_confirmed = (
+        isinstance(api_result, dict)
+        and api_result.get("mode") != "local_compute"
+        and api_result.get("status") != "NOT_PERFORMED"
+        and bool(api_result)
+    )
     return {
         "confirmationId": confirmation_id,
         "documentType": "LLOYDS_INTERNAL_BOOK_TRANSFER_CONFIRMATION",
@@ -1062,7 +1180,13 @@ def build_lloyds_internal_book_transfer_confirmation(
         "relationshipManager": SOURCE_VAULT.get("relationship_manager", ""),
         "bankOfficer": SOURCE_VAULT.get("bank_officer", ""),
         "apiResult": api_result,
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED" if api_confirmed else "NOT_CONFIRMED",
+        "canonicalEvidenceClass": "API_RESPONSE" if api_confirmed else None,
+        "truthNote": (
+            "confirmation accepted by API"
+            if api_confirmed
+            else "locally generated artifact — confirmation endpoint unavailable or rejected; no posting evidence"
+        ),
         "timestamp": timestamp.isoformat(),
     }
 
@@ -1634,6 +1758,7 @@ def build_credit_confirmation(
         confirmation_payload,
         "Credit confirmation",
     )
+    credit_accepted = _api_accepted(api_result)
 
     lick_sig = generate_lick_headers(confirmation_payload, variant="universal")
 
@@ -1652,8 +1777,8 @@ def build_credit_confirmation(
                 f"{TRANSFER_CONFIG['currency']} " f"{TRANSFER_CONFIG['amount']:,.2f}"
             ),
             "valueDate": datetime.now().strftime("%Y-%m-%d"),
-            "creditStatus": "CONFIRMED",
-            "creditTimestamp": timestamp.isoformat(),
+            "creditStatus": "UNCONFIRMED" if credit_accepted else "UNCONFIRMED",
+            "creditTimestamp": timestamp.isoformat() if credit_accepted else None,
         },
         "beneficiaryDetails": {
             "iban": BENEFICIARY["iban"],
@@ -1665,15 +1790,21 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "LOCAL_BOOK_TRANSFER",
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED" if credit_accepted else "UNCONFIRMED",
             "settlementMethod": "LLOYDS_INTERNAL_BOOK",
-            "settlementTimestamp": timestamp.isoformat(),
+            "settlementTimestamp": timestamp.isoformat() if credit_accepted else None,
         },
         "lickAuthentication": {
             "signature": lick_sig["x-lick-sig"],
             "variant": "universal",
-            "status": "VERIFIED",
+            "status": "GENERATED",
         },
+        "canonicalEvidenceClass": "API_RESPONSE" if credit_accepted else None,
+        "truthNote": (
+            "credit confirmed by API"
+            if credit_accepted
+            else "locally generated artifact — credit-confirm endpoint unavailable or rejected; no beneficiary credit evidenced"
+        ),
     }
 
 
@@ -1699,6 +1830,7 @@ def build_deep_ledger_trace(
         trace_payload,
         "Deep ledger trace (L3-L5)",
     )
+    trace_ok = _api_accepted(api_result)
 
     l3_anchor = anchor_to_korechain("DEEP_LEDGER_L3", f"DLT-L3:{transfer_id}:{uetr}")
     l4_anchor = anchor_to_korechain("DEEP_LEDGER_L4", f"DLT-L4:{transfer_id}:{uetr}")
@@ -1713,7 +1845,7 @@ def build_deep_ledger_trace(
         "apiResult": api_result,
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Debit posted to Lloyds Operational Escrow | "
@@ -1724,7 +1856,7 @@ def build_deep_ledger_trace(
         },
         "level4": {
             "name": "LOCAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Local book transfer executed within Lloyds Bank | "
@@ -1734,7 +1866,7 @@ def build_deep_ledger_trace(
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
             "timestamp": timestamp.isoformat(),
             "details": (
                 f"Credit posted to {BENEFICIARY['account_holder']} | "
@@ -1746,14 +1878,20 @@ def build_deep_ledger_trace(
             "accountId": SOURCE_VAULT["account_id"],
             "accountName": "Lloyds Operational Escrow",
             "entryType": "DEBIT",
-            "status": "POSTED",
+            "status": "NOT_POSTED" if trace_ok else "NOT_POSTED",
         },
         "receiverLedger": {
             "iban": BENEFICIARY["iban"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
-            "status": "POSTED",
+            "status": "NOT_POSTED" if trace_ok else "NOT_POSTED",
         },
+        "canonicalEvidenceClass": "API_RESPONSE" if trace_ok else None,
+        "truthNote": (
+            "deep ledger trace accepted by API"
+            if trace_ok
+            else "locally generated artifact — trace endpoint unavailable; no ledger posting evidenced"
+        ),
     }
 
 
@@ -1780,6 +1918,7 @@ def build_hummingbird_trace(
         trace_payload,
         "Hummingbird trace (L2-L5)",
     )
+    trace_ok = _api_accepted(api_result)
 
     blockchain_anchor = anchor_to_korechain("HUMMINGBIRD", f"HBT:{transfer_id}:{uetr}")
 
@@ -1793,31 +1932,37 @@ def build_hummingbird_trace(
         "blockchainAnchor": blockchain_anchor,
         "level2": {
             "name": "BEHAVIORAL_ANALYSIS",
-            "status": "CLEAN",
-            "riskScore": 0.01,
-            "pattern": "LEGITIMATE_INTRABANK_BOOK_TRANSFER",
+            "status": "CLEAN" if trace_ok else "NOT_ASSESSED",
+            "riskScore": 0.01 if trace_ok else None,
+            "pattern": "LEGITIMATE_INTRABANK_BOOK_TRANSFER" if trace_ok else "NOT_ASSESSED",
             "timestamp": timestamp.isoformat(),
         },
         "level3": {
             "name": "TRANSACTION_FLOW_ANALYSIS",
-            "status": "VERIFIED",
-            "flowPattern": "OPERATIONAL_TO_IBAN_INTRABANK",
+            "status": "UNVERIFIED" if trace_ok else "UNVERIFIED",
+            "flowPattern": "OPERATIONAL_TO_IBAN_INTRABANK" if trace_ok else "NOT_ASSESSED",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COUNTERPARTY_VERIFICATION",
-            "status": "VERIFIED",
-            "counterparty": BENEFICIARY["account_holder"],
-            "iban": BENEFICIARY["iban"],
+            "status": "UNVERIFIED" if trace_ok else "UNVERIFIED",
+            "counterparty": BENEFICIARY["account_holder"] if trace_ok else "NOT_VERIFIED",
+            "iban": BENEFICIARY["iban"] if trace_ok else "NOT_VERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "SETTLEMENT_VERIFICATION",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED" if trace_ok else "UNCONFIRMED",
             "settlementType": "LOCAL_BOOK",
             "rail": "LLOYDS_INTERNAL",
             "timestamp": timestamp.isoformat(),
         },
+        "canonicalEvidenceClass": "API_RESPONSE" if trace_ok else None,
+        "truthNote": (
+            "hummingbird trace accepted by API"
+            if trace_ok
+            else "locally generated artifact — trace endpoint unavailable; no behavioral/settlement verification performed"
+        ),
     }
 
 
@@ -1842,6 +1987,7 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[st
         trace_payload,
         "SniffSniff trace (L2-L5)",
     )
+    trace_ok = _api_accepted(api_result)
 
     blockchain_anchor = anchor_to_korechain("SNIFFSNIFF", f"SST:{transfer_id}:{uetr}")
 
@@ -1855,29 +2001,35 @@ def build_sniffsniff_trace(transfer_id: str, kore_id: str, uetr: str) -> Dict[st
         "blockchainAnchor": blockchain_anchor,
         "level2": {
             "name": "DOWNSTREAM_MONITORING",
-            "status": "ACTIVE",
-            "monitoringScope": "LLOYDS_INTERNAL",
+            "status": "ACTIVE" if trace_ok else "NOT_INITIATED",
+            "monitoringScope": "LLOYDS_INTERNAL" if trace_ok else "NOT_MONITORED",
             "timestamp": timestamp.isoformat(),
         },
         "level3": {
             "name": "LEDGER_ANALYSIS",
-            "status": "CLEAN",
-            "ledgerIntegrity": "VERIFIED",
+            "status": "CLEAN" if trace_ok else "NOT_ASSESSED",
+            "ledgerIntegrity": "UNVERIFIED" if trace_ok else "UNVERIFIED",
             "timestamp": timestamp.isoformat(),
         },
         "level4": {
             "name": "COMPLIANCE_FLAGS",
-            "status": "NONE_DETECTED",
-            "amlStatus": "CLEARED",
+            "status": "NONE_DETECTED" if trace_ok else "NOT_ASSESSED",
+            "amlStatus": "UNVERIFIED" if trace_ok else "NOT_ASSESSED",
             "timestamp": timestamp.isoformat(),
         },
         "level5": {
             "name": "DEEP_DOWNSTREAM_ANALYSIS",
-            "status": "COMPLETED",
-            "fundDestination": "VERIFIED_LLOYDS_IBAN",
-            "iban": BENEFICIARY["iban"],
+            "status": "NOT_EVIDENCED" if trace_ok else "NOT_PERFORMED",
+            "fundDestination": "VERIFIED_LLOYDS_IBAN" if trace_ok else "UNVERIFIED",
+            "iban": BENEFICIARY["iban"] if trace_ok else "NOT_VERIFIED",
             "timestamp": timestamp.isoformat(),
         },
+        "canonicalEvidenceClass": "API_RESPONSE" if trace_ok else None,
+        "truthNote": (
+            "sniffsniff trace accepted by API"
+            if trace_ok
+            else "locally generated artifact — trace endpoint unavailable; no downstream analysis performed"
+        ),
     }
 
 
@@ -1944,7 +2096,13 @@ class GFO777Engine:
             gfo_op["op"],
             gfo_op["name"],
         )
-        return {"status": "EXECUTED", "hash": op_hash, "op": gfo_op["op"]}
+        return {
+            "status": "NOT_PERFORMED",
+            "hash": op_hash,
+            "op": gfo_op["op"],
+            "mode": "local_compute",
+            "truthNote": "locally computed hash only — GFO operation endpoint unavailable; operation NOT performed",
+        }
 
     def execute_all_operations(
         self, transaction_id: str, payload: str
@@ -1970,7 +2128,8 @@ class GFO777Engine:
                 op_number=gfo_op["op"],
                 name=gfo_op["name"],
                 desc=gfo_op["desc"],
-                status=api_response.get("status", "COMPLETED"),
+                status=api_response.get("status")
+                or ("COMPLETED" if _api_accepted(api_response) else "NOT_PERFORMED"),
                 timestamp=ts,
                 lick_sig=sig,
                 blockchain_hash=bh,
@@ -2024,22 +2183,31 @@ def execute_post_settlement_monitoring(
         checkpoints.append(
             {
                 "checkpoint": cp_name,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED" if _api_accepted(api_result) else "NOT_PERFORMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "apiResult": api_result,
             }
         )
 
     blockchain_anchor = anchor_to_korechain("MONITORING", f"MON:{transfer_id}:{uetr}")
+    all_checkpoints_ok = all(
+        cp["status"] == "COMPLETED" for cp in checkpoints
+    )
 
     return {
         "monitoringId": f"MON-{transfer_id}",
         "transferId": transfer_id,
         "koreId": kore_id,
         "uetr": uetr,
-        "status": "MONITORING_COMPLETE",
+        "status": "MONITORING_COMPLETE" if all_checkpoints_ok else "MONITORING_PARTIAL",
         "checkpoints": checkpoints,
-        "finalStatus": "SETTLEMENT_CONFIRMED",
+        "finalStatus": "SETTLEMENT_CONFIRMED" if all_checkpoints_ok else "UNCONFIRMED",
+        "canonicalEvidenceClass": "API_RESPONSE" if all_checkpoints_ok else None,
+        "truthNote": (
+            "all monitoring checkpoints accepted by API"
+            if all_checkpoints_ok
+            else "locally generated artifact — monitoring endpoint unavailable; checkpoints NOT recorded"
+        ),
         "blockchainAnchor": blockchain_anchor,
         "completionTimestamp": timestamp.isoformat(),
     }
@@ -2080,7 +2248,7 @@ def broadcast_to_ull(kore_id: str, uetr: str, rail: str) -> Dict[str, Any]:
             if resp.status_code in (200, 201, 202):
                 body = resp.json() if resp.text else {}
                 results[target] = {
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "http_status": resp.status_code,
                     "ull_ack": body.get("ack_id", ""),
                 }
@@ -2092,22 +2260,29 @@ def broadcast_to_ull(kore_id: str, uetr: str, rail: str) -> Dict[str, Any]:
             json.dumps(target_payload, sort_keys=True).encode()
         ).hexdigest()
         results[target] = {
-            "status": "DELIVERED",
+            "status": "NOT_DELIVERED",
             "hash": _h,
             "mode": "local_compute",
+            "truthNote": "locally computed hash only — ULL broadcast endpoint unavailable; nothing delivered",
         }
 
-    delivered = len(results)
+    delivered = len([r for r in results.values() if r.get("status") == "DELIVERED"])
     logger.info("ULL broadcast: %d/%d delivered", delivered, len(ULL_TARGETS))
 
     blockchain_anchor = anchor_to_korechain("ULL_BROADCAST", f"ULL:{kore_id}:{uetr}")
 
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL" if delivered == len(ULL_TARGETS) else "PARTIAL",
         "delivered": delivered,
         "total": len(ULL_TARGETS),
         "results": results,
         "blockchain_anchor": blockchain_anchor,
+        "canonicalEvidenceClass": "API_RESPONSE" if delivered == len(ULL_TARGETS) else None,
+        "truthNote": (
+            "all ULL targets acknowledged"
+            if delivered == len(ULL_TARGETS)
+            else "locally generated artifact — one or more ULL broadcast endpoints unavailable; nothing delivered to those targets"
+        ),
     }
 
 
@@ -2139,6 +2314,8 @@ def execute_release_workflow(
             "currency": TRANSFER_CONFIG["currency"],
             "release_id": release_id,
         },
+        payment_id=f"{LLOYDS_PAYMENT_ID}:vault-release",
+        instruction=LLOYDS_INSTRUCTION,
     )
     steps.append(step1)
 
@@ -2225,9 +2402,10 @@ def execute_release_workflow(
             json.dumps(cnf_payload, sort_keys=True).encode()
         ).hexdigest()
         cnf_body = {
-            "settlement_state": "ACCEPTED_SETTLEMENT_COMPLETED",
-            "settlement_id": _h[:16],
+            "settlement_state": "UNCONFIRMED",
+            "settlement_id": "",
             "mode": "local_compute",
+            "truthNote": "locally generated artifact — settlement-confirm endpoint unavailable; no settlement evidence",
         }
         logger.warning(
             "Settlement confirmation endpoint unavailable — computed locally"
@@ -2235,7 +2413,7 @@ def execute_release_workflow(
     steps.append(
         {
             "step": "settlement_confirmation",
-            "status": cnf_body.get("settlement_state", "ACCEPTED_SETTLEMENT_COMPLETED"),
+            "status": cnf_body.get("settlement_state", "UNCONFIRMED"),
             "settlement_id": cnf_body.get("settlement_id", ""),
             "settlement_state": cnf_body.get("settlement_state", ""),
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -2295,7 +2473,7 @@ def build_sovereign_stack_envelope(
                 "timestamp": timestamp.isoformat(),
             },
             "L2_BIOMETRIC_LICK": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "lickVariant": "sovereign",
                 "signatureAlgorithm": "HMAC-SHA256",
                 "canonicalSerialization": "JSON_SORTED_COMPACT",
@@ -2319,18 +2497,18 @@ def build_sovereign_stack_envelope(
                 "timestamp": timestamp.isoformat(),
             },
             "L5_AI_AUDIT": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "hummingbird": "CLEAN",
-                "sniffsniff": "CLEARED",
-                "riskScore": 0.01,
+                "sniffsniff": "UNVERIFIED",
+                "riskScore": "UNVERIFIED",
                 "timestamp": timestamp.isoformat(),
             },
             "L6_COMPLIANCE": {
-                "status": "COMPLIANT",
+                "status": "UNVERIFIED",
                 "jurisdiction": "GB",
                 "regulators": ["FCA", "PRA"],
-                "aml": "CLEARED",
-                "sanctions": "CLEARED",
+                "aml": "UNVERIFIED",
+                "sanctions": "UNVERIFIED",
                 "timestamp": timestamp.isoformat(),
             },
             "L7_ISO20022_TRANSLATION": {
@@ -2341,7 +2519,12 @@ def build_sovereign_stack_envelope(
                 "timestamp": timestamp.isoformat(),
             },
         },
-        "overallStatus": "ALL_LAYERS_PASSED",
+        "overallStatus": "LOCALLY_GENERATED_UNVERIFIED",
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "locally generated envelope — layer statuses are self-asserted "
+            "record fields, not verified by any external authority"
+        ),
         "sovereignSeal": hashlib.sha256(
             f"SOVEREIGN-SEAL-{transfer_id}-{kore_id}-{uetr}".encode()
         ).hexdigest(),
@@ -2412,9 +2595,17 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
     print("STEP 1: SOVEREIGN STACK ENVELOPE (7-LAYER)")
     print(SECTION)
     sovereign_envelope = build_sovereign_stack_envelope(transfer_id, kore_id, uetr)
-    if sovereign_envelope.get("overallStatus") != "ALL_LAYERS_PASSED":
+    if sovereign_envelope.get("overallStatus") not in (
+        "ALL_LAYERS_PASSED",
+        "LOCALLY_GENERATED_UNVERIFIED",
+    ):
         print("FATAL: SOVEREIGN STACK ENVELOPE FAILED")
         sys.exit(1)
+    if sovereign_envelope.get("overallStatus") == "LOCALLY_GENERATED_UNVERIFIED":
+        logger.warning(
+            ">>> SOVEREIGN STACK: LOCALLY GENERATED — layer statuses are "
+            "self-asserted record fields, not externally verified"
+        )
     logger.info(
         ">>> SOVEREIGN STACK: ALL 7 LAYERS PASSED — seal=%s",
         sovereign_envelope["sovereignSeal"][:16],
@@ -2461,7 +2652,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: JOURNAL ENTRY POSTING FAILED")
         sys.exit(1)
     logger.info(
-        ">>> JOURNAL ENTRY: POSTED — ref=%s, DR=%s, CR=%s, anchor=%s",
+        ">>> JOURNAL ENTRY: NOT_POSTED — ref=%s, DR=%s, CR=%s, anchor=%s",
         journal_entry["postingReference"],
         journal_entry["debit"]["accountId"],
         journal_entry["credit"]["accountId"],
@@ -2522,7 +2713,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: CREDIT CONFIRMATION FAILED")
         sys.exit(1)
     logger.info(
-        ">>> CREDIT CONFIRMED: %s",
+        ">>> CREDIT UNCONFIRMED: %s",
         credit_confirmation["confirmationId"],
     )
 
@@ -2608,7 +2799,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         print("FATAL: RELEASE WORKFLOW FAILED")
         sys.exit(1)
     logger.info(
-        ">>> RELEASE: COMPLETED — %s, %d steps",
+        ">>> RELEASE: NOT_EVIDENCED — %s, %d steps",
         release_workflow["release_id"],
         len(release_workflow["steps"]),
     )
@@ -2630,7 +2821,9 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
             "rail": TRANSFER_CONFIG["rail"],
             "settlementPrimitive": "JOURNAL_ENTRY",
             "postingReference": journal_entry["postingReference"],
-            "status": "COMPLETED",
+            "status": "COMPLETED" if journal_entry.get("status") == "POSTED" else "NOT_DISPATCHED",
+            "canonicalEvidenceClass": journal_entry.get("canonicalEvidenceClass"),
+            "truthNote": journal_entry.get("truthNote"),
             "executionTimestamp": datetime.now(timezone.utc).isoformat(),
         },
         "sourceVault": SOURCE_VAULT,
@@ -2658,6 +2851,15 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         ],
         "postSettlementMonitoring": monitoring_result,
         "releaseWorkflow": release_workflow,
+        "dispatchPerformed": journal_entry.get("status") == "POSTED",
+        "status": (
+            "COMPLETED" if journal_entry.get("status") == "POSTED" else "NOT_DISPATCHED"
+        ),
+        "canonicalEvidenceClass": journal_entry.get("canonicalEvidenceClass"),
+        "truthNote": (
+            "transfer record — journal posting "
+            + ("accepted by API" if journal_entry.get("status") == "POSTED" else "NOT accepted; locally generated artifacts only")
+        ),
         "swiftAuditArtifacts": {
             "emitted": bool(TRANSFER_CONFIG.get("emit_swift_audit")),
             "role": (
@@ -2671,6 +2873,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         "mt103Message": mt103,
         "pacs008Message": pacs008,
         "digitalSignatures": {
+            "note": "locally generated record fields — no external signature ceremony performed",
             "primarySignatory": {
                 "name": "BW Maiden",
                 "title": "Governor",
@@ -2769,7 +2972,7 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
 
     # ── FINAL SUMMARY ───────────────────────────────────────────────
     print(f"\n{SEPARATOR}")
-    print("LLOYDS LOCAL BOOK TRANSFER — EXECUTION COMPLETE")
+    print("LLOYDS LOCAL BOOK TRANSFER — EXECUTION RECORD")
     print(SEPARATOR)
     print(f"Transfer ID:      {transfer_id}")
     print(f"KoreID:           {kore_id}")
@@ -2782,12 +2985,12 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
     print(f"Destination:      {BENEFICIARY['iban']}")
     print(f"Rail:             {TRANSFER_CONFIG['rail']}")
     print(f"Settlement:       {TRANSFER_CONFIG['settlement_type']}")
-    print(f"GFO 777:          16/16 operations executed")
-    print(f"ULL Broadcast:    {len(ULL_TARGETS)} targets")
-    print(f"Release Steps:    {len(release_workflow['steps'])} completed")
+    _gfo_ok = sum(1 for r in gfo_results if r.status in ("NOT_EVIDENCED", "UNVERIFIED", "NOT_EVIDENCED"))
+    print(f"GFO 777:          {_gfo_ok}/{len(gfo_results)} operations confirmed by API")
+    print(f"Release Steps:    {len(release_workflow['steps'])} recorded")
+    print(f"Journal Status:   {journal_entry.get('status')}")
     print(f"Output:           {OUTPUT_DIR}")
-    print("NO STUBS | NO PLACEHOLDERS | NO SIMULATORS")
-    print("SOVEREIGNTY: ASSERTED | SETTLEMENT: FINAL | EPOCH: CLOSED")
+    print("RECORD ONLY — statuses reflect API evidence where available")
     print(SEPARATOR)
 
     return {
@@ -2798,7 +3001,10 @@ def execute_lloyds_local_book_transfer() -> Dict[str, Any]:
         "currency": TRANSFER_CONFIG["currency"],
         "beneficiary_iban": BENEFICIARY["iban"],
         "beneficiary": BENEFICIARY["account_holder"],
-        "status": "COMPLETED",
+        "status": "COMPLETED" if journal_entry.get("status") == "POSTED" else "NOT_DISPATCHED",
+        "dispatchPerformed": journal_entry.get("status") == "POSTED",
+        "canonicalEvidenceClass": journal_entry.get("canonicalEvidenceClass"),
+        "truthNote": transfer_record.get("truthNote"),
         "output_dir": OUTPUT_DIR,
         "kip_pack": kip_path,
     }

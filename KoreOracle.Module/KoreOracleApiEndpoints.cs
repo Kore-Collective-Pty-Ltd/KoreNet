@@ -1,6 +1,7 @@
 using System.Data.Common;
 using System.Security.Cryptography;
 using System.Text;
+using Common.Fabric.Finality;
 using KoreOracle.Module.Services;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
@@ -23,6 +24,7 @@ public static class KoreOracleApiEndpoints
         group.MapGet("/chain/{network}/{dataType}", GetBlockchainDataAsync);
         group.MapGet("/integrity/verify", VerifyIntegrityAsync);
         group.MapGet("/provenance/{dataId}", GetProvenanceAsync);
+        group.MapGet("/payment-finality/{paymentId}", GetPaymentFinalityAsync);
         group.RequireAuthorization("KoreOracle.Read");
 
         return group;
@@ -37,7 +39,7 @@ public static class KoreOracleApiEndpoints
         {
             assetPair,
             samples = (await provider.GetPriceSamplesAsync(assetPair, cancellationToken))
-                .Select(sample => new { price = sample.Price, timestamp = sample.Timestamp, source = sample.Source })
+                .Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
         }));
 
     private static async Task<IResult> GetHistoricalPriceAsync(
@@ -67,14 +69,10 @@ public static class KoreOracleApiEndpoints
             var feeds = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
             foreach (var assetPair in pair.Distinct(StringComparer.OrdinalIgnoreCase))
             {
-                var sourceFeeds = await provider.GetPriceSourceFeedsAsync(assetPair, cancellationToken);
+                var samples = await provider.GetPriceSamplesAsync(assetPair, cancellationToken);
                 feeds[assetPair] = new
                 {
-                    sources = sourceFeeds.Select(feed => new
-                    {
-                        source = feed.Source,
-                        samples = feed.Samples.Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
-                    })
+                    samples = samples.Select(sample => new { price = sample.Price, timestamp = sample.Timestamp })
                 };
             }
             return Results.Ok(new { feeds });
@@ -332,5 +330,25 @@ public static class KoreOracleApiEndpoints
     {
         var supplied = context.Request.Headers["x-correlation-id"].FirstOrDefault();
         return string.IsNullOrWhiteSpace(supplied) ? context.TraceIdentifier : supplied;
+    }
+
+    /// <summary>
+    /// Evidence assessment for a payment, read from PCF's Payment Finality Vector.
+    /// KoreOracle does not compute finality; it reports PCF's verdict and says
+    /// INSUFFICIENT_VERIFICATION whenever the vector is not FINAL or unavailable.
+    /// </summary>
+    private static async Task<IResult> GetPaymentFinalityAsync(
+        string paymentId,
+        IPaymentFinalityVectorClient finality,
+        CancellationToken cancellationToken)
+    {
+        var lookup = await finality.GetAsync(paymentId, cancellationToken);
+        if (lookup.Vector is null)
+            return Results.Json(new { paymentId, assessment = "INSUFFICIENT_VERIFICATION", reason = lookup.Unavailable }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        var v = lookup.Vector;
+        var assessment = PaymentFinalityPolicy.IsFinal(v)
+            ? "VERIFIED_FINAL"
+            : v.FinalityState is "DISPUTED" or "REFUTED" ? v.FinalityState : "INSUFFICIENT_VERIFICATION";
+        return Results.Ok(new { paymentId, assessment, source = "payment-confirmation-fabric", vector = v });
     }
 }

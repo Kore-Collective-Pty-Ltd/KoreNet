@@ -8,7 +8,7 @@ coreNodesPerRegionByTier:
   tier1: 3
   tier2: 2
   tier3: 1
-totalCoreNodes: 477
+totalCoreNodes: 480
 regions:
 - region: eastus2
   cluster: akskoreneet-eastus2
@@ -131,7 +131,8 @@ regions:
     apechain: 1
     story_protocol: 1
     sonic: 1
-  regionTotal: 159
+    amitis: 1
+  regionTotal: 160
 - region: japaneast
   cluster: akskoreneet-japaneast
   resourceGroup: korenetprod
@@ -253,7 +254,8 @@ regions:
     apechain: 1
     story_protocol: 1
     sonic: 1
-  regionTotal: 159
+    amitis: 1
+  regionTotal: 160
 - region: australiaeast
   cluster: akskoreneet-australiaeast
   resourceGroup: korenetprod
@@ -375,6 +377,7 @@ regions:
     apechain: 1
     story_protocol: 1
     sonic: 1
+    amitis: 1
   dedicatedPool:
     name: uvcore
     vmSize: Standard_D4s_v5
@@ -382,4 +385,4 @@ regions:
     mode: User
     taint: korenet.cloud/workload=universal-core:NoSchedule
     label: korenet.cloud/workload=universal-core
-  regionTotal: 159
+  regionTotal: 160

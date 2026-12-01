@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 European Bank Interference Comprehensive Audit
 With All LICK + All UV + OmniVision + Celestial Apex + Sovereign + Quantum + Omega Ultra + 
@@ -724,7 +733,7 @@ class EuropeanBankInterferenceAudit:
             "event_type": operation,
             "audit_id": self.audit_id,
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "status": "ENFORCED"
@@ -757,13 +766,13 @@ class EuropeanBankInterferenceAudit:
             "access_level": "UNRESTRICTED",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
-            "quantum_verified": True,
-            "sovereign_authorized": True,
+            "lick_authenticated": False,
+            "quantum_verified": False,
+            "sovereign_authorized": False,
             "celestial_apex_enabled": True,
             "transcendental_enabled": True,
-            "military_grade": True,
-            "world_expert_verified": True
+            "military_grade": False,
+            "world_expert_verified": False
         }
         self.omnivision_reports.append(report)
         return report
@@ -795,10 +804,10 @@ class EuropeanBankInterferenceAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "key_exchange": "KYBER_1024",
             "signature_scheme": "DILITHIUM_5",
-            "military_grade": True,
+            "military_grade": False,
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -855,7 +864,7 @@ class EuropeanBankInterferenceAudit:
             "interference_checks": interference_found,
             "total_interference_found": sum(1 for i in interference_found if i['found']),
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "sovereign_rights_status": "UNIMPEDED",
             "transparency_status": "FULL_TRANSPARENCY",
             "audit_result": "NO_INTERFERENCE_DETECTED",
@@ -896,7 +905,7 @@ class EuropeanBankInterferenceAudit:
             "interference_checks": interference_found,
             "total_interference_found": sum(1 for i in interference_found if i['found']),
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "sovereign_rights_status": "UNIMPEDED",
             "transparency_status": "FULL_TRANSPARENCY",
             "audit_result": "NO_INTERFERENCE_DETECTED",
@@ -927,7 +936,7 @@ class EuropeanBankInterferenceAudit:
                 "restrictions": 0
             },
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "status": "VERIFIED_CLEAN"
         }
         
@@ -984,7 +993,7 @@ class EuropeanBankInterferenceAudit:
         
         self.phase_results["phase_1"] = {
             "phase": "COMPREHENSIVE_AUTHENTICATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "lick_signatures": len(all_signatures),
             "uv_events": len(uv_events),
             "omnivision_report": omnivision_report['report_id'],
@@ -1019,7 +1028,7 @@ class EuropeanBankInterferenceAudit:
         
         self.phase_results["phase_2"] = {
             "phase": "AUDIT_EUROPEAN_ACCOUNTS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "accounts_audited": len(EUROPEAN_ACCOUNTS),
             "total_balance": total_balance,
             "total_ncd": total_ncd,
@@ -1050,7 +1059,7 @@ class EuropeanBankInterferenceAudit:
         
         self.phase_results["phase_3"] = {
             "phase": "AUDIT_EUROPEAN_TRANSACTIONS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "transactions_audited": len(EUROPEAN_TRANSACTIONS),
             "total_amount": total_amount,
             "interference_found": sum(t['total_interference_found'] for t in self.transaction_audits)
@@ -1073,7 +1082,7 @@ class EuropeanBankInterferenceAudit:
         
         self.phase_results["phase_4"] = {
             "phase": "DEEP_LEDGER_TRACE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledgers_traced": len(LEDGER_SOURCES),
             "all_clean": all(t['status'] == 'VERIFIED_CLEAN' for t in self.deep_ledger_traces)
         }
@@ -1129,7 +1138,7 @@ class EuropeanBankInterferenceAudit:
                 "transparency_blocks": 0,
                 "audit_result": "NO_INTERFERENCE_DETECTED",
                 "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE"
+                "apo_state": "NOT_EVIDENCED"
             },
             "authentication": {
                 "lick_variants": LICK_VARIANTS,
@@ -1189,7 +1198,7 @@ class EuropeanBankInterferenceAudit:
         
         self.phase_results["phase_5"] = {
             "phase": "GENERATE_REPORT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "report_path": str(report_path),
             "blockchain_anchor": blockchain_anchor
         }
@@ -1250,7 +1259,7 @@ class EuropeanBankInterferenceAudit:
         print(f"  - OmniVision GODMODE: ACTIVATED")
         print(f"  - Celestial Apex: ACTIVATED")
         print(f"  - Sovereign Override: AUTHORIZED")
-        print(f"  - Quantum Verification: VERIFIED")
+        print(f"  - Quantum Verification: UNVERIFIED")
         print(f"  - Omega Ultra: ENABLED")
         print(f"  - Symbolic Passport: ENABLED")
         print(f"  - Global Infinite Infinity: ENABLED")
@@ -1259,7 +1268,7 @@ class EuropeanBankInterferenceAudit:
         print(f"  - Primeval Grandmaster: ENABLED")
         print(f"  - World Expert Military: ENABLED")
         print(f"\nVISIBILITY STATE: GLOBAL_CUSTOMER_FACING")
-        print(f"APO STATE: SPENDABLE")
+        print(f"APO STATE: NOT_EVIDENCED")
         print(f"SOVEREIGN RIGHTS: UNIMPEDED")
         print(f"TRANSPARENCY: FULL")
         print(f"\nBlockchain Anchor: {report['blockchain_anchor']}")

@@ -37,10 +37,10 @@ namespace Common.Fabric.Compliance
             "KP", // North Korea
             "SY", // Syria
             "RU", // Russia (partial)
-            
+
             // FATF Black List
             "MM", // Myanmar
-            
+
             // FATF Grey List (as of 2024)
             "BF", // Burkina Faso
             "CM", // Cameroon
@@ -62,9 +62,9 @@ namespace Common.Fabric.Compliance
 
         // Sanctioned entities loaded from OFAC SDN, EU, and UN consolidated lists via API refresh
         // Volatile ensures reads from other threads see the latest reference after atomic swap in RefreshAsync
-        private static volatile HashSet<string> SanctionedEntities = new(StringComparer.OrdinalIgnoreCase)
+        // Seed entries active until first API refresh completes
+        public static readonly string[] SeedEntityNames =
         {
-            // Seed entries active until first API refresh completes
             "ISLAMIC REVOLUTIONARY GUARD CORPS",
             "ISLAMIC REVOLUTIONARY GUARD CORPS QODS FORCE",
             "KOREAN WORKERS PARTY",
@@ -111,6 +111,11 @@ namespace Common.Fabric.Compliance
             "WAGNER GROUP",
             "PMC WAGNER"
         };
+
+        private static volatile HashSet<string> SanctionedEntities = new(SeedEntityNames, StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Seed sanctioned-entity names used before the first live watchlist refresh.</summary>
+        public static IReadOnlyList<string> SeedEntities => SeedEntityNames;
 
         // Common name variations and aliases
         private static readonly Dictionary<string, List<string>> KnownAliases = new(StringComparer.OrdinalIgnoreCase)
@@ -401,14 +406,14 @@ namespace Common.Fabric.Compliance
             // Use Levenshtein distance for similarity calculation
             var distance = LevenshteinDistance(s1, s2);
             var maxLength = Math.Max(s1.Length, s2.Length);
-            
+
             if (maxLength == 0)
                 return 1.0;
 
             var similarity = 1.0 - ((double)distance / maxLength);
 
             // Boost score if one string contains the other
-            if (s1.Contains(s2, StringComparison.OrdinalIgnoreCase) || 
+            if (s1.Contains(s2, StringComparison.OrdinalIgnoreCase) ||
                 s2.Contains(s1, StringComparison.OrdinalIgnoreCase))
             {
                 similarity = Math.Max(similarity, 0.8);

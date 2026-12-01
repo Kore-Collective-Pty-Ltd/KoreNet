@@ -1,5 +1,5 @@
 runbookId: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
-version: "1.1.0"
+version: "1.2.0"
 status: ACTIVE
 title: All Onboarded Account Unification Orchestrator
 risk: MEDIUM
@@ -12,7 +12,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   failClosed: true
 scope:
   authoritativeAccountTable: public.linked_bank_accounts

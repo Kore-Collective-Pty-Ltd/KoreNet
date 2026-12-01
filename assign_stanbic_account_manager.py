@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Stanbic Bank Account Manager Assignment and Bank Integration
 ============================================================
@@ -104,7 +110,7 @@ def get_lick_key() -> str:
         return jwt_secret
 
     # Default key for development
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def get_auth_headers(payload: Dict[str, Any] = None) -> Dict[str, str]:
@@ -453,7 +459,7 @@ class StanbicBankIntegration:
             print(f"  {target}: BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "targets": ull_targets,
             "results": broadcast_results,
             "timestamp": get_timestamp(),

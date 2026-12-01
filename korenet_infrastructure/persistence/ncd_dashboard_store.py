@@ -23,11 +23,11 @@ import json
 import os
 from typing import Any
 
+from korenet_infrastructure.persistence import ncd_event_outbox
 from korenet_infrastructure.persistence.sync_ledger_schema import (
     pyodbc_connect,
     resolve_sql_connection_string,
 )
-from korenet_infrastructure.persistence import ncd_event_outbox
 
 # Single shared dashboard database (NCD + CRM). Override via env; defaults to the
 # database CRM already runs on so the two dashboards converge on one DB.
@@ -197,7 +197,9 @@ def save_registry(instruments: list[dict]) -> None:
     longer in the list is deleted, all within one transaction.
     """
     if ncd_event_outbox.enabled():
-        raise RuntimeError("Bulk registry replacement is unsupported with the NCD outbox enabled")
+        raise RuntimeError(
+            "Bulk registry replacement is unsupported with the NCD outbox enabled"
+        )
     conn = _connect()
     try:
         with conn, conn.cursor() as cur:
@@ -364,9 +366,11 @@ def list_instrument_revisions(ncd_id: str, *, limit: int = 100) -> list[dict]:
                     "revision_id": row[0],
                     "operation": row[1],
                     "actor": row[2],
-                    "recorded_at": row[3].isoformat()
-                    if hasattr(row[3], "isoformat")
-                    else str(row[3]),
+                    "recorded_at": (
+                        row[3].isoformat()
+                        if hasattr(row[3], "isoformat")
+                        else str(row[3])
+                    ),
                     "instrument": _json_doc(row[4]),
                 }
                 for row in cur.fetchall()
@@ -394,9 +398,9 @@ def get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
                 "revision_id": row[0],
                 "operation": row[1],
                 "actor": row[2],
-                "recorded_at": row[3].isoformat()
-                if hasattr(row[3], "isoformat")
-                else str(row[3]),
+                "recorded_at": (
+                    row[3].isoformat() if hasattr(row[3], "isoformat") else str(row[3])
+                ),
                 "instrument": _json_doc(row[4]),
             }
     finally:
@@ -587,10 +591,14 @@ def _sql_dispatch(function):
     def dispatch(*args, **kwargs):
         if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
             from ncd_sql_store import from_env
+
             return getattr(from_env(), function.__name__)(*args, **kwargs)
         if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
-            raise RuntimeError("NCD requires MSSQL persistence; legacy stores are test-only")
+            raise RuntimeError(
+                "NCD requires MSSQL persistence; legacy stores are test-only"
+            )
         return function(*args, **kwargs)
+
     return dispatch
 
 
@@ -599,3 +607,9 @@ save_registry = _sql_dispatch(save_registry)
 update_instrument = _sql_dispatch(update_instrument)
 insert_instrument = _sql_dispatch(insert_instrument)
 delete_instrument = _sql_dispatch(delete_instrument)
+list_instrument_revisions = _sql_dispatch(list_instrument_revisions)
+get_instrument_revision = _sql_dispatch(get_instrument_revision)
+load_global_isin_registry = _sql_dispatch(load_global_isin_registry)
+save_global_isin_registry = _sql_dispatch(save_global_isin_registry)
+append_audit = _sql_dispatch(append_audit)
+iter_audit = _sql_dispatch(iter_audit)

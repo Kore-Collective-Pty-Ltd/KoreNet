@@ -1,0 +1,308 @@
+{
+ "VZ-PROP-9a490fd3b5544d3c812c0f27": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-9a490fd3b5544d3c812c0f27",
+   "uetr": "ad960391-4861-42a3-9d34-40baa3ee719d",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-9a490fd3b5544d3c812c0f27",
+    "uetr": "ad960391-4861-42a3-9d34-40baa3ee719d",
+    "amount": "9500000.00",
+    "currency": "USD",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-9a490fd3b5544d3c812c0f27",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:51.3185127+00:00"
+  },
+  "error": null
+ },
+ "VZ-PROP-8550ad4344b94f10a2add623": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-8550ad4344b94f10a2add623",
+   "uetr": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-8550ad4344b94f10a2add623",
+    "uetr": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+    "amount": "7777777.77",
+    "currency": "USD",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-8550ad4344b94f10a2add623",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:51.6342508+00:00"
+  },
+  "error": null
+ },
+ "VZ-PROP-c4652b29b6a846e4b1687ae5": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-c4652b29b6a846e4b1687ae5",
+   "uetr": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-c4652b29b6a846e4b1687ae5",
+    "uetr": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+    "amount": "7777777.77",
+    "currency": "ZAR",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-c4652b29b6a846e4b1687ae5",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:51.9136916+00:00"
+  },
+  "error": null
+ },
+ "VZ-PROP-5c01111bcd6b4d2b87d0ff1b": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-5c01111bcd6b4d2b87d0ff1b",
+   "uetr": "ed07cfee-40c9-49ff-8409-cd773a0db64f",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-5c01111bcd6b4d2b87d0ff1b",
+    "uetr": "ed07cfee-40c9-49ff-8409-cd773a0db64f",
+    "amount": "7777777.77",
+    "currency": "ZAR",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-5c01111bcd6b4d2b87d0ff1b",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:52.197971+00:00"
+  },
+  "error": null
+ },
+ "VZ-PROP-87854b0d46e84857b02c29ca": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-87854b0d46e84857b02c29ca",
+   "uetr": "1f340df2-afaf-4d0a-bd2e-fa16f448f73f",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-87854b0d46e84857b02c29ca",
+    "uetr": "1f340df2-afaf-4d0a-bd2e-fa16f448f73f",
+    "amount": "7777777.77",
+    "currency": "ZAR",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-87854b0d46e84857b02c29ca",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:52.4866843+00:00"
+  },
+  "error": null
+ },
+ "VZ-PROP-f4b559ffa8b54e2fb8d42338": {
+  "httpStatus": 202,
+  "body": {
+   "success": true,
+   "transferId": "VZ-PROP-f4b559ffa8b54e2fb8d42338",
+   "uetr": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+   "authorizationStatus": "AUTHORIZED_PENDING_RUNBOOK",
+   "authorizedBy": [
+    "VectorZulu JWT",
+    "tenant claim",
+    "canonical LICK"
+   ],
+   "executionEnabled": false,
+   "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookRegistered": true,
+   "runbookMode": "VERIFICATION_ONLY",
+   "directExecutionSupported": false,
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+   "runbookParameters": {
+    "transferId": "VZ-PROP-f4b559ffa8b54e2fb8d42338",
+    "uetr": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+    "amount": "7777777.77",
+    "currency": "ZAR",
+    "expectedStatus": "PENDING_APPROVAL",
+    "expectedMovementStatus": "PENDING_APPROVAL",
+    "executionIntentObject": {
+     "runbookId": "RB-VECTOR-ZULU-PROPOSAL-EXECUTE-V1",
+     "transferId": "VZ-PROP-f4b559ffa8b54e2fb8d42338",
+     "requestedAction": "VERIFY_PROPOSAL_AND_INSTRUCTIONS",
+     "verificationOnly": true
+    }
+   },
+   "requiredExecutionGates": [
+    "registered verification-only proposal preflight",
+    "context-bound verification-only execution intent",
+    "RS256 approval envelope",
+    "exact confirmation phrase",
+    "PNR state Armed",
+    "kill-switch clear",
+    "complete beneficiary and rail instruction",
+    "separately registered rail-specific execution adapter"
+   ],
+   "missingExecutionParameters": [
+    "beneficiaryInstruction",
+    "railInstruction"
+   ],
+   "nextAction": "Submit a fresh RS256 approval envelope bound to complete beneficiary and rail instructions. This registered runbook verifies only; movement remains blocked pending a separate rail-specific adapter.",
+   "timestampUtc": "2026-11-09T23:21:52.7716604+00:00"
+  },
+  "error": null
+ }
+}

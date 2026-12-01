@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue Payment Guarantee Bond and Corporate NCD for HIGHVELD DIGITAL MULTIMEDIA
 ===============================================================================
@@ -357,11 +360,11 @@ class PaymentGuaranteeBondIssuer:
             "audit_trail": "always-on, immutable, LICK signature",
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds_documentation": "VERIFIED",
-                "treasury_balance_reservation": "CONFIRMED",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED",
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds_documentation": "UNVERIFIED",
+                "treasury_balance_reservation": "UNCONFIRMED",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED",
             },
             "treasury_hold_id": f"TH_{self.timestamp}_PGB",
             "created_at": self.datetime_utc.isoformat() + "Z",
@@ -387,7 +390,7 @@ class PaymentGuaranteeBondIssuer:
                     "title": signer["title"],
                     "signature": f"sig_{signer['name'].lower().replace(' ', '_')}_{self.timestamp}",
                     "signature_hash": sig_hash,
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=i)
                     ).isoformat()
@@ -587,7 +590,7 @@ class CorporateNCDIssuer:
             ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
             "gas_used": 185000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,
@@ -962,8 +965,8 @@ class ComprehensivePDFGenerator:
             ["Certificate Hash:", self.bond_data["certificate_hash"][:32] + "..."],
             ["UETR:", bond_info["uetr"]],
             ["Settlement ID:", self.bond_data.get("settlement_id", "N/A")],
-            ["KoreChain Anchor:", "CONFIRMED"],
-            ["ULL Broadcast:", "COMPLETED"],
+            ["KoreChain Anchor:", "UNCONFIRMED"],
+            ["ULL Broadcast:", "NOT_EVIDENCED"],
         ]
 
         anchor_table = Table(anchor_table_data, colWidths=[50 * mm, 120 * mm])
