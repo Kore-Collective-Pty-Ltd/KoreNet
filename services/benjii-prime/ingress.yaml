@@ -45,6 +45,7 @@ spec:
     - hosts:
         - benjii-prime.korenet.cloud
         - benjiiprime.korenet.cloud
+        - benjiimirror.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   rules:
     - host: benjii-prime.korenet.cloud
@@ -102,4 +103,6 @@ spec:
             pathType: Exact
             backend: *benjiiPrime
     - host: benjiiprime.korenet.cloud
+      http: *benjiiPrimeRoutes
+    - host: benjiimirror.korenet.cloud
       http: *benjiiPrimeRoutes

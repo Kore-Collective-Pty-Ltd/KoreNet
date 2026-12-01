@@ -19,6 +19,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       
       - name: Azure Login
         uses: azure/login@v2
@@ -58,7 +63,7 @@ jobs:
           
           # Install PostgreSQL client
           sudo apt-get update
-          sudo apt-get install -y redis-tools jq
+          sudo apt-get install -y postgresql-client redis-tools jq
       
       - name: Configure AKS access
         run: |
@@ -85,7 +90,7 @@ jobs:
           PAYLOCKX_API_KEY: ${{ secrets.PAYLOCKX_API_KEY }}
           RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-          KORENET_SQL_CONNECTION_STRING: ${{ secrets.KORENET_SQL_CONNECTION_STRING }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
         run: |
           chmod +x ./Infrastructure/helm/fullfix.sh
           ./Infrastructure/helm/fullfix.sh

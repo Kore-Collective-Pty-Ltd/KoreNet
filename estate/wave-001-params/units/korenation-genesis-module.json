@@ -2,7 +2,7 @@
   "name": "KoreNation.Genesis.Module",
   "kind": "module",
   "registerPath": "KoreNation.Genesis.Module",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/korenation",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/korenation",
   "hasK8s": true,
   "manifestSha256": "c0329997ac6c5a27fc57987c7e8f393ec8a9d369d318033c176dac00a2244584",
   "imageRef": ["korenetsacr.azurecr.io/korenation-module:77.7.7"],

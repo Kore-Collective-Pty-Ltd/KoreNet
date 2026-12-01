@@ -14,17 +14,20 @@ from __future__ import annotations
 
 import json
 import os
-import sys as _sqle_sys
 import pathlib as _sqle_plib
+import sys as _sqle_sys
 from datetime import datetime, timezone
 from typing import Any
 
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 RUNBOOK_ID = "RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"

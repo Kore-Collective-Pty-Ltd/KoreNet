@@ -32,7 +32,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Carlos Rodriguez",
         "bank_officer": "Elena Martinez",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "SANT-TREASURY-USD-RESERVE",
@@ -50,7 +50,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Carlos Rodriguez",
         "bank_officer": "Elena Martinez",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "SANT-TREASURY-GBP-RESERVE",
@@ -68,7 +68,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Carlos Rodriguez",
         "bank_officer": "Elena Martinez",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -89,7 +89,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Carlos Rodriguez",
         "bank_officer": "Elena Martinez",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

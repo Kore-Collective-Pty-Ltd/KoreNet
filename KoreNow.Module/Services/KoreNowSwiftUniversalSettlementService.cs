@@ -160,8 +160,27 @@ namespace KoreNow.Module.Services
                 StartTime = startTime
             };
 
+            string? truthExecutionId = null;
+            var truthInstructionHash = string.Empty;
             try
             {
+                // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+                // dedupe before the settlement pipeline runs. Fail closed.
+                truthInstructionHash = KoreNowTruthGuards.InstructionHash(request);
+                var truthPaymentKey = string.IsNullOrWhiteSpace(request.UETR)
+                    ? $"KORENOW-{truthInstructionHash[..16]}"
+                    : request.UETR!;
+                var truthGate = await KoreNowTruthGuards.GateAsync(
+                    truthPaymentKey, truthInstructionHash, request.Amount, request.Currency, ct);
+                if (!truthGate.Granted)
+                {
+                    result.Success = false;
+                    result.ErrorMessage = $"Settlement-truth gate denied submission: {truthGate.Detail}";
+                    result.EndTime = DateTime.UtcNow;
+                    return result;
+                }
+                truthExecutionId = truthGate.ExecutionId;
+
                 // Phase 1: Pre-settlement validation with parallel 15 concurrency
                 var validationTasks = new List<Task<(string Phase, bool Success)>>
                 {
@@ -226,13 +245,34 @@ namespace KoreNow.Module.Services
                 }
 
                 result.Success = genesisResult.Success;
-                result.SettlementId = $"SWIFT-{koreId}";
-                result.TransactionHash = GenerateTransactionHash(koreId);
-                result.UETR = request.UETR ?? Guid.NewGuid().ToString();
-                result.SettledAmount = request.Amount;
-                result.SettledCurrency = request.Currency;
-                result.SettledAt = DateTime.UtcNow;
-                result.QuantumSignature = GenerateQuantumSignature(koreId);
+                if (genesisResult.Success)
+                {
+                    // TRUTH-ADOPT: orchestration acceptance is a TransportAck
+                    // evidence fact only — ledger sync and the blockchain
+                    // anchor are downstream legs of the same submission.
+                    // Beneficiary credit is never minted on this path, so the
+                    // result reports submission truthfully.
+                    await KoreNowTruthGuards.RecordTransportAckAsync(
+                        truthPaymentKey,
+                        request.Amount, request.Currency, truthInstructionHash, koreId, ct);
+                    await KoreNowTruthGuards.CompleteAsync(truthExecutionId, truthInstructionHash, ct);
+
+                    result.SettlementId = $"SWIFT-{koreId}";
+                    result.TransactionHash = GenerateTransactionHash(koreId);
+                    result.UETR = request.UETR ?? Guid.NewGuid().ToString();
+                    result.SettledAmount = request.Amount;
+                    result.SettledCurrency = request.Currency;
+                    result.SettledAt = DateTime.UtcNow;
+                    result.QuantumSignature = GenerateQuantumSignature(koreId);
+                }
+                else
+                {
+                    // TRUTH-ADOPT: no settlement fields may be stamped on a
+                    // failed orchestration — previously SettledAt/SettledAmount
+                    // were written unconditionally.
+                    await KoreNowTruthGuards.MarkFailedAsync(truthExecutionId, ct);
+                    result.ErrorMessage = $"Settlement orchestration failed: {genesisResult.Message}";
+                }
                 result.EndTime = DateTime.UtcNow;
 
                 await _auditTrail.LogAsync("KoreNow.SwiftSettlement.Completed", new
@@ -253,6 +293,12 @@ namespace KoreNow.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "[{KoreId}] KoreNow SWIFT settlement failed", koreId);
+                // TRUTH-ADOPT: ambiguous pipeline outcome — mark indeterminate so
+                // re-submission stays blocked until resolved with evidence.
+                if (truthExecutionId is not null)
+                {
+                    await KoreNowTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(truthExecutionId, ct);
+                }
                 throw;
             }
         }

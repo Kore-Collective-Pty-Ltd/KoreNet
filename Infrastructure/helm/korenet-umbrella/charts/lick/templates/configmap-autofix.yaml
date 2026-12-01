@@ -1,4 +1,4 @@
-{{- if .Values.autoRecovery.enabled }}
+{{- if (.Values.autoRecovery | default dict).enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -68,8 +68,8 @@ data:
     # Apply deployment patch
     kubectl patch deployment {{ include "lick.fullname" . }} -n {{ .Release.Namespace }} --type='json' -p='[
       {"op":"add","path":"/spec/template/spec/containers/0/args","value":["--enable-reflection","--enable-health"]},
-      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
-      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/livenessProbe","value":{"httpGet":{"path":"/health/live","port":8080},"initialDelaySeconds":10,"periodSeconds":5}},
+      {"op":"add","path":"/spec/template/spec/containers/0/readinessProbe","value":{"httpGet":{"path":"/health/ready","port":8080},"initialDelaySeconds":5,"periodSeconds":5}},
       {"op":"add","path":"/spec/template/spec/containers/0/lifecycle","value":{"preStop":{"exec":{"command":["/bin/sleep","5"]}}}}
     ]' 2>&1 | tee -a "${LOG_FILE}"
     
@@ -80,38 +80,48 @@ data:
         log "WARN" "Deployment patch failed or already applied (exit code: ${PATCH_RESULT})"
     fi
     
-    # === OPERATION 2: Azure SQL Queue & Settlement Rebuild ===
-    log "INFO" "Operation 2: Requeueing failed transactions in KoreNetProd..."
-    
-    SQL_HOST="${SQL_HOST:-korenet-sql-san-prod.database.windows.net}"
-    SQL_DB="${SQL_DB:-KoreNetProd}"
-    SQLCMD_BIN="${SQLCMD_BIN:-sqlcmd}"
-    
+    # === OPERATION 2: Azure SQL (KoreNetProd) Queue & Settlement Rebuild ===
+    # Postgres is retired; Azure SQL via ConnectionStrings__FabricSqlDb is the
+    # only persistence target. Parse the ADO.NET-style connstring for sqlcmd.
+    FABRIC_CS="${ConnectionStrings__FabricSqlDb:-${ConnectionStrings__FabricDb:-${DATABASE_CONNECTION_STRING:-}}}"
+    SQL_SERVER=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*[Ss]erver=\([^;]*\).*/\1/p' | sed 's/^tcp://')
+    SQL_DB=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(Database\|Initial Catalog\)=\([^;]*\).*/\2/p')
+    SQL_USER=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(User ID\|User Id\|UID\)=\([^;]*\).*/\2/p')
+    SQL_PASS=$(printf '%s' "${FABRIC_CS}" | sed -n 's/.*\(Password\|PWD\)=\([^;]*\).*/\2/p')
+    log "INFO" "Operation 2: Requeueing failed transactions in Azure SQL (${SQL_DB:-KoreNetProd})..."
+
     # Backup settlements table state
-    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.tsv"
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -W -s$'\t' \
-      -Q "SET NOCOUNT ON; SELECT * FROM fabric.settlements WHERE status IN ('failed','stuck','pending');" \
-      -o "${SETTLEMENTS_BACKUP}" 2>/dev/null
-    
-    if [ $? -eq 0 ]; then
+    SETTLEMENTS_BACKUP="/tmp/lick-settlements-backup-${TIMESTAMP}.csv"
+    if [ -n "${FABRIC_CS}" ]; then
+        sqlcmd -S "${SQL_SERVER}" -d "${SQL_DB}" -U "${SQL_USER}" -P "${SQL_PASS}" -l 15 \
+          -W -s "," -Q "SET NOCOUNT ON; SELECT * FROM settlements WHERE status IN ('failed','stuck','pending');" > "${SETTLEMENTS_BACKUP}" 2>/dev/null
+    fi
+
+    if [ $? -eq 0 ] && [ -s "${SETTLEMENTS_BACKUP}" ]; then
         log "INFO" "Settlements backup created: ${SETTLEMENTS_BACKUP}"
-        add_rollback "'${SQLCMD_BIN}' -S '${SQL_HOST},1433' -d '${SQL_DB}' -G -b -Q \"UPDATE fabric.settlements SET status = 'failed' WHERE status = 'requeued';\""
+        add_rollback "sqlcmd -S '${SQL_SERVER}' -d '${SQL_DB}' -U '${SQL_USER}' -P '${SQL_PASS}' -l 15 -Q \"UPDATE settlements SET status = 'failed' WHERE status = 'requeued';\""
     else
         log "WARN" "Could not backup settlements - database may not be available"
     fi
-    
-    # Execute settlement requeue
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G -b \
-      -Q "BEGIN TRANSACTION; UPDATE fabric.settlements SET status = 'requeued', updated_at = SYSUTCDATETIME() WHERE status IN ('failed','stuck','pending'); COMMIT TRANSACTION;" \
-      2>&1 | tee -a "${LOG_FILE}"
-    "${SQLCMD_BIN}" -S "${SQL_HOST},1433" -d "${SQL_DB}" -G \
-      -Q "UPDATE STATISTICS fabric.settlements;" 2>&1 | tee -a "${LOG_FILE}"
-    
-    SQL_RESULT=${PIPESTATUS[0]}
-    if [ $SQL_RESULT -eq 0 ]; then
+
+    # Execute settlement requeue (T-SQL)
+    if [ -n "${FABRIC_CS}" ]; then
+        sqlcmd -S "${SQL_SERVER}" -d "${SQL_DB}" -U "${SQL_USER}" -P "${SQL_PASS}" -l 15 -b -Q "
+    BEGIN TRANSACTION;
+    UPDATE settlements SET status = 'requeued', updated_at = SYSUTCDATETIME()
+    WHERE status IN ('failed','stuck','pending');
+    COMMIT TRANSACTION;
+    UPDATE STATISTICS settlements;" 2>&1 | tee -a "${LOG_FILE}"
+        PG_RESULT=$?
+    else
+        log "ERROR" "No SQL connection string available (ConnectionStrings__FabricSqlDb)"
+        PG_RESULT=1
+    fi
+
+    if [ $PG_RESULT -eq 0 ]; then
         log "INFO" "Azure SQL settlement requeue completed successfully"
-    elif [ $SQL_RESULT -ne 0 ]; then
-        log "ERROR" "Azure SQL operations failed (exit code: ${SQL_RESULT})"
+    elif [ $PG_RESULT -ne 0 ]; then
+        log "ERROR" "Azure SQL operations failed (exit code: ${PG_RESULT})"
         execute_rollback
         exit 1
     fi
@@ -307,9 +317,9 @@ data:
         stack_health_url = f"{korenet_api_url.rstrip('/')}/api/v1/sovereign/stack/health"
 
         lick_hdr = lick_headers_for_payload('')
-        code, status = probe_url(f"{lick_api_url.rstrip('/')}/healthz", lick_hdr)
+        code, status = probe_url(f"{lick_api_url.rstrip('/')}/health", lick_hdr)
         results["lick_api_health"] = status if code == 200 else status
-        log('INFO', f'LICK API /healthz: {results["lick_api_health"]}')
+        log('INFO', f'LICK API /health: {results["lick_api_health"]}')
 
         code, status = probe_url(f"{korenet_api_url.rstrip('/')}/health", {})
         results["korenet_api_health"] = status if code == 200 else status
@@ -347,7 +357,7 @@ data:
     LICK_POD=$(kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/name=lick -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
     
     if [ -n "$LICK_POD" ]; then
-        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/healthz 2>&1 | tee -a "${LOG_FILE}"
+        kubectl exec -n {{ .Release.Namespace }} "$LICK_POD" -- curl -s http://localhost:8080/health 2>&1 | tee -a "${LOG_FILE}"
         HEALTH_RESULT=$?
         
         if [ $HEALTH_RESULT -eq 0 ]; then

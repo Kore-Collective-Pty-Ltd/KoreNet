@@ -13,7 +13,7 @@ output "vnet_name" {
 output "subnet_ids" {
   value = {
     aks          = azurerm_subnet.aks.id
-    sql_pe       = azurerm_subnet.sql.id
+    pg_delegated = azurerm_subnet.pg.id
     kv_pe        = azurerm_subnet.kv_pe.id
     acr_pe       = azurerm_subnet.acr_pe.id
   }
@@ -43,24 +43,24 @@ output "key_vault_uri" {
   value = azurerm_key_vault.this.vault_uri
 }
 
-output "sql_server_id" {
-  value = azurerm_mssql_server.this.id
+output "postgresql_server_id" {
+  value = azurerm_postgresql_flexible_server.this.id
 }
 
-output "sql_server_name" {
-  value = azurerm_mssql_server.this.name
+output "postgresql_server_name" {
+  value = azurerm_postgresql_flexible_server.this.name
 }
 
-output "sql_server_fqdn" {
-  value = azurerm_mssql_server.this.fully_qualified_domain_name
+output "postgresql_server_fqdn" {
+  value = azurerm_postgresql_flexible_server.this.fqdn
 }
 
-output "sql_admin_login" {
-  value = azurerm_mssql_server.this.administrator_login
+output "postgresql_admin_login" {
+  value = azurerm_postgresql_flexible_server.this.administrator_login
 }
 
-output "sql_admin_password_secret_id" {
-  value     = azurerm_key_vault_secret.sql_admin_password.id
+output "postgresql_admin_password_secret_id" {
+  value     = azurerm_key_vault_secret.pg_admin_password.id
   sensitive = true
 }
 

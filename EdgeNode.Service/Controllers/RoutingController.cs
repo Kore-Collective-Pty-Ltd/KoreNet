@@ -29,9 +29,9 @@ public sealed class RoutingController : ControllerBase
 
     [HttpPost("resolve")]
     [Authorize(Policy = "BankOperator")]
-    public ActionResult<RoutingDecision> ResolveRoute([FromBody] TransactionRelayRequest request)
+    public async Task<ActionResult<RoutingDecision>> ResolveRoute([FromBody] TransactionRelayRequest request, CancellationToken ct)
     {
-        var decision = _router.RouteTransaction(request);
+        var decision = await _router.RouteTransactionAsync(request, ct);
 
         if (!decision.JurisdictionCompliant)
         {
@@ -45,11 +45,11 @@ public sealed class RoutingController : ControllerBase
 
     [HttpPost("resolve/countries")]
     [Authorize(Policy = "BankOperator")]
-    public ActionResult<RoutingDecision> ResolveByCountries([FromBody] CountryRoutingRequest request)
+    public async Task<ActionResult<RoutingDecision>> ResolveByCountries([FromBody] CountryRoutingRequest request, CancellationToken ct)
     {
-        var decision = _router.RouteByCountries(
+        var decision = await _router.RouteByCountriesAsync(
             request.SourceCountry, request.DestinationCountry,
-            request.Currency, request.Amount, request.TransactionId);
+            request.Currency, request.Amount, request.TransactionId, ct);
         return Ok(decision);
     }
 

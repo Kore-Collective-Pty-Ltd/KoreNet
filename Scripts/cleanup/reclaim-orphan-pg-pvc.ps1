@@ -18,11 +18,18 @@
 [CmdletBinding()]
 param(
     [switch]$Apply,
+    # Owner directive (SCRIPTS remediation): destructive storage reclamation
+    # requires an authenticated human instruction artifact at
+    # config/scale-control/instructions/<InstructionId>.json (action: reclaim)
+    # covering every PVC below.
+    [string]$InstructionId = '',
     [string]$DiskRg = 'MC_korenetprod_akskoreneet_eastus',
     [string]$SubId  = '5ebb02ce-71f3-409b-91d3-e33bd7352b03'
 )
 
 $ErrorActionPreference = 'Stop'
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+. (Join-Path $RepoRoot 'Scripts\lib\ScaleInstructionGate.ps1')
 $stamp = Get-Date -Format 'yyyyMMddHHmmss'
 
 # ns, pvc name, backing disk (pv) name
@@ -38,6 +45,22 @@ $targets = @(
 )
 
 function Log($m) { Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $m) }
+
+if ($Apply) {
+    if ([string]::IsNullOrWhiteSpace($InstructionId)) {
+        throw 'Reclaim (-Apply) requires -InstructionId referencing ' +
+              'config/scale-control/instructions/<id>.json (action: reclaim).'
+    }
+    $instruction = Get-ScaleInstruction -InstructionId $InstructionId -RepoRoot $RepoRoot
+    if ([string]$instruction.action -cne 'reclaim') {
+        throw "Instruction $InstructionId action '$($instruction.action)' does not authorise 'reclaim'."
+    }
+    foreach ($t in $targets) {
+        Assert-ScaleInstructionTarget -Instruction $instruction `
+            -Kind 'pvc' -Namespace $t.ns -Name $t.pvc
+    }
+    Log "scale-control instruction $InstructionId verified for $($targets.Count) PVC targets"
+}
 
 Log ("Mode: {0}  DiskRg: {1}" -f ($(if($Apply){'APPLY'}else{'DRY-RUN'}), $DiskRg))
 

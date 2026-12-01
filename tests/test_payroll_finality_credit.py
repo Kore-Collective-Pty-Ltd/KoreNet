@@ -13,6 +13,9 @@ from korenet_infrastructure.sovereign.payroll_finality_credit import (
 
 
 def test_settle_payroll_payment_finality_is_settled():
+    # W18-UPSTREAM-FAB: no rail/ledger/bank evidence is consulted, so the
+    # record fails closed UNCONFIRMED / is_final=False until upstream
+    # evidence exists. The certificate id is still minted for the record.
     rec = settle_payroll_payment_finality(
         beneficiary_id="EMP-826071",
         full_name="Swinny Maudi Mogale",
@@ -23,9 +26,10 @@ def test_settle_payroll_payment_finality_is_settled():
         correlation_id="corr-finality",
         period="2026-06",
     )
-    assert rec.status == "SETTLED"
-    assert rec.is_final is True
-    assert rec.settlement_finality == "IRREVOCABLE"
+    assert rec.status == "UNCONFIRMED"
+    assert rec.is_final is False
+    assert rec.settlement_finality == "UNCONFIRMED"
+    assert rec.core_status == "UNCONFIRMED"
     assert rec.certificate_id.startswith("FIN-CERT-")
 
 
@@ -41,7 +45,10 @@ def test_ensure_payroll_finality_and_credit_issues_tokens():
         correlation_id="corr-credit",
         period="2026-06",
     )
-    assert result["ok"] is True
+    # W18-UPSTREAM-FAB: credit line + tokens are still self-issued, but the
+    # aggregate ok flag fails closed because finality is UNCONFIRMED.
+    assert result["ok"] is False
+    assert result["finality"]["isFinal"] is False
     assert result["creditLine"]["tokenIds"]
     assert len(result["creditLine"]["tokenIds"]) >= 2
     assert result["creditLine"]["creditLineId"].startswith("CL-")
@@ -71,5 +78,8 @@ def test_ensure_all_payroll_finality_settled_batch():
         correlation_id="corr-batch",
         period="2026-06",
     )
-    assert summary["ok"] is True
-    assert summary["settledCount"] == 2
+    # W18-UPSTREAM-FAB: every record is UNCONFIRMED, so the batch fails
+    # closed — ok=False and settledCount=0 while total still counts rows.
+    assert summary["ok"] is False
+    assert summary["settledCount"] == 0
+    assert summary["total"] == 2

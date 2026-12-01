@@ -2,7 +2,7 @@
   "name": "KoreNet.Data.Migrator",
   "kind": "module",
   "registerPath": "KoreNet.Data.Migrator",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/migration-runner",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/migration-runner",
   "hasK8s": true,
   "manifestSha256": "91f57f0c4a9f5dc7861e44d823b667c32bc87e1d542e70391696066f338ecd3f",
   "imageRef": [

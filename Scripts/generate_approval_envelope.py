@@ -73,7 +73,7 @@ def main() -> int:
 
     from hashlib import sha256
 
-    from azure.identity import DefaultAzureCredential
+    from azure.identity import AzureCliCredential, DefaultAzureCredential
     from azure.keyvault.keys import KeyClient
     from azure.keyvault.keys.crypto import CryptographyClient, SignatureAlgorithm
 
@@ -101,7 +101,11 @@ def main() -> int:
     payload = canonicalize(unsigned).encode("utf-8")
     digest = sha256(payload).digest()
 
-    cred = DefaultAzureCredential()
+    try:
+        cred = AzureCliCredential()
+        cred.get_token("https://vault.azure.net/.default")
+    except Exception:
+        cred = DefaultAzureCredential()
     key_client = KeyClient(vault_url=f"https://{VAULT}.vault.azure.net", credential=cred)
 
     registry = live_registry()

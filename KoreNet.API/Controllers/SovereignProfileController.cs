@@ -14,12 +14,5 @@ public sealed class SovereignProfileController : ControllerBase
 
     [HttpGet("health")]
     [AllowAnonymous]
-    public IActionResult Health() => Ok(new
-    {
-        success = true,
-        service = "SovereignProfile",
-        status = "healthy",
-        tier = SovereignTierProfile.TierId,
-        timestamp = DateTime.UtcNow
-    });
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "SovereignProfile");
 }

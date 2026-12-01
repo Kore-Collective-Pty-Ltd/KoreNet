@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using KoreVault.CreditReconciliation.Models;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data.Models;
+using Fabric.Data.Data;
 using System.Text.Json;
 
 namespace KoreVault.CreditReconciliation.Services;
@@ -48,9 +48,9 @@ public class ReconciliationService : BackgroundService
     private async Task ScanUncreditedTransactionsAsync(CancellationToken cancellationToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-        var uncreditedTransactions = await dbContext.BlockchainTransactions
+        var uncreditedTransactions = await dbContext.CreditReconBlockchainTransactions
             .Where(t => !t.IsCredited && t.Status == "CONFIRMED")
             .ToListAsync(cancellationToken);
 
@@ -69,11 +69,11 @@ public class ReconciliationService : BackgroundService
     private async Task GenerateReconciliationReportAsync(CancellationToken cancellationToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
         var reportStartTime = DateTime.UtcNow.AddDays(_reportFrequency == "hourly" ? -1.0/24 : -1);
         
-        var transactions = await dbContext.BlockchainTransactions
+        var transactions = await dbContext.CreditReconBlockchainTransactions
             .Where(t => t.DetectedAt >= reportStartTime)
             .ToListAsync(cancellationToken);
 
@@ -113,7 +113,7 @@ public class ReconciliationService : BackgroundService
             })
         };
 
-        var report = new ReconciliationReport
+        var report = new CreditReconReport
         {
             ReportType = _reportFrequency.ToUpper(),
             TotalTransactionsScanned = transactions.Count,
@@ -125,7 +125,7 @@ public class ReconciliationService : BackgroundService
             Status = "GENERATED"
         };
 
-        await dbContext.ReconciliationReports.AddAsync(report, cancellationToken);
+        await dbContext.CreditReconReports.AddAsync(report, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await SendReportAsync(report, cancellationToken);
@@ -134,7 +134,7 @@ public class ReconciliationService : BackgroundService
             successfulCredits.Count, failedCredits.Count, uncreditedTransactions.Count);
     }
 
-    private async Task SendReportAsync(ReconciliationReport report, CancellationToken cancellationToken)
+    private async Task SendReportAsync(CreditReconReport report, CancellationToken cancellationToken)
     {
         var channels = _configuration.GetSection("Reconciliation:ReportGeneration:ReportChannels").Get<string[]>() 
             ?? new[] { "email", "dashboard" };
@@ -163,26 +163,26 @@ public class ReconciliationService : BackgroundService
 
         report.SentAt = DateTime.UtcNow;
         report.Status = "SENT";
-        await _serviceProvider.CreateScope().ServiceProvider.GetRequiredService<CreditReconciliationDbContext>()
+        await _serviceProvider.CreateScope().ServiceProvider.GetRequiredService<FabricDbContext>()
             .SaveChangesAsync(cancellationToken);
     }
 
-    private async Task SendEmailReportAsync(ReconciliationReport report, CancellationToken cancellationToken)
+    private async Task SendEmailReportAsync(CreditReconReport report, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Email report sent: Report ID {ReportId}", report.Id);
     }
 
-    private async Task SendDashboardReportAsync(ReconciliationReport report, CancellationToken cancellationToken)
+    private async Task SendDashboardReportAsync(CreditReconReport report, CancellationToken cancellationToken)
     {
         _logger.LogInformation("Dashboard report sent: Report ID {ReportId}", report.Id);
     }
 
-    public async Task<ReconciliationReport?> GetLatestReportAsync(CancellationToken cancellationToken)
+    public async Task<CreditReconReport?> GetLatestReportAsync(CancellationToken cancellationToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CreditReconciliationDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
-        return await dbContext.ReconciliationReports
+        return await dbContext.CreditReconReports
             .OrderByDescending(r => r.ReportDate)
             .FirstOrDefaultAsync(cancellationToken);
     }

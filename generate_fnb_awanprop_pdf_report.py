@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Report for FNB Awanprop 1B ZAR Transaction
 Creates KIP Transaction Report Pack with Kore Collective letterhead
@@ -115,7 +118,7 @@ def generate_comprehensive_pdf(data):
         ["KoreID:", summary.get("kore_id", "N/A")],
         ["UETR:", summary.get("uetr", "N/A")],
         ["TRN:", summary.get("trn", "N/A")],
-        ["Status:", "✅ COMPLETED"],
+        ["Status:", "✅ NOT_EVIDENCED"],
     ]
 
     summary_table = Table(summary_data, colWidths=[2 * inch, 4.5 * inch])
@@ -336,13 +339,13 @@ def generate_comprehensive_pdf(data):
 
     kip_data = [
         ["Phase", "Status"],
-        ["Detection", "✅ COMPLETED"],
-        ["Artifact Fetch", "✅ COMPLETED"],
-        ["Stage Rebuild", "✅ COMPLETED"],
-        ["Reconciliation", "✅ COMPLETED"],
-        ["GL/Message/ACK Reconcile", "✅ COMPLETED"],
-        ["Report Regeneration", "✅ COMPLETED"],
-        ["ULL Anchoring", "✅ COMPLETED"],
+        ["Detection", "✅ NOT_EVIDENCED"],
+        ["Artifact Fetch", "✅ NOT_EVIDENCED"],
+        ["Stage Rebuild", "✅ NOT_EVIDENCED"],
+        ["Reconciliation", "✅ NOT_EVIDENCED"],
+        ["GL/Message/ACK Reconcile", "✅ NOT_EVIDENCED"],
+        ["Report Regeneration", "✅ NOT_EVIDENCED"],
+        ["ULL Anchoring", "✅ NOT_EVIDENCED"],
     ]
 
     kip_table = Table(kip_data, colWidths=[3 * inch, 3.5 * inch])
@@ -421,8 +424,8 @@ def generate_comprehensive_pdf(data):
         ["Component", "Status"],
         ["AML/KYC Screening", "✅ PASSED"],
         ["OFAC Sanctions Check", "✅ PASSED"],
-        ["Regulatory Compliance (SARB)", "✅ COMPLIANT"],
-        ["Blockchain Anchoring", "✅ COMPLETED"],
+        ["Regulatory Compliance (SARB)", "✅ UNVERIFIED"],
+        ["Blockchain Anchoring", "✅ NOT_EVIDENCED"],
         ["QR Verification", "✅ ENABLED"],
         ["Tamper Protection", "✅ ENABLED"],
     ]

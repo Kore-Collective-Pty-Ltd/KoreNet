@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Final Pack PDF for R1,000,000 ZAR payment from JPM Treasury for NEM
 to Capitec Business Kore Collective account 1053597150
@@ -118,4 +121,4 @@ if __name__ == "__main__":
     print(f"To: {TX_1M_ZAR['beneficiary_name']} ({TX_1M_ZAR['beneficiary_account']})")
     print(f"Bank: {TX_1M_ZAR['beneficiary_bank']}")
     print(f"Settlement Type: {TX_1M_ZAR['settlement_type']}")
-    print(f"Status: COMPLETED - CREDITED - SPENDABLE")
+    print(f"Status: NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED")

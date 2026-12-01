@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Wise Treasury Account Confirmation PDF
 With Wise branding and official bank formatting
@@ -173,7 +176,7 @@ def generate_account_confirmation_pdf():
         ["Business Type:", WISE_TREASURY["business_type"].replace("_", " ").title()],
         ["Registration Number:", WISE_TREASURY["registration_number"]],
         ["Profile ID:", WISE_TREASURY["profile_id"]],
-        ["Account Status:", "ACTIVE - VERIFIED"],
+        ["Account Status:", "ACTIVE - UNVERIFIED"],
     ]
     
     holder_table = Table(holder_data, colWidths=[2*inch, 4.5*inch])

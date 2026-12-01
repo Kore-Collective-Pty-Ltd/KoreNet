@@ -1,0 +1,118 @@
+@page "/supernodes/{NodeId}"
+@inject ISuperNodeCommandCenterService CommandCenter
+
+<PageTitle>@(_node?.DisplayName ?? NodeId) · SuperNode</PageTitle>
+<p><a href="supernodes">← Command Center</a></p>
+<SnapshotStatus Result="_result" />
+
+@if (_result?.Available == true && _node is null)
+{
+    <div class="alert alert-fail" role="alert">SuperNode <code>@NodeId</code> is not in the canonical registry.</div>
+}
+else if (_node is not null)
+{
+    <h1>@_node.DisplayName</h1>
+    <p><code>@_node.Id</code>
+        <span class="badge @(_node.Certification == "CERTIFIED" ? "badge-pass" : "badge-fail")">@SuperNodeUi.Humanize(_node.Certification)</span>
+        <span class="badge @(_node.StatusBlocked ? "badge-fail" : "badge-neutral")">@SuperNodeUi.Humanize(_node.Status)</span>
+    </p>
+
+    <div class="grid-2">
+        <section class="panel" aria-label="Identity">
+            <h2>Identity &amp; placement</h2>
+            <dl class="facts">
+                <dt>Category</dt><dd>@SuperNodeUi.Humanize(_node.Category)</dd>
+                <dt>Hosting</dt><dd>@SuperNodeUi.Humanize(_node.Hosting)</dd>
+                <dt>Operator</dt><dd>@(_node.Operator ?? "—")</dd>
+                <dt>Federation group</dt><dd>@SuperNodeUi.Humanize(_node.FederationGroup)</dd>
+                <dt>Host</dt><dd>@(_node.Host ?? "—")</dd>
+                <dt>Source</dt><dd>@(_node.Source is null ? "—" : _node.Source)</dd>
+                <dt>Agent</dt><dd>@(_node.Agent ?? "—")</dd>
+                <dt>BIC / country</dt><dd>@(_node.Bic ?? "—") / @(_node.Country ?? "—")</dd>
+                <dt>External identity</dt>
+                <dd>
+                    @if (_node.ExternalIdentity is null) { <text>Not applicable</text> }
+                    else if (_node.ExternalIdentity.Verified) { <span class="badge badge-pass">VERIFIED · level @_node.ExternalIdentity.Level</span> }
+                    else { <span class="badge badge-fail">NOT VERIFIED · level @_node.ExternalIdentity.Level</span> }
+                </dd>
+            </dl>
+        </section>
+
+        <section class="panel" aria-label="Capabilities">
+            <h2>Capabilities</h2>
+            @if (_node.Capabilities.Count == 0) { <p class="hint">None declared.</p> }
+            else
+            {
+                <table class="table">
+                    <thead><tr><th scope="col">Capability</th><th scope="col">Grant</th></tr></thead>
+                    <tbody>
+                        @foreach (var (cap, grant) in _node.Capabilities)
+                        {
+                            <tr><td>@cap</td><td>@SuperNodeUi.Humanize(grant)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </div>
+
+    <section class="panel" aria-label="Blockers">
+        <h2>Blockers (@_node.Blockers.Count)</h2>
+        @if (_node.Blockers.Count == 0) { <p class="hint">No blocker recorded in the registry.</p> }
+        else
+        {
+            <table class="table">
+                <thead><tr><th scope="col">Owner</th><th scope="col">Evidence required</th></tr></thead>
+                <tbody>
+                    @foreach (var b in _node.Blockers) { <tr><td>@b.Owner</td><td>@b.Requirement</td></tr> }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="panel" aria-label="Certification dimensions">
+        <h2>Part XXI certification</h2>
+        <ul class="dims">
+            @foreach (var (dim, value) in _node.Dimensions)
+            {
+                <li class="@SuperNodeUi.CellClass(value)" title="@dim: @value"><span>@dim</span><strong>@SuperNodeUi.CellLabel(value)</strong></li>
+            }
+        </ul>
+        @if (_node.OutstandingDimensions.Count > 0)
+        {
+            <p class="hint">Outstanding: @string.Join(", ", _node.OutstandingDimensions)</p>
+        }
+    </section>
+
+    <section class="panel" aria-label="Evidence">
+        <h2>Evidence (@_node.Evidence.Count)</h2>
+        @if (_node.Evidence.Count == 0) { <p class="hint">No evidence recorded. Nothing on this node is evidenced.</p> }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th scope="col">Kind</th><th scope="col">Authority</th><th scope="col">Result</th><th scope="col">Reference</th></tr></thead>
+                    <tbody>
+                        @foreach (var ev in _node.Evidence)
+                        {
+                            <tr><td>@SuperNodeUi.Humanize(ev.Kind)</td><td>@ev.Authority</td><td>@ev.Result</td><td><code>@ev.Ref</code></td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public string NodeId { get; set; } = "";
+
+    private SuperNodeSnapshotResult? _result;
+    private SuperNodeView? _node;
+
+    protected override void OnParametersSet()
+    {
+        _result = CommandCenter.Load();
+        _node = _result.Snapshot?.Nodes.FirstOrDefault(n => string.Equals(n.Id, NodeId, StringComparison.OrdinalIgnoreCase));
+    }
+}

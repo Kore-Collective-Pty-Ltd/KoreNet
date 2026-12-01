@@ -72,8 +72,13 @@ spec:
             - name: FABRIC_PROXY_URL
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
             # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
+            # ClusterIP service — the public ingress requires client mTLS that
+            # this reader does not present. SqlMcpReader reads SQL_MCP_URL;
+            # POSTGRES_MCP_URL kept for the pre-rename image.
+            - name: SQL_MCP_URL
+              value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
             - name: POSTGRES_MCP_URL
-              value: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
+              value: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
             # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
             # non-secret; the aeg-sas-key is a k8s secret sourced from Key Vault
             # (koreconfigsa/benjii-eventgrid-key).

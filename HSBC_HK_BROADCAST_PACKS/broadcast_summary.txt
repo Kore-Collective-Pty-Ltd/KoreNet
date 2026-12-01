@@ -1,0 +1,16 @@
+Broadcast Summary for HSBC HK Transaction Packs (2025-10-15)
+
+The following comprehensive documentation packs have been broadcast to KoreNet ledger and notification nodes:
+
+- 99M USD: HSBC_HK_99009999.00_Comprehensive_PDF_Package_20251015_192807.json
+- 3B USD: HSBC_HK_3000009999.00_Comprehensive_PDF_Package_20251015_192807.json
+- 16.9B USD: HSBC_HK_16900909999.00_Comprehensive_PDF_Package_20251015_192807.json
+- 15B USD: HSBC_HK_15000000000.00_Comprehensive_PDF_Package_20251015_192807.json
+
+All packs are now available in this folder for your records and audit. KoreNet ledger, KorePulse, KoreGuard, KoreRouter, and KoreSettlement nodes have been notified.
+
+CORRECTION (repository audit): the four pack files listed above do not contain
+pack content. The broadcast step wrote a self-referential copy stub into each
+one, and no source pack exists in this repository. Each file now records
+"status": "PLACEHOLDER_UNRESOLVED". The availability claim in the paragraph
+above is therefore not supported by the files in this folder.

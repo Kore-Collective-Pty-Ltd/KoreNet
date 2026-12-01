@@ -40,7 +40,7 @@ public sealed class ProductionOperationalActionFilter : IAsyncActionFilter
         {
             OperationalActionKind.Health => await guard.HealthAsync(serviceName, ct),
             OperationalActionKind.Readiness => await guard.ReadinessAsync(serviceName, ct),
-            OperationalActionKind.Metrics => guard.Metrics(serviceName),
+            OperationalActionKind.Metrics => await guard.MetricsAsync(serviceName, ct),
             OperationalActionKind.GfoExecute => await guard.GfoExecuteAsync(serviceName, requestBody, ct),
             OperationalActionKind.CrossIntegrationSync => await guard.CrossIntegrationSyncAsync(serviceName, requestBody, ct),
             OperationalActionKind.OrchestratorExecute => await guard.OrchestratorExecuteAsync(serviceName, requestBody, ct),

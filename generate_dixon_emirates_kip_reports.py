@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KIP Report PDFs for FNB Dixon Attorneys 1B, Emirates 9B, and Emirates 5M payments
 with comprehensive fund location details and tracking information.
@@ -94,10 +97,10 @@ class DixonEmiratesKIPReportGenerator:
                 "online_access": "FNB Online Banking - Account 6304 2640 359",
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
-                "sarb_compliance": "APPROVED",
+                "sarb_compliance": "UNVERIFIED",
             },
             "artifacts": {
                 "swift_mt103": "Generated",
@@ -152,11 +155,11 @@ class DixonEmiratesKIPReportGenerator:
                 "online_access": "Emirates Islamic Online Banking - IBAN AE100340003708501517102",
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
-                "uae_central_bank_compliance": "APPROVED",
-                "forex_compliance": "APPROVED",
+                "uae_central_bank_compliance": "UNVERIFIED",
+                "forex_compliance": "UNVERIFIED",
             },
             "artifacts": {
                 "swift_mt103": "Generated",
@@ -208,10 +211,10 @@ class DixonEmiratesKIPReportGenerator:
                 "online_access": "Emirates Islamic Online Banking - IBAN AE100340003708501517102",
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
-                "uae_central_bank_compliance": "APPROVED",
+                "uae_central_bank_compliance": "UNVERIFIED",
             },
             "artifacts": {
                 "swift_mt103": "Generated",

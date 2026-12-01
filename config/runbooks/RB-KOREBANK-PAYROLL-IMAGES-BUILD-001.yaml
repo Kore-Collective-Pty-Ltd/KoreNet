@@ -1,5 +1,5 @@
 runbookId: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: KoreBank Payroll Seven Images Build Only
 risk: HIGH
@@ -13,7 +13,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 requiredParameters:
   - sourceSha
@@ -21,6 +23,7 @@ requiredParameters:
 optionalParameters:
   - execute
   - timeoutSeconds
+  - imageScope
 
 executionIntent:
   runbookId: RB-KOREBANK-PAYROLL-IMAGES-BUILD-001
@@ -30,6 +33,11 @@ executionIntent:
 
 scope:
   workflow: .github/workflows/korebank-payroll-images-build.yml
+  imageScope:
+    default: payroll
+    allowed: [payroll, banking]
+    bankingRepository: korebank-portal
+    intentMustMatch: true
   repositories:
     kcm1: korenet/kcm1-frontend
     korebank: banking-portal
@@ -41,7 +49,7 @@ scope:
 
 verification:
   - sourceShaIsReviewedMainAncestor
-  - exactlySevenApprovedRepositories
+  - exactApprovedRepositoriesForRequestedScope
   - immutableDigestForEveryImage
   - receiptMatchesCorrelationAndSource
   - deploymentPerformedFalse

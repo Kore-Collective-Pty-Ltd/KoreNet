@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate SWIFT ACK (Acknowledgment) messages for the 3 HSBC HK payments as PDF
 Based on existing SWIFT ACK patterns and comprehensive PDF generation
@@ -75,14 +78,14 @@ def generate_swift_ack_messages():
                 "field_52A": payment["sender_bic"],
                 "field_57A": payment["receiver_bic"],
                 "field_70": f"/ACK/REQUEST ACKNOWLEDGMENT\n/KORE/{kore_id}\n/UETR/{payment['uetr']}\n/REL/{payment['receiver_release_id']}",
-                "field_72": f"/ACK/POSITIVE ACKNOWLEDGMENT CONFIRMED\n/SETTLEMENT/T+0 FLASH SETTLED\n/STATUS/CREDIT APPLIED",
+                "field_72": f"/ACK/POSITIVE ACKNOWLEDGMENT UNCONFIRMED\n/SETTLEMENT/T+0 FLASH UNCONFIRMED\n/STATUS/CREDIT APPLIED",
             },
             "ack_details": {
                 "acknowledgment_code": "ACK001",
-                "settlement_status": "SETTLED",
+                "settlement_status": "UNCONFIRMED",
                 "credit_status": "APPLIED",
-                "processing_status": "COMPLETED",
-                "compliance_status": "VERIFIED",
+                "processing_status": "NOT_EVIDENCED",
+                "compliance_status": "UNVERIFIED",
             },
             "kore_id": kore_id,
             "digital_signature_required": True,
@@ -137,7 +140,7 @@ def generate_swift_ack_pdf_data(ack_messages):
         "mandatory_footer_tags": [
             "/ACK/REQUEST ACKNOWLEDGMENT",
             "/SWIFT/MT900 CREDIT CONFIRMATION",
-            "/COMPLIANCE/HKMA APPROVED",
+            "/COMPLIANCE/HKMA UNVERIFIED",
             "/DIGITAL/BLOCKCHAIN ANCHORED",
         ],
     }

@@ -3,7 +3,6 @@ using Common.Fabric.Messaging;
 using Common.Fabric.Security;
 using KoreOps.PNR.Module;
 using KoreOps.PNR.Module.Controllers;
-using KoreOps.PNR.Module.Services;
 using Microsoft.Extensions.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -28,13 +27,6 @@ builder.Services.AddControllers()
 var app = builder.Build();
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", service = "KoreOps.PNR.StandaloneHost" }));
-app.MapGet("/health/ready", (IPnrGoLiveStateStore store) =>
-{
-    var readiness = PnrReadiness.Check(store);
-    return readiness.Ready
-        ? Results.Ok(new { status = "ready", service = "KoreOps.PNR.StandaloneHost" })
-        : Results.Json(new { status = "not ready", reason = readiness.Reason }, statusCode: StatusCodes.Status503ServiceUnavailable);
-});
 app.Run();
 
 /// <summary>
@@ -63,6 +55,7 @@ sealed class LoggingMessageBus : IMessageBus
         _logger.LogInformation("MessageBus subscribe topic={Topic} (in-process only)", topic);
         return Task.CompletedTask;
     }
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => SubscribeAsync(topic, handler);
 
     public Task PublishVaultOperationAsync(string vaultId, string operation, object data)
         => PublishAsync("vault-operations", new { vaultId, operation, data });

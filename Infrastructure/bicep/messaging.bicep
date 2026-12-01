@@ -78,6 +78,14 @@ resource serviceBusSubscriptions 'Microsoft.ServiceBus/namespaces/topics/subscri
   }
 }]
 
+module wiseTopics 'wise-topics.bicep' = {
+  name: 'wise-topics'
+  params: {
+    serviceBusNamespaceName: serviceBus.name
+    subscriptionName: subscriptionName
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Azure Event Hubs (Standard tier for consumer groups)
 // ---------------------------------------------------------------------------

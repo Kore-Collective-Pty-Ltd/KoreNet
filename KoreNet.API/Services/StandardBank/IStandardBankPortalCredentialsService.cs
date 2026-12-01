@@ -17,6 +17,17 @@ public sealed class StandardBankPortalCredentialsStoreRequest
     public string? ApiKey { get; set; }
     public string? BaseUrl { get; set; }
 
+    /// <summary>Bank-issued application partner number (X-KoreNet-AP-Number).</summary>
+    public string? ApNumber { get; set; }
+    /// <summary>Trusted-topology reference emitted as X-KoreNet-Topology-Trust-Ref.</summary>
+    public string? TopologyReference { get; set; }
+    /// <summary>Cloudflare Access service-token client id (CF-Access-Client-Id).</summary>
+    public string? CfAccessClientId { get; set; }
+    /// <summary>Cloudflare Access service-token client secret (CF-Access-Client-Secret).</summary>
+    public string? CfAccessClientSecret { get; set; }
+    /// <summary>PEM client certificate (with private key) for mTLS edge auth.</summary>
+    public string? ClientCertificatePem { get; set; }
+
     /// <summary>Target rail: "production" (default) or "sandbox".</summary>
     public string? Rail { get; set; }
 

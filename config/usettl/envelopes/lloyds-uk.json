@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "lloyds-uk:BAP-LOYDGB2L-KORE-GB-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "LOYDGB2L",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-LOYDGB2L-KORE-GB-001",
+    "LOYDGB2L"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "LOYDGB2L",
+    "nodeId": "lloyds-uk",
+    "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "lloyds-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "lloyds-uk",
+      "bic": "LOYDGB2L",
+      "bankName": "Lloyds Uk",
+      "jurisdiction": "GB",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "lloyds-agent-node",
+      "namespace": "bank-loydgb2l",
+      "cluster": "aks-korenet-banks-ukwest",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/46"
+    },
+    {
+      "ref": "config/desired-state/cluster-ukwest.banks.json",
+      "sha256": "eda18e51e281b2d50c141862e344a681b4f46c56f9c2c9a3d8dcb00f4333c9da",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=lloyds-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "lloyds-uk",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "caf1dbae-36ab-5317-ad8c-3598fd794512",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "001aea12b45b31683bd9cc774ee629d741eb711594de3dee179066cdfe8d1973"
+}

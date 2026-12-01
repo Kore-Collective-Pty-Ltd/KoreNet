@@ -242,13 +242,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-validator
   namespace: universal-validators
   labels:
     app.kubernetes.io/name: universal-validator
     app.kubernetes.io/part-of: universal-node-mesh
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate: { maxUnavailable: 1, maxSurge: 1 }

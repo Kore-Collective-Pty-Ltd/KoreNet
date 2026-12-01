@@ -221,10 +221,14 @@ def _summarise(components: list[dict[str, Any]]) -> dict[str, int]:
         "withTests": sum(1 for c in components if c.get("hasTests")),
         "withoutTests": sum(1 for c in components if not c.get("hasTests")),
         "referencedInCi": sum(1 for c in components if c.get("referencedInCi")),
-        "notReferencedInCi": sum(1 for c in components if not c.get("referencedInCi")),
+        "notReferencedInCi": sum(
+            1 for c in components if not c.get("referencedInCi")
+        ),
         "deployable": sum(1 for c in components if c.get("deployable")),
         "deployableWithoutCi": sum(
-            1 for c in components if c.get("deployable") and not c.get("referencedInCi")
+            1
+            for c in components
+            if c.get("deployable") and not c.get("referencedInCi")
         ),
         "withoutTestsAndWithoutCi": sum(
             1
@@ -234,9 +238,7 @@ def _summarise(components: list[dict[str, Any]]) -> dict[str, int]:
     }
 
 
-def build_report(
-    discovery: dict[str, Any], top_n: int = DEFAULT_TOP_N
-) -> dict[str, Any]:
+def build_report(discovery: dict[str, Any], top_n: int = DEFAULT_TOP_N) -> dict[str, Any]:
     """The full read-only assessment. No side effects."""
     components = discovery["components"]
     critical = select_critical(components)
@@ -259,16 +261,12 @@ def build_report(
         members = [c for c in components if family_id in _families_of(c)]
         if not members:
             continue
-        name = (
-            (discovery.get("families") or {})
-            .get(family_id, {})
-            .get("familyName", family_id)
+        name = (discovery.get("families") or {}).get(family_id, {}).get(
+            "familyName", family_id
         )
         per_family[family_id] = {
             "familyName": name,
-            "pathKind": (
-                "money" if family_id in MONEY_PATH_FAMILIES else "authorization"
-            ),
+            "pathKind": "money" if family_id in MONEY_PATH_FAMILIES else "authorization",
             **_summarise(members),
         }
 

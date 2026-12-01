@@ -55,24 +55,24 @@ class MilitaryOrchestrator(EnterpriseOrchestrator):
             expertise_level=expertise_level,
         )
 
-        master_key = os.getenv(
-            "MILITARY_MASTER_KEY", "korenet-military-grade-master-key-2025-production"
-        )
+        # No in-source default: MilitarySecurityModule raises without a real key.
+        master_key = os.getenv("MILITARY_MASTER_KEY", "").strip()
+        if not master_key:
+            raise ValueError(
+                "MILITARY_MASTER_KEY must be set; refusing to initialise "
+                "military-grade encryption with a publicly-known key"
+            )
         self.military_security = MilitarySecurityModule(master_key=master_key)
         self.logger.info("Military-grade security module initialized")
 
+        # Declared design posture only — these are implementation intents,
+        # NOT attestations. Attested compliance lives in get_military_metrics.
         self.security_posture = {
-            "encryption_level": "Military (AES-256-GCM)",
-            "authentication": "Zero-Trust Multi-Layer",
-            "key_management": "Perfect Forward Secrecy",
-            "compliance": [
-                "FIPS 140-2",
-                "FIPS 140-3",
-                "NIST 800-53",
-                "PCI-DSS Level 1",
-                "GDPR",
-            ],
-            "threat_protection": "Active Defense-in-Depth",
+            "encryption_level": "AES-256-GCM (implemented)",
+            "authentication": "Zero-Trust Multi-Layer (implemented)",
+            "key_management": "ephemeral session keys (no PFS claim)",
+            "compliance": "see compliance_status — attested items only",
+            "threat_protection": "heuristic checks only",
         }
 
         self.military_metrics = {
@@ -175,11 +175,13 @@ class MilitaryOrchestrator(EnterpriseOrchestrator):
                 api_key, associated_data=f"processor:{processor_id}:api_key"
             )
 
-            encrypted_pub_key = self.military_security.encrypt_sensitive_data(
-                publishable_key, associated_data=f"processor:{processor_id}:pub_key"
-            )
-
-            self.military_metrics["encryption_operations"] += 2
+            encrypted_pub_key = None
+            if publishable_key:
+                encrypted_pub_key = self.military_security.encrypt_sensitive_data(
+                    publishable_key, associated_data=f"processor:{processor_id}:pub_key"
+                )
+                self.military_metrics["encryption_operations"] += 1
+            self.military_metrics["encryption_operations"] += 1
 
             return {
                 "encrypted": True,
@@ -234,7 +236,9 @@ class MilitaryOrchestrator(EnterpriseOrchestrator):
                     "threats_detected", 0
                 ),
                 "compliance_status": (
-                    "COMPLIANT" if workflow_result.get("success") else "REVIEW_REQUIRED"
+                    "NOT_ATTESTED"
+                    if workflow_result.get("success")
+                    else "REVIEW_REQUIRED"
                 ),
             }
 
@@ -312,17 +316,28 @@ class MilitaryOrchestrator(EnterpriseOrchestrator):
         Returns:
             Comprehensive military metrics
         """
+        # Only standards with configured attestation evidence may claim
+        # COMPLIANT; everything else reports NOT_ATTESTED.
+        def _attested(env_name: str) -> str:
+            p = os.environ.get(env_name, "").strip()
+            if p and os.path.isfile(p):
+                return "COMPLIANT"
+            d = os.environ.get("COMPLIANCE_ATTESTATION_DIR", "").strip()
+            if d and os.path.isdir(d) and any(os.listdir(d)):
+                return "COMPLIANT"
+            return "NOT_ATTESTED"
+
         return {
             "security_posture": self.security_posture,
             "operational_metrics": self.military_metrics,
             "security_audit": self.military_security.get_security_audit(),
             "compliance_status": {
-                "fips_140_2": "COMPLIANT",
-                "fips_140_3": "COMPLIANT",
-                "nist_800_53": "COMPLIANT",
-                "pci_dss": "LEVEL_1_COMPLIANT",
-                "gdpr": "COMPLIANT",
-                "dod_stigs": "IN_PROGRESS",
+                "fips_140_2": _attested("FIPS_140_2_ATTESTATION_PATH"),
+                "fips_140_3": _attested("FIPS_140_3_ATTESTATION_PATH"),
+                "nist_800_53": _attested("NIST_800_53_ATTESTATION_PATH"),
+                "pci_dss": _attested("PCI_DSS_ATTESTATION_PATH"),
+                "gdpr": _attested("GDPR_ATTESTATION_PATH"),
+                "dod_stigs": _attested("DOD_STIGS_ATTESTATION_PATH"),
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

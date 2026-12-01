@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MORGAN STANLEY (MSNYUS33) — ACCOUNT CONFIRMATIONS WITH FULL SOVEREIGN STACK
 ============================================================================
@@ -82,14 +85,19 @@ except ImportError:
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 API_FALLBACK_URL = os.getenv("KORENET_API_FALLBACK_URL", "https://4.236.240.87")
 SENTINEL_API_URL = os.getenv("SENTINEL_API_URL", "https://sentinel.korenet.cloud")
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _LICK_HMAC_PRODUCTION:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+        "no hardcoded LICK fallback permitted (W26)."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
@@ -507,7 +515,7 @@ def generate_all_lick_signatures(
                 "signature": sig,
                 "timestamp": ts,
                 "nonce": nonce,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         )
     print(f"    {len(sigs)} LICK signatures generated")
@@ -898,7 +906,7 @@ def generate_confirmation_pdf(
     story.append(
         Paragraph(
             f"ACCOUNT CONFIRMATION LETTER &mdash; {account_data['label']}<br/>"
-            f"<font size=10>SOVEREIGN STACK VERIFIED</font>",
+            f"<font size=10>SOVEREIGN STACK UNVERIFIED</font>",
             heading_style,
         )
     )
@@ -942,7 +950,7 @@ def generate_confirmation_pdf(
         ["Contact Phone", COMPANY_PHONE],
         ["Contact Email", COMPANY_EMAIL],
         ["Status", "ACTIVE"],
-        ["Sovereign Verification", "VERIFIED (FULL STACK)"],
+        ["Sovereign Verification", "UNVERIFIED (FULL STACK)"],
         ["Confirmation Date", EXECUTION_DATE_LONG],
     ]
 
@@ -1047,7 +1055,7 @@ def generate_confirmation_pdf(
         [
             "...",
             f"Total: {len(lick_signatures)} variants signed",
-            "ALL VERIFIED",
+            "ALL UNVERIFIED",
         ]
     )
     t = Table(lick_data, colWidths=[70 * mm, 70 * mm, 30 * mm])

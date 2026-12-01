@@ -54,35 +54,35 @@ LEGS = [
     {
         "label": "A1 — KMS Mogomotsi, TymeBank",
         "amount": "ZAR 200,000.00",
-        "detail": "TymeBank acct 51025694830, branch 67891 (TYMEZAJJ) — "
-                  "RTC domestic settlement, T+0 — kore_id KORE-TXN-31D9775A-9DC0",
+        "detail": "TymeBank acct 51025694830, branch 67891 (CBZAZAJJ) — "
+        "RTC domestic settlement, T+0 — kore_id KORE-TXN-31D9775A-9DC0",
         "ref": "MX-20261005-MOGOMOTSI200K / STTL-202610051116564828 / "
-               "TXN-US-QGM-INVESTEC-KMS-MOGOMOTSI-20261005111303",
+        "TXN-US-QGM-INVESTEC-KMS-MOGOMOTSI-20261005111303",
         "uetr": "882b07d7-41eb-46b8-ad12-20a5e42c929d",
         "requestId": "ac5de5ad-2ea2-4e77-b864-646fd7cc3809",
         "source": "Investec nostro 50023258486 (IVESZAJJ), vault "
-                  "INVESTEC-NOSTRO-MARJORIE-20B, funding INFINITY_FUND",
+        "INVESTEC-NOSTRO-MARJORIE-20B, funding INFINITY_FUND",
         "note": "Executed 2026-10-05; resynced + backfilled 2026-10-09/10 "
-                "(12/12 resync steps HTTP 200; gl_posted, 15+15 sync rows, "
-                "PAYMENT + ACK_POSTING_ACCEPTED anchors ACTIVE). "
-                "PayPack777 pack: PAY_PACK_v777_MX-20261005-ZAR200K-KMS-MOGOMOTSI.pdf",
+        "(12/12 resync steps HTTP 200; gl_posted, 15+15 sync rows, "
+        "PAYMENT + ACK_POSTING_ACCEPTED anchors ACTIVE). "
+        "PayPack777 pack: PAY_PACK_v777_MX-20261005-ZAR200K-KMS-MOGOMOTSI.pdf",
     },
     {
         "label": "A2 — LSM Distributors (Pty) Ltd t/a Porsche Centre Johannesburg, FNB",
         "amount": "ZAR 200,000.00",
         "detail": "FNB acct 50610010270, branch 254005 (FIRNZAJJ) — "
-                  "RTC domestic settlement, T+0 — kore_id KORE-TXN-309AB37D-8D37",
+        "RTC domestic settlement, T+0 — kore_id KORE-TXN-309AB37D-8D37",
         "ref": "MX-20261005-PORSCHE200K / STTL-202610051122001422 / "
-               "TXN-US-QGM-INVESTEC-LSM-PORSCHE-20261005111822 — "
-               "bank confirmation ref VODS26X1W5XQ",
+        "TXN-US-QGM-INVESTEC-LSM-PORSCHE-20261005111822 — "
+        "bank confirmation ref VODS26X1W5XQ",
         "uetr": "db3b375d-5d33-40c4-85cb-a103d71a63db",
         "requestId": "048eae51-96d7-4a36-9477-003b78e1b23c",
         "source": "Investec nostro 50023258486 (IVESZAJJ), vault "
-                  "INVESTEC-NOSTRO-MARJORIE-20B, funding INFINITY_FUND",
+        "INVESTEC-NOSTRO-MARJORIE-20B, funding INFINITY_FUND",
         "note": "Executed 2026-10-05; resynced + backfilled 2026-10-09/10 "
-                "(12/12 resync steps HTTP 200; gl_posted, 15+15 sync rows, "
-                "PAYMENT + ACK_POSTING_ACCEPTED anchors ACTIVE). "
-                "PayPack777 pack: PAY_PACK_v777_MX-20261005-ZAR200K-LSM-PORSCHE.pdf",
+        "(12/12 resync steps HTTP 200; gl_posted, 15+15 sync rows, "
+        "PAYMENT + ACK_POSTING_ACCEPTED anchors ACTIVE). "
+        "PayPack777 pack: PAY_PACK_v777_MX-20261005-ZAR200K-LSM-PORSCHE.pdf",
     },
 ]
 
@@ -98,8 +98,7 @@ NOTE = (
     "Dual sign-off is requested FOR THE RECORD — post-execution ratification "
     "of the executed instructions and their resync/backfill evidence. "
     "Nothing is re-transmitted by this request. "
-    "Evidence batch: " + BATCH +
-    " — deliverables/paypack777-zar-2x200k/."
+    "Evidence batch: " + BATCH + " — deliverables/paypack777-zar-2x200k/."
 )
 
 
@@ -117,7 +116,8 @@ def _leg_rows_html() -> str:
             f"Approval request: <code>{leg['requestId']}</code><br/>"
             f"{leg['note']}</small></td>"
             f"<td style='padding:8px;border-bottom:1px solid #ccc;"
-            f"vertical-align:top;'><strong>{leg['amount']}</strong></td></tr>")
+            f"vertical-align:top;'><strong>{leg['amount']}</strong></td></tr>"
+        )
     return "".join(rows)
 
 
@@ -162,8 +162,10 @@ def send_email(tok: str, mailbox: str) -> int:
         "message": {
             "subject": SUBJECT,
             "body": {"contentType": "HTML", "content": BODY_HTML},
-            "toRecipients": [{"emailAddress": {"address": a}}
-                             for a in (TREASURY["email"], LEGAL["email"])],
+            "toRecipients": [
+                {"emailAddress": {"address": a}}
+                for a in (TREASURY["email"], LEGAL["email"])
+            ],
             "ccRecipients": [{"emailAddress": {"address": a}} for a in CC],
             "from": {"emailAddress": {"address": mailbox}},
         },
@@ -172,7 +174,8 @@ def send_email(tok: str, mailbox: str) -> int:
     resp = requests.post(
         f"https://graph.microsoft.com/v1.0/users/{mailbox}/sendMail",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        json=message, timeout=30,
+        json=message,
+        timeout=30,
     )
     return resp.status_code
 
@@ -199,55 +202,93 @@ def post_teams_card(channel_id: str) -> int:
 
     def sec(secret: str, key: str, ns: str = "default") -> str:
         r = subprocess.run(
-            ["kubectl", "--context", "akskoreneet", "-n", ns,
-             "get", "secret", secret, "-o", f"jsonpath={{.data.{key}}}"],
-            capture_output=True, text=True, timeout=30)
+            [
+                "kubectl",
+                "--context",
+                "akskoreneet",
+                "-n",
+                ns,
+                "get",
+                "secret",
+                secret,
+                "-o",
+                f"jsonpath={{.data.{key}}}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
         return base64.b64decode(r.stdout).decode()
 
     bot_app_id = os.environ.get(
-        "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528")  # KoreHQ
-    bot_secret = sec("teams-bot-agents",
-                     os.environ.get("TEAMS_BOT_SECRET_KEY_NAME", "korehq-secret"))
+        "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528"
+    )  # KoreHQ
+    bot_secret = sec(
+        "teams-bot-agents", os.environ.get("TEAMS_BOT_SECRET_KEY_NAME", "korehq-secret")
+    )
     tenant_id = os.environ.get(
-        "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
+        "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    )
     service_url = os.environ.get(
-        "TEAMS_BOT_SERVICE_URL", "https://smba.trafficmanager.net/amer/")
+        "TEAMS_BOT_SERVICE_URL", "https://smba.trafficmanager.net/amer/"
+    )
 
     tok = _bot_token(bot_app_id, bot_secret, tenant_id)
 
-    facts = [{"title": leg["label"],
-              "value": f"{leg['amount']} — UETR {leg['uetr']} — req {leg['requestId'][:8]}…"}
-             for leg in LEGS]
+    facts = [
+        {
+            "title": leg["label"],
+            "value": f"{leg['amount']} — UETR {leg['uetr']} — req {leg['requestId'][:8]}…",
+        }
+        for leg in LEGS
+    ]
     card = {
         "type": "message",
-        "attachments": [{
-            "contentType": "application/vnd.microsoft.card.adaptive",
-            "content": {
-                "type": "AdaptiveCard", "version": "1.4",
-                "body": [
-                    {"type": "TextBlock",
-                     "text": "Investec ZAR 2x200k — Dual Sign-off for the Record",
-                     "weight": "Bolder", "size": "Large", "color": "Attention"},
-                    {"type": "TextBlock", "text": NOTE, "wrap": True},
-                    {"type": "FactSet", "facts": facts},
-                    {"type": "TextBlock",
-                     "text": ("Sign at approvals.korenet.cloud quoting the "
-                              "approval request ID or UETR. Treasury signs the "
-                              "Treasury leg, Legal signs the Legal leg "
-                              "(Zaheer Sheikh / Guy Vandal)."),
-                     "wrap": True},
-                    {"type": "TextBlock",
-                     "text": f"Evidence batch: {BATCH} — deliverables/paypack777-zar-2x200k/",
-                     "size": "Small", "isSubtle": True, "wrap": True},
-                ],
-            },
-        }],
+        "attachments": [
+            {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                    "type": "AdaptiveCard",
+                    "version": "1.4",
+                    "body": [
+                        {
+                            "type": "TextBlock",
+                            "text": "Investec ZAR 2x200k — Dual Sign-off for the Record",
+                            "weight": "Bolder",
+                            "size": "Large",
+                            "color": "Attention",
+                        },
+                        {"type": "TextBlock", "text": NOTE, "wrap": True},
+                        {"type": "FactSet", "facts": facts},
+                        {
+                            "type": "TextBlock",
+                            "text": (
+                                "Sign at approvals.korenet.cloud quoting the "
+                                "approval request ID or UETR. Treasury signs the "
+                                "Treasury leg, Legal signs the Legal leg "
+                                "(Zaheer Sheikh / Guy Vandal)."
+                            ),
+                            "wrap": True,
+                        },
+                        {
+                            "type": "TextBlock",
+                            "text": f"Evidence batch: {BATCH} — deliverables/paypack777-zar-2x200k/",
+                            "size": "Small",
+                            "isSubtle": True,
+                            "wrap": True,
+                        },
+                    ],
+                },
+            }
+        ],
     }
     import urllib.parse
+
     resp = requests.post(
         f"{service_url}v3/conversations/{urllib.parse.quote(channel_id, safe='')}/activities",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        json=card, timeout=30,
+        json=card,
+        timeout=30,
     )
     return resp.status_code
 
@@ -255,16 +296,20 @@ def post_teams_card(channel_id: str) -> int:
 def main() -> int:
     store = kck.cluster_secrets()
     sp = {
-        "clientId": store.get("MicrosoftGraph__ClientId") or store.get("AZURE_AD_CLIENT_ID"),
-        "clientSecret": store.get("MicrosoftGraph__ClientSecret") or store.get("AZURE_AD_CLIENT_SECRET"),
-        "tenantId": store.get("MicrosoftGraph__TenantId") or store.get("AZURE_AD_TENANT_ID"),
+        "clientId": store.get("MicrosoftGraph__ClientId")
+        or store.get("AZURE_AD_CLIENT_ID"),
+        "clientSecret": store.get("MicrosoftGraph__ClientSecret")
+        or store.get("AZURE_AD_CLIENT_SECRET"),
+        "tenantId": store.get("MicrosoftGraph__TenantId")
+        or store.get("AZURE_AD_TENANT_ID"),
     }
     if not sp.get("clientId"):
         print("no SP creds resolvable", file=sys.stderr)
         return 1
 
     channel_id = os.environ.get(
-        "TEAMS_TREASURY_CHANNEL_ID", "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2")
+        "TEAMS_TREASURY_CHANNEL_ID", "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2"
+    )
 
     tok = token(sp)
     print("token acquired")

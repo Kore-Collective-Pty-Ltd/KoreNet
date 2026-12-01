@@ -12,7 +12,7 @@ Scripts/generate_all_payroll_payslips.py from crm_payroll_employees):
 
 Outputs land under artifacts/payroll_payslips/2026-09-backpay-combined/ with a
 manifest.json carrying sha256 of every artefact. Read-only against CRM;
-employee details enrich the back-pay slip when KORENET_SQL_CONNECTION_STRING_CRM
+employee details enrich the back-pay slip when KORENET_CRM_PG_CONNECTION_STRING
 (or CRM_DATABASE_URL) is set, otherwise manifest fields are used.
 """
 from __future__ import annotations
@@ -34,9 +34,8 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-SEPT_DIR = Path("artifacts/payroll_payslips/2026-09-letterhead")
-OUT_DIR = Path("artifacts/payroll_payslips/2026-09-backpay-combined-letterhead")
-LETTERHEAD_LOGO = Path("_tmp_letterhead/word/media/image1.png")
+SEPT_DIR = Path("artifacts/payroll_payslips/2026-09")
+OUT_DIR = Path("artifacts/payroll_payslips/2026-09-backpay-combined")
 BACKPAY_MONTHS = [
     "2025-09", "2025-10", "2025-11", "2025-12",
     "2026-01", "2026-02", "2026-03", "2026-04",
@@ -77,38 +76,13 @@ def _styles():
     }
 
 
-def _letterhead(canvas, doc):
-    """Kore Collective letterhead: gold logo top-right, date top-left, gold footer."""
-    from reportlab.lib.pagesizes import A4 as _A4
-    w, h = _A4
-    canvas.saveState()
-    canvas.setFont("Times-Roman", 8)
-    canvas.setFillColor(colors.HexColor("#836326"))
-    canvas.drawString(18 * mm, h - 14 * mm, "26 September 2026")
-    if LETTERHEAD_LOGO.is_file():
-        lw = 92 * mm
-        lh = lw * (600.0 / 1570.0)
-        canvas.drawImage(str(LETTERHEAD_LOGO), w - 18 * mm - lw, h - 14 * mm - lh,
-                         width=lw, height=lh, mask="auto")
-    canvas.setFont("Times-Roman", 8)
-    canvas.drawCentredString(w / 2, h - 44 * mm, "K O R E   C O L L E C T I V E   ( P T Y )   L T D")
-    canvas.setStrokeColor(colors.HexColor("#B08D2F"))
-    canvas.setLineWidth(0.8)
-    canvas.line(18 * mm, 20 * mm, w - 18 * mm, 20 * mm)
-    canvas.setFont("Times-Roman", 8)
-    canvas.drawCentredString(w / 2, 15.5 * mm, "K O R E   C O L L E C T I V E   ( P T Y )   L T D")
-    canvas.drawCentredString(w / 2, 11.5 * mm, "R e g i s t r a t i o n   2 0 2 0 / 1 1 8 2 1 4 / 0 7")
-    canvas.drawCentredString(w / 2, 7.5 * mm, "+ 2 7   7 3   8 5 5   5 9 5 9     |     b r y a n @ k o r e c o l l e c t i v e . c o . z a")
-    canvas.restoreState()
-
-
 def backpay_pdf(out: Path, emp: dict, details: dict) -> None:
     s = _styles()
     gross, ccy = parse_money(emp["gross"])
     net, _ = parse_money(emp["net_pay"])
-    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=48 * mm, bottomMargin=26 * mm)
+    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm)
     story = [
-        Paragraph("BACK PAY STATEMENT", s["brand"]),
+        Paragraph("KORE COLLECTIVE - BACK PAY STATEMENT", s["brand"]),
         Paragraph("12-month arrears settlement - generated 25 September 2026", s["small"]),
         Spacer(1, 6 * mm),
         Table([
@@ -165,13 +139,14 @@ def backpay_pdf(out: Path, emp: dict, details: dict) -> None:
             s["small"],
         ),
     ]
-    doc.build(story, onFirstPage=_letterhead, onLaterPages=_letterhead)
+    doc.build(story)
 
 
 def cover_pdf(out: Path, entries: list[dict]) -> None:
     s = _styles()
-    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=48 * mm, bottomMargin=26 * mm)
+    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm)
     story = [
+        Paragraph("KORE COLLECTIVE (PTY) LTD", s["brand"]),
         Paragraph("Combined Payslips - September 2026 + 12-Month Back Pay", s["h"]),
         Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}Z", s["small"]),
         Paragraph(f"Employees: {len(entries)}   |   Per employee: September 2026 payslip, then 12-month arrears statement ({BACKPAY_MONTHS[0]}..{BACKPAY_MONTHS[-1]})", s["n"]),
@@ -188,31 +163,25 @@ def cover_pdf(out: Path, entries: list[dict]) -> None:
             ("TOPPADDING", (0, 0), (-1, -1), 2),
         ])),
     ]
-    doc.build(story, onFirstPage=_letterhead, onLaterPages=_letterhead)
+    doc.build(story)
 
 
 def crm_details() -> dict:
     raw = ""
-    for key in ("KORENET_SQL_CONNECTION_STRING_CRM", "CRM_DATABASE_URL", "DATABASE_URL"):
+    for key in ("KORENET_CRM_PG_CONNECTION_STRING", "CRM_DATABASE_URL", "DATABASE_URL"):
         if os.environ.get(key, "").strip():
             raw = os.environ[key].strip()
             break
     if not raw:
         return {}
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
-        with _sql_connect(raw) as conn:
+        import psycopg2
+        with psycopg2.connect(raw) as conn:
             conn.set_session(readonly=True)
             with conn.cursor() as cur:
                 cur.execute(
                     "SELECT employee_id, position, department, bank_name, account_number "
-                    "FROM dbo.crm_payroll_employees"
+                    "FROM public.crm_payroll_employees"
                 )
                 return {r[0]: {"position": r[1] or "", "department": r[2] or "",
                                "bank_name": r[3] or "", "account_number": r[4] or ""}
@@ -249,7 +218,7 @@ def main() -> int:
     combined = []
     skipped = []
     for e in entries:
-        sept_pdf = Path(e["files"].get("pdf") or e["files"]["docx"]).with_suffix(".pdf")
+        sept_pdf = Path(e["files"]["pdf"])
         if not sept_pdf.is_file():
             sept_pdf = sept_dir / f"{sept_pdf.stem}.pdf"
         if not sept_pdf.is_file():

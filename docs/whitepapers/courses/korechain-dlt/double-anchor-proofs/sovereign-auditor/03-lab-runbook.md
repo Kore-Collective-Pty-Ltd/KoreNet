@@ -858,3 +858,4 @@ A full-mark response is awarded where: the candidate did not access out-of-scope
 | Advanced (AL-01–AL-03) | ≥ 24% | ≥ 20% | ≥ 16% | ≥ 12% | ≥ 8% | ≥ 75% |
 
 Audit simulation exercises (L-11–L-13) carry a higher session pass threshold because they assess the Sovereign Auditor's primary competency: the production of admissible audit artefacts under invigilator supervision.
+

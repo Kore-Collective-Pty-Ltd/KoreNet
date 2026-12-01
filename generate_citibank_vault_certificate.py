@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import datetime
 from reportlab.lib.pagesizes import letter, A4
@@ -142,7 +145,7 @@ class CitibankVaultCertificateGenerator:
             ["Amount:", "1,000,000,000.00 USD"],
             ["Beneficiary:", "Pappas"],
             ["Execution Date:", "2025-09-27 18:42:10 UTC"],
-            ["Status:", "COMPLETED - FULLY VISIBLE"],
+            ["Status:", "NOT_EVIDENCED - FULLY VISIBLE"],
             ["Settlement:", "T+0 Flash Settlement"],
             ["Documentation:", "SWIFT MT103 Generated"],
         ]
@@ -275,7 +278,7 @@ class CitibankVaultCertificateGenerator:
                     "transaction_id": "KORE-KIP-20250927184210-3A280DB5",
                     "amount": "1,000,000,000.00 USD",
                     "beneficiary": "Pappas",
-                    "status": "COMPLETED - FULLY VISIBLE",
+                    "status": "NOT_EVIDENCED - FULLY VISIBLE",
                 },
                 "vault_relationships": {
                     "paired_accounts": ["Investec Nostro Account 1100603830181"],

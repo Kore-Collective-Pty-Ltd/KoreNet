@@ -18,6 +18,9 @@ public sealed class KrptSystemHealthcheckWorker04RegressionTests
 {
     private sealed class Publisher(Func<CancellationToken, Task> publish) : IEventPublisher
     {
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default) => publish(ct);
         public Task<bool> HealthAsync(CancellationToken ct = default) => Task.FromResult(true);
     }

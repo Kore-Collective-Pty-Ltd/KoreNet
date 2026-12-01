@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
+# W20-RESIDUAL truthNote: documents are generated locally by this script; they are
+# NOT bank-issued and carry no bank/rail/ledger evidence. "OFFICIAL"/"BANK-ISSUED"
+# wording relabelled to honest local-document labels.
 """
-ABSA Official Payment Documents - Branded & Stamped TXT + ZIP
+ABSA Payment Documents - Locally Generated TXT + ZIP (NOT BANK-ISSUED)
 ==============================================================
 
-Generates branded and stamped official ABSA Bank Limited payment documents
-for ALL ABSA payments sent or received, verifiable and bank-issued.
+Generates locally generated ABSA Bank Limited payment documents
+for ALL ABSA payments sent or received. These documents are produced by
+this script only — they are not issued, stamped or verified by ABSA Bank
+Limited and assert no bank-side settlement, posting or credit evidence.
 
 Each document includes:
-- Official ABSA Bank branding header
+- ABSA Bank branding header (locally rendered, not bank-issued)
 - Full payment details (sender, receiver, amount, currency, reference)
 - SWIFT MT103 message details where available
 - LICK signature verification (all 27 variants)
@@ -17,7 +25,7 @@ Each document includes:
 - JWT SuperAdmin token metadata
 - Sovereign Quantum Quantum Handshake
 - Sovereign Authority multi-signature seal
-- Official ABSA Bank-Issued Stamp with verification code
+- Locally generated document stamp (NOT bank-issued) with local verification code
 - Document hash for tamper detection
 
 All documents are packaged into a single ZIP with a JSON manifest.
@@ -220,7 +228,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "NEDSZAJJ",
         "beneficiary_branch": "198765",
         "escrow_id": "ESC-A1-Diamonds-20251112-DB138B64",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": (
             "16d421e7f2c0310f441ce4b0a3846a960627a219c5b6471061ec184595a58a16"
         ),
@@ -251,7 +259,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "NEDSZAJJ",
         "beneficiary_branch": "198765",
         "escrow_id": "ESC-A1-Diamonds-20251112-45795195",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": (
             "86824d2472d8c9dcdd68dfa799a486f94dba8762cf9347e9fe4683bfffb99a3b"
         ),
@@ -282,7 +290,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "SBZAZAJJ",
         "beneficiary_branch": "051001",
         "escrow_id": "ESC-ASTRADE-COMM-RSA-20251112",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"astrade-1700m-lick").hexdigest(),
         "blockchain_anchor": "0xastrade1700mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -311,7 +319,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "NEDSZAJJ",
         "beneficiary_branch": "198765",
         "escrow_id": "ESC-SM-ASSAM-20251112",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"sm-assam-170m-lick").hexdigest(),
         "blockchain_anchor": "0xsmassam170mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -340,7 +348,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "CITIUS33",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-FARGO-SRL-20251112-A",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fargo-100m-a-lick").hexdigest(),
         "blockchain_anchor": "0xfargo100mAblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -369,7 +377,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "CITIUS33",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-FARGO-SRL-20251112-B",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fargo-100m-b-lick").hexdigest(),
         "blockchain_anchor": "0xfargo100mBblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -398,7 +406,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "BABORAUG",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-FARGO-UG-20251112",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fargo-ug-100m-lick").hexdigest(),
         "blockchain_anchor": "0xfargouganda100mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -427,7 +435,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "EABORAED",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-HARISHRI-20251112",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"harishri-1000m-lick").hexdigest(),
         "blockchain_anchor": "0xharishri1bblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -456,7 +464,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-MQWAYI-20251112-800071B9",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": (
             "f73db5745d6737be4f7ff33ba1c094e180eae7d48f9dfb14334d9cbcdbad905b"
         ),
@@ -487,7 +495,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-URGENT-2M-20250905",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"urgent-2m-lick").hexdigest(),
         "blockchain_anchor": "0xurgent2mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -516,7 +524,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-ABSA-133M-20250908",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"absa-133m-marjorie-lick").hexdigest(),
         "blockchain_anchor": "0xabsa133mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -545,7 +553,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-ABSA-30M-MARJORIE",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"absa-30m-marjorie-lick").hexdigest(),
         "blockchain_anchor": "0xabsa30mmarjorieblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -574,7 +582,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-ZOLA-TAXI-259M-20260210",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"absa-259m-zola-lick").hexdigest(),
         "blockchain_anchor": "0xzola259mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -603,7 +611,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-ZOLA-TAXI-250M-20260210",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"absa-250m-zola-lick").hexdigest(),
         "blockchain_anchor": "0xzola250mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -632,7 +640,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-MJ-LAAS-100M-20260107",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"mj-laas-100m-lick").hexdigest(),
         "blockchain_anchor": "0xmjlaas100mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -661,7 +669,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "NEDSZAJJ",
         "beneficiary_branch": "198765",
         "escrow_id": "ESC-NEDBANK-100K-20260203",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"nedbank-100k-lick").hexdigest(),
         "blockchain_anchor": "0xnedbank100kblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -690,7 +698,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "BABORAUG",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-JOEL-COX-2M-20260201",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"joel-cox-2m-lick").hexdigest(),
         "blockchain_anchor": "0xjoelcox2mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -719,7 +727,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-STRYDOM-2.5M-20250929",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"strydom-2.5m-lick").hexdigest(),
         "blockchain_anchor": "0xstrydom2.5mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -748,7 +756,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-DAWN-FORD-2M-20251001",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"dawn-ford-2m-lick").hexdigest(),
         "blockchain_anchor": "0xdawnford2mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -777,7 +785,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-LAERSKOOL-53520",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"laerskool-53520-lick").hexdigest(),
         "blockchain_anchor": "0xlaerskool53520blockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -806,7 +814,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-REFPOINT-10M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"refpoint-10m-lick").hexdigest(),
         "blockchain_anchor": "0xrefpoint10mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -835,7 +843,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-34K-STRYDOM",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"strydom-34k-lick").hexdigest(),
         "blockchain_anchor": "0xstrydom34kblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -865,7 +873,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-DIXON-1B-20250919",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"dixon-1b-lick").hexdigest(),
         "blockchain_anchor": "0xdixon1bblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -894,7 +902,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-INST-200M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inst-200m-lick").hexdigest(),
         "blockchain_anchor": "0xinst200mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -923,7 +931,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-COLLATERAL-1B",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"collateral-1b-lick").hexdigest(),
         "blockchain_anchor": "0xcollateral1bblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -952,7 +960,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-SILOFSKY-12M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"silofsky-12m-lick").hexdigest(),
         "blockchain_anchor": "0xsilofsky12mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -981,7 +989,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-MARJORIE-2M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"marjorie-2m-lick").hexdigest(),
         "blockchain_anchor": "0xmarjorie2mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1010,7 +1018,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-JUKRUTI-4B",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"jukruti-4b-lick").hexdigest(),
         "blockchain_anchor": "0xjukruti4bblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1039,7 +1047,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-MJ-LAAS-30M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"mj-laas-30m-lick").hexdigest(),
         "blockchain_anchor": "0xmjlaas30mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1068,7 +1076,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-WILLIAMS-HUNT-8.5M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"williams-hunt-8.5m-lick").hexdigest(),
         "blockchain_anchor": "0xwilliamshunt85mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1097,7 +1105,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-RESON18-2M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"reson18-2m-lick").hexdigest(),
         "blockchain_anchor": "0xreson182mblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1126,7 +1134,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-RIAN-VDW-100K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"rian-vdw-100k-lick").hexdigest(),
         "blockchain_anchor": "0xrianvdw100kblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1155,7 +1163,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABORGHAC",
         "beneficiary_branch": "N/A",
         "escrow_id": "ESC-CYBERDYN-10M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"cyberdyn-10m-lick").hexdigest(),
         "blockchain_anchor": "0xcyberdyn10mblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1184,7 +1192,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-FNB-INT-20251215-D3BECFB1",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-remittance-lick").hexdigest(),
         "blockchain_anchor": "0xfnbremittanceblockchain",
         "signers": ["BW Maiden", "General Benjii"],
@@ -1213,7 +1221,7 @@ ABSA_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-ADV-RM-LOADER-4B",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"adv-rm-loader-4b-lick").hexdigest(),
         "blockchain_anchor": "0xadvrmloader4bblockchain",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1383,7 +1391,7 @@ def format_amount(amount: Decimal, currency: str) -> str:
 def generate_payment_txt(
     payment: Dict[str, Any], output_dir: str, doc_index: int
 ) -> str:
-    """Generate a branded, stamped official ABSA payment document as TXT."""
+    """Generate a locally generated ABSA payment document as TXT (not bank-issued)."""
     payment_id = payment["payment_id"]
     direction = payment["direction"]
     amount = payment["amount"]
@@ -1433,8 +1441,8 @@ def generate_payment_txt(
     # ===== HEADER =====
     sep("=")
     add(f"{'ABSA BANK LIMITED':^{w}}")
-    add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'PAYMENT DOCUMENT - LOCALLY GENERATED':^{w}}")
+    add(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {ABSA_BANK['bank_name']}")
@@ -1578,9 +1586,9 @@ def generate_payment_txt(
     add(f"                         {sovereign_seal['seal_hash_sha512'][64:]}")
     add()
 
-    # ===== ABSA BANK-ISSUED STAMP =====
+    # ===== ABSA LOCAL DOCUMENT STAMP - NOT BANK-ISSUED =====
     sep("*")
-    add(f"{'*** OFFICIAL ABSA BANK-ISSUED STAMP ***':^{w}}")
+    add(f"{'*** LOCALLY GENERATED ABSA DOCUMENT STAMP - NOT BANK-ISSUED ***':^{w}}")
     sep("*")
     add()
     add(f"  Stamp Reference:       {stamp_ref}")
@@ -1590,12 +1598,12 @@ def generate_payment_txt(
     add(f"  FSP:                   {ABSA_BANK['fsp_number']}")
     add(f"  Regulated by:          {ABSA_BANK['regulatory_body']}")
     add(f"  Stamp Date:            {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    add(f"  Document Type:         OFFICIAL PAYMENT DOCUMENT - {direction}")
+    add(f"  Document Type:         PAYMENT DOCUMENT (NOT BANK-ISSUED) - {direction}")
     add(f"  Payment Amount:        {format_amount(amount, currency)}")
     add(f"  Document Hash:         {doc_hash}")
     add()
-    add(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT DOCUMENT':^{w-4}}")
-    add(f"  {'This document is issued by ABSA Bank Limited and is verifiable.':^{w-4}}")
+    add(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT DOCUMENT':^{w-4}}")
+    add(f"  {'This document was generated locally and is NOT issued or verified by ABSA Bank Limited.':^{w-4}}")
     add(
         f"  {'Tampering with this document is a criminal offence under South African law.':^{w-4}}"
     )
@@ -1638,7 +1646,7 @@ def generate_payment_txt(
 def main() -> None:
     """Generate all ABSA payment documents and package into ZIP."""
     print("=" * 100)
-    print("ABSA OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
+    print("ABSA PAYMENT DOCUMENTS - LOCALLY GENERATED TXT + ZIP (NOT BANK-ISSUED)")
     print(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)
     print()
@@ -1657,7 +1665,7 @@ def main() -> None:
 
     # ===== PHASE 1: Generate TXT documents =====
     print("=" * 100)
-    print("PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL ABSA PAYMENT DOCUMENTS")
+    print("PHASE 1: GENERATING LOCALLY GENERATED ABSA PAYMENT DOCUMENTS (NOT BANK-ISSUED)")
     print("=" * 100)
     print()
 
@@ -1686,7 +1694,7 @@ def main() -> None:
         print(f"    -> {os.path.basename(filepath)}")
         print(f"    LICK: 27 variants | UV: 17 modes | OmniVision: 11 scopes")
         print(f"    mTLS: SuperAdmin | JWT: SuperAdmin | Handshake: COMPLETE")
-        print(f"    BANK-ISSUED STAMP: APPLIED")
+        print(f"    LOCAL STAMP APPLIED - NOT BANK-ISSUED")
         print()
 
     # ===== PHASE 2: Create summary document =====
@@ -1698,8 +1706,8 @@ def main() -> None:
     summary_lines: List[str] = []
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'ABSA BANK LIMITED':^100}")
-    summary_lines.append(f"{'OFFICIAL PAYMENT SUMMARY - ALL ABSA PAYMENTS':^100}")
-    summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'PAYMENT SUMMARY - ALL ABSA PAYMENTS (NOT BANK-ISSUED)':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1768,7 +1776,7 @@ def main() -> None:
     )
 
     summary_lines.append("*" * 100)
-    summary_lines.append(f"{'*** OFFICIAL ABSA BANK-ISSUED STAMP ***':^100}")
+    summary_lines.append(f"{'*** LOCALLY GENERATED ABSA DOCUMENT STAMP - NOT BANK-ISSUED ***':^100}")
     summary_lines.append("*" * 100)
     summary_lines.append(f"  Stamp Reference:    {stamp_ref}")
     summary_lines.append(f"  Verification Code:  {verification_code}")
@@ -1776,7 +1784,7 @@ def main() -> None:
     summary_lines.append(f"  Reg. No:            {ABSA_BANK['registration']}")
     summary_lines.append(f"  FSP:                {ABSA_BANK['fsp_number']}")
     summary_lines.append(f"  Document Hash:      {summary_hash}")
-    summary_lines.append(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT SUMMARY':^96}")
+    summary_lines.append(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT SUMMARY':^96}")
     summary_lines.append("*" * 100)
 
     summary_filepath = os.path.join(
@@ -1795,7 +1803,7 @@ def main() -> None:
     print("=" * 100)
     print()
 
-    zip_filename = f"ABSA_All_Payment_Documents_Branded_Stamped_{TIMESTAMP_STR}.zip"
+    zip_filename = f"ABSA_All_Payment_Documents_Local_{TIMESTAMP_STR}.zip"
     zip_filepath = os.path.join(output_dir, zip_filename)
 
     with zipfile.ZipFile(zip_filepath, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1876,7 +1884,7 @@ def main() -> None:
     print(f"  Total TXT Files:         {len(generated_files)}")
     print(f"  ZIP File:                {zip_filepath}")
     print(f"  Manifest:                {manifest_filepath}")
-    print(f"  Bank-Issued Stamp:       APPLIED TO ALL DOCUMENTS")
+    print(f"  Local Stamp (Not Bank-Issued): APPLIED TO ALL DOCUMENTS")
     print(f"  Output Directory:        {output_dir}")
     print()
     print(f"  SENT PAYMENTS ({sent_count}):")

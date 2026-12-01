@@ -2,6 +2,12 @@
 
 Use these prompts in your runbook execution channel. Any state-changing execution still requires the external gate: PNR preflight pass, kill-switch clear, and a valid signed approval envelope.
 
+*(All operator prompts below are `mandatory: AGENTS.md confirmation gate — the typed
+phrase + signed envelope + PNR are the gate itself; role: authorized operator; resume
+automation: never. Item 12's "human-selected goodDigest" is `mandatory: artifact
+selection bound into the signed approval — the signer, not the handler, chooses the
+convergence target; role: signing operator`.)*
+
 ## 1) RB-KRN-CONT-MIGRATION-001.step9.import
 Execution prompt:
 CONFIRM RUNBOOK EXECUTION: RB-KRN-CONT-MIGRATION-001

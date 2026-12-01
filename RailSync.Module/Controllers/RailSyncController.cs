@@ -74,7 +74,7 @@ namespace RailSync.Module.Controllers
             {
                 PaymentId = payment.Id,
                 KoreId = payment.KoreId,
-                Uetr = payment.Uetr?.Replace("-", ""), // No hyphens per KoreNet requirements
+                Uetr = payment.Uetr?.ToString("N"), // No hyphens per KoreNet requirements
                 Direction = payment.Direction,
                 Corridor = payment.Corridor,
                 Amount = payment.ExpectedNetAmount,

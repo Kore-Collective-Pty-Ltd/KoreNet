@@ -495,7 +495,7 @@ namespace KoreNet.API.Services
             InfinityFundSettlementRequest request, CancellationToken ct = default)
         {
             var transactionId = $"TX-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", Guid.NewGuid().ToString("N"));
+            var uetr = Guid.NewGuid().ToString("D");
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
             var auditTrail = new List<string>();
             var ledgerPostings = new List<LedgerPostingRecord>();

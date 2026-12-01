@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "Scripts/rb_benjii_dashboard_rollout_001.py"
 EXECUTOR_INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 EXECUTOR_DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 PYTHON_STAGER = ROOT / "Scripts/deploy/stage_runbook_executor_context.py"
 POWERSHELL_STAGER = ROOT / "Scripts/deploy/stage-runbook-executor-context.ps1"
 BOOTSTRAP_WORKFLOW = ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml"
@@ -200,6 +201,7 @@ def test_rejects_live_state_race(monkeypatch, capsys):
 def test_executor_registration_packaging_and_bootstrap_contract():
     index = EXECUTOR_INDEX.read_text(encoding="utf-8")
     dockerfile = EXECUTOR_DOCKERFILE.read_text(encoding="utf-8")
+    payload_manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
     powershell_stager = POWERSHELL_STAGER.read_text(encoding="utf-8")
     workflow = BOOTSTRAP_WORKFLOW.read_text(encoding="utf-8")
     spec = RUNBOOK_SPEC.read_text(encoding="utf-8")
@@ -208,10 +210,11 @@ def test_executor_registration_packaging_and_bootstrap_contract():
     assert index.count("BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID") >= 4
     assert "RUNBOOK_DISABLE_BENJII_DASHBOARD_ROLLOUT" in index
     assert "Scripts/rb_benjii_dashboard_rollout_001.py" in index
+    assert "COPY payload-context/ /context/" in dockerfile
     assert (
-        "COPY Scripts/rb_benjii_dashboard_rollout_001.py "
-        "./Scripts/rb_benjii_dashboard_rollout_001.py"
-    ) in dockerfile
+        "Scripts/rb_benjii_dashboard_rollout_001.py|"
+        "Scripts/rb_benjii_dashboard_rollout_001.py"
+    ) in payload_manifest
     assert "Scripts/rb_benjii_dashboard_rollout_001.py" in powershell_stager
     assert "benjii-dashboard-rollout-rbac.yaml" in workflow
     assert "applications.argoproj.io" in workflow
@@ -221,7 +224,7 @@ def test_executor_registration_packaging_and_bootstrap_contract():
     assert 'resourceNames: ["benjii-dashboard"]' in rbac
 
 
-def test_python_stager_discovers_benjii_script_from_dockerfile():
+def test_python_stager_discovers_benjii_script_from_payload_manifest():
     stager_spec = importlib.util.spec_from_file_location(
         "executor_stager", PYTHON_STAGER
     )
@@ -229,5 +232,11 @@ def test_python_stager_discovers_benjii_script_from_dockerfile():
     stager = importlib.util.module_from_spec(stager_spec)
     stager_spec.loader.exec_module(stager)
 
-    sources = stager.copy_sources(EXECUTOR_DOCKERFILE)
+    assert "payload-context/" in stager.copy_sources(EXECUTOR_DOCKERFILE)
+    payload_manifest = ROOT / stager.PAYLOAD_MANIFEST
+    sources = [
+        line.split("|", 1)[0].strip()
+        for line in payload_manifest.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     assert "Scripts/rb_benjii_dashboard_rollout_001.py" in sources

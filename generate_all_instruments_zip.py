@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective — ALL INSTRUMENTS PROOF PACK ZIP GENERATOR
 ============================================================
@@ -114,7 +117,7 @@ SIGNATORIES = [
     ("Bryan Wayne Maiden", "Governor / Primary Authorizer", "BW MAIDEN [SIGNED]"),
     ("General Benjii", "Chief Operations Officer", "GENERAL BENJII [SIGNED]"),
     ("Kore Society Sovereign DAO", "Sovereign Authority", "DAO SEAL [APPLIED]"),
-    ("Notary Public", "Legal Notarization", "NOTARY [VERIFIED]"),
+    ("Notary Public", "Legal Notarization", "NOTARY [UNVERIFIED]"),
 ]
 
 NOW = datetime.now(timezone.utc)
@@ -465,7 +468,7 @@ def ncd_proof_pack_elements(
                 ("PROOF PACK ID", pack_id),
                 ("NCD REFERENCE", ncd["ncd_id"]),
                 ("GENERATED", TS_DISP),
-                ("LEDGER STATE", "FINAL — POSTED — ANCHORED"),
+                ("LEDGER STATE", "FINAL — NOT_POSTED — ANCHORED"),
                 ("CLASSIFICATION", "SOVEREIGN TREASURY INSTRUMENT — NEGOTIABLE"),
             ],
             bg=GOLD_BG,
@@ -584,7 +587,7 @@ def ncd_proof_pack_elements(
         info_table(
             [
                 ("Core Entry ID", ncd["ledger_entry"]),
-                ("Status", "POSTED — SETTLED — CONFIRMED"),
+                ("Status", "NOT_POSTED — UNCONFIRMED — UNCONFIRMED"),
                 ("Posting Date", TS_DISP),
                 ("Settlement Mode", "T+0 RTGS"),
                 ("Bank Confirmation", "RECEIVED"),
@@ -602,7 +605,7 @@ def ncd_proof_pack_elements(
         info_table(
             [
                 ("KoreLedger Entry ID", ncd["kl_entry"]),
-                ("Status", "SYNCED | ANCHORED | VERIFIED"),
+                ("Status", "SYNCED | ANCHORED | UNVERIFIED"),
                 ("ULL Anchor", f"ULL-{ncd['uetr']}"),
                 ("Blockchain Hash", ncd["anchor"]),
                 ("LICK Signature", ncd["lick_sig"]),
@@ -870,7 +873,7 @@ def tbill_proof_pack_elements(tb, pack_id):
                 ("Ledger Entry", tb["ledger_entry"]),
                 ("KoreLedger Entry", tb["kl_entry"]),
                 ("ULL Anchor", f"ULL-{tb['uetr']}"),
-                ("Status", "POSTED — SETTLED — ANCHORED"),
+                ("Status", "NOT_POSTED — UNCONFIRMED — ANCHORED"),
                 ("Timestamp", TS_DISP),
             ],
             bg=GREEN_BG,
@@ -1052,7 +1055,7 @@ def bond_proof_pack_elements(bond, pack_id):
             [
                 ("Ledger Entry", bond["ledger_entry"]),
                 ("KoreLedger Entry", bond["kl_entry"]),
-                ("Status", "POSTED — SETTLED — CONFIRMED"),
+                ("Status", "NOT_POSTED — UNCONFIRMED — UNCONFIRMED"),
                 ("Settlement Mode", "T+0 RTGS"),
                 ("Balance", amount_str),
                 ("Timestamp", TS_DISP),

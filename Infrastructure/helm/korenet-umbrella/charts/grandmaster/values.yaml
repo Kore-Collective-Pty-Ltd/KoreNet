@@ -96,13 +96,23 @@ affinity:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 15
   periodSeconds: 5
   timeoutSeconds: 3
   failureThreshold: 3
 env:
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -779,7 +789,7 @@ grandmasterConfig:
           - liquidity-management
           - t0-settlement
         kore-jpm-simulator-multiverse:
-          enabled: false
+          enabled: true
           endpoint: http://kore-jpm-simulator-multiverse.default.svc.cluster.local:8080
           grpcEndpoint: kore-jpm-simulator-multiverse.default.svc.cluster.local:50051
           features:

@@ -17,6 +17,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -112,7 +113,7 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
     <span class="tier" style="background:linear-gradient(135deg,#001a3a,#000d1a);color:#00d4ff;border:1px solid #003a7a">INTEREST RATE RESET | REGULATORY REPORTING | WORLD EXPERT SOVEREIGN</span>
   </div>
   <div class="meta">
-    <span class="live">LIVE</span>
+    <span class="live" style="color:#fbbf24">UNVERIFIED</span>
     <span>Mode: __BLOCKCHAIN_MODE__</span>
     <span style="color:#8b949e">__TIMESTAMP__</span>
   </div>
@@ -161,129 +162,22 @@ td{padding:8px 10px;font-size:13px;border-bottom:1px solid #161b22}
 <a href="https://overdraft.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Overdraft</a>
 </div>
 <div class="main">
-  <div style="background:linear-gradient(90deg,#00d4ff,#0066ff,#a78bfa,#3fb950,#ffd700,#00d4ff);height:3px;border-radius:2px;margin-bottom:20px;opacity:.8"></div>
-  <div class="stats-row">
-<div class="stat-card"><div class="label">Interest Rate Schedules</div><div class="value" style="color:#00d4ff">284</div><div class="sub">Active reset schedules</div></div>
-<div class="stat-card"><div class="label">Total Notional</div><div class="value" style="color:#ffd700">$4.84T</div><div class="sub">Under IRR management</div></div>
-<div class="stat-card"><div class="label">Next Reset Events</div><div class="value" style="color:#d29922">47</div><div class="sub">Due within 30 days</div></div>
-<div class="stat-card"><div class="label">Hedged Exposure</div><div class="value" style="color:#3fb950">94.7%</div><div class="sub">Interest rate hedges</div></div>
-<div class="stat-card"><div class="label">IBOR/SOFR Events</div><div class="value" style="color:#00d4ff">1,247</div><div class="sub">24h regulatory submissions</div></div>
-<div class="stat-card"><div class="label">Avg NII Impact</div><div class="value" style="color:#3fb950">+$2.4M</div><div class="sub">Net interest income +200bps</div></div>
-<div class="stat-card"><div class="label">Basel IV RWA</div><div class="value" style="color:#a78bfa">$248B</div><div class="sub">Risk-weighted assets</div></div>
-<div class="stat-card"><div class="label">Compliance</div><div class="value" style="color:#3fb950">100%</div><div class="sub">SARB/ECB/FCA/Basel IV</div></div>
+
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">irr-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>Interest Rate Reset Schedule <span class="badge badge-active">284 Active</span></h2>
-<table>
-<thead><tr><th>Instrument ID</th><th>Type</th><th>Notional</th><th>Current Rate</th><th>Benchmark</th><th>Next Reset</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-001</td><td>Floating Rate Note</td><td>$500M</td><td style="color:#ffd700">SOFR+120bps</td><td>SOFR 5.32%</td><td>2026-06-01</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-IRS-002</td><td>Interest Rate Swap</td><td>$1.2B</td><td style="color:#ffd700">JIBAR+85bps</td><td>JIBAR 8.74%</td><td>2026-05-15</td><td><span class="dot dot-yellow"></span>Reset Due</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-003</td><td>Euribor FRN</td><td>€800M</td><td style="color:#ffd700">EURIBOR+65bps</td><td>EURIBOR 3.91%</td><td>2026-07-01</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-CCS-004</td><td>Cross-Currency Swap</td><td>$400M</td><td style="color:#ffd700">SONIA+95bps</td><td>SONIA 5.19%</td><td>2026-05-20</td><td><span class="dot dot-yellow"></span>Reset Due</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-005</td><td>SAIBOR Note</td><td>SAR 2B</td><td style="color:#ffd700">SAIBOR+110bps</td><td>SAIBOR 6.12%</td><td>2026-08-01</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-IRS-006</td><td>ZAR IRS Receiver</td><td>R4.8B</td><td style="color:#ffd700">ZARREPO+50bps</td><td>ZARREPO 8.25%</td><td>2026-05-31</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr><td style="font-family:monospace;font-size:10px;color:#00d4ff">IRR-FRN-007</td><td>SOFR Overnight</td><td>$2.4B</td><td style="color:#ffd700">SOFR+48bps</td><td>SOFR 5.32%</td><td>Daily</td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Benchmark Rate Monitor <span class="badge badge-active">Real-time</span></h2>
-<table>
-<thead><tr><th>Benchmark</th><th>Current Rate</th><th>1D Change</th><th>30D High</th><th>30D Low</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#00d4ff">SOFR (USD)</td><td style="color:#ffd700">5.32%</td><td style="color:#3fb950">+0.01%</td><td>5.34%</td><td>5.30%</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EURIBOR 3M</td><td style="color:#ffd700">3.91%</td><td style="color:#f85149">-0.02%</td><td>3.95%</td><td>3.88%</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SONIA (GBP)</td><td style="color:#ffd700">5.19%</td><td style="color:#e6edf3">0.00%</td><td>5.21%</td><td>5.17%</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">JIBAR (ZAR)</td><td style="color:#ffd700">8.74%</td><td style="color:#f85149">-0.03%</td><td>8.80%</td><td>8.70%</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">ZARREPO</td><td style="color:#ffd700">8.25%</td><td style="color:#e6edf3">0.00%</td><td>8.25%</td><td>8.25%</td><td><span class="dot dot-green"></span>Fixed</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SAIBOR 3M</td><td style="color:#ffd700">6.12%</td><td style="color:#3fb950">+0.01%</td><td>6.15%</td><td>6.09%</td><td><span class="dot dot-green"></span>Published</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">HIBOR (HKD)</td><td style="color:#ffd700">5.47%</td><td style="color:#3fb950">+0.02%</td><td>5.51%</td><td>5.43%</td><td><span class="dot dot-green"></span>Published</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
   </div>
-  <div class="grid">
-<div class="card">
-<h2>Regulatory Reporting Engine <span class="badge badge-expert">AUTO-SUBMIT</span></h2>
-<table>
-<thead><tr><th>Report</th><th>Regulator</th><th>Frequency</th><th>Next Due</th><th>Records</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:600;color:#00d4ff">IRRBB Pillar 3</td><td>SARB</td><td>Quarterly</td><td>2026-06-30</td><td>4,821</td><td><span class="dot dot-green"></span>Submitted</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">Basel IV IRRBB</td><td>BIS/BCBS</td><td>Quarterly</td><td>2026-06-30</td><td>8,421</td><td><span class="dot dot-green"></span>Submitted</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">SOFR Transition</td><td>ARRC/SEC</td><td>Monthly</td><td>2026-05-31</td><td>1,247</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">EBA ITS Interest</td><td>EBA/ECB</td><td>Quarterly</td><td>2026-06-30</td><td>2,847</td><td><span class="dot dot-green"></span>Submitted</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">JIBAR to ZARREPO</td><td>SARB</td><td>Monthly</td><td>2026-05-31</td><td>487</td><td><span class="dot dot-green"></span>Complete</td></tr>
-<tr><td style="font-weight:600;color:#e6edf3">MAS IRR MAS 637</td><td>MAS SG</td><td>Semi-annual</td><td>2026-09-30</td><td>321</td><td><span class="dot dot-green"></span>On Track</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>NII Sensitivity Analysis <span class="badge badge-apex">+200/-200 BPS</span></h2>
-<table>
-<thead><tr><th>Scenario</th><th>NII Impact</th><th>EVE Impact</th><th>Duration</th><th>Hedge Ratio</th></tr></thead>
-<tbody>
-<tr><td style="color:#f85149">Parallel +200bps</td><td style="color:#3fb950">+$48.2M</td><td style="color:#f85149">-$124M</td><td>2.4yr</td><td style="color:#3fb950">94.7%</td></tr>
-<tr><td style="color:#3fb950">Parallel -200bps</td><td style="color:#f85149">-$42.1M</td><td style="color:#3fb950">+$108M</td><td>2.4yr</td><td style="color:#3fb950">94.7%</td></tr>
-<tr><td style="color:#d29922">Steepener +100bps</td><td style="color:#3fb950">+$12.4M</td><td style="color:#f85149">-$48M</td><td>3.1yr</td><td style="color:#d29922">87.2%</td></tr>
-<tr><td style="color:#d29922">Flattener -100bps</td><td style="color:#f85149">-$8.2M</td><td style="color:#3fb950">+$32M</td><td>3.1yr</td><td style="color:#d29922">87.2%</td></tr>
-<tr><td style="color:#e6edf3">Short Rate Shock</td><td style="color:#3fb950">+$24.8M</td><td style="color:#f85149">-$84M</td><td>0.5yr</td><td style="color:#3fb950">98.1%</td></tr>
-</tbody>
-</table>
-</div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: irr-dashboard · Rendered 2026-11-22 17:37:30 UTC
   </div>
-<div class="grid" style="margin-top:28px">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">GBCC</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Bank Rails</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Ledger</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Governance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SARB/BIS</div><div style="font-size:9px;color:#8b949e">REPORTING</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">ECB/EBA</div><div style="font-size:9px;color:#8b949e">REPORTING</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">FCA/PRA</div><div style="font-size:9px;color:#8b949e">REPORTING</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">KoreOracle</div><div style="font-size:9px;color:#8b949e">RATES FEED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Benjii AI</div><div style="font-size:9px;color:#8b949e">ANALYTICS</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">SWIFT</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Bloomberg/Reuters</div><div style="font-size:9px;color:#8b949e">RATES FEED</div></div>
-<div style="background:#0b1222;border:1px solid #1b4332;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-green"></span><div style="font-size:11px;font-weight:600;color:#3fb950">Vault</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-<div class="quantum-grid" style="margin-top:28px">
-<div class="quantum-card">
-<h3><span class="q-icon">&#128200;</span>IRRBB Engine <span class="badge-quantum">BASEL IV</span></h3>
-<div class="q-metric"><span class="q-label">Notional Under Management</span><span class="q-val q-gold">$4.84T</span></div>
-<div class="q-metric"><span class="q-label">Delta NII (+200bps)</span><span class="q-val q-green">+$48.2M</span></div>
-<div class="q-metric"><span class="q-label">Delta EVE (+200bps)</span><span class="q-val q-purple">-$124M (within limit)</span></div>
-<div class="q-metric"><span class="q-label">Outlier Threshold</span><span class="q-val q-green">15% Tier 1 Capital</span></div>
-<div class="q-metric"><span class="q-label">IRRBB Pillar 2</span><span class="q-val q-green">Compliant</span></div>
-<div class="q-metric"><span class="q-label">Hedge Effectiveness</span><span class="q-val q-green">94.7% IAS 39</span></div>
-</div>
-<div class="quantum-card">
-<h3><span class="q-icon">&#9889;</span>Rate Reset AI Analytics <span class="badge-military">SOVEREIGN AI</span></h3>
-<div class="q-metric"><span class="q-label">AI Model</span><span class="q-val q-cyan">Benjii IRR-v4</span></div>
-<div class="q-metric"><span class="q-label">Reset Predictions</span><span class="q-val q-green">99.8% accurate</span></div>
-<div class="q-metric"><span class="q-label">Auto-Hedge Triggers</span><span class="q-val q-gold">47 scheduled</span></div>
-<div class="q-metric"><span class="q-label">SOFR/JIBAR Migration</span><span class="q-val q-green">100% complete</span></div>
-<div class="q-metric"><span class="q-label">IBOR Fallback</span><span class="q-val q-green">ISDA 2020 Active</span></div>
-<div class="q-metric"><span class="q-label">Platform Status</span><span class="q-val q-gold">OMEGA PRIME</span></div>
-</div>
-<div class="quantum-card">
-<h3><span class="q-icon">&#128218;</span>Regulatory Submissions <span class="badge-apex">AUTO-FILE</span></h3>
-<div class="q-metric"><span class="q-label">Reports Filed (YTD)</span><span class="q-val q-cyan">284</span></div>
-<div class="q-metric"><span class="q-label">On-time Rate</span><span class="q-val q-green">100%</span></div>
-<div class="q-metric"><span class="q-label">Regulators Connected</span><span class="q-val q-gold">12</span></div>
-<div class="q-metric"><span class="q-label">Audit Findings</span><span class="q-val q-green">Zero</span></div>
-<div class="q-metric"><span class="q-label">Penalties YTD</span><span class="q-val q-green">$0</span></div>
-<div class="q-metric"><span class="q-label">Compliance Score</span><span class="q-val q-gold">100% AAA</span></div>
-</div>
 </div>
 </div>
 <style>
@@ -358,12 +252,12 @@ def dashboard():
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "irr-dashboard"})
+    return jsonify(truth_panel.process_health('irr-dashboard'))
 
 
 @app.route("/ready")
 def ready():
-    return jsonify({"status": "ready"})
+    return jsonify({"status": "ready", "service": 'irr-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.errorhandler(400)

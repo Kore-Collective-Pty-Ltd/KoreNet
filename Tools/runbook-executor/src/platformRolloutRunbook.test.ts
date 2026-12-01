@@ -59,13 +59,13 @@ describe('Platform control-plane rollout runbook', () => {
         `COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/${chartFile}`,
       );
     }
-    expect(dockerfile).toContain('FROM scratch AS runtime-payload');
-    expect(dockerfile).toContain('COPY --from=runtime-payload /payload/ ./');
+    expect(dockerfile).toContain('FROM node:20-alpine AS payload-assembler');
+    expect(dockerfile).toContain('COPY --from=payload-assembler /payload/ ./');
     const runtimeSection = dockerfile.split('FROM node:20-bookworm-slim AS runtime')[1];
     const runtimeLayerInstructions = runtimeSection
       .split('\n')
       .filter((line) => /^(RUN|COPY|ADD) /.test(line));
-    expect(runtimeLayerInstructions.length).toBeLessThan(115);
+    expect(runtimeLayerInstructions.length).toBeLessThan(110);
     expect(runtimeSection).not.toContain(
       'COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml',
     );

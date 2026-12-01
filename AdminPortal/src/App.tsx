@@ -18,8 +18,8 @@ import { TransferApprovalDashboard } from './components/TransferApprovalDashboar
 import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { OnboardingBundleDashboard } from './components/OnboardingBundleDashboard';
-import { OnboardingCommandCentre } from './components/OnboardingCommandCentre';
-import { OnboardingDiscoveryWizard } from './components/OnboardingDiscoveryWizard';
+import { OmegaCertificationMatrix } from './components/OmegaCertificationMatrix';
+import { getPortalIdentity } from './constants/portalIdentity';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -57,6 +57,23 @@ const App: React.FC = () => {
   useEffect(() => {
     const bootstrapAuth = async () => {
       try {
+        const response = await fetch('/auth/session', { credentials: 'include' });
+        if (response.ok) {
+          const fresh = await response.json();
+          if (fresh?.token) {
+            const freshUser = {
+              id: fresh.userId || fresh.email,
+              username: fresh.username || fresh.email?.split('@')[0] || 'admin',
+              email: fresh.email || '',
+              role: fresh.role || 'admin',
+              permissions: fresh.permissions || [],
+            };
+            localStorage.setItem('korenet_admin_token', fresh.token);
+            localStorage.setItem('korenet_admin_user', JSON.stringify(freshUser));
+            setAuthState({ isAuthenticated: true, user: freshUser, token: fresh.token });
+            return;
+          }
+        }
         const token = localStorage.getItem('korenet_admin_token');
         const userData = localStorage.getItem('korenet_admin_user');
         if (token && userData) {
@@ -67,27 +84,7 @@ const App: React.FC = () => {
           });
           return;
         }
-
-        const response = await fetch('/auth/session', { credentials: 'include' });
-        if (!response.ok) return;
-        const sessionAuth = await response.json();
-        if (!sessionAuth?.token) return;
-
-        const user: User = {
-          id: sessionAuth.userId || sessionAuth.email,
-          username: sessionAuth.username || sessionAuth.email?.split('@')[0] || 'admin',
-          email: sessionAuth.email || '',
-          role: sessionAuth.role || 'admin',
-          permissions: sessionAuth.permissions || [],
-        };
-
-        localStorage.setItem('korenet_admin_token', sessionAuth.token);
-        localStorage.setItem('korenet_admin_user', JSON.stringify(user));
-        setAuthState({
-          isAuthenticated: true,
-          user,
-          token: sessionAuth.token,
-        });
+        // No valid session and no cached credentials — login required.
       } catch {
         // Password login or explicit M365 sign-in required
       } finally {
@@ -98,9 +95,7 @@ const App: React.FC = () => {
     bootstrapAuth();
   }, []);
 
-  const defaultAuthenticatedPath = typeof window !== 'undefined' && window.location.hostname === 'approvals.korenet.cloud'
-    ? '/dash/approvals'
-    : '/dashboard';
+  const defaultAuthenticatedPath = getPortalIdentity().defaultAuthenticatedPath;
 
   useEffect(() => {
     if (!authState.isAuthenticated || !authState.token) return;
@@ -247,8 +242,8 @@ const App: React.FC = () => {
   return (
     <Router>
       <div className="admin-app">
+        <a className="portal-skip-link" href="#portal-main">Skip to main content</a>
         <Navigation 
-          currentPage={currentPage} 
           onPageChange={setCurrentPage}
           user={authState.user!}
           onLogout={handleLogout}
@@ -263,7 +258,7 @@ const App: React.FC = () => {
           user={authState.user!}
         />
         
-        <main className="admin-main-content">
+        <main className="admin-main-content" id="portal-main" tabIndex={-1}>
           <Routes>
             <Route 
               path="/dashboard" 
@@ -338,10 +333,12 @@ const App: React.FC = () => {
                         <ApprovalsHub user={authState.user!} token={authState.token!} />
                       ) : dashboard.id === 'onboarding-bundles' ? (
                         <OnboardingBundleDashboard />
-                      ) : dashboard.id === 'onboarding-command-centre' ? (
-                        <OnboardingCommandCentre user={authState.user!} token={authState.token} />
-                      ) : dashboard.id === 'onboarding-discovery' ? (
-                        <OnboardingDiscoveryWizard user={authState.user!} token={authState.token} />
+                      ) : dashboard.id === 'certification' ? (
+                        <OmegaCertificationMatrix
+                          user={authState.user!}
+                          token={authState.token}
+                          onUserAction={updateUserAction}
+                        />
                       ) : (
                         <DashboardEmbed 
                           url={dashboard.url} 

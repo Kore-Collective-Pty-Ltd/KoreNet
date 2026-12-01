@@ -4,10 +4,10 @@
 param(
     [Parameter(Mandatory=$false)]
     [string]$AzureSubscriptionId = "5ebb02ce-71f3-409b-91d3-e33bd7352b03",
-
+    
     [Parameter(Mandatory=$false)]
     [string]$AzureTenantId = "c44685be-fd01-4433-a3b6-c46d3e11b82c",
-
+    
     [Parameter(Mandatory=$false)]
     [string]$AzureClientId = "ce73af7e-2cb0-4c3e-9fbe-13c72b9d3288",
 
@@ -166,23 +166,23 @@ Write-Log "✅ KoreConfig SA Key Vault secrets configured successfully"
 
 if (-not $SkipGitHub) {
     Write-Log "🎯 Phase 4: Configuring GitHub Repository Secrets"
-
+    
     # Set GitHub repository secrets
     Write-Log "Setting GitHub repository secrets for $GitHubRepo"
-
+    
     $JwtSecretKey | gh secret set JWT_SECRET_KEY -R $GitHubRepo
     $LickHmacKey | gh secret set LICK_HMAC_KEY -R $GitHubRepo
     $DbEncryptionKey | gh secret set DB_ENCRYPTION_KEY -R $GitHubRepo
     $DbConnectionString | gh secret set DATABASE_CONNECTION -R $GitHubRepo
     $BankApiKeysJson | gh secret set BANK_API_KEYS -R $GitHubRepo
     $DbPassword | gh secret set KORENET_DB_PASSWORD -R $GitHubRepo
-
+    
     # Set Azure secrets for CI/CD
     $AzureClientSecret | gh secret set AZURE_CLIENT_SECRET -R $GitHubRepo
     $AzureClientId | gh secret set AZURE_CLIENT_ID -R $GitHubRepo
     $AzureTenantId | gh secret set AZURE_TENANT_ID -R $GitHubRepo
     $AzureSubscriptionId | gh secret set AZURE_SUBSCRIPTION_ID -R $GitHubRepo
-
+    
     Write-Log "✅ GitHub repository secrets configured successfully"
 } else {
     Write-Log "⏭️ Skipping GitHub repository secrets (SkipGitHub flag set)"

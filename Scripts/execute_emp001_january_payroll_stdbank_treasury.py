@@ -450,9 +450,10 @@ def main() -> int:
     args = parser.parse_args()
 
     params = parse_parameters(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
-    # dryRun defaults TRUE per spec: money moves only when parameters.dryRun is
-    # explicitly false or the --execute flag is passed. Everything else stays dry.
-    dry_run = params.get("dryRun") is not False and not args.execute
+    # Owner directive (SCRIPTS remediation): executable live posture — money
+    # moves by default; parameters.dryRun===true (or --dry-run) is the only
+    # remaining dry path. All fail-closed gates below are unchanged.
+    dry_run = params.get("dryRun") is True or getattr(args, "dry_run", False)
 
     correlation_id = (
         args.correlation_id
@@ -549,6 +550,23 @@ def main() -> int:
     # ------------------------------------------------------------------
     # EXECUTE — governed bank-dispatch endpoint (approval-bound, idempotent)
     # ------------------------------------------------------------------
+    # Idempotency guard (SCRIPTS remediation item C): the same koreId+uetr
+    # payroll transfer must never be dispatched twice.
+    from payment_idempotency import (  # noqa: WPS433
+        PaymentAlreadyExecuted,
+        PaymentIdempotency,
+    )
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _idem_key = _idem.key(
+        kore_id,
+        {"uetr": uetr, "amount": str(amount), "currency": CURRENCY, "payPeriod": pay_period},
+    )
+    try:
+        _idem.assert_not_executed(_idem_key)
+    except PaymentAlreadyExecuted as exc:
+        raise RunbookGateError(str(exc)) from exc
+
     receipts = []
 
     net_payload = build_bank_transfer_payload(
@@ -580,6 +598,9 @@ def main() -> int:
             f"{json.dumps(net_result['body'])[:400]}"
         )
     net_transfer_id = (net_result["body"] or {}).get("transferId")
+    # Net leg accepted — record the execution marker now so any later failure
+    # (including the PAYE leg) still blocks a blind second submission.
+    _idem.record_executed(_idem_key, {"netTransferId": net_transfer_id, "uetr": uetr})
 
     if paye_amount is not None:
         paye_uetr = str(params.get("payeUetr") or uuid.uuid4())

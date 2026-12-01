@@ -149,7 +149,10 @@ namespace ULL.Module.Services;
                 Success = true,
                 EntityId = request.EntityId,
                 EntityType = request.EntityType,
-                ApoState = "SPENDABLE",
+                // W23-NONPY truthNote: no ledger entries are queried for this
+                // entity — the balance below is a placeholder and the APO
+                // state is UNCONFIRMED rather than an asserted SPENDABLE.
+                ApoState = "UNCONFIRMED",
                 Balance = 50000000.00,
                 Currency = "USD",
                 LastUpdated = DateTime.UtcNow.ToString("O")

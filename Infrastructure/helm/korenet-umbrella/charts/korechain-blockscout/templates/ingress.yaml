@@ -1,4 +1,4 @@
-{{- if .Values.ingress.enabled }}
+{{- if (.Values.ingress | default dict).enabled }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -19,7 +19,7 @@ metadata:
       more_set_headers "X-XSS-Protection: 1; mode=block";
   {{- end }}
 spec:
-  {{- if .Values.ingress.className }}
+  {{- if (.Values.ingress | default dict).className }}
   ingressClassName: {{ .Values.ingress.className }}
   {{- end }}
   tls:
@@ -46,7 +46,7 @@ spec:
                 name: {{ include "korechain-blockscout.fullname" . }}-frontend
                 port:
                   number: {{ .Values.frontend.service.port }}
-{{- if .Values.ingress.aliasHosts }}
+{{- if (.Values.ingress | default dict).aliasHosts }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -58,15 +58,15 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/permanent-redirect: https://{{ .Values.ingress.host }}$request_uri
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: SAMEORIGIN";
       more_set_headers "X-Content-Type-Options: nosniff";
       more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
       more_set_headers "X-XSS-Protection: 1; mode=block";
-      return 301 https://{{ .Values.ingress.host }}$request_uri;
 spec:
-  {{- if .Values.ingress.className }}
+  {{- if (.Values.ingress | default dict).className }}
   ingressClassName: {{ .Values.ingress.className }}
   {{- end }}
   tls:

@@ -11,15 +11,15 @@
 # the Python core). Requires: az logged in, kubectl context akskoreneetstage.
 #
 # NOTE: this creates PAID Azure resources (Service Bus Standard ~$10/mo,
-# Azure SQL Basic ~$5/mo, Azure Cache for Redis Basic C0 ~$16/mo,
+# Postgres Flexible B1ms ~$12/mo, Azure Cache for Redis Basic C0 ~$16/mo,
 # Storage LRS ~pennies). Delete the korenet-staging RG resources to stop billing.
 #
-# Backing services are Azure-managed ONLY: no in-cluster RabbitMQ, SQL or
+# Backing services are Azure-managed ONLY: no in-cluster RabbitMQ, Postgres or
 # Redis. Messaging is Azure Service Bus.
 # KoreNet.API rejects anything else at startup (Program.cs PRODUCTION-ENFORCEMENT).
 #
 # Usage:
-#   export STAGING_SQL_ADMIN_PASSWORD='<a strong password>'   # never commit this
+#   export STAGING_PG_ADMIN_PASSWORD='<a strong password>'   # never commit this
 #   bash deploy/staging/provision-backing-and-secrets.sh
 # =============================================================================
 set -euo pipefail
@@ -29,11 +29,11 @@ LOC="eastus"
 CTX="akskoreneetstage"
 NS="default"
 SB_NS="sb-korenet-staging"
-SQLS="sql-korenet-staging"
+PG="pg-korenet-staging"
 SA="stkorenetstaging"
 REDIS="redis-korenet-staging"
 
-: "${STAGING_SQL_ADMIN_PASSWORD:?Set STAGING_SQL_ADMIN_PASSWORD (a strong password) before running}"
+: "${STAGING_PG_ADMIN_PASSWORD:?Set STAGING_PG_ADMIN_PASSWORD (a strong password) before running}"
 
 echo "=== 1. Service Bus (Standard — topics need Standard) ==="
 az servicebus namespace create -g "$RG" -n "$SB_NS" -l "$LOC" --sku Standard -o none
@@ -46,16 +46,16 @@ SB_CS="$(az servicebus namespace authorization-rule keys list -g "$RG" \
   --namespace-name "$SB_NS" -n RootManageSharedAccessKey \
   --query primaryConnectionString -o tsv)"
 
-echo "=== 2. Azure SQL Server + databases ==="
-az sql server create -g "$RG" -n "$SQLS" -l "$LOC" \
-  --admin-user koreadmin --admin-password "$STAGING_SQL_ADMIN_PASSWORD" -o none
-az sql server firewall-rule create -g "$RG" -s "$SQLS" -n AllowAzureServices \
-  --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0 -o none
+echo "=== 2. Postgres Flexible Server (Burstable B1ms) + databases ==="
+az postgres flexible-server create -g "$RG" -n "$PG" -l "$LOC" \
+  --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 16 \
+  --admin-user koreadmin --admin-password "$STAGING_PG_ADMIN_PASSWORD" \
+  --public-access 0.0.0.0-255.255.255.255 --yes -o none
 for db in korenet korenet_persistence; do
-  az sql db create -g "$RG" -s "$SQLS" -n "$db" --service-objective Basic -o none || true
+  az postgres flexible-server db create -g "$RG" -s "$PG" -n "$db" -o none || true
 done
-SQL_HOST="${SQLS}.database.windows.net"
-SQL_CS="Server=tcp:${SQL_HOST},1433;Initial Catalog=korenet;User ID=koreadmin;Password=${STAGING_SQL_ADMIN_PASSWORD};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30"
+PG_HOST="${PG}.postgres.database.azure.com"
+PG_CS="Host=${PG_HOST};Port=5432;Database=korenet;Username=koreadmin;Password=${STAGING_PG_ADMIN_PASSWORD};SslMode=Require;Trust Server Certificate=true"
 
 echo "=== 3. Storage account ==="
 az storage account create -g "$RG" -n "$SA" -l "$LOC" --sku Standard_LRS --kind StorageV2 -o none
@@ -79,14 +79,15 @@ kubectl --context "$CTX" create secret generic korenet-servicebus-secret -n "$NS
   --from-literal="connection-string=$SB_CS" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
-kubectl --context "$CTX" create secret generic korenet-sql-secret -n "$NS" \
-  --from-literal="KORENET_SQL_CONNECTION_STRING=$SQL_CS" \
-  --from-literal="AZURE_SQL_CONNECTION_STRING=$SQL_CS" \
-  --from-literal="sql-connection-string=$SQL_CS" \
-  --from-literal="ConnectionStrings__KoreNetDb=$SQL_CS" \
-  --from-literal="ConnectionStrings__FabricSqlDb=$SQL_CS" \
-  --from-literal="DB_CONNECTION_STRING=$SQL_CS" \
-  --from-literal="FABRIC_SQL_CONNECTION_STRING=$SQL_CS" \
+kubectl --context "$CTX" create secret generic korenet-postgres-secret -n "$NS" \
+  --from-literal="ConnectionStrings__PostgresConnection=$PG_CS" \
+  --from-literal="POSTGRES_CONNECTION_STRING=$PG_CS" \
+  --from-literal="KORENET_PG_CONNECTION_STRING=$PG_CS" \
+  --from-literal="ConnectionStrings__KoreNetDb=$PG_CS" \
+  --from-literal="ConnectionStrings__FabricDb=$PG_CS" \
+  --from-literal="DB_CONNECTION_STRING=$PG_CS" \
+  --from-literal="FABRIC_DB_CONNECTION_STRING=$PG_CS" \
+  --from-literal="AZURE_POSTGRESQL_CONNECTION_STRING=$PG_CS" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
 kubectl --context "$CTX" create secret generic korenet-storage-secret -n "$NS" \
@@ -95,23 +96,23 @@ kubectl --context "$CTX" create secret generic korenet-storage-secret -n "$NS" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
 kubectl --context "$CTX" create secret generic korenet-api-db-connstrings -n "$NS" \
-  --from-literal="ConnectionStrings__Default=$SQL_CS" \
-  --from-literal="ConnectionStrings__DefaultConnection=$SQL_CS" \
-  --from-literal="ConnectionStrings__FabricSqlDb=$SQL_CS" \
-  --from-literal="ConnectionStrings__GenesisDb=$SQL_CS" \
-  --from-literal="ConnectionStrings__KoreNetDb=$SQL_CS" \
-  --from-literal="ConnectionStrings__ReconcileDb=$SQL_CS" \
-  --from-literal="ConnectionStrings__SentinelDb=$SQL_CS" \
+  --from-literal="ConnectionStrings__Default=$PG_CS" \
+  --from-literal="ConnectionStrings__DefaultConnection=$PG_CS" \
+  --from-literal="ConnectionStrings__FabricDb=$PG_CS" \
+  --from-literal="ConnectionStrings__GenesisDb=$PG_CS" \
+  --from-literal="ConnectionStrings__PostgresConnection=$PG_CS" \
+  --from-literal="ConnectionStrings__ReconcileDb=$PG_CS" \
+  --from-literal="ConnectionStrings__SentinelDb=$PG_CS" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
 # koreconfigsa (DB components + Redis + Bitcoin RPC placeholders)
 kubectl --context "$CTX" create secret generic koreconfigsa -n "$NS" \
-  --from-literal="DB_HOST=$SQL_HOST" --from-literal="DB_PORT=1433" \
+  --from-literal="DB_HOST=$PG_HOST" --from-literal="DB_PORT=5432" \
   --from-literal="DB_NAME=korenet" --from-literal="DB_USER=koreadmin" \
-  --from-literal="DB_PASSWORD=$STAGING_SQL_ADMIN_PASSWORD" \
-  --from-literal="SQL_HOST=$SQL_HOST" --from-literal="SQL_PORT=1433" \
-  --from-literal="SQL_DATABASE=korenet" --from-literal="SQL_USER=koreadmin" \
-  --from-literal="DATABASE_URL=$SQL_CS" \
+  --from-literal="DB_PASSWORD=$STAGING_PG_ADMIN_PASSWORD" \
+  --from-literal="POSTGRES_HOST=$PG_HOST" --from-literal="POSTGRES_PORT=5432" \
+  --from-literal="POSTGRES_DB=korenet" --from-literal="POSTGRES_USER=koreadmin" \
+  --from-literal="DATABASE_URL=postgresql://koreadmin:${STAGING_PG_ADMIN_PASSWORD}@${PG_HOST}:5432/korenet?sslmode=require" \
   --from-literal="REDIS_CONNECTION_STRING=$REDIS_CS" \
   --from-literal="BITCOIN_RPC_USERNAME=staging-btc" \
   --from-literal="BITCOIN_RPC_PASSWORD=staging-btc-$(head -c8 /dev/urandom | od -An -tx1 | tr -d ' \n')" \

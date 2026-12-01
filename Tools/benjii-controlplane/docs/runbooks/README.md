@@ -52,5 +52,5 @@ Then fill in the `TODO`s and add a row to the quick-reference table above.
 
 - `correlationId` on every request/response; `causationId` on caused messages.
 - `getAgentStatus` before `routeToAgent`; never route to a non-`healthy` agent.
-- Reads via sql-mcp only; writes via fabric-proxy-mcp only, LICK-signed.
+- Reads via postgres-mcp only; writes via fabric-proxy-mcp only, LICK-signed.
 - Every state change is signed, audited, and fail-closed.

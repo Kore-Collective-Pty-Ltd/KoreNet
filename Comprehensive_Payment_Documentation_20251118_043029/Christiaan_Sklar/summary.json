@@ -1,0 +1,16 @@
+{
+  "entity": "Christiaan Sklar",
+  "account_number": "1048564939",
+  "region": "ZA",
+  "uetr": "671ccf47-79c7-45f6-b0fa-023aa3fa92e0",
+  "trn": "PAY-20251118-4939",
+  "test_payment_amount": "ZAR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.514918"
+}

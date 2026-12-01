@@ -272,7 +272,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("activate-all-internal")]
 
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
 
         public async Task<IActionResult> ActivateAllCreditLinesInternal()
 
@@ -282,7 +282,7 @@ namespace KoreNet.API.Controllers
 
             HttpContext.Items["InternalOperation"] = true;
 
-
+            
 
             _logger.LogInformation("Activating all credit lines (HSBC, Barclays, JPMorgan, Investec) - Internal Auto-Approval");
 
@@ -336,7 +336,7 @@ namespace KoreNet.API.Controllers
 
             var certificate = await GenerateActivationCertificateAsync(activationId);
 
-
+            
 
             if (certificate == null)
 
@@ -382,7 +382,7 @@ namespace KoreNet.API.Controllers
 
             var certificate = await GenerateActivationCertificateAsync(activationId);
 
-
+            
 
             if (certificate == null)
 
@@ -406,7 +406,7 @@ namespace KoreNet.API.Controllers
 
         {
 
-
+            
 
             var certificate = new CreditLineActivationCertificate
 
@@ -558,7 +558,7 @@ namespace KoreNet.API.Controllers
 
             sb.AppendLine($"Verification Code: {certificate.VerificationCode}");
 
-
+            
 
             return System.Text.Encoding.UTF8.GetBytes(sb.ToString());
 
@@ -628,7 +628,7 @@ namespace KoreNet.API.Controllers
 
         [AllowAnonymous]
 
-        public IActionResult Metrics() => Ok(new { service = "CreditLineActivation", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CreditLineActivation");
 
         /// <summary>
 
@@ -718,9 +718,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
@@ -854,3 +854,4 @@ namespace KoreNet.API.Controllers
     }
 
 }
+

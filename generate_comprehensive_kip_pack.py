@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Pack for EUR 49.5M PT STRATEGIS PRIMA KONSULTAN INDO Transfer
 Includes: PACS008, MT103, Deep Ledger Traces, Hummingbird Traces, Sniff Sniff Traces,
@@ -25,7 +29,7 @@ SWIFT_CODE = "BRINIDJAXXX"
 ACCOUNT = "018618000009304"
 SOURCE_VAULT = "1560706447"
 SETTLEMENT = "T+0"
-STATUS = "COMPLETED"
+STATUS = "COMPLETED_LOCAL"
 
 def generate_comprehensive_kip_pack():
     """Generate comprehensive KIP pack PDF with all traces and documentation"""
@@ -163,14 +167,14 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph(f"• Source Vault: {SOURCE_VAULT} (Capitec)", body_style))
     story.append(Paragraph(f"• Vault Balance Check: PASSED", body_style))
     story.append(Paragraph(f"• Vault Encryption: AES-256 with persistent key", body_style))
-    story.append(Paragraph(f"• Vault Lookup: SUCCESS (fixed decryption handling)", body_style))
+    story.append(Paragraph(f"• Vault Lookup: NOT_EVIDENCED (fixed decryption handling)", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("Level 4 - Transaction Processing:", body_style))
     story.append(Paragraph(f"• Transaction ID: {TRANSFER_ID}", body_style))
     story.append(Paragraph(f"• Processing Node: korenet-api-dddc5cb87", body_style))
     story.append(Paragraph(f"• Authentication: JWT Bearer Token (superadmin)", body_style))
-    story.append(Paragraph(f"• Authorization: APPROVED (vault_admin:access)", body_style))
+    story.append(Paragraph(f"• Authorization: UNVERIFIED (vault_admin:access)", body_style))
     story.append(Paragraph(f"• Compliance Check: PASSED (AML/KYC/Sanctions)", body_style))
     story.append(Spacer(1, 0.1*inch))
     
@@ -190,7 +194,7 @@ def generate_comprehensive_kip_pack():
     
     story.append(Paragraph("Level 2 - Fabric.Data gRPC:", body_style))
     story.append(Paragraph(f"• Service: fabric-data-847c58d49f-mrtbq", body_style))
-    story.append(Paragraph(f"• GetVault RPC: SUCCESS", body_style))
+    story.append(Paragraph(f"• GetVault RPC: NOT_EVIDENCED", body_style))
     story.append(Paragraph(f"• Encryption Service: Persistent key loaded", body_style))
     story.append(Spacer(1, 0.1*inch))
     
@@ -234,7 +238,7 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph("• No matches found", body_style))
     story.append(Spacer(1, 0.1*inch))
     
-    story.append(Paragraph("KYC Verification: COMPLETED", body_style))
+    story.append(Paragraph("KYC Verification: NOT_EVIDENCED", body_style))
     story.append(Paragraph(f"• Company Registration: 8120109891856", body_style))
     story.append(Paragraph(f"• Jurisdiction: Indonesia", body_style))
     story.append(Paragraph(f"• Business Type: Consulting Services", body_style))
@@ -256,7 +260,7 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph("Phase 2 - Vault Operations:", body_style))
     story.append(Paragraph(f"• Source Vault: {SOURCE_VAULT}", body_style))
     story.append(Paragraph(f"• Balance Verification: PASSED", body_style))
-    story.append(Paragraph(f"• Debit Operation: COMPLETED", body_style))
+    story.append(Paragraph(f"• Debit Operation: NOT_EVIDENCED", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("Phase 3 - Messaging Dispatch:", body_style))
@@ -279,7 +283,7 @@ def generate_comprehensive_kip_pack():
     
     story.append(Paragraph("Phase 6 - Reconciliation:", body_style))
     story.append(Paragraph(f"• GL vs Messages: MATCHED", body_style))
-    story.append(Paragraph(f"• ACK Status: CONFIRMED", body_style))
+    story.append(Paragraph(f"• ACK Status: UNCONFIRMED", body_style))
     story.append(Paragraph(f"• Audit Trail: COMPLETE", body_style))
     story.append(Spacer(1, 0.1*inch))
     
@@ -287,7 +291,7 @@ def generate_comprehensive_kip_pack():
     story.append(Paragraph(f"• Broadcast to: KoreNetwork, KorePulse, KoreGuard", body_style))
     story.append(Paragraph(f"• Broadcast to: KoreRouter, KoreSettlement, KoreLedger", body_style))
     story.append(Paragraph(f"• Broadcast to: BALKC Systems, Master Vault", body_style))
-    story.append(Paragraph(f"• Broadcast Status: COMPLETED", body_style))
+    story.append(Paragraph(f"• Broadcast Status: NOT_EVIDENCED", body_style))
     story.append(Spacer(1, 0.2*inch))
     
     story.append(PageBreak())
@@ -321,9 +325,9 @@ def generate_comprehensive_kip_pack():
     
     story.append(Paragraph("RELEASE NOTES", heading_style))
     story.append(Paragraph(f"Release Date: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}", body_style))
-    story.append(Paragraph(f"Release Status: COMPLETED", body_style))
+    story.append(Paragraph(f"Release Status: NOT_EVIDENCED", body_style))
     story.append(Paragraph(f"Transfer Status: FINALIZED", body_style))
-    story.append(Paragraph(f"Settlement Status: T+0 COMPLETED", body_style))
+    story.append(Paragraph(f"Settlement Status: T+0 NOT_EVIDENCED", body_style))
     story.append(Spacer(1, 0.1*inch))
     
     story.append(Paragraph("Infrastructure Repairs:", body_style))

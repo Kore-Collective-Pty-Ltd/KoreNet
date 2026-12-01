@@ -26,10 +26,33 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
+import sys
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
+
+# Canonical payment-truth controls (services/shared), optional import: the
+# node degrades to unauthenticated-shape dedupe only — it never upgrades an
+# outcome. When payment_truth is absent the dedupe is skipped entirely (the
+# callback is still authenticated and accepted; dedupe is replay hygiene,
+# not the authenticity gate).
+_pt = None
+try:
+    import payment_truth as _pt  # noqa: F401  (service dir / vendored)
+except ImportError:  # pragma: no cover - dev checkout layout
+    _shared = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), os.pardir, "shared")
+    )
+    if _shared not in sys.path:
+        sys.path.insert(0, _shared)
+    try:
+        import payment_truth as _pt  # type: ignore[no-redef]
+    except ImportError:
+        _pt = None
+
+_logger = logging.getLogger("bank-node")
 
 _SECRET_ENV_TEMPLATE = "BANK_NODE_CALLBACK_SECRET_{bic}"
 
@@ -95,6 +118,42 @@ def verify_signature(body: bytes, signature: Optional[str], secret: str) -> None
         raise InboundAuthError("callback signature does not match")
 
 
+# ---- durable callback dedupe (canonical PaymentDedupe semantics) ----------
+_DEDUPE: Optional[Any] = None
+_DEDUPE_INIT = False
+
+
+def _get_dedupe() -> Optional[Any]:
+    """Lazily build the canonical PaymentDedupe.
+
+    Durable JSONL store when ``BANK_NODE_DEDUPE_PATH`` is set (survives
+    restart, shared across replicas on the same filesystem); in-memory
+    otherwise. Returns None when payment_truth is not importable — the
+    caller degrades to accept-without-dedupe (documented, never silent).
+    """
+    global _DEDUPE, _DEDUPE_INIT
+    if _DEDUPE_INIT:
+        return _DEDUPE
+    _DEDUPE_INIT = True
+    if _pt is None:
+        _logger.warning(
+            "payment_truth unavailable — bank-node callback dedupe disabled"
+        )
+        return None
+    try:
+        path = (os.environ.get("BANK_NODE_DEDUPE_PATH") or "").strip()
+        store = (
+            _pt.JsonlDedupeStore(path)
+            if path
+            else _pt.InMemoryDedupeStore()
+        )
+        _DEDUPE = _pt.PaymentDedupe(store)
+    except Exception as exc:  # noqa: BLE001 - never block the callback path
+        _logger.error("bank-node dedupe store unavailable: %s", exc)
+        _DEDUPE = None
+    return _DEDUPE
+
+
 @dataclass
 class CallbackOutcome:
     """What the node decided, and why."""
@@ -106,6 +165,7 @@ class CallbackOutcome:
     correlation_id: str = ""
     body_sha256: str = ""
     unmet: Optional[List[str]] = None
+    duplicate_callback: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         payload: Dict[str, Any] = {
@@ -119,6 +179,18 @@ class CallbackOutcome:
             payload["bodySha256"] = self.body_sha256
         if self.unmet:
             payload["unmetRequirements"] = self.unmet
+        if self.duplicate_callback:
+            payload["duplicateCallback"] = True
+        if self.accepted:
+            # Truth label: this node authenticates and dedupes transport —
+            # it does NOT classify payment evidence. The posting adapter
+            # downstream owns evidence classes; asserting one here would be
+            # an upgrade the node cannot prove.
+            payload["canonicalEvidenceClass"] = None
+            payload["evidenceNote"] = (
+                "callback authenticated and deduplicated; no payment "
+                "evidence class is asserted at this hop"
+            )
         return payload
 
 
@@ -211,13 +283,32 @@ class BankNode:
                 reason=f"callback body is not valid JSON: {exc}",
             )
 
+        body_sha = hashlib.sha256(body).hexdigest()
+
+        # Delivered-once dedupe on the callback identity (bank + exact body).
+        # A replayed signed callback is still authenticated — it is accepted
+        # idempotently and flagged, never silently re-counted as new.
+        duplicate = False
+        dedupe = _get_dedupe()
+        if dedupe is not None:
+            try:
+                res = dedupe.check(
+                    f"{normalised}:{body_sha}",
+                    body_sha,
+                    channel="bank-callback",
+                )
+                duplicate = bool(res.duplicate)
+            except Exception as exc:  # noqa: BLE001 - dedupe must never 500 a callback
+                _logger.error("bank-node dedupe check failed: %s", exc)
+
         self.accepted += 1
         return CallbackOutcome(
             status_code=202,
             accepted=True,
             bic=normalised,
             correlation_id=correlation_id,
-            body_sha256=hashlib.sha256(body).hexdigest(),
+            body_sha256=body_sha,
+            duplicate_callback=duplicate,
         )
 
     def readiness(self) -> Dict[str, Any]:

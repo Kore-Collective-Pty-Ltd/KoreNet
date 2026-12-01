@@ -1,0 +1,445 @@
+---
+# Source: korenet-api/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-api
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: true
+---
+# Source: korenet-api/templates/apk-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-api-apk-deployment
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+data:
+  deploy-apk.sh: |
+    #!/bin/bash
+    set -e
+    
+    echo "Deploying Sentinel APK files..."
+    
+    mkdir -p /app/wwwroot/mobile
+    
+    if [ ! -f "/app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk" ]; then
+        echo "Creating placeholder APK file..."
+        touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+    fi
+    
+    ln -sf SentinelMobileApp-20250706-191254.apk /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+    
+    chmod 644 /app/wwwroot/mobile/*.apk
+    
+    echo "APK deployment completed successfully"
+    ls -la /app/wwwroot/mobile/
+---
+# Source: korenet-api/templates/sentinel-configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: korenet-api-sentinel-config
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+data:
+  nginx.conf: |
+    server {
+        listen 8080;
+        server_name _;
+        
+        location /api/ {
+            proxy_pass http://localhost:5000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        
+        location /api/mobileapp/latest-apk {
+            alias /app/wwwroot/mobile/SentinelMobileApp-latest.apk;
+            add_header Content-Type application/vnd.android.package-archive;
+            add_header Content-Disposition 'attachment; filename="SentinelMobileApp-latest.apk"';
+            add_header Access-Control-Allow-Origin *;
+        }
+        
+        location /mobile/ {
+            alias /app/wwwroot/mobile/;
+            add_header Content-Type application/vnd.android.package-archive;
+            add_header Access-Control-Allow-Origin *;
+        }
+        
+        location /health {
+            return 200 "OK";
+            add_header Content-Type text/plain;
+        }
+    }
+---
+# Source: korenet-api/templates/sentinel-volume.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: korenet-api-sentinel-apk
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+# Source: korenet-api/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-api
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8081
+      protocol: TCP
+      name: http
+  selector:
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+---
+# Source: korenet-api/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: korenet-api
+      app.kubernetes.io/instance: korenet-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: korenet-api
+        app.kubernetes.io/instance: korenet-api
+    spec:
+      serviceAccountName: korenet-api
+      securityContext:
+        fsGroup: 2000
+      containers:
+        - name: korenet-api
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            readOnlyRootFilesystem: false
+            runAsNonRoot: false
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          image: "korenetsacr.azurecr.io/korenet/api:7.7.7"
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8081
+              protocol: TCP
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            - name: ASPNETCORE_URLS
+              value: http://0.0.0.0:8081
+            - name: JWT__Issuer
+              value: korenet.cloud
+            - name: JWT__Audience
+              value: api.korenet.cloud
+            - name: WiseBusiness__BaseUrl
+              value: https://api.transferwise.com
+            - name: DEPLOY_NONCE
+              value: flash-20250830-230121
+            - name: ULL__Enabled
+              value: "true"
+            - name: ULL__DefaultSigmaQce
+              value: "0.1"
+            - name: ULL__BaselRiskWeights__CASH
+              value: "0.0"
+            - name: ULL__BaselRiskWeights__SOVEREIGN
+              value: "0.0"
+            - name: ULL__BaselRiskWeights__BANK
+              value: "0.2"
+            - name: ULL__BaselRiskWeights__CORPORATE
+              value: "1.0"
+            - name: ULL__BaselRiskWeights__RETAIL
+              value: "0.75"
+            - name: ULL__DecayLambdas__OVERNIGHT
+              value: "0.9"
+            - name: ULL__DecayLambdas__SHORT
+              value: "0.7"
+            - name: ULL__DecayLambdas__MEDIUM
+              value: "0.4"
+            - name: ULL__DecayLambdas__LONG
+              value: "0.1"
+            - name: ASPNETCORE_URLS
+              value: "http://0.0.0.0:8080"
+            - name: ConnectionStrings__FabricDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: JWT__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: jwt-secret-key
+            - name: Encryption__Key
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: PayLockX__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: paylockx-api-key
+            - name: MessageBus__Password
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-password
+            - name: ConnectionStrings__RabbitMQ
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: rabbitmq-connection-string
+            - name: WiseBusiness__ApiToken
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-api-token
+            - name: WiseBusiness__ProfileId
+              valueFrom:
+                secretKeyRef:
+                  name: wise-business-secrets
+                  key: wise-profile-id
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health/live
+              port: 8081
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health/ready
+              port: 8081
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: var-log
+              mountPath: /var/log
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: var-log
+          emptyDir: {}
+---
+# Source: korenet-api/templates/sentinel-volume.yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-api-apk-setup
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  template:
+    spec:
+      containers:
+      - name: apk-setup
+        image: busybox:1.35
+        command:
+        - /bin/sh
+        - -c
+        - |
+          mkdir -p /app/wwwroot/mobile
+          echo "Setting up APK files..."
+          touch /app/wwwroot/mobile/SentinelMobileApp-latest.apk
+          touch /app/wwwroot/mobile/SentinelMobileApp-20250706-191254.apk
+          chmod 644 /app/wwwroot/mobile/*.apk
+        volumeMounts:
+        - name: sentinel-apk-storage
+          mountPath: /app/wwwroot/mobile
+      volumes:
+      - name: sentinel-apk-storage
+        persistentVolumeClaim:
+          claimName: korenet-api-sentinel-apk
+      restartPolicy: OnFailure
+---
+# Source: korenet-api/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korenet-api
+  labels:
+    helm.sh/chart: korenet-api-7.7.7
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/instance: korenet-api
+    app.kubernetes.io/version: "7.7.7"
+    app.kubernetes.io/managed-by: Helm
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/client-max-body-size: "50m"
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "1000"
+    nginx.ingress.kubernetes.io/rate-limit-window: 1m
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "api.korenet.cloud"
+        - "bank-api.korenet.cloud"
+        - "hooks.korenet.cloud"
+        - "openbanking.korenet.cloud"
+        - "settlement.korenet.cloud"
+        - "api.korecollective.co.za"
+        - "auth.korenet.cloud"
+        - "fabric.korenet.cloud"
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: "api.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "bank-api.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 8080
+    - host: "hooks.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "openbanking.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "settlement.korenet.cloud"
+      http:
+        paths:
+          - path: /api/open-banking/webhooks
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "api.korecollective.co.za"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "auth.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80
+    - host: "fabric.korenet.cloud"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-api
+                port:
+                  number: 80

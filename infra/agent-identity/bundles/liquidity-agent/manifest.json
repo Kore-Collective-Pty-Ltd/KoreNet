@@ -1,0 +1,25 @@
+{
+  "agentSlug": "liquidity-agent",
+  "botId": "9f3699f2-262e-4e90-a088-b36a4b5d6ef5",
+  "displayName": "Liquidity Agent",
+  "correlationId": "78047166-88ab-4e26-b0b0-a5f709738a54",
+  "provisionedAt": "2026-11-24T23:22:43.865975+00:00",
+  "lickSignerId": "liquidity-agent",
+  "lickHmacKeyRef": "agents/liquidity-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-liquidity-agent",
+  "mtlsFingerprintSha256": "09C681C29BB8643D57CAA9FBB03B6A73E70D0FB6C78F2EB726A918658B237F64",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-settlement-errors"
+  ],
+  "domainTopics": [
+    "liquidity.snapshot"
+  ]
+}

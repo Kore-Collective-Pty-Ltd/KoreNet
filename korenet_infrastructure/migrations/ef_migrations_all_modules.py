@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Entity Framework Migrations for ALL KoreNet Modules
 Production-grade — covers R1-R500, all bank configs, all sovereign infrastructure.
@@ -90,7 +95,7 @@ BANK_MODULES.append({
         ("amount", "DECIMAL(18,4)", "NOT NULL"),
         ("currency", "VARCHAR(3)", "NOT NULL"),
         ("rail", "VARCHAR(50)", "NOT NULL DEFAULT 'RTGS'"),
-        ("status", "VARCHAR(50)", "NOT NULL DEFAULT 'COMPLETED'"),
+        ("status", "VARCHAR(50)", "NOT NULL DEFAULT 'NOT_EVIDENCED'"),
         ("utr", "VARCHAR(36)", ""),
         ("uetr", "VARCHAR(36)", ""),
         ("region", "VARCHAR(50)", ""),
@@ -120,7 +125,7 @@ SOVEREIGN_MODULES = [
             ("rtgs_system", "VARCHAR(100)", ""),
             ("topology_status", "VARCHAR(50)", "NOT NULL DEFAULT 'DEPLOYED'"),
             ("vault_balance", "DECIMAL(18,4)", "NOT NULL DEFAULT 0.0"),
-            ("welcome_pack_status", "VARCHAR(50)", "NOT NULL DEFAULT 'DELIVERED'"),
+            ("welcome_pack_status", "VARCHAR(50)", "NOT NULL DEFAULT 'UNVERIFIED'"),
             ("ncd_registered", "BOOLEAN", "NOT NULL DEFAULT TRUE"),
             ("sarb_corridor_status", "VARCHAR(50)", ""),
             ("compliance_cert", "VARCHAR(50)", "NOT NULL DEFAULT 'CERTIFIED'"),

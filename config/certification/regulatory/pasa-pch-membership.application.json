@@ -1,0 +1,23 @@
+{
+  "schema": "korenet.regulatory-application-evidence/v1",
+  "applicationId": "PASA-PCH-MEMBERSHIP-KORE-COLLECTIVE",
+  "authority": "PAYMENT_ASSOCIATION_OF_SOUTH_AFRICA",
+  "instrument": "PCH_PARTICIPATION",
+  "entity": "Kore Collective Pty Ltd",
+  "country": "ZA",
+  "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
+  "document": "docs/bank-onboarding/pasa-pch-membership-applications-za.md",
+  "pchGroups": ["EFT_CREDIT", "RTC", "PAYSHAP"],
+  "feedsGates": ["GATE-PER-RAIL-ISO20022-CERTIFICATION", "GATE-PER-BANK-CONTRACT-CREDENTIALS"],
+  "manifestSections": ["southAfricaPaymentInfrastructure", "routingPolicy"],
+  "state": "PREPARED_NOT_SUBMITTED",
+  "preparedAt": "2026-11-21",
+  "submittedAt": null,
+  "authorityReference": null,
+  "membershipReferences": {},
+  "required": false,
+  "requiredWhen": "DIRECT_PCH_PARTICIPATION_SOUGHT_NOT_REQUIRED_UNDER_SPONSORED_MODEL",
+  "blockingEnablement": false,
+  "blockingCondition": "REQUIRED_BEFORE_DIRECT_PCH_PARTICIPATION",
+  "secretsInRecordProhibited": true
+}

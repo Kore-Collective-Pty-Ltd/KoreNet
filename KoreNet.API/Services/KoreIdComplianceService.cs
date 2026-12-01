@@ -92,7 +92,7 @@ namespace KoreNet.API.Services
 
                         "Biometric Verification",
 
-                        "Biometric Verification",
+                        "Biometric Verification", 
 
                         "Central Bank ID Systems"
 
@@ -272,7 +272,7 @@ namespace KoreNet.API.Services
 
                         "European Central Bank (Europe)",
 
-                        "European Central Bank (Europe)",
+                        "European Central Bank (Europe)", 
 
                         "Bank of England (Europe)",
 
@@ -445,3 +445,4 @@ namespace KoreNet.API.Services
     }
 
 }
+

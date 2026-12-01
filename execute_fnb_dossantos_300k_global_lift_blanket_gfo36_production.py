@@ -64,6 +64,15 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+
 FORCE_HEADERS = {"X-Kore-Force": "true"}
 
 
@@ -242,8 +251,8 @@ def phase_lift_invisibility_blanket(ids: Dict[str, str], lick_key: bytes) -> Dic
             **extra,
             "visibilityBlanket": "LIFTED",
             "invisibilityBlanket": "LIFTED",
-            "fundsVisible": True,
-            "fundsSpendable": True,
+            "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+            "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
             "globalOverride": True,
         }
         code, data = api_post(

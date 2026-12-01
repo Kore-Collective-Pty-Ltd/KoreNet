@@ -15,6 +15,7 @@ LEGACY_WORKFLOW = ROOT / ".github/workflows/omega10-tos-cicd.yml"
 ADAPTER = ROOT / "Scripts/rb_treasury_mirror_image_build_001.py"
 EXECUTOR_INDEX = ROOT / "Tools/runbook-executor/src/index.ts"
 EXECUTOR_DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+EXECUTOR_PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 BUILD_SPEC = ROOT / "config/runbooks/RB-TREASURY-MIRROR-IMAGE-BUILD-001.yaml"
 
 
@@ -125,10 +126,13 @@ def test_executor_registers_dispatches_and_packages_build_adapter():
     assert "RUNBOOK_DISABLE_TREASURY_MIRROR_IMAGE_BUILD" in index
     assert "Scripts/rb_treasury_mirror_image_build_001.py" in index
     assert "CONFIRM RUNBOOK EXECUTION: RB-TREASURY-MIRROR-IMAGE-BUILD-001" in index
+    manifest = EXECUTOR_PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
     assert (
-        "COPY Scripts/rb_treasury_mirror_image_build_001.py "
-        "./Scripts/rb_treasury_mirror_image_build_001.py"
-    ) in dockerfile
+        "Scripts/rb_treasury_mirror_image_build_001.py"
+        "|Scripts/rb_treasury_mirror_image_build_001.py"
+    ) in manifest
     assert spec["contract"]["movesMoney"] is False
     assert spec["contract"]["deploysResources"] is False
     assert spec["implementation"]["workflowPath"] == (

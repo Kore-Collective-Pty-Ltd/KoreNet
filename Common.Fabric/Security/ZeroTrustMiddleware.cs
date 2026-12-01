@@ -244,7 +244,6 @@ namespace Common.Fabric.Security
             return path.StartsWithSegments("/api/v1/admin") ||
                    path.StartsWithSegments("/api/v1/usermanagement") ||
                    path.StartsWithSegments("/api/v1/approvals") ||
-                   path.StartsWithSegments("/api/approval") ||
                    path.StartsWithSegments("/api/dashboard");
         }
 
@@ -447,7 +446,14 @@ namespace Common.Fabric.Security
             }
 
             var hasMFA = context.User.Claims.Any(c => c.Type == "mfa_verified" && c.Value == "true");
-            if (!hasMFA && IsHighRiskOperation(context))
+            // Machine callers (ServiceAuth service keys, LICK HMAC, agent API key)
+            // cannot perform interactive MFA — the per-service credential is the
+            // strong-auth factor. Exempt them from the MFA leg; they remain bound
+            // by their scheme-scoped authorization policies downstream.
+            var isMachinePrincipal = context.User.Claims.Any(c =>
+                c.Type == "auth_method" &&
+                (c.Value == "service-key" || c.Value == "lick-hmac" || c.Value == "agent-api-key"));
+            if (!hasMFA && !isMachinePrincipal && IsHighRiskOperation(context))
             {
                 await _security.LogSecurityEventAsync(
                     "MFA_Required",

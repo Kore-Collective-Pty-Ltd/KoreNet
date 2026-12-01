@@ -61,7 +61,41 @@ public class UALController : ControllerBase
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("UAL: Processing payment {PaymentId}", request.PaymentId);
+
+        // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+        // dedupe before the UAL payment call. Fail closed on denial.
+        var instructionHash = UALTruthGuards.PaymentInstructionHash(request);
+        var paymentKey = string.IsNullOrWhiteSpace(request.PaymentId)
+            ? $"UAL-PAY-{instructionHash[..16]}"
+            : request.PaymentId;
+        string? truthExecutionId = null;
+        var truthGate = await UALTruthGuards.GateAsync(
+            paymentKey, "UAL.Payment.Processing", "SUBMIT_PAYMENT",
+            instructionHash, request.Amount, request.Currency, cancellationToken);
+        if (!truthGate.Granted)
+        {
+            return BadRequest(new UALPaymentResult
+            {
+                Success = false,
+                PaymentId = request.PaymentId,
+                ErrorMessage = $"Settlement-truth gate denied submission: {truthGate.Detail}"
+            });
+        }
+        truthExecutionId = truthGate.ExecutionId;
+
         var result = await _ual.ProcessPaymentAsync(request, cancellationToken);
+        if (result.Success)
+        {
+            // TRUTH-ADOPT: UAL acceptance is a TransportAck fact only.
+            await UALTruthGuards.RecordTransportAckAsync(
+                paymentKey, request.Amount, request.Currency, instructionHash,
+                result.TransactionHash ?? result.PaymentId, cancellationToken);
+            await UALTruthGuards.CompleteAsync(truthExecutionId, instructionHash, cancellationToken);
+        }
+        else
+        {
+            await UALTruthGuards.MarkFailedAsync(truthExecutionId, cancellationToken);
+        }
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
@@ -86,7 +120,43 @@ public class UALController : ControllerBase
         CancellationToken cancellationToken)
     {
         _logger.LogInformation("UAL: Initiating settlement {SettlementId}", request.SettlementId);
+
+        // TRUTH-ADOPT: durable internal-outcome decision + payment-identity
+        // dedupe before the UAL settlement call. Fail closed on denial.
+        var instructionHash = UALTruthGuards.SettlementInstructionHash(request);
+        var settlementKey = string.IsNullOrWhiteSpace(request.SettlementId)
+            ? $"UAL-SETTLE-{instructionHash[..16]}"
+            : request.SettlementId;
+        string? truthExecutionId = null;
+        var truthGate = await UALTruthGuards.GateAsync(
+            settlementKey, "UAL.Settlement.Initiation", "INITIATE_SETTLEMENT",
+            instructionHash, request.Amount, request.Currency, cancellationToken);
+        if (!truthGate.Granted)
+        {
+            return BadRequest(new UALSettlementResult
+            {
+                Success = false,
+                SettlementId = request.SettlementId,
+                ErrorMessage = $"Settlement-truth gate denied submission: {truthGate.Detail}"
+            });
+        }
+        truthExecutionId = truthGate.ExecutionId;
+
         var result = await _ual.InitiateSettlementAsync(request, cancellationToken);
+        if (result.Success)
+        {
+            // TRUTH-ADOPT: UAL acceptance is a TransportAck fact only — the
+            // UAL-reported settlement fields are downstream claims, not
+            // independently evidenced beneficiary credit.
+            await UALTruthGuards.RecordTransportAckAsync(
+                settlementKey, request.Amount, request.Currency, instructionHash,
+                result.TransactionHash ?? result.SettlementId, cancellationToken);
+            await UALTruthGuards.CompleteAsync(truthExecutionId, instructionHash, cancellationToken);
+        }
+        else
+        {
+            await UALTruthGuards.MarkFailedAsync(truthExecutionId, cancellationToken);
+        }
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
