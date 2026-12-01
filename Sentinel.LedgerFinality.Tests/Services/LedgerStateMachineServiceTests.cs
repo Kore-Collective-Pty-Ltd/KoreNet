@@ -248,6 +248,32 @@ public class LedgerStateMachineServiceTests : IDisposable
         updated!.StateVersion.Should().Be(initialVersion + 1);
     }
 
+    [Fact]
+    public async Task TransitionHashBindsStoredTimestampEvidenceAndPreviousLink()
+    {
+        var transaction = await CreateTestTransaction();
+        var previousHash = transaction.StateChainHash;
+        var result = await _service.TransitionStateAsync(transaction.Id, LedgerState.ACKNOWLEDGED,
+            new StateTransitionEvidence { EvidenceType = "OFFLINE_OBSERVATION", TriggerEvidence = "Synthetic observation" });
+        var transition = result.StateTransitions.Single(t => t.ToState == LedgerState.ACKNOWLEDGED);
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Schema = "sentinel-ledger-transition.v2",
+            TransactionId = transition.TransactionId,
+            FromState = transition.FromState.ToString(),
+            ToState = transition.ToState.ToString(),
+            TransitionedAt = transition.TransitionedAt.ToString("O"),
+            KoreId = transition.KoreId,
+            EvidenceType = transition.EvidenceType,
+            TriggerEvidence = transition.TriggerEvidence,
+            PreviousTransitionHash = transition.PreviousTransitionHash
+        });
+        var expected = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+        transition.PreviousTransitionHash.Should().Be(previousHash);
+        transition.TransitionHash.Should().Be(expected);
+        result.StateChainHash.Should().Be(expected);
+    }
+
     private async Task<Entities.LedgerFinalityTransaction> CreateTestTransaction()
     {
         return await _service.CreateTransactionAsync(new CreateTransactionRequest

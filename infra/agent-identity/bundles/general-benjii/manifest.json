@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/general-benjii/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-general-benjii",
-  "mtlsFingerprintSha256": "CEBC3FF62DC59901589365A4C3B4F36CF5CF1BF7868A691E73FCDFB50FDEC54B",
+  "mtlsFingerprintSha256": "65B00D68AC158CA19C92ADFE44B17591C5E17326888F011BF8FCD4EF95650FAB",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

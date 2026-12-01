@@ -73,12 +73,17 @@ public sealed class TruthFeedService : ITruthFeedService
                 KoreId = koreId,
                 InstitutionId = context.InstitutionId,
                 SourceSystem = context.SourceSystem,
-                AuthorityClass = context.AuthorityClass,
-                ObservedState = EvidenceObservation.Confirmed,
+                // Feed context is configured metadata, not independently authenticated source proof.
+                // Retain as corroborating observation until an authorized verifier establishes provenance.
+                AuthorityClass = EvidenceClass.H,
+                ObservedState = adapter.Dimension == TruthDimension.BeneficiaryCredit &&
+                    (entry.Direction != "C" || entry.Amount <= 0 || string.IsNullOrWhiteSpace(entry.AccountIdentifier))
+                    ? EvidenceObservation.Absent : EvidenceObservation.Confirmed,
                 ObservedAt = DateTimeOffset.UtcNow,
                 Jurisdiction = context.Jurisdiction,
                 Amount = entry.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 Currency = entry.Currency,
+                Accounts = entry.AccountIdentifier,
                 ReferenceId = entry.BankReference ?? entry.Reference,
                 Uetr = entry.Uetr,
                 SignerIdentity = context.SignerIdentity,
@@ -99,14 +104,16 @@ public sealed class TruthFeedService : ITruthFeedService
     /// <summary>Correlation order: UETR → EndToEndId → bank reference → reference.</summary>
     private async Task<string?> ResolveKoreIdAsync(StatementEntry entry, CancellationToken ct)
     {
+        var matched = new HashSet<string>(StringComparer.Ordinal);
         foreach (var candidate in new[] { entry.Uetr, entry.EndToEndId, entry.BankReference, entry.Reference })
         {
             if (string.IsNullOrWhiteSpace(candidate))
                 continue;
             var identity = await _identity.CorrelateAsync(candidate, ct);
             if (identity is not null)
-                return identity.KoreId;
+                matched.Add(identity.KoreId);
         }
-        return null;
+        // Never select one known identifier over a conflicting known identifier.
+        return matched.Count == 1 ? matched.Single() : null;
     }
 }

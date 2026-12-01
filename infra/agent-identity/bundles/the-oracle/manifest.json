@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/the-oracle/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-oracle",
-  "mtlsFingerprintSha256": "D0FBAB68A899171D7EFB10FCD2CEAC2709E4CC6409CE52C5871159DE24D39374",
+  "mtlsFingerprintSha256": "7D5D5C1704931711BD037737832B5E626AD92E5BCB85F81F762C1B9DFB131E07",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

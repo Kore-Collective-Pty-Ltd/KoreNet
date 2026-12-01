@@ -29,5 +29,12 @@ def test_hex_address_env_values_keep_string_types():
         template = (
             UMBRELLA / "charts" / chart / "templates" / "deployment.yaml"
         ).read_text()
-        assert "- {{ . | toJson }}" in template
+        # Env entries must render through toJson so hex-looking values keep
+        # their string type. Most charts emit "- {{ . | toJson }}"; vale ranges
+        # with a reservedEnv filter and emits "- {{ $item | toJson }}" — same
+        # string-typing guarantee.
+        assert (
+            "- {{ . | toJson }}" in template
+            or "- {{ $item | toJson }}" in template
+        ), chart
         assert "toYaml .Values.env" not in template
