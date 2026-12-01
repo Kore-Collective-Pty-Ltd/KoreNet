@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/quantum-satellite-mesh/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-quantum-satellite-mesh",
-  "mtlsFingerprintSha256": "26D12F6AB2A6AACE60D9605C7C9B82054605162D7B1BDE79D0BD49BEE78449FD",
+  "mtlsFingerprintSha256": "39F8BFF9E849031E458FECA1402375418FFA8991184B58D36140D389A12B2769",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

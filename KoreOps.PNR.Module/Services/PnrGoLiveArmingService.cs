@@ -9,7 +9,8 @@ public interface IPnrGoLiveArmingService
 {
     Task<PnrGoLiveArmingResult> ArmAsync(PnrGoLiveArmingRequest request, CancellationToken ct = default);
     Task<PnrGoLiveArmingResult> RevokeAsync(string revokedBy, string reason, CancellationToken ct = default);
-    PnrGoLiveStatus GetStatus();
+    Task<PnrGoLiveArmingResult> ReanchorCrmAsync(CancellationToken ct = default);
+    Task<PnrGoLiveStatus> GetStatusAsync(CancellationToken ct = default);
 }
 
 public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
@@ -43,7 +44,7 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
         _logger = logger;
     }
 
-    public PnrGoLiveStatus GetStatus() => _gates.GetStatus();
+    public Task<PnrGoLiveStatus> GetStatusAsync(CancellationToken ct = default) => _gates.GetStatusAsync(ct);
 
     public async Task<PnrGoLiveArmingResult> ArmAsync(PnrGoLiveArmingRequest request, CancellationToken ct = default)
     {
@@ -182,6 +183,54 @@ public sealed class PnrGoLiveArmingService : IPnrGoLiveArmingService
             EventBusPublished = published,
             CrmAnchored = crmAnchored,
             CorridorsUnlocked = false
+        };
+    }
+
+    /// <summary>
+    /// Re-publishes the CURRENT PNR latch state to the CRM anchor. Idempotent:
+    /// never arms, revokes or touches the kill-switch — it only re-aligns the
+    /// CRM record with the authoritative in-memory/durable latch.
+    /// </summary>
+    public async Task<PnrGoLiveArmingResult> ReanchorCrmAsync(CancellationToken ct = default)
+    {
+        var status = _state.IsKillSwitchArmed ? "KILL_SWITCHED"
+            : _state.IsGoLiveArmed ? "ARMED" : "DISARMED";
+        var correlationId = Guid.NewGuid();
+
+        var crmAnchored = await _crm.SetGoLiveStatusAsync(
+            status,
+            correlationId,
+            new
+            {
+                reanchor = true,
+                goLiveArmed = _state.IsGoLiveArmed,
+                killSwitchArmed = _state.IsKillSwitchArmed,
+                goLiveArmedAtUtc = _state.GoLiveArmedAtUtc
+            },
+            ct);
+
+        await _auditTrail.LogAsync("PnrCrmReanchored", new
+        {
+            status,
+            correlationId,
+            crmAnchored,
+            goLiveArmed = _state.IsGoLiveArmed,
+            killSwitchArmed = _state.IsKillSwitchArmed
+        });
+
+        _logger.LogInformation(
+            "PNR CRM re-anchor wrote {Status} correlationId={CorrelationId} anchored={Anchored}",
+            status, correlationId, crmAnchored);
+
+        return new PnrGoLiveArmingResult
+        {
+            Success = crmAnchored,
+            Error = crmAnchored ? null : "CRM GoLiveStatus anchor write failed",
+            CorrelationId = correlationId,
+            State = _state.IsGoLiveArmed ? PnrGoLiveState.Armed : PnrGoLiveState.NotArmed,
+            ArmedAtUtc = _state.GoLiveArmedAtUtc,
+            CrmAnchored = crmAnchored,
+            CorridorsUnlocked = _state.IsGoLiveArmed && !_state.IsKillSwitchArmed
         };
     }
 

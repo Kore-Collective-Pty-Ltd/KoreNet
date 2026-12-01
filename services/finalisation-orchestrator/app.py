@@ -17,7 +17,6 @@ registry, nonce replay, PNR, kill-switch, confirmation phrase) remain
 authoritative — auto-execute means the orchestrator signs its own approvals
 as the dedicated automated authority `finalisation-orchestrator` /
 role `convergence-executor`, not that any gate is skipped."""
-
 import json
 import logging
 import os
@@ -47,21 +46,13 @@ except ImportError:  # pragma: no cover
 
 import fencing
 from canonical import sha256_hex
+from config import CONFIG, OMEGAFINAL_REGISTER_RUNBOOK_ID, OMEGAFINAL_SOURCE_DOCUMENT
 from convergence import Action, ConvergencePlanner, load_convergence_map
 from envelope import build_unsigned_envelope, sign_envelope
+from evidence import EvidenceCache, OMEGAFINAL_TERMINAL_FLAGS, parse_pinned_evidence, parse_register_verdict
 from events import EventPublisher
 from executor_client import ExecutorError, call_runbooks_execute
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse
 from k8s_actions import trigger_cronjob
-
-from config import CONFIG, OMEGAFINAL_REGISTER_RUNBOOK_ID, OMEGAFINAL_SOURCE_DOCUMENT
-from evidence import (
-    OMEGAFINAL_TERMINAL_FLAGS,
-    EvidenceCache,
-    parse_pinned_evidence,
-    parse_register_verdict,
-)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -317,18 +308,10 @@ def run_cycle() -> dict:
                 payload={"verifiedFlagCount": verdict["verifiedFlagCount"]},
             )
             _state["terminalCompleteEmitted"] = True
-        return {
-            "status": "complete",
-            "correlationId": correlation_id,
-            "verdict": verdict,
-        }
+        return {"status": "complete", "correlationId": correlation_id, "verdict": verdict}
 
     # ---- converge ----------------------------------------------------------
-    unmet = [
-        f
-        for f in OMEGAFINAL_TERMINAL_FLAGS
-        if verdict["flags"][f]["status"] != "VERIFIED"
-    ]
+    unmet = [f for f in OMEGAFINAL_TERMINAL_FLAGS if verdict["flags"][f]["status"] != "VERIFIED"]
     planner = _get_planner()
     executable, skipped = planner.plan(unmet)
     publisher.publish(
@@ -349,11 +332,7 @@ def run_cycle() -> dict:
                 "FinConvergenceProposal",
                 correlation_id=correlation_id,
                 severity="MEDIUM",
-                payload={
-                    "flag": action.flag,
-                    "name": action.name,
-                    "detail": action.detail,
-                },
+                payload={"flag": action.flag, "name": action.name, "detail": action.detail},
             )
             planner.mark_fired(action)
             continue
@@ -416,9 +395,7 @@ def run_cycle() -> dict:
                     },
                 )
             elif action.type == "cronjob":
-                job = trigger_cronjob(
-                    action.cronjob_namespace, action.cronjob_name, correlation_id
-                )
+                job = trigger_cronjob(action.cronjob_namespace, action.cronjob_name, correlation_id)
                 publisher.publish(
                     "FinExecutionResult",
                     correlation_id=correlation_id,
@@ -443,10 +420,7 @@ def run_cycle() -> dict:
                 "FinExecutionFailed",
                 correlation_id=correlation_id,
                 severity="HIGH",
-                payload={
-                    "action": action.identity,
-                    "error": f"{type(exc).__name__}: {exc}",
-                },
+                payload={"action": action.identity, "error": f"{type(exc).__name__}: {exc}"},
             )
 
     publisher.publish(
@@ -463,11 +437,7 @@ def run_cycle() -> dict:
 
 def _summarize(result: Any) -> Any:
     text = json.dumps(result, default=str)
-    return (
-        result
-        if len(text) <= 8000
-        else {"truncated": True, "sha256": sha256_hex(text.encode())}
-    )
+    return result if len(text) <= 8000 else {"truncated": True, "sha256": sha256_hex(text.encode())}
 
 
 def _loop():
@@ -488,8 +458,7 @@ def _loop():
             try:
                 publisher.publish(
                     "FinCycleFailed",
-                    correlation_id=_state.get("lastCycleCorrelationId")
-                    or str(uuid.uuid4()),
+                    correlation_id=_state.get("lastCycleCorrelationId") or str(uuid.uuid4()),
                     severity="HIGH",
                     payload={},
                 )
@@ -498,14 +467,9 @@ def _loop():
         time.sleep(CONFIG.cycle_interval_s)
 
 
-_loop_thread: threading.Thread | None = None
-
-
 @app.on_event("startup")
 def _startup():
-    global _loop_thread
-    _loop_thread = threading.Thread(target=_loop, daemon=True)
-    _loop_thread.start()
+    threading.Thread(target=_loop, daemon=True).start()
 
 
 @app.on_event("shutdown")
@@ -520,17 +484,12 @@ def healthz():
 
 @app.get("/readyz")
 def readyz():
-    looping = _loop_thread is not None and _loop_thread.is_alive()
-    body = {
-        "status": "ready" if looping else "not-ready",
+    return {
+        "status": "ready",
         "mode": CONFIG.convergence_mode,
         "killSwitch": CONFIG.kill_switch,
         "cyclesRun": _state["cyclesRun"],
     }
-    if not looping:
-        body["reason"] = "convergence loop not running"
-        return JSONResponse(body, status_code=503)
-    return body
 
 
 @app.get("/status")

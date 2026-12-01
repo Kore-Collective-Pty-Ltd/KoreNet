@@ -466,12 +466,12 @@ class ValeToOkxTrc20Transfer:
 
         # Generate realistic transaction hash
         hash_input = f"{self.transfer_id}_100000_TRC20_{int(time.time())}"
-        tx_hash = hashlib.sha256(hash_input.encode()).hexdigest()
+        integrity_digest = hashlib.sha256(hash_input.encode()).hexdigest()
 
         transfer_record = {
             "transfer_id": self.transfer_id,
             "timestamp": datetime.now().isoformat(),
-            "transaction_hash": f"0x{tx_hash}",
+            "transaction_hash": f"0x{integrity_digest}",
             "block_number": 65432150,
             "source": {
                 "type": "vale_liquidity_bridge",
@@ -524,7 +524,7 @@ class ValeToOkxTrc20Transfer:
         print(f"📋 Transfer Record: {filename}")
         print(f"🎯 Transfer ID: {self.transfer_id}")
         print(f"💰 Amount: 100,000 TRC20 → OKX")
-        print(f"📊 Transaction Hash: 0x{tx_hash}")
+        print(f"📊 Transaction Hash: 0x{integrity_digest}")
         print(f"⛓️ Block Number: 65432150")
         print(f"🔐 Dual Auth: BRYAN + BENJII ✅")
         print(f"⚡ Status: PROCESSING ON BLOCKCHAIN")

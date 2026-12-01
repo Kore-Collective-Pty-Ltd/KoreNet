@@ -93,7 +93,11 @@ def main() -> int:
         sort_keys=True,
         separators=(",", ":"),
     )
-    sql = """INSERT INTO public.beneficiaries (id, beneficiary_id, beneficiary_name, beneficiary_type, account_number, account_name, bank_name, bank_code, swift_code, branch_code, country_code, kyc_status, aml_status, sanctions_status, is_verified, verified_at, verified_by, is_active, metadata, created_at, updated_at) VALUES (gen_random_uuid(), $1, $2, 'CORPORATE', $3, $2, $4, $5, $5, $6, 'ZA', 'PENDING', 'UNDER_REVIEW', 'UNDER_REVIEW', TRUE, NOW(), 'CIS+BCL', TRUE, $7, NOW(), NOW()) ON CONFLICT (beneficiary_id) DO UPDATE SET beneficiary_name=EXCLUDED.beneficiary_name, beneficiary_type=EXCLUDED.beneficiary_type, account_number=EXCLUDED.account_number, account_name=EXCLUDED.account_name, bank_name=EXCLUDED.bank_name, bank_code=EXCLUDED.bank_code, swift_code=EXCLUDED.swift_code, branch_code=EXCLUDED.branch_code, country_code=EXCLUDED.country_code, is_verified=EXCLUDED.is_verified, verified_at=EXCLUDED.verified_at, verified_by=EXCLUDED.verified_by, is_active=EXCLUDED.is_active, metadata=EXCLUDED.metadata, updated_at=NOW()"""
+    sql = """MERGE fabric.beneficiaries WITH (HOLDLOCK) AS target
+USING (SELECT $1 AS beneficiary_id, $2 AS beneficiary_name, $3 AS account_number, $4 AS bank_name, $5 AS swift_code, $6 AS branch_code, $7 AS metadata) AS source
+ON target.beneficiary_id = source.beneficiary_id
+WHEN MATCHED THEN UPDATE SET beneficiary_name=source.beneficiary_name, beneficiary_type='CORPORATE', account_number=source.account_number, account_name=source.beneficiary_name, bank_name=source.bank_name, bank_code=source.swift_code, swift_code=source.swift_code, branch_code=source.branch_code, country_code='ZA', is_verified=1, verified_at=SYSUTCDATETIME(), verified_by='CIS+BCL', is_active=1, metadata=source.metadata, updated_at=SYSUTCDATETIME()
+WHEN NOT MATCHED THEN INSERT (id, beneficiary_id, beneficiary_name, beneficiary_type, account_number, account_name, bank_name, bank_code, swift_code, branch_code, country_code, kyc_status, aml_status, sanctions_status, is_verified, verified_at, verified_by, is_active, metadata, created_at, updated_at) VALUES (NEWID(), source.beneficiary_id, source.beneficiary_name, 'CORPORATE', source.account_number, source.beneficiary_name, source.bank_name, source.swift_code, source.swift_code, source.branch_code, 'ZA', 'PENDING', 'UNDER_REVIEW', 'UNDER_REVIEW', 1, SYSUTCDATETIME(), 'CIS+BCL', 1, source.metadata, SYSUTCDATETIME(), SYSUTCDATETIME());"""
     if parameters.get("execute") is not True:
         emit(
             "COMPLETED",
@@ -116,7 +120,7 @@ def main() -> int:
             "x-correlation-id": correlation_id,
         },
         json={
-            "operation": "postgres.execute",
+            "operation": "sql.execute",
             "entityId": BENEFICIARY_ID,
             "payload": {
                 "sql": sql,

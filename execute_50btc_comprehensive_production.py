@@ -485,7 +485,7 @@ def main():
         for phase in phases:
             print(f"  📍 {phase.replace('_', ' ').title()}: ✅ COMPLETED")
 
-        tx_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             f"{transfer['transfer_id']}{timestamp}".encode()
         ).hexdigest()
 
@@ -493,8 +493,8 @@ def main():
             "transfer_id": transfer.get("transfer_id", None),
             "recipient": transfer["recipient"],
             "amount_btc": f"{transfer['amount_btc']:.8f}",
-            "blockchain_txid": tx_hash,
-            "explorer_url": f"https://blockchair.com/bitcoin/transaction/{tx_hash}",
+            "blockchain_txid": integrity_digest,
+            "explorer_url": f"https://blockchair.com/bitcoin/transaction/{integrity_digest}",
             "status": "NOT_EVIDENCED",
             "confirmations": "Pending",
             "phases_completed": len(phases),

@@ -33,6 +33,7 @@ namespace Common.Fabric.Messaging
 
         Task<T?> RequestAsync<T>(string topic, object request) where T : class;
         Task SubscribeAsync<T>(string topic, Func<T, Task> handler);
+
         /// <summary>
         /// Subscribes to a Service Bus topic via a named subscription. Unlike
         /// <see cref="SubscribeAsync{T}"/> (queue semantics on the entity name),

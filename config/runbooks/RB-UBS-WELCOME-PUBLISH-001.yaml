@@ -1,0 +1,68 @@
+runbookId: RB-UBS-WELCOME-PUBLISH-001
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_DEPLOYMENT
+title: UBS Private Welcome Pack Publication
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-UBS-WELCOME-PUBLISH-001"
+contract:
+  movesMoney: false
+  dryRunByDefault: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  failClosed: true
+  idempotent: true
+  overwriteExisting: false
+  grantRecipientAccess: false
+requiredParameters:
+  - applicationId
+  - institutionName
+  - bankSlug
+  - operatorEmail
+  - environment
+  - tenantId
+  - packSha256
+  - storageAccount
+  - container
+  - executionIntentObject
+optionalParameters: [execute]
+target:
+  applicationId: TENANT-UBS
+  institutionName: UBS Group AG
+  bankSlug: ubs
+  operatorEmail: UBS@korenet.cloud
+  environment: production
+  storageAccountBinding: UBS_WELCOME_STORAGE_ACCOUNT
+  container: ubs-onboarding
+  containerMustAlreadyExistAndBePrivate: true
+  packPath: deliverables/ubs/KoreNation_UBS_Welcome_Pack_20261111T212209Z.zip
+  packSha256: ba4b79e09e546b3aa1114e09969d52aaa162ca01dc0bc1e528b2fedc9a8d529d
+executionIntent:
+  runbookId: RB-UBS-WELCOME-PUBLISH-001
+  requestedAction: PUBLISH_PRIVATE_WELCOME_PACK
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_ubs_onboarding_001.py
+authentication:
+  source: DefaultAzureCredential / executor Workload Identity
+  connectionStringsAllowed: false
+  sharedKeysAllowed: false
+  sasTokensAllowed: false
+postconditions:
+  - Independently GET and verify the exact persisted UBS tenant before upload.
+  - Verify pack digest and each archive member against the manifest.
+  - Verify private container before and after conditional non-overwriting upload.
+  - Blob path is tenantId/packSha256/reviewedPackName.
+  - Verify metadata, size and downloaded SHA-256; existing mismatches fail without overwrite.
+  - Report PRIVATE_BLOB_READBACK, recipientAccessGranted false and publicUrlCreated false.
+recovery:
+  automaticDelete: false
+  partialFailure: Retain content-addressed blob for investigation; rerun verifies same bytes without replacement.
+outOfScope:
+  - Creating storage accounts, containers, role assignments or public/SAS links
+  - M365 delivery or automatic recipient access
+  - Financial changes, credentials, certificate issuance or live bank connectivity
+errorRouting:
+  publisher: runbook-executor
+  topic: korenet-infrastructure-errors
+  teamsNotification: executor-global-failure-handler

@@ -14,14 +14,8 @@ import json
 
 import pytest
 
-from korenet_infrastructure.banking_rails import (
-    AkoPayConnector,
-    BankingRailType,
-)
-from korenet_infrastructure.banking_rails.base import (
-    PaymentRequest,
-    PaymentStatus,
-)
+from korenet_infrastructure.banking_rails import AkoPayConnector, BankingRailType
+from korenet_infrastructure.banking_rails.base import PaymentRequest, PaymentStatus
 
 
 def _valid_request(**overrides) -> PaymentRequest:
@@ -109,7 +103,10 @@ class TestStatusMapping:
 
     def test_unknown_status_is_non_terminal(self):
         # Never fabricate settlement: unknown -> PROCESSING, not SETTLED.
-        assert AkoPayConnector._map_status("some-new-provider-state") == PaymentStatus.PROCESSING
+        assert (
+            AkoPayConnector._map_status("some-new-provider-state")
+            == PaymentStatus.PROCESSING
+        )
 
     def test_empty_status_created(self):
         assert AkoPayConnector._map_status("") == PaymentStatus.CREATED
@@ -123,7 +120,11 @@ class TestUpstreamFailureHonesty:
         monkeypatch.setattr(
             connector,
             "_http_post",
-            lambda *a, **k: {"status_code": 0, "ok": False, "body": {"error": "connection refused"}},
+            lambda *a, **k: {
+                "status_code": 0,
+                "ok": False,
+                "body": {"error": "connection refused"},
+            },
         )
         resp = connector.initiate_payment(_valid_request())
         assert resp.status == PaymentStatus.FAILED
@@ -157,7 +158,10 @@ class TestWebhookSignatureVerification:
         connector = AkoPayConnector()
         connector._webhook_secret = ""
         body = b'{"event":"payout.completed"}'
-        assert connector.verify_callback_signature(body, self._signed(body, "any")) is False
+        assert (
+            connector.verify_callback_signature(body, self._signed(body, "any"))
+            is False
+        )
 
     def test_valid_signature_accepted(self, monkeypatch):
         monkeypatch.setenv("AKOPAY_WEBHOOK_SECRET", "whsec-test")
@@ -173,7 +177,10 @@ class TestWebhookSignatureVerification:
         connector._webhook_secret = "whsec-test"
         body = b'{"event":"payout.completed"}'
         sig = self._signed(body, "whsec-test")
-        assert connector.verify_callback_signature(b'{"event":"payout.failed"}', sig) is False
+        assert (
+            connector.verify_callback_signature(b'{"event":"payout.failed"}', sig)
+            is False
+        )
 
     def test_scheme_prefixed_signature_accepted(self, monkeypatch):
         monkeypatch.setenv("AKOPAY_WEBHOOK_SECRET", "whsec-test")
@@ -251,11 +258,19 @@ class TestWebhookHandlerSignature:
         secret = "whsec-handler"
         raw = '{"event":"payout.completed","data":{"id":"p1"}}'
         sig = hmac.new(secret.encode(), raw.encode(), hashlib.sha256).hexdigest()
-        assert m._verify_akopay_signature({"signature": sig, "raw_body": raw}, secret) is True
+        assert (
+            m._verify_akopay_signature({"signature": sig, "raw_body": raw}, secret)
+            is True
+        )
 
     def test_bad_signature_rejected(self):
         m = self._manager()
-        assert m._verify_akopay_signature({"signature": "deadbeef", "raw_body": "{}"}, "secret") is False
+        assert (
+            m._verify_akopay_signature(
+                {"signature": "deadbeef", "raw_body": "{}"}, "secret"
+            )
+            is False
+        )
 
     def test_missing_signature_rejected(self):
         m = self._manager()
@@ -286,4 +301,12 @@ class TestConnectorHubSpecs:
 
         for spec in akopay_connector_specs():
             for ref in spec.security.secret_refs:
-                assert ref.startswith(("keyvault:", "kv:", "env:", "managed-identity:", "workload-identity:")), ref
+                assert ref.startswith(
+                    (
+                        "keyvault:",
+                        "kv:",
+                        "env:",
+                        "managed-identity:",
+                        "workload-identity:",
+                    )
+                ), ref

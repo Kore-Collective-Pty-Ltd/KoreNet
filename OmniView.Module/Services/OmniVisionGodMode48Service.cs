@@ -1468,12 +1468,12 @@ namespace OmniView.Module.Services
                         Duration = DateTime.UtcNow - step8Start,
                         StepData = new Dictionary<string, object>
                         {
-                            ["txHash"] = anchorResult.TxHash,
+                            ["txHash"] = anchorResult.IntegrityDigest,
                             ["network"] = anchorResult.Network,
                             ["blockNumber"] = anchorResult.BlockNumber ?? 0
                         }
                     });
-                    result.AuditTrail.Add($"Blockchain anchor: {anchorResult.TxHash} on {anchorResult.Network}");
+                    result.AuditTrail.Add($"Blockchain anchor: {anchorResult.IntegrityDigest} on {anchorResult.Network}");
                 }
 
                 // Step 9: Apply irrevocable seal if requested
@@ -1708,7 +1708,7 @@ namespace OmniView.Module.Services
             return new BlockchainAnchorResult
             {
                 Success = true,
-                TxHash = ComputeHash($"{request.TransactionId}:{request.AuthorizedBy}:{DateTime.UtcNow.Ticks}"),
+                IntegrityDigest = ComputeHash($"{request.TransactionId}:{request.AuthorizedBy}:{DateTime.UtcNow.Ticks}"),
                 Network = "KoreChain",
                 BlockNumber = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 AnchoredAt = DateTime.UtcNow
@@ -1791,7 +1791,7 @@ namespace OmniView.Module.Services
                 {
                     Network = network,
                     Status = "CONFIRMED",
-                    TxHash = ComputeHash($"{network}:{DateTime.UtcNow.Ticks}:{index}"),
+                    IntegrityDigest = ComputeHash($"{network}:{DateTime.UtcNow.Ticks}:{index}"),
                     Confirmations = 12 + index,
                     BlockNumber = DateTimeOffset.UtcNow.ToUnixTimeSeconds() + index
                 }).ToList(),
@@ -2043,7 +2043,7 @@ namespace OmniView.Module.Services
                 {
                     result.UvBroadcast.BroadcastId,
                     result.UllBroadcast?.BroadcastId ?? string.Empty,
-                    result.BlockchainAnchor?.TxHash ?? string.Empty
+                    result.BlockchainAnchor?.IntegrityDigest ?? string.Empty
                 }.Where(value => !string.IsNullOrWhiteSpace(value)).ToList()
             });
         }

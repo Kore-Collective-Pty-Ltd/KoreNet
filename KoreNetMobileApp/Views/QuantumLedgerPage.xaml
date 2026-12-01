@@ -6,10 +6,6 @@
              Title="Quantum Ledger"
              BackgroundColor="{StaticResource PageBackgroundColor}">
 
-    <ContentPage.BindingContext>
-        <viewmodels:QuantumLedgerViewModel />
-    </ContentPage.BindingContext>
-
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
             

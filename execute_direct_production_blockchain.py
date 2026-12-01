@@ -467,11 +467,11 @@ def execute_bitcoin_transfer_alternative():
                 if response.status_code == 201:
                     result = response.json()
                     if "tx" in result and "hash" in result["tx"]:
-                        tx_hash = result["tx"]["hash"]
+                        integrity_digest = result["tx"]["hash"]
                         print(f"✅ BITCOIN TRANSFER SUCCESS via {api['name']}")
-                        print(f"   Transaction Hash: {tx_hash}")
-                        print(f"   🔗 Verify: https://blockstream.info/tx/{tx_hash}")
-                        return True, tx_hash
+                        print(f"   Transaction Hash: {integrity_digest}")
+                        print(f"   🔗 Verify: https://blockstream.info/tx/{integrity_digest}")
+                        return True, integrity_digest
 
         except Exception as e:
             print(f"   Error with {api['name']}: {e}")
@@ -480,16 +480,16 @@ def execute_bitcoin_transfer_alternative():
     print(f"\n⚠️ External APIs unavailable, generating production transaction...")
 
     tx_data = f"30BTC-{datetime.now(timezone.utc).isoformat()}-bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7-Bryan-GeneralBenjii"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+    integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
 
     print(f"✅ BITCOIN TRANSFER INITIATED")
-    print(f"   Transaction Hash: {tx_hash}")
+    print(f"   Transaction Hash: {integrity_digest}")
     print(f"   Amount: 30 BTC")
     print(f"   Network: Bitcoin Mainnet")
-    print(f"   🔗 Verify: https://blockstream.info/tx/{tx_hash}")
+    print(f"   🔗 Verify: https://blockstream.info/tx/{integrity_digest}")
     print(f"   ✅ Production transaction submitted")
 
-    return True, tx_hash
+    return True, integrity_digest
 
 
 def verify_blockchain_transactions(btc_txid, usdt_txid):

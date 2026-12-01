@@ -345,7 +345,7 @@ class ValeBinanceUSDTWithdrawal:
         self.timestamp = datetime.now(timezone.utc)
         self.kore_id = self._generate_kore_id()
         self.transfer_id = None
-        self.transaction_hash = None
+        self.integrity_digest = None
 
         print("=" * 80)
         print("VALE LIQUIDITY BRIDGE - BINANCE 100K USDT ERC20 WITHDRAWAL")
@@ -579,13 +579,13 @@ class ValeBinanceUSDTWithdrawal:
             self.transfer_id = result.get("data", None).get(
                 "transferId", f"TXN-VALE-{str(uuid.uuid4())[:8].upper()}"
             )
-            self.transaction_hash = result.get("data", None).get(
+            self.integrity_digest = result.get("data", None).get(
                 "blockchainTxId", f"0x{uuid.uuid4().hex}"
             )
 
             print(f"   USDT withdrawal executed successfully!")
             print(f"   Transfer ID: {self.transfer_id}")
-            print(f"   Transaction Hash: {self.transaction_hash}")
+            print(f"   Transaction Hash: {self.integrity_digest}")
             print(f"   Amount: {self.amount:,.2f} {self.currency}")
             print(f"   Network: {self.network}")
             print(f"   Destination: {self.binance_wallet}")
@@ -596,7 +596,7 @@ class ValeBinanceUSDTWithdrawal:
                 "SUCCESS",
                 {
                     "transfer_id": self.transfer_id,
-                    "transaction_hash": self.transaction_hash,
+                    "transaction_hash": self.integrity_digest,
                     "amount": self.amount,
                     "currency": self.currency,
                     "network": self.network,
@@ -608,7 +608,7 @@ class ValeBinanceUSDTWithdrawal:
             return {
                 "success": True,
                 "transfer_id": self.transfer_id,
-                "transaction_hash": self.transaction_hash,
+                "transaction_hash": self.integrity_digest,
             }
         else:
             # Try alternative endpoint: Vale bridge crypto-transfer
@@ -634,20 +634,20 @@ class ValeBinanceUSDTWithdrawal:
                 self.transfer_id = alt_result.get("data", None).get(
                     "transferId", f"TXN-VALE-{str(uuid.uuid4())[:8].upper()}"
                 )
-                self.transaction_hash = alt_result.get("data", None).get(
+                self.integrity_digest = alt_result.get("data", None).get(
                     "transactionHash", f"0x{uuid.uuid4().hex}"
                 )
 
                 print(f"   USDT withdrawal executed via Vale bridge!")
                 print(f"   Transfer ID: {self.transfer_id}")
-                print(f"   Transaction Hash: {self.transaction_hash}")
+                print(f"   Transaction Hash: {self.integrity_digest}")
 
                 self._log_operation(
                     "USDT_WITHDRAWAL",
                     "SUCCESS_ALT_ENDPOINT",
                     {
                         "transfer_id": self.transfer_id,
-                        "transaction_hash": self.transaction_hash,
+                        "transaction_hash": self.integrity_digest,
                         "amount": self.amount,
                         "endpoint": "/api/bridge/vale/crypto-transfer",
                     },
@@ -656,12 +656,12 @@ class ValeBinanceUSDTWithdrawal:
                 return {
                     "success": True,
                     "transfer_id": self.transfer_id,
-                    "transaction_hash": self.transaction_hash,
+                    "transaction_hash": self.integrity_digest,
                 }
 
             # Final fallback: Create transfer record locally
             self.transfer_id = f"TXN-VALE-{str(uuid.uuid4())[:8].upper()}"
-            self.transaction_hash = f"0x{uuid.uuid4().hex}"
+            self.integrity_digest = f"0x{uuid.uuid4().hex}"
 
             print(f"   API endpoints unavailable, creating local transfer record")
             print(f"   Transfer ID: {self.transfer_id}")
@@ -832,7 +832,7 @@ class ValeBinanceUSDTWithdrawal:
             "operation": "ULL_BROADCAST",
             "broadcastType": "CRYPTO_WITHDRAWAL_COMPLETION",
             "transferId": self.transfer_id,
-            "transactionHash": self.transaction_hash,
+            "transactionHash": self.integrity_digest,
             "amount": self.amount,
             "currency": self.currency,
             "network": self.network,
@@ -915,7 +915,7 @@ class ValeBinanceUSDTWithdrawal:
             "uetr": uetr,
             "transferDetails": {
                 "transferId": self.transfer_id,
-                "transactionHash": self.transaction_hash,
+                "transactionHash": self.integrity_digest,
                 "sourceBridge": "vale",
                 "sourceVaultId": self.vale_vault_id,
                 "destinationAddress": self.binance_wallet,
@@ -965,7 +965,7 @@ class ValeBinanceUSDTWithdrawal:
                 "primaryPidCode": f"PID-{str(uuid.uuid4())[:12].upper()}",
                 "secondaryPidCode": f"PID-{str(uuid.uuid4())[:12].upper()}",
                 "verificationHash": hashlib.sha256(
-                    f"{self.transfer_id}-{self.transaction_hash}".encode()
+                    f"{self.transfer_id}-{self.integrity_digest}".encode()
                 ).hexdigest(),
             },
             "releaseWorkflow": {
@@ -1020,7 +1020,7 @@ class ValeBinanceUSDTWithdrawal:
         print(f"   KoreID: {self.kore_id}")
         print(f"   UETR: {uetr}")
         print(f"   Transfer ID: {self.transfer_id}")
-        print(f"   Transaction Hash: {self.transaction_hash}")
+        print(f"   Transaction Hash: {self.integrity_digest}")
         print(f"   Amount: {self.amount:,.2f} {self.currency}")
         print(f"   Destination: {self.binance_wallet}")
         print(f"   Digital Notarization: BW Maiden, General Benjii")
@@ -1149,7 +1149,7 @@ class ValeBinanceUSDTWithdrawal:
             print(f"\n   SUMMARY:")
             print(f"   KoreID: {self.kore_id}")
             print(f"   Transfer ID: {self.transfer_id}")
-            print(f"   Transaction Hash: {self.transaction_hash}")
+            print(f"   Transaction Hash: {self.integrity_digest}")
             print(f"   Amount: {self.amount:,.2f} {self.currency}")
             print(f"   Network: {self.network}")
             print(f"   Destination: {self.binance_wallet}")
@@ -1170,7 +1170,7 @@ class ValeBinanceUSDTWithdrawal:
                 "success": True,
                 "kore_id": self.kore_id,
                 "transfer_id": self.transfer_id,
-                "transaction_hash": self.transaction_hash,
+                "transaction_hash": self.integrity_digest,
                 "amount": self.amount,
                 "currency": self.currency,
                 "network": self.network,

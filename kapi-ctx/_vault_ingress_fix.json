@@ -1,1 +1,0 @@
-{"spec":{"rules":[{"host":"korevault.korenet.cloud","http":{"paths":[{"path":"/","pathType":"Prefix","backend":{"service":{"name":"korevault","port":{"number":8080}}}}]}}]}}

@@ -1,0 +1,19 @@
+{{- if (.Values.migrationRunnerCron | default dict).enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: migration-runner-config
+  namespace: {{ .Release.Namespace }}
+data:
+  AZURE_SERVICEBUS_NAMESPACE: "korenet-servicebus.servicebus.windows.net"
+  AZURE_SERVICEBUS_PORT: "5671"
+  DRY_RUN: "false"
+  EF_MIGRATION_NAME: ""
+  ENABLE_EF_MIGRATIONS: "true"
+  ENABLE_ROLLBACK: "true"
+  HEALTH_PORT: "8080"
+  METRICS_PORT: "9090"
+  REDIS_HOST: "korenet-redis.redis.cache.windows.net"
+  REDIS_PORT: "6380"
+  REDIS_SSL: "true"
+{{- end }}

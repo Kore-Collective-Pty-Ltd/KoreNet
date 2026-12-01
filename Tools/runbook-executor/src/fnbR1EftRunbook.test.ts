@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, prepareFnbR1Eft, prepareFnbR1Parameters, prepareFnbR1BindingFromSpec } from './fnbR1EftRunbook';
 import type { ExecutorPersistence } from './executorPersistence';
-import { parse } from 'yaml';
+import { parse, parseAllDocuments } from 'yaml';
 import { executePersistedFnbR1 } from './fnbR1PersistedExecution';
 
 const now = new Date('2026-09-13T12:00:00Z');
@@ -108,7 +108,9 @@ describe('protected binding preparation from reviewed records', () => {
 });
 
 test('deployment wires selected QA credentials without a LIVE credential fallback', () => {
-  const deployment = parse(readFileSync(path.resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'));
+  const deployment = parseAllDocuments(readFileSync(path.resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor/deployment.yaml'), 'utf8'))
+    .map(document => document.toJSON())
+    .find(document => document?.kind === 'Deployment');
   const container = deployment.spec.template.spec.containers.find((item: { name: string }) => item.name === 'mcp-runbook-executor');
   const environment = new Map(container.env.map((entry: { name: string }) => [entry.name, entry]));
   expect(environment.get('FNB_R1_BINDING_PATH')).toMatchObject({ value: '/mnt/fnb-r1/binding.json' });

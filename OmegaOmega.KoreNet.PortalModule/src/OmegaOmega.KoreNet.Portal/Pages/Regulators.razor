@@ -1,14 +1,132 @@
 @page "/regulators"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IUniversalVisibilityClient VisibilityClient
 
 <h1>Regulator Compendium</h1>
+<p class="subtitle">Oversight view — liquidity visible, reconciled, and spendable at the customer level</p>
 
-<p>
-    This view is designed for regulators and oversight bodies to confirm that liquidity
-    pushed into infinity vaults and rails is visible, reconciled, and spendable at the customer level.
-</p>
+@if (_compliance is null && _loadError is null)
+{
+    <p>Loading compliance posture…</p>
+}
+else
+{
+    @if (_loadError is not null)
+    {
+        <div class="alert-banner status-warning"><strong>Live data unavailable:</strong> @_loadError</div>
+    }
 
-<ul>
-    <li>Summary of jurisdictions and institutions.</li>
-    <li>Exception heatmap via the Visibility Matrix.</li>
-    <li>Reference integration points into KoreNet fabric and Sentinel.</li>
-</ul>
+    @if (_compliance is not null)
+    {
+        <div class="metric-cards">
+            <div class="metric-card @(_compliance.OverallComplianceScore >= 0.9 ? "status-ok" : "status-warning")">
+                <span class="metric-value">@((_compliance.OverallComplianceScore).ToString("P0"))</span>
+                <span class="metric-label">Compliance Score</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value">@_compliance.ComplianceChecks.Count</span>
+                <span class="metric-label">Checks Tracked</span>
+            </div>
+            <div class="metric-card @(_compliance.RecentViolations.Count > 0 ? "status-error" : "status-ok")">
+                <span class="metric-value">@_compliance.RecentViolations.Count</span>
+                <span class="metric-label">Recent Violations</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value">@_compliance.CertificationStatus</span>
+                <span class="metric-label">Certification</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <section class="metrics-panel">
+                <h2>Jurisdictions</h2>
+                @if (_compliance.RegulatoryJurisdictions.Count == 0)
+                {
+                    <p>No jurisdictions reported.</p>
+                }
+                else
+                {
+                    <ul>
+                        @foreach (var j in _compliance.RegulatoryJurisdictions)
+                        {
+                            <li>@j</li>
+                        }
+                    </ul>
+                }
+                <p class="workflow-meta">Next audit: @_compliance.NextAuditDate.ToString("yyyy-MM-dd")</p>
+            </section>
+
+            <section class="metrics-panel">
+                <h2>Compliance Checks</h2>
+                @if (_compliance.ComplianceChecks.Count == 0)
+                {
+                    <p>No checks reported.</p>
+                }
+                else
+                {
+                    <table class="data-table">
+                        <thead><tr><th>Check</th><th>Status</th></tr></thead>
+                        <tbody>
+                            @foreach (var check in _compliance.ComplianceChecks)
+                            {
+                                <tr>
+                                    <td>@check.ToString()</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </section>
+        </div>
+
+        @if (_compliance.RecentViolations.Count > 0)
+        {
+            <section class="metrics-panel">
+                <h2>Recent Violations</h2>
+                @foreach (var v in _compliance.RecentViolations)
+                {
+                    <div class="workflow-item"><p>@v</p></div>
+                }
+            </section>
+        }
+    }
+
+    @if (_alerts is not null && _alerts.Count > 0)
+    {
+        <section class="metrics-panel">
+            <h2>Exception Heatmap — Active Alerts by Component</h2>
+            <table class="data-table">
+                <thead><tr><th>Component</th><th>Active Alerts</th><th>Max Severity</th></tr></thead>
+                <tbody>
+                    @foreach (var grp in _alerts.Where(a => !a.IsResolved).GroupBy(a => a.Component).OrderByDescending(g => g.Count()))
+                    {
+                        <tr>
+                            <td>@grp.Key</td>
+                            <td>@grp.Count()</td>
+                            <td class="status-warning">@grp.Max(a => a.Severity)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+}
+
+@code {
+    private ComplianceVisibilityData? _compliance;
+    private List<AlertData>? _alerts;
+    private string? _loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _compliance = await VisibilityClient.GetComplianceVisibilityAsync();
+            _alerts = await VisibilityClient.GetActiveAlertsAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = ex.Message;
+        }
+    }
+}

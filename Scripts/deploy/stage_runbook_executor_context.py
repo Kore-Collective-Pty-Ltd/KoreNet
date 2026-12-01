@@ -50,7 +50,11 @@ def copy_sources(dockerfile: Path) -> list[str]:
 
 def safe_relative_path(value: str) -> Path:
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    # A leading slash is absolute in Dockerfile semantics regardless of the
+    # host platform: on Windows Path("/x").is_absolute() is False, which would
+    # otherwise let a rooted source slip through as if context-relative.
+    rooted = value.startswith(("/", "\\"))
+    if path.is_absolute() or rooted or ".." in path.parts:
         raise StagingError(f"COPY source must stay inside the repository: {value}")
     return path
 

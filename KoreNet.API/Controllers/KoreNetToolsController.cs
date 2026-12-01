@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Messaging;
@@ -90,7 +91,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var data = await _settlement.GetReconciliationAsync(window, ct);
-                return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
+                var breaks = ReadInt(data, "unreconciled");
+                return Ok(new { correlationId, data, breaks, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -110,7 +112,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 var data = await _settlement.GetExceptionsAsync(window, ct);
-                return Ok(new { correlationId, data, timestamp = DateTime.UtcNow });
+                var open = ReadInt(data, "totalExceptions");
+                return Ok(new { correlationId, data, open, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
             {
@@ -397,6 +400,26 @@ namespace KoreNet.API.Controllers
             "month" or "30d" => (DateTime.UtcNow.AddDays(-30), DateTime.UtcNow),
             _ => (DateTime.UtcNow.Date, DateTime.UtcNow)
         };
+
+        private static int? ReadInt(object data, string property)
+        {
+            try
+            {
+                var node = JsonSerializer.SerializeToElement(data);
+                if (node.ValueKind == JsonValueKind.Object
+                    && node.TryGetProperty(property, out var value)
+                    && value.ValueKind == JsonValueKind.Number
+                    && value.TryGetInt32(out var number))
+                {
+                    return number;
+                }
+            }
+            catch (JsonException)
+            {
+            }
+            return null;
+        }
+
         private async Task PublishError(string code, string message, string correlationId, string topic, CancellationToken ct)
         {
             try

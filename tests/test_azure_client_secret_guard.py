@@ -30,7 +30,11 @@ CHARTS = "Infrastructure/helm/korenet-umbrella/charts"
 BASELINE = REPO / "config" / "provenance" / "azure-client-secret-baseline.txt"
 
 BINDING = re.compile(r"-\s*name:\s*AZURE_CLIENT_SECRET\b")
-GUARD_OPEN = re.compile(r"\{\{-?\s*if\s+\.Values\.workloadIdentity\.enabled\s*-?\}\}")
+# Accepts both `.Values.workloadIdentity.enabled` and the nil-safe form
+# `(.Values.workloadIdentity | default dict).enabled`; both gate the same flag.
+GUARD_OPEN = re.compile(
+    r"\{\{-?\s*if\s+(?:\(\s*\.Values\.workloadIdentity\s*\|\s*default\s+dict\s*\)|\.Values\.workloadIdentity)\.enabled\s*-?\}\}"
+)
 GUARD_ELSE = re.compile(r"\{\{-?\s*else\s*-?\}\}")
 GUARD_END = re.compile(r"\{\{-?\s*end\s*-?\}\}")
 # An entry with no value (or value: "") clears an envFrom-supplied secret, which

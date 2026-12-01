@@ -581,6 +581,72 @@ spec:
               optional: true
         - name: CITIBANK_MTLS_REQUIRED
           value: '1'
+        - name: BARCLAYS_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_TOKEN_URL
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_TOKEN_URL
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: BARCLAYS_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: BARCLAYS_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: DEUTSCHEBANK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: DEUTSCHEBANK_API_KEY
+              name: korenet-secrets
+              optional: true
+        - name: DEUTSCHEBANK_API_BASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: DEUTSCHEBANK_API_BASE_URL
+              name: korenet-secrets
+              optional: true
+        - name: DEUTSCHEBANK_TOKEN_URL
+          valueFrom:
+            secretKeyRef:
+              key: DEUTSCHEBANK_TOKEN_URL
+              name: korenet-secrets
+              optional: true
+        - name: DEUTSCHEBANK_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: DEUTSCHEBANK_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: DEUTSCHEBANK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: DEUTSCHEBANK_CLIENT_SECRET
+              name: korenet-secrets
+              optional: true
+        - name: BANK_API_KEYS
+          valueFrom:
+            secretKeyRef:
+              key: BANK_API_KEYS
+              name: korenet-secrets
+              optional: true
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
         - name: KORENET_DB_FABRIC

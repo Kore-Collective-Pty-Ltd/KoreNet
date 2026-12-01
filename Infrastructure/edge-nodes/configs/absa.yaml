@@ -41,7 +41,7 @@ ingress:
 
 database:
   host: ""
-  name: "bank_absazajj"
+  name: "edge_ledger_absa"
   username: ""
 
 resources:

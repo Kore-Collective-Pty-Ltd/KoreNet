@@ -1,3 +1,4 @@
+{{- if .Values.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -112,3 +113,4 @@ data:
   # GlobalMesh
   GLOBALMESH_ENDPOINT: {{ .Values.crossIntegration.infinityMesh.endpoint | quote }}
   INFINITY_MESH_ENABLED: {{ .Values.crossIntegration.infinityMesh.globalMesh | quote }}
+{{- end }}

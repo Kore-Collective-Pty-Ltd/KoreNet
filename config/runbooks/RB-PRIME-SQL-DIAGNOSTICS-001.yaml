@@ -1,0 +1,19 @@
+runbookId: RB-PRIME-SQL-DIAGNOSTICS-001
+version: "1.0.0"
+status: CANDIDATE
+title: Fixed Prime SQLSTATE diagnostic image installation
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PRIME-SQL-DIAGNOSTICS-001"
+target: default/korenet-prime
+defaultDisabled: true
+pnrPreflightRequired: true
+approvalEnvelopeRequired: true
+beforeMutation: [approvalExpiry, currentAuthority, PNR, baselineUid, fullSpecCAS]
+allowedChange: Fixed reviewed diagnostic image only
+unavailableBaselineAccepted: true
+completionMeaning: Image spec installed; service readiness and SQL diagnosis remain unverified
+autoRollback: false
+readsCredentialValues: false
+movesMoney: false
+changesIngress: false
+implementation: Scripts/rb_prime_sql_diagnostics_001.py
+imageDigest: cc01303d6d6700621b385877cd2d2b050fe810bceb4914dcffd918c84221a7d0

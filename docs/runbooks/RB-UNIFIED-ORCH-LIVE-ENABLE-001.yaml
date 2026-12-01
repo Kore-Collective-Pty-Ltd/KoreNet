@@ -75,7 +75,7 @@ spec:
         task: "Shadow rehearsal PASS with 0 writes, liveEffect=false (RB-UNIFIED-ORCH-SHADOW-001)"
         machineCheckable: true
         evidenceRef: docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json
-        evidenceHash: "9c38bf55bfb159ac5ad88d4ec6873fa0f43d5214d918f9a053a69467d6afd74a"
+        evidenceHash: "58f6c5d028e61522374a712308ceba86ba07e5ef32a8fc2f5438fb81c7e69c97"
       - id: readiness-green
         task: "docs/runbooks/tools/golive_readiness_check.py exits 0 (control planes + PNR green)"
         machineCheckable: true

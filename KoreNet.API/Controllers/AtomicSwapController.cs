@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 namespace KoreNet.API.Controllers
 {
@@ -98,7 +99,24 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{swapId}")]
-        public IActionResult GetSwap(string swapId) => StatusCode(StatusCodes.Status501NotImplemented, new { success = false, swapId, error = "A durable atomic-swap query provider is not registered." });
+        public async Task<IActionResult> GetSwap(string swapId, CancellationToken ct)
+        {
+            var swap = await _swapService.GetSwapAsync(swapId, ct);
+            if (swap == null)
+                return NotFound(new { success = false, swapId, error = "No atomic swap recorded with this id." });
+
+            return Ok(new
+            {
+                success = swap.Success,
+                swap.SwapId,
+                swap.Status,
+                transactionHash = swap.TransactionHash,
+                swap.Error,
+                swap.Details,
+                swap.CreatedAtUtc,
+                swap.CompletedAtUtc
+            });
+        }
         /// <summary>
         /// List Active.
         /// </summary>
@@ -108,7 +126,25 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("active")]
-        public IActionResult ListActive([FromQuery] int limit = 50) => StatusCode(StatusCodes.Status501NotImplemented, new { success = false, error = "A durable atomic-swap query provider is not registered." });
+        public async Task<IActionResult> ListActive([FromQuery] int limit = 50, CancellationToken ct = default)
+        {
+            var swaps = await _swapService.ListActiveAsync(limit, ct);
+            return Ok(new
+            {
+                success = true,
+                count = swaps.Count,
+                definition = "EXECUTING",
+                swaps = swaps.Select(s => new
+                {
+                    s.SwapId,
+                    s.Status,
+                    transactionHash = s.TransactionHash,
+                    s.Error,
+                    s.CreatedAtUtc,
+                    s.CompletedAtUtc
+                })
+            });
+        }
         /// <summary>
         /// Health.
         /// </summary>
