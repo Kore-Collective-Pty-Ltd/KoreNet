@@ -3754,7 +3754,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
       'amount', 'currency', 'rail', 'corridor', 'purpose',
       'clearedFundsAttested', 'complianceCleared', 'executionIntentObject',
     ],
-    optionalParams: ['riskAttestations'],
+    optionalParams: ['riskAttestations', 'sourceVaultId'],
     movesMoney: true,
     setsCustomerVisible: false,
     directExecutionSupported: true,
