@@ -17,7 +17,7 @@ import { AuditPublisher } from "../infrastructure/audit/auditPublisher";
 import { HttpAgentInvoker } from "../infrastructure/agents/httpAgentInvoker";
 import { HttpHeartbeatSource } from "../infrastructure/agents/httpHeartbeatSource";
 import { ServiceBusEventPublisher } from "../infrastructure/eventbus/serviceBusEventBus";
-import { FabricProxyWriteClient, PostgresMcpReadClient } from "../infrastructure/mcpClients";
+import { FabricProxyWriteClient, SqlMcpReadClient } from "../infrastructure/mcpClients";
 import { VectorMeshMemoryClient } from "../infrastructure/memory/vectorMeshMemoryClient";
 import {
   JsonFleetRegistry,
@@ -141,12 +141,15 @@ export function bootstrap(): void {
   const fabric = new FabricProxyWriteClient({ url: fabricProxyUrl, tokenProvider: jwtToken });
   const audit = new AuditPublisher(bus, clock, logger);
 
-  // Optional read-only data client (postgres-mcp) for the compliance
+  // Optional read-only data client (sql-mcp, Azure SQL) for the compliance
   // evidence-pack service. Absent => evidence packs are fail-closed
   // (READ_NOT_CONFIGURED) rather than silently generated from empty data.
-  const postgresMcpUrl = (process.env["POSTGRES_MCP_URL"] ?? "").trim();
-  const read = postgresMcpUrl
-    ? new PostgresMcpReadClient({ url: postgresMcpUrl, tokenProvider: jwtToken })
+  // MCP_SQL_URL is canonical (config/fleet/mcp-hub.json key "sql");
+  // SQL_MCP_URL is accepted for parity with the benjii-prime Helm values.
+  // The retired POSTGRES_MCP_URL is intentionally NOT read.
+  const sqlMcpUrl = (process.env["MCP_SQL_URL"] ?? process.env["SQL_MCP_URL"] ?? "").trim();
+  const read = sqlMcpUrl
+    ? new SqlMcpReadClient({ url: sqlMcpUrl, tokenProvider: jwtToken })
     : undefined;
 
   // Optional governance inventories (sovereignty / third-party / critical ops).
