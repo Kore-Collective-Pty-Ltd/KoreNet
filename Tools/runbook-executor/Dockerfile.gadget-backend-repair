@@ -1,0 +1,28 @@
+ARG EXECUTOR_BASE_IMAGE
+FROM node:20-alpine AS compiler
+WORKDIR /build
+COPY Tools/runbook-executor/package.json Tools/runbook-executor/package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY Tools/runbook-executor/src/gadgetAuditBackendRepair.ts Tools/runbook-executor/src/approvalEnvelope.ts Tools/runbook-executor/src/asyncProcess.ts ./
+COPY Tools/runbook-executor/src/approvalAcceptanceReceipt.ts Tools/runbook-executor/src/approvalProvenance.ts ./
+RUN npx tsc gadgetAuditBackendRepair.ts --target ES2022 --module commonjs --skipLibCheck --types node --outDir /build/compiled
+COPY Tools/runbook-executor/src/index.ts /build/reviewed-index.ts
+COPY Tools/runbook-executor/runtime/prepareGadgetBackendRepairOverlay.cjs ./
+
+FROM ${EXECUTOR_BASE_IMAGE} AS original
+FROM compiler AS overlay
+ARG EXPECTED_EXECUTOR_CONTROLLER_SHA256
+COPY --from=original /app/dist /overlay
+COPY --from=compiler /build/compiled/gadgetAuditBackendRepair.js /overlay/
+RUN NODE_PATH=/build/node_modules node prepareGadgetBackendRepairOverlay.cjs /overlay /build/reviewed-index.ts "${EXPECTED_EXECUTOR_CONTROLLER_SHA256}"
+
+FROM scratch AS payload
+COPY --from=overlay /overlay/index.js /overlay/gadgetAuditBackendRepair.js /overlay/gadget-backend-repair-overlay-receipt.json /payload/dist/
+COPY Scripts/rb_gadget_audit_backends_repair_001.py Scripts/rb_gadget_portal_rollout_001.py /payload/Scripts/
+COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml /payload/config/runbooks/
+COPY services/korenet-prime/production-config.proposal.yaml services/korenet-prime/keyvault.proposal.yaml /payload/services/korenet-prime/
+COPY services/omegaprime/eventbus.proposal.yaml /payload/services/omegaprime/
+
+FROM ${EXECUTOR_BASE_IMAGE}
+COPY --from=payload /payload/ /app/
+ENV RUNBOOK_ENABLE_GADGET_AUDIT_BACKEND_REPAIR=true
