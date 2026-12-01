@@ -10752,6 +10752,39 @@
    "note": ""
   },
   {
+   "runbookId": "RB-ONBOARD-BBVAESMM-001",
+   "title": "Onboard Banco Bilbao Vizcaya Argentaria, S.A. (BBVAESMM)",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml",
+   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Shared shadow onboarding handler; production_enabled stays false."
+  },
+  {
    "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
    "title": "USD 10M SWIFT to EFG Luxembourg",
    "registered": true,
