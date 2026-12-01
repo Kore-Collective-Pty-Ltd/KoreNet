@@ -56,6 +56,34 @@ trusted topology IP — per owner: the Ugandan server in the server details,
   proxy (405 on CONNECT); openapi.json not at standard paths — relay API unread.
   infinity-mesh backbone live. WireGuard gateway in bank-sbzazajj 20.87.241.0:51820.
 
+## 2026-12-01 update — edge relay built, deployed, verified; bank-side wall confirmed
+
+BREAKTHROUGH + final blocker identified:
+
+1. Trusted topology CONFIRMED REAL: probes from banks-cluster egress
+   (102.133.202.254 — the IP documented to SB in the 2026-11-08 enablement pack)
+   pass the edge that refuses main-cluster traffic. Owner was right.
+2. sb-edge relay built (services/sb-edge): thin transparent FastAPI conduit,
+   refuses non-topology traffic before upstream, never retries payment traffic.
+   Deployed 2/2 in bank-sbzazajj on aks-korenet-banks-southafricanorth.
+   Exposed publicly: https://sbh2h.edge.korenet.cloud (20.87.34.241) with valid
+   LE cert via azure-sp-issuer dns01. Verified: correct egress 102.133.202.254.
+3. korenet-api wired: StandardBankApi__H2H__BaseUrl=https://sbh2h.edge.korenet.cloud
+   + H2H__AuthUrl=https://sbh2h.edge.korenet.cloud/as/token.oauth2 (H2H rail does
+   NOT use the sovereign-stack path — pure config).
+4. MEP001 re-presented (attempt 5): relay logs CONFIRM the auth POST transited
+   the edge and egressed with the trusted identity. Bank edge STILL forbids:
+   Cloudflare Access error page (browser-like UA) or "Checking Security"
+   interstitial (python UA). Probes with/without vault CF token identical.
+5. Vault CF service token format wrong for genuine CF tokens (len 24/15 vs
+   genuine ~39hex.access/64hex). CONCLUSION: the bank's side of the trust is not
+   provisioned — either the CF policy admitting 102.133.202.254 is not yet in
+   place ("gateways are BEING aligned" — in progress, not done), or a valid
+   CF service token / different H2H host must come from the bank channel.
+
+NOTHING further is fixable from KoreNet's side. When the bank's alignment lands:
+zero further engineering needed — re-present MEP001, same idempotency key.
+
 ## Next actions (in order)
 
 1. Determine mesh relay capability: read satellitemesh source (services/satellitemesh
