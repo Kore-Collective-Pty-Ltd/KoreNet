@@ -8,6 +8,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
 using Common.Fabric.Genesis.Activation;
+using KoreNet.Common.Persistence;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
 using OpenTelemetry.Trace;
@@ -55,6 +56,32 @@ builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
     sp.GetRequiredService<GenesisActivationDbContext>());
 
 builder.Services.AddActivationServices(builder.Configuration);
+
+// Posting persistence — fixes InvalidOperationException (HTTP 500) on every
+// /api/posting/* endpoint: Common.Fabric.Genesis repositories inject a bare
+// DbContext that no host registers, and vault_postings/vault_balance_snapshots
+// were unmapped in every context. Register a dedicated context and override
+// IVaultPostingRepository with the SqlServer-backed implementation.
+var postingConnectionString = builder.Configuration.GetConnectionString("PostingDb")
+    ?? builder.Configuration.GetConnectionString("GenesisDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? builder.Configuration["DATABASE_CONNECTION_STRING"]
+    ?? throw new InvalidOperationException("A connection string named 'PostingDb', 'GenesisDb', 'DefaultConnection', 'FabricSqlDb', or DATABASE_CONNECTION_STRING is required for the Posting service.");
+builder.Services.AddDbContext<KoreNet.Posting.Data.PostingDbContext>(options =>
+{
+    options.UseKoreDb(postingConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+    {
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "posting_core");
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+    });
+});
+builder.Services.AddScoped<IVaultPostingRepository, KoreNet.Posting.Services.PostingVaultRepository>();
+// Common.Fabric.Genesis repositories inject a bare DbContext - resolve it to
+// the posting context so every activated repository gets a working store.
+builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
+    sp.GetRequiredService<KoreNet.Posting.Data.PostingDbContext>());
+builder.Services.AddHostedService<KoreNet.Persistence.SqlServer.DbMigratorHostedService<KoreNet.Posting.Data.PostingDbContext>>();
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);

@@ -281,6 +281,7 @@ vaults:
     swift_bic: LISAZAJJ
     bank_name: Mercantile Bank Limited
     nostro_ref: NOSTRO-MERCANTILE-ZAR-001
+    account_number: '77777777'
     liquidity_pool_id: POOL-LISAZAJJ
     stub_status: PENDING_ONBOARDING
 
