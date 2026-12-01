@@ -1,9 +1,11 @@
-# Shared ingress verification access proposal
+# Shared ingress verification access review
 
-The accompanying
-[Role/RoleBinding](rbac-ingress-atomic-verification.proposal.yaml) is a proposal,
-not an applied grant or an adapter activation. It is intentionally not included
-in a Kustomization, Helm rollout, or executor image deployment.
+The [Role/RoleBinding](rbac-ingress-atomic-verification.yaml) is the source
+manifest for the adapter's incremental access. The manifest is not proof of a
+live grant or adapter activation; it is intentionally not included in a
+Kustomization, Helm rollout, or executor image deployment. Its
+`source-only-not-applied` annotation is descriptive metadata, not a runtime
+security control.
 
 Target identity: `system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa`.
 All new rules apply only in `ingress-nginx`:
@@ -38,7 +40,7 @@ instead; do not silently omit the health gate or substitute another identity.
 1. Review this scope and manifest hash, current role/binding names and their
    absence or exact ownership. The executor must not grant access to itself.
 2. Have the authorized platform provisioning path apply the exact reviewed
-   proposal under its required approval/signature gate. Do not execute `kubectl
+   manifest under its required approval/signature gate. Do not execute `kubectl
    apply` directly from an agent or smuggle RBAC into an image rollout.
 3. Confirm the resulting Role/RoleBinding references and effective access from
    the actual executor identity. An operator's own access is not proof.
@@ -51,8 +53,8 @@ instead; do not silently omit the health gate or substitute another identity.
    granted through other bindings.
 
 Current live application status must be established through resource evidence;
-the `proposal-not-applied` annotation describes artifact intent, not a runtime
-security control.
+the `source-only-not-applied` annotation describes artifact intent, not a
+runtime security control.
 
 ## Authorized execution transport
 
