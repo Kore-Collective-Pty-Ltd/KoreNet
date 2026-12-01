@@ -248,7 +248,7 @@ class InwardStatement:
             "entryCount": len(self.entries),
             "entries": [e.to_dict() for e in self.entries],
         }
-        evidence_class = statement_evidence_class(self.source)
+        evidence_class = statement_evidence_class(self.source, self.entries)
         if evidence_class:
             out["evidenceClass"] = evidence_class
         for key, val in (

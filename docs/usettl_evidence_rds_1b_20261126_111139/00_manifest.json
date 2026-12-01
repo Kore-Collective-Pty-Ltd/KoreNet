@@ -1,0 +1,16 @@
+{
+  "bundle": "USETTL node-desk evidence - EUR 1B Deutsche Bank -> ABN AMRO (RDS Worldwide Machinery)",
+  "generatedUtc": "2026-11-26T11:11:39.253735+00:00",
+  "crossingId": "XNG-MWWLERNP-17CB0D9A",
+  "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX",
+  "uetr": "7c1e2a4f-9b3d-4e58-a1c6-2f8d5e9b0a37",
+  "files": [
+    "01_crossing_XNG-MWWLERNP-17CB0D9A.json",
+    "02_audit_events_XNG-MWWLERNP.json",
+    "03_vault_history_ABN_credit.json",
+    "04_vault_history_DB_nostro.json",
+    "05_balance_ABN_credit_vault.json",
+    "06_balance_DB_nostro_vault.json"
+  ],
+  "note": "Raw system records only - crossing JSON from nodedesk.crossing_status, audit events from nodedesk.audit_log, vault history/balance JSON from korenet-posting. No rendered document; statuses are the systems' own values."
+}

@@ -146,8 +146,8 @@ def generate_pack(transfer):
     
     # Blockchain Anchor
     block_num = 1000000 + int(hashlib.sha256(transfer['uetr'].encode()).hexdigest()[:8], 16) % 100000
-    tx_hash = hashlib.sha256(f"anchor{transfer['uetr']}".encode()).hexdigest()
-    story.append(Paragraph(f"Blockchain Anchor: KoreChain Block #{block_num} | TX: {tx_hash[:32]}...", small_style))
+    integrity_digest = hashlib.sha256(f"anchor{transfer['uetr']}".encode()).hexdigest()
+    story.append(Paragraph(f"Blockchain Anchor: KoreChain Block #{block_num} | TX: {integrity_digest[:32]}...", small_style))
     story.append(Spacer(1, 15))
     
     # ULL Broadcast

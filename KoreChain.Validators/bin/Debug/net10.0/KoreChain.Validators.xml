@@ -1,0 +1,305 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreChain.Validators</name>
+    </assembly>
+    <members>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.CreateTransaction(KoreChain.Validators.Controllers.CreateTransactionRequest)">
+            <summary>
+            Create Transaction.
+            </summary>
+            <param name="request">The request payload.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.ValidateTransaction(System.String)">
+            <summary>
+            Validate Transaction.
+            </summary>
+            <param name="txHash">The txHash parameter.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.GetHealth">
+            <summary>
+            Get Health.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.GetNodeStatus">
+            <summary>
+            Get Node Status.
+            </summary>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Controllers.BitcoinValidatorController.SendRawTransaction(KoreChain.Validators.Controllers.SendRawTransactionRequest)">
+            <summary>
+            Send Raw Transaction.
+            </summary>
+            <param name="request">The request payload.</param>
+            <returns>An IActionResult with the operation result.</returns>
+            <response code="200">Success</response>
+            <response code="400">Bad Request</response>
+            <response code="401">Unauthorized</response>
+            <response code="500">Internal Server Error</response>
+        </member>
+        <member name="M:KoreChain.Validators.Services.ParallelValidator.LowerConfidence(System.Nullable{System.Double},System.Nullable{System.Double})">
+            <summary>Lowest measured confidence; null when neither side measured one.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.ParallelValidator.MeanMeasuredConfidence(System.Collections.Generic.IEnumerable{KoreChain.Validators.Types.ValidationResult})">
+            <summary>Averages only the layers that actually produced a score; null when none did.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.ValidatorCompositor.MeanMeasuredConfidence(System.Collections.Generic.IEnumerable{KoreChain.Validators.Types.ValidationResult})">
+            <summary>Averages only the layers that actually produced a score; null when none did.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.AdvancedValidator.LowerConfidence(System.Nullable{System.Double},System.Nullable{System.Double})">
+            <summary>Lowest measured confidence; null when neither side measured one.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.BaseBitcoinValidatorService.ValidateTransactionAsync(System.String)">
+            <summary>
+            Confirms a transaction against the configured node. Shared by every Bitcoin-family fork;
+            they differ only in RPC endpoint, so none of them needs to override this.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.EvmReceipt">
+            <summary>
+            Outcome of an on-chain receipt lookup. Every field is taken from the node response; nothing
+            here is inferred from the request.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.EvmTransactionVerifier">
+            <summary>
+            Verifies an EVM transaction by asking the node for its receipt. A well-formed hash is not
+            evidence of inclusion, so the hash is only shape-checked before the call is made.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.EvmTransactionVerifier.IsNodeReachableAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Asks the node for its current head via eth_blockNumber. Returns false when the node is
+            unconfigured, unreachable, or answers with an RPC error - never an assumed "running".
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IChainValidatorService">
+            <summary>
+            Chain validator service — validates transactions, blocks, and cross-chain
+            attestations across KoreChain mainnets and supported EVM/Cosmos bridges.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.ISmartContractBridgeService">
+            <summary>
+            Smart contract interaction bridge — deploys, calls, and monitors
+            smart contracts on KoreChain and EVM-compatible mainnets.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IAtomicSwapService">
+            <summary>
+            Atomic swap coordinator — manages on-chain atomic swaps between
+            KoreNet participants across heterogeneous chains.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.IKoreBridgeService">
+            <summary>
+            KoreBridge — universal bridge between KoreChain, EVM chains, and
+            Cosmos IBC-compatible networks. Handles message relay and asset wrapping.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.ReadOnlyChainValidatorBase">
+            <summary>
+            Shared behaviour for the read-only chain validators. Transaction construction is refused
+            rather than faked: none of these services holds a signing key, so returning a synthetic
+            hash would assert a transfer that never happened.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.AptosValidatorService">
+            <summary>Aptos. Confirmed against a fullnode, which is authoritative.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.CosmosValidatorService">
+            <summary>Cosmos SDK chains, resolved against the LCD REST endpoint.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.NearValidatorService">
+            <summary>NEAR. Indexer-sourced: the node cannot resolve a hash without the sender account.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.CardanoValidatorService">
+            <summary>Cardano. Indexer-sourced: cardano-node has no by-hash HTTP query.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.PolkadotValidatorService">
+            <summary>Polkadot. Indexer-sourced: substrate does not index extrinsics by hash.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.ChainLookupResult">
+            <summary>
+            Outcome of a non-EVM chain lookup. Every field comes from the upstream response.
+            <see cref="P:KoreChain.Validators.Services.ChainLookupResult.IndexerSourced"/> marks evidence that came from a third-party indexer rather than
+            a node, because the two are not equivalent grades of proof.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.NonEvmTransactionVerifier">
+            <summary>
+            Real transaction lookups for the non-EVM chains. Each protocol differs, so there is no
+            shared request shape: Zilliqa is JSON-RPC, Ark is REST, and Tezos has no by-hash lookup at
+            the node at all and must go through an indexer.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetZilliqaAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Zilliqa JSON-RPC <c>GetTransaction</c>. The node is authoritative.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetTronAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Tron via TronGrid/FullNode <c>POST /wallet/gettransactioninfobyid</c>. An empty object is
+            the node's "unknown transaction" response, not an error.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetBitcoinFamilyAsync(System.String,System.String,System.String,System.String,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Bitcoin-family (BTC/LTC/DOGE) JSON-RPC <c>getrawtransaction &lt;txid&gt; true</c>.
+            Requires txindex on the node for transactions outside its own wallet. A transaction in the
+            mempool returns no confirmations and is deliberately not treated as confirmed.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetSolanaAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Solana JSON-RPC <c>getSignatureStatuses</c> with history search. A null status entry means
+            the cluster has never seen the signature; a non-null <c>err</c> means it failed on chain.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetSolanaHealthAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Solana <c>getHealth</c>. Returns "ok" only when the node is caught up.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetCosmosAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Cosmos SDK LCD <c>GET /cosmos/tx/v1beta1/txs/{hash}</c>. Shared by every Cosmos-based
+            chain. <c>tx_response.code</c> of 0 means the transaction executed successfully; any other
+            value is an on-chain failure, not a transport error.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetArkAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>ARK Core API v2 <c>GET /api/transactions/{id}</c>. Requires at least one confirmation.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetTezosAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Tezos via a TzKT-compatible indexer. The Tezos node RPC has no lookup-by-operation-hash,
+            so this is indexer evidence, not node evidence, and is flagged as such.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetAptosAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Aptos REST <c>/v1/transactions/by_hash</c>. The fullnode is authoritative.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetNearAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            NEAR via indexer. The node's <c>tx</c> method requires the sender account id, which a
+            hash-only lookup does not have, so an indexer is the only option at this call signature.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetCardanoAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Cardano via a Koios-compatible indexer. cardano-node exposes no by-hash query over HTTP,
+            so this is indexer evidence.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.NonEvmTransactionVerifier.GetPolkadotAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Polkadot via a Subscan-compatible indexer. Substrate does not index extrinsics by hash at
+            the node, so there is no node-authoritative equivalent of this lookup.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.SolanaValidatorService">
+            <summary>
+            Read-only Solana validator. Confirms a transaction signature against the cluster.
+            Transaction construction is intentionally not implemented: signing would require a
+            custodial key, which this service does not hold.
+            </summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.CryptographicValidationLayer">
+            <summary>
+            Well-formedness checks plus a fail-closed gate on real cryptographic verification.
+            Shape is not proof: a 64-character string is not a verified signature, so this layer
+            refuses to pass a block or transaction unless a signature verifier is configured.
+            </summary>
+        </member>
+        <member name="P:KoreChain.Validators.Services.CryptographicValidationLayer.VerifierEndpoint">
+            <summary>Endpoint of the service that actually verifies signatures. Absent means unverifiable.</summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.ValidatorFactory.AddChainValidatorServices(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registers every per-chain validator service against its own interface.
+            Registered by convention because there are over a hundred of them and a
+            hand-maintained list silently omits whichever chain was added last.
+            </summary>
+        </member>
+        <member name="M:KoreChain.Validators.Services.ValidatorFactory.DiscoverChainValidatorServices">
+            <summary>Concrete chain validator services paired with the interface they expose.</summary>
+        </member>
+        <member name="T:KoreChain.Validators.Services.ValidatorServiceCollectionExtensions">
+            <summary>
+            Registers every chain validator that <see cref="T:KoreChain.Validators.Services.ValidatorCoordinatorService"/> depends on.
+            The coordinator takes all of them as constructor parameters, so a single missing
+            registration makes it unresolvable - which is what happened to ISolanaValidatorService.
+            </summary>
+        </member>
+        <member name="P:KoreChain.Validators.Types.ValidationResult.ConfidenceScore">
+            <summary>Null when no layer produced a measured confidence; never defaulted to certainty.</summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

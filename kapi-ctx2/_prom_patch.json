@@ -1,1 +1,0 @@
-{"spec":{"template":{"spec":{"containers":[{"name":"prometheus","livenessProbe":{"initialDelaySeconds":180,"failureThreshold":6}}]}}}}

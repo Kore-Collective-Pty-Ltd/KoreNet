@@ -159,7 +159,7 @@ class TradeFinanceUsanceLCR467:
             raise ValueError(f"Cannot accept documents from status {record.status}")
 
         accepted_dt = _parse_datetime(accepted_at) if accepted_at else _utc_now()
-        record.status = "UNVERIFIED"
+        record.status = "DOCUMENTS_ACCEPTED"
         record.documents_received_at = _isoformat(accepted_dt)
         record.discrepancy_reason = ""
         if metadata:
@@ -230,7 +230,7 @@ class TradeFinanceUsanceLCR467:
         if settlement_dt < maturity_dt and record.status != "MATURED":
             raise ValueError("Usance LC cannot be settled before maturity_date unless already marked matured")
 
-        record.status = "UNCONFIRMED"
+        record.status = "SETTLED"
         record.settled_at = _isoformat(settlement_dt)
         if settlement_reference.strip():
             record.metadata["settlement_reference"] = settlement_reference.strip()

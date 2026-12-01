@@ -65,7 +65,15 @@ public class Phase10LiquidityPoolsHandler : IPhase10LiquidityPoolsHandler
                 return bankCase;
             }
 
-            foreach (var poolDef in _poolsPolicy.Pools)
+            // Configuration binder appends configured entries after pre-populated defaults
+            // instead of replacing them; deduplicate by pool type preferring the LAST entry
+            // per type, since appended entries are the ones carrying configuration.
+            var poolDefinitions = _poolsPolicy.Pools
+                .GroupBy(p => p.Type)
+                .Select(g => g.Last())
+                .ToList();
+
+            foreach (var poolDef in poolDefinitions)
             {
                 var existingPool = bankCase.LiquidityPools.FirstOrDefault(p => p.PoolType == poolDef.Type);
 

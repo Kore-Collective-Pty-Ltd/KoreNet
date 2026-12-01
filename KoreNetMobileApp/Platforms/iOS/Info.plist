@@ -29,16 +29,20 @@
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sentinel Mobile</string>
+	<string>KoreNet</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.korenet.sentinelmobile</string>
+	<string>cloud.korenet.mobile</string>
 	<key>CFBundleVersion</key>
-	<string>1.0</string>
+	<string>7777</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>777.7.7</string>
 	<key>NSCameraUsageDescription</key>
 	<string>This app uses the camera for QR code scanning and biometric authentication.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app uses location for security verification.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID is used to confirm your identity for secure financial operations.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

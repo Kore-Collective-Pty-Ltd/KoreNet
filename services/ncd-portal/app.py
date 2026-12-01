@@ -4201,9 +4201,9 @@ tr:has(.ncd-detail-button){cursor:pointer}
       <div class="form-row" style="margin-top:8px">
         <div><label>Securities Registration Destination *</label>
           <select name="registration_destination">
-            <option value="EUROCLEAR_BANK" selected>Euroclear Bank SA/NV (traditional)</option>
+            <option value="EUROCLEAR_BANK">Euroclear Bank SA/NV (traditional)</option>
             <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
-            <option value="OTHER_CSD">Other CSD</option>
+            <option value="OTHER_CSD" selected>Other CSD</option>
             <option value="PUBLIC_BLOCKCHAIN">Public Blockchain</option>
           </select>
         </div>

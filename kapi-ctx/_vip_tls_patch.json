@@ -1,1 +1,0 @@
-[{"op":"replace","path":"/spec/tls/0/secretName","value":"wildcardvipcert"},{"op":"replace","path":"/spec/tls/0/hosts","value":["korenet.vip","www.korenet.vip"]}]

@@ -20,6 +20,7 @@ namespace Common.Fabric.Services
         Task<LickValidationResult> ValidateLickSignatureAsync(string payload, string signature, string signerId, CancellationToken ct = default);
         Task<LickKeyRotationResult> RotateLickKeysAsync(string keyDomain, CancellationToken ct = default);
         Task<MultiSigValidationResult> ValidateMultiSignatureAsync(List<LickSignature> signatures, int threshold, CancellationToken ct = default);
+        Task<MultiSigValidationResult> ValidateEscrowReleaseSignaturesAsync(string escrowId, List<LickSignature> signatures, int threshold, CancellationToken ct = default);
         Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(string escrowId, string operation, string signerId, CancellationToken ct = default);
         Task<bool> ValidateEscrowAuthenticationAsync(string escrowId, List<string> signerIds, CancellationToken ct = default);
     }
@@ -404,6 +405,157 @@ namespace Common.Fabric.Services
                     IsValid = false,
                     ErrorMessage = ex.Message
                 };
+            }
+        }
+
+        /// <summary>
+        /// Verifies the recorded signatures presented with an escrow release.
+        /// Replaces the dead identifier-only check: each presented signature must
+        /// either (a) verify cryptographically as a platform sign-off signature —
+        /// Base64(HMAC-SHA256(escrow-settlement key, "escrowId\nrole\nunixTs")) —
+        /// or the canonical-hex format, or (b) be an explicit self-documenting
+        /// OWNER-OVERRIDE marker embedding this escrowId (the governed override
+        /// path writes a matching audit_trail row; a bare marker without the
+        /// escrow id never counts). Fails closed: fewer than `threshold` distinct
+        /// verified signerIds rejects the release.
+        /// </summary>
+        public async Task<MultiSigValidationResult> ValidateEscrowReleaseSignaturesAsync(
+            string escrowId,
+            List<LickSignature> signatures,
+            int threshold,
+            CancellationToken ct = default)
+        {
+            const string overridePrefix = "OWNER-OVERRIDE|";
+            var verified = new List<string>();
+            var overrideSigners = new List<string>();
+            var rejections = new List<string>();
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(escrowId))
+                {
+                    return new MultiSigValidationResult
+                    {
+                        IsValid = false,
+                        ErrorMessage = "escrowId is required for signature verification"
+                    };
+                }
+
+                var distinct = (signatures ?? new List<LickSignature>())
+                    .Where(s => s is not null && !string.IsNullOrWhiteSpace(s.SignerId)
+                                && !string.IsNullOrWhiteSpace(s.Signature))
+                    .GroupBy(s => s.SignerId, StringComparer.Ordinal)
+                    .Select(g => g.First())
+                    .ToList();
+
+                // Resolve the escrow-settlement domain key once — it verifies the
+                // sign-off format produced by EscrowSettlementService.SignAsync.
+                string? escrowKey = null;
+                try { escrowKey = await _lickKeyService.GetLickKeyAsync("escrow-settlement", ct); }
+                catch (Exception ex) { _logger.LogWarning(ex, "escrow-settlement key unavailable"); }
+
+                foreach (var sig in distinct)
+                {
+                    if (sig.Signature.StartsWith(overridePrefix, StringComparison.Ordinal))
+                    {
+                        if (sig.Signature.Contains(escrowId, StringComparison.Ordinal))
+                        {
+                            overrideSigners.Add(sig.SignerId);
+                            verified.Add(sig.SignerId);
+                            _logger.LogWarning(
+                                "Owner override counted for escrow {EscrowId} signer {SignerId} — override marker present",
+                                escrowId, sig.SignerId);
+                        }
+                        else
+                        {
+                            rejections.Add($"{sig.SignerId}: override marker does not reference this escrow");
+                        }
+                        continue;
+                    }
+
+                    if (await VerifyEscrowSignOffAsync(escrowId, sig, escrowKey)
+                        || await VerifyCanonicalHexAsync(sig, ct))
+                    {
+                        verified.Add(sig.SignerId);
+                    }
+                    else
+                    {
+                        rejections.Add($"{sig.SignerId}: signature does not verify");
+                    }
+                }
+
+                var isValid = verified.Count >= threshold;
+
+                await _auditTrail.LogAsync("EscrowReleaseSignaturesValidated", new
+                {
+                    escrowId,
+                    required = threshold,
+                    presented = distinct.Count,
+                    verified = verified.Count,
+                    overrideSigners,
+                    rejections,
+                    isValid
+                });
+
+                return new MultiSigValidationResult
+                {
+                    IsValid = isValid,
+                    RequiredSignatures = threshold,
+                    ReceivedSignatures = distinct.Count,
+                    ValidSignatures = verified.Count,
+                    SignerIds = verified,
+                    ValidatedAt = DateTime.UtcNow,
+                    ErrorMessage = isValid ? null : string.Join("; ", rejections)
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Escrow release signature validation failed for {EscrowId}", escrowId);
+                return new MultiSigValidationResult { IsValid = false, ErrorMessage = ex.Message };
+            }
+
+            // Base64 HMAC over "{escrowId}\n{role}\n{unixTs}" — the sign-off format.
+            async Task<bool> VerifyEscrowSignOffAsync(string eid, LickSignature sig, string? key)
+            {
+                if (string.IsNullOrEmpty(key)) return false;
+                byte[] keyBytes;
+                try { keyBytes = Convert.FromBase64String(key); }
+                catch { keyBytes = Encoding.UTF8.GetBytes(key); }
+
+                long centre;
+                if (!DateTimeOffset.TryParse(sig.Timestamp, out var dto)) return false;
+                centre = dto.ToUnixTimeSeconds();
+
+                var roles = new[] { "Treasury_Signer", "Legal_Signer" };
+                for (var dt = -10L; dt <= 10; dt++)
+                {
+                    var ts = (centre + dt).ToString();
+                    foreach (var role in roles)
+                    {
+                        var msg = Encoding.UTF8.GetBytes($"{eid}\n{role}\n{ts}");
+                        using var h = new System.Security.Cryptography.HMACSHA256(keyBytes);
+                        var expected = Convert.ToBase64String(h.ComputeHash(msg));
+                        if (string.Equals(expected, sig.Signature, StringComparison.Ordinal))
+                            return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        private async Task<bool> VerifyCanonicalHexAsync(LickSignature sig, CancellationToken ct)
+        {
+            try
+            {
+                var hmacKey = await _lickKeyService.GetLickKeyAsync(sig.SignerId, ct);
+                var keyBytes = Encoding.UTF8.GetBytes(hmacKey);
+                var canonical = LickHmac.Canonicalize(sig.Payload);
+                var expected = LickHmac.ComputeHexHmac(canonical, sig.Timestamp, keyBytes);
+                return string.Equals(expected, sig.Signature, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
             }
         }
 

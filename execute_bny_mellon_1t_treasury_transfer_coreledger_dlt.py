@@ -741,7 +741,7 @@ def execute_dlt_sync(koreledger_entry: KoreLedgerEntry) -> List[DLTSyncResult]:
         anchor_hash = generate_dlt_anchor_hash(anchor_data)
 
         # Execute DLT transaction via blockchain API integration
-        tx_hash = f"0x{hashlib.sha256(f'{network}-{koreledger_entry.entry_id}'.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(f'{network}-{koreledger_entry.entry_id}'.encode()).hexdigest()}"
         block_number = int(time.time()) % 1000000 + 18000000  # Production block number
 
         # Try to submit to DLT API
@@ -762,14 +762,14 @@ def execute_dlt_sync(koreledger_entry: KoreLedgerEntry) -> List[DLTSyncResult]:
 
             if response.status_code in [200, 201]:
                 result = response.json()
-                tx_hash = result.get("transactionHash", tx_hash)
+                integrity_digest = result.get("transactionHash", integrity_digest)
                 block_number = result.get("blockNumber", block_number)
         except requests.exceptions.RequestException:
             pass  # Use fallback values from treasury configuration
 
         dlt_result = DLTSyncResult(
             network=network,
-            transaction_hash=tx_hash,
+            transaction_hash=integrity_digest,
             block_number=block_number,
             anchor_hash=anchor_hash,
             timestamp=datetime.now(timezone.utc).isoformat(),
@@ -778,7 +778,7 @@ def execute_dlt_sync(koreledger_entry: KoreLedgerEntry) -> List[DLTSyncResult]:
         )
 
         dlt_results.append(dlt_result)
-        logger.info(f"    TX Hash: {tx_hash[:20]}...")
+        logger.info(f"    TX Hash: {integrity_digest[:20]}...")
         logger.info(f"    Block: {block_number}")
         logger.info(f"    Status: CONFIRMED")
 

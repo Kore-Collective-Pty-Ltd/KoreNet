@@ -12,6 +12,8 @@ export const MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-SETTLEMENT-ROLLOUT-001';
 export const WATCHDOG_ROLLOUT_RUNBOOK_ID =
   'RB-WATCHDOG-ROLLOUT-001';
+export const POSTING_ROLLOUT_RUNBOOK_ID =
+  'RB-POSTING-ROLLOUT-001';
 export const MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID =
   'RB-MCP-CONTROL-PLANE-ROLLOUT-001';
 export const MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID =
@@ -179,6 +181,21 @@ const DEFINITIONS: Record<string, RolloutDefinition> = {
       return payload['status'] === 'healthy' && payload['module'] === 'Watchdog'
         ? null
         : 'watchdog health must report status=healthy and module=Watchdog';
+    },
+  },
+  [POSTING_ROLLOUT_RUNBOOK_ID]: {
+    runbookId: POSTING_ROLLOUT_RUNBOOK_ID,
+    requestedAction: 'ROLLOUT_KORENET_POSTING',
+    namespace: 'default',
+    deployment: 'korenet-posting',
+    container: 'korenet-posting',
+    imagePattern: /^korenetsacr\.azurecr\.io\/korenet-posting@sha256:[a-f0-9]{64}$/,
+    verificationUrl: 'http://korenet-posting.default.svc.cluster.local:8080/',
+    verify: (body) => {
+      const payload = JSON.parse(body) as Record<string, unknown>;
+      return payload['service'] === 'KoreNet.Posting' && payload['status'] === 'operational'
+        ? null
+        : 'korenet-posting root must report service=KoreNet.Posting and status=operational';
     },
   },
   [MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID]: {

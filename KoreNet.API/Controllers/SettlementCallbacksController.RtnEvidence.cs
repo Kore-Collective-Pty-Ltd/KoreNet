@@ -242,6 +242,8 @@ namespace KoreNet.API.Controllers
                 if (transfer != null)
                     return transfer;
             }
+            if (!string.IsNullOrWhiteSpace(request.Uetr))
+                return await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
             return null;
         }
 

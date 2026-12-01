@@ -42,6 +42,11 @@ builder.Services.AddHealthChecks()
 
 var app = builder.Build();
 
+// Ensure the EternalDragon fold-in tables exist. Fabric.Data migrations are not
+// compiled into any assembly, so Database.MigrateAsync() cannot create them;
+// this idempotent script covers both dbo (current image) and fabric (post-642df05d34).
+await EnsureEternalDragonSchemaAsync(app);
+
 app.UseRouting();
 app.MapControllers();
 app.MapHealthChecks("/health");
@@ -57,3 +62,42 @@ app.MapGet("/", () => Results.Ok(new
 }));
 
 app.Run();
+
+static async Task EnsureEternalDragonSchemaAsync(WebApplication app)
+{
+    var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("EternalDragon.SchemaEnsure");
+    try
+    {
+        var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(
+            app.Services.GetRequiredService<IConfiguration>(), provider: null);
+        if (string.IsNullOrWhiteSpace(cs))
+        {
+            logger.LogWarning("FabricDb connection string not resolved; skipping EternalDragon schema ensure.");
+            return;
+        }
+
+        await using var stream = typeof(Program).Assembly
+            .GetManifestResourceStream("EternalDragon.Module.Schema.EnsureEternalDragonSchema.sql")
+            ?? throw new InvalidOperationException("EnsureEternalDragonSchema.sql embedded resource missing.");
+        using var reader = new StreamReader(stream);
+        var script = await reader.ReadToEndAsync();
+
+        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(cs);
+        await connection.OpenAsync();
+        foreach (var batch in script.Split("\nGO", StringSplitOptions.RemoveEmptyEntries))
+        {
+            var sql = string.Join('\n', batch.Split('\n')
+                .Where(l => !l.TrimStart().StartsWith("--")));
+            if (string.IsNullOrWhiteSpace(sql)) continue;
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.CommandTimeout = 120;
+            await cmd.ExecuteNonQueryAsync();
+        }
+        logger.LogInformation("EternalDragon schema ensure completed.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "EternalDragon schema ensure failed; endpoints will error until schema exists.");
+    }
+}

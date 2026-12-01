@@ -16,7 +16,7 @@
       "amount": "45000000.0",
       "currency": "USD",
       "beneficiary": "Unknown Beneficiary",
-      "beneficiary_account": "0000000000",
+      "beneficiary_account": "SAMPLE-NOT-A-REAL-ACCOUNT",
       "pdf_path": "pay_pack_v777_output\\PAY_PACK_V777_45000000_0_USD_Unknown_Beneficiary_20261110_124650.pdf",
       "success": true
     },
@@ -27,7 +27,7 @@
       "amount": "45000000.0",
       "currency": "USD",
       "beneficiary": "Unknown Beneficiary",
-      "beneficiary_account": "0000000000",
+      "beneficiary_account": "SAMPLE-NOT-A-REAL-ACCOUNT",
       "pdf_path": "pay_pack_v777_output\\PAY_PACK_V777_45000000_0_USD_Unknown_Beneficiary_20261110_124650.pdf",
       "success": true
     }

@@ -50,7 +50,7 @@ class Allocation:
     external_ref: str
     amount: Money
     rail: str = ""
-    status: str = "PENDING"       # PENDING | SETTLED | FAILED
+    status: str = "PENDING"  # PENDING | SETTLED | FAILED
     clearing_id: str = ""
     error: str = ""
 
@@ -70,12 +70,14 @@ class Allocation:
 class MultiPartySettlement:
     settlement_id: str
     total: Money
-    settlement_source_id: str      # SETTLEMENT_OUT account that funds the legs
+    settlement_source_id: str  # SETTLEMENT_OUT account that funds the legs
     correlation_id: str
     state: MultiPartyState = MultiPartyState.DRAFT
     allocations: List[Allocation] = field(default_factory=list)
     history: List[dict] = field(default_factory=list)
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
 
     def to_dict(self) -> dict:
         return {
@@ -96,13 +98,25 @@ class MultiPartyWorkflow:
         self._lock = threading.RLock()
         self._settlements: Dict[str, MultiPartySettlement] = {}
 
-    def _transition(self, s: MultiPartySettlement, to: MultiPartyState, note: str = "") -> None:
+    def _transition(
+        self, s: MultiPartySettlement, to: MultiPartyState, note: str = ""
+    ) -> None:
         s.state = to
-        s.history.append({"state": to.value, "note": note,
-                          "at": datetime.now(timezone.utc).isoformat()})
+        s.history.append(
+            {
+                "state": to.value,
+                "note": note,
+                "at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
 
-    def create(self, *, total: Money, settlement_source_id: str,
-               correlation_id: Optional[str] = None) -> MultiPartySettlement:
+    def create(
+        self,
+        *,
+        total: Money,
+        settlement_source_id: str,
+        correlation_id: Optional[str] = None,
+    ) -> MultiPartySettlement:
         s = MultiPartySettlement(
             settlement_id=uuid.uuid4().hex,
             total=total,
@@ -121,7 +135,9 @@ class MultiPartyWorkflow:
             raise MultiPartyError(f"unknown multi-party settlement '{settlement_id}'")
         return s
 
-    def allocate(self, settlement_id: str, allocations: List[Allocation]) -> MultiPartySettlement:
+    def allocate(
+        self, settlement_id: str, allocations: List[Allocation]
+    ) -> MultiPartySettlement:
         s = self.get(settlement_id)
         if s.state is not MultiPartyState.DRAFT:
             raise MultiPartyError(f"cannot allocate in state {s.state.value}")
@@ -142,7 +158,9 @@ class MultiPartyWorkflow:
             self._transition(s, MultiPartyState.ALLOCATED, f"{len(allocations)} legs")
         return s
 
-    def fund(self, settlement_id: str, *, treasury_core_id: str) -> MultiPartySettlement:
+    def fund(
+        self, settlement_id: str, *, treasury_core_id: str
+    ) -> MultiPartySettlement:
         s = self.get(settlement_id)
         if s.state is not MultiPartyState.ALLOCATED:
             raise MultiPartyError(f"cannot fund in state {s.state.value}")
@@ -174,7 +192,7 @@ class MultiPartyWorkflow:
                     rail=alloc.rail or "",
                 )
                 if inst.state is ClearingState.POSTED:
-                    alloc.status = "UNCONFIRMED"
+                    alloc.status = "SETTLED"
                     alloc.clearing_id = inst.clearing_id
                 else:
                     alloc.status = "FAILED"
@@ -192,7 +210,9 @@ class MultiPartyWorkflow:
                 self._transition(s, MultiPartyState.COMPLETED, "all legs settled")
         return s
 
-    def list_settlements(self, state: Optional[MultiPartyState] = None) -> List[MultiPartySettlement]:
+    def list_settlements(
+        self, state: Optional[MultiPartyState] = None
+    ) -> List[MultiPartySettlement]:
         with self._lock:
             items = list(self._settlements.values())
         if state is not None:

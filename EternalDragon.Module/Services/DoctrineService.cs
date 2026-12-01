@@ -115,9 +115,18 @@ public sealed class DoctrineService : IDoctrineService
             .FirstOrDefaultAsync(ct)
             ?? throw new KeyNotFoundException($"No active doctrine found for key '{doctrineKey}'.");
 
-        // Mark previous as superseded — use raw SQL update to avoid EF tracking the immutable entity
+        // Mark previous as superseded — raw SQL because Status is init-only.
+        // Schema/table resolved from the EF model so it follows HasDefaultSchema
+        // (dbo on current images, fabric after commit 642df05d34).
+        var entityType = _db.Model.FindEntityType(typeof(DoctrineDocument));
+        var schema = entityType?.GetSchema() ?? "dbo";
+        var table = entityType?.GetTableName() ?? "Doctrines";
+        if (!System.Text.RegularExpressions.Regex.IsMatch($"{schema}.{table}", @"^[A-Za-z0-9_]+\.[A-Za-z0-9_]+$"))
+            throw new InvalidOperationException($"Unexpected DoctrineDocument mapping '{schema}.{table}'.");
+#pragma warning disable EF1002 // schema/table are EF-model metadata, validated above; only {0} is user input
         await _db.Database.ExecuteSqlRawAsync(
-            "UPDATE [Doctrines] SET [Status] = 'SUPERSEDED' WHERE [DoctrineId] = {0}", active.DoctrineId);
+            $"UPDATE [{schema}].[{table}] SET [Status] = 'SUPERSEDED' WHERE [DoctrineId] = {{0}}", active.DoctrineId);
+#pragma warning restore EF1002
 
         var hash = Convert.ToHexString(
             System.Security.Cryptography.SHA256.HashData(

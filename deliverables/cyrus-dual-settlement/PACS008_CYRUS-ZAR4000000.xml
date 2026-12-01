@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>CYRUS-ZAR4000000</MsgId>
+      <CreDtTm>2026-11-19T09:47:37Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-CYRUS-ZAR-4000000-20261119-01</InstrId>
+        <EndToEndId>KORE-CYRUS-ZAR-4000000</EndToEndId>
+        <UETR>c5a2c8b4-3f1e-4a9b-8c2d-9e7f5a1b2c3d</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">4000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-19</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>CABLZAJJ</BICFI></FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>KORE-TREASURY-PRIMARY</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>CABLZAJJ</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>CYRUS TECHNOLOGY (PTY) LTD</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>1053638477</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT KORE-CYRUS-ZAR-4000000-20261119-01</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

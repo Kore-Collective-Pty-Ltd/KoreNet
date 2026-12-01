@@ -1,48 +1,48 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-11-20T06:57:41.330741+00:00",
+ "generated": "2026-11-29T03:29:20.847385+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
-   "checked": 11012,
-   "verified": 11012
+   "checked": 11076,
+   "verified": 11076
   },
-  "Source": 10669,
+  "Source": 10722,
   "Deployment": {
-   "deployConfigPresent": 513,
-   "deployedObservedK8s": 467,
-   "readyReplicasObserved": 458
+   "deployConfigPresent": 525,
+   "deployedObservedK8s": 471,
+   "readyReplicasObserved": 462
   },
   "Integration": {
-   "connectedSignal": 1108
+   "connectedSignal": 1127
   },
   "Health": {
-   "readyReplicasObserved": 458
+   "readyReplicasObserved": 462
   },
   "Security": {
-   "securedSignal": 1487
+   "securedSignal": 1510
   },
   "Testing": {
-   "testArtifactsPresent": 518
+   "testArtifactsPresent": 523
   },
   "Build": {
-   "buildableManifests": 531,
-   "syntaxVerified": 10648,
-   "pythonFilesChecked": 15156,
+   "buildableManifests": 541,
+   "syntaxVerified": 10696,
+   "pythonFilesChecked": 15385,
    "pythonFilesFailed": 0
   },
   "Documentation": {
-   "documented": 10902,
-   "generatedModuleDocs": 906
+   "documented": 10962,
+   "generatedModuleDocs": 922
   },
   "Academy": {
-   "academyCovered": 11012
+   "academyCovered": 11076
   },
   "Certification": {
-   "certificationCovered": 11012
+   "certificationCovered": 11076
   },
-  "OmegaFull": 11012,
-  "OmegaFinal": 11012
+  "OmegaFull": 11076,
+  "OmegaFinal": 11076
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
@@ -52,8 +52,8 @@
   "documentation": 99.0,
   "academy": 100.0,
   "tests": 4.7,
-  "deployedObserved": 4.2,
-  "auditIndexed": 8.4
+  "deployedObserved": 4.3,
+  "auditIndexed": 8.5
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-11-08). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
 }

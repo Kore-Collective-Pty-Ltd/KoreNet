@@ -54,7 +54,11 @@ def _get(url: str, headers: dict | None = None) -> tuple[int | None, dict | None
 
 
 def _service_key() -> str:
-    for name in ("CRM_PAYROLL_SERVICE_KEY", "KORENET_SERVICE_SECRET", "KORENET_SERVICE_KEY"):
+    for name in (
+        "CRM_PAYROLL_SERVICE_KEY",
+        "KORENET_SERVICE_SECRET",
+        "KORENET_SERVICE_KEY",
+    ):
         value = (os.environ.get(name) or "").strip()
         if value:
             return value
@@ -62,7 +66,9 @@ def _service_key() -> str:
 
 
 def _crm_base() -> str:
-    return (os.environ.get("CRM_PAYROLL_API_URL") or CRM_API_BASE_DEFAULT).rstrip("/") + "/"
+    return (os.environ.get("CRM_PAYROLL_API_URL") or CRM_API_BASE_DEFAULT).rstrip(
+        "/"
+    ) + "/"
 
 
 def _publish_blocked_verdict(verdict: dict) -> str:
@@ -74,7 +80,9 @@ def _publish_blocked_verdict(verdict: dict) -> str:
     """
     if not (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip():
         return "not-published: SERVICE_BUS_NAMESPACE_FQDN unset"
-    shared = os.path.join(os.environ.get("REPO_ROOT", os.getcwd()), "services", "shared")
+    shared = os.path.join(
+        os.environ.get("REPO_ROOT", os.getcwd()), "services", "shared"
+    )
     if shared not in sys.path:
         sys.path.append(shared)
     try:
@@ -140,7 +148,11 @@ def evaluate(correlation_id: str) -> dict:
     dep_detail = (
         "5/5 CRM payroll probes returned 200 JSON"
         if probes_ok
-        else "CRM service key unset" if not key else "one or more CRM payroll probes failed"
+        else (
+            "CRM service key unset"
+            if not key
+            else "one or more CRM payroll probes failed"
+        )
     )
     deps["payroll-dependency"] = {
         "readyCondition": "KCM1 payroll dependency check passes OR approved contingency exists",
@@ -158,8 +170,14 @@ def evaluate(correlation_id: str) -> dict:
     locked = bool(config.get("payroll_config_locked"))
     deps["payroll-package"] = {
         "readyCondition": "payroll package/paperwork prepared and validated; taxes calculated/pending",
-        "status": "READY" if locked else ("NOT_EVALUATED" if not probes_ok else "NOT_READY"),
-        "detail": f"payroll_config_locked={locked}" if probes_ok else "config probe unavailable",
+        "status": (
+            "READY" if locked else ("NOT_EVALUATED" if not probes_ok else "NOT_READY")
+        ),
+        "detail": (
+            f"payroll_config_locked={locked}"
+            if probes_ok
+            else "config probe unavailable"
+        ),
         "stopOnFailure": True,
     }
 
@@ -167,8 +185,16 @@ def evaluate(correlation_id: str) -> dict:
     active = roster.get("total")
     deps["employee-records"] = {
         "readyCondition": "employee record checker passes for the payroll set",
-        "status": "READY" if isinstance(active, int) and active > 0 else ("NOT_EVALUATED" if not probes_ok else "NOT_READY"),
-        "detail": f"{active} active CRM payroll employee record(s)" if isinstance(active, int) else "roster probe unavailable",
+        "status": (
+            "READY"
+            if isinstance(active, int) and active > 0
+            else ("NOT_EVALUATED" if not probes_ok else "NOT_READY")
+        ),
+        "detail": (
+            f"{active} active CRM payroll employee record(s)"
+            if isinstance(active, int)
+            else "roster probe unavailable"
+        ),
         "stopOnFailure": True,
     }
 
@@ -177,8 +203,16 @@ def evaluate(correlation_id: str) -> dict:
     scheme_count = len(schemes) if isinstance(schemes, list) else None
     deps["benefits-links"] = {
         "readyCondition": "benefits link checker passes; benefits verified before payroll",
-        "status": "READY" if scheme_count and scheme_count > 0 else ("NOT_EVALUATED" if not probes_ok else "NOT_READY"),
-        "detail": f"{scheme_count} active CRM benefit scheme(s)" if scheme_count is not None else "benefits probe unavailable",
+        "status": (
+            "READY"
+            if scheme_count and scheme_count > 0
+            else ("NOT_EVALUATED" if not probes_ok else "NOT_READY")
+        ),
+        "detail": (
+            f"{scheme_count} active CRM benefit scheme(s)"
+            if scheme_count is not None
+            else "benefits probe unavailable"
+        ),
         "stopOnFailure": True,
     }
 
@@ -196,7 +230,11 @@ def evaluate(correlation_id: str) -> dict:
     deps["insurance-verification"] = {
         "readyCondition": "insurance verified before payroll where applicable",
         "status": "READY" if insurance_hit else "NOT_EVALUATED",
-        "detail": "insurance scheme present in benefits summary" if insurance_hit else "no insurance signal in benefits summary; no dedicated endpoint",
+        "detail": (
+            "insurance scheme present in benefits summary"
+            if insurance_hit
+            else "no insurance signal in benefits summary; no dedicated endpoint"
+        ),
         "stopOnFailure": True,
     }
 
@@ -211,7 +249,11 @@ def evaluate(correlation_id: str) -> dict:
     )
     deps["mailer-readiness"] = {
         "readyCondition": "mailer readiness validated before payroll communication",
-        "status": "READY" if mailer_ready else ("NOT_EVALUATED" if not probes_ok else "NOT_READY"),
+        "status": (
+            "READY"
+            if mailer_ready
+            else ("NOT_EVALUATED" if not probes_ok else "NOT_READY")
+        ),
         "detail": (
             f"{(m_total or 0) - (m_pending or 0)} provisioned, {m_pending} pending in CRM M365 status"
             if isinstance(m_total, int) and isinstance(m_pending, int)
@@ -225,8 +267,16 @@ def evaluate(correlation_id: str) -> dict:
     run_count = len(run_list) if isinstance(run_list, list) else None
     deps["audit-receipt-chain"] = {
         "readyCondition": "audit, receipts, and correlation IDs generated for payroll workflow records",
-        "status": "READY" if run_count and run_count > 0 else ("NOT_EVALUATED" if not probes_ok else "NOT_READY"),
-        "detail": f"{run_count} CRM payroll run audit record(s) retained" if run_count is not None else "runs probe unavailable",
+        "status": (
+            "READY"
+            if run_count and run_count > 0
+            else ("NOT_EVALUATED" if not probes_ok else "NOT_READY")
+        ),
+        "detail": (
+            f"{run_count} CRM payroll run audit record(s) retained"
+            if run_count is not None
+            else "runs probe unavailable"
+        ),
         "stopOnFailure": True,
     }
 
@@ -263,31 +313,48 @@ def evaluate(correlation_id: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=RUNBOOK_ID)
-    parser.add_argument("--correlation-id", default=os.environ.get("KORENET_RUNBOOK_CORRELATION_ID", ""))
+    parser.add_argument(
+        "--correlation-id", default=os.environ.get("KORENET_RUNBOOK_CORRELATION_ID", "")
+    )
     parser.add_argument("--confirmation-phrase", default="")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    if os.environ.get("KORENET_DRY_RUN") != "1" or os.environ.get("KORENET_VERIFICATION_ONLY") != "1":
-        print(json.dumps({
-            "runbookId": RUNBOOK_ID,
-            "status": "REFUSED",
-            "reason": "Readiness verification only — must run with "
-            "KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1. It cannot "
-            "execute payroll, move money, or change any state.",
-        }))
+    if (
+        os.environ.get("KORENET_DRY_RUN") != "1"
+        or os.environ.get("KORENET_VERIFICATION_ONLY") != "1"
+    ):
+        print(
+            json.dumps(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "status": "REFUSED",
+                    "reason": "Readiness verification only — must run with "
+                    "KORENET_DRY_RUN=1 and KORENET_VERIFICATION_ONLY=1. It cannot "
+                    "execute payroll, move money, or change any state.",
+                }
+            )
+        )
         return 2
     if args.execute:
-        print(json.dumps({
-            "runbookId": RUNBOOK_ID,
-            "status": "REFUSED",
-            "reason": "--execute has no meaning here: this runbook performs no "
-            "state change and there is deliberately no live mode.",
-        }))
+        print(
+            json.dumps(
+                {
+                    "runbookId": RUNBOOK_ID,
+                    "status": "REFUSED",
+                    "reason": "--execute has no meaning here: this runbook performs no "
+                    "state change and there is deliberately no live mode.",
+                }
+            )
+        )
         return 2
 
-    correlation_id = args.correlation_id or os.environ.get("KORENET_RUNBOOK_CORRELATION_ID") or "unknown"
+    correlation_id = (
+        args.correlation_id
+        or os.environ.get("KORENET_RUNBOOK_CORRELATION_ID")
+        or "unknown"
+    )
     verdict = evaluate(correlation_id)
 
     # Container root filesystem is read-only in the executor deployment; the
@@ -300,7 +367,9 @@ def main() -> int:
     if evidence_dir:
         receipt_dir = os.path.join(evidence_dir, "payroll-readiness")
     else:
-        receipt_dir = os.path.join(os.environ.get("REPO_ROOT", os.getcwd()), "Receipts", "health")
+        receipt_dir = os.path.join(
+            os.environ.get("REPO_ROOT", os.getcwd()), "Receipts", "health"
+        )
     try:
         os.makedirs(receipt_dir, exist_ok=True)
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
@@ -309,7 +378,9 @@ def main() -> int:
         )
         with open(receipt_path, "w", encoding="utf-8") as fh:
             json.dump(verdict, fh, indent=2)
-        verdict["receipt"] = os.path.relpath(receipt_path, os.environ.get("REPO_ROOT", os.getcwd()))
+        verdict["receipt"] = os.path.relpath(
+            receipt_path, os.environ.get("REPO_ROOT", os.getcwd())
+        )
     except OSError as exc:
         verdict["receipt"] = f"not-written: {exc}"
 

@@ -47,8 +47,8 @@ function readiness(b) {
   const conf = b.confirmations || {};
   if (conf.mt910 === "confirmed" || conf.camt054 === "confirmed" || conf.equivalent === "confirmed") score += 25;
   else if (conf.mt910 === "claimed" || conf.equivalent === "claimed") score += 8;
-  if (b.traceability && (b.traceability.uetr === "present" || b.traceability.trn === "present")) score += 10;
-  else if (b.traceability && (b.traceability.uetr === "partial" || b.traceability.trn === "partial")) score += 5;
+  if (b.traceability && (b.traceability.uetrStatus === "present" || b.traceability.trn === "present")) score += 10;
+  else if (b.traceability && (b.traceability.uetrStatus === "partial" || b.traceability.trn === "partial")) score += 5;
   if (effStatus(b) === "accepted") score += 5;
   return Math.min(100, Math.round(score));
 }
@@ -134,7 +134,7 @@ function renderFactory() {
       <td>${badge(effStatus(b))}${localEdits[b.id] && localEdits[b.id].status ? ' <span class="local-flag">local</span>' : ""}</td>
       <td>${readiness(b)}%</td>
       <td>${badge(c.mt910 || "unknown")}</td><td>${badge(c.camt054 || "unknown")}</td><td>${badge(c.equivalent || "unknown")}</td>
-      <td>${badge(t.uetr || "unknown")}</td><td>${badge(t.trn || "unknown")}</td>
+      <td>${badge(t.uetrStatus || "unknown")}</td><td>${badge(t.trn || "unknown")}</td>
       <td>${b.productionOnly ? "yes" : "no"}</td>
     </tr>`;
   });
@@ -213,7 +213,7 @@ function renderTraceability() {
     const t = b.traceability || {};
     html += `<tr><td><a href="#" data-bank="${b.id}" class="bank-link">${esc(b.name)}</a></td>
       <td>${esc(corrName(b.corridor))}</td>
-      <td>${badge(t.uetr || "unknown")}</td><td>${badge(t.trn || "unknown")}</td>
+      <td>${badge(t.uetrStatus || "unknown")}</td><td>${badge(t.trn || "unknown")}</td>
       <td>${b.productionOnly ? badge("production-only", "verified") : "—"}</td>
       <td class="muted">${esc(t.note || "")}</td></tr>`;
   });
@@ -307,7 +307,7 @@ function openBank(id) {
       <span class="k">MT910</span><span>${badge(c.mt910 || "unknown")}</span>
       <span class="k">camt.054</span><span>${badge(c.camt054 || "unknown")}</span>
       <span class="k">Equivalent</span><span>${badge(c.equivalent || "unknown")} <span class="muted">${esc(c.equivalentNote || "")}</span></span>
-      <span class="k">UETR</span><span>${badge(t.uetr || "unknown")}</span>
+      <span class="k">UETR</span><span>${badge(t.uetrStatus || "unknown")}</span>
       <span class="k">TRN</span><span>${badge(t.trn || "unknown")} <span class="muted">${esc(t.note || "")}</span></span>
     </div>
 
