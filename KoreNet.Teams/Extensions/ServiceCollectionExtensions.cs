@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(configuration.GetSection(TeamsRbacOptions.SectionName));
 
         AddApprovalPersistence(services, configuration);
+        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
         {
@@ -72,7 +73,6 @@ public static class ServiceCollectionExtensions
     private static void AddApprovalPersistence(IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
-        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // The nonce store must match the approval database dialect: SQL Server uses
         // UPDLOCK/HOLDLOCK + SYSUTCDATETIME(), PostgreSQL uses ON CONFLICT + now().
         var connection = ApprovalConnectionString(configuration);
