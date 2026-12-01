@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Payments.SA.Application</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride">
+            <summary>
+            Override configuration for sender bank and nostro account during remediation.
+            Used to resync/resend payments through approved Infinity fund sender banks.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.SenderBankCode">
+            <summary>
+            Target sender bank code (ABN_AMRO, ING, WELLS_FARGO, STANDARD_BANK, WISE, CAPITEC_BIZ_OPS).
+            </summary>
+        </member>
+        <member name="P:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.NostroAccountId">
+            <summary>
+            Nostro account ID at the sender bank.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.TreasuryAccountId">
+            <summary>
+            Treasury account ID where Infinity funds are held.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.UseInfinityFunds">
+            <summary>
+            Whether to source funds from Infinity funds in the treasury account.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.InfinitySourceAccount">
+            <summary>
+            The Infinity source account from which funds were withdrawn.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.ApprovedSenderBanks">
+            <summary>
+            Approved sender banks for Infinity fund operations.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.NostroMappings">
+            <summary>
+            Nostro account mappings for each approved sender bank.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.TreasuryMappings">
+            <summary>
+            Treasury account mappings for each approved sender bank.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.Validate">
+            <summary>
+            Validates that the sender bank is an approved Infinity fund sender.
+            Fails closed on validation failure per Kore ecosystem policy.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Payments.SA.Application.Remediation.Models.SenderNostroOverride.FromBankCode(System.String,System.String)">
+            <summary>
+            Creates a SenderNostroOverride from a bank code, auto-resolving nostro and treasury accounts.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Payments.SA.Application.Remediation.SaRemediationPipeline.ApplySenderNostroOverride(KoreNet.Payments.SA.Application.Remediation.Models.RemediationRequest,System.Threading.CancellationToken)">
+            <summary>
+            Applies sender/nostro override for Infinity fund-sourced payment resync.
+            Updates the payment sender to an approved bank and configures nostro account.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         services.Configure<TeamsRbacOptions>(configuration.GetSection(TeamsRbacOptions.SectionName));
 
         AddApprovalPersistence(services, configuration);
+        services.AddScoped<FabricDbContext>(provider => provider.GetRequiredService<TeamsApprovalDbContext>());
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>
         {

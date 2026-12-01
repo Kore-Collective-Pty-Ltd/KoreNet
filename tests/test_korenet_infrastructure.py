@@ -2395,6 +2395,38 @@ class TestRailDispatcher:
         assert citi is not None
         assert isinstance(citi, CitibankConnector)
 
+    def test_dedicated_sa_connectors_replace_generic_shadow(self, monkeypatch):
+        import korenet_infrastructure.banking_rails.rail_dispatcher as dispatcher_module
+
+        class DedicatedConnector:
+            def __init__(self):
+                self._connected = False
+                self.connectivity_status = "DISCONNECTED"
+
+            @property
+            def connected(self):
+                return self._connected
+
+            def connect(self, credentials):
+                self._connected = True
+                self.connectivity_status = "CONNECTED"
+                return True
+
+        monkeypatch.setattr(dispatcher_module, "FNBConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "ABSAConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "InvestecConnector", DedicatedConnector)
+
+        dispatcher = self._make_initialized_dispatcher()
+        for short_bic, long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            dedicated = dispatcher.get_connector(long_bic)
+            assert isinstance(dedicated, DedicatedConnector)
+            assert dispatcher.get_connector(short_bic) is dedicated
+            assert not isinstance(dispatcher.get_connector(short_bic), SARailConnector)
+
     def test_list_connectors(self):
         dispatcher = self._make_initialized_dispatcher()
         connectors = dispatcher.list_connectors()
