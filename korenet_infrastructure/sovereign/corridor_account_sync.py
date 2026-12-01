@@ -217,7 +217,7 @@ def load_nostro_stub_index(repo_root: Path) -> Dict[str, Dict[str, str]]:
         {
             "swift": "FIRNZAJJ",
             "bank": "FNB",
-            "account": "62890547123",
+            "account": "62792142095",
             "currency": "ZAR",
         },
         {
