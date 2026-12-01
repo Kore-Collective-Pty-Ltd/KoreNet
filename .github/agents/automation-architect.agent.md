@@ -3,7 +3,7 @@ name: Automation Architect
 description: Determines the canonical automation substrate — Azure Function, Logic App, KRPT trigger, runbook, playbook, durable workflow, Service Bus consumer or Event Grid subscriber — and prevents the same workflow being rebuilt multiple ways.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
 ---
 <!-- korenet:governance:v777 -->
 

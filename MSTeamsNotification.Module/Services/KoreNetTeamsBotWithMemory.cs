@@ -25,6 +25,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
     private readonly IConversationReferenceStore _referenceStore;
     private readonly NcdCardInvokeHandler? _ncdCardInvokeHandler;
     private readonly TeamsApprovalInvokeHandler? _approvalInvokeHandler;
+    private readonly TeamsRelease777InvokeHandler? _release777InvokeHandler;
 
     public KoreNetTeamsBotWithMemory(
         ILogger<KoreNetTeamsBotWithMemory> logger,
@@ -35,7 +36,8 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         IConversationMemoryService memoryService,
         IConversationReferenceStore referenceStore,
         NcdCardInvokeHandler? ncdCardInvokeHandler = null,
-        TeamsApprovalInvokeHandler? approvalInvokeHandler = null)
+        TeamsApprovalInvokeHandler? approvalInvokeHandler = null,
+        TeamsRelease777InvokeHandler? release777InvokeHandler = null)
     {
         _logger = logger;
         _configuration = configuration;
@@ -46,6 +48,7 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         _referenceStore = referenceStore;
         _ncdCardInvokeHandler = ncdCardInvokeHandler;
         _approvalInvokeHandler = approvalInvokeHandler;
+        _release777InvokeHandler = release777InvokeHandler;
     }
 
     /// <summary>
@@ -63,6 +66,11 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
         {
             var approvalResult = await _approvalInvokeHandler.TryHandleAsync(turnContext, cancellationToken);
             if (approvalResult is not null) return approvalResult;
+        }
+        if (_release777InvokeHandler is not null)
+        {
+            var release777Result = await _release777InvokeHandler.TryHandleAsync(turnContext, cancellationToken);
+            if (release777Result is not null) return release777Result;
         }
         if (_ncdCardInvokeHandler is not null)
         {
@@ -87,10 +95,10 @@ public class KoreNetTeamsBotWithMemory : TeamsActivityHandler
 
         // Persist the conversation reference so proactive messages can be sent back into this thread.
         var convRef = turnContext.Activity.GetConversationReference();
-        _ = _referenceStore.SaveAsync(conversationId, botAppId ?? string.Empty, convRef, cancellationToken);
+        await _referenceStore.SaveAsync(conversationId, botAppId ?? string.Empty, convRef, cancellationToken);
 
-        _logger.LogInformation("[{Persona}] Received message from {User} in conversation {ConversationId}: {Text}",
-            persona.Name, turnContext.Activity.From?.Name, conversationId, turnContext.Activity.Text);
+        _logger.LogInformation("[{Persona}] Received authenticated Teams activity {ActivityId} in conversation {ConversationId}",
+            persona.Name, turnContext.Activity.Id, conversationId);
 
         var text = turnContext.Activity.Text?.Trim()?.ToLowerInvariant() ?? string.Empty;
 

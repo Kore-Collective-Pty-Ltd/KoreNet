@@ -240,7 +240,19 @@ class SovereignTreasuryRailsStack:
                 "currency": currency,
             }
         _eb_publish("settlement-events", {"event": "vale_liquidity_routed", "correlationId": cid, "result": data, "ts": utcnow()})
-        return {"success": ok or True, "correlationId": cid, "result": data}
+        # W12 de-fabrication: ``success`` must reflect the real leg outcome.
+        # ``ok`` is the HTTP/transport result; ``data["success"]`` is the
+        # upstream body's own verdict (False on the unreachable fallback).
+        # True only when the call completed AND the upstream did not report
+        # failure — anything else is False, never ``ok or True``.
+        upstream_ok = data.get("success") is not False if isinstance(data, dict) else False
+        success = bool(ok) and bool(upstream_ok)
+        return {
+            "success": success,
+            "correlationId": cid,
+            "result": data,
+            "overallStatus": "DISPATCHED" if success else "UNCONFIRMED",
+        }
 
     def activate_full_stack(self) -> Dict[str, Any]:
         cid = f"TREASURY-RAILS-{uuid.uuid4().hex[:12].upper()}"

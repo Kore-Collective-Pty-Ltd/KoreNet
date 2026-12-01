@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Merge Investec Vault with Marjorie's Nostro Account - Comprehensive Implementation
 - Merge/pair Investec vault with nostro account 50023258486
@@ -1062,7 +1065,7 @@ def generate_hsbc_payment_statement(payment):
         ["To Beneficiary:", "HSBC Hong Kong"],
         ["Beneficiary Account:", "G'LAVIE ART CAPITAL"],
         ["Payment Description:", payment["description"]],
-        ["Payment Status:", "COMPLETED"],
+        ["Payment Status:", "NOT_EVIDENCED"],
         ["Settlement Method:", "T+0 FLASH SETTLEMENT"],
     ]
 

@@ -8,7 +8,7 @@ image:
 serviceAccount:
   create: true
   name: microsoftfabric-integration-sa
-  workloadIdentityClientId: ""
+  workloadIdentityClientId: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
 service:
   type: ClusterIP
@@ -64,7 +64,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: LEDGER_DB_CONNECTION_STRING
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint

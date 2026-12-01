@@ -223,6 +223,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: ai-personas
   namespace: ai-personas
   labels:
@@ -429,7 +432,7 @@ metadata:
   namespace: ai-personas
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=personas;Username=personas;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=personas;Username=personas;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
@@ -465,3 +468,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ai-personas-pdb
+  namespace: ai-personas
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ai-personas

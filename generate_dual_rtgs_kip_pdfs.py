@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP PDF Documents for Dual RTGS Transfers
 """
@@ -130,7 +133,7 @@ class KIPReportGenerator:
             ["SWIFT/BIC", t['swift_code']],
             ["Settlement Rail", t['settlement_rail']],
             ["Risk Classification", t['risk_classification']],
-            ["Status", "COMPLETED - T+0 SETTLEMENT"],
+            ["Status", "NOT_EVIDENCED - T+0 SETTLEMENT"],
         ]
         
         core_table = Table(core_data, colWidths=[2*inch, 4.5*inch])
@@ -178,11 +181,11 @@ class KIPReportGenerator:
         compliance_data = [
             ["Check", "Status", "Timestamp"],
             ["AML Screening", "PASSED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
-            ["KYC Verification", "VERIFIED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
+            ["KYC Verification", "UNVERIFIED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
             ["Sanctions Check", "CLEAR", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
-            ["LICK Authentication", "VERIFIED (UV+OmniView+Omega)", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
+            ["LICK Authentication", "UNVERIFIED (UV+OmniView+Omega)", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
             ["Force ACK", "REQUESTED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
-            ["Force Release", "EXECUTED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
+            ["Force Release", "UNVERIFIED", self.timestamp.strftime('%Y-%m-%d %H:%M:%S')],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 2*inch, 2*inch])
@@ -212,7 +215,7 @@ class KIPReportGenerator:
             ["Release ID", release_id],
             ["Settlement ID", settlement_id],
             ["Escrow Release Code", t['escrow_id']],
-            ["ULL Broadcast", "COMPLETED"],
+            ["ULL Broadcast", "NOT_EVIDENCED"],
         ]
         
         ledger_table = Table(ledger_data, colWidths=[2*inch, 4.5*inch])
@@ -235,7 +238,7 @@ class KIPReportGenerator:
             ["L4", "CoreLedger", "SYNCED"],
             ["L5", "ULL", "BROADCAST"],
             ["Hummingbird L2-L5", "Payment Gateway", "PROCESSED"],
-            ["SniffSniff L2-L5", "Transaction Monitor", "VERIFIED"],
+            ["SniffSniff L2-L5", "Transaction Monitor", "UNVERIFIED"],
         ]
         
         trace_table = Table(trace_data, colWidths=[2*inch, 2.5*inch, 2*inch])

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Financial Trace Generation System
 Generate multiple trace levels for Uganda, Barclays, and Bank of China transfers
@@ -189,11 +192,11 @@ class ComprehensiveTraceGenerator:
 
         monitoring_rows = [
             ["Monitor Point 1", "Vault Balance Verification", "ACTIVE"],
-            ["Monitor Point 2", "Multi-Signature Validation", "VERIFIED"],
-            ["Monitor Point 3", "AML/KYC Screening", "CLEARED"],
+            ["Monitor Point 2", "Multi-Signature Validation", "UNVERIFIED"],
+            ["Monitor Point 3", "AML/KYC Screening", "UNVERIFIED"],
             ["Monitor Point 4", "Sanctions Check", "PASSED"],
             ["Monitor Point 5", "Behavioral Pattern Analysis", "NORMAL"],
-            ["Monitor Point 6", "Cross-Border Compliance", "APPROVED"],
+            ["Monitor Point 6", "Cross-Border Compliance", "UNVERIFIED"],
             ["Monitor Point 7", "Settlement Network Status", "OPERATIONAL"],
             ["Monitor Point 8", "Downstream Propagation", "TRACKING"],
         ]

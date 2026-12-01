@@ -629,7 +629,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OpenBanking", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OpenBanking");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -674,8 +674,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -754,7 +754,7 @@ namespace KoreNet.API.Controllers
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
         /// <summary>
         /// List Supported Banks.

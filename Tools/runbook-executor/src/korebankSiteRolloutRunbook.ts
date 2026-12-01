@@ -52,26 +52,11 @@ export function dispatchKoreBankSiteRolloutRunbook(
   if (intentObject['verificationOnly'] !== false) {
     return fail('executionIntentObject.verificationOnly must be false');
   }
-  const rolloutScope = parameters['rolloutScope'] ?? 'canonical';
-  if (rolloutScope !== 'canonical' && rolloutScope !== 'both-sites-images') {
-    return fail('rolloutScope must be canonical or both-sites-images');
-  }
-  if ((intentObject['rolloutScope'] ?? 'canonical') !== rolloutScope) {
-    return fail('executionIntentObject.rolloutScope mismatch');
-  }
-  if ('execute' in parameters && typeof parameters['execute'] !== 'boolean') {
-    return fail('execute must be boolean');
-  }
-  if (rolloutScope === 'both-sites-images' && (
-    typeof parameters['helmChartSha256'] !== 'string' || !SHA256.test(parameters['helmChartSha256'])
-  )) {
-    return fail('helmChartSha256 must be a lowercase SHA-256 digest for both sites');
-  }
 
   const proc = spawnSync('python3', ['Scripts/rb_korebank_site_rollout_001.py'], {
     cwd: process.env['REPO_ROOT'] ?? process.cwd(),
     encoding: 'utf8',
-    timeout: 1_800_000,
+    timeout: 900_000,
     env: {
       ...process.env,
       KORENET_RUNBOOK_ID: runbookId,

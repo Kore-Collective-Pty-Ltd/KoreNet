@@ -31,8 +31,8 @@ spec:
 {{- range .Values.global.tls.certificates.twoLevel.dnsNames }}
     - {{ . | quote }}
 {{- end }}
-  duration: 2160h0m0s
-  renewBefore: 360h0m0s
+  duration: 2160h
+  renewBefore: 360h
 {{- end }}
 ---
 {{- if and ((.Values.global).tls).enabled (((.Values.global).tls).certificates).vip.certManagerEnabled }}
@@ -52,3 +52,4 @@ spec:
   duration: 2160h
   renewBefore: 360h
 {{- end }}
+

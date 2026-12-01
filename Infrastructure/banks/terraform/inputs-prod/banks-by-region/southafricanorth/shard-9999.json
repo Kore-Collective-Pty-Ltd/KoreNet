@@ -8,8 +8,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_firnzajj",
-    "sql_login_name": "r_bank_firnzajj",
+    "pg_database_name": "bank_firnzajj",
+    "pg_role_name": "r_bank_firnzajj",
     "kv_key_name": "bank-firnzajj-signing-key",
     "k8s_namespace": "bank-firnzajj",
     "corridors": [
@@ -38,8 +38,8 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "sql_schema_name": "bank_sbzazajj",
-    "sql_login_name": "r_bank_sbzazajj",
+    "pg_database_name": "bank_sbzazajj",
+    "pg_role_name": "r_bank_sbzazajj",
     "kv_key_name": "bank-sbzazajj-signing-key",
     "k8s_namespace": "bank-sbzazajj",
     "corridors": [

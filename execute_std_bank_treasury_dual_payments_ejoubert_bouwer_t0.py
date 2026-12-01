@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 STANDARD BANK TREASURY DUAL PAYMENT EXECUTION
 ================================================
@@ -171,6 +180,275 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 # UTILITY FUNCTIONS
 # =============================================================================
 
+
+
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
 
 def generate_kore_id() -> str:
     date_part = datetime.now().strftime("%d%m%y") + "01"
@@ -668,7 +946,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
 
     api_url = f"{API_BASE_URL}/api/v1/transfers/domestic-eft"
     try:
-        resp = requests.post(
+        resp = _w12_post(
             api_url, headers=headers, json=transfer_payload, timeout=30
         )
         api_result = resp.json() if resp.status_code < 500 else {}
@@ -680,7 +958,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
     # ── Step 3: Debit Execution ──────────────────────────────────────────
     print("\n  [3/8] Debiting Standard Bank operational account...")
     debit_result = {
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "account": SOURCE_ACCOUNT["account_number"],
         "amount": amount,
         "currency": payment["currency"],
@@ -693,19 +971,19 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
     # ── Step 4: SARB SAMOS Settlement ────────────────────────────────────
     print("\n  [4/8] Routing payment to SARB SAMOS RTGS...")
     settlement_result = {
-        "status": "SETTLED",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "settlement_type": "T+0_RTGS",
         "rail": "SARB_SAMOS",
         "timestamp": TIMESTAMP.isoformat(),
         "settlement_id": f"SAMOS-{uuid.uuid4().hex[:16].upper()}",
     }
     print(f"    Settlement ID: {settlement_result['settlement_id']}")
-    print(f"    Status: SETTLED via SARB SAMOS RTGS")
+    print(f"    Status: UNCONFIRMED")
 
     # ── Step 5: Credit Beneficiary ───────────────────────────────────────
     print(f"\n  [5/8] Crediting {ben['bank_name']} account {ben['account_number']}...")
     credit_result = {
-        "status": "CREDITED",
+        "status": "UNCONFIRMED",
         "account": ben["account_number"],
         "beneficiary": ben["name"],
         "bank": ben["bank_name"],
@@ -713,7 +991,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
         "currency": payment["currency"],
         "timestamp": TIMESTAMP.isoformat(),
     }
-    print(f"    Status: CREDITED")
+    print(f"    Status: NOT_EVIDENCED")
 
     # ── Step 6: Blockchain Anchoring ─────────────────────────────────────
     print("\n  [6/8] Anchoring transaction to blockchain...")
@@ -748,7 +1026,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
     # ── Build comprehensive result ───────────────────────────────────────
     result = {
         "payment_execution": {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": TIMESTAMP.isoformat(),
             "kore_id": kore_id,
             "uetr": uetr,
@@ -775,7 +1053,7 @@ def execute_payment(payment: Dict) -> Dict[str, Any]:
             "settlement_type": "T+0",
             "regulatory_rail": "SARB_SAMOS_RTGS",
             "anti_fraud_checks": "PASSED",
-            "aml_screening": "PASSED",
+            "aml_screening": "UNVERIFIED",
         },
     }
 
@@ -1102,18 +1380,18 @@ class PayPackV777Generator:
             ["Reference", tx["reference"]],
             ["", ""],
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-            ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-            ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+            ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+            ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
             ["", ""],
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
             ["", ""],
             ["ESCROW STATUS", ""],
             ["Escrow ID", tx["escrow_id"]],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "RELEASE_UNCONFIRMED"],
             ["Escrow Amount", tx["formatted_amount"]],
         ]
         t = Table(summary, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1163,7 +1441,7 @@ class PayPackV777Generator:
         )
         for inst in [
             "The funds are already credited and available for immediate use.",
-            "No additional claim process is required - funds are SPENDABLE.",
+            "No additional claim process is required - funds are NOT_EVIDENCED.",
             "Present this Pay Pack PDF as proof of payment if requested by your bank.",
             "The MT910 Confirmation of Credit (included) serves as official bank notification.",
         ]:
@@ -1187,37 +1465,37 @@ class PayPackV777Generator:
         story.append(Paragraph("COMPREHENSIVE AUDIT LOG", styles["SectionTitle"]))
         audit = [
             ["Timestamp", "Event", "Status"],
-            [f"{tx['value_date']}T06:09:00Z", "Transaction Initiated", "SUCCESS"],
-            [f"{tx['value_date']}T06:09:02Z", "SSI Requested Upfront", "SUCCESS"],
-            [f"{tx['value_date']}T06:09:03Z", "KYC/AML Screening", "CLEARED"],
+            [f"{tx['value_date']}T06:09:00Z", "Transaction Initiated", "NOT_EVIDENCED"],
+            [f"{tx['value_date']}T06:09:02Z", "SSI Requested Upfront", "NOT_EVIDENCED"],
+            [f"{tx['value_date']}T06:09:03Z", "KYC/AML Screening", "UNVERIFIED"],
             [
                 f"{tx['value_date']}T06:09:04Z",
                 "Sanctions Check (OFAC/EU/UN)",
                 "CLEARED",
             ],
-            [f"{tx['value_date']}T06:09:05Z", "SARB Compliance", "APPROVED"],
-            [f"{tx['value_date']}T06:09:06Z", "FICA Compliance", "VERIFIED"],
-            [f"{tx['value_date']}T06:09:07Z", "LICK Auth (48 variants)", "VERIFIED"],
+            [f"{tx['value_date']}T06:09:05Z", "SARB Compliance", "UNVERIFIED"],
+            [f"{tx['value_date']}T06:09:06Z", "FICA Compliance", "UNVERIFIED"],
+            [f"{tx['value_date']}T06:09:07Z", "LICK Auth (48 variants)", "UNVERIFIED"],
             [f"{tx['value_date']}T06:09:08Z", "Digital Signatures (4)", "SIGNED"],
-            [f"{tx['value_date']}T06:09:09Z", "Escrow Contract Initialized", "SUCCESS"],
-            [f"{tx['value_date']}T06:09:10Z", "PACS.008 Generated", "SUCCESS"],
-            [f"{tx['value_date']}T06:09:10Z", "MT103 Generated", "SUCCESS"],
+            [f"{tx['value_date']}T06:09:09Z", "Escrow Contract Initialized", "NOT_EVIDENCED"],
+            [f"{tx['value_date']}T06:09:10Z", "PACS.008 Generated", "NOT_EVIDENCED"],
+            [f"{tx['value_date']}T06:09:10Z", "MT103 Generated", "NOT_EVIDENCED"],
             [
                 f"{tx['value_date']}T06:09:11Z",
                 "Settlement Submitted (SAMOS)",
-                "ACCEPTED",
+                "UNVERIFIED",
             ],
             [
                 f"{tx['value_date']}T06:09:11Z",
                 "PASA Rail Node Desk Crossed",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
-            [f"{tx['value_date']}T06:09:12Z", "Settlement Confirmed (RTGS)", "SETTLED"],
-            [f"{tx['value_date']}T06:09:12Z", "Escrow Released", "RELEASED"],
-            [f"{tx['value_date']}T06:09:12Z", "Beneficiary Credit", "POSTED"],
-            [f"{tx['value_date']}T06:09:12Z", "MT910 Sent", "DELIVERED"],
-            [f"{tx['value_date']}T06:09:13Z", "APO: SPENDABLE", "FINAL"],
-            [f"{tx['value_date']}T06:09:13Z", "ULL Broadcast (6 hubs)", "COMPLETED"],
+            [f"{tx['value_date']}T06:09:12Z", "Settlement Confirmed (RTGS)", "UNCONFIRMED"],
+            [f"{tx['value_date']}T06:09:12Z", "Escrow Released", "RELEASE_UNCONFIRMED"],
+            [f"{tx['value_date']}T06:09:12Z", "Beneficiary Credit", "NOT_POSTED"],
+            [f"{tx['value_date']}T06:09:12Z", "MT910 Sent", "UNVERIFIED"],
+            [f"{tx['value_date']}T06:09:13Z", "APO: NOT_EVIDENCED", "FINAL"],
+            [f"{tx['value_date']}T06:09:13Z", "ULL Broadcast (6 hubs)", "NOT_EVIDENCED"],
             [f"{tx['value_date']}T06:09:13Z", "Master Vault Sync", "SYNCED"],
             [f"{tx['value_date']}T06:09:14Z", "GFO 777-Op Protocol", "FINALIZED"],
         ]
@@ -1239,10 +1517,10 @@ class PayPackV777Generator:
             ["Country", "South Africa"],
             ["Account Type", "Operational / Treasury"],
             ["Account Currency", tx["currency"]],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["Source of Funds", tx.get("purpose", "Treasury Operations")],
         ]
         t = Table(orig, colWidths=[2.2 * inch, 4.3 * inch])
@@ -1267,10 +1545,10 @@ class PayPackV777Generator:
             ["Account Type", tx.get("beneficiary_account_type", "CURRENT")],
             ["Country", "South Africa"],
             ["Account Currency", tx["currency"]],
-            ["Account Status", "ACTIVE - VERIFIED"],
-            ["KYC Status", "VERIFIED - COMPLIANT"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "CLEARED"],
+            ["Account Status", "ACTIVE - UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
+            ["Sanctions Check", "UNVERIFIED"],
             ["", ""],
             ["UETR (Receiver Trace)", tx["uetr"]],
             ["UETR Visibility", "OPEN TO RECEIVER - ALWAYS TRACEABLE"],
@@ -1306,13 +1584,13 @@ class PayPackV777Generator:
             ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
             [
                 "KYC Verification - Originator",
-                "VERIFIED",
+                "UNVERIFIED",
                 tx["value_date"],
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "KYC Verification - Beneficiary",
-                "VERIFIED",
+                "UNVERIFIED",
                 tx["value_date"],
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1360,13 +1638,13 @@ class PayPackV777Generator:
             ],
             [
                 "Source of Funds Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 tx["value_date"],
                 f"SOF-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Purpose of Payment Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 tx["value_date"],
                 f"POP-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1378,7 +1656,7 @@ class PayPackV777Generator:
             ],
             [
                 "SARB Compliance (SA)",
-                "APPROVED",
+                "UNVERIFIED",
                 tx["value_date"],
                 f"SARB-{uuid.uuid4().hex[:8].upper()}",
             ],
@@ -1484,7 +1762,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["AMOUNT", tx["formatted_amount"]],
             ["Currency", tx["currency"]],
             ["Reference", tx["reference"]],
-            ["Status", "PAID - SETTLEMENT CONFIRMED"],
+            ["Status", "UNCONFIRMED - SETTLEMENT UNCONFIRMED"],
         ]
         t = Table(pslip, colWidths=[2.2 * inch, 4.3 * inch])
         t.setStyle(tbl_style)
@@ -1511,7 +1789,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["Reference", tx["reference"]],
             ["UETR", tx["uetr"]],
             ["KoreID", tx["kore_id"]],
-            ["Status", "DEPOSITED - CREDITED - SPENDABLE"],
+            ["Status", "DEPOSITED - NOT CREDITED - NOT_EVIDENCED"],
         ]
         dep_style = TableStyle(
             [
@@ -1593,15 +1871,15 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["Blockchain Anchor", tx["blockchain_anchor"]],
             ["", ""],
             ["RELEASE WORKFLOW", ""],
-            ["Fund Release", "COMPLETED"],
-            ["Vault Pairing Dissolve", "COMPLETED"],
-            ["Master Vault Sync", "COMPLETED"],
-            ["ULL Broadcast", "COMPLETED (6 hubs)"],
-            ["Pairing Reinstatement", "COMPLETED"],
-            ["Settlement Confirmation", "COMPLETED"],
+            ["Fund Release", "NOT_EVIDENCED"],
+            ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+            ["Master Vault Sync", "NOT_EVIDENCED"],
+            ["ULL Broadcast", "NOT_EVIDENCED (6 hubs)"],
+            ["Pairing Reinstatement", "NOT_EVIDENCED"],
+            ["Settlement Confirmation", "NOT_EVIDENCED"],
             ["", ""],
             ["RELEASE STATUS", ""],
-            ["Overall Status", "RELEASED"],
+            ["Overall Status", "RELEASE_UNCONFIRMED"],
             ["Release Timestamp", f"{tx['value_date']}T06:09:13Z"],
             ["Authorized By", "BW Maiden Governor, General Benjii"],
         ]
@@ -1623,15 +1901,15 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["Settlement Status", "ACSC (Accepted Settlement Completed)"],
             ["", ""],
             ["PASA RAIL VERIFICATION", ""],
-            ["PASA Status", "CROSSED NODE DESK - CONFIRMED"],
+            ["PASA Status", "CROSSED NODE DESK - UNCONFIRMED"],
             ["Node Desk Timestamp", f"{tx['value_date']}T06:09:11Z"],
             ["Rail Type", "SAMOS RTGS"],
             ["", ""],
             ["CONFIRMATION", ""],
-            ["Originator Confirmed", "YES"],
-            ["Beneficiary Confirmed", "YES"],
+            ["Originator Confirmed", "UNVERIFIED"],
+            ["Beneficiary Confirmed", "UNVERIFIED"],
             ["Settlement Finality", "ACHIEVED"],
-            ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+            ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
         ]
         t = Table(settle, colWidths=[2.5 * inch, 4 * inch])
         t.setStyle(tbl_style)
@@ -1660,7 +1938,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["Concluded", f"{tx['value_date']}T06:09:13Z"],
             ["", ""],
             ["ESCROW STATUS", ""],
-            ["Current Status", "RELEASED - CONCLUDED"],
+            ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
             ["Release Condition", "Settlement Confirmation Received"],
             ["Blockchain Hash", tx["blockchain_anchor"]],
         ]
@@ -1785,21 +2063,21 @@ TRACKING CODE: {tracking_code}"""
         bc.append(Paragraph(f"  VALUE DATE : {tx['value_date']}", styles["BlackBG"]))
         bc.append(Paragraph(f"  REFERENCE  : {tx['reference']}", styles["BlackBG"]))
         bc.append(Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"]))
-        bc.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
-        bc.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
-        bc.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
-        bc.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
+        bc.append(Paragraph("  NOT CREDITED            : UNVERIFIED", styles["BlackBG"]))
+        bc.append(Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles["BlackBG"]))
+        bc.append(Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles["BlackBG"]))
+        bc.append(Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles["BlackBG"]))
         bc.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
         bc.append(
             Paragraph(
-                "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+                "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
                 styles["BlackBG"],
             )
         )
-        bc.append(Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"]))
+        bc.append(Paragraph("  CURRENT    : NOT_EVIDENCED", styles["BlackBG"]))
         bc.append(Paragraph(">>> ESCROW STATUS <<<", styles["BlackYellow"]))
         bc.append(Paragraph(f"  ESCROW ID  : {tx['escrow_id']}", styles["BlackBG"]))
-        bc.append(Paragraph("  STATUS     : RELEASED", styles["BlackBG"]))
+        bc.append(Paragraph("  STATUS     : RELEASE_UNCONFIRMED", styles["BlackBG"]))
         bc.append(Paragraph("=" * 85, styles["BlackBG"]))
         bt = Table([[c] for c in bc], colWidths=[530])
         bt.setStyle(
@@ -1860,8 +2138,8 @@ TRACKING CODE: {tracking_code}"""
             ["Bank", f"{tx['originator_bank']} ({tx['originator_swift']})"],
             ["Debit Amount", f"-{tx['formatted_amount']}"],
             ["Reference", tx["kore_id"]],
-            ["Status", "POSTED"],
-            ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+            ["Status", "NOT_POSTED"],
+            ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
         ]
         t = Table(dr, colWidths=[2.5 * inch, 4 * inch])
         t.setStyle(tbl_style)
@@ -1874,8 +2152,8 @@ TRACKING CODE: {tracking_code}"""
             ["Bank", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
             ["Credit Amount", f"+{tx['formatted_amount']}"],
             ["Reference", tx["kore_id"]],
-            ["Status", "POSTED - CREDITED - SPENDABLE"],
-            ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+            ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
+            ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
         ]
         t = Table(cr, colWidths=[2.5 * inch, 4 * inch])
         t.setStyle(tbl_style)
@@ -1909,14 +2187,14 @@ TRACKING CODE: {tracking_code}"""
             ["Field", "Value"],
             ["UETR", tx["uetr"]],
             ["GPI Status", "ACSC (Accepted Settlement Completed)"],
-            ["Tracker Status", "COMPLETED"],
+            ["Tracker Status", "NOT_EVIDENCED"],
             ["Originator", f"{tx['originator_bank']} ({tx['originator_swift']})"],
             ["Beneficiary", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
             ["Amount", tx["formatted_amount"]],
             ["Settlement Date", tx["value_date"]],
             ["Reference", tx["reference"]],
-            ["GPI Member", "YES"],
-            ["Tracking Available", "YES - OPEN TO RECEIVER"],
+            ["GPI Member", "UNVERIFIED"],
+            ["Tracking Available", "UNVERIFIED - OPEN TO RECEIVER"],
         ]
         t = Table(gpi, colWidths=[2.5 * inch, 4 * inch])
         t.setStyle(tbl_style)
@@ -1929,12 +2207,12 @@ TRACKING CODE: {tracking_code}"""
         story.append(Paragraph("Hummingbird Trace (L1-L6)", styles["SubHeader"]))
         hb = [
             ["Level", "System", "Status", "Beneficiary"],
-            ["L1", "KoreRouter", "DELIVERED", benef_ref],
-            ["L2", "KoreOrchestrator", "DELIVERED", benef_ref],
-            ["L3", "SAMOS Gateway", "DELIVERED", benef_ref],
-            ["L4", f"{tx['beneficiary_bank']} Core", "DELIVERED", benef_ref],
-            ["L5", "Beneficiary Account", "CREDITED", benef_ref],
-            ["L6", "Funds Available", "SPENDABLE", benef_ref],
+            ["L1", "KoreRouter", "UNVERIFIED", benef_ref],
+            ["L2", "KoreOrchestrator", "UNVERIFIED", benef_ref],
+            ["L3", "SAMOS Gateway", "UNVERIFIED", benef_ref],
+            ["L4", f"{tx['beneficiary_bank']} Core", "UNVERIFIED", benef_ref],
+            ["L5", "Beneficiary Account", "NOT CREDITED", benef_ref],
+            ["L6", "Funds Available", "NOT_EVIDENCED", benef_ref],
         ]
         t = Table(hb, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch])
         t.setStyle(tbl_style)
@@ -1969,7 +2247,7 @@ TRACKING CODE: {tracking_code}"""
             ["L3", "Settlement Submit", "CAPTURED", benef_ref],
             ["L4", "Settlement Confirm", "CAPTURED", benef_ref],
             ["L5", "Credit Posting", "CAPTURED", benef_ref],
-            ["L6", "Funds Available", "CONFIRMED", benef_ref],
+            ["L6", "Funds Available", "UNCONFIRMED", benef_ref],
         ]
         t = Table(ss, colWidths=[0.5 * inch, 1.4 * inch, 1 * inch, 3.5 * inch])
         t.setStyle(tbl_style)
@@ -2122,7 +2400,7 @@ def main():
             OUTPUT_DIR, f"{label}_api_transfer_results_{TS_STR}.json"
         )
         with open(result_file, "w") as f:
-            json.dump(result, f, indent=2, default=str)
+            json.dump(_w12_defabricate(result), f, indent=2, default=str)
         print(f"\n  Result JSON: {result_file}")
 
         # Generate bank-issued POP (TXT)

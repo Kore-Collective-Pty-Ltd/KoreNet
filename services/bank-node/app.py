@@ -18,12 +18,15 @@ Two things are deliberate:
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any, Dict, Optional
 
 from bank_node import BankNode
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, PlainTextResponse
+
+logger = logging.getLogger("bank-node")
 
 try:  # The registry is the source of truth; the node must not invent banks.
     from korenet_infrastructure.banking_rails.bank_profiles import registered_bics
@@ -47,6 +50,16 @@ else:
 def _ledger_configured() -> bool:
     """A sink must be named explicitly. Posting is never assumed."""
     return bool(os.environ.get("BANK_NODE_LEDGER_SINK", "").strip())
+
+
+# Loud at import: an unset sink means authenticated callbacks are ACCEPTED but
+# never posted. Readiness reports it, but a startup log line is the signal an
+# operator/alert actually sees first. (GAP-019)
+if not _ledger_configured():
+    logger.warning(
+        "BANK_NODE_LEDGER_SINK is not set — authenticated callbacks will be "
+        "accepted but NOT posted to a ledger (postingDeferred=true)"
+    )
 
 
 @app.get("/health")

@@ -20,6 +20,7 @@ namespace OmniView.Ingestion.Adapters.ServiceBus
         private readonly Dictionary<string, ServiceBusProcessor> _processors = new();
         private readonly List<TransactionUnified> _receivedTransactions = new();
         private readonly object _lock = new();
+        private bool _disposed;
 
         public string SourceName => "AzureServiceBus";
         public string SourceType => "ServiceBus";
@@ -313,18 +314,62 @@ namespace OmniView.Ingestion.Adapters.ServiceBus
 
         public async ValueTask DisposeAsync()
         {
-            foreach (var processor in _processors.Values)
+            // Fault-isolated, idempotent disposal. This adapter is registered
+            // scoped, so OmniViewVisibilityWorker disposes one instance per
+            // ingestion cycle through the DI container; any exception escaping
+            // DisposeAsync surfaces as the async-disposal error noise seen in
+            // production. A single faulted processor must never prevent the
+            // remaining processors or the shared client from being released,
+            // and disposal itself must never throw.
+            List<ServiceBusProcessor> processors;
+            ServiceBusClient? client;
+            lock (_lock)
             {
-                await processor.StopProcessingAsync();
-                await processor.DisposeAsync();
-            }
-            _processors.Clear();
-
-            if (_client != null)
-            {
-                await _client.DisposeAsync();
+                if (_disposed)
+                {
+                    return;
+                }
+                _disposed = true;
+                processors = new List<ServiceBusProcessor>(_processors.Values);
+                _processors.Clear();
+                client = _client;
                 _client = null;
             }
+
+            foreach (var processor in processors)
+            {
+                try
+                {
+                    await processor.StopProcessingAsync();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Error stopping Service Bus processor during adapter disposal");
+                }
+
+                try
+                {
+                    await processor.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Error disposing Service Bus processor during adapter disposal");
+                }
+            }
+
+            if (client != null)
+            {
+                try
+                {
+                    await client.DisposeAsync();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Error disposing Service Bus client during adapter disposal");
+                }
+            }
+
+            GC.SuppressFinalize(this);
         }
 
         private class ServiceBusTransactionMessage

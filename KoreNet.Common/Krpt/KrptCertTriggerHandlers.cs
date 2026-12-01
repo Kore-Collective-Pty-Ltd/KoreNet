@@ -70,21 +70,3 @@ public sealed class KrptCertRenewHandler(
 
     public override string TriggerId => Id;
 }
-
-public sealed class KrptCertReviewRequiredHandler(
-    KrptTriggerRegistry registry, IKrptCertAuditSink auditSink)
-    : KrptCertHandlerBase(registry, auditSink)
-{
-    public const string Id = "KRPT.CERT.REVIEW_REQUIRED";
-
-    public override string TriggerId => Id;
-}
-
-public sealed class KrptCertRevokedHandler(
-    KrptTriggerRegistry registry, IKrptCertAuditSink auditSink)
-    : KrptCertHandlerBase(registry, auditSink)
-{
-    public const string Id = "KRPT.CERT.REVOKED";
-
-    public override string TriggerId => Id;
-}

@@ -113,7 +113,7 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260508000002_SeedVzUsdVault",
-        "sql": _exists("SELECT 1 FROM [Vaults] WHERE [Id] = 'VZ-USD-VAULT'"),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'VZ-USD-VAULT\')',
     },
     {
         "migration": "20260521000001_AddGenesisAnchors",
@@ -125,15 +125,11 @@ VERIFY_CHECKS: List[Dict[str, str]] = [
     },
     {
         "migration": "20260521000001_SeedKrakenVaultDataPlane",
-        "sql": _exists(
-            "SELECT 1 FROM [Vaults] WHERE [Id] = 'KRAKEN-TREASURY-VAULT-20B'"
-        ),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'KRAKEN-TREASURY-VAULT-20B\')',
     },
     {
         "migration": "20260521000002_SeedDeutscheVaultDataPlane",
-        "sql": _exists(
-            "SELECT 1 FROM [Vaults] WHERE [Id] = 'DEUTSCHE-TREASURY-VAULT-40B'"
-        ),
+        "sql": 'SELECT EXISTS (SELECT 1 FROM "Vaults" WHERE "Id" = \'DEUTSCHE-TREASURY-VAULT-40B\')',
     },
     {
         "migration": "20260524000001_SeedBankingPortalLinkedAccounts",
@@ -165,17 +161,23 @@ def _load_dotenv() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def _connect():
-    from _sql_env import connect, sql_connection_string
+def _fabric_conn_str() -> str:
+    # Explicit FABRIC_DB_CONN only: no fallback to other SQL credentials.
+    raw = os.environ.get("FABRIC_DB_CONN", "").strip()
+    if not raw:
+        raise RuntimeError("FABRIC_DB_CONN not set")
+    return raw
 
-    return connect(sql_connection_string("FABRIC_DB_CONN"))
+
+def _connect():
+    from _sql_env import connect
+
+    return connect(_fabric_conn_str())
 
 
 def phase_preflight() -> Dict[str, Any]:
     try:
-        from _sql_env import sql_connection_string
-
-        sql_connection_string("FABRIC_DB_CONN")
+        _fabric_conn_str()
     except RuntimeError as exc:
         return {"ok": False, "error": str(exc)}
     conn = _connect()

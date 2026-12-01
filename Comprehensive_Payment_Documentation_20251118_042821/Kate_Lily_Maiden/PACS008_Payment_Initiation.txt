@@ -1,0 +1,113 @@
+
+================================================================================
+                    PACS.008 PAYMENT INITIATION MESSAGE
+================================================================================
+
+Message Type:       PACS.008.001.08 FIToFICstmrCdtTrf
+UETR:               54a4a53f-b45b-4212-a17a-9cec43b0fd34
+Transaction Ref:    PAY-20251118-8133
+Generated:          2025-11-18T04:28:21.071583
+
+================================================================================
+XML MESSAGE STRUCTURE
+================================================================================
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20251118-8133</MsgId>
+      <CreDtTm>2025-11-18T04:28:21.071587</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20251118-8133</InstrId>
+        <EndToEndId>PAY-20251118-8133</EndToEndId>
+        <TxId>PAY-20251118-8133</TxId>
+        <UETR>54a4a53f-b45b-4212-a17a-9cec43b0fd34</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">100000,00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>KoreNet Settlement Node</Nm>
+        <PstlAdr>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>KORENET-VAULT-001</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>INVESTNL</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Kate Lily Maiden</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>NL34INVE1045938133</IBAN>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Test Payment - Account Activation - KoreID: KORE-ENT-00C523F1-11CB</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+
+================================================================================
+MESSAGE SUMMARY
+================================================================================
+
+Message ID:             PAY-20251118-8133
+Creation DateTime:      2025-11-18T04:28:21.071596
+Number of Transactions: 1
+Settlement Method:      CLRG (Clearing)
+
+Debtor:                 KoreNet Settlement Node
+Debtor Agent:           KORENETVXXX
+Debtor Account:         KORENET-VAULT-001
+
+Creditor:               Kate Lily Maiden
+Creditor Agent:         INVESTNL
+Creditor Account:       1045938133
+Creditor IBAN:          NL34INVE1045938133
+
+Amount:                 EUR 100000,00
+Settlement Date:        2025-11-18
+Charge Bearer:          SLEV (Service Level)
+
+Remittance Info:        Test Payment - Account Activation
+                        KoreID: KORE-ENT-00C523F1-11CB
+
+================================================================================
+COMPLIANCE STATUS
+================================================================================
+
+ISO 20022 Version:      PACS.008.001.08
+Schema Validation:      ✓ Valid
+UETR Present:           ✓ Yes
+Mandatory Fields:       ✓ Complete
+Optional Fields:        ✓ Included
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+UETR: 54a4a53f-b45b-4212-a17a-9cec43b0fd34
+Generated: 2025-11-18T04:28:21.071602
+================================================================================

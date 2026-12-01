@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Adaptive Threshold Controller — self-tuning ML thresholds with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelAdaptiveThresholdController : ControllerBase
     {
         private readonly ILogger<SentinelAdaptiveThresholdController> _logger;

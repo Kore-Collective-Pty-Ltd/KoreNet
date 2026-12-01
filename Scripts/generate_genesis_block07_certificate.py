@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Genesis Block 07 — sovereign ceremony certificate.
 
 Renders a single-page certificate PDF summarising the canonical Block 07
@@ -92,7 +97,7 @@ BURN = {
     "destination": "0x000000000000000000000000000000000000dEaD",
     "m1_contract": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
     "block_hash": "0xb65c2bd421001d0e5f0914e8ca3007e6015fb97d898d13f767a7d0cfd5f01301",
-    "receipt": "0x1 (SUCCESS)",
+    "receipt": "0x1 (NOT_EVIDENCED)",
 }
 
 

@@ -389,6 +389,59 @@ namespace KoreReconcile.Core.Models
         public DuplicateProofStatement? DuplicateProofStatement { get; set; }
         public EvidenceSummary? EvidenceSummary { get; set; }
         public ContactInstructions? ContactInstructions { get; set; }
+
+        /// <summary>
+        /// W7 canonical settlement-truth projection for the transaction this
+        /// payload concerns. Populated by producers that can resolve the
+        /// payment-truth store (KoreReconcile.Services gRPC + EscalationWorker);
+        /// null when unresolved — consumers must treat absent truth as
+        /// UNVERIFIED, never as settlement confirmation.
+        /// </summary>
+        [JsonPropertyName("settlementTruth")]
+        public SettlementTruthSection? SettlementTruth { get; set; }
+    }
+
+    /// <summary>
+    /// Canonical settlement-evidence projection embedded in escalation
+    /// instruction payloads. Plain-DTO mirror of the Common.Fabric truth
+    /// report (KoreReconcile.Core does not reference Common.Fabric); populated
+    /// by the producing service. Evidence classes follow the canonical ladder:
+    /// TRANSPORT_ACK &lt; RAIL_SETTLEMENT &lt; DESTINATION_POSTING &lt;
+    /// BENEFICIARY_CREDIT &lt; END_TO_END. Debit/credit "OBSERVED" statements
+    /// elsewhere in the payload are reconciliation-pipeline observations —
+    /// this block states what the canonical evidence store actually holds.
+    /// </summary>
+    public class SettlementTruthSection
+    {
+        [JsonPropertyName("canonicalEvidenceClass")]
+        public string CanonicalEvidenceClass { get; set; } = "PENDING_EVIDENCE";
+
+        [JsonPropertyName("recordedEvidenceClasses")]
+        public List<string> RecordedEvidenceClasses { get; set; } = new();
+
+        [JsonPropertyName("transportAckVerified")]
+        public bool TransportAckVerified { get; set; }
+
+        [JsonPropertyName("railSettlementVerified")]
+        public bool RailSettlementVerified { get; set; }
+
+        [JsonPropertyName("destinationPostingVerified")]
+        public bool DestinationPostingVerified { get; set; }
+
+        [JsonPropertyName("beneficiaryCreditVerified")]
+        public bool BeneficiaryCreditVerified { get; set; }
+
+        [JsonPropertyName("endToEndVerified")]
+        public bool EndToEndVerified { get; set; }
+
+        [JsonPropertyName("partialOutcome")]
+        public bool PartialOutcome { get; set; }
+
+        [JsonPropertyName("settlementTruthStoreAvailable")]
+        public bool SettlementTruthStoreAvailable { get; set; }
+
+        [JsonPropertyName("settlementTruthNote")]
+        public string? SettlementTruthNote { get; set; }
     }
 
     public class TransactionDetailsSection

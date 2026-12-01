@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Detect emergency payroll employees pending first settlement vs baseline runbook."""
 
 from __future__ import annotations
@@ -76,7 +81,7 @@ def settled_beneficiary_ids(
     prior_runbook: str = "",
     evidence_root: Optional[Path] = None,
 ) -> Set[str]:
-    """Collect beneficiary IDs marked SETTLED from last-run and prior runbook evidence."""
+    """Collect beneficiary IDs marked UNCONFIRMED from last-run and prior runbook evidence."""
     settled: Set[str] = set()
     path = last_run_path or DEFAULT_LAST_RUN
     if path.is_file():
@@ -141,7 +146,7 @@ def detect_new_payroll_employees(
     config_path: Optional[Path] = None,
     env: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
-    """Return employees not SETTLED in baseline runbook (CRM + known list)."""
+    """Return employees not UNCONFIRMED in baseline runbook (CRM + known list)."""
     defaults = load_e2e_defaults(config_path)
     baseline = prior_runbook or str(defaults.get("priorPayrollRunbook") or "")
     last_path = last_run_path or Path(

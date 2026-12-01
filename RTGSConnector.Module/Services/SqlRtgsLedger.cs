@@ -91,17 +91,9 @@ public sealed class SqlRtgsLedger : IRtgsLedger
         await using var c = KoreDb.CreateResolved(_connectionString);
         await c.OpenAsync();
         const string sql = @"
-            MERGE rtgs_settlement AS t
-            USING (SELECT @uetr AS uetr, @rail AS rail, @amount AS amount, @currency AS currency,
-                          @state AS state, @ref AS rail_reference, @payload AS payload,
-                          @created AS created_at, @updated AS updated_at) AS s
-            ON t.uetr = s.uetr
-            WHEN MATCHED THEN UPDATE SET
-                rail = s.rail, amount = s.amount, currency = s.currency, state = s.state,
-                rail_reference = s.rail_reference, payload = s.payload, updated_at = s.updated_at
-            WHEN NOT MATCHED THEN INSERT
+            INSERT INTO rtgs_settlement
                 (uetr, rail, amount, currency, state, rail_reference, payload, created_at, updated_at)
-                VALUES (s.uetr, s.rail, s.amount, s.currency, s.state, s.rail_reference, s.payload, s.created_at, s.updated_at);";
+                VALUES (@uetr, @rail, @amount, @currency, @state, @ref, @payload, @created, @updated);";
         await using var cmd = c.Command(KoreDb.Sql(sql, null, null));
         cmd.AddParam("uetr", r.Uetr);
         cmd.AddParam("rail", r.Rail.ToString());

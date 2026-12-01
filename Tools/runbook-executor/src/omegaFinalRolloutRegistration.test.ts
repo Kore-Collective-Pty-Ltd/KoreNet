@@ -2,9 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+  WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
 } from './omegaFinalRolloutRunbook';
 
 describe('OmegaFinal rollout registration', () => {
@@ -13,7 +16,7 @@ describe('OmegaFinal rollout registration', () => {
   test('packages the Bob contract and authenticated readiness client', () => {
     const dockerfile = fs.readFileSync(path.join(__dirname, '..', 'Dockerfile'), 'utf8');
     expect(dockerfile).toMatch(/install -y --no-install-recommends[^\n]*\bcurl\b/);
-    expect(dockerfile).toMatch(/^COPY config\/runbooks\/[^\n]*config\/runbooks\/RB-MCP-BOB-ROLLOUT-001\.yaml[^\n]*\.\/config\/runbooks\//m);
+    expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml');
     expect(fs.existsSync(path.join(__dirname, '..', '..', '..', 'config', 'runbooks', 'RB-MCP-BOB-ROLLOUT-001.yaml'))).toBe(true);
   });
 
@@ -38,6 +41,21 @@ describe('OmegaFinal rollout registration', () => {
       'config/runbooks/RB-MCP-GITHUB-ROLLOUT-001.yaml',
       'MCP_GITHUB_ROLLOUT_RUNBOOK_ID',
     ],
+    [
+      WISE_PORTAL_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml',
+      'WISE_PORTAL_ROLLOUT_RUNBOOK_ID',
+    ],
+    [
+      KORENET_API_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-KORENET-API-ROLLOUT-001.yaml',
+      'KORENET_API_ROLLOUT_RUNBOOK_ID',
+    ],
+    [
+      KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
+      'config/runbooks/RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001.yaml',
+      'KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID',
+    ],
   ])('registers and dispatches %s', (_runbookId, specPath, marker) => {
     expect(index).toContain(`runbookId: ${marker}`);
     expect(index).toContain(`specPath: '${specPath}'`);
@@ -53,6 +71,9 @@ describe('OmegaFinal rollout registration', () => {
       'MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID',
       'MCP_BOB_ROLLOUT_RUNBOOK_ID',
       'MCP_GITHUB_ROLLOUT_RUNBOOK_ID',
+      'WISE_PORTAL_ROLLOUT_RUNBOOK_ID',
+      'KORENET_API_ROLLOUT_RUNBOOK_ID',
+      'KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID',
     ]) {
       const registration = index.slice(index.indexOf(`runbookId: ${marker}`));
       expect(registration.slice(0, 1_800)).toContain('eligibleOnlyAfterArming: true');

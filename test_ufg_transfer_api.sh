@@ -5,7 +5,7 @@ echo "Testing UFG Gateway Transfer API..."
 echo ""
 
 # Generate JWT token
-JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET="${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
 HEADER_B64=$(echo -n '{"alg":"HS256","typ":"JWT"}' | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')
 PAYLOAD_B64=$(echo -n "{\"sub\":\"system-transfer\",\"roles\":\"transfers.write,korevault.write\",\"iss\":\"korenet.cloud\",\"aud\":\"api.korenet.cloud\",\"exp\":$(($(date +%s)+3600)),\"iat\":$(date +%s)}" | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')
 SIGNATURE=$(echo -n "${HEADER_B64}.${PAYLOAD_B64}" | openssl dgst -sha256 -hmac "$JWT_SECRET" -binary | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')

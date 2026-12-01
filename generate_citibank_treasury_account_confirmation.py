@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank Treasury Account Confirmation Generator
 Official branded and stamped account confirmation with:
@@ -186,7 +189,7 @@ def generate_uv_authentication():
             "Sentinel Ops Console",
             "KRPT Sovereign Trigger Bus"
         ],
-        "uv_verification": "VERIFIED",
+        "uv_verification": "UNVERIFIED",
         "uv_integrity_hash": hashlib.sha256(f"UV-{timestamp.isoformat()}-CITIBANK-TREASURY".encode()).hexdigest()
     }
     
@@ -218,7 +221,7 @@ def generate_lick_authentication():
         "lick_signature": lick_signature,
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "lick_payload_hash": hashlib.sha256(lick_payload_str.encode()).hexdigest(),
         "sentinel_trace_id": str(uuid.uuid4()),
         "krpt_route": "KRPTRT.CITI.TREASURY.CONFIRMATION",

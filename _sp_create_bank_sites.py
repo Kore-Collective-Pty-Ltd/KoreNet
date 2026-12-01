@@ -47,7 +47,7 @@ EXTRA_BANKS = [
     {"key": "abn-amro",        "name": "ABN AMRO Bank NV",             "display": "ABN AMRO",        "swift": "ABNANL2A", "region": "EMEA", "currency": "EUR"},
     {"key": "investec",        "name": "Investec Bank Limited",        "display": "Investec",        "swift": "IVESZAJJ", "region": "ZA",   "currency": "ZAR"},
     {"key": "bidvest",         "name": "Bidvest Bank Limited",         "display": "Bidvest",         "swift": "BIDBZAJJ", "region": "ZA",   "currency": "ZAR"},
-    {"key": "ithala",          "name": "Ithala Bank",                  "display": "Ithala",          "swift": "ITHAZAJJ", "region": "ZA",   "currency": "ZAR"},
+    {"key": "ithala",          "name": "Ithala Bank",                  "display": "Ithala",          "swift": "ITHLZAJJ", "region": "ZA",   "currency": "ZAR"},
     {"key": "citibank",        "name": "Citibank NA New York",         "display": "Citibank",        "swift": "CITIUS33", "region": "US",   "currency": "USD"},
     {"key": "deutsche",        "name": "Deutsche Bank AG",             "display": "Deutsche Bank",   "swift": "DEUTDEDB", "region": "EMEA", "currency": "EUR"},
     {"key": "hsbc",            "name": "HSBC Bank plc",                "display": "HSBC",            "swift": "MIDLGB22", "region": "EMEA", "currency": "GBP"},
@@ -59,7 +59,7 @@ EXTRA_BANKS = [
     {"key": "hamilton-reserve","name": "Hamilton Reserve Bank",        "display": "Hamilton Reserve","swift": "HAMRKN22", "region": "US",   "currency": "USD"},
     {"key": "bni",             "name": "Bank Negara Indonesia",        "display": "BNI",             "swift": "BNINIDJA", "region": "APAC", "currency": "IDR"},
     {"key": "bank-of-china-hk","name": "Bank of China Hong Kong",      "display": "BOCHK",           "swift": "BKCHHKHH", "region": "APAC", "currency": "HKD"},
-    {"key": "african-bank",    "name": "African Bank Limited",         "display": "African Bank",    "swift": "AFRIZA21", "region": "ZA",   "currency": "ZAR"},
+    {"key": "african-bank",    "name": "African Bank Limited",         "display": "African Bank",    "swift": "AFRCZAJJ", "region": "ZA",   "currency": "ZAR"},
     {"key": "capitec-business","name": "Capitec Business",             "display": "Capitec Business","swift": "CABLZAJJ", "region": "ZA",   "currency": "ZAR"},
     {"key": "kore-collective",  "name": "Kore Collective Pty Ltd",     "display": "KoreNet",         "swift": "KOREZAJJ", "region": "ZA",   "currency": "ZAR"},
 ]

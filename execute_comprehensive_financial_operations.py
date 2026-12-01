@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute comprehensive financial operations within KoreNet system:
 - Cancel Real Sunnex payments
@@ -123,7 +124,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ Real Sunnex payments cancelled successfully")
             self.results["real_sunnex_cancellation"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": cancel_data["kore_id"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -191,7 +192,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 10000000,
                 "currency": "USD",
@@ -234,7 +235,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ Real Sunnex escrow executed successfully")
             self.results["real_sunnex_escrow"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 100000000,
                 "currency": "USD",
@@ -277,7 +278,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ BOC to Bank of China CBDC transfer executed successfully")
             self.results["boc_bank_china_transfer"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 100000000,
                 "currency": "USD",
@@ -313,7 +314,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ BOC to mstar CBDC bridge created successfully")
             self.results["boc_mstar_bridge"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "bridge_id": result["bridge_id"],
                 "kore_id": bridge_data["kore_id"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -348,7 +349,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ 1M GBP payment to Zaheer Sheikh executed successfully")
             self.results["wise_gbp_payment"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 1000000,
                 "currency": "GBP",
@@ -391,7 +392,7 @@ class ComprehensiveFinancialOperations:
                 "✅ 500K USD payment to Infinite Power Systems executed successfully"
             )
             self.results["infinite_power_systems_payment"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 500000,
                 "currency": "USD",
@@ -431,7 +432,7 @@ class ComprehensiveFinancialOperations:
         if result:
             logger.info("✅ Master vault sync completed successfully")
             self.results["master_vault_sync"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "sync_id": result["sync_id"],
                 "kore_id": sync_data["kore_id"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -455,7 +456,7 @@ class ComprehensiveFinancialOperations:
             ),
             "total_amount_processed": 211500000,  # 10M + 100M + 100M + 0.5M USD + 1M GBP
             "operations": self.results,
-            "compliance_status": "FULLY_COMPLIANT",
+            "compliance_status": "UNVERIFIED",
             "quantum_security": "NIST-PQC-L5",
             "settlement_type": "T+0_IMMEDIATE",
         }

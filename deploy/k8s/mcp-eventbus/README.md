@@ -26,11 +26,9 @@ fails closed if Workload Identity cannot publish to
 `apim.error-relay.preflight` event with `diagnosticOnly: true`; it performs no
 payment, settlement, or ledger action.
 
-The EventBus deployment receives `AZURE_TENANT_ID` from Workload Identity. The
-executor requests the scope `api://korenet-fleet/.default`, which resolves to the
-`korenet-fleet` app registration (`df2d2a45-9a91-46f1-aafc-278624be936c`). Entra
-v2 tokens carry `aud` = the app client ID, not the identifier URI, so
-`ENTRA_JWT_AUDIENCE` must be the app ID `df2d2a45-9a91-46f1-aafc-278624be936c`.
+The EventBus deployment receives `AZURE_TENANT_ID` from Workload Identity and
+sets `ENTRA_JWT_AUDIENCE=api://korenet-fleet`. The executor requests the scope
+`api://korenet-fleet/.default`.
 
 ## Quick verification
 

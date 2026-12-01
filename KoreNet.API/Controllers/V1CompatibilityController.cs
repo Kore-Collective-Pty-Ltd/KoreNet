@@ -50,7 +50,6 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("escrow/postpaymentreport")]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(Models.PostPaymentReportResult), 200)]
         [ProducesResponseType(400)]
         public async Task<IActionResult> GeneratePostPaymentReportV1(
@@ -160,7 +159,7 @@ namespace KoreNet.API.Controllers
         [SkipProductionOperationalGuard]
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => _operationalGuard.Metrics("V1Compatibility");
+        public async Task<IActionResult> Metrics(CancellationToken cancellationToken) => await _operationalGuard.MetricsAsync("V1Compatibility", cancellationToken);
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -205,8 +204,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -258,7 +257,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/admin/treasury/link-account
         /// </summary>
         [HttpPost("admin/treasury/link-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> LinkAccountToTreasury([FromBody] TreasuryLinkAccountRequest request)
         {
             try
@@ -285,8 +283,8 @@ namespace KoreNet.API.Controllers
                     realTimeSettlement = request.RealTimeSettlement,
                     status = "ACTIVE",
                     linkedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "V1Admin",
                     timestamp
                 });
@@ -302,7 +300,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/admin/vault/{vaultId}/pair-account
         /// </summary>
         [HttpPost("admin/vault/{vaultId}/pair-account")]
-        [AllowAnonymous]
         public async Task<IActionResult> PairAccountWithVault(string vaultId, [FromBody] VaultPairAccountRequest request)
         {
             try
@@ -331,8 +328,8 @@ namespace KoreNet.API.Controllers
                     productionMode = request.ProductionMode,
                     status = "PAIRED",
                     pairedAt = timestamp.ToString("O"),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     service = "V1Admin",
                     timestamp
                 });

@@ -1,0 +1,466 @@
+{
+  "results": [
+    {
+      "member": "abn-amro",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.054Z'}, 'isError': True}"
+    },
+    {
+      "member": "barclays",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.082Z'}, 'isError': True}"
+    },
+    {
+      "member": "jpmorgan",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.086Z'}, 'isError': True}"
+    },
+    {
+      "member": "metrobank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.114Z'}, 'isError': True}"
+    },
+    {
+      "member": "modhumoti",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.129Z'}, 'isError': True}"
+    },
+    {
+      "member": "rbc",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.147Z'}, 'isError': True}"
+    },
+    {
+      "member": "emirates-islamic",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.151Z'}, 'isError': True}"
+    },
+    {
+      "member": "ubs",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.176Z'}, 'isError': True}"
+    },
+    {
+      "member": "standardbank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.193Z'}, 'isError': True}"
+    },
+    {
+      "member": "bangladesh-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.213Z'}, 'isError': True}"
+    },
+    {
+      "member": "dev-bank-maldives",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.217Z'}, 'isError': True}"
+    },
+    {
+      "member": "bank-of-ceylon-london",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.222Z'}, 'isError': True}"
+    },
+    {
+      "member": "global-bank-commerce",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.227Z'}, 'isError': True}"
+    },
+    {
+      "member": "idbi",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.231Z'}, 'isError': True}"
+    },
+    {
+      "member": "absa",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.234Z'}, 'isError': True}"
+    },
+    {
+      "member": "african-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.254Z'}, 'isError': True}"
+    },
+    {
+      "member": "bidvest",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.269Z'}, 'isError': True}"
+    },
+    {
+      "member": "capitec",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.284Z'}, 'isError': True}"
+    },
+    {
+      "member": "discovery",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.299Z'}, 'isError': True}"
+    },
+    {
+      "member": "fnb",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.314Z'}, 'isError': True}"
+    },
+    {
+      "member": "grindrod",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.318Z'}, 'isError': True}"
+    },
+    {
+      "member": "investec",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.321Z'}, 'isError': True}"
+    },
+    {
+      "member": "ithala",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.345Z'}, 'isError': True}"
+    },
+    {
+      "member": "mercantile",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.361Z'}, 'isError': True}"
+    },
+    {
+      "member": "nedbank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.376Z'}, 'isError': True}"
+    },
+    {
+      "member": "postbank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.379Z'}, 'isError': True}"
+    },
+    {
+      "member": "rmb",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.382Z'}, 'isError': True}"
+    },
+    {
+      "member": "sarb",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.408Z'}, 'isError': True}"
+    },
+    {
+      "member": "sasfin",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.412Z'}, 'isError': True}"
+    },
+    {
+      "member": "tymebank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.416Z'}, 'isError': True}"
+    },
+    {
+      "member": "ubank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.438Z'}, 'isError': True}"
+    },
+    {
+      "member": "zerobank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.441Z'}, 'isError': True}"
+    },
+    {
+      "member": "hsbc",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.470Z'}, 'isError': True}"
+    },
+    {
+      "member": "hsbc-uk",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.486Z'}, 'isError': True}"
+    },
+    {
+      "member": "citibank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.489Z'}, 'isError': True}"
+    },
+    {
+      "member": "bank-of-america",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.502Z'}, 'isError': True}"
+    },
+    {
+      "member": "bny-mellon",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.505Z'}, 'isError': True}"
+    },
+    {
+      "member": "truist",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.533Z'}, 'isError': True}"
+    },
+    {
+      "member": "us-bancorp",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.549Z'}, 'isError': True}"
+    },
+    {
+      "member": "wells-fargo",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.553Z'}, 'isError': True}"
+    },
+    {
+      "member": "hamilton-reserve",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.581Z'}, 'isError': True}"
+    },
+    {
+      "member": "deutsche-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.597Z'}, 'isError': True}"
+    },
+    {
+      "member": "deutsche-bank-deutdeff",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.612Z'}, 'isError': True}"
+    },
+    {
+      "member": "ing",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.615Z'}, 'isError': True}"
+    },
+    {
+      "member": "lgt",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.628Z'}, 'isError': True}"
+    },
+    {
+      "member": "lloyds-uk",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.631Z'}, 'isError': True}"
+    },
+    {
+      "member": "rabobank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.644Z'}, 'isError': True}"
+    },
+    {
+      "member": "zurich-cantonal-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.660Z'}, 'isError': True}"
+    },
+    {
+      "member": "bni",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.663Z'}, 'isError': True}"
+    },
+    {
+      "member": "bochk",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.666Z'}, 'isError': True}"
+    },
+    {
+      "member": "macquarie",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.668Z'}, 'isError': True}"
+    },
+    {
+      "member": "smbc",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.690Z'}, 'isError': True}"
+    },
+    {
+      "member": "ecb",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.693Z'}, 'isError': True}"
+    },
+    {
+      "member": "boj",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.696Z'}, 'isError': True}"
+    },
+    {
+      "member": "deutsche-bundesbank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.721Z'}, 'isError': True}"
+    },
+    {
+      "member": "central-bank-eswatini",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.736Z'}, 'isError': True}"
+    },
+    {
+      "member": "standard-bank-eswatini",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.751Z'}, 'isError': True}"
+    },
+    {
+      "member": "bank-of-uganda",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.754Z'}, 'isError': True}"
+    },
+    {
+      "member": "stanbic-uganda",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.782Z'}, 'isError': True}"
+    },
+    {
+      "member": "absa-uganda",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.798Z'}, 'isError': True}"
+    },
+    {
+      "member": "de-nederlandse-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.801Z'}, 'isError': True}"
+    },
+    {
+      "member": "clearbank-europe",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.828Z'}, 'isError': True}"
+    },
+    {
+      "member": "revolut",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.844Z'}, 'isError': True}"
+    },
+    {
+      "member": "federal-reserve",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.846Z'}, 'isError': True}"
+    },
+    {
+      "member": "goldman-sachs",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.875Z'}, 'isError': True}"
+    },
+    {
+      "member": "morgan-stanley",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.880Z'}, 'isError': True}"
+    },
+    {
+      "member": "state-street",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.885Z'}, 'isError': True}"
+    },
+    {
+      "member": "pnc",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.908Z'}, 'isError': True}"
+    },
+    {
+      "member": "capital-one",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.927Z'}, 'isError': True}"
+    },
+    {
+      "member": "charles-schwab",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.954Z'}, 'isError': True}"
+    },
+    {
+      "member": "td-bank",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.957Z'}, 'isError': True}"
+    },
+    {
+      "member": "emirates-nbd",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.984Z'}, 'isError': True}"
+    },
+    {
+      "member": "adcb",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:27.987Z'}, 'isError': True}"
+    },
+    {
+      "member": "first-abu-dhabi",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:28.016Z'}, 'isError': True}"
+    },
+    {
+      "member": "sohar-international",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:28.031Z'}, 'isError': True}"
+    },
+    {
+      "member": "central-bank-uae",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:28.046Z'}, 'isError': True}"
+    },
+    {
+      "member": "central-bank-oman",
+      "http": 200,
+      "ok": false,
+      "resp": "{'error': 'both bankNodeId and peerBankNodeId must be USETTL members', 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:28.062Z'}, 'isError': True}"
+    }
+  ]
+}

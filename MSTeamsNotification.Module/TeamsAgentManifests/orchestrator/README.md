@@ -1,6 +1,6 @@
 ﻿# Orchestrator  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90014.0.0
+**Version**: 90.0.0
 **Bot ID / App ID**: `da6cb234-2328-4d83-9a63-c2ac82417cb3`
 **Folder**: `orchestrator`
 **Generated from**: `infra/agent-registry/agents.yaml`

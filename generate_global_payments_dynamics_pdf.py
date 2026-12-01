@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W20-RESIDUAL truthNote: statistics-table Status column asserted fund-movement
+# states (RELEASED / POSTED / AUTOPOSTED) unconditionally — relabelled UNVERIFIED.
 """
 Generate comprehensive PDF documentation for Global Payments Dynamics Case Orchestration.
 Uses Kore Collective letterhead formatting with proper branding.
@@ -115,7 +120,7 @@ def create_global_payments_dynamics_pdf(results: dict, output_path: str):
         ['Completion:', comp_ts[:19] if comp_ts != 'N/A' else 'N/A'],
         ['Operator:', results.get('operator', 'N/A')],
         ['Operator Role:', results.get('operator_role', 'N/A')],
-        ['Overall Status:', 'COMPLETED - ALL CASES CLOSED'],
+        ['Overall Status:', 'NOT_EVIDENCED - ALL CASES CLOSED'],
     ]
     
     summary_table = Table(summary_data, colWidths=[1.8*inch, 5.2*inch])
@@ -140,9 +145,9 @@ def create_global_payments_dynamics_pdf(results: dict, output_path: str):
         ['Metric', 'Count', 'Status'],
         ['Global Payments Processed', f"{results.get('global_payments_processed', 0):,}", 'COMPLETED'],
         ['Dynamics Cases Created', f"{results.get('dynamics_cases_created', 0):,}", 'COMPLETED'],
-        ['Treasury Releases', f"{results.get('treasury_releases', 0):,}", 'RELEASED'],
-        ['Beneficiary Postings', f"{results.get('beneficiary_postings', 0):,}", 'POSTED'],
-        ['Customer Account Posts', f"{results.get('customer_account_posts', 0):,}", 'AUTOPOSTED'],
+        ['Treasury Releases', f"{results.get('treasury_releases', 0):,}", 'UNVERIFIED'],
+        ['Beneficiary Postings', f"{results.get('beneficiary_postings', 0):,}", 'UNVERIFIED'],
+        ['Customer Account Posts', f"{results.get('customer_account_posts', 0):,}", 'UNVERIFIED'],
         ['Flags Closed', f"{results.get('flags_closed', 0):,}", 'CLOSED'],
     ]
     
@@ -195,7 +200,7 @@ def create_global_payments_dynamics_pdf(results: dict, output_path: str):
     
     for currency, amount in sorted(amounts_by_currency.items(), key=lambda x: -x[1]):
         if amount > 0:
-            currency_data.append([currency, f"{amount:,.2f}", 'RELEASED'])
+            currency_data.append([currency, f"{amount:,.2f}", 'RELEASE_UNCONFIRMED'])
     
     if len(currency_data) > 1:
         currency_table = Table(currency_data, colWidths=[1.5*inch, 3.5*inch, 2*inch])

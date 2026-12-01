@@ -27,8 +27,10 @@ data:
     server=1
     listen=1
     
-    rpcuser=bryanadmin
-    rpcpassword=S!exy123!@#
+    # W26: RPC credentials are NOT stored in this ConfigMap. rpcuser /
+    # rpcpassword are injected via container args from the
+    # `bitcoin-node-rpc-credentials` Secret (KOREBTC_RPC_USER /
+    # KOREBTC_RPC_PASSWORD env vars). Do not re-add literals here.
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
     rpcport=8332
@@ -64,6 +66,10 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   name: bitcoin-core
   namespace: blockchain
   labels:
@@ -90,6 +96,8 @@ spec:
         - "-printtoconsole"
         - "-debug=bench"
         - "-debug=net"
+        - "-rpcuser=$(KOREBTC_RPC_USER)"
+        - "-rpcpassword=$(KOREBTC_RPC_PASSWORD)"
         env:
         - name: BITCOIN_NETWORK
           value: "mainnet"
@@ -97,6 +105,16 @@ spec:
           value: "supersonic"
         - name: MULTICHAIN_FAST_SYNC
           value: "enabled"
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_USER
+              name: bitcoin-node-rpc-credentials
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_PASSWORD
+              name: bitcoin-node-rpc-credentials
         ports:
         - containerPort: 8332
           name: rpc
@@ -119,10 +137,9 @@ spec:
         livenessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -rpcuser=bryanadmin
-            - -rpcpassword=S!exy123!@#
-            - getblockchaininfo
+            - /bin/sh
+            - -ec
+            - 'bitcoin-cli -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD" getblockchaininfo'
           initialDelaySeconds: 600
           periodSeconds: 120
           timeoutSeconds: 60
@@ -130,10 +147,9 @@ spec:
         readinessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -rpcuser=bryanadmin
-            - -rpcpassword=S!exy123!@#
-            - getblockchaininfo
+            - /bin/sh
+            - -ec
+            - 'bitcoin-cli -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD" getblockchaininfo'
           initialDelaySeconds: 600
           periodSeconds: 120
           timeoutSeconds: 60

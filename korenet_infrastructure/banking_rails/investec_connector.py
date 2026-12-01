@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Investec Bank Connector — South Africa / UK / Channel Islands
 
@@ -238,20 +243,33 @@ class InvestecConnector(BankingRailConnector):
         _proxies = self._resolve_egress_proxy()
         try:
             import requests
-
-            resp = requests.post(
-                url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
-            )
+        except Exception:
+            requests = None  # nothing sent yet — urllib fallback below is safe
+        if requests is not None:
             try:
-                body = resp.json()
-            except Exception:
-                body = {"raw": resp.text}
-            return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
-        except Exception as _req_exc:
-            logger.warning(
-                "HTTP request via requests failed, falling through to urllib: %s",
-                _req_exc,
-            )
+                resp = requests.post(
+                    url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
+                )
+                try:
+                    body = resp.json()
+                except Exception:
+                    body = {"raw": resp.text}
+                return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
+            except Exception as _req_exc:
+                # W12-BANKING-RAILS: ambiguous transport failure — the bank may
+                # have received the payment. Re-POSTing via urllib would
+                # double-dispatch; report indeterminate instead.
+                logger.warning(
+                    "HTTP POST %s transport failure (%s) — NOT re-posting via "
+                    "urllib (double-dispatch guard)",
+                    url,
+                    _req_exc,
+                )
+                return {
+                    "status_code": 0,
+                    "ok": False,
+                    "body": {"error": f"{type(_req_exc).__name__}: {_req_exc}"},
+                }
         try:
             import urllib.request
 
@@ -321,10 +339,11 @@ class InvestecConnector(BankingRailConnector):
             },
             timeout=10,
             basic_auth=(self._client_id, self._client_secret),
-            # The token endpoint rejects the x-api-key header outright
-            # (verified live 2026-10-10: Basic-only returns 200; any
-            # x-api-key header value returns 401/403 by egress).
-            include_api_key=False,
+            # Investec issues a token for Basic-only requests, but that
+            # token carries no API-key entitlement and 401s on every
+            # /za/* call. x-api-key is required HERE (per Investec docs)
+            # to bind the token to the entitled account set.
+            include_api_key=True,
         )
         if not result["ok"]:
             raise ConnectionError(
@@ -358,6 +377,7 @@ class InvestecConnector(BankingRailConnector):
             self._authenticate()
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             _eb_publish(
                 "banking-rail-events",
                 {
@@ -375,7 +395,7 @@ class InvestecConnector(BankingRailConnector):
             require_live_oauth_or_raise("Investec", exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:

@@ -96,14 +96,14 @@ spec:
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: fnb-agent-node-secrets
-                  key: sqlConnectionString
+                  name: korenet-secrets
+                  key: KORENET_SQL_ODBC_CONNECTION_STRING
                   optional: true
             - name: KORENET_SQL_READ_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: fnb-agent-node-secrets
-                  key: sqlReadConnectionString
+                  name: korenet-secrets
+                  key: KORENET_SQL_READ_CONNECTION_STRING
                   optional: true
           volumeMounts:
             - name: tmp

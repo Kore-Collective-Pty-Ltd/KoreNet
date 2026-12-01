@@ -1,6 +1,6 @@
 runbookId: RB-EXECUTOR-PNR-DNS-REPAIR-001
 title: Executor PNR Absolute DNS Repair
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EXECUTOR-PNR-DNS-REPAIR-001"
 contract:
@@ -10,6 +10,8 @@ contract:
   approvalEnvelopeRequired: true
   executionIntentRequired: true
   dryRunByDefault: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   context: akskoreneet
   namespace: korenet-copilot

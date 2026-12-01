@@ -82,10 +82,13 @@ NORMAL (SRI 0–30)  ──►  ELEVATED (SRI 31–55)  ──►  HIGH (SRI 56�
 ### Transition Requirements
 
 Every mode change must:
-1. Be cryptographically signed
+1. Be cryptographically signed *(mandatory: signed directive — the signature IS
+   the gate; role: authorized director; resume automation: never)*
 2. Be fully auditable
 3. Produce an evidence packet
-4. Notify: ops, treasury, compliance, security
+4. Notify: ops, treasury, compliance, security *(automated: the controller emits
+   the notification as part of the signed transition evidence packet — no
+   separate manual notification step required)*
 
 ---
 

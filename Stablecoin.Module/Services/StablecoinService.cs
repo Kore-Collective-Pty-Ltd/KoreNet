@@ -51,23 +51,94 @@ public class StablecoinModuleService : IStablecoinService
         return new HealthCheckResult(healthy, version, DateTime.UtcNow, new[] { "USDC", "USDT", "DAI", "KUSD" }, activeWallets);
     }
 
+    // ----------------- Real backing-store reads -----------------
+    // All stablecoin metadata/history/reserve reads go through the configured
+    // STABLECOIN_API_ENDPOINT (same backing store as balances/transfers).
+    // When the endpoint is not configured the service fails closed — no
+    // hardcoded token lists, supplies, reserves or histories are returned.
+
+    private string RequireStablecoinEndpoint()
+        => Environment.GetEnvironmentVariable("STABLECOIN_API_ENDPOINT")
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: STABLECOIN_API_ENDPOINT must be configured for real stablecoin data queries.");
+
+    private async Task<System.Text.Json.JsonElement> GetApiJsonAsync(string path)
+    {
+        var endpoint = RequireStablecoinEndpoint();
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var response = await client.GetAsync($"{endpoint}{path}");
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Stablecoin API GET {path} failed HTTP {(int)response.StatusCode}: {body}");
+        }
+        var json = await response.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        return doc.RootElement.Clone();
+    }
+
+    private static string? GetString(System.Text.Json.JsonElement el, string name)
+        => el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p) && p.ValueKind == System.Text.Json.JsonValueKind.String
+            ? p.GetString() : null;
+
+    private static decimal GetDecimal(System.Text.Json.JsonElement el, string name, decimal fallback = 0m)
+        => el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p)
+            && (p.ValueKind == System.Text.Json.JsonValueKind.Number ? p.TryGetDecimal(out var d) : p.ValueKind == System.Text.Json.JsonValueKind.String && decimal.TryParse(p.GetString(), out d))
+            ? d : fallback;
+
+    private static bool GetBool(System.Text.Json.JsonElement el, string name, bool fallback = false)
+        => el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p) && p.ValueKind == System.Text.Json.JsonValueKind.True
+            ? true : el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p2) && p2.ValueKind == System.Text.Json.JsonValueKind.False
+            ? false : fallback;
+
+    private static DateTime GetDateTime(System.Text.Json.JsonElement el, string name)
+        => el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p) && p.TryGetDateTime(out var dt) ? dt : DateTime.UtcNow;
+
+    private static IEnumerable<string> GetStringArray(System.Text.Json.JsonElement el, string name)
+    {
+        if (el.ValueKind == System.Text.Json.JsonValueKind.Object && el.TryGetProperty(name, out var p) && p.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var item in p.EnumerateArray())
+            {
+                if (item.ValueKind == System.Text.Json.JsonValueKind.String && item.GetString() is { } s) yield return s;
+            }
+        }
+    }
+
+    private static StablecoinInfo ParseStablecoinInfo(System.Text.Json.JsonElement el)
+        => new(
+            GetString(el, "symbol") ?? "",
+            GetString(el, "name") ?? "",
+            GetString(el, "issuer") ?? "",
+            GetString(el, "backingType") ?? "",
+            GetStringArray(el, "supportedChains").ToArray(),
+            GetDecimal(el, "totalSupply"),
+            GetDecimal(el, "marketCap"),
+            GetString(el, "contractAddress") ?? "",
+            GetBool(el, "isRegulated"));
+
     // Stablecoin Information
     public async Task<StablecoinInfo> GetStablecoinInfoAsync(string symbol)
     {
+        var root = await GetApiJsonAsync($"/api/v1/stablecoins/{Uri.EscapeDataString(symbol)}");
         await _auditTrail.LogAsync("Stablecoin.GetInfo", new { symbol });
-        return new StablecoinInfo(symbol, symbol == "USDC" ? "USD Coin" : "Stablecoin", "Circle", "Fiat-backed", new[] { "Ethereum", "Polygon", "BSC" }, 50000000000m, 50000000000m, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", true);
+        return ParseStablecoinInfo(root);
     }
 
-    public Task<IEnumerable<StablecoinInfo>> ListSupportedStablecoinsAsync()
+    public async Task<IEnumerable<StablecoinInfo>> ListSupportedStablecoinsAsync()
     {
-        var stablecoins = new List<StablecoinInfo>
+        var root = await GetApiJsonAsync("/api/v1/stablecoins");
+        var list = new List<StablecoinInfo>();
+        if (root.ValueKind == System.Text.Json.JsonValueKind.Array)
         {
-            new("USDC", "USD Coin", "Circle", "Fiat-backed", new[] { "Ethereum", "Polygon", "BSC" }, 50000000000m, 50000000000m, "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", true),
-            new("USDT", "Tether USD", "Tether", "Fiat-backed", new[] { "Ethereum", "Tron", "BSC" }, 80000000000m, 80000000000m, "0xdac17f958d2ee523a2206206994597c13d831ec7", true),
-            new("DAI", "Dai Stablecoin", "MakerDAO", "Crypto-backed", new[] { "Ethereum", "Polygon" }, 5000000000m, 5000000000m, "0x6b175474e89094c44da98b954eedeac495271d0f", false),
-            new("KUSD", "Kore USD", "Kore Collective", "Fiat-backed", new[] { "KoreChain", "Ethereum" }, 1000000000m, 1000000000m, "kore1...", true)
-        };
-        return Task.FromResult<IEnumerable<StablecoinInfo>>(stablecoins);
+            foreach (var el in root.EnumerateArray()) list.Add(ParseStablecoinInfo(el));
+        }
+        else if (root.ValueKind == System.Text.Json.JsonValueKind.Object
+                 && root.TryGetProperty("stablecoins", out var arr) && arr.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var el in arr.EnumerateArray()) list.Add(ParseStablecoinInfo(el));
+        }
+        await _auditTrail.LogAsync("Stablecoin.ListSupported", new { count = list.Count });
+        return list;
     }
 
     // Balance Operations
@@ -341,14 +412,33 @@ public class StablecoinModuleService : IStablecoinService
         return new BurnResult(true, txId, request.Amount, null);
     }
 
-    public Task<IEnumerable<MintBurnRecord>> GetMintBurnHistoryAsync(string symbol, DateTime? from = null, DateTime? to = null)
+    public async Task<IEnumerable<MintBurnRecord>> GetMintBurnHistoryAsync(string symbol, DateTime? from = null, DateTime? to = null)
     {
-        var records = new List<MintBurnRecord>
+        var query = $"/api/v1/mintburn?symbol={Uri.EscapeDataString(symbol)}"
+            + (from.HasValue ? $"&from={from.Value:O}" : "")
+            + (to.HasValue ? $"&to={to.Value:O}" : "");
+        var root = await GetApiJsonAsync(query);
+        var records = new List<MintBurnRecord>();
+        var arr = root.ValueKind == System.Text.Json.JsonValueKind.Array ? root
+            : root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("records", out var r) && r.ValueKind == System.Text.Json.JsonValueKind.Array ? r
+            : (System.Text.Json.JsonElement?)null;
+        if (arr.HasValue)
         {
-            new("MINT-001", "mint", symbol, 1000000m, "0xminter...", "Ethereum", DateTime.UtcNow.AddDays(-1), "REF-001"),
-            new("BURN-001", "burn", symbol, 500000m, "0xburner...", "Ethereum", DateTime.UtcNow.AddDays(-2), "REF-002")
-        };
-        return Task.FromResult<IEnumerable<MintBurnRecord>>(records);
+            foreach (var el in arr.Value.EnumerateArray())
+            {
+                records.Add(new MintBurnRecord(
+                    GetString(el, "txId") ?? GetString(el, "id") ?? "",
+                    (GetString(el, "type") ?? "").ToLowerInvariant(),
+                    GetString(el, "symbol") ?? symbol,
+                    GetDecimal(el, "amount"),
+                    GetString(el, "address") ?? "",
+                    GetString(el, "chain") ?? "",
+                    GetDateTime(el, "timestamp"),
+                    GetString(el, "reference") ?? ""));
+            }
+        }
+        await _auditTrail.LogAsync("Stablecoin.GetMintBurnHistory", new { symbol, count = records.Count });
+        return records;
     }
 
     // Cross-Chain Operations
@@ -420,22 +510,66 @@ public class StablecoinModuleService : IStablecoinService
             root.TryGetProperty("completedAt", out var ca) && ca.TryGetDateTime(out var cad) ? cad : (DateTime?)null);
     }
 
-    public Task<IEnumerable<BridgeInfo>> GetSupportedBridgesAsync(string symbol)
+    public async Task<IEnumerable<BridgeInfo>> GetSupportedBridgesAsync(string symbol)
     {
-        var bridges = new List<BridgeInfo>
+        var root = await GetApiJsonAsync($"/api/v1/bridges?symbol={Uri.EscapeDataString(symbol)}");
+        var bridges = new List<BridgeInfo>();
+        var arr = root.ValueKind == System.Text.Json.JsonValueKind.Array ? root
+            : root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("bridges", out var b) && b.ValueKind == System.Text.Json.JsonValueKind.Array ? b
+            : (System.Text.Json.JsonElement?)null;
+        if (arr.HasValue)
         {
-            new("bridge-eth-polygon", "Ethereum-Polygon Bridge", "Ethereum", "Polygon", 10m, 1000000m, 0.001m, TimeSpan.FromMinutes(15)),
-            new("bridge-eth-bsc", "Ethereum-BSC Bridge", "Ethereum", "BSC", 10m, 500000m, 0.002m, TimeSpan.FromMinutes(20))
-        };
-        return Task.FromResult<IEnumerable<BridgeInfo>>(bridges);
+            foreach (var el in arr.Value.EnumerateArray())
+            {
+                var min = GetDecimal(el, "minAmount");
+                var max = GetDecimal(el, "maxAmount");
+                var fee = GetDecimal(el, "fee");
+                var minutes = GetDecimal(el, "estimatedMinutes", 15m);
+                bridges.Add(new BridgeInfo(
+                    GetString(el, "bridgeId") ?? "",
+                    GetString(el, "name") ?? "",
+                    GetString(el, "sourceChain") ?? "",
+                    GetString(el, "destinationChain") ?? "",
+                    min, max, fee, TimeSpan.FromMinutes((double)minutes)));
+            }
+        }
+        await _auditTrail.LogAsync("Stablecoin.GetSupportedBridges", new { symbol, count = bridges.Count });
+        return bridges;
     }
 
     // Swap Operations
     public async Task<SwapQuote> GetSwapQuoteAsync(SwapQuoteRequest request)
     {
-        var quoteId = $"QUOTE-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+        // Real quote from the stablecoin/swap backend — no fabricated rate.
+        var endpoint = RequireStablecoinEndpoint();
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var response = await client.PostAsJsonAsync($"{endpoint}/api/v1/swap/quote", new
+        {
+            fromSymbol = request.FromSymbol,
+            toSymbol = request.ToSymbol,
+            amount = request.Amount,
+            chain = request.Chain,
+            timestamp = DateTime.UtcNow
+        });
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Swap quote API error {(int)response.StatusCode}: {body}");
+        }
+        var json = await response.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
         await _auditTrail.LogAsync("Stablecoin.GetSwapQuote", new { request.FromSymbol, request.ToSymbol, request.Amount });
-        return new SwapQuote(quoteId, request.FromSymbol, request.ToSymbol, request.Amount, request.Amount * 0.9999m, 0.9999m, request.Amount * 0.0001m, 0.001m, DateTime.UtcNow.AddMinutes(5));
+        return new SwapQuote(
+            GetString(root, "quoteId") ?? throw new InvalidOperationException("Swap quote API response missing quoteId"),
+            GetString(root, "fromSymbol") ?? request.FromSymbol,
+            GetString(root, "toSymbol") ?? request.ToSymbol,
+            GetDecimal(root, "fromAmount", request.Amount),
+            GetDecimal(root, "toAmount"),
+            GetDecimal(root, "rate"),
+            GetDecimal(root, "fee"),
+            GetDecimal(root, "slippage"),
+            GetDateTime(root, "expiresAt"));
     }
 
     public async Task<SwapResult> ExecuteSwapAsync(SwapRequest request)
@@ -474,62 +608,148 @@ public class StablecoinModuleService : IStablecoinService
         return new SwapResult(true, txId, fromAmount, toAmount, actualRate, fee, null);
     }
 
-    public Task<IEnumerable<SwapInfo>> GetSwapHistoryAsync(string walletId, int limit = 50)
+    public async Task<IEnumerable<SwapInfo>> GetSwapHistoryAsync(string walletId, int limit = 50)
     {
-        var records = new List<SwapInfo>
+        var root = await GetApiJsonAsync($"/api/v1/wallets/{Uri.EscapeDataString(walletId)}/swaps?limit={limit}");
+        var records = new List<SwapInfo>();
+        var arr = root.ValueKind == System.Text.Json.JsonValueKind.Array ? root
+            : root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("swaps", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.Array ? s
+            : (System.Text.Json.JsonElement?)null;
+        if (arr.HasValue)
         {
-            new("SWAP-001", "USDC", "USDT", 1000m, 999.9m, 0.9999m, 0.1m, DateTime.UtcNow.AddDays(-1)),
-            new("SWAP-002", "USDT", "DAI", 500m, 499.95m, 0.9999m, 0.05m, DateTime.UtcNow.AddDays(-2))
-        };
-        return Task.FromResult<IEnumerable<SwapInfo>>(records);
+            foreach (var el in arr.Value.EnumerateArray())
+            {
+                records.Add(new SwapInfo(
+                    GetString(el, "txId") ?? "",
+                    GetString(el, "fromSymbol") ?? "",
+                    GetString(el, "toSymbol") ?? "",
+                    GetDecimal(el, "fromAmount"),
+                    GetDecimal(el, "toAmount"),
+                    GetDecimal(el, "rate"),
+                    GetDecimal(el, "fee"),
+                    GetDateTime(el, "timestamp")));
+            }
+        }
+        await _auditTrail.LogAsync("Stablecoin.GetSwapHistory", new { walletId, count = records.Count });
+        return records;
     }
 
     // Compliance & Reserves
-    public Task<ReserveInfo> GetReserveInfoAsync(string symbol)
+    public async Task<ReserveInfo> GetReserveInfoAsync(string symbol)
     {
-        var assets = new List<ReserveAsset>
+        var root = await GetApiJsonAsync($"/api/v1/reserves/{Uri.EscapeDataString(symbol)}");
+        var assets = new List<ReserveAsset>();
+        var arr = root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("assets", out var a) && a.ValueKind == System.Text.Json.JsonValueKind.Array ? a
+            : (System.Text.Json.JsonElement?)null;
+        if (arr.HasValue)
         {
-            new("US Treasury Bills", 40000000000m, 80m, "BlackRock"),
-            new("Cash Deposits", 10000000000m, 20m, "JPMorgan Chase")
-        };
-        return Task.FromResult(new ReserveInfo(symbol, 50000000000m, 50000000000m, 1.0m, assets, DateTime.UtcNow));
+            foreach (var el in arr.Value.EnumerateArray())
+            {
+                assets.Add(new ReserveAsset(
+                    GetString(el, "assetType") ?? "",
+                    GetDecimal(el, "amount"),
+                    GetDecimal(el, "percentage"),
+                    GetString(el, "custodian") ?? ""));
+            }
+        }
+        await _auditTrail.LogAsync("Stablecoin.GetReserveInfo", new { symbol });
+        return new ReserveInfo(
+            GetString(root, "symbol") ?? symbol,
+            GetDecimal(root, "totalSupply"),
+            GetDecimal(root, "totalReserves"),
+            GetDecimal(root, "reserveRatio"),
+            assets,
+            GetDateTime(root, "lastUpdated"));
     }
 
-    public Task<AttestationReport> GetLatestAttestationAsync(string symbol)
+    public async Task<AttestationReport> GetLatestAttestationAsync(string symbol)
     {
-        // PRODUCTION ENFORCEMENT: Attestation reports must come from real attestation service
         var attestationEndpoint = Environment.GetEnvironmentVariable("ATTESTATION_SERVICE_ENDPOINT");
-        if (string.IsNullOrEmpty(attestationEndpoint))
+        if (string.IsNullOrWhiteSpace(attestationEndpoint))
         {
-            return Task.FromResult(new AttestationReport(symbol, "Pending", DateTime.UtcNow, 0m, 0m, "Pending", ""));
+            // Honest: no attestation service configured — report Pending rather
+            // than fabricating an auditor/reserve figure.
+            return new AttestationReport(symbol, "Pending", DateTime.UtcNow, 0m, 0m, "Pending", "");
         }
-        
-        // Real attestation requires actual service integration
-        throw new InvalidOperationException($"Real attestation service integration required for {symbol}. Configure ATTESTATION_SERVICE_ENDPOINT and implement actual API call.");
+
+        var client = _httpClientFactory.CreateClient("StablecoinBlockchain");
+        var response = await client.GetAsync($"{attestationEndpoint}/api/v1/attestations/{Uri.EscapeDataString(symbol)}/latest");
+        if (!response.IsSuccessStatusCode)
+        {
+            var body = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Attestation service returned HTTP {(int)response.StatusCode}: {body}");
+        }
+        var json = await response.Content.ReadAsStringAsync();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        await _auditTrail.LogAsync("Stablecoin.GetLatestAttestation", new { symbol });
+        return new AttestationReport(
+            GetString(root, "symbol") ?? symbol,
+            GetString(root, "auditor") ?? "",
+            GetDateTime(root, "date"),
+            GetDecimal(root, "totalSupply"),
+            GetDecimal(root, "totalReserves"),
+            GetString(root, "status") ?? "",
+            GetString(root, "reportUrl") ?? "");
     }
 
     public async Task<ComplianceStatus> CheckComplianceAsync(string walletId, string symbol)
     {
-        await _auditTrail.LogAsync("Stablecoin.CheckCompliance", new { walletId, symbol });
-        return new ComplianceStatus(walletId, symbol, true, new List<string>(), DateTime.UtcNow);
+        var root = await GetApiJsonAsync($"/api/v1/compliance/{Uri.EscapeDataString(walletId)}/{Uri.EscapeDataString(symbol)}");
+        var issues = new List<string>();
+        if (root.ValueKind == System.Text.Json.JsonValueKind.Object && root.TryGetProperty("issues", out var iss) && iss.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var i in iss.EnumerateArray())
+            {
+                if (i.ValueKind == System.Text.Json.JsonValueKind.String && i.GetString() is { } s) issues.Add(s);
+            }
+        }
+        var checkedAt = GetDateTime(root, "checkedAt");
+        var compliant = GetBool(root, "isCompliant", issues.Count == 0);
+        await _auditTrail.LogAsync("Stablecoin.CheckCompliance", new { walletId, symbol, compliant });
+        return new ComplianceStatus(walletId, symbol, compliant, issues, checkedAt);
     }
 
     // Price & Market Data
-    public Task<PriceInfo> GetPriceAsync(string symbol, string quoteCurrency = "USD")
+    public async Task<PriceInfo> GetPriceAsync(string symbol, string quoteCurrency = "USD")
     {
-        return Task.FromResult(new PriceInfo(symbol, quoteCurrency, 1.0m, 0.0001m, 0.01m, DateTime.UtcNow));
+        var root = await GetApiJsonAsync($"/api/v1/prices/{Uri.EscapeDataString(symbol)}?quote={Uri.EscapeDataString(quoteCurrency)}");
+        await _auditTrail.LogAsync("Stablecoin.GetPrice", new { symbol, quoteCurrency });
+        return new PriceInfo(
+            GetString(root, "symbol") ?? symbol,
+            GetString(root, "quoteCurrency") ?? quoteCurrency,
+            GetDecimal(root, "price"),
+            GetDecimal(root, "change24h"),
+            GetDecimal(root, "changePercent24h"),
+            GetDateTime(root, "timestamp"));
     }
 
-    public Task<MarketData> GetMarketDataAsync(string symbol)
+    public async Task<MarketData> GetMarketDataAsync(string symbol)
     {
-        return Task.FromResult(new MarketData(symbol, 1.0m, 50000000000m, 24000000000m, 50000000000m, 50000000000m, 1));
+        var root = await GetApiJsonAsync($"/api/v1/market/{Uri.EscapeDataString(symbol)}");
+        await _auditTrail.LogAsync("Stablecoin.GetMarketData", new { symbol });
+        return new MarketData(
+            GetString(root, "symbol") ?? symbol,
+            GetDecimal(root, "price"),
+            GetDecimal(root, "marketCap"),
+            GetDecimal(root, "volume24h"),
+            GetDecimal(root, "circulatingSupply"),
+            GetDecimal(root, "totalSupply"),
+            (int)GetDecimal(root, "rank"));
     }
 
     // Fee Estimation
-    public Task<FeeEstimate> EstimateFeeAsync(FeeEstimateRequest request)
+    public async Task<FeeEstimate> EstimateFeeAsync(FeeEstimateRequest request)
     {
-        var networkFee = 0.001m;
-        var serviceFee = request.Amount * 0.0001m;
-        return Task.FromResult(new FeeEstimate(request.Symbol, request.Chain, networkFee, serviceFee, networkFee + serviceFee, request.Symbol));
+        var root = await GetApiJsonAsync(
+            $"/api/v1/fees/estimate?symbol={Uri.EscapeDataString(request.Symbol)}&chain={Uri.EscapeDataString(request.Chain)}&amount={request.Amount}&type={Uri.EscapeDataString(request.TransactionType)}");
+        await _auditTrail.LogAsync("Stablecoin.EstimateFee", new { request.Symbol, request.Chain, request.Amount });
+        return new FeeEstimate(
+            GetString(root, "symbol") ?? request.Symbol,
+            GetString(root, "chain") ?? request.Chain,
+            GetDecimal(root, "networkFee"),
+            GetDecimal(root, "serviceFee"),
+            GetDecimal(root, "totalFee"),
+            GetString(root, "feeCurrency") ?? request.Symbol);
     }
 }

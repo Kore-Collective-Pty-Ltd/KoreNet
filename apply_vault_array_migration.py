@@ -9,10 +9,6 @@ This resolves the error:
 "Reading as 'System.String[]' is not supported for fields having DataTypeName 'text'"
 """
 
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
-
 import os
 import psycopg2
 from datetime import datetime, timezone

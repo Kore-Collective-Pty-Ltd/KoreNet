@@ -211,42 +211,123 @@ def main() -> int:
         print(json.dumps(result, indent=1))
         return 0
 
-    import requests
+    # W7-SCRIPTS-SWEEP: durable per-leg claim before each SAMOS dispatch.
+    # Leg identity is the stable koreId; volatile uetr/correlationId/
+    # legId-timestamp are excluded from the instruction hash so a rerun is
+    # an idempotent replay, not a second settlement.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import requests  # noqa: E402 - deferred like the original
+    from payment_idempotency import PaymentGuard, record_script_decision
+
+    guard = PaymentGuard()
     token = jwt()
     leg_results = []
+    indeterminate_hit = False
     for leg in legs:
         lp = build_payload(leg)
-        resp = requests.post(f"{API_BASE}{ALLOC['endpoint']}", json=lp,
-                             headers={"Content-Type": "application/json",
-                                      "Authorization": f"Bearer {token}",
-                                      "X-Runbook-Id": RUNBOOK_ID}, timeout=120)
+        leg_pid = f"{RUNBOOK_ID}:TAIL-LEG:{leg['koreId']}"
+        leg_instruction = {
+            k: v for k, v in lp.items()
+            if k not in ("uetr", "correlationId", "reference")
+        }
+        try:
+            claim = guard.claim(leg_pid, leg_instruction, channel="samos-submit")
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            leg_results.append({
+                "legId": leg["legId"], "koreId": leg["koreId"],
+                "uetr": leg["uetr"], "amount": leg["amount"],
+                "status": "REJECTED",
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            })
+            break
+        if claim.status == "duplicate":
+            leg_results.append({
+                "legId": leg["legId"], "koreId": leg["koreId"],
+                "uetr": leg["uetr"], "amount": leg["amount"],
+                "status": "DISPATCHED", "dedupeSkipped": True,
+                "note": "identical leg already dispatched and acknowledged — "
+                        "not resubmitted",
+            })
+            continue
+        if claim.status == "indeterminate":
+            leg_results.append({
+                "legId": leg["legId"], "koreId": leg["koreId"],
+                "uetr": leg["uetr"], "amount": leg["amount"],
+                "status": "INDETERMINATE",
+                "error": "prior attempt outcome unknown — reconcile, never "
+                         "auto-resubmit",
+            })
+            indeterminate_hit = True
+            break
+        try:
+            resp = requests.post(f"{API_BASE}{ALLOC['endpoint']}", json=lp,
+                                 headers={"Content-Type": "application/json",
+                                          "Authorization": f"Bearer {token}",
+                                          "X-Runbook-Id": RUNBOOK_ID}, timeout=120)
+        except Exception:
+            guard.finish(leg_pid, leg_instruction, "indeterminate",
+                         detail="transport exception — outcome unknown")
+            leg_results.append({
+                "legId": leg["legId"], "koreId": leg["koreId"],
+                "uetr": leg["uetr"], "amount": leg["amount"],
+                "status": "INDETERMINATE",
+                "error": "transport exception — outcome unknown",
+            })
+            indeterminate_hit = True
+            break
         try:
             body = resp.json()
         except Exception:
             body = {"raw": resp.text[:800]}
+        ok_status = str(body.get("status", "")).upper() in (
+            "ACCEPTED", "DISPATCHED", "SETTLED", "FINAL_SETTLED", "COMPLETED", "SUCCESS")
+        leg_dispatched = bool(resp.ok and (body.get("success") or ok_status))
+        guard.finish(
+            leg_pid, leg_instruction,
+            "acknowledged" if leg_dispatched
+            else "rejected" if 400 <= resp.status_code < 500 else "indeterminate",
+            detail=f"HTTP {resp.status_code}",
+        )
         leg_result = {"legId": leg["legId"], "koreId": leg["koreId"],
                       "uetr": leg["uetr"], "amount": leg["amount"],
                       "railResponse": {"statusCode": resp.status_code, "body": body}}
-        ok_status = str(body.get("status", "")).upper() in (
-            "ACCEPTED", "DISPATCHED", "SETTLED", "FINAL_SETTLED", "COMPLETED", "SUCCESS")
-        if resp.ok and (body.get("success") or ok_status):
+        if leg_dispatched:
             leg_result["status"] = "DISPATCHED"
             leg_result["paymentId"] = body.get("paymentId")
             leg_result["bankAck"] = body.get("bankAck")
             leg_result["sarbReference"] = body.get("sarbReference")
         else:
-            leg_result["status"] = "REJECTED"
+            leg_result["status"] = ("INDETERMINATE"
+                                    if not (400 <= resp.status_code < 500)
+                                    else "REJECTED")
         leg_results.append(leg_result)
         if leg_result["status"] != "DISPATCHED":
+            indeterminate_hit = leg_result["status"] == "INDETERMINATE"
             break  # fail-closed: do not dispatch further legs after a rejection
 
     result["legs"] = leg_results
-    result["railResponse"] = leg_results[-1]["railResponse"]
+    result["railResponse"] = leg_results[-1].get("railResponse")
     result["uetr"] = [l["uetr"] for l in legs]
     result["bankLegId"] = [l["legId"] for l in legs]
-    result["status"] = ("DISPATCHED" if all(l["status"] == "DISPATCHED" for l in leg_results)
-                        else "PARTIAL" if any(l["status"] == "DISPATCHED" for l in leg_results)
-                        else "REJECTED")
+    if indeterminate_hit:
+        result["status"] = "INDETERMINATE"
+    else:
+        result["status"] = ("DISPATCHED" if all(l["status"] == "DISPATCHED" for l in leg_results)
+                            else "PARTIAL" if any(l["status"] == "DISPATCHED" for l in leg_results)
+                            else "REJECTED")
+    if result["status"] == "DISPATCHED":
+        record_script_decision(
+            scope=f"{RUNBOOK_ID}:ALLOC-193-TAIL",
+            decision="accept_for_purpose",
+            rule_id="SAMOS_RTGS_SUBMISSION",
+            evidence_ref=f"samos-tail:{corr}",
+            next_authorised_action=(
+                "verify SARB/SAMOS settlement confirmation for every leg "
+                "before treating the tail allocation as settled — dispatch "
+                "acks are transport evidence only"
+            ),
+            service=RUNBOOK_ID,
+        )
     result["completedAt"] = datetime.now(timezone.utc).isoformat()
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)

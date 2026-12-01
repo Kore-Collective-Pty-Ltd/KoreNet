@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class SpendabilityAssertionServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly ISpendabilityAssertionService _service;
@@ -22,11 +22,11 @@ public class SpendabilityAssertionServiceTests : IDisposable
 
     public SpendabilityAssertionServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Spendability_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -122,7 +122,7 @@ public class SpendabilityAssertionServiceTests : IDisposable
         result.Result.Should().Be(SpendabilityTestResult.FAILED);
         result.HasTriggeredViolation.Should().BeTrue();
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.SPENDABILITY_WITHHELD);
@@ -162,7 +162,7 @@ public class SpendabilityAssertionServiceTests : IDisposable
 
         await _service.ProcessPendingTestsAsync();
 
-        var updated = await _dbContext.SpendabilityTests.FindAsync(test.Id);
+        var updated = await _dbContext.LedgerFinalitySpendabilityTests.FindAsync(test.Id);
         updated!.Result.Should().Be(SpendabilityTestResult.TIMEOUT);
         updated.CompletedAt.Should().NotBeNull();
     }

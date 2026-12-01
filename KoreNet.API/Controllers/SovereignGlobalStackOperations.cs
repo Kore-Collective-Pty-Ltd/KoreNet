@@ -598,6 +598,8 @@ public partial class SovereignGlobalStackController
                 _logger,
                 kipBody,
                 IsSovereignOverrideActive(),
+                _pairingVerifier,
+                AllowKipSkipEnv(),
                 ct);
             return Ok(new
             {

@@ -18,9 +18,6 @@
 .PARAMETER DryRun
   Print steps only.
 #>
-
-# RETIRED (PostgreSQL): pre-consolidation ops tool. KoreNetProd (Azure SQL) is authoritative.
-throw "RETIRED: PostgreSQL-era tool - provenance only, cannot run."
 param(
     [string]$Context = "akskoreneet",
     [string]$TargetDatabase = "korenet",
@@ -72,13 +69,15 @@ if (-not $ado) { throw "Could not load $VaultName/$PgSecretName" }
 
 # Parse ADO connection string (no logging of password)
 $hostName = "korenetprog.postgres.database.azure.com"
-$user = "bryanadmin"
+$user = $env:KORENET_PG_USER
 $pass = ""
 foreach ($pair in $ado.Split(";")) {
     if ($pair -match "^Host=(.+)$" -or $pair -match "^Server=(.+)$") { $hostName = $Matches[1].Trim() }
     if ($pair -match "^Username=(.+)$" -or $pair -match "^User ID=(.+)$") { $user = $Matches[1].Trim() }
     if ($pair -match "^Password=(.+)$") { $pass = $Matches[1].Trim() }
 }
+if (-not $pass) { throw "No Password= found in $VaultName/$PgSecretName" }
+if (-not $user) { throw "No Username= in connection string and KORENET_PG_USER env var unset (W26 — no hardcoded fallback)" }
 $env:PGPASSWORD = $pass
 $env:PGSSLMODE = "require"
 

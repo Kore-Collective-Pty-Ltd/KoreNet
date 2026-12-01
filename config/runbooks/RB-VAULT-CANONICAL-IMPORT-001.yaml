@@ -1,5 +1,5 @@
 runbookId: RB-VAULT-CANONICAL-IMPORT-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Canonical Vault Import and Zero-Balance Backfill
 risk: CRITICAL
@@ -11,7 +11,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
 requiredParameters: [executionIntentObject]
 optionalParameters: [execute]

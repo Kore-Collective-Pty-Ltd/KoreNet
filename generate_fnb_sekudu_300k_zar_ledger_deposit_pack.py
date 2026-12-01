@@ -113,7 +113,7 @@ def banner(title: str) -> str:
 
 def cert_txt(ids: Dict[str, str], ts: datetime, mode: str, merged: bool) -> str:
     if merged:
-        status = "INTERNAL POSTED - MERGED (KORENET)"
+        status = "INTERNAL NOT_POSTED - MERGED (KORENET)"
     else:
         status = "INTERNAL CERTIFIED ON FILE - PENDING BANK EVIDENCE"
     return f"""{banner('FNB - INTERNAL SYSTEM LEDGER DEPOSIT CERTIFICATE')}

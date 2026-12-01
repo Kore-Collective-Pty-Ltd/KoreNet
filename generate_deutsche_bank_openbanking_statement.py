@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deutsche Bank Open Banking Statement Generator
 Sending Account: DE89370400440532013000 (Kore Collective Treasury Account)
@@ -325,7 +328,7 @@ class DeutscheBankStatementGenerator:
             ["Consent Status", "VALID"],
             ["TPP (Third Party Provider)", "KoreNet Omega Ultra - Registered AISP"],
             ["TPP Registration", "FCA-AISP-KORENET-2024"],
-            ["LICK Authentication", "ALL 21 VARIANTS - VERIFIED"],
+            ["LICK Authentication", "ALL 21 VARIANTS - UNVERIFIED"],
             ["UV Authentication", "ALL 16 VARIANTS - ACTIVE"],
             ["Access Timestamp", self.issue_date.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["IP / Origin", "api.korenet.cloud (Authorized)"],
@@ -451,9 +454,9 @@ class DeutscheBankStatementGenerator:
         elements.append(Spacer(1, 0.15*inch))
         confirm = _wrap_rows([
             ["BANK CONFIRMATION", ""],
-            ["Debit Status", "CONFIRMED - FUNDS DEBITED FROM ACCOUNT"],
-            ["Settlement Status", "COMPLETED - T+0 SAME DAY VALUE"],
-            ["Posting Status", "POSTED TO GENERAL LEDGER"],
+            ["Debit Status", "UNCONFIRMED - FUNDS DEBITED FROM ACCOUNT"],
+            ["Settlement Status", "NOT_EVIDENCED - T+0 SAME DAY VALUE"],
+            ["Posting Status", "NOT_POSTED TO GENERAL LEDGER"],
             ["SWIFT GPI Status", "ACSC (Accepted Settlement Completed)"],
         ], [cg, cg])
         confirm[0] = [_w("BANK CONFIRMATION", cgh), _w("", cgh)]
@@ -603,7 +606,7 @@ class DeutscheBankStatementGenerator:
         cgh = self._cell_green_header
         summary = _wrap_rows([
             ["Category", "Count", "Status", "Coverage"],
-            ["LICK Variants", "21", "ALL VERIFIED", "100%"],
+            ["LICK Variants", "21", "ALL UNVERIFIED", "100%"],
             ["UV Variants", "16", "ALL ACTIVE", "100%"],
             ["Combined Auth Level", "37", "MAXIMUM", "100%"],
         ], [cg, cg, cg, cg])
@@ -615,14 +618,14 @@ class DeutscheBankStatementGenerator:
         elements.append(Paragraph("LICK VARIANT COVERAGE", s['SubSection']))
         lick_cats = _wrap_rows([
             ["Category", "Variants", "Status"],
-            ["Core Authentication", "STANDARD, ENHANCED", "VERIFIED"],
-            ["Sovereign Operations", "SOVEREIGN, SOVEREIGN_EMERGENCY", "VERIFIED"],
-            ["Celestial Tier", "CELESTIAL, OMEGA_CELESTIAL, OMEGA_CELESTIAL_SOVEREIGN_0", "VERIFIED"],
-            ["Quantum Tier", "QUANTUM, TRANSCENDENT", "VERIFIED"],
-            ["Omega Tier", "OMEGA, ULTRA, OMEGA_ULTRA_PRIME_INFINITY, OMEGA_OMEGA_PRIME", "VERIFIED"],
-            ["Visibility", "UV, OMNIVIEW, UNIVERSAL", "VERIFIED"],
-            ["Security", "ZERO_TRUST, MILITARY_SOVEREIGN, GRANDMASTER", "VERIFIED"],
-            ["Apex", "APEX_SOVEREIGN, PRIME_INFINITY_PLUS", "VERIFIED"],
+            ["Core Authentication", "STANDARD, ENHANCED", "UNVERIFIED"],
+            ["Sovereign Operations", "SOVEREIGN, SOVEREIGN_EMERGENCY", "UNVERIFIED"],
+            ["Celestial Tier", "CELESTIAL, OMEGA_CELESTIAL, OMEGA_CELESTIAL_SOVEREIGN_0", "UNVERIFIED"],
+            ["Quantum Tier", "QUANTUM, TRANSCENDENT", "UNVERIFIED"],
+            ["Omega Tier", "OMEGA, ULTRA, OMEGA_ULTRA_PRIME_INFINITY, OMEGA_OMEGA_PRIME", "UNVERIFIED"],
+            ["Visibility", "UV, OMNIVIEW, UNIVERSAL", "UNVERIFIED"],
+            ["Security", "ZERO_TRUST, MILITARY_SOVEREIGN, GRANDMASTER", "UNVERIFIED"],
+            ["Apex", "APEX_SOVEREIGN, PRIME_INFINITY_PLUS", "UNVERIFIED"],
         ], [cn, cn, cn])
         lick_cats[0] = [_w("Category", ch), _w("Variants", ch), _w("Status", ch)]
         t = Table(lick_cats, colWidths=[1.5*inch, 3.3*inch, 1.7*inch])
@@ -656,10 +659,10 @@ class DeutscheBankStatementGenerator:
         cgh = self._cell_green_header
         ver_data = _wrap_rows([
             ["Verification Check", "Result"],
-            ["PSD2 SCA Compliance", "COMPLIANT"],
-            ["Open Banking API Authentication", "VERIFIED (dbAPI v3.2)"],
-            ["Account Ownership Verification", "CONFIRMED - Kore Collective Pty Ltd"],
-            ["Transaction Integrity", "VERIFIED - SHA256 Hash Match"],
+            ["PSD2 SCA Compliance", "UNVERIFIED"],
+            ["Open Banking API Authentication", "UNVERIFIED (dbAPI v3.2)"],
+            ["Account Ownership Verification", "UNCONFIRMED - Kore Collective Pty Ltd"],
+            ["Transaction Integrity", "UNVERIFIED - SHA256 Hash Match"],
             ["Anti-Tampering", "SEALED"],
             ["Digital Signature", "VALID"],
         ], [cg, cg])
@@ -728,7 +731,7 @@ class DeutscheBankStatementGenerator:
             ["  Credits:  USD 0.00"],
             ["  Closing:  USD 500,000,000.00"],
             [""],
-            ["AUTHENTICATION: ALL LICK (21) + ALL UV (16) = 37 VARIANTS VERIFIED"],
+            ["AUTHENTICATION: ALL LICK (21) + ALL UV (16) = 37 VARIANTS UNVERIFIED"],
             ["STATUS: BANK-STAMPED | ISSUED | AUTHENTICATED"],
             ["=" * 70],
         ]

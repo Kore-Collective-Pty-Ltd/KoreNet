@@ -153,6 +153,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korepulse
   namespace: korepulse
   labels:
@@ -395,7 +398,7 @@ metadata:
   namespace: korepulse
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korepulse;Username=korepulse;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
@@ -438,3 +441,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korepulse-pdb
+  namespace: korepulse
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korepulse

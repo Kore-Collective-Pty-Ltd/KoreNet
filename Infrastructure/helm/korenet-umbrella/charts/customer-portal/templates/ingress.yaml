@@ -17,10 +17,10 @@ metadata:
       more_set_headers "X-XSS-Protection: 1; mode=block";
   {{- end }}
 spec:
-  {{- if .Values.ingress.className }}
+  {{- if (.Values.ingress | default dict).className }}
   ingressClassName: {{ .Values.ingress.className }}
   {{- end }}
-  {{- if .Values.ingress.tls }}
+  {{- if (.Values.ingress | default dict).tls }}
   tls:
     {{- range .Values.ingress.tls }}
     - hosts:
@@ -40,9 +40,9 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ .service | default (include "customer-portal.fullname" $) }}
+                name: {{ include "customer-portal.fullname" $ }}
                 port:
-                  number: {{ .port | default $.Values.service.port }}
+                  number: {{ $.Values.service.port }}
           {{- end }}
     {{- end }}
 {{- end }}

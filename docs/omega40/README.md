@@ -67,7 +67,7 @@ Omega 40 services consume existing KoreNet read surfaces only:
   payment-corridor performance and routing context.
 - KoreOracle price/FX/market feeds (LICK-anchored) for pricing, inventory and
   competitiveness.
-- PostgreSQL read-only (`sql-mcp`) for customer/transaction/partner context.
+- PostgreSQL read-only (`postgres-mcp`) for customer/transaction/partner context.
 - Fabric read views; EventBus for signal emission + error routing.
 None hold write access to payment, settlement, or ledger state.
 

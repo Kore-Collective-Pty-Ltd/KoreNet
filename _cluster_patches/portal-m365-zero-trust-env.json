@@ -1,0 +1,70 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AZURE_TENANT_ID",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-portal-auth",
+          "key": "AZURE_TENANT_ID"
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AZURE_CLIENT_ID",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-portal-auth",
+          "key": "AZURE_CLIENT_ID"
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AZURE_CLIENT_SECRET",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-portal-auth",
+          "key": "AZURE_CLIENT_SECRET"
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "KORENET_SERVICE_SECRET",
+      "valueFrom": {
+        "secretKeyRef": {
+          "name": "korenet-portal-auth",
+          "key": "KORENET_SERVICE_SECRET"
+        }
+      }
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "AUTH_REQUIRE_M365_DOMAIN",
+      "value": "korenet.cloud"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "KORENET_AUTH_COOKIE_SECURE",
+      "value": "true"
+    }
+  }
+]

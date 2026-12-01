@@ -1,0 +1,59 @@
+{
+  "country": "CD",
+  "total_in_index": 20,
+  "generated": 10,
+  "banks": {
+    "BCCGCDKS": {
+      "bank_name": "Banque Centrale Du Congo",
+      "swift": "BCCGCDKS",
+      "accounts": 3
+    },
+    "BCCGCDK2": {
+      "bank_name": "Banque Centrale Du Congo",
+      "swift": "BCCGCDK2",
+      "accounts": 3
+    },
+    "ABNGCDKI": {
+      "bank_name": "Access Bank Congo Dr",
+      "swift": "ABNGCDKI",
+      "accounts": 3
+    },
+    "AFCDCDKI": {
+      "bank_name": "Afriland First Bank Congo Democratique",
+      "swift": "AFCDCDKI",
+      "accounts": 3
+    },
+    "AFRICDKS": {
+      "bank_name": "Bank Of Africa-Rdc",
+      "swift": "AFRICDKS",
+      "accounts": 3
+    },
+    "BIACCDKI": {
+      "bank_name": "Banque Internationale Pour L Afrique Au Congo (Biac)",
+      "swift": "BIACCDKI",
+      "accounts": 3
+    },
+    "BGFICDKI": {
+      "bank_name": "Bgfibank Rdc",
+      "swift": "BGFICDKI",
+      "accounts": 3
+    },
+    "CITICDKX": {
+      "bank_name": "Citigroup Congo Sa",
+      "swift": "CITICDKX",
+      "accounts": 3
+    },
+    "CORUCD3L": {
+      "bank_name": "Crdb Bank Dr Congo",
+      "swift": "CORUCD3L",
+      "accounts": 3
+    },
+    "ECOCCDKI": {
+      "bank_name": "Ecobank Republique Democratique Du Congo Sa",
+      "swift": "ECOCCDKI",
+      "accounts": 3
+    }
+  },
+  "zip": "CD_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 90
+}

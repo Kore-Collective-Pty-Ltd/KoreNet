@@ -2,11 +2,10 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Fabric.Data;
 using KoreNet.JPM.LedgerOracle.Services;
-using KoreNet.JPM.LedgerOracle.Data;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -54,17 +53,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-var connectionString = builder.Configuration.GetConnectionString("LedgerDb")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "LedgerDb")
-    ?? throw new InvalidOperationException(
-        "ConnectionStrings:LedgerDb (or KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) must be set to Azure SQL Database (managed: *.database.windows.net).");
-if (!connectionString.Contains(".database.windows.net", StringComparison.OrdinalIgnoreCase))
-{
-    throw new InvalidOperationException(
-        "In-cluster/local database endpoints are forbidden; use Azure SQL Database (managed).");
-}
-builder.Services.AddDbContext<LedgerDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+// Ledger-oracle persistence — all data access via the shared Fabric data layer
+// (SQL Server). The module's private PostgreSQL LedgerDbContext and its four
+// entity types were migrated to schema "jpm_ledger" on FabricDbContext.
+builder.Services.AddFabricData(builder.Configuration);
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"]
     ?? builder.Configuration.GetConnectionString("Redis")

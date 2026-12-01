@@ -1,0 +1,134 @@
+{
+  "country": "CA",
+  "total_in_index": 480,
+  "generated": 25,
+  "banks": {
+    "CUCXCATT": {
+      "bank_name": "Central 1 Credit Union",
+      "swift": "CUCXCATT",
+      "accounts": 3
+    },
+    "LBGECAM1": {
+      "bank_name": "National Bank Financial Inc",
+      "swift": "LBGECAM1",
+      "accounts": 3
+    },
+    "WLWECA41": {
+      "bank_name": "National Bank Financial Inc",
+      "swift": "WLWECA41",
+      "accounts": 3
+    },
+    "JDMACA91": {
+      "bank_name": "National Bank Financial Inc",
+      "swift": "JDMACA91",
+      "accounts": 3
+    },
+    "TGCACAM1": {
+      "bank_name": "National Bank Trust Inc",
+      "swift": "TGCACAM1",
+      "accounts": 3
+    },
+    "ACMCCAT1": {
+      "bank_name": "A.C. Macpherson And Co. Inc.",
+      "swift": "ACMCCAT1",
+      "accounts": 3
+    },
+    "ACFXCAW1": {
+      "bank_name": "Accu-Rate Corporation",
+      "swift": "ACFXCAW1",
+      "accounts": 3
+    },
+    "ACKFCAT1": {
+      "bank_name": "Acker Finley Inc.",
+      "swift": "ACKFCAT1",
+      "accounts": 3
+    },
+    "ACCTCA61": {
+      "bank_name": "Acumen Capital Finance Partners Limited",
+      "swift": "ACCTCA61",
+      "accounts": 3
+    },
+    "AGOPCATT": {
+      "bank_name": "Aecon Group Inc.",
+      "swift": "AGOPCATT",
+      "accounts": 3
+    },
+    "AFTECA62": {
+      "bank_name": "Africhange Technologies Limited",
+      "swift": "AFTECA62",
+      "accounts": 3
+    },
+    "AIVVCATT": {
+      "bank_name": "Agf Investments Inc.",
+      "swift": "AIVVCATT",
+      "accounts": 3
+    },
+    "AGFECA81": {
+      "bank_name": "Agility Forex Ltd.",
+      "swift": "AGFECA81",
+      "accounts": 3
+    },
+    "ACNACA2M": {
+      "bank_name": "Air Canada",
+      "swift": "ACNACA2M",
+      "accounts": 3
+    },
+    "ACNACA2Q": {
+      "bank_name": "Air Canada",
+      "swift": "ACNACA2Q",
+      "accounts": 3
+    },
+    "ACMTCAMM": {
+      "bank_name": "Air Canada Pension Master Trust Fund",
+      "swift": "ACMTCAMM",
+      "accounts": 3
+    },
+    "AIMCCA61": {
+      "bank_name": "Alberta Investment Management Corporation",
+      "swift": "AIMCCA61",
+      "accounts": 3
+    },
+    "AIMCCA66": {
+      "bank_name": "Alberta Investment Management Corporation",
+      "swift": "AIMCCA66",
+      "accounts": 3
+    },
+    "XALBCA61": {
+      "bank_name": "Alberta Stock Exchange, The",
+      "swift": "XALBCA61",
+      "accounts": 3
+    },
+    "ATRFCA61": {
+      "bank_name": "Alberta Teachers Retirement Fund Board",
+      "swift": "ATRFCA61",
+      "accounts": 3
+    },
+    "ALPICAM1": {
+      "bank_name": "Alphafixe Capital",
+      "swift": "ALPICAM1",
+      "accounts": 3
+    },
+    "AIMYCAMM": {
+      "bank_name": "American Iron And Metal Company Inc.",
+      "swift": "AIMYCAMM",
+      "accounts": 3
+    },
+    "AMPFCA82": {
+      "bank_name": "Ampr Finance Ltd.",
+      "swift": "AMPFCA82",
+      "accounts": 3
+    },
+    "ASILCAT1": {
+      "bank_name": "Ascendantfx Capital Inc",
+      "swift": "ASILCAT1",
+      "accounts": 3
+    },
+    "ASILCATT": {
+      "bank_name": "Ascendantfx Capital Inc",
+      "swift": "ASILCATT",
+      "accounts": 3
+    }
+  },
+  "zip": "CA_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 225
+}

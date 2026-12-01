@@ -79,8 +79,18 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
     assert "runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID" in executor
     assert "Scripts', 'rb_ledgergraph_mssql_001.py" in executor
     assert "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-MSSQL-001" in executor
-    assert "COPY Scripts/rb_ledgergraph_mssql_001.py" in dockerfile
-    assert "COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml" in dockerfile
-    assert (
-        "COPY db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql" in dockerfile
+    assert "LEDGERGRAPH_POSTGRES" not in executor
+    assert "rb_ledgergraph_postgres_001.py" not in executor
+    # The executor stages its runtime payload through a curated manifest
+    # rather than per-file Dockerfile COPY layers.
+    manifest = (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
+        encoding="utf-8"
     )
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_ledgergraph_mssql_001.py",
+        "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml",
+        "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql",
+    ):
+        assert f"{asset}|{asset}" in manifest.splitlines()

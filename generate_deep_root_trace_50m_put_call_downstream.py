@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deep Root Trace Analysis – R50M ZAR Put Call Downstream
 Bond: PB_{timestamp}_ZAR_50000000 (Immediately Callable & Puttable Promissory Bond)
@@ -614,8 +617,8 @@ Connection Pool: 10 connections<br/>
 <br/>
 3. PutCallDistribution (3 rows inserted)<br/>
    - Row 1: FNB Balance Sheet | R{PUT_BANK_AMOUNT:,.2f} | SETTLED<br/>
-   - Row 2: {KC_NAME} | R{PUT_KC_AMOUNT:,.2f} | Acct {kc_acct} | SETTLED<br/>
-   - Row 3: {BENEFICIARY_NAME} | R{PUT_BEN_AMOUNT:,.2f} | Acct {ben_acct} | SETTLED<br/>
+   - Row 2: {KC_NAME} | R{PUT_KC_AMOUNT:,.2f} | Acct {kc_acct} | UNCONFIRMED<br/>
+   - Row 3: {BENEFICIARY_NAME} | R{PUT_BEN_AMOUNT:,.2f} | Acct {ben_acct} | UNCONFIRMED<br/>
 <br/>
 4. SettlementTransactionEntity (3 rows inserted)<br/>
    - Leg 1 Ref: {REF_BANK_BS}<br/>

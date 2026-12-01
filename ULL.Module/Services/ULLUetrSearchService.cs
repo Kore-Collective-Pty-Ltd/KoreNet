@@ -3,9 +3,8 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using System.Net.Http.Json;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
+using System.Net.Http.Json;
 
 namespace ULL.Module.Services;
 
@@ -57,7 +56,41 @@ public class ULLUetrSearchService : IULLUetrSearchService
         _korePayUetrSearch = korePayUetrSearch;
     }
 
-    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Returns the caller's correlation id when it is a safe token (<=128 chars of
+    /// [A-Za-z0-9-_.:]); otherwise mints a new one so every event still carries one.
+    /// </summary>
+    public static string NormalizeCorrelationId(string? candidate) =>
+        !string.IsNullOrWhiteSpace(candidate)
+        && candidate.Length <= 128
+        && candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':')
+            ? candidate
+            : Guid.NewGuid().ToString();
+
+    /// <summary>
+    /// SWIFT gpi UETR: an RFC 4122 UUID version 4 (variant 10xx). Accepts any
+    /// casing and dashed or undashed input, and returns the canonical lowercase
+    /// 8-4-4-4-12 form so receiving banks can look it up whichever way they send it.
+    /// </summary>
+    public static bool TryCanonicalizeUetr(string? candidate, out string canonical)
+    {
+        canonical = string.Empty;
+        if (string.IsNullOrWhiteSpace(candidate)
+            || !Guid.TryParseExact(candidate.Trim(), candidate.Trim().Length == 32 ? "N" : "D", out var guid))
+            return false;
+
+        var text = guid.ToString("D");
+        if (text[14] != '4' || text[19] is not ('8' or '9' or 'a' or 'b'))
+            return false;
+
+        canonical = text;
+        return true;
+    }
+
+    public Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+        => SearchByUetrAsync(uetr, null, cancellationToken);
+
+    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, string? correlationId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("ULL SearchByUetr: searching for UETR {Uetr}", uetr);
 
@@ -69,12 +102,12 @@ public class ULLUetrSearchService : IULLUetrSearchService
             SearchStatus = "Initiated",
             TransactionStoreQueried = true,
             GraphApiQueried = true,
-            CorrelationId = Guid.NewGuid().ToString(),
+            CorrelationId = NormalizeCorrelationId(correlationId),
             Source = "ULL"
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
+        // Query transaction store via Fabric (Azure PostgreSQL)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
@@ -87,13 +120,13 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
+                                FROM fabric.transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, "korenet_persistence");
+                                ";
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -301,7 +334,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId ORDER BY kore_id OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT TOP 1 uetr FROM fabric.transactions WHERE kore_id = @koreId ";
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
@@ -393,12 +426,12 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT
-                COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
-                COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
-                COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
+            cmd.CommandText = @"SELECT
+                ISNULL(SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END),0) as synced_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END),0) as pending_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END),0) as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+                FROM fabric.uetr_sync_ledger WHERE service_name = @svc";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -427,8 +460,8 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT current_state, ISNULL(SUM(CASE WHEN current_state <> 'SETTLED' THEN 1 ELSE 0 END),0) as pending
+                FROM fabric.uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -456,7 +489,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM fabric.rail_sync_ledger WHERE service_name = @svc";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
@@ -484,7 +517,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM fabric.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
             cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))

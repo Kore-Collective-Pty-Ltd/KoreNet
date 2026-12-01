@@ -28,33 +28,28 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            - name: ConnectionStrings__DefaultConnection
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__DefaultConnection
-            - name: ConnectionStrings__GenesisDb
+                  key: database-connection-string
+            - name: ConnectionStrings__SqlServerConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ConnectionStrings__GenesisDb
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__PostgresConnection
-            - name: Data__PostgresConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: Data__PostgresConnectionString
-            - name: Events__Redis__ConnectionString
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: ConnectionStrings__Redis
+                  key: sql-connection-string
+
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
+            - name: Omega__SqlServer
+              value: "korenet-sql-san-prod.database.windows.net"
+            - name: Omega__SqlDatabase
+              value: "KoreNetProd"
+            - name: Omega__SqlConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: aad-sql-connection-string
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -132,23 +127,27 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

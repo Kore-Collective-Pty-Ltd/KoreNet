@@ -50,7 +50,7 @@ def default_agent(slug: str, bot_id: str, display_name: str, accent: str) -> dic
         "credentials": {
             "lickHmacKeyRef": f"agents/{slug}/lick-hmac-key",
             "azureClientIdRef": f"agents/{slug}/azure-client-id",
-            "jwtAudience": "korenet-fleet",
+            "jwtAudience": "korenet-sovereign",
         },
         "channels": {
             "githubCopilot": slug not in STUB_DISPLAY or slug in STUB_DISPLAY,

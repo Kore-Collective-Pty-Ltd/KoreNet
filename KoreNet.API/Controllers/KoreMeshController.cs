@@ -333,7 +333,7 @@ namespace KoreNet.API.Controllers
                 visible = isVisible,
                 targetModule = request.TargetModule,
                 moduleStatus,
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
                 service = "KoreMesh",
                 timestamp = DateTime.UtcNow.ToString("O")
             });

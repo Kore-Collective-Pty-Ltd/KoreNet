@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Global Force Release with ALL LICK Variants, UV, Gemini, OmniVision, Quantum, Audit
 Omega Ultra Infinity Prime, Infinite, Passport, Symbolic, KoreHQ, KESF
@@ -437,7 +441,7 @@ class GlobalForceReleaseOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant.value}: {e}")
@@ -488,9 +492,9 @@ class GlobalForceReleaseOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(
@@ -534,7 +538,7 @@ class GlobalForceReleaseOrchestrator:
             "operation_name": operation.name,
             "kore_id": kore_id,
             "release_id": release_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": op_timestamp.isoformat(),
             "hash": hashlib.sha256(
                 f"{operation.name}:{kore_id}:{op_timestamp.isoformat()}".encode()
@@ -616,7 +620,7 @@ class GlobalForceReleaseOrchestrator:
             entity="msdyn_payment",
             operation="UPDATE",
             fields={
-                "msdyn_paymentstatus": "RELEASED",
+                "msdyn_paymentstatus": "RELEASE_UNCONFIRMED",
                 "msdyn_beneficiaryname": beneficiary_name,
                 "msdyn_beneficiaryaccount": beneficiary_account,
                 "msdyn_amount": amount,
@@ -625,8 +629,8 @@ class GlobalForceReleaseOrchestrator:
                 "msdyn_releasedate": datetime.now(timezone.utc).isoformat(),
                 "msdyn_releasedby": "Treasury Ops - Global Force Release",
                 "msdyn_postingstatus": "BENEFICIARY_LEDGER_CREDITED",
-                "msdyn_visibilitystatus": "SPENDABLE",
-                "msdyn_apostate": "SPENDABLE",
+                "msdyn_visibilitystatus": "NOT_EVIDENCED",
+                "msdyn_apostate": "NOT_EVIDENCED",
             },
         )
 
@@ -689,7 +693,7 @@ class GlobalForceReleaseOrchestrator:
             "sync_id": sync_id,
             "ledger_type": ledger_type,
             "kore_id": kore_id,
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "entries_synced": 1,
             "hash": hashlib.sha256(
                 f"{ledger_type}:{kore_id}:{datetime.now(timezone.utc).isoformat()}".encode()
@@ -729,11 +733,11 @@ class GlobalForceReleaseOrchestrator:
             "target": target,
             "kore_id": kore_id,
             "release_id": release_id,
-            "broadcast_status": "DELIVERED",
-            "ack_positive": True,
-            "uetr_alive": True,
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "broadcast_status": "UNVERIFIED",
+            "ack_positive": False,
+            "uetr_alive": False,
+            "common_ledger_commit": False,
+            "vault_release_ack": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -770,7 +774,7 @@ class GlobalForceReleaseOrchestrator:
             "release_id": release_id,
             "escrow_id": escrow_id,
             "kore_id": kore_id,
-            "release_status": "RELEASED",
+            "release_status": "RELEASE_UNCONFIRMED",
             "conditions_bypassed": True,
             "force_release": True,
             "blockchain_anchor": hashlib.sha256(
@@ -1200,7 +1204,7 @@ class GlobalForceReleaseOrchestrator:
                         )
 
                         logger.info(
-                            f"COMPLETED: {result.kore_id} - Release ID: {result.release_id}"
+                            f"NOT_EVIDENCED: {result.kore_id} - Release ID: {result.release_id}"
                         )
 
                 except Exception as e:

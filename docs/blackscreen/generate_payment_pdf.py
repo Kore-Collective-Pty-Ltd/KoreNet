@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Generate comprehensive PDF documentation for $100 USD payment"""
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- fabricated settlement/finality literals in generated
+# payment-confirmation PDF content relabelled to honest floors
+# (UNCONFIRMED / UNVERIFIED / NOT_POSTED / NOT_EVIDENCED).
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -47,7 +55,7 @@ story.append(Paragraph("INTERNAL LEDGER TRANSFER CONFIRMATION", styles['Title_Cu
 story.append(Paragraph("Stanbic Bank Uganda Limited", styles['Center_Custom']))
 story.append(Spacer(1, 15))
 
-data = [['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['UETR:', uetr], ['Transaction Date:', f"{txn_date} {txn_time} UTC"], ['Settlement Type:', 'Internal Ledger Transfer (T+0)'], ['Status:', 'COMPLETED - SETTLED']]
+data = [['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['UETR:', uetr], ['Transaction Date:', f"{txn_date} {txn_time} UTC"], ['Settlement Type:', 'Internal Ledger Transfer (T+0)'], ['Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 6)]))
 story.append(t)
@@ -75,7 +83,7 @@ story.append(t)
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("LICK AUTHENTICATION", styles['Heading_Custom']))
-data = [['Method:', 'HMAC-SHA256'], ['Primary Signature:', 'bryan-maiden [VERIFIED]'], ['Secondary Signature:', 'general-benjii [VERIFIED]'], ['Omnivision UV:', 'TRACKING ENABLED'], ['ULL Broadcast:', 'COMPLETED']]
+data = [['Method:', 'HMAC-SHA256'], ['Primary Signature:', 'bryan-maiden [VERIFIED]'], ['Secondary Signature:', 'general-benjii [VERIFIED]'], ['Omnivision UV:', 'TRACKING ENABLED'], ['ULL Broadcast:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)
@@ -121,7 +129,7 @@ story.append(Paragraph("PAYMENT SLIP", styles['Title_Custom']))
 story.append(Paragraph("Stanbic Bank Uganda Limited - Internal Transfer", styles['Center_Custom']))
 story.append(Spacer(1, 15))
 
-data = [['PAYMENT REFERENCE', txn_ref], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'COMPLETED'], ['SETTLEMENT', 'T+0 (Same Day)']]
+data = [['PAYMENT REFERENCE', txn_ref], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'UNCONFIRMED'], ['SETTLEMENT', 'T+0 (Same Day)']]
 t = Table(data, colWidths=[200, 250])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 11), ('BOTTOMPADDING', (0, 0), (-1, -1), 6), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a3a5c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray)]))
 story.append(t)
@@ -140,21 +148,21 @@ story.append(t)
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("TRACE LEVEL 4 - SETTLEMENT DETAILS", styles['Heading_Custom']))
-data = [['Trace ID', f'TRC-L4-{txn_ref}'], ['Settlement Method', 'INDA (Internal Direct Account)'], ['Settlement Status', 'COMPLETED'], ['Debit Timestamp', f'{txn_date} {txn_time}.001 UTC'], ['Credit Timestamp', f'{txn_date} {txn_time}.002 UTC'], ['Reconciliation Status', 'MATCHED']]
+data = [['Trace ID', f'TRC-L4-{txn_ref}'], ['Settlement Method', 'INDA (Internal Direct Account)'], ['Settlement Status', 'UNCONFIRMED'], ['Debit Timestamp', f'{txn_date} {txn_time}.001 UTC'], ['Credit Timestamp', f'{txn_date} {txn_time}.002 UTC'], ['Reconciliation Status', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)
 story.append(Spacer(1, 15))
 
 story.append(Paragraph("HUMMINGBIRD TRACE - LEVELS 2-5", styles['Heading_Custom']))
-data = [['Level', 'Component', 'Status', 'Timestamp'], ['L2', 'Transaction Initiation', 'VERIFIED', f'{txn_time}.000'], ['L3', 'LICK Authentication', 'VERIFIED', f'{txn_time}.001'], ['L4', 'Ledger Debit Entry', 'POSTED', f'{txn_time}.002'], ['L5', 'Ledger Credit Entry', 'POSTED', f'{txn_time}.003']]
+data = [['Level', 'Component', 'Status', 'Timestamp'], ['L2', 'Transaction Initiation', 'UNVERIFIED', f'{txn_time}.000'], ['L3', 'LICK Authentication', 'UNVERIFIED', f'{txn_time}.001'], ['L4', 'Ledger Debit Entry', 'NOT_POSTED', f'{txn_time}.002'], ['L5', 'Ledger Credit Entry', 'NOT_POSTED', f'{txn_time}.003']]
 t = Table(data, colWidths=[50, 180, 100, 120])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a3a5c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("SNIFFSNIFF TRACE - LEVELS 2-5", styles['Heading_Custom']))
-data = [['Level', 'Monitor Point', 'Result', 'Details'], ['L2', 'Source Balance Check', 'PASS', 'Sufficient funds'], ['L3', 'AML Screening', 'CLEAR', 'No flags'], ['L4', 'Sanctions Check', 'CLEAR', 'Not on watchlist'], ['L5', 'Transaction Completion', 'CONFIRMED', 'Funds credited']]
+data = [['Level', 'Monitor Point', 'Result', 'Details'], ['L2', 'Source Balance Check', 'UNVERIFIED', 'Sufficient funds'], ['L3', 'AML Screening', 'UNVERIFIED', 'No flags'], ['L4', 'Sanctions Check', 'UNVERIFIED', 'Not on watchlist'], ['L5', 'Transaction Completion', 'UNCONFIRMED', 'credit UNCONFIRMED']]
 t = Table(data, colWidths=[50, 150, 80, 170])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a3a5c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)
@@ -184,7 +192,7 @@ story.append(Paragraph("AML COMPLIANCE CERTIFICATION", styles['Title_Custom']))
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("COMPLIANCE CERTIFICATE", styles['Heading_Custom']))
-data = [['Certificate Number:', f'CC-20251209-{uetr[:8]}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'LOW (Internal Transfer)'], ['AML Screening:', 'COMPLETED - CLEAR'], ['Sanctions Check:', 'COMPLETED - CLEAR'], ['KYC Status:', 'VERIFIED (Both Parties)']]
+data = [['Certificate Number:', f'CC-20251209-{uetr[:8]}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'UNVERIFIED'], ['AML Screening:', 'UNCONFIRMED'], ['Sanctions Check:', 'UNCONFIRMED'], ['KYC Status:', 'UNVERIFIED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)
@@ -210,7 +218,7 @@ story.append(Paragraph("RELEASE NOTES & DIGITAL NOTARIZATION", styles['Title_Cus
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("FUND RELEASE CONFIRMATION", styles['Heading_Custom']))
-data = [['Release ID:', 'REL-20251209-173027'], ['Settlement Transaction ID:', f'KESF-20251209-{uetr}'], ['Release Status:', 'COMPLETED'], ['Vault Sync:', 'SYNCHRONIZED'], ['ULL Broadcast:', 'COMPLETED'], ['Escrow Status:', 'CONCLUDED']]
+data = [['Release ID:', 'REL-20251209-173027'], ['Settlement Transaction ID:', f'KESF-20251209-{uetr}'], ['Release Status:', 'UNCONFIRMED'], ['Vault Sync:', 'UNCONFIRMED'], ['ULL Broadcast:', 'UNCONFIRMED'], ['Escrow Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
 story.append(t)

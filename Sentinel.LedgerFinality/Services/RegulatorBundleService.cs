@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -29,12 +29,12 @@ public interface IRegulatorBundleService
 
 public class RegulatorBundleService : IRegulatorBundleService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<RegulatorBundleService> _logger;
 
     public RegulatorBundleService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<RegulatorBundleService> logger)
     {
@@ -48,7 +48,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle> GenerateBundleAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions.OrderBy(s => s.TransitionedAt))
             .Include(t => t.PostingAttestations)
             .Include(t => t.SpendabilityTests)
@@ -67,6 +67,13 @@ public class RegulatorBundleService : IRegulatorBundleService
 
         var bundleReference = $"REB-{transaction.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
 
+        // W6 settlement-truth reporting: project the canonical evidence
+        // journal for this payment so the bundle reports state by true
+        // EvidenceClass — internal SETTLED/POSTED ledger states are rail/
+        // internal facts at most, never beneficiary credit.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { transaction.Uetr, transaction.KoreId, transaction.Id.ToString() });
+
         var bundle = new RegulatorBundle
         {
             TransactionId = transactionId,
@@ -76,14 +83,14 @@ public class RegulatorBundleService : IRegulatorBundleService
             TargetBankCode = transaction.ReceiverBankCode,
             TargetBankName = transaction.ReceiverBankCode, // Would be resolved from bank registry
             BundleReference = bundleReference,
-            LegalFraming = BuildLegalFraming(transaction),
+            LegalFraming = BuildLegalFraming(transaction, truthReport),
             AutoSubmissionHookUrl = regulatorConfig.SubmissionEndpoint,
             BundleHash = "" // Will be computed after all sections are built
         };
 
         // Build all 8 sections
         bundle.TransactionTimelineJson = await BuildTransactionTimelineAsync(transaction);
-        bundle.SettlementProofJson = BuildSettlementProof(transaction);
+        bundle.SettlementProofJson = BuildSettlementProof(transaction, truthReport);
         bundle.BankAcknowledgementsJson = await BuildBankAcknowledgementsAsync(transaction);
         bundle.MissingLedgerStepJson = BuildMissingLedgerStep(transaction);
         bundle.PostingAttestationHistoryJson = BuildPostingAttestationHistory(transaction);
@@ -109,7 +116,7 @@ public class RegulatorBundleService : IRegulatorBundleService
         bundle.Status = RegulatorBundleStatus.READY;
         bundle.CompilationCompletedAt = DateTime.UtcNow;
 
-        _dbContext.RegulatorBundles.Add(bundle);
+        _dbContext.LedgerFinalityRegulatorBundles.Add(bundle);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -121,7 +128,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle> SubmitBundleAsync(Guid bundleId)
     {
-        var bundle = await _dbContext.RegulatorBundles.FindAsync(bundleId);
+        var bundle = await _dbContext.LedgerFinalityRegulatorBundles.FindAsync(bundleId);
         if (bundle == null)
         {
             throw new ArgumentException($"Bundle {bundleId} not found");
@@ -160,7 +167,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<RegulatorBundle?> GetBundleAsync(Guid bundleId)
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Include(b => b.Transaction)
             .Include(b => b.ViolationEvents)
             .FirstOrDefaultAsync(b => b.Id == bundleId);
@@ -168,7 +175,7 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<IEnumerable<RegulatorBundle>> GetPendingBundlesAsync()
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Where(b => b.Status == RegulatorBundleStatus.READY)
             .Include(b => b.Transaction)
             .ToListAsync();
@@ -176,23 +183,37 @@ public class RegulatorBundleService : IRegulatorBundleService
 
     public async Task<IEnumerable<RegulatorBundle>> GetBundlesForTransactionAsync(Guid transactionId)
     {
-        return await _dbContext.RegulatorBundles
+        return await _dbContext.LedgerFinalityRegulatorBundles
             .Where(b => b.TransactionId == transactionId)
             .OrderByDescending(b => b.CreatedAt)
             .ToListAsync();
     }
 
-    private string BuildLegalFraming(LedgerFinalityTransaction transaction)
+    private string BuildLegalFraming(LedgerFinalityTransaction transaction, PaymentTruthReporting.TruthReport truthReport)
     {
+        // W6: qualify the settlement claim with the canonical evidence class.
+        // Internal ledger SETTLED state is rail-settlement-class evidence at
+        // most; beneficiary credit is reported only from recorded facts.
+        var evidenceLine = truthReport.StoreAvailable
+            ? $"CANONICAL EVIDENCE CLASS: {truthReport.CanonicalEvidenceClass} " +
+              $"(transportAck={truthReport.TransportAcknowledged}, railSettlement={truthReport.RailSettled}, " +
+              $"destinationPosting={truthReport.DestinationPosted}, beneficiaryCredit={truthReport.BeneficiaryCredited}, " +
+              $"endToEnd={truthReport.EndToEndComplete}, partialOutcome={truthReport.PartialOutcome}). " +
+              "Internal ledger state is not beneficiary credit; beneficiary credit requires authenticated " +
+              "beneficiary-bank evidence and is never asserted from internal postings."
+            : "CANONICAL EVIDENCE: UNAVAILABLE — payment-truth store could not be resolved; all settlement " +
+              "states in this bundle are UNVERIFIED (fail-closed).";
+
         return $@"LEGAL FRAMING
 
 This Regulator Event Bundle documents a material failure in the settlement-to-posting process for transaction {transaction.KoreId}.
 
 FACTS:
-1. Funds were settled via {transaction.RailType} on {transaction.SettledAt:O}
+1. Funds were settled via {transaction.RailType} on {transaction.SettledAt:O} (internal ledger state — see canonical evidence class below)
 2. Settlement reference: UETR {transaction.Uetr ?? "N/A"}, IMAD {transaction.Imad ?? "N/A"}, OMAD {transaction.Omad ?? "N/A"}
 3. Amount: {transaction.AmountMinorUnits / 100.0m:N2} {transaction.Currency}
 4. Receiving institution: {transaction.ReceiverBankCode}
+5. {evidenceLine}
 
 ALLEGATION:
 Funds settled; posting withheld without justification.
@@ -282,7 +303,7 @@ Generated: {DateTime.UtcNow:O}
         return JsonSerializer.Serialize(timeline.OrderBy(t => ((dynamic)t).Timestamp), new JsonSerializerOptions { WriteIndented = true });
     }
 
-    private string BuildSettlementProof(LedgerFinalityTransaction transaction)
+    private string BuildSettlementProof(LedgerFinalityTransaction transaction, PaymentTruthReporting.TruthReport truthReport)
     {
         return JsonSerializer.Serialize(new
         {
@@ -298,7 +319,28 @@ Generated: {DateTime.UtcNow:O}
             ReceiverBank = transaction.ReceiverBankCode,
             Corridor = transaction.Corridor,
             RailType = transaction.RailType,
-            StateChainHash = transaction.StateChainHash
+            StateChainHash = transaction.StateChainHash,
+            // W6: canonical settlement-truth projection. Internal ledger
+            // states (SETTLED/POSTED/AVAILABLE/SPENDABLE) are internal facts;
+            // the evidence classes below are the only settlement-truth claims
+            // this bundle makes. BeneficiaryCredit/EndToEndComplete can only
+            // be true when authenticated evidence facts exist — they are
+            // never minted by internal state.
+            CanonicalEvidence = new
+            {
+                StoreAvailable = truthReport.StoreAvailable,
+                CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+                RecordedEvidenceClasses = truthReport.RecordedClasses,
+                TransportAckVerified = truthReport.TransportAcknowledged,
+                RailSettlementVerified = truthReport.RailSettled,
+                DestinationPostingVerified = truthReport.DestinationPosted,
+                BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+                EndToEndVerified = truthReport.EndToEndComplete,
+                PartialOutcome = truthReport.PartialOutcome,
+                Note = truthReport.StoreAvailable
+                    ? "Evidence classes are recorded settlement facts. RailSettlement/DestinationPosting are internal settlement evidence only — never beneficiary credit."
+                    : "Payment-truth store unavailable; settlement states are UNVERIFIED (fail-closed)."
+            }
         }, new JsonSerializerOptions { WriteIndented = true });
     }
 
@@ -406,7 +448,7 @@ Generated: {DateTime.UtcNow:O}
     private async Task<string> BuildPatternCorrelationAsync(LedgerFinalityTransaction transaction)
     {
         // Find patterns related to this bank
-        var patterns = await _dbContext.PatternTrackers
+        var patterns = await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.BankCode == transaction.ReceiverBankCode || p.Corridor == transaction.Corridor)
             .ToListAsync();
 
@@ -533,10 +575,12 @@ Generated: {DateTime.UtcNow:O}
         {
             LedgerState.INITIATED => "Transaction initiated",
             LedgerState.ACKNOWLEDGED => "Transaction acknowledged by receiving institution",
-            LedgerState.SETTLED => "Funds settled through clearing system",
-            LedgerState.POSTED => "Funds posted to beneficiary account",
-            LedgerState.AVAILABLE => "Funds available in beneficiary account",
-            LedgerState.SPENDABLE => "Funds spendable by beneficiary",
+            // W6: state descriptions are qualified — internal ledger states are
+            // internal facts, never beneficiary credit or end-to-end completion.
+            LedgerState.SETTLED => "Internal ledger state: settlement recorded (rail-settlement evidence class at most)",
+            LedgerState.POSTED => "Internal ledger state: posting recorded (destination-posting evidence class at most; not beneficiary credit)",
+            LedgerState.AVAILABLE => "Internal ledger state: funds marked available",
+            LedgerState.SPENDABLE => "Internal ledger state: funds marked spendable",
             _ => state.ToString()
         };
     }

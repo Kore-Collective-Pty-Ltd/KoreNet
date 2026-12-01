@@ -183,15 +183,144 @@
     },
     {
       "name": "requestTeamsApproval",
-      "description": "Request a native Teams Approvals decision through the configured Power Automate flow and wait for the outcome. Requires title, details, recipient, agentId, and a UUID correlationId; itemLink may reference Work IQ/SharePoint evidence. The Flow endpoint is server-configured and never supplied by the agent. This tool records approval evidence but does not bypass KoreNet runbook, PNR, or financial authority gates."
+      "description": "Request a native Teams Approvals decision through the configured Power Automate flow. Returns outcome evidence \u2014 render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "name": "requestBoardQuorumApproval",
-      "description": "Request a native Teams board decision through Power Automate for the fixed seven-member board roster: Millicent, Brett, Bryan, Guy, Zaheer, Buddy, and Francis. Quorum is fixed at 3-of-7 and is recomputed from unique configured Entra identities. This records a board decision but never bypasses KoreNet runbook, PNR, or financial authority gates."
+      "description": "Request a native Teams board decision (3-of-7 quorum) through Power Automate. Returns quorum outcome evidence \u2014 render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "name": "requestSovereignSignature",
-      "description": "Request Bryan's sovereign signature through the server-configured Power Automate signing flow. Requires signatureType HMAC or ES plus a document name and SHA-256 hash. Returns a bound signed approvalEnvelope, signature reference, and audit certificate. The signer identity is server-configured and cannot be chosen by an agent. HMAC is integrity/authentication; ES is the human electronic-signature path. This does not bypass KoreNet runbook, PNR, or financial authority gates."
+      "description": "Request Bryan's sovereign signature via the server-configured signing flow. Returns the signed approvalEnvelope reference \u2014 render the returned card; never raw JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "Approval Flow Result"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Id",
+                    "value": "${approvalId}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${outcome}"
+                  },
+                  {
+                    "title": "Responder",
+                    "value": "${responder}"
+                  },
+                  {
+                    "title": "Completed",
+                    "value": "${completedAt}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
       "name": "getChannelContext",
@@ -199,7 +328,7 @@
     },
     {
       "name": "handleEventCallback",
-      "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered — EventHub does not auto-discover agents."
+      "description": "Declare an inbound HTTP endpoint for receiving EventHub consumer callbacks. Use only when this agent needs to respond to domain events (NOT as a discovery binding). The endpoint is explicitly declared and registered \u2014 EventHub does not auto-discover agents."
     },
     {
       "name": "receiveMessages",
@@ -235,7 +364,7 @@
     },
     {
       "name": "getJwtPlatformAccess",
-      "description": "Verify production KoreNet JWT platform-operator bearer posture with korenet-fleet audience."
+      "description": "Verify production KoreNet JWT platform-operator bearer posture with korenet-sovereign audience."
     },
     {
       "name": "getDevinAccess",
@@ -263,7 +392,240 @@
           "body": "This creates a GitHub governance-review issue. It does not register, enable, sign, arm, or execute the runbook."
         },
         "security_info": {
-          "data_handling": ["ResourceStateUpdate"]
+          "data_handling": [
+            "ResourceStateUpdate"
+          ]
+        }
+      }
+    },
+    {
+      "name": "requestM365Approval",
+      "description": "Create a durable universal approval request and deliver an actionable Adaptive Card to the assigned approvers in Microsoft Teams. Use for ANY request needing human approval \u2014 sequential, parallel, four-eyes, multi-stage, delegated, conditional, treasuryAuthorization, productionConfiguration, bankingOperation, settlementAuthorization, sovereignGovernance, emergencyChange. Returns the approval reference (KAPR-\u2026), status and a Teams deep link. Present the card and link; never render raw approval JSON.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "color": "Accent",
+                "text": "KoreNet Approval Request"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Title",
+                    "value": "${title}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Environment",
+                    "value": "${environment}"
+                  },
+                  {
+                    "title": "Approval Type",
+                    "value": "${approvalType}"
+                  },
+                  {
+                    "title": "Four-Eyes Required",
+                    "value": "${fourEyesRequired}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Stage",
+                    "value": "${currentStage.name}"
+                  },
+                  {
+                    "title": "Awaiting",
+                    "value": "${currentStage.pendingApprovers}"
+                  },
+                  {
+                    "title": "Expires",
+                    "value": "${expiresAt}"
+                  }
+                ]
+              },
+              {
+                "type": "TextBlock",
+                "wrap": true,
+                "isSubtle": true,
+                "text": "The actionable approval card was delivered to Microsoft Teams. The workflow is durable \u2014 it persists until decided or expired."
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open Actionable Teams Approval",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getM365ApprovalStatus",
+      "description": "Poll a universal approval workflow by id or KAPR reference. Returns status, per-stage progress, pending approvers, Teams deep link and resumeToken once fully approved. The workflow is durable and survives chat closure \u2014 call this to resume.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "revokeM365Approval",
+      "description": "Revoke a pending universal approval by id or KAPR reference. Only the requester or requesting agent may revoke. Audited.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "getM365ApprovalAudit",
+      "description": "Fetch the hash-chained cryptographically verifiable audit trail for an approval, with a chainValid flag. Use for compliance evidence.",
+      "capabilities": {
+        "response_semantics": {
+          "data_path": "$",
+          "static_template": {
+            "type": "AdaptiveCard",
+            "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+            "version": "1.5",
+            "body": [
+              {
+                "type": "TextBlock",
+                "size": "Medium",
+                "weight": "Bolder",
+                "text": "KoreNet Approval Status"
+              },
+              {
+                "type": "FactSet",
+                "facts": [
+                  {
+                    "title": "Approval Reference",
+                    "value": "${reference}"
+                  },
+                  {
+                    "title": "Configuration ID",
+                    "value": "${configurationId}"
+                  },
+                  {
+                    "title": "Approval Status",
+                    "value": "${status}"
+                  },
+                  {
+                    "title": "Outcome",
+                    "value": "${finalStatusReason}"
+                  }
+                ]
+              }
+            ],
+            "actions": [
+              {
+                "type": "Action.OpenUrl",
+                "title": "Open in Teams",
+                "url": "${teamsDeepLink}"
+              }
+            ]
+          }
         }
       }
     }

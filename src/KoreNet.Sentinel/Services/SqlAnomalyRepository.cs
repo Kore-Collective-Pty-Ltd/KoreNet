@@ -27,7 +27,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql(@"INSERT INTO sentinel_anomalies (anomaly_id, epoch_id, vault_id, anomaly_type, severity, status, description, detected_at, evidence_json)
+        cmd.CommandText = KoreDb.Sql(@"INSERT INTO fabric.sentinel_anomalies (anomaly_id, epoch_id, vault_id, anomaly_type, severity, status, description, detected_at, evidence_json)
             VALUES (@anomalyId, @epochId, @vaultId, @type, @severity, @status, @description, @detectedAt, @evidence)
             OUTPUT INSERTED.id", null, null);
         cmd.AddParam("anomalyId", anomaly.AnomalyId);
@@ -48,7 +48,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         await using var conn = KoreDb.CreateResolved(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql(@"UPDATE sentinel_anomalies SET status = @status, evidence_json = @evidence WHERE anomaly_id = @anomalyId", null, null);
+        cmd.CommandText = KoreDb.Sql(@"UPDATE fabric.sentinel_anomalies SET status = @status, evidence_json = @evidence WHERE anomaly_id = @anomalyId", null, null);
         cmd.AddParam("status", anomaly.Status.ToString());
         cmd.AddParam("evidence", JsonSerializer.Serialize(anomaly));
         cmd.AddParam("anomalyId", anomaly.AnomalyId);
@@ -62,7 +62,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_anomalies", ct)) return null;
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_anomalies WHERE anomaly_id = @anomalyId", null, null);
+        cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM fabric.sentinel_anomalies WHERE anomaly_id = @anomalyId", null, null);
         cmd.AddParam("anomalyId", anomalyId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<DetectedAnomaly>(json) : null;
@@ -76,8 +76,8 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
 
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = KoreDb.Sql(epochId != null
-            ? "SELECT evidence_json FROM sentinel_anomalies WHERE status NOT IN ('Resolved','Dismissed','Closed') AND epoch_id = @epochId ORDER BY detected_at DESC"
-            : "SELECT evidence_json FROM sentinel_anomalies WHERE status NOT IN ('Resolved','Dismissed','Closed') ORDER BY detected_at DESC", null, null);
+            ? "SELECT evidence_json FROM fabric.sentinel_anomalies WHERE status NOT IN ('Resolved','Dismissed','Closed') AND epoch_id = @epochId ORDER BY detected_at DESC"
+            : "SELECT evidence_json FROM fabric.sentinel_anomalies WHERE status NOT IN ('Resolved','Dismissed','Closed') ORDER BY detected_at DESC", null, null);
         if (epochId != null) cmd.AddParam("epochId", epochId);
         var results = new List<DetectedAnomaly>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -97,7 +97,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_pending_transactions", ct)) return new();
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_pending_transactions WHERE vault_id = @vaultId AND epoch_id = @epochId", null, null);
+        cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM fabric.sentinel_pending_transactions WHERE vault_id = @vaultId AND epoch_id = @epochId", null, null);
         cmd.AddParam("vaultId", vaultId);
         cmd.AddParam("epochId", epochId);
         var results = new List<PendingTransaction>();
@@ -118,7 +118,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_transaction_states", ct)) return null;
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_transaction_states WHERE transaction_id = @txId", null, null);
+        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM fabric.sentinel_transaction_states WHERE transaction_id = @txId", null, null);
         cmd.AddParam("txId", transactionId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<TransactionState>(json) : null;
@@ -131,7 +131,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_lock_states", ct)) return null;
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_lock_states WHERE transaction_id = @txId AND vault_id = @vaultId", null, null);
+        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM fabric.sentinel_lock_states WHERE transaction_id = @txId AND vault_id = @vaultId", null, null);
         cmd.AddParam("txId", transactionId);
         cmd.AddParam("vaultId", vaultId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
@@ -145,7 +145,7 @@ public sealed class SqlAnomalyRepository : IAnomalyRepository
         if (!await KoreDb.RelationExistsAsync(conn, null, "sentinel_balance_states", ct)) return null;
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, null);
+        cmd.CommandText = KoreDb.Sql("SELECT state_json FROM fabric.sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, null);
         cmd.AddParam("vaultId", vaultId);
         var json = await cmd.ExecuteScalarAsync(ct) as string;
         return json != null ? JsonSerializer.Deserialize<BalanceState>(json) : null;

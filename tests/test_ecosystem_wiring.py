@@ -46,8 +46,13 @@ def test_apim_catalog_is_deterministic_and_covers_every_public_service() -> None
         api["serviceKey"] for api in committed["apis"] if api.get("serviceKey")
     }
     assert public_services == catalog_services
-    assert len(committed["apis"]) == len(public_services) + 6
-    assert len(committed["ecosystemApis"]) == len(public_services) + 4
+    # Six platform core APIs sit alongside one catalog entry per public fleet
+    # service. A core API whose id is itself a public fleet service (kcm1) is
+    # one service represented once — its core entry carries the serviceKey —
+    # so it is not counted twice.
+    core_overlap = len({"kcm1", "kcm2"} & public_services)
+    assert len(committed["apis"]) == len(public_services) + 6 - core_overlap
+    assert len(committed["ecosystemApis"]) == len(public_services) + 4 - core_overlap
     assert all(api["backendUrl"].startswith("https://") for api in committed["apis"])
 
 
@@ -64,7 +69,9 @@ def test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary() -> N
     assert all(result["apiCount"] == len(catalog["apis"]) for result in results)
     assert all(result["trunkCount"] == 18 for result in results)
     assert all(result["profileCount"] == 23 for result in results)
-    assert set(fanout["sovereignProfiles"]) == verifier.REQUIRED_PROFILES | {"omegaprime"}
+    assert set(fanout["sovereignProfiles"]) == verifier.REQUIRED_PROFILES | {
+        "omegaprime"
+    }
     assert fanout["mode"] == "SHADOW"
     assert fanout["financialAuthority"] is False
     assert fanout["autonomousArming"] is False
@@ -83,12 +90,26 @@ def test_apim_bicep_consumes_catalog_and_applies_governed_policy() -> None:
         ROOT / "Infrastructure" / "apim" / "korenet-api-gateway" / "main.bicep"
     ).read_text(encoding="utf-8")
 
-    assert "loadJsonContent('../../../config/fleet/apim-api-catalog.v1.json')" in template
-    assert "resource catalogApis 'Microsoft.ApiManagement/service/apis@2024-05-01'" in template
-    assert "resource catalogOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01'" in template
-    assert "resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01'" in template
-    assert "resource catalogDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01'" in template
+    assert (
+        "loadJsonContent('../../../config/fleet/apim-api-catalog.v1.json')" in template
+    )
+    assert (
+        "resource catalogApis 'Microsoft.ApiManagement/service/apis@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01'"
+        in template
+    )
     assert "value: ecosystemApiPolicyXml" in template
-    assert "require-signed-tokens=\"true\"" in template
-    assert "require-expiration-time=\"true\"" in template
+    assert 'require-signed-tokens="true"' in template
+    assert 'require-expiration-time="true"' in template
     assert "korenet-infrastructure-errors" in FANOUT.read_text(encoding="utf-8")

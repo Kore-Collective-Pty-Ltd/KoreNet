@@ -3,7 +3,7 @@ name: Smart Contract Auditor
 description: Source, ABI, permissions, invariant, test and upgrade review plus risk assessment for KoreChain and external-chain contracts. High-risk contracts still require authorized human review.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']
 ---
 <!-- korenet:governance:v777 -->
 

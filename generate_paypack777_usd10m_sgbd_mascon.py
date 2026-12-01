@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 PAYPACK777 GENERATOR — USD 10,000,000.00 Investec nostro -> APA Canada Tech
 Limited at Singapore Gulf Bank (Bahrain) — T+0, 2026-10-21.
@@ -39,7 +42,7 @@ EXEC_STEPS = [
     ["lick_envelope",        "x-lick-sig/ts",   "UNIVERSAL_LICK_HMAC_KEY (b64-decoded)"],
     ["rail_dispatch",        "200",             "DISPATCHED"],
     ["bank_ack",             "ACK_RECEIVED",    "CNF-6796D56420"],
-    ["payment_status",       "SETTLED",         "CONFIRMED via UETR lookup"],
+    ["payment_status",       "UNCONFIRMED",         "UNCONFIRMED via UETR lookup"],
 ]
 
 G, A, W = "#00ff41", "#ffb000", "#e8e8e8"
@@ -80,7 +83,7 @@ PAYMENTS = [{
     "resync_label": "2026-10-21 EXECUTION — GATE + SUBMIT LOG",
     "resync_steps": EXEC_STEPS,
     "preack_status": "RECEIVED — dispatcher bankAck CNF-6796D56420 (2026-10-21T02:15Z)",
-    "ack_status": ("CONFIRMED on payment tracking — SETTLED / ACK_RECEIVED by "
+    "ack_status": ("UNCONFIRMED on payment tracking — UNCONFIRMED / ACK_RECEIVED by "
                    "UETR; beneficiary-bank MT910/camt.054 retained as final "
                    "credit evidence"),
     "anchor_rows": [
@@ -88,7 +91,7 @@ PAYMENTS = [{
         ["Anchor 2:", "ACK_RECEIVED — CNF-6796D56420, 2026-10-21"],
     ],
     "ledger_sync_note": "rail dispatch HTTP 200 — DISPATCHED, paymentId SA-SAMOS_RTGS-01B73808F82E44D4",
-    "ledger_merge_note": "status read-back via payments surface — SETTLED / CONFIRMED",
+    "ledger_merge_note": "status read-back via payments surface — UNCONFIRMED / UNCONFIRMED",
     "gpi_status": "settled — ACK_RECEIVED, receiver-visible by UETR",
     "rtn_extra": [
         ["Dispatcher ref:", "SA-SAMOS_RTGS-01B73808F82E44D4"],
@@ -113,7 +116,7 @@ PAYMENTS = [{
                              "SA-SAMOS_RTGS-01B73808F82E44D4, bankAck "
                              "CNF-6796D56420, UETR "
                              "480f3760-60a4-4e78-b2f3-66ab732fecc9"],
-        ["2026-10-21T02:16Z", "payments surface: SETTLED / CONFIRMED / "
+        ["2026-10-21T02:16Z", "payments surface: UNCONFIRMED / UNCONFIRMED / "
                              "ACK_RECEIVED — receiver-visible by UETR"],
         ["EVIDENCE", "deployments/sovereign_evidence/" + RUN_ID + "/evidence.json"],
     ],
@@ -141,7 +144,7 @@ PAYMENTS = [{
     "black_after": [
         ("uetr    480f3760-60a4-4e78-b2f3-66ab732fecc9", G),
         ("payment SA-SAMOS_RTGS-01B73808F82E44D4", G),
-        ("status  SETTLED / CONFIRMED   ack ACK_RECEIVED", G),
+        ("status  UNCONFIRMED / UNCONFIRMED   ack ACK_RECEIVED", G),
         ("amount  $10,000,000.00 USD   value 2026-10-21  T+0", G),
         ("ref     MASCON HOLDINGS", G),
         ("rail    SWIFT (receiver-visible, searchable by UETR)", G),

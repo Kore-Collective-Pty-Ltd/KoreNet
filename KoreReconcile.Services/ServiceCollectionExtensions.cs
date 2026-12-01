@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 using KoreReconcile.Core.Models;
 using KoreReconcile.Core.StateMachine;
 using KoreReconcile.Core.Validation;
@@ -11,7 +12,6 @@ using KoreReconcile.Data;
 using KoreReconcile.Data.Repositories;
 using KoreReconcile.Services.Connectors;
 using KoreReconcile.Services.Workers;
-using KoreNet.Common.Persistence;
 
 namespace KoreReconcile.Services
 {
@@ -54,27 +54,29 @@ namespace KoreReconcile.Services
             this IServiceCollection services,
             IConfiguration configuration)
         {
-            var connectionString = configuration.GetConnectionString("ReconcileDb") 
+            var connectionString = configuration.GetConnectionString("ReconcileDb")
                 ?? configuration.GetConnectionString("DefaultConnection");
 
             if (!string.IsNullOrEmpty(connectionString))
             {
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
-                    {
-                        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
-                        sqlOptions.EnableRetryOnFailure(3);
-                    }));
+                {
+                    options.UseKoreDb(connectionString, configuration, "ReconcileDb",
+                        sqlserver =>
+                        {
+                            sqlserver.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
+                            sqlserver.EnableRetryOnFailure(3);
+                        });
+                });
             }
             else
             {
                 // Always use connection string from configuration or environment
                 var azureConnectionString = configuration.GetConnectionString("ReconcileDb")
                     ?? Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION_STRING")
-                    ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
-                       ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
+                    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseKoreDb(azureConnectionString, configuration));
+                    options.UseKoreDb(azureConnectionString, configuration, "ReconcileDb"));
             }
 
             services.AddScoped<IReconcileTransactionRepository, ReconcileTransactionRepository>();

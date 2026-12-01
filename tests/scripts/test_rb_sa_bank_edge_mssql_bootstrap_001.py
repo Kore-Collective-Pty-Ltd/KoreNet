@@ -86,7 +86,10 @@ def test_rejects_missing_bank_identity():
 @pytest.mark.parametrize(
     "mutate,match",
     [
-        (lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"), "Azure SQL"),
+        (
+            lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"),
+            "Azure SQL",
+        ),
         (
             lambda p: p["identities"]["fnb"].update(database="wrong_database"),
             "approved mapping",

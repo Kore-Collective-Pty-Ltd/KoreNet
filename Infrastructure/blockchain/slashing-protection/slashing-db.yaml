@@ -39,6 +39,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: slashing-db
   namespace: tier1-signing
   labels:
@@ -138,12 +141,15 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: remote-signer
   namespace: tier1-signing
   labels:
     app.kubernetes.io/name: remote-signer
 spec:
-  replicas: 2
+  replicas: 3
   strategy: { type: Recreate }   # fencing depends on one active leader per validator
   selector:
     matchLabels: { app.kubernetes.io/name: remote-signer }
@@ -192,3 +198,30 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: remote-signer-kv  # populated at deploy time
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: slashing-db-pdb
+  namespace: tier1-signing
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: slashing-db
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: remote-signer-pdb
+  namespace: tier1-signing
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: remote-signer

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
+using Common.Fabric.SettlementTruth;
 
 namespace KoreBridge.Module.Services
 {
@@ -109,6 +110,31 @@ namespace KoreBridge.Module.Services
         {
             var startTime = DateTime.UtcNow;
 
+            // TRUTH CONTROL: payment-identity dedupe — the same bridge
+            // transfer can never be initiated twice across retries,
+            // concurrent callers, delayed callbacks or failover. The
+            // instruction hash binds direction, amount, currency, accounts
+            // and BICs; ambiguous outcomes are marked indeterminate and
+            // block resubmission until resolved with evidence.
+            var bridgeIdentity = KoreBridgeTruthGuards.PaymentIdentityFor(request);
+            var bridgeExecutionId = $"BRIDGE-INIT-{Guid.NewGuid():N}";
+            var bridgeGate = await KoreBridgeTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(bridgeIdentity, KoreBridgeTruthGuards.InstructionHashFor(request)),
+                bridgeExecutionId, "KOREBRIDGE-MODULE", CancellationToken.None);
+            if (!bridgeGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Bridge transfer initiation blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                    bridgeIdentity, bridgeGate.Code, bridgeGate.Detail);
+                return new BridgeTransferResult
+                {
+                    TransferId = string.Empty,
+                    Success = false,
+                    Message = $"Duplicate execution blocked: {bridgeGate.Code}",
+                    ProcessingTimeMs = (DateTime.UtcNow - startTime).TotalMilliseconds
+                };
+            }
+
             await using var scope = _scopeFactory.CreateAsyncScope();
             var sp = scope.ServiceProvider;
             var koreIdService = sp.GetRequiredService<IKoreIdService>();
@@ -168,6 +194,16 @@ namespace KoreBridge.Module.Services
 
                 _transfers[transferId] = transferStatus;
 
+                // TRUTH CONTROL: ISO 20022 message generation and pipeline
+                // acceptance is TransportAck evidence only — never rail
+                // settlement, beneficiary credit or end-to-end completion.
+                await KoreBridgeTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, bridgeIdentity, request.Amount,
+                    request.Currency, "KOREBRIDGE-ISO20022", iso20022Message.MessageId,
+                    transferId, iso20022Message.Uetr, CancellationToken.None);
+                await KoreBridgeTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    bridgeExecutionId, iso20022Message.MessageId, CancellationToken.None);
+
                 _ = Task.Run(async () =>
                 {
                     try
@@ -203,6 +239,11 @@ namespace KoreBridge.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error initiating bridge transfer for Bitcoin TX {TxId}", request.BitcoinTxId);
+                // TRUTH CONTROL: an exception during initiation may be an
+                // ambiguous outcome — mark indeterminate so resubmission is
+                // blocked until resolved with evidence.
+                await KoreBridgeTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    bridgeExecutionId, CancellationToken.None);
                 throw;
             }
         }
@@ -369,8 +410,41 @@ namespace KoreBridge.Module.Services
 
                 if (reconciliationResult is not null && reconciliationResult.Success)
                 {
+                    // TRUTH CONTROL: reporting the bridge transfer as
+                    // Completed is a completion claim — it requires a
+                    // durable internal-outcome decision. Absent,
+                    // conflicting or ambiguous authority fails closed: the
+                    // transfer stays at Validated and the claim is denied.
+                    var reconciliationEvidenceRef = string.IsNullOrWhiteSpace(reconciliationResult.ReconciliationId)
+                        ? transfer.TransferId
+                        : reconciliationResult.ReconciliationId;
+                    var completedVerdict = await KoreBridgeTruthGuards.AuthorizeCompletedClaimAsync(
+                        transferId, reconciliationEvidenceRef, CancellationToken.None);
+                    if (!completedVerdict.Allowed)
+                    {
+                        _logger.LogWarning(
+                            "Bridge transfer {TransferId} completion denied by settlement-truth guard: {Code} — {Detail}",
+                            transferId, completedVerdict.Code, completedVerdict.Detail);
+                        await auditTrail.LogAsync("BridgeTransferCompletionDenied", new
+                        {
+                            transferId,
+                            bitcoinTxId = transfer.BitcoinTxId,
+                            uetr = transfer.Uetr,
+                            guardCode = completedVerdict.Code
+                        });
+                        return;
+                    }
+
                     transfer.Status = BridgeStatus.Completed;
                     transfer.CompletedAt = DateTime.UtcNow;
+
+                    // TRUTH CONTROL: a successful UTXO→account reconciliation
+                    // is a posting on the destination account ledger —
+                    // DestinationPosting evidence, never beneficiary credit.
+                    await KoreBridgeTruthGuards.RecordEvidenceAsync(
+                        SettlementEvidenceClass.DestinationPosting, transfer.TransferId, transfer.Amount,
+                        transfer.Currency, "KOREBRIDGE-UTXO-RECON", reconciliationEvidenceRef,
+                        transferId, transfer.Uetr, CancellationToken.None);
 
                     await auditTrail.LogAsync("BridgeTransferCompleted", new
                     {

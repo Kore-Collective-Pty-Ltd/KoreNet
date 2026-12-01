@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
 """Generate Citibank NY account confirmation PDFs using real account numbers
 from _bank_accounts_citibank_ny.py (no API calls needed)."""
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import os
 import sys
@@ -81,7 +89,7 @@ for entity in ALL_ENTITIES:
                 "branch": CITIBANK_NY["branch_name"],
                 "country": CITIBANK_NY["country"],
                 "status": acct.get("status", "ACTIVE"),
-                "apo_state": acct.get("apo_state", "SPENDABLE"),
+                "apo_state": acct.get("apo_state", "NOT_EVIDENCED"),
                 "relationship_manager": MICHAEL_BERKOWITZ["name"],
                 "bank_officer": MICHAEL_BERKOWITZ["name"],
                 "bank_officer_email": MICHAEL_BERKOWITZ["email"],

@@ -153,3 +153,25 @@ def test_validator_accepts_all_inputs_and_ignores_stage_copies(tmp_path):
     )
     assert result.returncode == 0
     assert "missing_copy_sources=0" in result.stdout
+
+
+
+@pytest.mark.parametrize("source", ["../outside.txt", "/outside.txt"])
+def test_validator_rejects_sources_outside_context(tmp_path, source):
+    write(tmp_path / "Dockerfile", f"COPY {source} /app/")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT.with_name("validate_acr_build_context.py")),
+         str(tmp_path), "Dockerfile"], capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "invalid build context:" in result.stdout
+
+
+def test_validator_rejects_malformed_json_copy(tmp_path):
+    write(tmp_path / "Dockerfile", 'COPY ["first.txt", broken]')
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT.with_name("validate_acr_build_context.py")),
+         str(tmp_path), "Dockerfile"], capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "invalid build context:" in result.stdout
