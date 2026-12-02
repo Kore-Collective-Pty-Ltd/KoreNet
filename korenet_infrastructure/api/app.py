@@ -51,7 +51,16 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 from zipfile import ZipFile
 
-from fastapi import APIRouter, Body, Depends, FastAPI, HTTPException, Query, Request
+from fastapi import (
+    APIRouter,
+    Body,
+    Depends,
+    FastAPI,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.routing import APIRoute
@@ -74946,18 +74955,21 @@ async def fabric_query_route(
         ) from exc
 
 
-# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
+# ── sql/* — sql-mcp (read-only Azure SQL schema discovery + SELECT) ──
 @app.get(
-    "/api/v1/postgres/schemas",
+    "/api/v1/sql/schemas",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_schemas():
-    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
+async def sql_schemas():
+    """List non-system Azure SQL (KoreNetProd) schemas via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql.listSchemas``.
+    """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listSchemas",
+            "sql.listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
         )
@@ -74974,16 +74986,20 @@ async def postgres_schemas():
 
 
 @app.get(
-    "/api/v1/postgres/tables",
+    "/api/v1/sql/tables",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_tables(schema: str = Query(default="public", min_length=1)):
-    """List tables and views within a schema via postgres MCP. READ-ONLY."""
+async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
+    """List Azure SQL tables and views within a schema via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql.listTables``; ``schema`` defaults
+    to ``dbo``.
+    """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listTables",
+            "sql.listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75000,19 +75016,23 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
 
 
 @app.get(
-    "/api/v1/postgres/table",
+    "/api/v1/sql/table",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_describe(
+async def sql_describe(
     table: str = Query(..., min_length=1),
-    schema: str = Query(default="public", min_length=1),
+    schema: str = Query(default="dbo", min_length=1),
 ):
-    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
+    """Describe an Azure SQL table (columns + indexes) via sql-mcp. READ-ONLY.
+
+    Calls the canonical sql-mcp tool ``sql.describeTable``; ``schema``
+    defaults to ``dbo``.
+    """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_describeTable",
+            "sql.describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75034,13 +75054,16 @@ async def postgres_describe(
 
 
 @app.post(
-    "/api/v1/postgres/query",
+    "/api/v1/sql/query",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
-    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
+async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query on Azure SQL via sql-mcp.
 
-    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
+    READ-ONLY. Calls the canonical sql-mcp tool ``sql.query``. Body: ``sql``
+    (or ``query``), optional ``params`` (ordered array), ``maxRows`` (clamped
+    to 1..1000, default 100) and ``correlationId``. No DDL/DML/stored
+    procedures — sql-mcp enforces this server-side.
     """
     correlation_id = payload.get("correlationId") or str(uuid.uuid4())
     sql = payload.get("sql") or payload.get("query")
@@ -75052,7 +75075,7 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_query",
+            "sql.query",
             {
                 "sql": sql,
                 "params": params,
@@ -75072,6 +75095,133 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
         raise HTTPException(
             status_code=502, detail=f"SQL query failed. Error published: {exc}"
         ) from exc
+
+
+# ── postgres/* — DEPRECATED compatibility aliases for sql/* ──────────
+# Published Teams app packages still call /api/v1/postgres/* until they are
+# republished with the listSql*/describeSqlTable/runSqlQuery operations. The
+# aliases are hidden from OpenAPI, keep the same plugin auth, delegate to the
+# sql/* handlers and advertise the successor route via Deprecation + Link.
+_LEGACY_PG_DEFAULT_SCHEMA = "public"
+_SQL_DEFAULT_SCHEMA = "dbo"
+
+
+def _legacy_pg_schema_to_sql(schema: str) -> str:
+    """Map exactly the legacy PostgreSQL default schema ``public`` to ``dbo``.
+
+    ``public`` does not exist on Azure SQL; every other value passes through
+    unchanged (no other input rewriting).
+    """
+    if schema == _LEGACY_PG_DEFAULT_SCHEMA:
+        return _SQL_DEFAULT_SCHEMA
+    return schema
+
+
+def _deprecation_headers(successor_path: str) -> Dict[str, str]:
+    return {
+        "Deprecation": "true",
+        "Link": f'<{successor_path}>; rel="successor-version"',
+    }
+
+
+async def _delegate_deprecated_alias(
+    response: Response, successor_path: str, handler_call: Any
+) -> Any:
+    """Await a sql/* handler, stamping deprecation headers on success and error."""
+    headers = _deprecation_headers(successor_path)
+    try:
+        result = await handler_call
+    except HTTPException as exc:
+        exc.headers = {**(exc.headers or {}), **headers}
+        raise
+    response.headers.update(headers)
+    return result
+
+
+@app.get(
+    "/api/v1/postgres/schemas",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_schemas(response: Response):
+    """DEPRECATED alias of ``GET /api/v1/sql/schemas`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_schemas`; responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response, "/api/v1/sql/schemas", sql_schemas()
+    )
+
+
+@app.get(
+    "/api/v1/postgres/tables",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_tables(
+    response: Response,
+    schema: str = Query(default=_SQL_DEFAULT_SCHEMA, min_length=1),
+):
+    """DEPRECATED alias of ``GET /api/v1/sql/tables`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_tables`. The legacy PostgreSQL default
+    schema ``public`` (absent on Azure SQL) is mapped to ``dbo``; the effective
+    schema is returned in the response ``schema`` field. Responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response,
+        "/api/v1/sql/tables",
+        sql_tables(schema=_legacy_pg_schema_to_sql(schema)),
+    )
+
+
+@app.get(
+    "/api/v1/postgres/table",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_describe(
+    response: Response,
+    table: str = Query(..., min_length=1),
+    schema: str = Query(default=_SQL_DEFAULT_SCHEMA, min_length=1),
+):
+    """DEPRECATED alias of ``GET /api/v1/sql/table`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_describe`. The legacy PostgreSQL
+    default schema ``public`` (absent on Azure SQL) is mapped to ``dbo``; the
+    effective schema is returned in the response ``schema`` field. Responds
+    with ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response,
+        "/api/v1/sql/table",
+        sql_describe(table=table, schema=_legacy_pg_schema_to_sql(schema)),
+    )
+
+
+@app.post(
+    "/api/v1/postgres/query",
+    dependencies=[Depends(agent_plugin_auth_dependency)],
+    include_in_schema=False,
+    deprecated=True,
+)
+async def postgres_query_route(
+    response: Response, payload: Dict[str, Any] = Body(default_factory=dict)
+):
+    """DEPRECATED alias of ``POST /api/v1/sql/query`` (Azure SQL via sql-mcp).
+
+    READ-ONLY. Delegates to :func:`sql_query_route` with the body unchanged
+    (no SQL rewriting — queries must be T-SQL). Responds with
+    ``Deprecation: true`` and a ``successor-version`` Link header.
+    """
+    return await _delegate_deprecated_alias(
+        response, "/api/v1/sql/query", sql_query_route(payload)
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════

@@ -73,10 +73,10 @@
         "getTreasuryLiquidity",
         "getPipelineProject",
         "queryFabricTransaction",
-        "listPostgresSchemas",
-        "listPostgresTables",
-        "describePostgresTable",
-        "runPostgresQuery",
+        "listSqlSchemas",
+        "listSqlTables",
+        "describeSqlTable",
+        "runSqlQuery",
         "requestTeamsApproval",
         "requestBoardQuorumApproval",
         "requestSovereignSignature",
@@ -130,20 +130,20 @@
       "description": "Read a transaction from the Microsoft Fabric transaction store by UETR through the approval-required Fabric gateway. Read-only. Use ROUTE-{routeId} as the uetr to read fleet route delivery status."
     },
     {
-      "name": "listPostgresSchemas",
-      "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only  -  no DDL/DML."
+      "name": "listSqlSchemas",
+      "description": "List non-system schemas in read-only Azure SQL (KoreNetProd) via sql-mcp (Workload Identity). Read-only  -  no DDL/DML."
     },
     {
-      "name": "listPostgresTables",
-      "description": "List tables and views within a PostgreSQL schema via the read-only postgres gateway. Read-only. Query param: schema (default public)."
+      "name": "listSqlTables",
+      "description": "List tables and views within a schema in read-only Azure SQL (KoreNetProd) via sql-mcp. Read-only. Query param: schema (default dbo)."
     },
     {
-      "name": "describePostgresTable",
-      "description": "Describe a PostgreSQL table's column metadata and indexes via the read-only postgres gateway. Read-only. Query params: table (required), schema (default public)."
+      "name": "describeSqlTable",
+      "description": "Describe a table's column metadata and indexes in read-only Azure SQL (KoreNetProd) via sql-mcp. Read-only. Query params: table (required), schema (default dbo)."
     },
     {
-      "name": "runPostgresQuery",
-      "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
+      "name": "runSqlQuery",
+      "description": "Run a parameterized T-SQL SELECT/WITH query on read-only Azure SQL (KoreNetProd) via sql-mcp. No DDL/DML/stored-procedures (enforced server-side). Body: { sql, params, maxRows, correlationId }. Always include correlationId."
     },
     {
       "name": "queryFleet",
