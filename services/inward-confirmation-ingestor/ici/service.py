@@ -12,7 +12,13 @@ from typing import Optional
 
 from .config import Settings
 from .events import emit_error, emit_event
-from .models import AckSource, InwardConfirmation, InwardStatement, SystemAck, payload_hash
+from .models import (
+    AckSource,
+    InwardConfirmation,
+    InwardStatement,
+    SystemAck,
+    payload_hash,
+)
 from .parsers import (
     ParseError,
     parse_bank_api_statement,
@@ -306,9 +312,7 @@ def capture_system_ack(
         emit_error(
             settings,
             code="SWIFT_MESSAGE_ABORTED",
-            message=(
-                f"{source.value} abort: the original message was NOT delivered"
-            ),
+            message=(f"{source.value} abort: the original message was NOT delivered"),
             correlation_id=correlation_id,
         )
     return SystemAckCaptureResult(ack, is_new)
