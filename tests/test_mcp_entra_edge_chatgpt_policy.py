@@ -418,3 +418,21 @@ def test_invalid_bearer_challenge_does_not_expose_token_or_exception(edge):
     assert "private diagnostic text" not in resp.text
     assert "x.y.z" not in resp.text
     assert upstream.calls == []
+
+
+# --- Benjii interface regression contracts (source-level; runtime probes are separate) ---
+
+def test_benjii_status_uses_same_presence_handler_in_mcp_and_rest():
+    source = GATEWAY_SRC.read_text(encoding="utf-8")
+    assert "return tool('global_benjii.status', corrId, () => generalBenjiiPresence(corrId))" in source
+    assert "case 'global_benjii.status':\n      return generalBenjiiPresence(corrId);" in source
+    assert "count === paths.length ? 'REACHABLE_INTERNAL_AUTHORITATIVE' : count ? 'DEGRADED' : 'UNAVAILABLE'" in source
+
+
+def test_unverified_external_benjii_query_is_blocked_before_internal_dispatch():
+    source = GATEWAY_SRC.read_text(encoding="utf-8")
+    helper = source.split("async function globalBenjiiAsk(", 1)[1].split("// ---------------------------------------------------------------------------", 1)[0]
+    assert helper.index("if (target === 'external')") < helper.index("await generalBenjiiRequest('POST'")
+    assert "'BLOCKED_UNVERIFIED_IDENTITY'" in helper
+    assert "fetch(" not in helper
+    assert "!generalBenjiiConfigured() || !BENJII_LICK_HMAC_KEY" in helper
