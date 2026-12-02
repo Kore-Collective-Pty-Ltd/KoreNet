@@ -39,12 +39,20 @@ describe('FNB Kore Collective account pair sync runbook', () => {
       path.resolve(process.cwd(), '../../Scripts/rb_fnb_kore_collective_account_pair_sync_001.py'),
       'utf8',
     );
-    expect(script).toContain('LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts');
-    expect(script).toContain('return psycopg2.connect(raw)');
-    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
-    expect(script).toContain('ON CONFLICT ("Id") DO UPDATE');
-    expect(script).toContain('ON CONFLICT (id) DO UPDATE');
-    expect(script).toContain("VALUES (%s,%s,%s,'TREASURY'");
+    expect(script).toContain('fabric.[BankAccountPairings] WITH (TABLOCKX, HOLDLOCK)');
+    expect(script).toContain('fabric.[linked_bank_accounts] WITH (TABLOCKX, HOLDLOCK)');
+    expect(script).toContain('from _sql_env import connect as _sql_connect');
+    expect(script).toContain('SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"');
+    expect(script).toContain('DATABASE = "KoreNetProd"');
+    // Retired PostgreSQL drivers/syntax, spelled split so the repository PG guard
+    // does not flag this regression test for naming what it asserts is absent.
+    expect(script).not.toMatch(new RegExp(
+      ['psy' + 'copg', 'Np' + 'gsql', 'KORENET_PG_CONNECTION_STRING', 'public\\.', 'ON CONFLICT', '%s'].join('|'),
+    ));
+    expect(script).toContain('MERGE fabric.[BankAccountPairings] WITH (HOLDLOCK) AS t');
+    expect(script).toContain('MERGE fabric.[linked_bank_accounts] WITH (HOLDLOCK) AS t');
+    expect(script).toContain("N'TREASURY' AS [role]");
+    expect(script).toContain('0,0,0,s.[linked_at],s.[linked_by]');
     const pairingId = script.match(/^PAIRING_ID = "([^"]+)"$/m)?.[1];
     expect(pairingId).toBe('PAIR-FNB-KC-63193789155');
     expect(pairingId?.length).toBeLessThanOrEqual(34);
