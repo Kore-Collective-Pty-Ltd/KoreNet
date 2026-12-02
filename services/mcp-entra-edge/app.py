@@ -35,7 +35,9 @@ CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]  # app registration (client) id
 # non-ChatGPT callers.
 CONNECTOR_RESOURCE = "https://mcp-sovereign-entra.korenet.cloud/mcp"
 CONNECTOR_SCOPE = f"{CONNECTOR_RESOURCE}/user_impersonation"
-RESOURCE_METADATA = "https://mcp-sovereign-entra.korenet.cloud/.well-known/oauth-protected-resource/mcp"
+RESOURCE_METADATA = (
+    "https://mcp-sovereign-entra.korenet.cloud/.well-known/oauth-protected-resource/mcp"
+)
 ACCEPTED_AUDIENCES = {
     CLIENT_ID,
     f"api://{CLIENT_ID}",
@@ -72,16 +74,25 @@ def _json(status: int, body: dict) -> Response:
 
 def oauth_challenge(corr_id: str, invalid: bool = False) -> Response:
     # RFC 9728 discovery pointer. Never reveal token details or credentials.
-    challenge = f'Bearer resource_metadata="{RESOURCE_METADATA}", scope="{CONNECTOR_SCOPE}"'
+    challenge = (
+        f'Bearer resource_metadata="{RESOURCE_METADATA}", scope="{CONNECTOR_SCOPE}"'
+    )
     if invalid:
         challenge += ', error="invalid_token"'
     return Response(
-        json.dumps({"error": "invalid token" if invalid else "missing bearer token",
-                    "correlationId": corr_id}),
+        json.dumps(
+            {
+                "error": "invalid token" if invalid else "missing bearer token",
+                "correlationId": corr_id,
+            }
+        ),
         status_code=401,
         media_type="application/json",
-        headers={"WWW-Authenticate": challenge, "Cache-Control": "no-store",
-                 "X-Correlation-Id": corr_id},
+        headers={
+            "WWW-Authenticate": challenge,
+            "Cache-Control": "no-store",
+            "X-Correlation-Id": corr_id,
+        },
     )
 
 
@@ -184,10 +195,7 @@ def ai_plugin_manifest():
         "auth": {
             "type": "oauth",
             "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
-            "scope": (
-                "openid profile email offline_access "
-                f"{CONNECTOR_SCOPE}"
-            ),
+            "scope": ("openid profile email offline_access " f"{CONNECTOR_SCOPE}"),
             "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "authorization_content_type": "application/json",
         },
