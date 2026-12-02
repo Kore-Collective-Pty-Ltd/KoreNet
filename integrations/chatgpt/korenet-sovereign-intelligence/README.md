@@ -179,3 +179,25 @@ has no tool catalogue or the external federation has no verified endpoint,
 report blocked; do not substitute local tools, stub responses or an invented
 Global General Benjii identity. The connection can be a one-click user entry
 point only after the administrative registration and consent prerequisites.
+
+## V2 candidate 0.8.0 — Benjii presence and explicit federation target
+
+The ChatGPT feature discovery prompts expose the existing classified
+`global_benjii.identify`, `global_benjii.status` and `global_benjii.ask` tools.
+MCP and REST now share the same signed internal presence checks. All failed
+probes report UNAVAILABLE; partial successes report DEGRADED. A configured
+credential is not proof of live presence. `global_benjii.ask` defaults to the
+internal Command Center for backward compatibility; set `target: external`
+only to request the original external identity. This returns UNVERIFIED and
+sends no prompt until independent federation enrollment and a reviewed secure
+external adapter are implemented. There is no silent fallback. Internal queries
+require the JWT signing and LICK credentials and reject redirects. A returned
+command result is not proof of downstream agent dispatch.
+
+The marketplace already declares AVAILABLE / ON_USE. That enables discovery
+and first-use authentication only after supported publication/registration,
+app binding and user/admin consent; it cannot automatically install an app or
+force tool availability in a chat. Keep the existing private app identity,
+verify the policy-filtered Entra MCP URL in its actual binding, and capture
+real ChatGPT initialize, tools/list and presence tool results before claiming
+activation. No new permission tier or production release is granted here.
