@@ -36,7 +36,7 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
 # pymssql connects to the SQL Server estate for script execution and
 # __EFMigrationsHistory drift reconciliation (SQL 2714 repair).
 # The runtime tool install also resolves a package missing
-# DotnetToolSettings.xml and fails, crashlooping the pod —
+# DotnetToolSettings.xml and fails, crashlooping the pod â€”
 # preinstall with an explicit symlink into PATH.
 ENV PATH="/root/.dotnet/tools:${PATH}"
 RUN dotnet tool install --global dotnet-ef --version 10.0.3 \
