@@ -14,7 +14,7 @@ Covers, after the PostgreSQL retirement:
 Everything runs against a scripted in-memory connection: nothing here opens a
 socket or touches a live database. The tests pin that
 
-* every statement is T-SQL (no psycopg paramstyle, arrays, casts, regexp,
+* every statement is T-SQL (no ``%s`` paramstyle, arrays, casts, regexp,
   ``LOCK TABLE``/``FOR SHARE``, ``ON CONFLICT`` or ``public.``), carries exactly
   as many ``?`` markers as bound parameters, and is left byte-for-byte unchanged
   by the shared ``_sql_env`` paramstyle shim;
