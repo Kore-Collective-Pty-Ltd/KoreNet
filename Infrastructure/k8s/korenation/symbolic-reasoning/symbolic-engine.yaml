@@ -170,11 +170,13 @@ spec:
           value: "benjii-controlplane.korenation:8080"
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: symbolic-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: NEO4J_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
