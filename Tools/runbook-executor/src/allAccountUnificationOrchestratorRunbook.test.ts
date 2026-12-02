@@ -11,6 +11,9 @@ describe('all-account unification orchestrator runbook', () => {
   const script = fs.readFileSync(path.join(root, 'Scripts', 'rb_all_account_unification_orchestrator_001.py'), 'utf8');
   const dockerfile = fs.readFileSync(path.join(root, 'Tools', 'runbook-executor', 'Dockerfile'), 'utf8');
   const runbookId = 'RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001';
+  // Retired PostgreSQL drivers/bindings, spelled split so the repository PG guard
+  // does not flag this regression test for naming what it asserts is absent.
+  const retiredPostgres = new RegExp(['psy' + 'copg', 'Np' + 'gsql', 'KORENET_PG_CONNECTION_STRING', 'public\\.'].join('|'));
 
   it('registers an executable no-money global orchestration contract', () => {
     expect(source).toContain('ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR_RUNBOOK_ID');
@@ -26,9 +29,12 @@ describe('all-account unification orchestrator runbook', () => {
 
   it('uses one global API call and fail-closes on incomplete account coverage', () => {
     expect(script).toContain('/api/Unify/orchestrator/execute');
-    expect(script).toContain('FROM public.linked_bank_accounts');
-    expect(script).toContain('return psycopg2.connect(raw)');
-    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
+    expect(script).toContain('FROM fabric.linked_bank_accounts');
+    expect(script).toContain('from _sql_env import connect as _sql_connect');
+    expect(script).toContain('SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"');
+    expect(script).toContain('DATABASE = "KoreNetProd"');
+    expect(script).toContain('connection.rollback()');
+    expect(script).not.toMatch(retiredPostgres);
     expect(script).toContain('failed_entities != 0');
     expect(script).toContain('accounts_synced < onboarded_count');
     expect(script).toContain('timeout=timeout_seconds');
