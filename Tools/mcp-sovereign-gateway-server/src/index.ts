@@ -46,7 +46,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
-import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt } from './managementRead.js';
+import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
   createPayrollCrmReader,
@@ -1435,6 +1435,127 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'cards.health',
+    'Liquidity card controller health only, never issuer status or available funds.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.health', corrId, () => managementDispatch('cards.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomic.metrics',
+    'Atomic settlement operational metrics.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('atomic.metrics', corrId, () => managementDispatch('atomic.metrics', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'atomic.health',
+    'Atomic settlement module health.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('atomic.health', corrId, () => managementDispatch('atomic.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'nodedesk.management',
+    'Durable local Node Desk counts and USETTL registry posture.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.management', corrId, () => managementDispatch('nodedesk.management', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'gateways.convergence',
+    'Compare live gateway discovery against declared MCP and control-plane registry.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('gateways.convergence', corrId, () => managementDispatch('gateways.convergence', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cases.requirements',
+    'Case ownership, evidence and closure requirements.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cases.requirements', corrId, () => managementDispatch('cases.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'incidents.requirements',
+    'Incident evidence and remediation closure requirements.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('incidents.requirements', corrId, () => managementDispatch('incidents.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'cards.requirements',
+    'Issuer, cardholder entitlement and tokenized record requirements.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('cards.requirements', corrId, () => managementDispatch('cards.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'vale.requirements',
+    'Vale transfer evidence and destination posting requirements.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('vale.requirements', corrId, () => managementDispatch('vale.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'settlement.posting_requirements',
+    'Requirements for rail settlement and authenticated beneficiary posting.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('settlement.posting_requirements', corrId, () => managementDispatch('settlement.posting_requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.inbound_requirements',
+    'Durable recipient-bound message ingestion acceptance requirements.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.inbound_requirements', corrId, () => managementDispatch('agents.inbound_requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -2190,6 +2311,22 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
     case 'crypto.health': return managementReceipt('/api/crypto/health',await gatewayRequest('GET','/api/crypto/health',null,corrId));
     case 'bonds.health': return managementReceipt('/api/v1/bond/health',await gatewayRequest('GET','/api/v1/bond/health',null,corrId));
     case 'gateways.inventory': return gatewayBridgeInventory();
+    case 'gateways.convergence': {
+      const [mcp,control] = await Promise.all([gatewayRequest('GET','/api/v1/mcp',null,corrId),gatewayRequest('GET','/api/v1/controlplane',null,corrId)]);
+      return compareGatewayCatalogue(mcp,control);
+    }
+    case 'cards.health': return managementReceipt('/api/liquiditycard/health',await gatewayRequest('GET','/api/liquiditycard/health',null,corrId));
+    case 'nodedesk.management': {
+      if (!existsSync(NODE_DESK_REGISTRY_DIR)) throw new Error('USETTL registry unavailable');
+      const records = nodeDeskCrossings.values();
+      return {members:loadUsettlMembers().size,totalCount:records.length,openCount:records.filter(r=>r.status==='OPEN').length,source:'durable-local-crossing-metadata',bankPosting:'NOT_ASSESSED'};
+    }
+    case 'cases.requirements': return operationEvidenceChecklist('cases');
+    case 'incidents.requirements': return operationEvidenceChecklist('incidents');
+    case 'cards.requirements': return operationEvidenceChecklist('cards');
+    case 'vale.requirements': return operationEvidenceChecklist('vale');
+    case 'settlement.posting_requirements': return operationEvidenceChecklist('settlement');
+    case 'agents.inbound_requirements': return operationEvidenceChecklist('inbound');
     case 'management.dashboard':
     case 'management.report': return managementDashboard(corrId,managementValue);
     default: return namedManagementRead(name,corrId,fleetMcpCall);
@@ -2220,6 +2357,17 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'cards.health':
+    case 'atomic.metrics':
+    case 'atomic.health':
+    case 'nodedesk.management':
+    case 'gateways.convergence':
+    case 'cases.requirements':
+    case 'incidents.requirements':
+    case 'cards.requirements':
+    case 'vale.requirements':
+    case 'settlement.posting_requirements':
+    case 'agents.inbound_requirements':
     case 'payments.metrics':
     case 'payments.overview':
     case 'vaults.overview':
@@ -2424,6 +2572,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
   'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
@@ -2624,6 +2773,17 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'cards.health': { desc: 'Liquidity card controller health only, never issuer status or available funds.', props: {} },
+  'atomic.metrics': { desc: 'Atomic settlement operational metrics.', props: {} },
+  'atomic.health': { desc: 'Atomic settlement module health.', props: {} },
+  'nodedesk.management': { desc: 'Durable local Node Desk counts and USETTL registry posture.', props: {} },
+  'gateways.convergence': { desc: 'Compare live gateway discovery against declared MCP and control-plane registry.', props: {} },
+  'cases.requirements': { desc: 'Case ownership, evidence and closure requirements.', props: {} },
+  'incidents.requirements': { desc: 'Incident evidence and remediation closure requirements.', props: {} },
+  'cards.requirements': { desc: 'Issuer, cardholder entitlement and tokenized record requirements.', props: {} },
+  'vale.requirements': { desc: 'Vale transfer evidence and destination posting requirements.', props: {} },
+  'settlement.posting_requirements': { desc: 'Requirements for rail settlement and authenticated beneficiary posting.', props: {} },
+  'agents.inbound_requirements': { desc: 'Durable recipient-bound message ingestion acceptance requirements.', props: {} },
   'payments.metrics': { desc: 'Read approved payments.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'payments.overview': { desc: 'Read approved payments.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
   'vaults.overview': { desc: 'Read approved vaults.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
