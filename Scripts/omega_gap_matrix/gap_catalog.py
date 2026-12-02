@@ -502,7 +502,7 @@ GAPS: list[dict] = [
                  "client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows "
                  "74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants "
                  "including a live partner and a central bank. Session-scoped fix deployed and verified "
-                 "2026-12-03 (anonymous download → 404); credential rotation and counterparty notification remain."},
+                 "2026-12-03 (anonymous download → 404); credential rotation and counterparty notification remain.",
         "evidence": [
             "Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)",
             "korenet_portal/app/main.py",
@@ -688,9 +688,13 @@ GAPS: list[dict] = [
         "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
-                 "0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and "
+                 "0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the "
+                 "default-namespace deployment defined both configMap volumes but mounted neither and set no "
+                 "SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status "
+                 "endpoint now reports tiersConfigured:6, triggersConfigured:8. "
+                 "The recorded cause — that the mount path and "
                  "SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on "
                  "2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at "
                  "/config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/"
@@ -709,6 +713,10 @@ GAPS: list[dict] = [
             "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is "
             "derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
             "config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer",
+            "Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no "
+            "SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch "
+            "added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, "
+            "triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
                   "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
