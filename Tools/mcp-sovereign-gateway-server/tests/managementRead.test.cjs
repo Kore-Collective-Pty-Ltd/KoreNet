@@ -48,3 +48,12 @@ test('gateway convergence reports missing and unexpected keys without certificat
   }
   assert.throws(()=>operationEvidenceChecklist('__proto__'));
 });
+
+test('finality overview does not promote healthy layers or missing sources to settled',async()=>{
+  const {finalityRequirements,finalityOverview}=require('../dist/finalityRead.js');
+  assert.ok(finalityRequirements().dlt.finality.includes('NETWORK_FINALITY_SATISFIED'));
+  assert.ok(finalityRequirements().dlt.bridge.includes('DESTINATION_FINALITY'));
+  const report=await finalityOverview('correlation',async n=>{if(n==='ledger.truth')throw Error('missing');return {status:'healthy'};});
+  assert.equal(report.sections.find(x=>x.name==='ledger.truth').status,'UNAVAILABLE');
+  assert.equal(report.transactionFinality,'NOT_ASSESSED');
+});
