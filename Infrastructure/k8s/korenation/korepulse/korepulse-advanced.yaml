@@ -231,11 +231,13 @@ spec:
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
           value: "korenet-servicebus.servicebus.windows.net"
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korepulse-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: AZURE_KEY_VAULT_URI
           value: "https://wildcardcloudcert.vault.azure.net/"
         - name: TLS_CERT_SECRET_NAME

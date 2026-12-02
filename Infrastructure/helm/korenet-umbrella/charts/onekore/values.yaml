@@ -68,28 +68,28 @@ affinity: {}
 env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  # Live-patched aliases: all resolve to the Npgsql SentinelDb key in the
-  # externally-managed korenet-postgres-conn Secret (ns korenet).
+  # Azure SQL aliases (PostgreSQL retired): all resolve to the canonical
+  # korenet-secrets/sql-connection-string key.
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__ReadinessDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__PostgresConnection
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: sql-connection-string
   - name: Data__PostgresConnectionString
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:

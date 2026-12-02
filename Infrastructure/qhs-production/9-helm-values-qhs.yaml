@@ -312,7 +312,7 @@ security:
           - protocol: TCP
             port: 5001  # Fabric.Data
           - protocol: TCP
-            port: 5432  # Azure Database for PostgreSQL (managed)
+            port: 1433  # Azure SQL Database (managed)
           - protocol: TCP
             port: 6380  # Azure Cache for Redis (managed, SSL)
           - protocol: TCP
@@ -344,13 +344,16 @@ persistence:
   mountPath: "/var/log/qhs"
 
 dependencies:
-  postgresql:
+  # Azure SQL Database (PostgreSQL retired); connection string via
+  # korenet-secrets/sql-connection-string. Database/user names are unverified
+  # on Azure SQL — confirm before enabling.
+  sqlServer:
     enabled: false
-    host: "korenetprog.postgres.database.azure.com"
-    port: 5432
+    host: "korenet-sql-san-prod.database.windows.net"
+    port: 1433
     database: "qhs_quantum"
     username: "qhs_user"
-    sslMode: "require"
+    encrypt: true
   
   redis:
     enabled: false
