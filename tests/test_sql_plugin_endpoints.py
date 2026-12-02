@@ -27,10 +27,10 @@ LEGACY_TO_SQL = {
     "/api/v1/postgres/query": "/api/v1/sql/query",
 }
 CANONICAL_TOOLS = {
-    "/api/v1/sql/schemas": "sql.listSchemas",
-    "/api/v1/sql/tables": "sql.listTables",
-    "/api/v1/sql/table": "sql.describeTable",
-    "/api/v1/sql/query": "sql.query",
+    "/api/v1/sql/schemas": "sql_listSchemas",
+    "/api/v1/sql/tables": "sql_listTables",
+    "/api/v1/sql/table": "sql_describeTable",
+    "/api/v1/sql/query": "sql_query",
 }
 AUTH = {"Authorization": "Bearer plugin-key"}
 
@@ -169,7 +169,7 @@ def test_sql_query_clamps_max_rows_and_forwards_body(
     assert set(response.json()) == {"correlationId", "rows"}
     assert response.json()["correlationId"] == correlation_id
     call = mcp["calls"][0]
-    assert call["tool"] == "sql.query"
+    assert call["tool"] == "sql_query"
     assert call["timeout"] == 30
     assert call["args"] == {
         "sql": "SELECT TOP (5) name FROM sys.tables WHERE name = ?",
@@ -323,7 +323,7 @@ def test_legacy_query_body_is_not_rewritten(client: TestClient, mcp):
     )
 
     assert response.status_code == 200
-    assert mcp["calls"][0]["tool"] == "sql.query"
+    assert mcp["calls"][0]["tool"] == "sql_query"
     assert mcp["calls"][0]["args"]["sql"] == sql
     assert mcp["calls"][0]["args"]["params"] == [7]
     assert mcp["calls"][0]["args"]["maxRows"] == 10
