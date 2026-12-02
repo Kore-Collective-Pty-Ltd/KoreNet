@@ -66,12 +66,30 @@ jobs:
               assert f"  {name}: READ" in policy
           out = Path('artifacts')
           out.mkdir(exist_ok=True)
-          with zipfile.ZipFile(out / 'korenet-sovereign-intelligence-v2.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-              for f in sorted(root.rglob('*')):
-                  if f.is_file():
-                      assert not f.is_symlink()
-                      assert f.name not in {'.env', 'credentials.json'}
-                      z.write(f, f.relative_to(root))
+          # Remote MCP plugin only: explicit client allowlist, no recursive
+          # repository/build payload, nested archives, or credentials.
+          files = [root / 'plugin.json', root / 'mcp.json', root / 'README.md']
+          files += [root / manifest['extensions']['com.openai']['interface'][key]
+                    for key in ('composerIcon', 'logo')]
+          files += sorted(root.glob('skills/*/SKILL.md'))
+          files = sorted(set(files))
+          archive = out / 'korenet-sovereign-intelligence-v2.zip'
+          total = 0
+          with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+              for f in files:
+                  assert f.is_file() and not f.is_symlink()
+                  assert f.resolve().is_relative_to(root.resolve())
+                  assert f.suffix in {'.json', '.md', '.png'}
+                  size = f.stat().st_size
+                  total += size
+                  assert size <= 1024 * 1024, f"Plugin entry exceeds 1 MiB: {f.name}"
+                  assert total <= 2 * 1024 * 1024, "Plugin uncompressed payload exceeds 2 MiB"
+                  z.write(f, f.relative_to(root))
+          assert archive.stat().st_size <= 2 * 1024 * 1024, "Plugin archive exceeds 2 MiB"
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+              assert {'plugin.json', 'mcp.json'} <= set(z.namelist())
+              print(f"Client archive: {len(z.namelist())} files, {archive.stat().st_size} bytes")
           PY
           sha256sum artifacts/korenet-sovereign-intelligence-v2.zip > artifacts/SHA256SUMS
       - uses: actions/upload-artifact@v4
