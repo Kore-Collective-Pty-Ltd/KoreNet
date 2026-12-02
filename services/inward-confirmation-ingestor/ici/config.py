@@ -52,6 +52,11 @@ class Settings:
         default_factory=lambda: _get_bool("ICI_WEBHOOK_AUTH_ENFORCE", True)
     )
 
+    # One bank per scoped capture/feed binding. Use separate Key Vault keys.
+    scoped_bank_bic: str = field(default_factory=lambda: os.getenv("ICI_SCOPED_BANK_BIC", ""))
+    scoped_capture_key: Optional[str] = field(default_factory=lambda: os.getenv("ICI_SCOPED_CAPTURE_KEY"))
+    scoped_reader_key: Optional[str] = field(default_factory=lambda: os.getenv("ICI_SCOPED_READER_KEY"))
+
     # ---- SWIFT gpi Tracker (optional pull source; fail-closed) -----------
     # Read-only Tracker API. When unset, the poll endpoint is a no-op and
     # captures nothing (rather than inventing a confirmation).
