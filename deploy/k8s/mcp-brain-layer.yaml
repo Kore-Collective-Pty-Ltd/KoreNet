@@ -8,15 +8,19 @@
 #
 # Prerequisites (operator, one-time, out-of-band via Bicep + az):
 #   1. A user-assigned managed identity for the Brain layer with:
-#        - Postgres AAD login (db access for the pgvector database)
+#        - Microsoft Entra access on the Azure SQL database (Workload Identity)
 #        - "Azure Service Bus Data Sender" on the fleet Service Bus namespace
 #      Provisioned by infra/bicep/mcp-brain-identity.bicep; its output
 #      brainClientId is passed to the applier as $MCP_BRAIN_CLIENT_ID.
 #   2. Apply via the fail-closed applier (does NOT accept an empty client-id):
 #        MCP_BRAIN_CLIENT_ID=<guid> deploy/k8s/apply-brain-layer.sh
-#      The applier envsubst-templates this file (client-id, tenant-id, PG host/
-#      db/user, Service Bus FQDN) and pipes it to kubectl apply.
-#   3. Apply the DB schema:  psql "$PG" -f Tools/sovereign-brain-layer.migration.sql
+#      The applier envsubst-templates this file (tenant-id, Service Bus FQDN)
+#      and pipes it to kubectl apply.
+#   3. Apply the Azure SQL (T-SQL) schema through the approved SQL migration
+#      process (db/azure-sql/*.sql, e.g. 157_simulation, 158_genesis,
+#      159_economic_brain). Every DB-backed server reads
+#      KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING from secret
+#      korenet-secrets, key sql-connection-string (never inlined).
 #   4. Build + push images:   korenetsacr.azurecr.io/mcp/<name>:<tag>
 #      (see .github/workflows/build-brain-layer.yml)
 #   5. For the signing server, create secrets:
@@ -55,12 +59,9 @@ metadata:
 data:
   MCP_HTTP_ENABLED: "true"
   HEALTH_PORT: "8080"
-  # PostgreSQL via Workload Identity (token fetched at runtime; no password).
-  PGHOST: "${MCP_BRAIN_PGHOST}"
-  PGPORT: "5432"
-  PGDATABASE: "${MCP_BRAIN_PGDATABASE}"
-  PGUSER: "${MCP_BRAIN_PGUSER}"
-  POSTGRES_AAD_SCOPE: "https://ossrdbms-aad.database.windows.net/.default"
+  # Azure SQL: the connection string is injected per container from secret
+  # korenet-secrets (key sql-connection-string) as KORENET_SQL_CONNECTION_STRING
+  # and SQL_CONNECTION_STRING. No database credentials live in this ConfigMap.
   # Service Bus namespace for error routing + event fan-out.
   SERVICE_BUS_NAMESPACE_FQDN: "${MCP_BRAIN_SERVICE_BUS_FQDN}"
 
@@ -149,7 +150,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/memory@sha256:74550faeebd22f540355e3ab340a5716d04366c5ae0ccab2d228f9d9336b2ff0"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "160Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -223,7 +230,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/genesis@sha256:7627e814dbe2d2e60ca881c368673635a7861d57f53ea679fc8661afe9459313"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -292,7 +305,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/economic-brain@sha256:5c1c881e881c6c8f6d0fa911c92e01f62adc5c2ae357730bacbb64185d8ce86a"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -361,7 +380,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/dream@sha256:333465f7b469b8c380e252f588f3ff9c0464a5a5991e777b72a61034e9366f84"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "750m", memory: "768Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -430,7 +455,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/coordinator@sha256:91e7cee27907bb2088e5d580c90b89bf94aed61775e741e6dcf883fb8204a40b"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -499,7 +530,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/knowledge-graph@sha256:949e0fc5b0c2179c67c32cb5ca9853970b3a79d6ee5d862ed0c077836de0af30"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -568,7 +605,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/presence@sha256:af42f4f661cbdc35e551649d84ff20fe5caed6bd1e4ff1f2f481f13a379376eb"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -637,7 +680,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/intent@sha256:61778610273ca7e9b5854aac24fd6f40c877ab10588c652dcdb6281854275de0"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -793,7 +842,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/simulation@sha256:4da677aa05953ecb600d59ab64dd59866ad9c979542500f4093b9309408b1915"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-brain-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
@@ -836,17 +891,16 @@ spec:
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-simulation, port: { number: 8080 } } } }] }
 
 # -----------------------------------------------------------------------------
-# vectormesh  (read-only semantic search over the VectorMesh pgvector corpus)
+# vectormesh  (read-only semantic search over the VectorMesh corpus)
 #   Sovereign durable-memory retrieval tier. Read-only: similarity search,
 #   collection discovery/describe, fetch-by-id. NO write surface (ingest is the
 #   compulsory-KoreID cycle's, not this server's).
-#   NOT unified with mcp-brain-config's PG (korenet_brain): its own
-#   mcp-vectormesh-db secret provides POSTGRES_CONNECTION_STRING targeting the
-#   separate korenet_fabric DB, which src/index.ts always prefers over
-#   mcp-brain-config's PGHOST/PGDATABASE/PGUSER (those are present but dead for
-#   this deployment -- do not read them as evidence of which DB is really used).
-#   mcp-brain-config is kept here only for SERVICE_BUS_NAMESPACE_FQDN (error
-#   routing); it contributes nothing to this server's PG connection.
+#   Database connection: KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING
+#   from secret korenet-secrets (key sql-connection-string), like every other
+#   DB-backed Brain-layer server. The mcp-vectormesh-keyvault SecretProviderClass
+#   (synced secret mcp-vectormesh-db) is no longer referenced as env; it is left
+#   in place pending an owner IaC-removal decision. mcp-brain-config supplies
+#   SERVICE_BUS_NAMESPACE_FQDN (error routing) and the HTTP settings.
 # -----------------------------------------------------------------------------
 ---
 apiVersion: apps/v1
@@ -872,7 +926,13 @@ spec:
           image: "korenetsacr.azurecr.io/mcp/vectormesh@sha256:1f38cddd9ff8b35dcb8763e8d1a2c26db71fdd9181313b315acf1d14afcf6bab"
           imagePullPolicy: Always
           ports: [{ name: health, containerPort: 8080, protocol: TCP }]
-          envFrom: [{ configMapRef: { name: mcp-brain-config } }, { secretRef: { name: mcp-vectormesh-db } }]
+          envFrom: [{ configMapRef: { name: mcp-brain-config } }]
+          env:
+            # Azure SQL connection (owner directive: PostgreSQL replaced by Azure SQL).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
+            - name: SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: sql-connection-string } }
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "160Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
