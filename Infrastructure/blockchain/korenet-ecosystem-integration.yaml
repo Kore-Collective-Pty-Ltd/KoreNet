@@ -413,11 +413,12 @@ state:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
-  postgresql:
+  # Azure SQL Database (PostgreSQL retired); credentials via korenet-secrets/sql-connection-string.
+  sqlServer:
     enabled: false
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
-    sslMode: require
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
+    encrypt: true
   messageBus:
     type: azureServiceBus
     namespace: korenet-servicebus.servicebus.windows.net
