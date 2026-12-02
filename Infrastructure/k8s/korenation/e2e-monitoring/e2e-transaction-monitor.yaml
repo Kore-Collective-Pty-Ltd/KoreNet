@@ -199,11 +199,13 @@ spec:
           value: "const"
         - name: JAEGER_SAMPLER_PARAM
           value: "1"
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: e2e-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: TIMESCALEDB_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
