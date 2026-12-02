@@ -1,9 +1,13 @@
-"""RB-KORENET-OMEGAFINAL-MIGRATION-001: migrate the preserved Postgres
+"""RB-KORENET-OMEGAFINAL-MIGRATION-001: migrate the preserved KoreNet
 estate INTO the OmegaFinal ledger structures declared in
 config/blockchain/omegafinal-ledger-target.v1.json.
 
-Runs read-only against Postgres. After this stage Postgres is demoted to
-evidence + read-replica only and is never again the system of record.
+Runs read-only against the Azure SQL authority (KoreNetProd) through
+Scripts/_sql_env.py; the transaction is rolled back, never committed.
+PostgreSQL is retired (epic #7978): the former korenet_fabric database maps to
+every KoreNetProd schema except [crm], and the former korenet_crm database is
+the [crm] schema. Source rows are hashed as column -> value mappings (the
+PostgreSQL row_to_json rendering cannot be reproduced on Azure SQL).
 
 Fail-closed:
 - executionIntentObject must match {runbookId, requestedAction,
@@ -11,7 +15,7 @@ Fail-closed:
 - preserveEvidenceFile + preserveEvidenceSha256 must be supplied and the
   file's canonical digest must equal the stage-1 (RB-KORENET-DATA-PRESERVE-001)
   evidence digest — migration may only run over a preserved snapshot
-- KORENET_PG_CONNECTION_STRING required
+- an Azure SQL connection string (KORENET_SQL_CONNECTION_STRING) required
 - execute=false emits a transform plan only; execute=true writes the
   hash-addressed OmegaFinal migration pack under KORENET_EVIDENCE_DIR
 
@@ -32,16 +36,28 @@ import json
 import os
 import re
 import sys
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 RUNBOOK_ID = "RB-KORENET-OMEGAFINAL-MIGRATION-001"
 REQUESTED_ACTION = "MIGRATE_TO_OMEGAFINAL_STRUCTURES"
 DISABLE_ENV = "KORENET_DISABLE_RB_KORENET_OMEGAFINAL_MIGRATION_001"
 TARGET_SPEC_PATH = "config/blockchain/omegafinal-ledger-target.v1.json"
 
+# Azure SQL (PostgreSQL is retired). The database is pinned so a connection
+# string naming any other catalogue cannot silently redirect the read.
+DATABASE = "KoreNetProd"
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+CRM_SCHEMA = "crm"
+# PostgreSQL identifier matching is case-exact; the Azure SQL default
+# collation is not. A binary collation keeps table resolution exact.
+_BIN = "COLLATE Latin1_General_100_BIN2"
+
 # structure name -> source tables, mirroring omegafinal-ledger-target.v1.json.
-# korenet_fabric (KORENET_PG_CONNECTION_STRING):
+# former korenet_fabric (every KoreNetProd schema except [crm]):
 STRUCTURE_SOURCES = {
     "vault_pair": ["Vaults", "vault_records", "vault_hydration_events"],
     "double_entry_journal": ["ShadowLedgerEntries", "ledger_accounts"],
@@ -58,10 +74,10 @@ STRUCTURE_SOURCES = {
     ],
 }
 
-# korenet_crm (KORENET_CRM_PG_CONNECTION_STRING) - separate database, same
-# server. Every mapped table migrates into the OmegaFinal structure; every
-# remaining public table falls into operational_record (catch-all) so the
-# whole CRM estate is preserved in final structures.
+# former korenet_crm - the [crm] schema of KoreNetProd. Every mapped table
+# migrates into the OmegaFinal structure; every remaining [crm] table falls
+# into operational_record (catch-all) so the whole CRM estate is preserved in
+# final structures.
 CRM_STRUCTURE_SOURCES = {
     "vault_pair": ["crm_vaults"],
     "bank_confirmation": [
@@ -141,37 +157,52 @@ def canonical(obj) -> bytes:
     )
 
 
-def connect_postgres(raw: str):
-    try:
-        import psycopg2
-    except ImportError:
-        fail("psycopg2 is not installed")
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return psycopg2.connect(raw)
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    return psycopg2.connect(
-        host=values.get("host") or values.get("server"),
-        port=values.get("port", "5432"),
-        dbname=values.get("database"),
-        user=values.get("username") or values.get("userid") or values.get("user"),
-        password=values.get("password"),
-        sslmode="require",
+def _connection_string() -> str:
+    """Resolve the Azure SQL connection string, fail closed. Never printed."""
+    from _sql_env import try_sql_connection_string
+
+    raw = try_sql_connection_string(SQL_ENV_VAR)
+    if not raw:
+        fail(f"{SQL_ENV_VAR} is not configured")
+    if re.match(r"(?i)^\s*postgres(ql)?://", raw):
+        fail(
+            "resolved connection string is not an Azure SQL connection string; "
+            "PostgreSQL is retired"
+        )
+    return raw
+
+
+def connect_sql(raw: str):
+    """Open an Azure SQL connection for read-only use (always rolled back)."""
+    from _sql_env import connect
+
+    return connect(raw, autocommit=False, timeout=30, database=DATABASE)
+
+
+def _label(schema: str, table: str) -> str:
+    return f'"{schema}"."{table}"'
+
+
+def fetch_rows(cursor, schema: str, table: str) -> list:
+    """Every row of a table as a column -> value mapping."""
+    cursor.execute(
+        "SELECT * FROM [{}].[{}]".format(
+            schema.replace("]", "]]"), table.replace("]", "]]")
+        )
     )
+    columns = [c[0] for c in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
 def resolve_table(cursor, name: str):
+    """Former korenet_fabric tables: every schema except [crm]."""
     cursor.execute(
-        "SELECT table_schema FROM information_schema.tables "
-        "WHERE table_name = %s AND table_schema NOT IN ('pg_catalog', 'information_schema') "
-        "ORDER BY table_schema",
-        (name,),
+        "SELECT TABLE_SCHEMA FROM INFORMATION_SCHEMA.TABLES "
+        f"WHERE TABLE_NAME {_BIN} = ? AND TABLE_SCHEMA <> ? "
+        "ORDER BY TABLE_SCHEMA",
+        (name, CRM_SCHEMA),
     )
-    return [f'"{row[0]}"."{name}"' for row in cursor.fetchall()]
+    return [row[0] for row in cursor.fetchall()]
 
 
 def row_has_bank_leg(row) -> bool:
@@ -330,17 +361,9 @@ def main() -> None:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     spec_sha = hashlib.sha256(canonical(spec)).hexdigest()
 
-    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not raw_connection:
-        fail("KORENET_PG_CONNECTION_STRING is not configured")
-    crm_connection = os.environ.get(
-        "KORENET_CRM_PG_CONNECTION_STRING", ""
-    ).strip()
-    if not crm_connection:
-        fail(
-            "KORENET_CRM_PG_CONNECTION_STRING is not configured - "
-            "korenet_crm estate must migrate too"
-        )
+    # One Azure SQL authority holds both estates; the [crm] schema must be
+    # present or the CRM estate cannot migrate (fail closed below).
+    raw_connection = _connection_string()
 
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     execute = parameters.get("execute") is True
@@ -349,75 +372,83 @@ def main() -> None:
     )
 
     source_rows: dict[str, dict[str, list]] = {}
-    with connect_postgres(raw_connection) as connection:
-        connection.set_session(readonly=True)
-        with connection.cursor() as cursor:
+    crm_employee_snapshot = {}
+    connection = connect_sql(raw_connection)
+    connection.set_session(readonly=True)
+    try:
+        with closing(connection.cursor()) as cursor:
             for structure, tables in STRUCTURE_SOURCES.items():
                 source_rows[structure] = {}
                 for name in tables:
-                    for qualified in resolve_table(cursor, name):
-                        cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
-                        source_rows[structure][qualified] = [
-                            row[0] for row in cursor.fetchall()
-                        ]
+                    for schema in resolve_table(cursor, name):
+                        source_rows[structure][_label(schema, name)] = fetch_rows(
+                            cursor, schema, name
+                        )
 
-    crm_employee_snapshot = {}
-    with connect_postgres(crm_connection) as connection:
-        connection.set_session(readonly=True)
-        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA "
+                f"WHERE SCHEMA_NAME {_BIN} = ?",
+                (CRM_SCHEMA,),
+            )
+            if not cursor.fetchone()[0]:
+                fail(
+                    f"[{CRM_SCHEMA}] schema not found - korenet_crm estate must "
+                    "migrate too"
+                )
             mapped = set()
             for structure, tables in CRM_STRUCTURE_SOURCES.items():
                 source_rows.setdefault(structure, {})
                 for name in tables:
                     mapped.add(name)
                     cursor.execute(
-                        "SELECT 1 FROM information_schema.tables "
-                        "WHERE table_schema = 'public' AND table_name = %s",
-                        (name,),
+                        "SELECT 1 FROM INFORMATION_SCHEMA.TABLES "
+                        f"WHERE TABLE_SCHEMA {_BIN} = ? AND TABLE_NAME {_BIN} = ?",
+                        (CRM_SCHEMA, name),
                     )
                     if not cursor.fetchone():
                         continue
-                    qualified = f'korenet_crm.public."{name}"'
-                    cursor.execute(
-                        f'SELECT row_to_json(t) FROM public."{name}" t'
+                    source_rows[structure][_label(CRM_SCHEMA, name)] = fetch_rows(
+                        cursor, CRM_SCHEMA, name
                     )
-                    source_rows[structure][qualified] = [
-                        row[0] for row in cursor.fetchall()
-                    ]
-            # operational_record catch-all: every remaining public table.
+            # operational_record catch-all: every remaining [crm] table.
             cursor.execute(
-                "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'public' "
-                "AND table_name <> ALL(%s) "
-                "AND table_name <> ALL(%s) ORDER BY table_name",
-                (list(mapped), list(CRM_INTERNAL_TABLES)),
+                "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES "
+                f"WHERE TABLE_SCHEMA {_BIN} = ? "
+                "AND TABLE_NAME NOT IN (SELECT [value] FROM OPENJSON(?)) "
+                "AND TABLE_NAME NOT IN (SELECT [value] FROM OPENJSON(?)) "
+                "ORDER BY TABLE_NAME",
+                (
+                    CRM_SCHEMA,
+                    json.dumps(sorted(mapped)),
+                    json.dumps(sorted(CRM_INTERNAL_TABLES)),
+                ),
             )
             source_rows.setdefault("operational_record", {})
             for (name,) in cursor.fetchall():
-                qualified = f'korenet_crm.public."{name}"'
-                cursor.execute(
-                    f'SELECT row_to_json(t) FROM public."{name}" t'
+                source_rows["operational_record"][_label(CRM_SCHEMA, name)] = (
+                    fetch_rows(cursor, CRM_SCHEMA, name)
                 )
-                source_rows["operational_record"][qualified] = [
-                    row[0] for row in cursor.fetchall()
-                ]
             # employee-schema fingerprint, echoed into the pack so a stale
             # field set is visible to downstream verification
             cursor.execute(
-                "SELECT column_name FROM information_schema.columns "
-                "WHERE table_schema = 'public' AND table_name = %s "
-                "ORDER BY ordinal_position",
-                (CRM_EMPLOYEE_TABLE,),
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+                f"WHERE TABLE_SCHEMA {_BIN} = ? AND TABLE_NAME {_BIN} = ? "
+                "ORDER BY ORDINAL_POSITION",
+                (CRM_SCHEMA, CRM_EMPLOYEE_TABLE),
             )
             cols = [r[0] for r in cursor.fetchall()]
             emp = source_rows.get("party_record", {}).get(
-                f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', []
+                _label(CRM_SCHEMA, CRM_EMPLOYEE_TABLE), []
             )
             crm_employee_snapshot = {
                 "rowCount": len(emp),
                 "columnCount": len(cols),
                 "columnsSha256": hashlib.sha256(canonical(cols)).hexdigest(),
             }
+    finally:
+        # Read-only by construction: never commit.
+        connection.rollback()
+        connection.close()
 
     structures = {}
     counts = {}
@@ -458,7 +489,7 @@ def main() -> None:
                 "leg is confirmed — per omegafinal-ledger-target.v1.json"
             ),
         },
-        "postgresPostState": "EVIDENCE_AND_READ_REPLICA_ONLY",
+        "sourceDataAuthority": "mssql-azure-sql",
         "crmEmployeeSnapshot": crm_employee_snapshot,
         "structures": structures,
     }
