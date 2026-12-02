@@ -376,9 +376,11 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
         "kind": "Role",
         "name": role["metadata"]["name"],
     }
-    assert role["metadata"]["annotations"]["korenet.cloud/artifact-status"] == (
-        "source-only-not-applied"
-    )
+    for item in (role, binding):
+        assert item["metadata"]["annotations"]["korenet.cloud/managed-by"] == (
+            "runbook-executor-bootstrap-rollout"
+        )
+        assert "korenet.cloud/artifact-status" not in item["metadata"]["annotations"]
     runbook = yaml.safe_load(
         (ROOT / "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml").read_text()
     )
@@ -391,7 +393,13 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
             ".github/workflows/runbook-executor-bootstrap-rollout.yml"
             "#installReviewedIngressVerificationGrants"
         ),
-        "status": "SOURCE_ONLY_NOT_LIVE_VERIFIED",
+        "status": "PROVISIONED_LIVE_VERIFIED",
+        "provisioningEvidence": {
+            "workflowRunId": 46821161849,
+            "sourceSha": "57bc9bbfab0240e1ce9acaf151dcd31a8a5704bd",
+            "verifiedAtUtc": "2026-12-02T06:10:00Z",
+            "correlationId": "7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73",
+        },
         "coversAllPreflightRights": True,
         "selfGrantAllowed": False,
         "podProxyScopeReviewRequired": True,
@@ -462,6 +470,10 @@ def test_bootstrap_installs_ingress_grants_only_when_opted_in_and_verifies_subre
     for denied in ("exec", "attach", "portforward"):
         assert f"create pods --subresource={denied}" in run
     assert "patch deployments.apps/ingress-atomic-scope-sentinel" in run
+    assert "korenet\\.cloud/managed-by" in run
+    assert (
+        "runbook-executor-bootstrap-rollout\\|*|\\|source-only-not-applied) ;;" in run
+    )
     other_steps = "\n".join(
         s.get("run", "") for s in workflow["jobs"]["rollout"]["steps"] if s is not step
     )
