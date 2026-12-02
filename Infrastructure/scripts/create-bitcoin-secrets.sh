@@ -19,9 +19,13 @@ kubectl create secret generic bitcoin-credentials \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 
-echo "Creating postgresql-credentials secret..."
+# Database: Azure SQL (PostgreSQL retired). The secret name postgresql-credentials is kept
+# only because the bitcoin-service helm chart and deploy workflow reference it by name.
+# No connection string is fabricated: DATABASE_URL must be supplied from Key Vault.
+echo "Creating postgresql-credentials secret (bitcoin-service Azure SQL connection string)..."
+: "${DATABASE_URL:?DATABASE_URL must be set to the bitcoin-service Azure SQL connection string (from Key Vault); no default is generated}"
 kubectl create secret generic postgresql-credentials \
-  --from-literal=connection-string="${DATABASE_URL:-postgresql://korenet:$(openssl rand -base64 16)@postgresql:5432/korenet}" \
+  --from-literal=connection-string="${DATABASE_URL}" \
   --namespace=$NAMESPACE \
   --dry-run=client -o yaml | kubectl apply -f -
 
