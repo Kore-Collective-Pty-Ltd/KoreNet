@@ -28,10 +28,22 @@ REQUESTED_ACTION = "VERIFY_BLOCK07_CANONICAL"
 DISABLE_ENV = "RUNBOOK_DISABLE_BLOCK07_VERIFY"
 _HEX_HASH = re.compile(r"^0x[0-9a-fA-F]{64}$")
 
+# Azure SQL (PostgreSQL is retired). The catalogue is pinned so a connection
+# string naming any other database cannot silently redirect the anchor write.
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+DATABASE = "KoreNetProd"
+
 
 def fail(message: str) -> None:
     print(json.dumps({"status": "FAILED", "error": message}), file=sys.stderr)
     raise SystemExit(2)
+
+
+def connect_sql(raw: str):
+    """Open a transactional (autocommit off) Azure SQL connection."""
+    from Scripts._sql_env import connect
+
+    return connect(raw, autocommit=False, timeout=30, database=DATABASE)
 
 
 def _authority(value, label: str):
@@ -166,11 +178,15 @@ def main() -> None:
 
 
 def _write_anchor(parameters, envelope, result, target: Path):
-    import psycopg2
+    from contextlib import closing
 
-    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    from Scripts._sql_env import try_sql_connection_string
+
+    raw_connection = try_sql_connection_string(SQL_ENV_VAR)
     if not raw_connection:
-        fail("anchorOnCanonical requires KORENET_PG_CONNECTION_STRING")
+        fail(f"anchorOnCanonical requires {SQL_ENV_VAR}")
+    if re.match(r"(?i)^\s*postgres(ql)?://", raw_connection):
+        fail("connection string is not an Azure SQL connection string; PostgreSQL is retired")
 
     payload = envelope.get("evidence") or {}
     burn = payload.get("m1_burn") or {}
@@ -192,37 +208,25 @@ def _write_anchor(parameters, envelope, result, target: Path):
                 sort_keys=True,
             ).encode("utf-8")
         ).hexdigest(),
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        # datetime2 has no offset: bind the UTC instant as a naive UTC value.
+        "created_at": datetime.now(timezone.utc).replace(tzinfo=None),
     }
 
-    if raw_connection.startswith(("postgres://", "postgresql://")):
-        connection = psycopg2.connect(raw_connection)
-    else:
-        values = {}
-        for item in raw_connection.split(";"):
-            if "=" in item:
-                key, value = item.split("=", 1)
-                values[key.strip().lower().replace(" ", "")] = value.strip()
-        connection = psycopg2.connect(
-            host=values.get("host") or values.get("server"),
-            port=values.get("port", "5432"),
-            dbname=values.get("database"),
-            user=values.get("username") or values.get("userid") or values.get("user"),
-            password=values.get("password"),
-            sslmode="require",
-        )
-    with connection:
+    # closing() releases the connection; the inner ``with connection`` commits on
+    # a clean exit and rolls back on any exception (single transaction).
+    with closing(connect_sql(raw_connection)) as connection, connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                "SELECT column_name FROM information_schema.columns "
-                "WHERE table_schema = 'ledger' AND table_name = 'genesis_anchors'"
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+                "WHERE TABLE_SCHEMA = 'ledger' AND TABLE_NAME = 'genesis_anchors'"
             )
             available = {row[0] for row in cursor.fetchall()}
             bound = {k: v for k, v in fields.items() if k in available and v is not None}
             if not bound:
                 fail("ledger.genesis_anchors exposes none of the expected columns")
-            columns = ", ".join(f'"{c}"' for c in bound)
-            placeholders = ", ".join(["%s"] * len(bound))
+            # Column names come only from the fixed ``fields`` keys above.
+            columns = ", ".join(f"[{c}]" for c in bound)
+            placeholders = ", ".join(["?"] * len(bound))
             cursor.execute(
                 f'INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})',
                 list(bound.values()),
