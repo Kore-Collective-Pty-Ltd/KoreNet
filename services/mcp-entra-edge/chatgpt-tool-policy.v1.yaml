@@ -66,6 +66,12 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  omega.catalogue: READ
+  omega.live_catalogue: READ
+  omega.endstate: READ
+  omega.lights: READ
+  omega.probe: READ
+  governance.mqsga_requirements: READ
   korenet.system_status: READ
   korenet.service_health: READ
   agents.discover: READ
