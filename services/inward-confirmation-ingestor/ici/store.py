@@ -5,7 +5,7 @@ tenant-scoped keys and changed-content replay rejection. Source money and dates
 remain exact strings. In-memory operation requires explicit development opt-in.
 
 This module NEVER creates or migrates schema at runtime and NEVER writes to any
-payment/settlement/ledger table — only to its own evidence table.
+payment/settlement/ledger table â€” only to its own evidence table.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from .models import (
     StatementEntry,
     SystemAck,
 )
+from .scoped_evidence import build_event
 from .provenance import exact_money, require_genuine_statement_source
 
 logger = logging.getLogger("ici.store")
@@ -221,6 +222,52 @@ class SqlServerStore:
                 cur.execute(sql, params)
                 self._audit(cur, "confirmation", fingerprint, correlation_id)
         return True
+
+    def capture_scoped_confirmation(self, conf: InwardConfirmation, reporting_bank: str) -> bool:
+        if not conf.raw_payload or not conf.raw_payload_hash:
+            raise ValueError("Scoped evidence requires original source bytes and digest")
+        fingerprint = self._fingerprint(conf)
+        event = build_event(self._tenant_id, reporting_bank, conf, fingerprint)
+        source_key = hashlib.sha256(json.dumps(
+            [self._tenant_id, reporting_bank, conf.uetr, conf.source.value, conf.bank_reference],
+            separators=(",", ":"),
+        ).encode()).hexdigest()
+        with self._connect() as conn:
+            with self._cursor(conn) as cur:
+                assert_may_act(cur, "inward_confirmation_upsert")
+                # Allocate sequences in commit order within each scoped feed.
+                cur.execute(
+                    "SET NOCOUNT ON; DECLARE @result int; EXEC @result = sys.sp_getapplock "
+                    "@Resource=?, @LockMode='Exclusive', @LockOwner='Transaction', "
+                    "@LockTimeout=?; SELECT @result;",
+                    (f"ici-feed:{self._tenant_id}:{reporting_bank}", self._settings.sql_timeout_s * 1000),
+                )
+                if cur.fetchone()[0] < 0:
+                    raise RuntimeError("Could not serialize inward evidence feed")
+                if self._is_duplicate(
+                    cur, "SELECT content_hash FROM settlement.inward_confirmation_events "
+                    "WHERE tenant_id=? AND reporting_bank_bic=? AND source_key=?",
+                    (self._tenant_id, reporting_bank, source_key), fingerprint,
+                ):
+                    return False
+                cur.execute(
+                    "INSERT INTO settlement.inward_confirmation_events "
+                    "(tenant_id, reporting_bank_bic, source_key, content_hash, event_id, envelope, raw_payload) "
+                    "VALUES (?,?,?,?,?,?,?)",
+                    (self._tenant_id, reporting_bank, source_key, fingerprint, event["eventId"],
+                     json.dumps(event, separators=(",", ":")), conf.raw_payload),
+                )
+        return True
+
+    def read_confirmation_events(self, reporting_bank: str, after: int, limit: int) -> list[dict]:
+        with self._connect() as conn:
+            with self._cursor(conn) as cur:
+                cur.execute(
+                    "SELECT TOP (?) sequence_id, envelope FROM settlement.inward_confirmation_events "
+                    "WHERE tenant_id=? AND reporting_bank_bic=? AND sequence_id>? ORDER BY sequence_id",
+                    (limit, self._tenant_id, reporting_bank, after),
+                )
+                return [{"sequence": row[0], **json.loads(row[1])} for row in cur.fetchall()]
 
     def get(self, uetr: str) -> Optional[InwardConfirmation]:
         uetr = (uetr or "").strip().lower()
