@@ -78,7 +78,7 @@ namespace PaymentFinality.Module.Services
         Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
-        /// <summary>Mints if missing, then walks to INTERBANK_SETTLED.</summary>
+        /// <summary>Mints if missing, then walks only to INSTRUCTION_ACCEPTED; acceptance is not rail settlement.</summary>
         Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default);
 
@@ -93,7 +93,7 @@ namespace PaymentFinality.Module.Services
     /// the transfer ledger as KoreIdAnchors, and this service translates it
     /// into the strict linear chain on payment_finalities.
     ///
-    /// POSTING_ACCEPTED / EARLY_ACK  → walks to INTERBANK_SETTLED
+    /// POSTING_ACCEPTED / EARLY_ACK  → walks only to INSTRUCTION_ACCEPTED
     /// CREDIT_EVIDENCE               → walks the full chain toward
     ///                                ECONOMICALLY_FINAL, stopping (fail-closed)
     ///                                at the first step that lacks evidence:
@@ -159,7 +159,7 @@ namespace PaymentFinality.Module.Services
 
         public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
-            => WalkAsync(input, RtnWalkLevel.Settled, cancellationToken);
+            => WalkAsync(input, RtnWalkLevel.Accepted, cancellationToken);
 
         public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(
             RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
@@ -321,8 +321,8 @@ namespace PaymentFinality.Module.Services
                     }, ct))) return await Finish(result, koreId, ct);
 
             // Rail settlement — the interbank/rail leg settled. Recorded for
-            // both posting evidence and CREDIT_EVIDENCE (the credit advice
-            // also evidences the rail leg); it is never promoted to
+            // credit-evidence walks only; independent rail evidence is still required
+            // by the truth boundary. A rail observation is never promoted to
             // beneficiary credit on its own.
             await FinalityTruthGuards.RecordRtnEvidenceAsync(
                 SettlementEvidenceClass.RailSettlement, koreId, factAmount, factCurrency,
