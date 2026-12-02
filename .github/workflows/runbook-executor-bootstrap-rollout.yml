@@ -234,10 +234,15 @@ jobs:
           MANIFEST=deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
           EXECUTOR_IDENTITY=system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa
           # Refuse to adopt a same-named Role/RoleBinding this artifact does not own.
+          # artifact-status=source-only-not-applied is the pre-2026-12-02 marker of the same objects.
           for kind in role rolebinding; do
             if kubectl -n ingress-nginx get "${kind}" ingress-atomic-verification >/dev/null 2>&1; then
-              test "$(kubectl -n ingress-nginx get "${kind}" ingress-atomic-verification \
-                -o jsonpath='{.metadata.annotations.korenet\.cloud/artifact-status}')" = source-only-not-applied
+              OWNER="$(kubectl -n ingress-nginx get "${kind}" ingress-atomic-verification \
+                -o jsonpath='{.metadata.annotations.korenet\.cloud/managed-by}|{.metadata.annotations.korenet\.cloud/artifact-status}')"
+              case "${OWNER}" in
+                runbook-executor-bootstrap-rollout\|*|\|source-only-not-applied) ;;
+                *) echo "::error::${kind}/ingress-atomic-verification exists but is not owned by this workflow"; exit 1 ;;
+              esac
             fi
           done
           kubectl apply --dry-run=server -f "${MANIFEST}"
