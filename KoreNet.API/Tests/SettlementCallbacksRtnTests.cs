@@ -58,6 +58,51 @@ namespace KoreNet.API.Tests
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
             => new() { TransferId = id, Status = status, FromVaultId = "vault-a", ToRecipientCode = "fnb" };
         [Fact]
+        public async Task RtnEvidence_ConflictingResolvedReferences_DoNotMutate()
+        {
+            var first = Transfer("INS-A");
+            var second = Transfer("INS-B");
+            second.Uetr = "UETR-B";
+            var transfers = new StubTreasuryTransfers(first, second);
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-A", Uetr = "UETR-B"
+            });
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Empty(escrow.ReleaseAttempts);
+            Assert.Contains("SettlementCallback_RtnEvidence_Conflict", audit.Actions);
+        }
+
+        [Theory]
+        [InlineData("amount")]
+        [InlineData("currency")]
+        [InlineData("uetr")]
+        public async Task RtnEvidence_ContradictoryInstructionEconomicsOrUetr_DoNotMutate(string mismatch)
+        {
+            var transfer = Transfer("INS-C");
+            transfer.Amount = 100m;
+            transfer.Currency = "ZAR";
+            transfer.Uetr = "UETR-C";
+            var transfers = new StubTreasuryTransfers(transfer);
+            var sut = Build(transfers, new RecordingAudit(), out _, out var escrow);
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "EARLY_ACK", InstructionId = "INS-C",
+                Amount = mismatch == "amount" ? 101m : 100m,
+                Currency = mismatch == "currency" ? "USD" : "ZAR",
+                Uetr = mismatch == "uetr" ? "UETR-WRONG" : "UETR-C"
+            });
+            Assert.IsType<ConflictObjectResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Empty(escrow.ReleaseAttempts);
+        }
+
+        [Fact]
         public async Task CreditEvidence_CompletesMatchedTransfer()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-1"));
