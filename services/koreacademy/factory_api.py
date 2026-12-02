@@ -180,8 +180,12 @@ def create_blueprint(
     _competency_dir = agents_dir if agents_dir is not None else _DEFAULT_AGENTS_DIR
     _competency_cache: Dict[str, Any] = {}
     _competency_lock = threading.Lock()
+    _cert_backing = attempt_store if hasattr(attempt_store, "cert_all") else None
     cert_authority = _acert.CertificationAuthority(
-        _acert.CertificationStore(data_dir), lick_key
+        _acert.MssqlCertificationStore(_cert_backing)
+        if _cert_backing is not None
+        else _acert.CertificationStore(data_dir),
+        lick_key,
     )
 
     def _courses_by_code() -> Dict[str, Dict]:
