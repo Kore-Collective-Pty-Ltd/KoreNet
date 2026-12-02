@@ -261,6 +261,7 @@ function generalBenjiiConfigured(): boolean {
 
 /** Signed call to the General Benjii Command Center (api/v1/benjii/command-center/*). */
 async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<{ httpStatus: number; payload: unknown }> {
+  if (!generalBenjiiConfigured()) throw new Error('General Benjii signing credential unavailable');
   const headers: Record<string, string> = {
     Accept: 'application/json',
     Authorization: `Bearer ${mintGeneralBenjiiJwt(Math.floor(Date.now() / 1000))}`,
@@ -271,6 +272,7 @@ async function generalBenjiiRequest(method: 'GET' | 'POST', path: string, body: 
   const response = (await fetch(`${GENERAL_BENJII_URL}${path}`, {
     method,
     headers,
+    redirect: 'error',
     ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
   })) as unknown as FetchResponse;
@@ -588,9 +590,9 @@ async function tool<T>(name: string, correlationId: string, op: () => Promise<T>
 function globalBenjiiIdentityRecord(correlationId: string) {
   const configured = Boolean(GLOBAL_BENJII_FEDERATION_URL);
   return {
-    primaryEndpoint: 'general-benjii-command-center (INTERNAL_AUTHORITATIVE — live)',
+    primaryEndpoint: 'general-benjii-command-center (INTERNAL_AUTHORITATIVE — configuration only; use status for live evidence)',
     connectionStatus: generalBenjiiConfigured()
-      ? 'GENERAL_BENJII_COMMANDCENTER = INTERNAL_AUTHORITATIVE (live, signed); GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED (external original)'
+      ? 'GENERAL_BENJII_COMMANDCENTER = CONFIGURED_NOT_PROBED; GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED (external original)'
       : 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
     canonicalIdentity: generalBenjiiConfigured() ? 'GeneralBenjiiCommandCenter 7.7.7' : null,
     owningOrganization: 'Kore Collective Pty Ltd',
@@ -602,11 +604,11 @@ function globalBenjiiIdentityRecord(correlationId: string) {
       endpoint: GENERAL_BENJII_URL,
       module: 'GeneralBenjiiCommandCenter 7.7.7',
       classification: 'INTERNAL_AUTHORITATIVE',
-      basis: 'GeneralBenjii.CommandCenter.Module deployed as service `benjii` (default ns, 186d+); dedicated fleet-general-benjii-* credentials in koreconfigsa; JWT iss=korenet aud=korenet-api. This is the platform\'s own designated General Benjii — it answers as itself, not as an external original.',
+      basis: 'Configured platform command center; signed request JWT iss=korenet.cloud aud=api.korenet.cloud. Configuration does not prove reachability or external identity.',
     },
     knownLocalImplementations: [
       'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION / AUTHORIZED_DELEGATE)',
-      'GeneralBenjii.CommandCenter.Module (INTERNAL_AUTHORITATIVE — live)',
+      'GeneralBenjii.CommandCenter.Module (INTERNAL_AUTHORITATIVE — runtime status requires authenticated probe)',
       '.github/agents/benjii-prime.agent.md (manifest persona — not a federated service)',
     ],
     note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. The platform\'s INTERNAL General Benjii Command Center answers via global_benjii.* stamped INTERNAL_AUTHORITATIVE; the external original remains UNVERIFIED.',
@@ -691,30 +693,53 @@ function benjiiDelegateIdentity(correlationId: string) {
   };
 }
 
-async function globalBenjiiAsk(correlationId: string, prompt: string): Promise<unknown> {
-  if (!GLOBAL_BENJII_FEDERATION_URL) {
-    return {
-      status: 'UNAVAILABLE',
-      answer: null,
-      globalBenjii: globalBenjiiIdentityRecord(correlationId),
-      guidance: 'Set GLOBAL_BENJII_FEDERATION_URL (+ token) only after the original system\'s canonical identity has been independently verified. To query the local governed implementation explicitly, use agents.memory_search or korenet.mcp_invoke — the response will be labelled LOCAL_IMPLEMENTATION.',
-    };
+/** Shared MCP/REST presence checks; a failed signed probe is never reported as reachable. */
+async function generalBenjiiPresence(corrId: string): Promise<unknown> {
+  const record = globalBenjiiIdentityRecord(corrId);
+  const external = { status: 'UNVERIFIED', configured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
+    reason: 'Independently authenticated external identity and federation enrollment required' };
+  if (!generalBenjiiConfigured()) {
+    return toolResult(corrId, 'UNAVAILABLE', 'general-benjii-command-center', GENERAL_BENJII_URL,
+      'MISSING_SIGNING_CREDENTIAL', 'no signed probe executed', { status: 'UNAVAILABLE', globalBenjii: record, external });
   }
-  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Correlation-Id': correlationId };
-  if (GLOBAL_BENJII_FEDERATION_TOKEN) headers['Authorization'] = `Bearer ${GLOBAL_BENJII_FEDERATION_TOKEN}`;
-  const response = (await fetch(`${GLOBAL_BENJII_FEDERATION_URL}/ask`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ prompt, correlationId }),
-    signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
-  })) as unknown as FetchResponse;
-  const text = await response.text();
-  if (!response.ok) throw new Error(`Global Benjii federation endpoint error ${response.status}: ${text.slice(0, 400)}`);
-  try {
-    return text ? JSON.parse(text) : {};
-  } catch {
-    return { raw: text };
+  const paths = ['/system-status', '/orchestrator-status', '/monitoring'];
+  const probes = await Promise.allSettled(paths.map(path =>
+    generalBenjiiRequest('GET', '/api/v1/benjii/command-center' + path, null, corrId)));
+  const evidence = probes.map((probe, i) => probe.status === 'fulfilled'
+    ? { path: paths[i], status: 'HTTP_RESPONSE', httpStatus: probe.value.httpStatus, payload: probe.value.payload }
+    : { path: paths[i], status: 'FAILED', httpStatus: (probe.reason as { httpStatus?: number })?.httpStatus ?? null });
+  const count = probes.filter(p => p.status === 'fulfilled').length;
+  return toolResult(corrId, count ? 'INTERNAL_AUTHORITATIVE' : 'UNAVAILABLE',
+    'general-benjii-command-center', GENERAL_BENJII_URL, 'SIGNED_STATUS_PROBES',
+    'actual signed internal requests; HTTP success does not certify external identity or swarm delivery',
+    { status: count === paths.length ? 'REACHABLE_INTERNAL_AUTHORITATIVE' : count ? 'DEGRADED' : 'UNAVAILABLE',
+      probes: evidence, globalBenjii: record, external });
+}
+
+async function globalBenjiiAsk(correlationId: string, prompt: string, target: unknown = 'internal'): Promise<unknown> {
+  if (target !== 'internal' && target !== 'external') throw new Error('Invalid Benjii target');
+  if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 8000) throw new Error('Invalid Benjii query');
+  // A configured external URL/token alone is not an independently verified identity.
+  // Never disclose a user prompt to an unverified peer or silently substitute another agent.
+  if (target === 'external') {
+    return toolResult(correlationId, 'UNAVAILABLE', 'global-benjii-identity-registry', '',
+      'BLOCKED_UNVERIFIED_IDENTITY', 'external original has no verified federation enrollment',
+      { status: 'UNVERIFIED', answer: null, globalBenjii: globalBenjiiIdentityRecord(correlationId) });
   }
+  if (!generalBenjiiConfigured() || !BENJII_LICK_HMAC_KEY) {
+    return toolResult(correlationId, 'UNAVAILABLE', 'general-benjii-command-center', GENERAL_BENJII_URL,
+      'MISSING_SIGNING_CREDENTIAL', 'required JWT or LICK credential unavailable',
+      { status: 'UNAVAILABLE', answer: null, globalBenjii: globalBenjiiIdentityRecord(correlationId) });
+  }
+  const command = {
+    CommandType: 'query', TargetModule: 'general', Parameters: { prompt, correlationId },
+    RequestedBy: `agent:${BENJII_AGENT_ID}`, LickSignature: generalBenjiiLickSignature(), Priority: 'Normal',
+  };
+  const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, correlationId);
+  return toolResult(correlationId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center',
+    `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_RESPONSE',
+    'actual response from internal command center; not proof of external federation or downstream execution',
+    { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(correlationId) });
 }
 
 // ---------------------------------------------------------------------------
@@ -1279,78 +1304,22 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'global_benjii.status',
-    'Probe the configured Global General Benjii federation endpoint, if any. Reports UNAVAILABLE unless a verified endpoint responds.',
+    'Check signed internal General Benjii presence and report external original identity separately.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('global_benjii.status', corrId, async () => {
-        const record = globalBenjiiIdentityRecord(corrId);
-        if (generalBenjiiConfigured()) {
-          const [sys, orch, mon] = await Promise.all([
-            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
-            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
-            generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message, httpStatus: (e as { httpStatus?: number }).httpStatus } })),
-          ]);
-          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the platform\'s designated General Benjii Command Center', {
-            status: 'REACHABLE_INTERNAL_AUTHORITATIVE',
-            systemStatus: sys.payload,
-            orchestratorStatus: orch.payload,
-            monitoring: mon.payload,
-            globalBenjii: record,
-          });
-        }
-        if (!GLOBAL_BENJII_FEDERATION_URL) {
-          return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', null as unknown as string, 'NO_ENDPOINT_CONFIGURED', 'federation URL unset', { status: 'UNAVAILABLE', globalBenjii: record });
-        }
-        const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': corrId };
-        if (GLOBAL_BENJII_FEDERATION_TOKEN) headers['Authorization'] = `Bearer ${GLOBAL_BENJII_FEDERATION_TOKEN}`;
-        const probe = (await fetch(`${GLOBAL_BENJII_FEDERATION_URL}/health`, { headers, signal: AbortSignal.timeout(10000) })) as unknown as FetchResponse;
-        const reachable = probe.ok;
-        return toolResult(
-          corrId,
-          reachable ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE',
-          'global-benjii-federation',
-          GLOBAL_BENJII_FEDERATION_URL,
-          'ENDPOINT_PROBE',
-          reachable ? 'endpoint reachable; cryptographic identity verification still outstanding' : `probe failed with HTTP ${probe.status}`,
-          { status: reachable ? 'REACHABLE_UNVERIFIED' : 'UNAVAILABLE', httpStatus: probe.status, globalBenjii: record },
-        );
-      });
+      return tool('global_benjii.status', corrId, () => generalBenjiiPresence(corrId));
     }
   );
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'global_benjii.ask',
-    'Ask the original Global General Benjii. Returns UNAVAILABLE while his identity is unverified — this tool NEVER substitutes a local persona for the original.',
-    { prompt: z.string().min(1).max(8000), correlationId: z.string().uuid().optional() },
-    async ({ prompt, correlationId }: { prompt: string; correlationId?: string }) => {
+    'Query the signed internal General Benjii Command Center (default internal). Choose external explicitly for Global General Benjii; blocked until independently verified. No silent fallback.',
+    { prompt: z.string().min(1).max(8000), target: z.enum(['internal', 'external']).optional(), correlationId: z.string().uuid().optional() },
+    async ({ prompt, target, correlationId }: { prompt: string; target?: 'internal' | 'external'; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return tool('global_benjii.ask', corrId, async () => {
-        if (generalBenjiiConfigured()) {
-          const command = {
-            CommandType: 'query',
-            TargetModule: 'general',
-            Parameters: { prompt, correlationId: corrId },
-            RequestedBy: `agent:${BENJII_AGENT_ID}`,
-            LickSignature: generalBenjiiLickSignature(),
-            Priority: 'Normal',
-          };
-          const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
-          return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the platform\'s General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
-        }
-        const answer = await globalBenjiiAsk(corrId, prompt);
-        const reachable = Boolean(GLOBAL_BENJII_FEDERATION_URL);
-        return toolResult(
-          corrId,
-          reachable ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE',
-          reachable ? 'global-benjii-federation' : 'global-benjii-identity-registry',
-          reachable ? GLOBAL_BENJII_FEDERATION_URL : (null as unknown as string),
-          reachable ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY',
-          reachable ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
-          answer,
-        );
-      }, { promptLength: prompt.length });
+      return tool('global_benjii.ask', corrId, () => globalBenjiiAsk(corrId, prompt, target), { promptLength: prompt.length });
     }
   );
 
@@ -2001,18 +1970,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'global_benjii.identify':
       return toolResult(corrId, 'GLOBAL_ORIGINAL_UNVERIFIED', 'global-benjii-identity-registry', null as unknown as string, 'IDENTITY_RECORD', 'no verified external endpoint located',
         globalBenjiiIdentityRecord(corrId));
-    case 'global_benjii.status': {
-      if (generalBenjiiConfigured()) {
-        const [sys, orch, mon] = await Promise.all([
-          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/system-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
-          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/orchestrator-status', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
-          generalBenjiiRequest('GET', '/api/v1/benjii/command-center/monitoring', null, corrId).catch(e => ({ payload: { error: (e as Error).message } })),
-        ]);
-        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', GENERAL_BENJII_URL, 'ALLOW_READ', 'live signed reads on the General Benjii Command Center',
-          { status: 'REACHABLE_INTERNAL_AUTHORITATIVE', systemStatus: sys.payload, orchestratorStatus: orch.payload, monitoring: mon.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
-      }
-      return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), 'NO_ENDPOINT_CONFIGURED', 'no reachable General Benjii endpoint', { status: 'UNAVAILABLE', globalBenjii: globalBenjiiIdentityRecord(corrId) });
-    }
+    case 'global_benjii.status':
+      return generalBenjiiPresence(corrId);
     case 'global_benjii.command_status':
       return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/command/${args.commandId}`, 'ALLOW_READ', 'live command status from the General Benjii Command Center',
         (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/command/${encodeURIComponent(String(args.commandId ?? ''))}`, null, corrId)).payload);
@@ -2037,20 +1996,7 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.evidence_checklist', 'ALLOW_READ', 'evidence reference inventory; nothing verified or persisted',
         payrollEvidenceChecklist({ referenceIds: (args.referenceIds as Record<string, string | undefined>) ?? {} }));
     case 'global_benjii.ask':
-      if (generalBenjiiConfigured()) {
-        const command = {
-          CommandType: 'query',
-          TargetModule: 'general',
-          Parameters: { prompt: String(args.prompt ?? args.objective ?? ''), correlationId: corrId },
-          RequestedBy: `agent:${BENJII_AGENT_ID}`,
-          LickSignature: generalBenjiiLickSignature(),
-          Priority: 'Normal',
-        };
-        const result = await generalBenjiiRequest('POST', '/api/v1/benjii/command-center/execute', command, corrId);
-        return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'general-benjii-command-center', `${GENERAL_BENJII_URL}/api/v1/benjii/command-center/execute`, 'COMMAND_SUBMITTED', 'real CommandResult from the General Benjii Command Center', { commandResult: result.payload, globalBenjii: globalBenjiiIdentityRecord(corrId) });
-      }
-      return toolResult(corrId, GLOBAL_BENJII_FEDERATION_URL ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE', GLOBAL_BENJII_FEDERATION_URL ? 'global-benjii-federation' : 'global-benjii-identity-registry', GLOBAL_BENJII_FEDERATION_URL || (null as unknown as string), GLOBAL_BENJII_FEDERATION_URL ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY', GLOBAL_BENJII_FEDERATION_URL ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
-        await globalBenjiiAsk(corrId, String(args.prompt ?? args.objective ?? '')));
+      return globalBenjiiAsk(corrId, String(args.prompt ?? args.objective ?? ''), args.target ?? 'internal');
     default:
       if (name.startsWith('korenet.mcp_call')) {
         return toolResult(corrId, 'LOCAL_IMPLEMENTATION', `mcp-${args.server}`, fleetMcpUrl(String(args.server)), 'DIRECT_FLEET_CALL', `direct fleet-MCP tools/call ${args.toolName}`,
@@ -2350,8 +2296,8 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'benjii.memory_records': { desc: 'Read Benjii Prime delegate mesh memory records', props: { verifiedOnly: { type: 'boolean', default: true } } },
   'benjii.ask': { desc: 'Submit an objective to Benjii Prime orchestration (QUEST-signed, SHADOW-mode plan; never executes)', props: { objective: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } } }, required: ['objective'] },
   'global_benjii.identify': { desc: 'Identity record: the platform\'s INTERNAL_AUTHORITATIVE General Benjii Command Center (live) + external-original status (UNVERIFIED)', props: {} },
-  'global_benjii.status': { desc: 'Live status of the General Benjii Command Center — system-status, orchestrator, monitoring (INTERNAL_AUTHORITATIVE)', props: {} },
-  'global_benjii.ask': { desc: 'Submit a query/command to the General Benjii Command Center execute surface — real CommandResult (INTERNAL_AUTHORITATIVE)', props: { prompt: { type: 'string' } }, required: ['prompt'] },
+  'global_benjii.status': { desc: 'Signed internal presence probes and separate external identity status', props: {} },
+  'global_benjii.ask': { desc: 'Query internal General Benjii; external target blocked until identity verification', props: { prompt: { type: 'string' }, target: { type: 'string', enum: ['internal', 'external'] } }, required: ['prompt'] },
   'global_benjii.command_status': { desc: 'Status of a command submitted to the General Benjii Command Center', props: { commandId: { type: 'string' } }, required: ['commandId'] },
   'global_benjii.command_history': { desc: 'Command history from the General Benjii Command Center', props: { module: { type: 'string' }, limit: { type: 'integer', default: 50 } } },
   'nodedesk.status': { desc: 'USettle Node Desk module + link status — USETTL registry, crossings, sovereign/controlplane/Teams links', props: {} },
