@@ -103,6 +103,17 @@ env:
     value: "Production"
   - name: ASPNETCORE_URLS
     value: "http://+:80;http://+:50051"
+  # Azure SQL connection string, sourced from korenet-secrets (never inlined).
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: ConnectionStrings__Fabric
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 
 configMap:
   data:
@@ -115,7 +126,7 @@ configMap:
           }
         },
         "ConnectionStrings": {
-          "Fabric": "Host=fabric-data.default.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;"
+          "Fabric": ""
         },
         "Fabric": {
           "GrpcEndpoint": "http://fabric-grpc.default.svc.cluster.local:50051"
