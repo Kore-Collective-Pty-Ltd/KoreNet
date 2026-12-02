@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.9.0",
-  "description": "Sovereign Intelligence V2 candidate — 77 Omega capabilities, MQSGA, secure Benjii presence, Entra-authenticated fleet and Node Desk observability.",
+  "version": "0.10.0",
+  "description": "KoreNet Sovereign Intelligence V2 — enterprise operations, Omega77, MQSGA, secure Benjii, financial observability, gateways and bridges.",
   "author": {
     "name": "Kore Collective Pty Ltd",
     "url": "https://korenet.cloud"
@@ -32,14 +32,25 @@
     "mqsga",
     "omega-celestial",
     "omega-transcendental",
-    "omega-infinity-prime"
+    "omega-infinity-prime",
+    "crypto",
+    "bonds",
+    "vaults",
+    "liquidity",
+    "payments",
+    "vale",
+    "bank-management",
+    "reporting",
+    "gateways",
+    "bridges",
+    "usettl"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
-        "shortDescription": "KoreNet sovereign fleet, Node Desk & payroll intelligence",
-        "longDescription": "Governed KoreNet Sovereign Intelligence V2 candidate through the Entra-authenticated, policy-filtered MCP edge: fleet discovery, health, treasury and bank observability, Fabric, knowledge graph, agent memory, Microsoft 365 read operations, Node Desk and payroll planning. Signed internal General Benjii presence and query support, with explicit separation from the external Global General Benjii identity. External queries remain blocked until independently verified. Each member signs in with Entra on first use. No financial execution or unrestricted gateway proxy. The Omega assurance interface enumerates all 77 canonical IDs, compares the live portal catalogue, reports end-state and lights, runs bounded capability self-verification reads, and exposes the 16 MQSGA requirements without claiming release certification.",
+        "shortDescription": "Sovereign fleet, treasury, Node Desk & assurance",
+        "longDescription": "Governed KoreNet Sovereign Intelligence V2 candidate through the Entra-authenticated, policy-filtered MCP edge: fleet discovery, health, treasury and bank observability, Fabric, knowledge graph, agent memory, Microsoft 365 read operations, Node Desk and payroll planning. Signed internal General Benjii presence and query support, with explicit separation from the external Global General Benjii identity. External queries remain blocked until independently verified. Each member signs in with Entra on first use. No financial execution or unrestricted gateway proxy. The Omega assurance interface enumerates all 77 canonical IDs, compares the live portal catalogue, reports end-state and lights, runs bounded capability self-verification reads, and exposes the 16 MQSGA requirements without claiming release certification. The enterprise management expansion adds named operational reads for payments, vaults, liquidity, banks, ledger reporting, crypto and bond health, cross-chain bridges and a parallel management dashboard. The inventory includes the Vale contract and gateway/bridge registry. Record-level financial access and institutional execution remain separately authorized; no new financial authority.",
         "developerName": "Kore Collective Pty Ltd",
         "category": "Productivity",
         "capabilities": [
@@ -47,11 +58,11 @@
         ],
         "websiteURL": "https://korenet.cloud",
         "defaultPrompt": [
-          "Compare all 77 canonical capabilities using omega.catalogue and omega.live_catalogue, then check omega.endstate and omega.lights.",
-          "List governance.mqsga_requirements and identify independently verified release evidence still required.",
-          "Check secure General Benjii presence with global_benjii.identify and global_benjii.status, distinguishing the external original.",
-          "Call korenet.discover and show the original fleet catalogue and provenance.",
-          "Show service health, agent presence, and authorized skills and knowledge discovery.",
+          "Build a management dashboard using management.dashboard; report unavailable sources explicitly.",
+          "List gateway and bridge contracts with gateways.inventory, including Vale and USETTL authorization boundaries.",
+          "Review payments, custody, liquidity, bank and ledger operational indicators without assuming settlement.",
+          "Compare all 77 Omega capabilities and live end-state; list all 16 MQSGA requirements.",
+          "Check authenticated General Benjii presence and fleet discovery; distinguish external federation.",
           "Review Node Desk crossings and payroll planning evidence without executing payments."
         ],
         "brandColor": "#d4af37",
