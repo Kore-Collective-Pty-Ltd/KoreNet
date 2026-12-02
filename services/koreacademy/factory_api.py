@@ -18,6 +18,7 @@ import os
 import threading
 from typing import Any, Callable, Dict, List, Optional
 
+from factory import competency as _competency
 from factory import credentials as _creds
 from factory.assessments import (
     AssessmentError,
@@ -40,6 +41,10 @@ from flask import Blueprint, abort, jsonify, request
 
 _LOG = logging.getLogger("koreacademy.factory_api")
 _DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+_REPO_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+)
+_DEFAULT_AGENTS_DIR = os.path.join(_REPO_ROOT, ".github", "agents")
 PUBLIC_PATHS = ("/verify", "/api/academy/badges", "/api/academy/factory/status")
 
 _FILES = {
@@ -162,6 +167,7 @@ def create_blueprint(
     data_dir: str = _DATA_DIR,
     attempt_store=None,
     assessment_store=None,
+    agents_dir: Optional[str] = None,
 ) -> Blueprint:
     bp = Blueprint("factory_api", __name__)
     art = _Artefacts(data_dir)
@@ -170,6 +176,9 @@ def create_blueprint(
     _assess_store = assessment_store or MemoryAssessmentStore()
     proctor = ProctorService(_assess_store)
     viva = VivaService(_assess_store)
+    _competency_dir = agents_dir if agents_dir is not None else _DEFAULT_AGENTS_DIR
+    _competency_cache: Dict[str, Any] = {}
+    _competency_lock = threading.Lock()
 
     def _courses_by_code() -> Dict[str, Dict]:
         return {c["course_code"]: c for c in art.courses()}
@@ -241,6 +250,27 @@ def create_blueprint(
         return {
             c["course_code"]: c.get("competency_outcomes", []) for c in art.courses()
         }
+
+    def _competency_report() -> Dict:
+        """Fleet agent competency evaluation (read-only, propose-only).
+
+        Built lazily from the frozen artefacts plus the on-disk agent
+        manifests; cached because the inputs are frozen per deployment.
+        """
+        with _competency_lock:
+            if "report" in _competency_cache:
+                return _competency_cache["report"]
+            manifests = _competency.scan_agent_manifests(_competency_dir)
+            report = _competency.build_competency_report(
+                registry_modules=art.get("registry").get("modules", []),
+                coverage_relations=art.get("coverage").get("relations", []),
+                manifests=manifests,
+                curriculum_version=art.get("curriculum")
+                .get("meta", {})
+                .get("curriculum_version"),
+            )
+            _competency_cache["report"] = report
+            return report
 
     # ------------------------------------------------------------- status
     @bp.route("/api/academy/factory/status")
@@ -515,6 +545,27 @@ def create_blueprint(
     @bp.route("/api/academy/factory/qa")
     def qa_get():
         return jsonify(art.get("qa"))
+
+    # ------------------------------------------------------ competency eval
+    @bp.route("/api/academy/competency")
+    def competency_fleet():
+        """Fleet-wide agent competency evaluation + gap report.
+
+        Read-only and propose-only: scores reflect curriculum coverage
+        evidence; recommendations never assign training or certify anyone.
+        """
+        return jsonify(_competency_report())
+
+    @bp.route("/api/academy/competency/<agent>")
+    def competency_agent(agent: str):
+        report = _competency_report()
+        wanted = agent.strip().lower()
+        for entry in report["agents"]:
+            if entry.get("agent") == wanted or (
+                entry.get("name") and entry["name"].lower() == wanted
+            ):
+                return jsonify(entry)
+        abort(404)
 
     @bp.route("/api/academy/factory/drift")
     def drift_get():
