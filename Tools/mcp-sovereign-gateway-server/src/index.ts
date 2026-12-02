@@ -45,6 +45,7 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { liveExecutorReadiness, executorRequirements } from './executorRead.js';
 import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
@@ -1612,6 +1613,28 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'executor.readiness',
+    'Query the real mTLS-protected Bob production executor readiness using a dedicated provisioned gateway credential; never execute.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('executor.readiness', corrId, () => managementDispatch('executor.readiness', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'executor.requirements',
+    'Describe the existing production executor authorization contract and supported operational runbooks; not a live approval.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('executor.requirements', corrId, () => managementDispatch('executor.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -2382,6 +2405,8 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
       return {correlationId:corrId,sections,incidentClosure:'NOT_ASSESSED',transactionFinality:'NOT_ASSESSED',releaseDecision:'NOT_ASSESSED',
         note:'Operational observations only. Do not infer posting, spendability, independent certification or incident closure.'};
     }
+    case 'executor.readiness': return liveExecutorReadiness(corrId);
+    case 'executor.requirements': return executorRequirements();
     case 'gateways.inventory': return gatewayBridgeInventory();
     case 'gateways.convergence': {
       const [mcp,control] = await Promise.all([gatewayRequest('GET','/api/v1/mcp',null,corrId),gatewayRequest('GET','/api/v1/controlplane',null,corrId)]);
@@ -2445,6 +2470,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'ledger.truth':
     case 'sentinel.health':
     case 'sentinel.overview':
+    case 'executor.readiness':
+    case 'executor.requirements':
     case 'payments.metrics':
     case 'payments.overview':
     case 'vaults.overview':
@@ -2649,6 +2676,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'executor.readiness', 'executor.requirements',
   'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
@@ -2852,6 +2880,8 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'executor.readiness': { desc: 'Query the real mTLS-protected Bob production executor readiness using a dedicated provisioned gateway credential; never execute.', props: {} },
+  'executor.requirements': { desc: 'Describe the existing production executor authorization contract and supported operational runbooks; not a live approval.', props: {} },
   'sentinel.health': { desc: 'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.', props: {} },
   'sentinel.overview': { desc: 'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.', props: {} },
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
