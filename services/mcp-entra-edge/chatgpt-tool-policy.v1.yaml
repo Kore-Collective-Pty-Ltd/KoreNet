@@ -66,6 +66,9 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  finality.requirements: READ
+  finality.overview: READ
+  ledger.truth: READ
   cards.health: READ
   atomic.metrics: READ
   atomic.health: READ
