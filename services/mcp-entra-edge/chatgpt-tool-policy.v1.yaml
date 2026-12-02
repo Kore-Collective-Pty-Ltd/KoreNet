@@ -66,6 +66,23 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  payments.metrics: READ
+  payments.overview: READ
+  vaults.overview: READ
+  vaults.status: READ
+  liquidity.metrics: READ
+  liquidity.status: READ
+  bank.management_status: READ
+  bank.metrics: READ
+  ledger.reporting: READ
+  ledger.finality: READ
+  bridges.health: READ
+  bridges.sovereign_stack: READ
+  crypto.health: READ
+  bonds.health: READ
+  gateways.inventory: READ
+  management.dashboard: READ
+  management.report: READ
   omega.catalogue: READ
   omega.live_catalogue: READ
   omega.endstate: READ
