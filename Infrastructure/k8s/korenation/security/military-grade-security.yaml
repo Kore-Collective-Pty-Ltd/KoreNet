@@ -377,6 +377,9 @@ spec:
     - protocol: TCP
       port: 1433  # Azure SQL Database (managed)
     - protocol: TCP
+      port: 11000  # Azure SQL redirect connection policy (11000-11999)
+      endPort: 11999
+    - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
       port: 443   # Azure Service Bus (HTTPS)

@@ -86,3 +86,7 @@ spec:
           port: 8080
         - protocol: TCP
           port: 1433
+        # Azure SQL redirect connection policy (in-Azure clients) uses 11000-11999.
+        - protocol: TCP
+          port: 11000
+          endPort: 11999
