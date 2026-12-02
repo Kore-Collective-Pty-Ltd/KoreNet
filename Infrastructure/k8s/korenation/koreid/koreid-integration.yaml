@@ -204,11 +204,13 @@ spec:
           value: "true"
         - name: ENABLE_PARENT_VALIDATION
           value: "true"
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: koreid-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
