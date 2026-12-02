@@ -47,10 +47,6 @@ class FnbEdgeConfig:
     api_base: str
     auth_url: str
     timeout_s: float
-    # Explicit execution rail. The edge may be fully configured yet intentionally
-    # inert during credential/bank entitlement validation; only an affirmative
-    # FNB_EDGE_EXECUTION_ENABLED=true permits any bank-bound forwarding.
-    execution_enabled: bool = False
 
     @property
     def oauth_credentials_present(self) -> bool:
@@ -138,5 +134,4 @@ def load_config() -> FnbEdgeConfig:
             default="https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
         ),
         timeout_s=float(_env("FNB_TIMEOUT_S", default="30")),
-        execution_enabled=_truthy(_env("FNB_EDGE_EXECUTION_ENABLED")),
     )

@@ -96,31 +96,6 @@ def _corr(header: Optional[str]) -> str:
     return header or str(uuid.uuid4())
 
 
-def _execution_disabled_response(correlation_id: str, path: str) -> JSONResponse:
-    """Refuse bank-bound traffic while the executor rail is intentionally off.
-
-    This is a positive control response, not an upstream/bank result. It is used
-    when credentials are present but the conduit is deliberately configured as
-    inert, so callers can distinguish an operator rail from a credential gap.
-    """
-    _log(
-        correlation_id,
-        "INFO",
-        "FNB edge refused: execution rail disabled",
-        path=path,
-    )
-    return JSONResponse(
-        status_code=503,
-        content={
-            "error": "FNB_EDGE_EXECUTION_DISABLED",
-            "message": "FNB edge execution is disabled by explicit configuration; no bank-bound request was forwarded",
-            "correlationId": correlation_id,
-            "executionEnabled": False,
-            "forwarded": False,
-        },
-    )
-
-
 @app.get("/health")
 def health() -> Dict[str, Any]:
     """Liveness — 200 whenever the process is up, regardless of credentials."""
@@ -140,10 +115,9 @@ def readyz() -> JSONResponse:
     return JSONResponse(
         status_code=200,
         content={
-            "status": "degraded" if gaps else ("disabled" if not _config.execution_enabled else "ready"),
+            "status": "ready" if not gaps else "degraded",
             "degraded": bool(gaps),
             "service": SERVICE,
-            "executionEnabled": _config.execution_enabled,
             # Audit health dimensions — per-dimension truth, not a single
             # boolean. Probe paths never perform outbound I/O, so
             # "externalConnectivity" is reported as a config fact, not a
@@ -156,7 +130,6 @@ def readyz() -> JSONResponse:
                     and _config.transport_configured
                 ),
                 "sessionReadiness": "configured" if _config.transport_configured else "unconfigured",
-                "executionRail": "enabled" if _config.execution_enabled else "disabled",
                 "inboundChannel": "not-applicable (outbound proxy)",
                 "syncFreshness": "not-applicable",
                 "externalConnectivity": "not-probed-on-probe-path",
@@ -194,9 +167,6 @@ async def oauth_token_passthrough(
     """
     correlation_id = _corr(x_correlation_id)
     body = await request.body()
-
-    if not _config.execution_enabled:
-        return _execution_disabled_response(correlation_id, "auth/oauth2/token")
 
     try:
         status, headers, content = _get_client().forward_token_request(
@@ -290,9 +260,6 @@ async def proxy(
     """Forward an already-authorised FNB call, or refuse explicitly."""
     correlation_id = _corr(x_correlation_id)
     body = await request.body()
-
-    if not _config.execution_enabled:
-        return _execution_disabled_response(correlation_id, path)
 
     try:
         status, headers, content = _get_client().forward(

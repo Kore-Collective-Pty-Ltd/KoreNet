@@ -9,7 +9,7 @@ apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: fnb-edge
-  namespace: bank-firnzajj
+  namespace: korenet
   labels:
     azure.workload.identity/use: "true"
 ---
@@ -17,7 +17,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: fnb-edge
-  namespace: bank-firnzajj
+  namespace: korenet
   labels:
     app: fnb-edge
     version: "1.0.0"
@@ -65,7 +65,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-edge
-          image: korenetsacr.azurecr.io/fnb-edge@sha256:24e355d126828c787a51a0ea2a74c27ba61358a338d1d22c631ed74383afcae8
+          image: korenetsacr.azurecr.io/fnb-edge@sha256:a354946d3ec209462a2c0e9e3f21cad3f05cec032bad72ada1b7218f57bb62a6
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -80,13 +80,6 @@ spec:
                   optional: true
             - name: FNB_API_BASE
               value: "https://api.p.fnb.co.za/apigateway"
-            # Hard rails: the conduit may be configured, but no bank-bound
-            # request is forwarded while these are false. They are explicit in
-            # the manifest even though the application default is fail-closed.
-            - name: FNB_EDGE_EXECUTION_ENABLED
-              value: "false"
-            - name: FNB_PRODUCTION_ENABLED
-              value: "false"
             # FNB credentials — projected from Key Vault, never inline.
             - name: FNB_CLIENT_ID
               valueFrom:
@@ -158,7 +151,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: fnb-edge
-  namespace: bank-firnzajj
+  namespace: korenet
   labels:
     app: fnb-edge
 spec:
