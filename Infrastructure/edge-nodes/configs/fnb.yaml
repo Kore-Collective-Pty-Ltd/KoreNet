@@ -28,6 +28,15 @@ edgeNode:
     maxIntermediaryHops: 3
     defaultSettlementCurrency: "ZAR"
 
+gateway:
+  paymentExecution:
+    # Render the mTLS route to the member-side fnb-edge conduit. This is not an
+    # execution enablement: the conduit remains inert unless its own explicit
+    # FNB_EDGE_EXECUTION_ENABLED rail is later set true through a governed change.
+    enabled: true
+    serviceName: fnb-edge
+    servicePort: 8080
+
 ingress:
   hosts:
     - host: fnb.edge.korenet.cloud

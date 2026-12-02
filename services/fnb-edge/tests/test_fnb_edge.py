@@ -156,7 +156,7 @@ def test_readyz_reports_degraded_and_names_the_gaps():
 
 
 def test_proxy_refuses_with_503_and_marks_not_forwarded():
-    edge_app._config = _config()
+    edge_app._config = _config(execution_enabled=True)
     edge_app._client = FnbClient(edge_app._config, client=_ExplodingClient())
     response = TestClient(edge_app.app).post(
         "/api/v1/fnb/payments/v1/transfer",
@@ -175,6 +175,55 @@ def test_proxy_refuses_with_503_and_marks_not_forwarded():
     assert body["reroute"]["via"] == "universal-settlement"
 
 
+def test_configured_but_disabled_edge_is_inert_and_reports_disabled():
+    edge_app._config = _config(
+        client_id="id",
+        client_secret="sec",
+        trusted_topology=True,
+        execution_enabled=False,
+    )
+    edge_app._client = FnbClient(edge_app._config, client=_ExplodingClient())
+    client = TestClient(edge_app.app)
+
+    ready = client.get("/readyz")
+    assert ready.status_code == 200
+    assert ready.json()["status"] == "disabled"
+    assert ready.json()["executionEnabled"] is False
+    assert ready.json()["transportConfigured"] is True
+    assert ready.json()["oauthCredentialsPresent"] is True
+
+    response = client.post(
+        "/api/v1/fnb/payments/v1/transfer",
+        json={"amount": "1.00"},
+        headers={"X-Correlation-Id": "corr-disabled"},
+    )
+    assert response.status_code == 503
+    body = response.json()
+    assert body["error"] == "FNB_EDGE_EXECUTION_DISABLED"
+    assert body["forwarded"] is False
+    assert body["executionEnabled"] is False
+    assert body["correlationId"] == "corr-disabled"
+    assert "transferId" not in body
+
+
+def test_disabled_edge_refuses_token_passthrough_without_network():
+    edge_app._config = _config(
+        client_id="id",
+        client_secret="sec",
+        trusted_topology=True,
+        execution_enabled=False,
+    )
+    edge_app._client = FnbClient(edge_app._config, client=_ExplodingClient())
+    response = TestClient(edge_app.app).post(
+        "/auth/oauth2/token",
+        content="grant_type=client_credentials",
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 503
+    assert response.json()["error"] == "FNB_EDGE_EXECUTION_DISABLED"
+    assert response.json()["forwarded"] is False
+
+
 def test_load_config_defaults_are_failclosed(monkeypatch):
     for name in (
         "FNB_CLIENT_ID",
@@ -187,6 +236,7 @@ def test_load_config_defaults_are_failclosed(monkeypatch):
     cfg = load_config()
     assert cfg.ready is False
     assert cfg.transport_configured is False
+    assert cfg.execution_enabled is False
 
 
 # -- Issued-gateway advisory -----------------------------------------------
