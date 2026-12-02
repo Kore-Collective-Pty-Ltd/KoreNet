@@ -5,6 +5,8 @@ Source: Sohar Bank Vault
 Destination: OKX Exchange Bitcoin Address
 Mode: PRODUCTION - Real Blockchain Transfer
 """
+# RETIRED (fail-closed): ungated crypto-transfer/vault-balance write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated crypto-transfer/vault-balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import json
 import os
