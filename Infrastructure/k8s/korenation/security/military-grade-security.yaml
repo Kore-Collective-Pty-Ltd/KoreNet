@@ -248,11 +248,13 @@ spec:
             secretKeyRef:
               name: threat-intel-credentials
               key: api-key
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: security-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
@@ -373,7 +375,7 @@ spec:
     - protocol: TCP
       port: 443
     - protocol: TCP
-      port: 5432  # Azure Database for PostgreSQL (managed)
+      port: 1433  # Azure SQL Database (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
