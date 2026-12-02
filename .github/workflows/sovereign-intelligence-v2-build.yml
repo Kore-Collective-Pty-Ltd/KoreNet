@@ -32,6 +32,9 @@ jobs:
       - name: Test Omega and MQSGA contracts
         working-directory: Tools/mcp-sovereign-gateway-server
         run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs
+      - name: Test durable Node Desk records
+        working-directory: Tools/mcp-sovereign-gateway-server
+        run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
       - name: Validate plugin identity and package
         run: |
           python - <<'PY'
