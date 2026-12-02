@@ -72,6 +72,7 @@ def deployment() -> dict[str, Any]:
 
 
 def assert_permissions() -> None:
+    # `can-i get pods/log` would check a pod NAMED "log"; subresources need --subresource.
     required = (
         ("get", f"deployments.apps/{DEPLOYMENT}"),
         ("watch", f"deployments.apps/{DEPLOYMENT}"),
@@ -79,19 +80,21 @@ def assert_permissions() -> None:
         ("list", "replicasets.apps"),
         ("list", "pods"),
         ("get", "pods"),
-        ("get", "pods/log"),
-        ("get", "pods/proxy"),
+        ("get", "pods", "--subresource=log"),
+        ("get", "pods", "--subresource=proxy"),
     )
-    for verb, resource in required:
+    for verb, resource, *subresource in required:
         try:
-            result = command("auth", "can-i", verb, resource, "-n", NAMESPACE)
+            result = command(
+                "auth", "can-i", verb, resource, *subresource, "-n", NAMESPACE
+            )
         except RuntimeError:
             raise ValueError(
-                f"Ingress permission not established: {verb} {resource}; platform review required"
+                f"Ingress permission not established: {verb} {resource} {' '.join(subresource)}; platform review required"
             ) from None
         if result.strip().lower() != "yes":
             raise ValueError(
-                f"Ingress permission denied: {verb} {resource}; platform review required"
+                f"Ingress permission denied: {verb} {resource} {' '.join(subresource)}; platform review required"
             )
 
 
