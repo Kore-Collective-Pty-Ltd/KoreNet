@@ -7,6 +7,7 @@ const TIERS: Record<string, number> = { Omega20: 20, Omega30: 30, Omega40: 40, O
 const STATES = ['Discovered', 'Incomplete', 'RemediationRequired', 'Implemented', 'Integrated', 'Deployed', 'Operational', 'Verified', 'Certified', 'ExternalDependencyBlocked', 'Noncompliant', 'Failed'];
 const VERIFICATIONS = ['Asserted', 'Verified', 'Rejected'];
 type Obj = Record<string, unknown>;
+type OmegaResponse = { ok: boolean; status: number; headers: { get(name: string): string | null }; body?: { cancel(): Promise<void>; getReader(): { read(): Promise<{ done: true; value?: undefined } | { done: false; value: Uint8Array }>; cancel(): Promise<void>; releaseLock(): void } } | null };
 function object(value: unknown): Obj {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Omega upstream object');
   return value as Obj;
@@ -42,8 +43,8 @@ export function mqsgaRequirements() {
 // Deliberately fixed origin, GET only, no bearer forwarding, no redirects,
 // no user-supplied paths or generic proxy. Bounded response and deadline.
 async function get(path: string, correlationId: string) {
-  const response = await fetch(PORTAL + path, { method: 'GET', redirect: 'error',
-    headers: { Accept: 'application/json', 'X-Correlation-Id': correlationId }, signal: AbortSignal.timeout(12000) });
+  const response = (await fetch(PORTAL + path, { method: 'GET', redirect: 'error',
+    headers: { Accept: 'application/json', 'X-Correlation-Id': correlationId }, signal: AbortSignal.timeout(12000) })) as unknown as OmegaResponse;
   if (!response.ok) { await response.body?.cancel(); throw new Error('Omega portal HTTP ' + response.status); }
   if (!response.headers.get('content-type')?.toLowerCase().includes('application/json')) {
     await response.body?.cancel(); throw new Error('Omega portal did not return JSON');
@@ -107,7 +108,7 @@ export function summarizeEndstate(value: unknown) {
   const missing = OMEGA_CATALOGUE.filter(e => !seen.has(e.id)).map(e => e.id);
   const reportedCertified = count(report.certifiedCount);
   if (count(report.totalCount) !== entries.length || reportedCertified !== entries.filter(e => e.reportedState === 'Certified').length ||
-      typeof report.converged !== 'boolean') throw new Error('Inconsistent Omega end-state summary');
+      typeof report.converged !== 'boolean' || (report.converged && (missing.length > 0 || reportedCertified !== entries.length))) throw new Error('Inconsistent Omega end-state summary');
   return { expected: OMEGA_CATALOGUE.length, observed: entries.length, missing, reportedCertified,
     reportedConverged: report.converged, entries,
     releaseDecision: 'NOT_ASSESSED', note: 'Upstream reported state only; independent MQSGA evidence and release authority are required.' };
@@ -120,7 +121,7 @@ export async function omegaLights(corrId: string) {
   const result = await get('/omega/lights', corrId);
   const row = object(result.value);
   const total = count(row.total), certified = count(row.certified);
-  if (certified > total || typeof row.converged !== 'boolean') throw new Error('Invalid Omega lights summary');
+  if (certified > total || typeof row.converged !== 'boolean' || (row.converged && (total !== OMEGA_CATALOGUE.length || certified !== total))) throw new Error('Invalid Omega lights summary');
   const byState = object(row.byState);
   const states = Object.fromEntries(Object.entries(byState).map(([key, v]) => [enumValue(key, STATES), count(v)]));
   if (Object.values(states).reduce((sum, n) => sum + n, 0) !== total) throw new Error('Inconsistent Omega lights counts');
