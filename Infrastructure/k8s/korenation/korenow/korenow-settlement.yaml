@@ -234,11 +234,13 @@ spec:
           value: "korechain-validator-0.korenation:26657"
         - name: KOREID_SERVICE_ENDPOINT
           value: "koreid.koreid:50051"
-        - name: POSTGRESQL_CONNECTION_STRING
+        # Azure SQL (PostgreSQL retired). korenet-secrets/sql-connection-string must be
+        # present in this namespace (CSI / ExternalSecret sync) before rollout.
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              name: korenow-db-credentials
-              key: connection-string
+              name: korenet-secrets
+              key: sql-connection-string
         - name: REDIS_ENDPOINT
           value: "korenet-redis.redis.cache.windows.net:6380"
         - name: SERVICEBUS_ENDPOINT
