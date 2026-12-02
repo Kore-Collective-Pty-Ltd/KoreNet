@@ -52,9 +52,8 @@ public static class SentinelEscalationModule
                     sqlserver.CommandTimeout(30);
                 });
 
-            // Entities still carry Npgsql store-type annotations (jsonb/uuid/text)
-            // that KoreDb's PgLegacyTypeMapModelCustomizer remaps to SQL Server types
-            // at runtime, while the migration snapshot predates the remap — EF Core
+            // The migration snapshot predates KoreDb's PgLegacyTypeMapModelCustomizer
+            // remap of legacy PostgreSQL-era store types to SQL Server types, so EF Core
             // reports PendingModelChangesWarning and MigrateAsync refuses to run.
             // The SqlServerBaseline migration is the authoritative schema, so the
             // warning is expected noise here and is suppressed.
@@ -130,7 +129,7 @@ public static class SentinelEscalationModule
     }
 
     /// <summary>
-    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (Postgres DDL,
+    /// The pre-2026-10-06 migrations were scaffolded against PostgreSQL (Postgres DDL,
     /// including a jsonb ALTER that cannot run on SQL Server) and cannot execute on
     /// SQL Server. The 20261006005858_SqlServerBaseline migration recreates the full
     /// schema, so the legacy migrations are recorded as applied without running them.
