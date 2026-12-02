@@ -9,7 +9,9 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import UUID, JSON
+# Dialect-neutral types (Azure SQL: UNIQUEIDENTIFIER / NVARCHAR(max)); PostgreSQL is retired.
+from sqlalchemy import JSON
+from sqlalchemy import Uuid as UUID
 
 revision: str = "001"
 down_revision: Union[str, None] = None
