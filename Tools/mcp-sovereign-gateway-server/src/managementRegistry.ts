@@ -218,13 +218,7 @@ export const HUB_REGISTRY = [
     "tier": "WriteGated",
     "declaredDeployed": true
   },
-  {
-    "key": "postgres",
-    "kind": "Mcp",
-    "tier": "Read",
-    "declaredDeployed": false
-  },
-  {
+   {
     "key": "sql",
     "kind": "Mcp",
     "tier": "Read",
@@ -418,6 +412,7 @@ export const HUB_REGISTRY = [
   }
 ] as const;
 export const MANAGEMENT_READS = {
+  'ledger.truth': {server:'ledger', tool:'ledger_getTruthState', args:{}},
   'atomic.metrics': {server:'atomic-settlement', tool:'atomicSettlement_getMetrics', args:{}},
   'atomic.health': {server:'atomic-settlement', tool:'atomicSettlement_getAtomicModuleHealth', args:{}},
   'payments.metrics': {server:'payments', tool:'payments_getPaymentMetrics', args:{includePortfolio:false}},
