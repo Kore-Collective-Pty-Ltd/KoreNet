@@ -1,12 +1,12 @@
 # KoreNation.Genesis.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06807 |
+| Module ID | KORE-MOD-06835 |
 | Kind | test-project |
 | Category | sovereign |
 | Family | Genesis Block 07 |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNation.Genesis.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06807` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06835` for the full
 evidence map backing every truth state above.
