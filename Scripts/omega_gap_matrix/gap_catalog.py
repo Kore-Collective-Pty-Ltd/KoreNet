@@ -501,7 +501,8 @@ GAPS: list[dict] = [
         "claim": "GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, "
                  "client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows "
                  "74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants "
-                 "including a live partner and a central bank. A session-scoped fix exists locally; it is not deployed.",
+                 "including a live partner and a central bank. Session-scoped fix deployed and verified "
+                 "2026-12-03 (anonymous download → 404); credential rotation and counterparty notification remain."},
         "evidence": [
             "Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)",
             "korenet_portal/app/main.py",
@@ -509,6 +510,9 @@ GAPS: list[dict] = [
             "exists but contains no pack-download-exposure folder. The Log Analytics query is the "
             "reproducible source; the exported evidence must be re-located or re-exported before it can "
             "be relied on for the counterparty notification.",
+            "Verified deployed 2026-12-03: korenet-portal:77.7.64-m365 carries "
+            "_require_pack_session (PR #6378); anonymous GET /packs/{absa,investec,sarb}/download "
+            "→ 404 and / → 200 on the korenet.cloud edge",
         ],
         "impact": "A leaked pack grants a full portal session as that tenant, reaching vault pairing, NCD issuance, "
                   "settlements and secret rotation. An attacker could rotate the tenant's own secrets.",
