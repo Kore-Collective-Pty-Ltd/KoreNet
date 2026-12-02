@@ -377,3 +377,44 @@ def test_id_tokens_and_foreign_tokens_are_rejected(monkeypatch, claims):
     module = _load_app(monkeypatch, stub_auth=False)
     with pytest.raises(jwt.PyJWTError):
         module.verify_token(_signed(module, **claims))
+
+
+# --- OAuth discovery: clients must be challenged before MCP initialization ---
+
+@pytest.mark.parametrize("method", ["GET", "POST", "DELETE"])
+def test_missing_bearer_returns_discoverable_oauth_challenge(edge, method):
+    module, upstream, client = edge
+    resp = client.request(method, "/mcp", headers={"x-correlation-id": CORR})
+    assert resp.status_code == 401
+    assert resp.headers["x-correlation-id"] == CORR
+    assert resp.headers["cache-control"] == "no-store"
+    challenge = resp.headers["www-authenticate"]
+    assert f'resource_metadata="{module.RESOURCE_METADATA}"' in challenge
+    assert f'scope="{module.CONNECTOR_SCOPE}"' in challenge
+    assert upstream.calls == []
+
+
+def test_protected_resource_metadata_matches_canonical_mcp_endpoint(edge):
+    module, _, client = edge
+    scoped = client.get("/.well-known/oauth-protected-resource/mcp")
+    root = client.get("/.well-known/oauth-protected-resource")
+    assert scoped.status_code == root.status_code == 200
+    assert scoped.json() == root.json()
+    assert scoped.json()["resource"] == module.CONNECTOR_RESOURCE
+    assert scoped.json()["authorization_servers"] == [module.ISSUER]
+    assert module.CONNECTOR_SCOPE in scoped.json()["scopes_supported"]
+
+
+def test_invalid_bearer_challenge_does_not_expose_token_or_exception(edge):
+    module, upstream, client = edge
+
+    def reject(token):
+        raise jwt.InvalidTokenError("private diagnostic text")
+
+    module.verify_token = reject
+    resp = client.post("/mcp", headers=AUTH, json=_call("korenet.discover"))
+    assert resp.status_code == 401
+    assert 'error="invalid_token"' in resp.headers["www-authenticate"]
+    assert "private diagnostic text" not in resp.text
+    assert "x.y.z" not in resp.text
+    assert upstream.calls == []
