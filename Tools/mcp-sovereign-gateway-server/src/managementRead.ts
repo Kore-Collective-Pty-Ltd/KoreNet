@@ -61,11 +61,37 @@ export function gatewayBridgeInventory() {
       {name:'Vale',contract:'GET /api/bridge/vale/status/{transferId}',state:'RESOURCE_AUTHORIZATION_REQUIRED'},
       {name:'Crypto',contract:'GET /api/crypto/balance/{address}; GET /api/crypto/transaction/{txHash}',state:'RESOURCE_AUTHORIZATION_REQUIRED'},
       {name:'Bond management',contract:'GET /api/v1/bond/list; GET /api/v1/bond/isin/{isin}',state:'RESOURCE_AUTHORIZATION_REQUIRED'},
+      {name:'Cases',contract:'GET /cases/{id}; GET /cases/search',state:'RESOURCE_AUTHORIZATION_REQUIRED'},
+      {name:'Cards',contract:'GET /api/v1/cards/{cardId}/mirror-group',state:'RESOURCE_AUTHORIZATION_REQUIRED'},
+      {name:'Incidents',contract:'korenet_get_incidents (K-ALEF)',state:'SCOPED_AUTHORIZATION_REQUIRED'},
       {name:'USETTL / Node Desk',contract:'nodedesk.usettl_members; nodedesk.crossing_status; nodedesk.crossings_list',state:'EXISTING_CONTRACT_RUNTIME_UNVERIFIED'}
     ], note:'Inventory is not exhaustive proof of deployed estate; compare live discovery and authorization receipts.' };
 }
+export function compareGatewayCatalogue(mcp:unknown,control:unknown) {
+  const m=obj(mcp), c=obj(control);
+  if(!Array.isArray(m.mcpServers)||!Array.isArray(c.controlPlanes))throw new Error('Invalid gateway catalogue');
+  const actual=new Set<string>();
+  const duplicates:string[]=[];
+  for(const [rows,key] of [[m.mcpServers,'server'],[c.controlPlanes,'key']] as const) {
+    for(const r of rows){const v=obj(r)[key];if(typeof v!=='string'||!/^[a-z0-9-]{1,80}$/.test(v))throw new Error('Invalid gateway registry key');if(actual.has(v))duplicates.push(v);actual.add(v);}
+  }
+  const expected=HUB_REGISTRY.filter(e=>e.declaredDeployed&&(e.kind==='Mcp'||e.kind==='ControlPlane')).map(e=>e.key);
+  return {expected:expected.length,observed:actual.size,missing:expected.filter(k=>!actual.has(k)),unexpected:[...actual].filter(k=>!expected.some(e=>e===k)),duplicates,classification:'CATALOGUE_PARITY_NOT_DEPLOYMENT_EVIDENCE'};
+}
+export function operationEvidenceChecklist(domain:string) {
+  const required:Record<string,readonly string[]> = {
+    cases:['authenticated_case_owner','case_reference','evidence_pack','status_history','authorized_resolution'],
+    incidents:['incident_reference','source_event','severity','assigned_owner','remediation_evidence','verified_closure'],
+    cards:['cardholder_entitlement','issuer_authority','tokenized_card_reference','issuer_status_receipt','authorization_and_settlement_evidence'],
+    vale:['authorized_transfer_reference','bridge_source_receipt','destination_posting_receipt','independent_reconciliation'],
+    settlement:['authenticated_rail_settlement_receipt','beneficiary_bank_posting_receipt','matching_reference_amount_currency','reconciliation_receipt'],
+    inbound:['authenticated_sender_and_recipient','immutable_message_id','durable_inbox_commit','idempotent_processing','acknowledgement_after_commit','sequence_gap_and_deadletter_reconciliation']
+  };
+  if(!Object.prototype.hasOwnProperty.call(required,domain))throw new Error('Unsupported evidence domain');
+  return {domain,required:required[domain],verified:false,status:'REQUIREMENTS_ONLY',note:'This is an evidence checklist, not a case, incident, card, posting or execution receipt.'};
+}
 export async function managementDashboard(corrId:string, call:(name:string,correlationId:string)=>Promise<unknown>) {
-  const names=['payments.metrics','vaults.status','liquidity.status','bank.management_status','ledger.finality','bridges.health','crypto.health','bonds.health'];
+  const names=['payments.metrics','vaults.status','liquidity.status','bank.management_status','ledger.finality','bridges.health','crypto.health','bonds.health','cards.health','atomic.metrics','nodedesk.management','gateways.convergence'];
   const sections: Array<{name:string; status:string; result?:unknown}>=[];
   // Bound fan-out to four concurrent reads. No mutations or automatic retries here.
   for(let i=0;i<names.length;i+=4){
