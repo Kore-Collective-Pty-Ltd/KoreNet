@@ -65178,21 +65178,11 @@ items:
                 key: lick-hmac-key
                 name: korenet-secrets
                 optional: true
-          - name: DB_HOST
-            value: korenetprog.postgres.database.azure.com
-          - name: DB_PORT
-            value: "5432"
-          - name: DB_NAME
-            value: cryptohost
-          - name: DB_USER
-            value: ${POSTGRES_USER}
-          - name: DB_PASSWORD
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: postgres-password
+                key: sql-connection-string
                 name: korenet-secrets
-          - name: DB_SSL
-            value: "true"
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: BLOCKCHAIN_MODE
@@ -169566,12 +169556,11 @@ items:
             value: /app/config/sentinel
           - name: SENTINEL_ARTIFACTS_PATH
             value: /app/artifacts
-          - name: POSTGRES_HOST
-            value: korenetprog.postgres.database.azure.com
-          - name: POSTGRES_DATABASE
-            value: korenet_fabric
-          - name: POSTGRES_USER
-            value: ${POSTGRES_USER}
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: sql-connection-string
+                name: korenet-secrets
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -209923,9 +209912,6 @@ items:
     uid: fd96de0b-20a9-48fd-a2ae-78470316fb94
 - apiVersion: v1
   data:
-    POSTGRES_DATABASE: korenet_fabric
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
-    POSTGRES_PORT: "5432"
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
@@ -209940,7 +209926,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}
+        {"apiVersion":"v1","data":{"REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"korenet"}}
     creationTimestamp: "2026-06-19T18:36:42Z"
     name: azure-servicebus-config
     namespace: korenet
@@ -212627,7 +212613,6 @@ items:
     LIQUID_FIELD_ENABLED: "true"
     OMNIVIEW_ENABLED: "true"
     OMNIVIEW_URL: http://omniview.korenet.svc:8080
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
     RAIL_SYMMETRY_ENABLED: "true"
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REGULATOR_MULTIFRAME_ENABLED: "true"

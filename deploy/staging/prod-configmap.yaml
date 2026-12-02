@@ -2,9 +2,6 @@ apiVersion: v1
 items:
 - apiVersion: v1
   data:
-    POSTGRES_DATABASE: korenet_fabric
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
-    POSTGRES_PORT: "5432"
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
@@ -19,7 +16,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"korenet_fabric","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"azure-servicebus-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2025-12-25T21:37:25Z"
@@ -5522,11 +5519,7 @@ items:
   data:
     appsettings.json: |
       {
-        "ConnectionStrings": {
-          "DefaultConnection": "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true",
-          "LedgerFinality": "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true",
-          "KoreChain": "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true"
-        },
+        "ConnectionStrings": {},
         "Logging": {
           "LogLevel": {
             "Default": "Information",
@@ -5537,13 +5530,13 @@ items:
           "Endpoint": "http://korechain-api.default.svc.cluster.local:8080/api",
           "Validators": {
             "Ethereum": {
-              "NodeUrl": "https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a",
+              "NodeUrl": "https://mainnet.infura.io/v3/${INFURA_API_KEY}",
               "ChainId": 1
             }
           }
         },
         "Ethereum": {
-          "NodeUrl": "https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a",
+          "NodeUrl": "https://mainnet.infura.io/v3/${INFURA_API_KEY}",
           "ChainId": 1
         }
       }
@@ -5551,7 +5544,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"appsettings.json":"{\n  \"ConnectionStrings\": {\n    \"DefaultConnection\": \"Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true\",\n    \"LedgerFinality\": \"Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true\",\n    \"KoreChain\": \"Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet;Username=${POSTGRES_USER};Password=${KORENET_PG_PASSWORD};SSL Mode=Require;Trust Server Certificate=true\"\n  },\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\",\n        \"ChainId\": 1\n      }\n    }\n  },\n  \"Ethereum\": {\n    \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\",\n    \"ChainId\": 1\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"korechain-api-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"appsettings.json":"{\n  \"ConnectionStrings\": {},\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/${INFURA_API_KEY}\",\n        \"ChainId\": 1\n      }\n    }\n  },\n  \"Ethereum\": {\n    \"NodeUrl\": \"https://mainnet.infura.io/v3/${INFURA_API_KEY}\",\n    \"ChainId\": 1\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"korechain-api-config","namespace":"default"}}
     creationTimestamp: "2026-01-21T07:22:36Z"
     name: korechain-api-config
     namespace: default
@@ -5621,13 +5614,6 @@ items:
     config: placeholder
     secrets.json: |
       {
-        "database": {
-          "host": "korenetprog.postgres.database.azure.com",
-          "port": 5432,
-          "database": "korenet",
-          "user": "${POSTGRES_USER}",
-          "ssl": true
-        },
         "redis": {
           "host": "korenet-redis.redis.cache.windows.net",
           "port": 6380,
@@ -5641,7 +5627,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"secrets.json":"{\n  \"database\": {\n    \"host\": \"korenetprog.postgres.database.azure.com\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${POSTGRES_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"koredoctor-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"secrets.json":"{\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"koredoctor-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2025-11-20T16:48:49Z"
@@ -12287,9 +12273,7 @@ items:
     azure-vault-uri: https://koreconfigsa.vault.azure.net
     blockchain-anchoring-enabled: "true"
     blockchain-network: EthereumMainnet
-    database-host: korenet-postgresql
     database-name: korenet
-    database-port: "5432"
     hooks-domain: hooks.korenet.cloud
     lick-fips-compliance: 140-3
     lick-hardware-protected: "true"
@@ -12305,7 +12289,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"api-domain":"api.korenet.cloud","audit-retention-days":"2555","azure-vault-uri":"https://koreconfigsa.vault.azure.net","blockchain-anchoring-enabled":"true","blockchain-network":"EthereumMainnet","database-host":"korenet-postgresql","database-name":"korenet","database-port":"5432","hooks-domain":"hooks.korenet.cloud","lick-fips-compliance":"140-3","lick-hardware-protected":"true","lick-key-size":"4096","messagebus-host":"korenet-rabbitmq","messagebus-port":"5672","paylockx-base-url":"https://api.korenet.cloud","paylockx-max-threads":"10","paylockx-threading-enabled":"true","redis-host":"korenet-redis-master","redis-port":"6379"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"korenet-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"api-domain":"api.korenet.cloud","audit-retention-days":"2555","azure-vault-uri":"https://koreconfigsa.vault.azure.net","blockchain-anchoring-enabled":"true","blockchain-network":"EthereumMainnet","database-name":"korenet","hooks-domain":"hooks.korenet.cloud","lick-fips-compliance":"140-3","lick-hardware-protected":"true","lick-key-size":"4096","messagebus-host":"korenet-rabbitmq","messagebus-port":"5672","paylockx-base-url":"https://api.korenet.cloud","paylockx-max-threads":"10","paylockx-threading-enabled":"true","redis-host":"korenet-redis-master","redis-port":"6379"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"korenet-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2025-12-28T21:18:49Z"
@@ -12476,7 +12460,6 @@ items:
     LIQUID_FIELD_ENABLED: "true"
     OMNIVIEW_ENABLED: "true"
     OMNIVIEW_URL: http://omniview.korenet.svc:8080
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
     RAIL_SYMMETRY_ENABLED: "true"
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REGULATOR_MULTIFRAME_ENABLED: "true"
@@ -12490,7 +12473,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"ACB_ENABLED":"true","AFRA_ENABLED":"true","AZURE_SERVICEBUS_FQDN":"korenet-servicebus.servicebus.windows.net","BINDER_ENABLED":"true","BINDER_FORMAT":"CINEMATIC_PDF","BINDER_STYLE":"SOVEREIGN_GENESIS","BINDER_VOLUMES":"33","BIS_BASEL_V_ENABLED":"true","BOA_ENABLED":"true","FABRIC_DATA_URL":"http://fabric-data.korenet.svc:50051","FLOW_ENABLED":"true","FLOW_MODE":"FULL_EXECUTION","FLOW_PHASES":"11","FLOW_STEPS":"333","GATEWAY_ENABLED":"true","GENESIS_ENGINES":"7","GENESIS_INTEGRATIONS":"4","GENESIS_MODE":"SOVEREIGN","GENESIS_REGULATORS":"5","GENESIS_STEPS":"333","GENESIS_VERSION":"7.7.7","GENESIS_VOLUMES":"33","IDENTITY_EXTRUSION_ENABLED":"true","KRPT_ENABLED":"true","KRPT_URL":"http://krpt.korenet.svc:8080","LEDGER_ORACLE_ENABLED":"true","LIQUID_FIELD_ENABLED":"true","OMNIVIEW_ENABLED":"true","OMNIVIEW_URL":"http://omniview.korenet.svc:8080","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","RAIL_SYMMETRY_ENABLED":"true","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REGULATOR_MULTIFRAME_ENABLED":"true","SARB_ENABLED":"true","SENTINEL_ENABLED":"true","SENTINEL_URL":"http://sentinel.korenet.svc:8080","UNIVERSAL_VISIBILITY_ENABLED":"true","UVLICK_ENABLED":"true","UVLICK_URL":"http://lick.korenet.svc:8080"},"kind":"ConfigMap","metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"jpm-genesis","app.kubernetes.io/part-of":"korenet","app.kubernetes.io/version":"7.7.7","genesis.korenet.cloud/mode":"sovereign","genesis.korenet.cloud/version":"7.7.7","helm.sh/chart":"jpm-genesis-7.7.7"},"name":"korenet-jpm-genesis-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"ACB_ENABLED":"true","AFRA_ENABLED":"true","AZURE_SERVICEBUS_FQDN":"korenet-servicebus.servicebus.windows.net","BINDER_ENABLED":"true","BINDER_FORMAT":"CINEMATIC_PDF","BINDER_STYLE":"SOVEREIGN_GENESIS","BINDER_VOLUMES":"33","BIS_BASEL_V_ENABLED":"true","BOA_ENABLED":"true","FABRIC_DATA_URL":"http://fabric-data.korenet.svc:50051","FLOW_ENABLED":"true","FLOW_MODE":"FULL_EXECUTION","FLOW_PHASES":"11","FLOW_STEPS":"333","GATEWAY_ENABLED":"true","GENESIS_ENGINES":"7","GENESIS_INTEGRATIONS":"4","GENESIS_MODE":"SOVEREIGN","GENESIS_REGULATORS":"5","GENESIS_STEPS":"333","GENESIS_VERSION":"7.7.7","GENESIS_VOLUMES":"33","IDENTITY_EXTRUSION_ENABLED":"true","KRPT_ENABLED":"true","KRPT_URL":"http://krpt.korenet.svc:8080","LEDGER_ORACLE_ENABLED":"true","LIQUID_FIELD_ENABLED":"true","OMNIVIEW_ENABLED":"true","OMNIVIEW_URL":"http://omniview.korenet.svc:8080","RAIL_SYMMETRY_ENABLED":"true","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REGULATOR_MULTIFRAME_ENABLED":"true","SARB_ENABLED":"true","SENTINEL_ENABLED":"true","SENTINEL_URL":"http://sentinel.korenet.svc:8080","UNIVERSAL_VISIBILITY_ENABLED":"true","UVLICK_ENABLED":"true","UVLICK_URL":"http://lick.korenet.svc:8080"},"kind":"ConfigMap","metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"jpm-genesis","app.kubernetes.io/part-of":"korenet","app.kubernetes.io/version":"7.7.7","genesis.korenet.cloud/mode":"sovereign","genesis.korenet.cloud/version":"7.7.7","helm.sh/chart":"jpm-genesis-7.7.7"},"name":"korenet-jpm-genesis-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2025-12-28T21:17:42Z"
@@ -15571,10 +15554,6 @@ items:
     uid: cde5ecfe-9625-4563-9954-2662c111503e
 - apiVersion: v1
   data:
-    POSTGRES_DATABASE: lickdb
-    POSTGRES_HOST: korenetprog.postgres.database.azure.com
-    POSTGRES_PORT: "5432"
-    POSTGRES_SSL_MODE: require
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REDIS_PORT: "6380"
     REDIS_SSL: "true"
@@ -15589,7 +15568,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"POSTGRES_DATABASE":"lickdb","POSTGRES_HOST":"korenetprog.postgres.database.azure.com","POSTGRES_PORT":"5432","POSTGRES_SSL_MODE":"require","REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"lick-azure-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"REDIS_HOST":"korenet-redis.redis.cache.windows.net","REDIS_PORT":"6380","REDIS_SSL":"true","SERVICEBUS_NAMESPACE":"korenet-servicebus.servicebus.windows.net","SERVICEBUS_QUEUE_AUDIT":"audit","SERVICEBUS_QUEUE_DLQ":"dlq","SERVICEBUS_QUEUE_LICK_RECOVERY":"lick-recovery","SERVICEBUS_QUEUE_NOTIFICATIONS":"notifications","SERVICEBUS_QUEUE_SETTLEMENTS":"settlements","SERVICEBUS_QUEUE_TRANSACTIONS":"transactions"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"lick-azure-config","namespace":"default"}}
       meta.helm.sh/release-name: lick
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2025-12-25T21:00:32Z"
