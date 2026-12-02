@@ -66,6 +66,17 @@ tiers:
 # suite fails when the gateway gains a tool this policy does not name.
 tools:
   korenet.discover: READ
+  cards.health: READ
+  atomic.metrics: READ
+  atomic.health: READ
+  nodedesk.management: READ
+  gateways.convergence: READ
+  cases.requirements: READ
+  incidents.requirements: READ
+  cards.requirements: READ
+  vale.requirements: READ
+  settlement.posting_requirements: READ
+  agents.inbound_requirements: READ
   payments.metrics: READ
   payments.overview: READ
   vaults.overview: READ
