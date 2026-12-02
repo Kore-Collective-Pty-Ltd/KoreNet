@@ -4,7 +4,7 @@ Settlement event replay + idempotency harness  ·  gap G-P1-015.
 
 READ-ONLY / TEST-DOUBLE ONLY. This module NEVER connects to a live Service Bus,
 a live database, a cluster, or any payment rail. It has no azure-sdk, requests,
-psycopg, or kubectl dependency and MUST NOT acquire one: replaying financial
+database-driver (pyodbc), or kubectl dependency and MUST NOT acquire one: replaying financial
 events against a live broker without an idempotency proof is the exact duplicate
 effect this harness exists to disprove. Capture windows are read from disk;
 replay runs against in-process doubles.
