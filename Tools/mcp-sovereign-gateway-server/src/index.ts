@@ -1590,6 +1590,28 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'sentinel.health',
+    'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('sentinel.health', corrId, () => managementDispatch('sentinel.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'sentinel.overview',
+    'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('sentinel.overview', corrId, () => managementDispatch('sentinel.overview', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -2346,6 +2368,20 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
     case 'bonds.health': return managementReceipt('/api/v1/bond/health',await gatewayRequest('GET','/api/v1/bond/health',null,corrId));
     case 'finality.requirements': return finalityRequirements();
     case 'finality.overview': return finalityOverview(corrId,managementValue);
+    case 'sentinel.health': return managementReceipt('/api/v1/controlplane/sentinel/status',await gatewayRequest('GET','/api/v1/controlplane/sentinel/status',null,corrId));
+    case 'sentinel.overview': {
+      const sources=['sentinel.health','ledger.finality','ledger.truth','atomic.health','nodedesk.management'];
+      const sections=[];
+      for(let i=0;i<sources.length;i+=4){
+        const batch=sources.slice(i,i+4);
+        const responses=await Promise.allSettled(batch.map(n=>managementValue(n,corrId)));
+        sections.push(...responses.map((r,j)=>r.status==='fulfilled'
+          ? {name:batch[j],status:'RESPONSE_RECEIVED',result:r.value}
+          : {name:batch[j],status:'UNAVAILABLE'}));
+      }
+      return {correlationId:corrId,sections,incidentClosure:'NOT_ASSESSED',transactionFinality:'NOT_ASSESSED',releaseDecision:'NOT_ASSESSED',
+        note:'Operational observations only. Do not infer posting, spendability, independent certification or incident closure.'};
+    }
     case 'gateways.inventory': return gatewayBridgeInventory();
     case 'gateways.convergence': {
       const [mcp,control] = await Promise.all([gatewayRequest('GET','/api/v1/mcp',null,corrId),gatewayRequest('GET','/api/v1/controlplane',null,corrId)]);
@@ -2407,6 +2443,8 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'finality.requirements':
     case 'finality.overview':
     case 'ledger.truth':
+    case 'sentinel.health':
+    case 'sentinel.overview':
     case 'payments.metrics':
     case 'payments.overview':
     case 'vaults.overview':
@@ -2611,6 +2649,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'sentinel.health', 'sentinel.overview',
   'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
   'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
@@ -2813,6 +2852,8 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'sentinel.health': { desc: 'Read fixed Sentinel control-plane health with minimized operational fields; not a finality certificate.', props: {} },
+  'sentinel.overview': { desc: 'Correlate Sentinel, finality, atomic, Node Desk and ledger operational observations; unavailable sources are explicit.', props: {} },
   'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
   'finality.overview': { desc: 'Read cross-layer operational finality convergence; missing sources remain unavailable.', props: {} },
   'ledger.truth': { desc: 'Read ledger truth operational indicators.', props: {} },
