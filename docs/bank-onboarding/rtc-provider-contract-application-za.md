@@ -38,11 +38,11 @@ be completed by an authorised signatory before dispatch.
 > operate a strict no-blind-retry policy and reconcile unknown outcomes with you
 > before resubmission.
 >
-> **Sponsoring participant bank (if indirect):** `[REQUIRED — OWNER]`
-> **Estimated volumes / values:** `[REQUIRED — OWNER]`
-> **Requested go-live window:** `[REQUIRED — OWNER]`
+> **Sponsoring participant bank (if indirect):** Standard Bank — or direct participation where eligible
+> **Estimated volumes / values:** R2.5bn (indicative, per owner declaration 2026-12-02)
+> **Requested go-live window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Technical contact:** `[REQUIRED — OWNER]`
+> **Technical contact:** Bryan Wayne Maiden — bryan@korenet.cloud, +27738555959
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
@@ -57,8 +57,8 @@ be completed by an authorised signatory before dispatch.
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| FICA/RMCP status | `[REQUIRED — OWNER]` |
-| Sponsoring participant bank (if indirect) | `[REQUIRED — OWNER]` |
+| FICA/RMCP status | Item 12 (money transfers) — registration in preparation |
+| Sponsoring participant bank (if indirect) | Standard Bank — or direct participation where eligible |
 
 ## Annexure B — Technical profile requested
 

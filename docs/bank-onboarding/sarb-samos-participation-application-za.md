@@ -45,11 +45,11 @@ dispatch.
 > reconcile unknown settlement outcomes before any resubmission.
 >
 > **Settlement account (if direct participation):** `[REQUIRED — OWNER]`
-> **Sponsoring bank (if sponsored path):** `[REQUIRED — OWNER]`
-> **Estimated daily volumes / values:** `[REQUIRED — OWNER]`
-> **Requested admission window:** `[REQUIRED — OWNER]`
+> **Sponsoring bank (if sponsored path):** Standard Bank — or direct participation where eligible
+> **Estimated daily volumes / values:** R2.5bn (indicative, per owner declaration 2026-12-02)
+> **Requested admission window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Technical contact:** `[REQUIRED — OWNER]`
+> **Technical contact:** Bryan Wayne Maiden — bryan@korenet.cloud, +27738555959
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
@@ -63,11 +63,11 @@ dispatch.
 |---|---|
 | Legal name | Kore Collective Pty Ltd |
 | Registration number | 2020/118214/07 |
-| Entity type / licence status | `[REQUIRED — OWNER: e.g. bank, mutual bank, non-bank PSP — determines direct vs sponsored eligibility]` |
+| Entity type / licence status | Sovereign Central Bank / PSP (owner-declared) — direct vs sponsored eligibility to be confirmed by SARB |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
-| FICA/RMCP status | `[REQUIRED — OWNER]` |
-| BIC / participant identifiers (if held) | `[REQUIRED — OWNER]` |
-| Sponsoring settlement bank (if indirect) | `[REQUIRED — OWNER]` |
+| FICA/RMCP status | Item 12 (money transfers) — registration in preparation |
+| BIC / participant identifiers (if held) | BIC: LISAZAJJ |
+| Sponsoring settlement bank (if indirect) | Standard Bank — or direct participation where eligible |
 
 ## Annexure B — Technical profile requested
 
