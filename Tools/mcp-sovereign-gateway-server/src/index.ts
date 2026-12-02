@@ -45,6 +45,7 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { finalityRequirements, finalityOverview } from './finalityRead.js';
 import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt, compareGatewayCatalogue, operationEvidenceChecklist } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
@@ -1556,6 +1557,39 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'finality.requirements',
+    'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('finality.requirements', corrId, () => managementDispatch('finality.requirements', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'finality.overview',
+    'Read cross-layer operational finality convergence; missing sources remain unavailable.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('finality.overview', corrId, () => managementDispatch('finality.overview', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'ledger.truth',
+    'Read ledger truth operational indicators.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('ledger.truth', corrId, () => managementDispatch('ledger.truth', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -2310,6 +2344,8 @@ async function managementValue(name: string, corrId: string): Promise<unknown> {
   switch(name) {
     case 'crypto.health': return managementReceipt('/api/crypto/health',await gatewayRequest('GET','/api/crypto/health',null,corrId));
     case 'bonds.health': return managementReceipt('/api/v1/bond/health',await gatewayRequest('GET','/api/v1/bond/health',null,corrId));
+    case 'finality.requirements': return finalityRequirements();
+    case 'finality.overview': return finalityOverview(corrId,managementValue);
     case 'gateways.inventory': return gatewayBridgeInventory();
     case 'gateways.convergence': {
       const [mcp,control] = await Promise.all([gatewayRequest('GET','/api/v1/mcp',null,corrId),gatewayRequest('GET','/api/v1/controlplane',null,corrId)]);
@@ -2368,6 +2404,9 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'vale.requirements':
     case 'settlement.posting_requirements':
     case 'agents.inbound_requirements':
+    case 'finality.requirements':
+    case 'finality.overview':
+    case 'ledger.truth':
     case 'payments.metrics':
     case 'payments.overview':
     case 'vaults.overview':
@@ -2572,6 +2611,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'finality.requirements', 'finality.overview', 'ledger.truth',
   'cards.health', 'atomic.metrics', 'atomic.health', 'nodedesk.management', 'gateways.convergence', 'cases.requirements', 'incidents.requirements', 'cards.requirements', 'vale.requirements', 'settlement.posting_requirements', 'agents.inbound_requirements',
   'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
@@ -2773,6 +2813,9 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'finality.requirements': { desc: 'Canonical DLT, TRN, RTN, atomic settlement and ledger truth evidence requirements; no certification.', props: {} },
+  'finality.overview': { desc: 'Read cross-layer operational finality convergence; missing sources remain unavailable.', props: {} },
+  'ledger.truth': { desc: 'Read ledger truth operational indicators.', props: {} },
   'cards.health': { desc: 'Liquidity card controller health only, never issuer status or available funds.', props: {} },
   'atomic.metrics': { desc: 'Atomic settlement operational metrics.', props: {} },
   'atomic.health': { desc: 'Atomic settlement module health.', props: {} },
