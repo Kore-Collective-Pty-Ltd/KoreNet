@@ -26,7 +26,22 @@
     "sqlConnectionString": {
       "type": "securestring",
       "defaultValue": "",
-      "metadata": { "description": "Azure SQL connection string for the API (KORENET_SQL_CONNECTION_STRING). Supply from Key Vault (koreconfigsa/korenet-sql-connection-string); never inline. Empty leaves the API fail-closed on SQL access." }
+      "metadata": { "description": "Fallback only, used when sqlKeyVaultIdentityResourceId is empty. Azure SQL connection string for the API (KORENET_SQL_CONNECTION_STRING); never inline. Empty leaves the API fail-closed on SQL access." }
+    },
+    "sqlKeyVaultIdentityResourceId": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": { "description": "Resource ID of the user-assigned managed identity holding 'Key Vault Secrets User' on sqlKeyVaultName. When set, the container app secret sql-connection-string is a Key Vault reference resolved by this identity, so no SQL secret flows through the deployment." }
+    },
+    "sqlKeyVaultName": {
+      "type": "string",
+      "defaultValue": "koreconfigsa",
+      "metadata": { "description": "Key Vault holding the API SQL connection string (same vault as deploy/k8s/banks-southafricanorth/korenet-api-kv-spc.yaml)." }
+    },
+    "sqlKeyVaultSecretName": {
+      "type": "string",
+      "defaultValue": "korenet-sql-connection-string",
+      "metadata": { "description": "Key Vault secret name of the API SQL connection string (versionless reference; Container Apps picks up rotations)." }
     },
     "jwtSecret": {
       "type": "securestring",
@@ -58,7 +73,9 @@
     "redisName": "[concat('korenet-redis-', uniqueString(resourceGroup().id))]",
     "containerAppName": "korenet-api",
     "logAnalyticsName": "[concat('korenet-logs-', uniqueString(resourceGroup().id))]",
-    "managedEnvironmentName": "[parameters('environmentName')]"
+    "managedEnvironmentName": "[parameters('environmentName')]",
+    "sqlFromKeyVault": "[not(empty(parameters('sqlKeyVaultIdentityResourceId')))]",
+    "sqlKeyVaultSecretUri": "[concat('https://', parameters('sqlKeyVaultName'), environment().suffixes.keyvaultDns, '/secrets/', parameters('sqlKeyVaultSecretName'))]"
   },
   "resources": [
     {
@@ -228,6 +245,7 @@
         "[resourceId('Microsoft.App/managedEnvironments', variables('managedEnvironmentName'))]",
         "[resourceId('Microsoft.DBforPostgreSQL/flexibleServers/databases', variables('pgServerName'), 'korenet_fabric')]"
       ],
+      "identity": "[if(variables('sqlFromKeyVault'), createObject('type', 'UserAssigned', 'userAssignedIdentities', createObject(parameters('sqlKeyVaultIdentityResourceId'), createObject())), createObject('type', 'None'))]",
       "properties": {
         "managedEnvironmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('managedEnvironmentName'))]",
         "configuration": {
@@ -238,10 +256,7 @@
             "allowInsecure": false
           },
           "secrets": [
-            {
-              "name": "sql-connection-string",
-              "value": "[parameters('sqlConnectionString')]"
-            },
+            "[if(variables('sqlFromKeyVault'), createObject('name', 'sql-connection-string', 'keyVaultUrl', variables('sqlKeyVaultSecretUri'), 'identity', parameters('sqlKeyVaultIdentityResourceId')), createObject('name', 'sql-connection-string', 'value', parameters('sqlConnectionString')))]",
             {
               "name": "redis-url",
               "value": ""
