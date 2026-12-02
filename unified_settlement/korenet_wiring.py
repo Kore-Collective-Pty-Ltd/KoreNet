@@ -14,8 +14,9 @@ Provider semantics:
   ABN AMRO on-us node desk (internal book transfer between the ABN AMRO
   nostro and beneficiary accounts held at ABN AMRO). Returns an authenticated
   desk acceptance reference and records the settlement entry in KoreLedger.
-* ``PostgresKoreLedger`` — durable KoreLedger adapter backed by
-  ``public.unified_settlement_ledger`` in korenet_fabric.
+* ``SqlKoreLedger`` — durable KoreLedger adapter backed by
+  ``dbo.unified_settlement_ledger`` on Azure SQL (KoreNetProd) via pyodbc.
+  ``PostgresKoreLedger`` remains as a back-compat alias of the same class.
 * ``StaticEvidenceVerifier`` — authenticates settlement evidence sourced from
   ``KORENET_NODE_DESK_SETTLEMENT`` (the desk's own confirmation channel).
 
@@ -27,11 +28,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
+import threading
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .compliance import ScreenResult
 from .engine import (BankGateway, EvidenceVerifier, KoreLedger,
@@ -916,69 +919,221 @@ def build_dlt_registry() -> "DLTRegistry":
 
 
 # ---------------------------------------------------------------------------
-# Durable KoreLedger — Postgres-backed, falls back to in-memory.
+# Durable KoreLedger — Azure SQL-backed (pyodbc), falls back to in-memory only
+# when NO database is configured. A configured-but-unusable backend (including a
+# legacy PostgreSQL-shaped connection string) fails closed in build_engine().
 # ---------------------------------------------------------------------------
 
-class PostgresKoreLedger:
-    """KoreLedger protocol backed by public.unified_settlement_ledger."""
+_log = logging.getLogger(__name__)
+
+# T-SQL DDL — idempotent; mirrored by db/azure-sql/177_korenet-infra-unified-settlement.sql.
+# Applied at connect only when the table is missing (least-privilege identities
+# that cannot CREATE TABLE work once the migration has been applied).
+_LEDGER_DDL: Tuple[str, ...] = (
+    """IF OBJECT_ID(N'dbo.unified_settlement_ledger', N'U') IS NULL
+CREATE TABLE dbo.unified_settlement_ledger (
+    entry_id NVARCHAR(450) NOT NULL
+        CONSTRAINT PK_unified_settlement_ledger PRIMARY KEY,
+    payment_id NVARCHAR(450) NULL,
+    payload NVARCHAR(MAX) NULL
+        CONSTRAINT CK_unified_settlement_ledger_payload_json
+        CHECK (payload IS NULL OR ISJSON(payload) = 1),
+    created_at DATETIMEOFFSET(7) NOT NULL
+        CONSTRAINT DF_unified_settlement_ledger_created_at
+        DEFAULT SYSDATETIMEOFFSET()
+)""",
+    """IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE name = N'IX_unified_settlement_ledger_payment_id'
+                 AND object_id = OBJECT_ID(N'dbo.unified_settlement_ledger'))
+CREATE INDEX IX_unified_settlement_ledger_payment_id
+    ON dbo.unified_settlement_ledger (payment_id, created_at DESC)""",
+)
+
+_STATE_DDL: Tuple[str, ...] = (
+    """IF OBJECT_ID(N'dbo.unified_settlement_state', N'U') IS NULL
+CREATE TABLE dbo.unified_settlement_state (
+    payment_id NVARCHAR(450) NOT NULL
+        CONSTRAINT PK_unified_settlement_state PRIMARY KEY,
+    payload NVARCHAR(MAX) NOT NULL
+        CONSTRAINT CK_unified_settlement_state_payload_json
+        CHECK (ISJSON(payload) = 1),
+    updated_at DATETIMEOFFSET(7) NOT NULL
+        CONSTRAINT DF_unified_settlement_state_updated_at
+        DEFAULT SYSDATETIMEOFFSET()
+)""",
+)
+
+_DISPATCH_DDL: Tuple[str, ...] = (
+    """IF OBJECT_ID(N'dbo.coreledger_bank_dispatches', N'U') IS NULL
+CREATE TABLE dbo.coreledger_bank_dispatches (
+    dispatch_id NVARCHAR(64) NOT NULL
+        CONSTRAINT PK_coreledger_bank_dispatches PRIMARY KEY,
+    payment_id NVARCHAR(450) NOT NULL,
+    uetr NVARCHAR(128) NULL,
+    gateway NVARCHAR(256) NULL,
+    status NVARCHAR(64) NOT NULL,
+    payload NVARCHAR(MAX) NULL
+        CONSTRAINT CK_coreledger_bank_dispatches_payload_json
+        CHECK (payload IS NULL OR ISJSON(payload) = 1),
+    created_at DATETIMEOFFSET(7) NOT NULL
+        CONSTRAINT DF_coreledger_bank_dispatches_created_at
+        DEFAULT SYSDATETIMEOFFSET(),
+    updated_at DATETIMEOFFSET(7) NOT NULL
+        CONSTRAINT DF_coreledger_bank_dispatches_updated_at
+        DEFAULT SYSDATETIMEOFFSET()
+)""",
+    """IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE name = N'coreledger_bank_dispatches_pid'
+                 AND object_id = OBJECT_ID(N'dbo.coreledger_bank_dispatches'))
+CREATE INDEX coreledger_bank_dispatches_pid
+    ON dbo.coreledger_bank_dispatches (payment_id)""",
+)
+
+
+def _json_dumps(value: Any) -> str:
+    """Serialize a payload for an NVARCHAR(MAX) JSON column.
+
+    Parity with the retired JSONB adapter: plain ``json.dumps`` — a value
+    that is not JSON-serializable (e.g. a raw ``Decimal``) raises rather than
+    being coerced, rounded or stringified silently.
+    """
+    return json.dumps(value)
+
+
+def _json_loads(value: Any) -> Any:
+    if value is None or isinstance(value, (dict, list)):
+        return value
+    return json.loads(value)
+
+
+class _SqlBackend:
+    """One autocommit pyodbc connection guarded by a lock (pyodbc connections
+    are not safe to share across threads concurrently)."""
+
+    def __init__(self) -> None:
+        self._conn = None
+        self._lock = threading.RLock()
+
+    def _open(self, dsn: str, ddl: Sequence[str]) -> bool:
+        if not dsn:
+            return False
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            is_sql_server_connection_string, pyodbc_connect)
+        if not is_sql_server_connection_string(dsn):
+            _log.error(
+                "%s: configured connection string is not an Azure SQL / SQL "
+                "Server connection string (PostgreSQL is retired); durable "
+                "backend unavailable (fail-closed)", type(self).__name__)
+            return False
+        try:
+            conn = pyodbc_connect(dsn)
+            conn.autocommit = True
+            cur = conn.cursor()
+            try:
+                for stmt in ddl:
+                    cur.execute(stmt)
+            finally:
+                cur.close()
+            self._conn = conn
+            return True
+        except Exception as exc:  # noqa: BLE001 - reported via durable=False
+            _log.warning("%s: Azure SQL backend unavailable (%s)",
+                         type(self).__name__, type(exc).__name__)
+            self._conn = None
+            return False
+
+    def _query(self, sql: str, params: Sequence[Any] = ()) -> List[Dict[str, Any]]:
+        with self._lock:
+            cur = self._conn.cursor()
+            try:
+                cur.execute(sql, *params)
+                cols = [d[0] for d in cur.description] if cur.description else []
+                return [dict(zip(cols, row)) for row in cur.fetchall()]
+            finally:
+                cur.close()
+
+    def _execute(self, sql: str, params: Sequence[Any] = ()) -> None:
+        with self._lock:
+            cur = self._conn.cursor()
+            try:
+                cur.execute(sql, *params)
+            finally:
+                cur.close()
+
+
+class SqlKoreLedger(_SqlBackend):
+    """KoreLedger protocol backed by dbo.unified_settlement_ledger (Azure SQL)."""
 
     def __init__(self, dsn: Optional[str] = None):
+        super().__init__()
         self._dsn = dsn or self._resolve_dsn()
-        self._conn = None
         self._memory: List[Dict[str, Any]] = []
         self._durable = self._connect()
 
+    # Ledger-specific overrides first (original precedence), then the canonical
+    # Azure SQL resolution (KORENET_SQL_CONNECTION_STRING ... SQL_SERVER pair).
     _DSN_ENV_VARS = (
         "ConnectionStrings__KoreId",
-        "KOREID_PG_CONNECTION_STRING",
         "LEDGER_DB_CONNECTION_STRING",
+    )
+    _FALLBACK_DSN_ENV_VARS = (
+        "KORENET_DB_FABRIC",
+        "FABRICDB_CONNECTION_STRING",
+    )
+    # DEPRECATED legacy names — read last, honoured only when the value is an
+    # Azure SQL connection string; a deprecation warning is logged either way.
+    _DEPRECATED_DSN_ENV_VARS = (
+        "KOREID_PG_CONNECTION_STRING",
         "KORENET_PG_CONNECTION_STRING",
         "CONNECTIONSTRINGS__POSTGRESCONNECTION",
         "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "KORENET_DB_FABRIC",
-        "FABRICDB_CONNECTION_STRING",
     )
 
     @classmethod
     def _resolve_dsn(cls) -> str:
-        raw = ""
-        for var in cls._DSN_ENV_VARS:
-            raw = os.environ.get(var) or ""
-            if raw:
-                break
-        if not raw:
-            return ""
-        parts = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
-        host = (parts.get("Host") or parts.get("host")
-                or parts.get("Server") or parts.get("server"))
-        if not host:
-            return ""
-        user = (parts.get("Username") or parts.get("User Id")
-                or parts.get("User ID") or parts.get("user id") or "")
-        return (f"host={host} port={parts.get('Port', '5432')} "
-                f"dbname={parts.get('Database', 'korenet_fabric')} "
-                f"user={user} password={parts.get('Password', '')} "
-                f"sslmode=require connect_timeout=15")
+        """Resolve the Azure SQL connection string for the durable ledger.
+
+        Returns the first SQL Server shaped value. When none is SQL shaped but
+        a legacy PostgreSQL-shaped value is configured, that value is returned
+        so the backend counts as *configured* and fails closed at connect
+        (build_engine raises) instead of silently degrading to in-memory.
+        Returns "" only when nothing is configured.
+        """
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            is_sql_server_connection_string, resolve_sql_connection_string)
+
+        legacy = ""
+        candidates: List[Tuple[str, str]] = [
+            (var, (os.environ.get(var) or "").strip()) for var in cls._DSN_ENV_VARS]
+        candidates.append(("KORENET_SQL_CONNECTION_STRING (resolved)",
+                           resolve_sql_connection_string().strip()))
+        candidates.extend(
+            (var, (os.environ.get(var) or "").strip())
+            for var in cls._FALLBACK_DSN_ENV_VARS)
+        for var, raw in candidates:
+            if not raw:
+                continue
+            if is_sql_server_connection_string(raw):
+                return raw
+            if "=" in raw or "://" in raw:
+                legacy = legacy or raw
+        for var in cls._DEPRECATED_DSN_ENV_VARS:
+            raw = (os.environ.get(var) or "").strip()
+            if not raw:
+                continue
+            if is_sql_server_connection_string(raw):
+                _log.warning("%s is DEPRECATED; honouring its Azure SQL "
+                             "connection string — rename it to "
+                             "KORENET_SQL_CONNECTION_STRING", var)
+                return raw
+            _log.warning("%s is DEPRECATED and is not an Azure SQL connection "
+                         "string (PostgreSQL is retired); the durable ledger "
+                         "will fail closed", var)
+            legacy = legacy or raw
+        return legacy
 
     def _connect(self) -> bool:
-        if not self._dsn:
-            return False
-        try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_ledger (
-                        entry_id TEXT PRIMARY KEY,
-                        payment_id TEXT,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-            return True
-        except Exception:
-            self._conn = None
-            return False
+        return self._open(self._dsn, _LEDGER_DDL)
 
     def record_entry(self, entry: Dict[str, Any]) -> str:
         eid = entry.get("entry_id") or str(uuid.uuid4())
@@ -986,11 +1141,10 @@ class PostgresKoreLedger:
         entry["entry_id"] = eid
         if self._durable and self._conn is not None:
             try:
-                import psycopg2.extras
-                with self._conn.cursor() as cur:
-                    cur.execute(
-                        "INSERT INTO public.unified_settlement_ledger (entry_id, payment_id, payload) VALUES (%s,%s,%s)",
-                        (eid, str(entry.get("PAYMENT_ID", "")), psycopg2.extras.Json(entry)))
+                self._execute(
+                    "INSERT INTO dbo.unified_settlement_ledger "
+                    "(entry_id, payment_id, payload) VALUES (?, ?, ?)",
+                    (eid, str(entry.get("PAYMENT_ID", "")), _json_dumps(entry)))
                 return eid
             except Exception as exc:
                 raise RuntimeError("KoreLedger write failed") from exc
@@ -1001,14 +1155,12 @@ class PostgresKoreLedger:
         pid = str(match_fields.get("PAYMENT_ID", match_fields.get("payment_id", "")))
         if self._durable and self._conn is not None:
             try:
-                import psycopg2.extras
-                with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                    cur.execute(
-                        "SELECT payload FROM public.unified_settlement_ledger WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
-                        (pid,))
-                    row = cur.fetchone()
-                if row:
-                    return dict(row["payload"])
+                rows = self._query(
+                    "SELECT TOP (1) payload FROM dbo.unified_settlement_ledger "
+                    "WHERE payment_id = ? ORDER BY created_at DESC",
+                    (pid,))
+                if rows and rows[0].get("payload") is not None:
+                    return dict(_json_loads(rows[0]["payload"]))
             except Exception as exc:
                 raise RuntimeError("KoreLedger read failed") from exc
         for e in reversed(self._memory):
@@ -1017,18 +1169,22 @@ class PostgresKoreLedger:
         return None
 
 
+# Back-compat alias (class name predates the Azure SQL port).
+PostgresKoreLedger = SqlKoreLedger
+
+
 def build_engine():
     """Construct the production-wired UnifiedSettlementEngine."""
     from .engine import InMemoryKoreLedger, UnifiedSettlementEngine
     from .spec import load_spec
 
-    dsn = PostgresKoreLedger._resolve_dsn()
+    dsn = SqlKoreLedger._resolve_dsn()
     if not dsn:
         ledger = InMemoryKoreLedger()
     else:
-        ledger = PostgresKoreLedger(dsn)
+        ledger = SqlKoreLedger(dsn)
         if not getattr(ledger, "_durable", False):
-            raise RuntimeError("configured KoreLedger Postgres backend is unavailable")
+            raise RuntimeError("configured KoreLedger Azure SQL backend is unavailable")
 
     gateway = InternalNodeDeskBankGateway(ledger=ledger)
     trusted_sources = [_INTERNAL_SETTLEMENT_SOURCE]
@@ -1069,7 +1225,7 @@ def build_engine():
 
 # ---------------------------------------------------------------------------
 # Durable settlement state — persists engine instructions/state/routes to
-# Postgres so payment state survives worker restarts and is visible to both
+# Azure SQL so payment state survives worker restarts and is visible to both
 # uvicorn workers (engine state is otherwise per-process memory).
 # ---------------------------------------------------------------------------
 
@@ -1084,32 +1240,16 @@ _SCALAR_FIELDS = (
 )
 
 
-class PostgresSettlementStore:
-    """Snapshots UnifiedSettlementEngine state into Postgres."""
+class SqlSettlementStore(_SqlBackend):
+    """Snapshots UnifiedSettlementEngine state into Azure SQL."""
 
     def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
-        self._conn = None
+        super().__init__()
+        self._dsn = dsn or SqlKoreLedger._resolve_dsn()
         self._ok = self._connect()
 
     def _connect(self) -> bool:
-        if not self._dsn:
-            return False
-        try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_state (
-                        payment_id TEXT PRIMARY KEY,
-                        payload JSONB NOT NULL,
-                        updated_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-            return True
-        except Exception:
-            self._conn = None
-            return False
+        return self._open(self._dsn, _STATE_DDL)
 
     @property
     def configured(self) -> bool:
@@ -1161,34 +1301,35 @@ class PostgresSettlementStore:
         if not self.durable:
             return
         try:
-            import psycopg2.extras
             snap = self._snapshot(engine)
-            with self._conn.cursor() as cur:
-                for pid, rec in snap.items():
-                    cur.execute(
-                        """INSERT INTO public.unified_settlement_state (payment_id, payload, updated_at)
-                           VALUES (%s, %s, now())
-                           ON CONFLICT (payment_id) DO UPDATE SET payload=EXCLUDED.payload, updated_at=now()""",
-                        (pid, psycopg2.extras.Json(rec)))
+            for pid, rec in snap.items():
+                self._execute(
+                    """MERGE dbo.unified_settlement_state WITH (HOLDLOCK) AS t
+                       USING (SELECT ? AS payment_id, ? AS payload) AS s
+                          ON t.payment_id = s.payment_id
+                       WHEN MATCHED THEN
+                           UPDATE SET payload = s.payload,
+                                      updated_at = SYSDATETIMEOFFSET()
+                       WHEN NOT MATCHED THEN
+                           INSERT (payment_id, payload, updated_at)
+                           VALUES (s.payment_id, s.payload, SYSDATETIMEOFFSET());""",
+                    (pid, _json_dumps(rec)))
         except Exception as exc:
             raise RuntimeError("unified settlement state write failed") from exc
 
     def load(self, engine, payment_id: str) -> bool:
-        """Hydrate engine state for payment_id from Postgres. Returns True if loaded."""
+        """Hydrate engine state for payment_id from Azure SQL. Returns True if loaded."""
         if payment_id in engine.instructions:
             return True
         if not self.durable:
             return False
         try:
-            import psycopg2.extras
-            with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state WHERE payment_id=%s",
-                    (payment_id,))
-                row = cur.fetchone()
-            if not row:
+            rows = self._query(
+                "SELECT payload FROM dbo.unified_settlement_state WHERE payment_id = ?",
+                (payment_id,))
+            if not rows:
                 return False
-            rec = row["payload"]
+            rec = _json_loads(rows[0]["payload"])
             ins = self._restore_instruction(rec["instruction"])
             engine.instructions[payment_id] = ins
             engine.states[payment_id] = rec.get("state") or "RECEIVED"
@@ -1208,13 +1349,17 @@ class PostgresSettlementStore:
             return False
 
 
+# Back-compat alias (class name predates the Azure SQL port).
+PostgresSettlementStore = SqlSettlementStore
+
+
 # ---------------------------------------------------------------------------
 # Core-ledger -> external bank connector.
 #
-# Watches durable settlement state (public.unified_settlement_state) for
+# Watches durable settlement state (dbo.unified_settlement_state) for
 # SETTLED bank-rail instructions and dispatches the external bank leg through
 # the armed external gateway (RailDispatcher or TrueLayer Payouts). Every
-# attempt is recorded in public.coreledger_bank_dispatches — idempotent per
+# attempt is recorded in dbo.coreledger_bank_dispatches — idempotent per
 # payment_id.
 #
 # Fail-closed: when no external rail is armed the dispatch is recorded as
@@ -1224,17 +1369,33 @@ class PostgresSettlementStore:
 
 CORELEDGER_DISPATCH_SOURCE = "CORELEDGER_BANK_CONNECTOR"
 
+# pyodbc cannot fetch DATETIMEOFFSET natively (ODBC type -155) — timestamps are
+# projected as ISO-8601 strings. ORDER BY must use the qualified base column
+# (d.created_at): an unqualified name would bind to the string alias.
+_DISPATCH_COLUMNS = (
+    "dispatch_id, payment_id, uetr, gateway, status, payload, "
+    "CONVERT(NVARCHAR(40), created_at, 127) AS created_at, "
+    "CONVERT(NVARCHAR(40), updated_at, 127) AS updated_at"
+)
 
-class CoreLedgerBankConnector:
+
+def _dispatch_row(row: Dict[str, Any]) -> Dict[str, Any]:
+    out = dict(row)
+    if out.get("payload") is not None:
+        out["payload"] = _json_loads(out["payload"])
+    return out
+
+
+class CoreLedgerBankConnector(_SqlBackend):
     """Dispatches the external bank leg for settled core-ledger payments."""
 
     def __init__(self, ledger: Optional[KoreLedger] = None,
                  gateway: Optional[Any] = None,
                  dsn: Optional[str] = None):
+        super().__init__()
         self.ledger = ledger
         self.gateway = gateway
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
-        self._conn = None
+        self._dsn = dsn or SqlKoreLedger._resolve_dsn()
         self._ok = self._connect()
 
     @property
@@ -1242,31 +1403,7 @@ class CoreLedgerBankConnector:
         return self._ok and self._conn is not None
 
     def _connect(self) -> bool:
-        if not self._dsn:
-            return False
-        try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.coreledger_bank_dispatches (
-                        dispatch_id TEXT PRIMARY KEY,
-                        payment_id TEXT NOT NULL,
-                        uetr TEXT,
-                        gateway TEXT,
-                        status TEXT NOT NULL,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now(),
-                        updated_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-                cur.execute("""
-                    CREATE INDEX IF NOT EXISTS coreledger_bank_dispatches_pid
-                    ON public.coreledger_bank_dispatches (payment_id)""")
-            return True
-        except Exception:
-            self._conn = None
-            return False
+        return self._open(self._dsn, _DISPATCH_DDL)
 
     # -- scans ---------------------------------------------------------------
 
@@ -1275,18 +1412,14 @@ class CoreLedgerBankConnector:
         if not self.durable:
             return []
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state")
-                rows = cur.fetchall()
+            rows = self._query(
+                "SELECT payload FROM dbo.unified_settlement_state")
         except Exception:
             return []
         out = []
-        store = PostgresSettlementStore(self._dsn)
+        store = SqlSettlementStore(self._dsn)
         for row in rows:
-            rec = row["payload"] or {}
+            rec = _json_loads(row["payload"]) or {}
             if (rec.get("state") or "") != "SETTLED":
                 continue
             route_rec = rec.get("route") or {}
@@ -1309,15 +1442,12 @@ class CoreLedgerBankConnector:
         if not self.durable:
             return None
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                cur.execute(
-                    "SELECT * FROM public.coreledger_bank_dispatches "
-                    "WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
-                    (payment_id,))
-                row = cur.fetchone()
-            return dict(row) if row else None
+            rows = self._query(
+                "SELECT TOP (1) " + _DISPATCH_COLUMNS + " "
+                "FROM dbo.coreledger_bank_dispatches AS d "
+                "WHERE d.payment_id = ? ORDER BY d.created_at DESC",
+                (payment_id,))
+            return _dispatch_row(rows[0]) if rows else None
         except Exception:
             return None
 
@@ -1325,15 +1455,13 @@ class CoreLedgerBankConnector:
                 status: str, payload: Dict[str, Any]) -> None:
         if not self.durable:
             return
-        import psycopg2.extras
         did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
-        with self._conn.cursor() as cur:
-            cur.execute(
-                """INSERT INTO public.coreledger_bank_dispatches
-                   (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
-                   VALUES (%s,%s,%s,%s,%s,%s, now())""",
-                (did, payment_id, uetr, gateway_name, status,
-                 psycopg2.extras.Json(payload)))
+        self._execute(
+            """INSERT INTO dbo.coreledger_bank_dispatches
+               (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, SYSDATETIMEOFFSET())""",
+            (did, payment_id, uetr, gateway_name, status,
+             _json_dumps(payload)))
 
     # -- dispatch ------------------------------------------------------------
 
@@ -1402,17 +1530,14 @@ class CoreLedgerBankConnector:
             return {"configured": bool(self._dsn), "durable": False,
                     "dispatches": []}
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-                cur.execute(
-                    "SELECT dispatch_id, payment_id, uetr, gateway, status, "
-                    "payload, created_at FROM public.coreledger_bank_dispatches "
-                    "ORDER BY created_at DESC LIMIT %s", (limit,))
-                rows = [dict(r) for r in cur.fetchall()]
-            for r in rows:
-                if r.get("created_at"):
-                    r["created_at"] = r["created_at"].isoformat()
+            rows = [
+                _dispatch_row(r) for r in self._query(
+                    "SELECT TOP (?) dispatch_id, payment_id, uetr, gateway, "
+                    "status, payload, "
+                    "CONVERT(NVARCHAR(40), created_at, 127) AS created_at "
+                    "FROM dbo.coreledger_bank_dispatches AS d "
+                    "ORDER BY d.created_at DESC", (int(limit),))
+            ]
             return {"configured": True, "durable": True, "dispatches": rows}
         except Exception as exc:
             return {"configured": True, "durable": False,
