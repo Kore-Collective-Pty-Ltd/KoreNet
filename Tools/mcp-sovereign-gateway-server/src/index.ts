@@ -450,7 +450,7 @@ async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Pro
   if (sessionId) headers['mcp-session-id'] = sessionId;
   const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
-  if (!res.ok) throw new Error(`fleet MCP error ${res.status} at ${url}: ${text.slice(0, 300)}`);
+  if (!res.ok) throw new Error(`fleet MCP HTTP ${res.status}`);
   // SSE framing: take the last "data:" line, else raw JSON.
   let payload: unknown = {};
   const dataLine = text.split('\n').filter(l => l.startsWith('data:')).pop();
@@ -548,11 +548,12 @@ async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknow
   const response = (await fetch(`${GATEWAY_URL}${path}`, {
     method,
     headers,
+    redirect: 'error',
     ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
   })) as unknown as FetchResponse;
   const text = await response.text();
-  if (!response.ok) throw new Error(`Sovereign gateway error ${response.status} for ${method} ${path}: ${text.slice(0, 400)}`);
+  if (!response.ok) throw new Error(`Sovereign gateway HTTP ${response.status} for ${method}`);
   try {
     return text ? JSON.parse(text) : {};
   } catch {
