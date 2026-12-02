@@ -1,4 +1,5 @@
 """Institution-bound inward capture and bank-filtered evidence feed."""
+
 import hashlib
 import hmac
 import json
@@ -34,12 +35,17 @@ def signed_context(tenant, purpose, bank, selector, body=b""):
         scope = str(UUID(tenant or ""))
     except ValueError as exc:
         raise SecurityError("Institutional evidence authorization failed") from exc
-    return f"korenet.inward-evidence.v1\n{scope}\n{purpose}\n{bank}\n{selector}\n".encode() + body
+    return (
+        f"korenet.inward-evidence.v1\n{scope}\n{purpose}\n{bank}\n{selector}\n".encode()
+        + body
+    )
 
 
 def build_event(tenant, bank, confirmation, fingerprint):
     identity = [tenant, bank, confirmation.uetr, confirmation.source.value, fingerprint]
-    event_id = hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
+    event_id = hashlib.sha256(
+        json.dumps(identity, separators=(",", ":")).encode()
+    ).hexdigest()
     return {
         "schemaVersion": 1,
         "eventId": event_id,
