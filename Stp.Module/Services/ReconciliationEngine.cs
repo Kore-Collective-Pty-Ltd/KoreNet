@@ -135,9 +135,12 @@ public sealed class UnknownOutcomeResolver
             return "SETTLED";
         }
 
-        // 7-8: no evidence anywhere = the original never landed → resolve FAILED.
+        // 7-8: evidence inconclusive — the transfer REMAINS in RECONCILING and
+        // resolution is re-attempted by the monitoring loop. An inconclusive
+        // pass never resolves FAILED on absence-of-evidence alone, and never
+        // resubmits: only an authenticated provider failure resolves FAILED.
         _logger.LogInformation(
-            "RECONCILING {PaymentId}: no settlement evidence anywhere; resolved FAILED", t.PaymentId);
-        return "FAILED";
+            "RECONCILING {PaymentId}: evidence inconclusive; remaining in RECONCILING", t.PaymentId);
+        return null;
     }
 }
