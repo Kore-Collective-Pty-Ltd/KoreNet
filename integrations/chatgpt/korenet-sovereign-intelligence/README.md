@@ -201,3 +201,11 @@ force tool availability in a chat. Keep the existing private app identity,
 verify the policy-filtered Entra MCP URL in its actual binding, and capture
 real ChatGPT initialize, tools/list and presence tool results before claiming
 activation. No new permission tier or production release is granted here.
+
+## Settlement evidence candidate
+
+`finality.requirements` describes settlement authority and the requirements for bank-scoped correlation. `finality.overview` reports existing operational reads, including Sentinel and Ledger Truth. UV and OmniView own the presentation of ledger evidence. Individual records remain on the authorized backend.
+
+This archive is the remote MCP client. The source candidate's scoped inward feed covers inbound confirmations. It records an institution's authenticated assertion and preserves the source digest for verification. Route acknowledgements, evidence capture, beneficiary posting and finality are separate observations. The existing Entra endpoint serves its deployed capabilities until the corresponding gateway revision is released.
+
+Build and verify the plugin-only ZIP with `python package_plugin.py <archive-path>`.
