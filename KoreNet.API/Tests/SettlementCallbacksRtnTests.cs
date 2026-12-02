@@ -14,6 +14,7 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using PaymentFinality.Module.Services;
 using Xunit;
@@ -33,7 +34,9 @@ namespace KoreNet.API.Tests
             RecordingAudit audit,
             out RecordingClientProxy clientProxy,
             out StubEscrowSettlement escrow,
-            StubLedgerPostings? ledgerPostings = null)
+            StubLedgerPostings? ledgerPostings = null,
+            StubRtnFinalityProjection? projection = null,
+            IServiceProvider? services = null)
         {
             var proxy = new RecordingClientProxy();
             clientProxy = proxy;
@@ -47,13 +50,75 @@ namespace KoreNet.API.Tests
                 new StubLick(),
                 new StubVisibility(),
                 escrowStub,
-                new StubRtnFinalityProjection(),
+                projection ?? new StubRtnFinalityProjection(),
                 ledgerPostings ?? new StubLedgerPostings());
             sut.ControllerContext = new ControllerContext
             {
-                HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext()
+                HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext { RequestServices = services! }
             };
             return sut;
+        }
+
+        private static (SettlementCallbacksController Sut, StubRtnFinalityProjection Projection) BuildSigned(
+            StubTreasuryTransfers transfers, RecordingAudit audit, RtnEvidenceCallbackRequest request,
+            System.Security.Cryptography.X509Certificates.X509Certificate2 trustedCa,
+            System.Security.Cryptography.X509Certificates.X509Certificate2 signer, bool tamper = false)
+        {
+            var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection()
+                .AddSingleton<global::KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier>(CorridorTestPki.Verifier(trustedCa))
+                .BuildServiceProvider();
+            var projection = new StubRtnFinalityProjection();
+            var sut = Build(transfers, audit, out _, out _, projection: projection, services: services);
+            var body = System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(request));
+            CorridorTestPki.Sign(sut.HttpContext.Request.Headers, signer, body);
+            if (tamper) body[^2] ^= 0x01;
+            sut.HttpContext.Request.Body = new System.IO.MemoryStream(body);
+            return (sut, projection);
+        }
+
+        [Fact]
+        public async Task RtnEvidence_ForgedCorridorSignature_IsRefusedBeforeAnyMutation()
+        {
+            using var ca = CorridorTestPki.CreateCa("KoreNet mTLS CA G3 (test)");
+            using var signer = CorridorTestPki.CreateLeaf(ca, "sgbdbhb2.rtn-corridor.korenet.cloud");
+            var transfers = new StubTreasuryTransfers(Transfer("INS-S1"));
+            var audit = new RecordingAudit();
+            var request = new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-S1", BankCode = "SGBDBHB2", UpstreamDigest = "sha256:abc"
+            };
+            var (sut, projection) = BuildSigned(transfers, audit, request, ca, signer, tamper: true);
+
+            var result = await sut.RtnEvidence(request);
+
+            Assert.IsType<UnauthorizedObjectResult>(result);
+            Assert.Null(transfers.LastUpdatedId);
+            Assert.Null(transfers.BeneficiaryCreditRecordedFor);
+            Assert.Null(projection.LastCredit);
+            Assert.Contains("SettlementCallback_RtnSignatureRejected", audit.Actions);
+        }
+
+        [Fact]
+        public async Task RtnEvidence_ValidCorridorSignature_AttestsCredit_WithEvidenceEconomicsOnly()
+        {
+            using var ca = CorridorTestPki.CreateCa("KoreNet mTLS CA G3 (test)");
+            using var signer = CorridorTestPki.CreateLeaf(ca, "sgbdbhb2.rtn-corridor.korenet.cloud");
+            var transfer = Transfer("INS-S2");
+            transfer.Amount = 250m;
+            transfer.Currency = "USD";
+            var transfers = new StubTreasuryTransfers(transfer);
+            var request = new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE", InstructionId = "INS-S2", BankCode = "SGBDBHB2", UpstreamDigest = "sha256:abc"
+            };
+            var (sut, projection) = BuildSigned(transfers, new RecordingAudit(), request, ca, signer);
+
+            Assert.IsType<OkObjectResult>(await sut.RtnEvidence(request));
+
+            var credit = Assert.IsType<RtnFinalityProjectionInput>(projection.LastCredit);
+            Assert.Equal("SGBDBHB2", credit.Attestation!.AttestedInstitution);
+            Assert.Null(credit.Amount);           // never borrowed from the instruction
+            Assert.Equal(250m, credit.InstructionAmount);
         }
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
             => new() { TransferId = id, Status = status, FromVaultId = "vault-a", ToRecipientCode = "fnb" };
@@ -662,6 +727,7 @@ namespace KoreNet.API.Tests
         }
         private sealed class StubRtnFinalityProjection : IRtnFinalityProjectionService
         {
+            public RtnFinalityProjectionInput? LastCredit { get; private set; }
             public Task<RtnFinalityProjectionResult> EnsureTrackedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
             public Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
@@ -669,7 +735,10 @@ namespace KoreNet.API.Tests
             public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
                 => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
             public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
-                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            {
+                LastCredit = input;
+                return Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            }
         }
         private sealed class StubLedgerPostings : ISettlementLedgerPostingService
         {

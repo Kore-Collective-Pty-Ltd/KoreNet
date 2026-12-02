@@ -7,6 +7,7 @@ using Fabric.Data.Data.Models;
 using KoreNet.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using PaymentFinality.Module.Services;
 
@@ -44,6 +45,7 @@ namespace KoreNet.API.Controllers
         /// an unknown transfer is recorded for reconciliation, never rejected.
         /// </summary>
         [HttpPost("rtn")]
+        [global::KoreNet.API.Services.Rtn.BufferRequestBody]
         public async Task<IActionResult> RtnEvidence(
             [FromBody] RtnEvidenceCallbackRequest request, CancellationToken ct = default)
         {
@@ -56,6 +58,17 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning("Rejected RTN evidence with unknown class {RtnClass}", request?.RtnClass);
                 return BadRequest(new { error = "Unsupported RTN evidence class" });
             }
+
+            // Corridor signature: verified over the exact body before any state
+            // is touched. An invalid signature is refused outright; absent or
+            // unverifiable signatures leave the evidence unattested (credit held).
+            var corridor = await VerifyCorridorSignatureAsync(ct);
+            if (corridor.Verdict == global::KoreNet.API.Services.Rtn.RtnCorridorVerdict.Rejected)
+            {
+                await RejectCorridorSignatureAsync(request!, rtnClass, corridor);
+                return Unauthorized(new { error = "RTN corridor signature rejected", code = corridor.Code });
+            }
+            var attestation = corridor.Attestation;
 
             var isCredit = rtnClass == RtnClassCreditEvidence;
             var isRejection = rtnClass == RtnClassRejection;
@@ -127,7 +140,7 @@ namespace KoreNet.API.Controllers
                     }
 
                     await ProjectSafelyAsync(
-                        p => p.ProjectBeneficiaryCreditAsync(BuildProjectionInput(request!, transfer), ct), request!);
+                        p => p.ProjectBeneficiaryCreditAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
                 }
                 else if (isRejection)
                 {
@@ -136,7 +149,7 @@ namespace KoreNet.API.Controllers
                         request!.ProviderReference, request.ErrorMessage);
 
                     await ProjectSafelyAsync(
-                        p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer), ct), request!);
+                        p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
                 }
                 else if (isPostingAcceptance)
                 {
@@ -159,7 +172,7 @@ namespace KoreNet.API.Controllers
                         ack.NodeId, ack.AcceptanceReference, ack.UpstreamDigest, ack.BankId, ct);
 
                     await ProjectSafelyAsync(
-                        p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer), ct), request!);
+                        p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
 
                     if (isEarlyAck && !string.IsNullOrWhiteSpace(ack.Uetr))
                     {
@@ -178,7 +191,7 @@ namespace KoreNet.API.Controllers
                 {
                     // STATUS_UPDATE / DEBIT_ADVICE — anchor tracking only, never mutate.
                     await ProjectSafelyAsync(
-                        p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer), ct), request!);
+                        p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer, attestation), ct), request!);
                 }
 
                 // QGM bank-truth feed — the same evidence is asserted into the
@@ -222,6 +235,7 @@ namespace KoreNet.API.Controllers
                     status = transfer.Status,
                     released = releaseOutcome?.Released,
                     releaseReason = releaseOutcome?.Reason,
+                    corridorSignature = corridor.Verdict.ToString(),
                     correlationId = request.CorrelationId
                 });
             }
@@ -268,7 +282,8 @@ namespace KoreNet.API.Controllers
         }
 
         private static RtnFinalityProjectionInput BuildProjectionInput(
-            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer,
+            RtnInstitutionalAttestation? attestation)
             => new()
             {
                 KoreId = request.KoreId,
@@ -280,12 +295,78 @@ namespace KoreNet.API.Controllers
                 UpstreamDigest = request.UpstreamDigest,
                 BankCode = request.BankCode ?? request.BankId,
                 NodeId = request.NodeId,
-                Amount = request.Amount ?? transfer.Amount,
-                Currency = request.Currency ?? transfer.Currency,
+                // Evidence economics are only what the bank evidence carried; the
+                // instruction of record is supplied separately for minting.
+                Amount = request.Amount,
+                Currency = request.Currency,
+                InstructionAmount = transfer.Amount,
+                InstructionCurrency = transfer.Currency,
                 RtnClass = request.RtnClass,
                 CorrelationId = request.CorrelationId,
-                ObservedAt = request.ObservedAt?.UtcDateTime ?? DateTime.UtcNow
+                ObservedAt = request.ObservedAt?.UtcDateTime ?? DateTime.UtcNow,
+                Attestation = attestation
             };
+
+        private async Task<global::KoreNet.API.Services.Rtn.RtnCorridorVerification> VerifyCorridorSignatureAsync(CancellationToken ct)
+        {
+            var verifier = HttpContext?.RequestServices?
+                .GetService<global::KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier>();
+            if (verifier == null)
+                return new(global::KoreNet.API.Services.Rtn.RtnCorridorVerdict.Absent,
+                    "CORRIDOR_VERIFIER_NOT_REGISTERED", "no corridor signature verifier is registered");
+
+            byte[] body;
+            var stream = Request.Body;
+            if (stream.CanSeek) stream.Position = 0;
+            using (var buffer = new System.IO.MemoryStream())
+            {
+                await stream.CopyToAsync(buffer, ct);
+                body = buffer.ToArray();
+            }
+            if (stream.CanSeek) stream.Position = 0;
+
+            var result = verifier.Verify(Request.Headers, body, DateTimeOffset.UtcNow);
+            if (result.Verdict == global::KoreNet.API.Services.Rtn.RtnCorridorVerdict.Unverifiable)
+                _logger.LogWarning("RTN corridor signature present but unverifiable: {Code} {Detail}", result.Code, result.Detail);
+            return result;
+        }
+
+        private async Task RejectCorridorSignatureAsync(
+            RtnEvidenceCallbackRequest request, string rtnClass,
+            global::KoreNet.API.Services.Rtn.RtnCorridorVerification corridor)
+        {
+            _logger.LogWarning("RTN corridor signature rejected: {Code} {Detail} correlationId={CorrelationId}",
+                corridor.Code, corridor.Detail, request.CorrelationId);
+            await _auditTrail.LogAsync("SettlementCallback_RtnSignatureRejected", new
+            {
+                rtnClass,
+                code = corridor.Code,
+                detail = corridor.Detail,
+                instructionId = request.InstructionId,
+                uetr = request.Uetr,
+                bankCode = request.BankCode,
+                correlationId = request.CorrelationId
+            });
+            if (_messageBus == null)
+                return;
+            try
+            {
+                await _messageBus.PublishAsync("korenet-settlement-errors", new
+                {
+                    correlationId = request.CorrelationId,
+                    severity = "HIGH",
+                    topic = "korenet-settlement-errors",
+                    source = "korenet-api/settlement-callback-rtn",
+                    timestamp = DateTimeOffset.UtcNow,
+                    error = new { code = corridor.Code, message = corridor.Detail, category = "settlement" },
+                    context = new { rtnClass, request.InstructionId, request.Uetr, request.BankCode }
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to publish RTN corridor signature rejection for {CorrelationId}", request.CorrelationId);
+            }
+        }
 
         /// <summary>
         /// Records the RTN evidence as provenance-carrying QGM bank-truth

@@ -38,6 +38,10 @@ namespace PaymentFinality.Module.Services
 
         // Canonical instruction details — used only when the payment_finalities
         // row has to be minted (backfill); never needed for live projection.
+        /// <summary>Instruction-of-record amount; used for minting only, never as evidence.</summary>
+        public decimal? InstructionAmount { get; set; }
+        /// <summary>Instruction-of-record currency; used for minting only, never as evidence.</summary>
+        public string? InstructionCurrency { get; set; }
         public string? Trn { get; set; }
         public string? Rail { get; set; }
         public string? SourceVaultId { get; set; }
@@ -564,8 +568,8 @@ namespace PaymentFinality.Module.Services
                 UETR = NormalizeUetr(input.Uetr),
                 TRN = input.Trn,
                 Rail = rail,
-                Amount = input.Amount!.Value,
-                Currency = input.Currency!.Trim().ToUpperInvariant(),
+                Amount = (input.InstructionAmount ?? input.Amount)!.Value,
+                Currency = (input.InstructionCurrency ?? input.Currency)!.Trim().ToUpperInvariant(),
                 SourceVaultId = input.SourceVaultId,
                 // Institution columns are BIC-width (11 chars) in the migrated schema.
                 SenderInstitution = Clip(input.SenderInstitution ?? "KORENET", 11),
