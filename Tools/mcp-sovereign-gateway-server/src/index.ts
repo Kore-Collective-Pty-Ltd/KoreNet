@@ -45,6 +45,7 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
   createPayrollCrmReader,
   payrollCrmConfigured,
@@ -1175,6 +1176,72 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'omega.catalogue',
+    'Read the canonical 77 Omega capability requirements; not a live deployment claim.',
+    { id: z.string().min(1).max(64).optional(), correlationId: z.string().uuid().optional() },
+    async (args: { id?: string; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('omega.catalogue', corrId, () => omegaReadDispatch('omega.catalogue', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'omega.live_catalogue',
+    'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.',
+    { correlationId: z.string().uuid().optional() },
+    async (args: { correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('omega.live_catalogue', corrId, () => omegaReadDispatch('omega.live_catalogue', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'omega.endstate',
+    'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.',
+    { correlationId: z.string().uuid().optional() },
+    async (args: { correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('omega.endstate', corrId, () => omegaReadDispatch('omega.endstate', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'omega.lights',
+    'Read live reported Omega readiness lights, counts and blockers.',
+    { correlationId: z.string().uuid().optional() },
+    async (args: { correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('omega.lights', corrId, () => omegaReadDispatch('omega.lights', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'omega.probe',
+    'Run the existing read-only portal self-verification probe for one canonical capability ID.',
+    { id: z.string().min(1).max(64), correlationId: z.string().uuid().optional() },
+    async (args: { id: string; correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('omega.probe', corrId, () => omegaReadDispatch('omega.probe', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'governance.mqsga_requirements',
+    'List the 16 canonical MQSGA release gate requirements; does not assert current approval.',
+    { correlationId: z.string().uuid().optional() },
+    async (args: { correlationId?: string }) => {
+      const corrId = args.correlationId ?? uuidv4();
+      return tool('governance.mqsga_requirements', corrId, () => omegaReadDispatch('governance.mqsga_requirements', args, corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -1895,8 +1962,33 @@ const app = express();
 // same bearer guard. POST /tool {name, arguments} → tool result JSON.
 // ---------------------------------------------------------------------------
 
+async function omegaReadDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
+  switch (name) {
+    case 'omega.catalogue':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'repository-catalogue', 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs', 'ALLOW_READ', 'canonical repository requirements; no live assertion', omegaCatalogue(args.id as string | undefined));
+    case 'omega.live_catalogue':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'omega-portal', '/omega/catalogue', 'ALLOW_READ', 'bounded HTTPS read of existing portal; no certification assertion', await omegaLiveCatalogue(corrId));
+    case 'omega.endstate':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'omega-portal', '/omega/endstate', 'ALLOW_READ', 'bounded HTTPS read of existing portal; no certification assertion', await omegaEndstate(corrId));
+    case 'omega.lights':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'omega-portal', '/omega/lights', 'ALLOW_READ', 'bounded HTTPS read of existing portal; no certification assertion', await omegaLights(corrId));
+    case 'omega.probe':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'omega-portal', '/omega/capabilities/{id}/probe', 'ALLOW_READ', 'bounded HTTPS read of existing portal; no certification assertion', await omegaProbe(String(args.id ?? ''), corrId));
+    case 'governance.mqsga_requirements':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mqsga-release-template', 'config/certification/omega-certification-evidence.v1.json', 'ALLOW_READ', 'canonical repository requirements; no live assertion', mqsgaRequirements());
+    default: throw new Error('Unknown Omega read tool');
+  }
+}
+
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'omega.catalogue':
+    case 'omega.live_catalogue':
+    case 'omega.endstate':
+    case 'omega.lights':
+    case 'omega.probe':
+    case 'governance.mqsga_requirements':
+      return omegaReadDispatch(name, args, corrId);
     case 'korenet.discover':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response',
         await gatewayRequest('GET', '/api/v1/mcp', null, corrId));
@@ -2076,6 +2168,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.presence',
   'memory.write', 'memory.shared', 'teams.notify',
@@ -2274,6 +2367,12 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'omega.catalogue': { desc: 'Read the canonical 77 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
+  'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.', props: {} },
+  'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
+  'omega.lights': { desc: 'Read live reported Omega readiness lights, counts and blockers.', props: {} },
+  'omega.probe': { desc: 'Run the existing read-only portal self-verification probe for one canonical capability ID.', props: { id: { type: 'string' } }, required: ['id'] },
+  'governance.mqsga_requirements': { desc: 'List the 16 canonical MQSGA release gate requirements; does not assert current approval.', props: {} },
   'korenet.discover': { desc: 'List the full KoreNet fleet MCP-server catalogue (all registered backend servers and their endpoints)', props: {} },
   'korenet.system_status': { desc: 'Health/status of every KoreNet control plane (Benjii Prime, Sentinel, PNR, KoreOracle, KoreOps, GBCC, Watchdog, KORS, SWIFT…)', props: {} },
   'korenet.service_health': { desc: 'Health/status of a single named control plane', props: { plane: { type: 'string', description: 'Control-plane name, e.g. sentinel, pnr, benjii-prime' } }, required: ['plane'] },
