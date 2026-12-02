@@ -223,6 +223,9 @@ ingress:
     - openbanking.korenet.cloud
     - fnb.korenet.cloud
     - boa.korenet.cloud
+  # *.korenet.cloud cannot cover second-level names; see umbrella values.yaml.
+  - secretName: bank-wildcard-korenet-cloud-tls
+    hosts:
     - dstar.bank.korenet.cloud
     - nvc.bank.korenet.cloud
     - bhb.bank.korenet.cloud
