@@ -222,24 +222,6 @@
       "ClusterIP",
       "LoadBalancer"
      ]
-    },
-    "paymentExecution": {
-     "type": "object",
-     "properties": {
-      "enabled": {
-       "type": "boolean",
-       "description": "Render the mTLS gateway route to the FNB executor conduit. This does not enable execution; fnb-edge has a separate execution rail."
-      },
-      "serviceName": {
-       "type": "string",
-       "minLength": 1
-      },
-      "servicePort": {
-       "type": "integer",
-       "minimum": 1,
-       "maximum": 65535
-      }
-     }
     }
    }
   },

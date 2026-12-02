@@ -47,17 +47,4 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
-{{- with .Values.gateway.paymentExecution }}
-{{- if .enabled }}
-    # Permit only the executor-conduit hop when the payment route is rendered.
-    # This networking permission does not enable execution inside fnb-edge.
-    - to:
-        - podSelector:
-            matchLabels:
-              app: {{ .serviceName }}
-      ports:
-        - protocol: TCP
-          port: {{ .servicePort }}
-{{- end }}
-{{- end }}
 {{- end }}
