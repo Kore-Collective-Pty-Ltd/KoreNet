@@ -12820,7 +12820,7 @@ items:
 - apiVersion: v1
   data:
     run_all.sh: "#!/bin/bash\nset +e  # Disable exit on error for proper rollback
-      handling\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
+      handling\necho \"RETIRED (fail-closed): ungated ledger/settlement write; rebuild as gated runbook\" >&2\nexit 13\n\n# === LICK SYSTEM AUTO-RECOVERY SEQUENCE ===\n# Enterprise-grade
       recovery with layered rollback mechanisms\n\nTIMESTAMP=$(date -u +\"%Y%m%d_%H%M%S\")\nLOG_DIR=\"/var/log/lick-autofix\"\nLOG_FILE=\"${LOG_DIR}/autofix_${TIMESTAMP}.log\"\n\n#
       Create log directory\nmkdir -p \"${LOG_DIR}\"\n\n# Logging function\nlog() {\n
       \   local level=\"$1\"\n    shift\n    echo \"[$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")]
