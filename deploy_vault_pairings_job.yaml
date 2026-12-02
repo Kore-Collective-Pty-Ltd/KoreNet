@@ -41,7 +41,7 @@ spec:
     spec:
       containers:
       - name: postgres-client
-        image: postgres:18-alpine
+        image: postgres:19-alpine
         command:
         - /bin/sh
         - -c
