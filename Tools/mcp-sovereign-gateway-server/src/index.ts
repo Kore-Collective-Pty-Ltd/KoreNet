@@ -17,7 +17,7 @@
  *     LOCAL_IMPLEMENTATION | AUTHORIZED_DELEGATE |
  *     SYNCHRONIZED_MEMORY_REPLICA | UNAVAILABLE).
  *  - Global General Benjii: there is no verified external authoritative
- *    endpoint. Until GLOBAL_BENJII_FEDERATION_URL is configured AND responds,
+ *    endpoint. Until independent external federation enrollment is verified,
  *    all global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION =
  *    UNVERIFIED. No local persona ever answers in his name.
  *  - Writes: non-financial delegated writes are fail-closed behind exact
@@ -176,7 +176,6 @@ const SHARED_BEARER_IDENTITY: CallerIdentity = {
 // The authoritative "original Global General Benjii" federation endpoint.
 // Configured ONLY once a verified external identity/endpoint exists (§2.2).
 const GLOBAL_BENJII_FEDERATION_URL = (process.env['GLOBAL_BENJII_FEDERATION_URL'] ?? '').replace(/\/+$/, '');
-const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOKEN'] ?? '';
 
 // The platform's own General Benjii — GeneralBenjii.CommandCenter.Module,
 // deployed as service `benjii` (default ns). This is the authoritative internal
@@ -598,7 +597,6 @@ function globalBenjiiIdentityRecord(correlationId: string) {
     owningOrganization: 'Kore Collective Pty Ltd',
     hostingEnvironment: generalBenjiiConfigured() ? 'AKS akskoreneet / default ns / service benjii' : null,
     federationEndpointConfigured: configured,
-    federationEndpoint: configured ? GLOBAL_BENJII_FEDERATION_URL : null,
     internalAuthoritativeEndpoint: {
       configured: generalBenjiiConfigured(),
       endpoint: GENERAL_BENJII_URL,
@@ -2295,7 +2293,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
   'benjii.memory_records': { desc: 'Read Benjii Prime delegate mesh memory records', props: { verifiedOnly: { type: 'boolean', default: true } } },
   'benjii.ask': { desc: 'Submit an objective to Benjii Prime orchestration (QUEST-signed, SHADOW-mode plan; never executes)', props: { objective: { type: 'string' }, steps: { type: 'array', items: { type: 'string' } } }, required: ['objective'] },
-  'global_benjii.identify': { desc: 'Identity record: the platform\'s INTERNAL_AUTHORITATIVE General Benjii Command Center (live) + external-original status (UNVERIFIED)', props: {} },
+  'global_benjii.identify': { desc: 'Identity record: the platform\'s INTERNAL_AUTHORITATIVE General Benjii Command Center (configured; probe separately) + external-original status (UNVERIFIED)', props: {} },
   'global_benjii.status': { desc: 'Signed internal presence probes and separate external identity status', props: {} },
   'global_benjii.ask': { desc: 'Query internal General Benjii; external target blocked until identity verification', props: { prompt: { type: 'string' }, target: { type: 'string', enum: ['internal', 'external'] } }, required: ['prompt'] },
   'global_benjii.command_status': { desc: 'Status of a command submitted to the General Benjii Command Center', props: { commandId: { type: 'string' } }, required: ['commandId'] },
