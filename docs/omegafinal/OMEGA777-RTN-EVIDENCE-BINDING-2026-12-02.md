@@ -1,0 +1,51 @@
+# OMEGA777 Wave 0/4 — RTN institutional evidence binding (2026-12-02)
+
+**Workstream:** Wave 4 (Return evidence) · directive §9, §16, §33 items 1–3
+**Branch:** `fix/rtn-institutional-evidence-binding` (base `origin/main` `804b3f712c`)
+**Status:** IMPLEMENTED_NOT_DEPLOYED — code + unit tests; no deployment, no runtime mutation.
+
+## Findings (verified against `origin/main` source)
+
+| ID | Finding | Location | Severity |
+|---|---|---|---|
+| RTN-01 | Beneficiary-credit facts recorded `authenticated: true` unconditionally — justified only by "arrives anchored from the bank node". The RTN endpoint accepts `Bearer,AgentApiKey`; no credential is bound to the issuing institution. | `RtnFinalityProjectionService.WalkAsync` | CRITICAL |
+| RTN-02 | QGM `qgm.banktruth.candidate` drove a full beneficiary-credit walk. The candidate is derived from the same RTN callback (internal self-confirmation) and carries no amount, issuer or digest. | `RtnAckProjectionConsumer.OnTruthVerdictAsync` | CRITICAL |
+| RTN-03 | Inferred evidence fields: payload hash `rtn:{koreId}`, issuer `RTN:unknown`, nostro ref `RTN-{bank}-CREDIT`, nostro balance from the record amount. | `RtnFinalityProjectionService` | HIGH |
+| RTN-04 | Credit-fact amount/currency check was tautological — the same `input ?? record` value was passed as both the evidence and the expected identity. | `FinalityTruthGuards.RecordRtnEvidenceAsync` | HIGH |
+| RTN-05 | Tracking rows minted with defaulted `Amount = 0` and `Currency = "ZAR"`. | `RtnFinalityProjectionService.MintEntityAsync` | HIGH |
+
+## Remediation
+
+- `RtnEvidenceAuthority` (new, pure policy): credit evidence is `Authenticated` only with an
+  `RtnInstitutionalAttestation` (pinned mTLS or institution message signature) whose attested
+  institution equals the evidence issuer, plus evidence-carried digest, amount and currency that
+  equal the instruction of record exactly. Mismatches are `Contradicted` (nothing advances);
+  missing authentication/fields are `Insufficient` (held at `INSTRUCTION_ACCEPTED`, reason recorded).
+- Credit fact now carries the evidence's own amount/currency against the record identity.
+- Observation facts (TransportAck/RailSettlement) are recorded only when the evidence names an
+  observer and carries a digest — never synthesised.
+- Nostro confirmation requires the nostro account of record; absent → flagged for human review.
+- Mint refuses rows without a positive amount and ISO currency.
+- QGM candidate/contradiction verdicts anchor tracking + audit only (`promoted = false`).
+
+## Behavioural impact (owner awareness)
+
+No inbound boundary currently produces an attestation, so **no RTN credit evidence will advance
+beyond `INSTRUCTION_ACCEPTED`** after this change — including `FinalityAnchorResyncWorker` and
+`Tools/finality-resync` replays of stored anchors. This is the truthful outcome: no
+institution-authenticated credit evidence exists today.
+
+## Open decisions / blockers
+
+| ID | Decision required | Owner |
+|---|---|---|
+| DR-RTN-A | Implement an institutional authenticator at the RTN boundary (mTLS CA pin per institution or signature verification against registered keys) that populates `RtnInstitutionalAttestation`. Requires per-institution credentials — external dependency. | Platform security + institutions |
+| DR-RTN-B | `SettlementCallbacksController.RtnEvidence` still sets `TransferStatus.Completed` and confirms escrow credit on unauthenticated `CREDIT_EVIDENCE`. Gate on attestation once DR-RTN-A exists. | Owner |
+| DR-RTN-C | Commit `14fac7aa92` (SQL connect-timeout PR) deleted the RTN ledger-posting lifecycle (settlement / reversal legs, posting acceptance); 5 `SettlementCallbacksRtnTests` fail on `main`. Restoring it would post settlement legs on unauthenticated credit — decide restore-behind-attestation vs. retire tests. | Owner |
+| SEC-PF-01 | `PaymentFinalityController` POST transitions (`nostro-confirmed` … `economically-final`) have no `[Authorize]` policy; any principal that passes ZeroTrust (incl. agent API keys) may call them. Needs a dedicated policy + maker-checker. RBAC change — owner-gated. | Owner |
+| GW-01 | `Tools/mcp-sovereign-gateway-server/src/finalityRead.ts` never existed in this repository; transaction-scoped finality diagnostics (§28) remain unimplemented. | Engineering (next slice) |
+
+## Verification
+
+`dotnet test KoreNet.API.Tests --filter RtnEvidenceAuthorityTests` — 9/9 pass.
+`SettlementCallbacksRtnTests` — 5 pre-existing failures (DR-RTN-C), unchanged by this work.
