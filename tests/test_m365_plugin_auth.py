@@ -125,6 +125,11 @@ def test_all_fastapi_plugin_routes_declare_auth_dependency():
         "/api/v1/cluster/runtime-access",
         "/api/v1/pipeline-project",
         "/api/v1/fabric/query",
+        "/api/v1/sql/schemas",
+        "/api/v1/sql/tables",
+        "/api/v1/sql/table",
+        "/api/v1/sql/query",
+        # Deprecated compatibility aliases (hidden from OpenAPI) keep plugin auth.
         "/api/v1/postgres/schemas",
         "/api/v1/postgres/tables",
         "/api/v1/postgres/table",
