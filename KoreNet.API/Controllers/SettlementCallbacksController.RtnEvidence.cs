@@ -65,7 +65,12 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                var transfer = await ResolveTransferAsync(request!, ct);
+                var (transfer, conflictingReferences) = await ResolveTransferAsync(request!, ct);
+                if (conflictingReferences)
+                {
+                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Conflict", new { request!.CorrelationId, reason = "Conflicting transfer references" });
+                    return Conflict(new { error = "Conflicting RTN transfer references; reconciliation required" });
+                }
 
                 if (transfer == null)
                 {
@@ -85,6 +90,17 @@ namespace KoreNet.API.Controllers
                         return NotFound(new { error = "Transfer not found", rtnClass });
 
                     return Accepted(new { received = true, matched = false, rtnClass });
+                }
+
+                // Compare supplied evidence to the existing instruction, never
+                // replace the instruction's economics or established UETR.
+                if ((request!.Amount.HasValue && request.Amount.Value != transfer.Amount)
+                    || (!string.IsNullOrWhiteSpace(request.Currency) && !string.Equals(request.Currency.Trim(), transfer.Currency, StringComparison.OrdinalIgnoreCase))
+                    || (!string.IsNullOrWhiteSpace(transfer.Uetr) && !string.IsNullOrWhiteSpace(request.Uetr)
+                        && !string.Equals(transfer.Uetr, request.Uetr, StringComparison.OrdinalIgnoreCase)))
+                {
+                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Conflict", new { request.CorrelationId, transfer.TransferId, reason = "Instruction evidence mismatch" });
+                    return Conflict(new { error = "RTN evidence does not match instruction; reconciliation required" });
                 }
 
                 EarlyAckReleaseResult? releaseOutcome = null;
@@ -231,20 +247,24 @@ namespace KoreNet.API.Controllers
             return RtnAcceptedClasses.Contains(normalized) ? normalized : null;
         }
 
-        private async Task<TreasuryTransfer?> ResolveTransferAsync(
+        private async Task<(TreasuryTransfer? Transfer, bool ConflictingReferences)> ResolveTransferAsync(
             RtnEvidenceCallbackRequest request, CancellationToken ct)
         {
-            foreach (var key in new[] { request.InstructionId, request.KoreId, request.Uetr })
+            var matched = new Dictionary<string, TreasuryTransfer>(StringComparer.Ordinal);
+            foreach (var key in new[] { request.InstructionId, request.KoreId, request.Uetr }
+                .Where(k => !string.IsNullOrWhiteSpace(k)).Distinct(StringComparer.Ordinal))
             {
-                if (string.IsNullOrWhiteSpace(key))
-                    continue;
-                var transfer = await _treasuryTransferService.GetTransferAsync(key);
+                var transfer = await _treasuryTransferService.GetTransferAsync(key!);
                 if (transfer != null)
-                    return transfer;
+                    matched[transfer.TransferId] = transfer;
             }
             if (!string.IsNullOrWhiteSpace(request.Uetr))
-                return await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
-            return null;
+            {
+                var transfer = await _treasuryTransferService.GetTransferByUetrAsync(request.Uetr, ct);
+                if (transfer != null)
+                    matched[transfer.TransferId] = transfer;
+            }
+            return matched.Count > 1 ? (null, true) : (matched.Values.SingleOrDefault(), false);
         }
 
         private static RtnFinalityProjectionInput BuildProjectionInput(
@@ -300,14 +320,15 @@ namespace KoreNet.API.Controllers
                         SourceSystem = "rtn-evidence-callback",
                         SourceReference = request.ProviderReference ?? request.Uetr,
                         ObservedAt = observedAt,
-                        BankNodeSignature = request.UpstreamDigest
+                        // A content digest is not a verified bank-node signature.
+                        BankNodeSignature = null
                     });
 
                 switch (rtnClass)
                 {
                     case RtnClassCreditEvidence:
                         Assert(global::KoreNet.Qgm.Domain.BankTruthView.PaymentLifecycle, "BENEFICIARY_CREDITED");
-                        Assert(global::KoreNet.Qgm.Domain.BankTruthView.ExternalRailEvidence, "SETTLED");
+                        // Destination credit and external rail settlement require distinct evidence.
                         break;
                     case RtnClassPostingAccepted:
                     case RtnClassEarlyAck:
