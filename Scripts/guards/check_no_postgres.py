@@ -40,6 +40,15 @@ ALLOWED_PREFIXES = (
     "deliverables/",  # generated deliverable packs
     "Receipts/",  # signed receipts/evidence
     "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
+    # pg2sql regression tests: they must name the retired drivers to assert absence.
+    "tests/test_rb_settlement_supersession_runbooks_sql.py",
+    "tests/scripts/test_backfill_bank_vault_binding_account_context.py",
+    "tests/scripts/test_fnb_integration_report_sql.py",
+    "tests/scripts/test_korebank_register_generators_sql.py",
+    "tests/scripts/test_register_fnb_agent_nodes_sql.py",
+    "tests/test_apply_bank_rail_migration.py",
+    "tests/test_deploy_scripts_mcp_sql.py",
+    "tests/test_verify_bank_rail_guards.py",
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
