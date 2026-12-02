@@ -21,7 +21,12 @@
     },
     "pgAdminPassword": {
       "type": "securestring",
-      "metadata": { "description": "PostgreSQL administrator password" }
+      "metadata": { "description": "PostgreSQL administrator password (legacy flexible server below; the API no longer connects to it)" }
+    },
+    "sqlConnectionString": {
+      "type": "securestring",
+      "defaultValue": "",
+      "metadata": { "description": "Azure SQL connection string for the API (KORENET_SQL_CONNECTION_STRING). Supply from Key Vault (koreconfigsa/korenet-sql-connection-string); never inline. Empty leaves the API fail-closed on SQL access." }
     },
     "jwtSecret": {
       "type": "securestring",
@@ -234,8 +239,8 @@
           },
           "secrets": [
             {
-              "name": "pg-connection-string",
-              "value": "[concat('postgresql://korenet:', parameters('pgAdminPassword'), '@', variables('pgServerName'), '.postgres.database.azure.com:5432/korenet_fabric?sslmode=require')]"
+              "name": "sql-connection-string",
+              "value": "[parameters('sqlConnectionString')]"
             },
             {
               "name": "redis-url",
@@ -256,7 +261,7 @@
                 "memory": "2Gi"
               },
               "env": [
-                { "name": "KORENET_PG_CONNECTION_STRING", "secretRef": "pg-connection-string" },
+                { "name": "KORENET_SQL_CONNECTION_STRING", "secretRef": "sql-connection-string" },
                 { "name": "KORENET_JWT_SECRET", "secretRef": "jwt-secret" },
                 { "name": "KORENET_ADMIN_PASSWORD", "secretRef": "admin-password" },
                 { "name": "KORENET_FX_API_KEY", "secretRef": "fx-api-key" },
