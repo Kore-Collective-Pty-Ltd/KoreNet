@@ -151,7 +151,7 @@ $data
     Write-Host "== ROTATE category: $RotateCategory (writes NEW values to Key Vault only) =="
 
     $categoryKeys = @{
-      'database'      = @('POSTGRES_PASSWORD','postgres-password')
+      'database'      = @()   # Azure SQL: Entra ID / Workload Identity; rotate any SQL-auth login at the server, then update KV 'sql-connection-string'
       'redis'         = @('REDIS_PASSWORD','redis-password')
       'servicebus'    = @()   # rotate the SAS key in Azure, then update KV connection strings
       'jwt'           = @('JWT_SECRET_KEY','jwt-secret','jwt-secret-key','JWT__SecretKey')
@@ -196,7 +196,7 @@ $data
     Write-Host "`nAFTER rotation you MUST:"
     Write-Host "  1. Sync KV -> korenet-secrets (CSI refresh or recreate the k8s Secret from KV)."
     Write-Host "  2. Roll out every consumer of the rotated key (staged, verify health each)."
-    Write-Host "  3. For 'database': also ALTER the Postgres role password to match the new value."
+    Write-Host "  3. For 'database': Azure SQL uses Entra ID / Workload Identity. If a SQL-auth login is still in use, rotate it with ALTER LOGIN and update the 'sql-connection-string' Key Vault secret (never echo the value)."
     Write-Host "  4. For 'servicebus': regenerate the SAS key in Azure and update the connection strings in KV."
   }
 }
