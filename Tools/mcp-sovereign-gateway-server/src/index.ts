@@ -45,6 +45,7 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { NodeDeskCrossingStore } from './nodeDeskCrossingStore.js';
 import {
   createPayrollCrmReader,
   payrollCrmConfigured,
@@ -757,7 +758,7 @@ function loadUsettlMembers(): Map<string, UsettlMember> {
   return members;
 }
 
-const nodeDeskCrossings = new Map<string, Record<string, unknown>>();
+const nodeDeskCrossings = new NodeDeskCrossingStore(process.env['NODE_DESK_CROSSING_STORE_DIR']);
 const nodeDeskAdmissionRequests = new Map<string, Record<string, unknown>>();
 
 function gateRequired(corrId: string, tool: string, phrase: string): unknown {
@@ -776,6 +777,7 @@ function confirmationDigest(value: unknown): string {
 
 async function nodeDeskStatus(corrId: string): Promise<unknown> {
   const members = loadUsettlMembers();
+  const crossings = nodeDeskCrossings.values();
   const registryPresent = existsSync(NODE_DESK_REGISTRY_DIR);
   let controlplaneReachable = false;
   try { const r = (await fetch(`${GATEWAY_URL}/health`, { signal: AbortSignal.timeout(4000) })) as unknown as FetchResponse; controlplaneReachable = r.ok; } catch { controlplaneReachable = false; }
@@ -784,7 +786,7 @@ async function nodeDeskStatus(corrId: string): Promise<unknown> {
     {
       module: 'node-desk', version: '7.7.7', registryPresent, registryDir: NODE_DESK_REGISTRY_DIR,
       members: members.size, memberIds: [...members.keys()],
-      crossings: { total: nodeDeskCrossings.size, open: [...nodeDeskCrossings.values()].filter(c => c['status'] === 'OPEN').length },
+      crossings: { total: crossings.length, open: crossings.filter(c => c['status'] === 'OPEN').length, source: 'durable-local-desk-metadata' },
       admissionRequests: nodeDeskAdmissionRequests.size,
       links: {
         sovereign: 'SELF — this sovereign gateway surface',
@@ -857,9 +859,9 @@ async function nodeDeskCrossingCreate(corrId: string, args: Record<string, unkno
     status: 'OPEN', openedAt: new Date().toISOString(), correlationId: corrId,
     parties: [members.get(from)!['pairingId'], members.get(to)!['pairingId']],
   };
-  nodeDeskCrossings.set(reference, crossing);
+  nodeDeskCrossings.create(reference, crossing);
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossing_create', 'CROSSING_OPENED',
-    'members-only desk crossing opened and recorded', crossing);
+    'local desk metadata persisted; no bank dispatch, acknowledgement or settlement asserted', crossing);
 }
 
 async function nodeDeskCrossingStatus(corrId: string, reference: string): Promise<unknown> {
@@ -872,7 +874,8 @@ async function nodeDeskCrossingStatus(corrId: string, reference: string): Promis
 }
 
 async function nodeDeskCrossingsList(corrId: string, limit: number): Promise<unknown> {
-  const recs = [...nodeDeskCrossings.values()].slice(-Math.min(limit, 500));
+  if (!Number.isInteger(limit) || limit < 1 || limit > 500) throw new Error('Invalid crossing list limit');
+  const recs = nodeDeskCrossings.values().slice(-limit);
   return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'node-desk', 'crossings_list', 'ALLOW_READ', 'recorded desk crossings', { count: recs.length, crossings: recs });
 }
 
