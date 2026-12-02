@@ -2952,17 +2952,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         break;
                     }
                 }
-                // Also match by subject CN for backward compatibility
-                if (matchedRole == null &&
-                    (cert.Subject.Contains("bryan@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
-                     cert.Subject.Contains("superadmin@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud")))
-                {
-                    matchedRole = "superadmin";
-                    matchedSubject = "bryan@korenet.cloud";
-                    matchedName = "bryan-korenet-superadmin-mtls";
-                }
+                // Exact fingerprint match only. Subject/CN matching is never used:
+                // anyone can mint a self-signed certificate with any subject.
                 if (matchedRole != null)
                 {
                     var certSubject = matchedSubject ?? cert.Subject;
