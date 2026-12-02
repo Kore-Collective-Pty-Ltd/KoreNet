@@ -628,14 +628,17 @@ GAPS: list[dict] = [
         "title": "Self-generated authority artifacts assert third-party issuance",
         "families": ["F97", "F99", "F96", "F87"],
         "severity": "P0",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: "
                  "authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is "
                  "a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and "
                  "SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range "
-                 "196.43.128.0/17 belongs to RENU/Makerere University, Uganda.",
+                 "196.43.128.0/17 belongs to RENU/Makerere University, Uganda. Both generators are now "
+                 "hard-gated behind issuer-side confirmations (authority_artifact_guard, 2026-12-03).",
         "evidence": [
             "issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)",
+            "authority_artifact_guard.py — fail-closed KORE_AUTHORITY_CONFIRMATIONS gate wired into both generators",
+            "tests/scripts/test_authority_artifact_guard.py — 9/9 green incl. self-source rejection",
             "_full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean",
             "apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called",
         ],
