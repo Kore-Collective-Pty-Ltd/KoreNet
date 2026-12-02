@@ -294,6 +294,13 @@ jobs:
             echo "ingress-nginx already installed"
           fi
 
+      - name: Harden ingress-nginx client-certificate headers
+        run: |
+          # Client-supplied ssl-client-* headers must never reach backends.
+          kubectl apply -f Infrastructure/k8s/ingress-nginx/strip-client-cert-headers.yaml
+          kubectl patch configmap ingress-nginx-controller -n ingress-nginx --type merge \
+            -p '{"data":{"proxy-set-headers":"ingress-nginx/ingress-strip-client-cert-headers"}}'
+
       - name: Install Prometheus & Grafana (if enabled)
         if: github.event.inputs.enable_monitoring == 'true' || github.event.inputs.enable_monitoring == ''
         run: |

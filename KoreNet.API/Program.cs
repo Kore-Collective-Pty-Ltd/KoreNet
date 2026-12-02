@@ -3305,6 +3305,19 @@ app.UseStaticFiles(new StaticFileOptions
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
 });
+// A forwarded client certificate is honoured only when ingress-nginx verified it
+// in the same hop (it sets ssl-client-verify alongside ssl-client-cert on mTLS
+// routes). Any other ssl-client-cert header is dropped before forwarding runs.
+app.Use(async (context, next) =>
+{
+    var headers = context.Request.Headers;
+    if (headers.ContainsKey("ssl-client-cert") &&
+        !string.Equals(headers["ssl-client-verify"].ToString(), "SUCCESS", StringComparison.Ordinal))
+    {
+        headers.Remove("ssl-client-cert");
+    }
+    await next();
+});
 app.UseCertificateForwarding();
 // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE EARLY IN PIPELINE)
 // Blocks ALL simulation, mock, stub, dry-run, and fake operations
