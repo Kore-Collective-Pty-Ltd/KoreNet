@@ -1,6 +1,6 @@
 # estate
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:55:36.451350+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `estate` |
-| Files / size | 1184 / 48727093 B |
+| Files / size | 1189 / 48727093 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
