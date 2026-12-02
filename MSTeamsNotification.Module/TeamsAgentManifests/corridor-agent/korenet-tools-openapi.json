@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "KoreNet Orchestration Tools API",
-    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, Entra/Agents 365 posture, Treasury positions/liquidity, Microsoft Fabric transaction reads, and read-only PostgreSQL schema discovery and queries. All errors MUST be published via publishError before returning.",
+    "description": "Standard tool contracts for all KoreNet Foundry fleet agents. Provides fleet registry lookup, agent-to-agent routing, HTTP orchestration, Microsoft Graph API messaging, Azure Service Bus EventBus event publishing, EventHub callback endpoints, GitHub repository posture, AKS/cluster runtime posture, Entra/Agents 365 posture, Treasury positions/liquidity, Microsoft Fabric transaction reads, and read-only Azure SQL schema discovery and queries. All errors MUST be published via publishError before returning.",
     "version": "81.0.0",
     "contact": {
       "name": "KoreNet Teams Integration",
@@ -1914,11 +1914,11 @@
         }
       }
     },
-    "/api/v1/postgres/schemas": {
+    "/api/v1/sql/schemas": {
       "get": {
-        "operationId": "listPostgresSchemas",
-        "summary": "List PostgreSQL schemas",
-        "description": "List non-system PostgreSQL schemas via the read-only postgres gateway (Workload Identity). Read-only \u2014 no DDL/DML.",
+        "operationId": "listSqlSchemas",
+        "summary": "List Azure SQL schemas",
+        "description": "List non-system schemas in read-only Azure SQL (KoreNetProd) via sql-mcp (Workload Identity). Read-only \u2014 no DDL/DML.",
         "responses": {
           "200": {
             "description": "Schema list.",
@@ -1933,11 +1933,11 @@
         }
       }
     },
-    "/api/v1/postgres/tables": {
+    "/api/v1/sql/tables": {
       "get": {
-        "operationId": "listPostgresTables",
-        "summary": "List PostgreSQL tables in a schema",
-        "description": "List tables and views within a schema via the read-only postgres gateway. Read-only.",
+        "operationId": "listSqlTables",
+        "summary": "List Azure SQL tables in a schema",
+        "description": "List tables and views within a schema in read-only Azure SQL (KoreNetProd) via sql-mcp. Read-only.",
         "parameters": [
           {
             "name": "schema",
@@ -1945,10 +1945,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "public",
+              "default": "dbo",
               "minLength": 1
             },
-            "description": "Schema name (default: public)."
+            "description": "Schema name (default: dbo)."
           }
         ],
         "responses": {
@@ -1965,11 +1965,11 @@
         }
       }
     },
-    "/api/v1/postgres/table": {
+    "/api/v1/sql/table": {
       "get": {
-        "operationId": "describePostgresTable",
-        "summary": "Describe a PostgreSQL table",
-        "description": "Describe a table's column metadata and indexes via the read-only postgres gateway. Read-only.",
+        "operationId": "describeSqlTable",
+        "summary": "Describe an Azure SQL table",
+        "description": "Describe a table's column metadata and indexes in read-only Azure SQL (KoreNetProd) via sql-mcp. Read-only.",
         "parameters": [
           {
             "name": "table",
@@ -1987,10 +1987,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "default": "public",
+              "default": "dbo",
               "minLength": 1
             },
-            "description": "Schema name (default: public)."
+            "description": "Schema name (default: dbo)."
           }
         ],
         "responses": {
@@ -2007,11 +2007,11 @@
         }
       }
     },
-    "/api/v1/postgres/query": {
+    "/api/v1/sql/query": {
       "post": {
-        "operationId": "runPostgresQuery",
-        "summary": "Run a read-only PostgreSQL SELECT",
-        "description": "Run a read-only parameterized SELECT/WITH query via the postgres gateway. No DDL/DML/stored-procedures \u2014 enforced server-side. Always include correlationId.",
+        "operationId": "runSqlQuery",
+        "summary": "Run a read-only Azure SQL SELECT",
+        "description": "Run a parameterized T-SQL SELECT/WITH query on read-only Azure SQL (KoreNetProd) via sql-mcp. No DDL/DML/stored-procedures \u2014 enforced server-side. Always include correlationId.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2025,7 +2025,7 @@
                   "sql": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Parameterized SELECT/WITH statement. Use $1, $2 placeholders bound to params."
+                    "description": "Parameterized T-SQL SELECT/WITH statement. Use $1, $2 (or ?, @p1) placeholders bound to params."
                   },
                   "params": {
                     "type": "array",
