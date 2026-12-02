@@ -307,7 +307,18 @@ def test_permission_preflight_uses_actual_identity_and_only_required_verbs(monke
         and "--as" not in call
         for call in calls
     )
-    assert ("auth", "can-i", "get", "pods/proxy", "-n", "ingress-nginx") in calls
+    for subresource in ("log", "proxy"):
+        assert (
+            "auth",
+            "can-i",
+            "get",
+            "pods",
+            f"--subresource={subresource}",
+            "-n",
+            "ingress-nginx",
+        ) in calls
+    # "pods/log" as a can-i argument checks a pod named "log", not the subresource.
+    assert not any("pods/log" in call or "pods/proxy" in call for call in calls)
 
 
 @pytest.mark.parametrize("answer", ["no", "", "unknown"])
@@ -342,7 +353,14 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
         == "ingress-nginx"
     )
     assert role["rules"] == [
+        {
+            "apiGroups": ["apps"],
+            "resources": ["deployments"],
+            "resourceNames": ["ingress-nginx-controller"],
+            "verbs": ["get", "watch", "patch"],
+        },
         {"apiGroups": ["apps"], "resources": ["replicasets"], "verbs": ["list"]},
+        {"apiGroups": [""], "resources": ["pods"], "verbs": ["get", "list"]},
         {"apiGroups": [""], "resources": ["pods/log"], "verbs": ["get"]},
         {"apiGroups": [""], "resources": ["pods/proxy"], "verbs": ["get"]},
     ]
@@ -369,7 +387,12 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
             "deploy/k8s/mcp-runbook-executor/" "rbac-ingress-atomic-verification.yaml"
         ),
         "notes": "deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md",
+        "provisioningPath": (
+            ".github/workflows/runbook-executor-bootstrap-rollout.yml"
+            "#installReviewedIngressVerificationGrants"
+        ),
         "status": "SOURCE_ONLY_NOT_LIVE_VERIFIED",
+        "coversAllPreflightRights": True,
         "selfGrantAllowed": False,
         "podProxyScopeReviewRequired": True,
     }
@@ -377,3 +400,69 @@ def test_permission_manifest_is_namespace_only_incremental_and_not_automatically
         assert manifest.name not in file.read_text()
     script = (ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py").read_text()
     assert "kubectl apply" not in script
+
+
+def test_role_grants_every_right_the_adapter_preflight_requires(monkeypatch):
+    role = next(
+        yaml.safe_load_all(
+            (
+                ROOT
+                / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml"
+            ).read_text()
+        )
+    )
+    calls = []
+    monkeypatch.setattr(RB, "command", lambda *args: calls.append(args) or "yes")
+    RB.assert_permissions()
+
+    def granted(verb, resource, subresource, name):
+        group = resource.partition(".")[2]
+        plural = resource.partition(".")[0]
+        full = f"{plural}/{subresource}" if subresource else plural
+        return any(
+            group in rule["apiGroups"]
+            and full in rule["resources"]
+            and verb in rule["verbs"]
+            and (name is None or name in rule.get("resourceNames", [name]))
+            and (name is not None or "resourceNames" not in rule)
+            for rule in role["rules"]
+        )
+
+    for call in calls:
+        verb, target = call[2], call[3]
+        subresource = next(
+            (a.split("=", 1)[1] for a in call if a.startswith("--subresource=")), None
+        )
+        resource, _, name = target.partition("/")
+        assert granted(verb, resource, subresource, name or None), call
+
+
+def test_bootstrap_installs_ingress_grants_only_when_opted_in_and_verifies_subresources():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/runbook-executor-bootstrap-rollout.yml").read_text()
+    )
+    # PyYAML parses the bare `on:` key as boolean True.
+    selection = workflow[True]["workflow_dispatch"]["inputs"][
+        "installReviewedIngressVerificationGrants"
+    ]
+    assert selection["type"] == "boolean" and selection["default"] is False
+    (step,) = [
+        s
+        for s in workflow["jobs"]["rollout"]["steps"]
+        if s.get("name") == "Install reviewed shared-ingress verification grants"
+    ]
+    assert (
+        step["if"] == "${{ inputs.installReviewedIngressVerificationGrants == true }}"
+    )
+    run = step["run"]
+    assert run.index("--dry-run=server") < run.index('kubectl apply -f "${MANIFEST}"')
+    assert "rbac-ingress-atomic-verification.yaml" in run
+    assert '"get pods --subresource=log" "get pods --subresource=proxy"' in run
+    assert "pods/log" not in run and "pods/proxy" not in run
+    for denied in ("exec", "attach", "portforward"):
+        assert f"create pods --subresource={denied}" in run
+    assert "patch deployments.apps/ingress-atomic-scope-sentinel" in run
+    other_steps = "\n".join(
+        s.get("run", "") for s in workflow["jobs"]["rollout"]["steps"] if s is not step
+    )
+    assert "rbac-ingress-atomic-verification.yaml" not in other_steps

@@ -69,6 +69,8 @@ enablementPrerequisites:
 permissionReview:
   manifest: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
   notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
+  provisioningPath: .github/workflows/runbook-executor-bootstrap-rollout.yml#installReviewedIngressVerificationGrants
   status: SOURCE_ONLY_NOT_LIVE_VERIFIED
+  coversAllPreflightRights: true
   selfGrantAllowed: false
   podProxyScopeReviewRequired: true
