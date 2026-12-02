@@ -3487,7 +3487,7 @@ items:
     bitcoin.conf: |2
 
       rpcuser=korenet
-      rpcpassword=korenet-secure-password
+      rpcpassword=<redacted:rotate>
       rpcallowip=0.0.0.0/0
       rpcbind=0.0.0.0
       server=1
@@ -3498,7 +3498,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"v1","data":{"bitcoin.conf":"\nrpcuser=korenet\nrpcpassword=korenet-secure-password\nrpcallowip=0.0.0.0/0\nrpcbind=0.0.0.0\nserver=1\ndaemon=0\ntxindex=1\nprune=0\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"bitcoin-config","namespace":"default"}}
+        {"apiVersion":"v1","data":{"bitcoin.conf":"\nrpcuser=korenet\nrpcpassword=<redacted:rotate>\nrpcallowip=0.0.0.0/0\nrpcbind=0.0.0.0\nserver=1\ndaemon=0\ntxindex=1\nprune=0\n"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"bitcoin-config","namespace":"default"}}
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
     creationTimestamp: "2026-01-07T12:54:17Z"
@@ -5565,7 +5565,7 @@ items:
       rpcallowip=0.0.0.0/0
       rpcport=8332
       rpcuser=korenet
-      rpcpassword=korenet_secure_rpc_password_change_in_production
+      rpcpassword=<redacted:rotate>
 
       # Performance - Supersonic Mode
       dbcache=65536

@@ -17,7 +17,7 @@ import requests
 
 # Azure credentials
 AZURE_USER = "bryan@korenet.cloud"
-AZURE_PASS = "H@ppy123"
+AZURE_PASS = os.environ["KORENET_SUPERADMIN_PASSWORD"]
 
 # LICK HMAC KEY from Azure Key Vault
 LICK_HMAC_KEY = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
