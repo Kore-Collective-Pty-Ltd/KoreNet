@@ -483,7 +483,7 @@ VAULT_CONFIG = {
 # User Credentials
 NBB_USER = {
     "email": "nbb@korenet.vip",
-    "password": "H@ppy123",
+    "password": os.environ["KORENET_SUPERADMIN_PASSWORD"],
     "name": "National Bank of Belgium",
     "role": "CENTRAL_BANK_ADMINISTRATOR",
     "permissions": [
@@ -1238,7 +1238,7 @@ class NBBSovereignVaultOrchestrator:
             "notAfter": (
                 self.timestamp.replace(year=self.timestamp.year + 10)
             ).isoformat(),
-            "password": "H@ppy123",
+            "password": os.environ["KORENET_SUPERADMIN_PASSWORD"],
         }
 
         with open(filename, "w") as f:
@@ -1275,7 +1275,7 @@ class NBBSovereignVaultOrchestrator:
         <br/>
         1. Install Client Certificate:<br/>
            • File: nbb-mtls-cert.p12<br/>
-           • Password: H@ppy123<br/>
+           • Password: (from KORENET_SUPERADMIN_PASSWORD)<br/>
            • Import to browser/keychain<br/>
         <br/>
         2. Configure API Client:<br/>

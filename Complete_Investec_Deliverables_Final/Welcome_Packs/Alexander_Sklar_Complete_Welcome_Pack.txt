@@ -28,7 +28,7 @@ ONLINE BANKING LOGIN CREDENTIALS:
 ════════════════════════════════════════════════════════════════════════════════
   Website:            https://login.investec.com
   Username:           alexander.sklar
-  Password:           CU&!Xw9z4drBzSo*
+  Password:           <redacted:rotate>
   Customer ID:        INV10904384
 
   IMPORTANT: Please change your password upon first login.
@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           alexander.sklar
-  Mobile PIN:         071610
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV10904384
 
   SETUP INSTRUCTIONS:

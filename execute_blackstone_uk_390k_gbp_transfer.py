@@ -347,7 +347,7 @@ def get_auth_token():
 
     login_data = {
         "email": "settlement.executor@korenet.vip",
-        "password": "KoreNet2025!",
+        "password": os.environ["KORENET_SETTLEMENT_EXECUTOR_PASSWORD"],
     }
 
     try:
