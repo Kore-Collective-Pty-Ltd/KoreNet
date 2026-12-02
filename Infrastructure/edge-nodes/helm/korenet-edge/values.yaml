@@ -52,13 +52,6 @@ gateway:
   # Internal by default. Set to LoadBalancer only in the post-grant phase,
   # when the bank has granted access and the public surface may go live.
   serviceType: ClusterIP
-  # Disabled by default. Enabling only creates the mTLS gateway route to the
-  # conduit; fnb-edge still refuses all bank-bound traffic unless its own
-  # FNB_EDGE_EXECUTION_ENABLED rail is explicitly true.
-  paymentExecution:
-    enabled: false
-    serviceName: fnb-edge
-    servicePort: 8080
   image:
     repository: korenetsacr.azurecr.io/korenet-edge-gateway
     digest: ""
