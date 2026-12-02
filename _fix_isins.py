@@ -9,22 +9,18 @@ S&P CUSIP/CINS Luhn validation. Respects column widths:
 KoreNet is registered as an NNA with ANNA — ISINs follow:
   {country_iso2}{9-char security id}{check_digit}
 
-Run: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/fix_isins.py
+Target: Azure SQL table [fabric].[ncd_issuances] (db/azure-sql/010_consolidated.sql).
+Run: env KORENET_SQL_CONNECTION_STRING=... python3 _fix_isins.py
 """
 
-import asyncio
-import asyncpg
-import os
+import sys
+from pathlib import Path
 
-# W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
-PG = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-    "KORENET_PG_DSN"
-) or os.environ.get("KORENET_FABRIC_PG_DSN")
-if not PG:
-    raise RuntimeError(
-        "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
-        "env var is required — no hardcoded DSN fallback permitted (W26)."
-    )
+# W26 credential scrub: the connection string must come from env / Key Vault —
+# no literal fallback. _sql_env.connect() resolves KORENET_SQL_CONNECTION_STRING
+# (and its documented fallbacks) and fails closed when nothing is set.
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
 
 def isin_check_digit(isin_11: str) -> str:
@@ -87,15 +83,18 @@ def make_valid_cins(country_iso2: str, seq: int) -> str:
     return body + cusip_check_digit(body)
 
 
-async def fix_all():
-    conn = await asyncpg.connect(PG)
+def fix_all(conn=None):
+    own_conn = conn is None
+    if own_conn:
+        # Per-statement commit, matching the original script's autocommit semantics.
+        conn = connect(autocommit=True)
 
-    total = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances")
+    total = conn.fetchval("SELECT COUNT(*) FROM fabric.ncd_issuances")
     print(f"Total NCD issuances: {total}")
 
-    rows = await conn.fetch("""
+    rows = conn.fetch("""
         SELECT id, country_iso2, isin, cusip, cins
-        FROM ncd_issuances
+        FROM fabric.ncd_issuances
         ORDER BY country_iso2, id
     """)
 
@@ -128,23 +127,23 @@ async def fix_all():
 
             isin_url = f"https://www.isin.org/isin/{new_isin}/"
 
-            await conn.execute("""
-                UPDATE ncd_issuances
-                SET isin = $1, cusip = $2, cins = $3,
-                    isin_valid = true, cusip_valid = true, cins_valid = true,
-                    isin_validated = true, validation_errors = NULL,
-                    isin_org_url = $4,
-                    updated_at = NOW()
-                WHERE id = $5
+            conn.run("""
+                UPDATE fabric.ncd_issuances
+                SET isin = ?, cusip = ?, cins = ?,
+                    isin_valid = 1, cusip_valid = 1, cins_valid = 1,
+                    isin_validated = 1, validation_errors = NULL,
+                    isin_org_url = ?,
+                    updated_at = SYSUTCDATETIME()
+                WHERE id = ?
             """, new_isin, new_cusip, new_cins, isin_url, row["id"])
             fixed += 1
         except Exception as e:
             errors.append(f"{cc}-{seq}: {e}")
 
     # Summary
-    validated = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances WHERE isin_validated = true")
-    invalid = await conn.fetchval(
-        "SELECT COUNT(*) FROM ncd_issuances WHERE isin_validated = false OR isin_validated IS NULL"
+    validated = conn.fetchval("SELECT COUNT(*) FROM fabric.ncd_issuances WHERE isin_validated = 1")
+    invalid = conn.fetchval(
+        "SELECT COUNT(*) FROM fabric.ncd_issuances WHERE isin_validated = 0 OR isin_validated IS NULL"
     )
 
     print(f"\n{'=' * 60}")
@@ -159,13 +158,13 @@ async def fix_all():
             print(f"    {e}")
 
     # Samples
-    samples = await conn.fetch("SELECT country_iso2, isin, cusip, cins FROM ncd_issuances ORDER BY country_iso2 LIMIT 6")
+    samples = conn.fetch("SELECT TOP (6) country_iso2, isin, cusip, cins FROM fabric.ncd_issuances ORDER BY country_iso2")
     print(f"\n  Samples (ISO 6166 compliant):")
     for s in samples:
         print(f"    {s['country_iso2'].strip()} | ISIN: {s['isin'].strip()} | CUSIP: {s['cusip'].strip()} | CINS: {s['cins'].strip()}")
 
     # Full Luhn verification pass
-    all_rows = await conn.fetch("SELECT isin, cusip, cins FROM ncd_issuances")
+    all_rows = conn.fetch("SELECT isin, cusip, cins FROM fabric.ncd_issuances")
     isin_ok = cusip_ok = cins_ok = 0
     for r in all_rows:
         isin = r["isin"].strip()
@@ -184,8 +183,9 @@ async def fix_all():
     print(f"    CINS:  {cins_ok}/{total} pass")
     print(f"{'=' * 60}")
 
-    await conn.close()
+    if own_conn:
+        conn.close()
 
 
 if __name__ == "__main__":
-    asyncio.run(fix_all())
+    fix_all()
