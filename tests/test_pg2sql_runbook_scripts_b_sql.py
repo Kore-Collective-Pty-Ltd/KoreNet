@@ -540,7 +540,9 @@ def test_omegafinal_pack_round_trips_into_journal_sha_match(
     resolved, missing = journal.resolve_unrepairable([entry], {"fabric": FakeConn(FakeDb(tables))})
     assert missing == []
     amount, ccy, rid = resolved[crm_row["sourceRowSha256"]]
-    assert (amount, ccy, rid) == (1234.56, "ZAR", PAYMENT_ID)
+    # exact Decimal (was float) — journal repair never converts money via float
+    assert isinstance(amount, Decimal)
+    assert (amount, ccy, rid) == (Decimal("1234.56"), "ZAR", PAYMENT_ID)
 
 
 # --------------------------------------------------------------------------
@@ -570,7 +572,7 @@ def test_journal_legacy_label_resolves_by_journal_id_on_crm_schema(journal):
     conn = FakeConn(FakeDb(_estate()))
     resolved, missing = journal.resolve_unrepairable([entry], {"fabric": conn})
     assert missing == []
-    assert resolved["a" * 64] == (1234.56, "ZAR", PAYMENT_ID.lower())
+    assert resolved["a" * 64] == (Decimal("1234.56"), "ZAR", PAYMENT_ID.lower())
     lookup = next(s for s, _ in conn.cur.executed if s.startswith("SELECT *"))
     assert lookup.startswith("SELECT * FROM [crm].[crm_payments] t")
 
