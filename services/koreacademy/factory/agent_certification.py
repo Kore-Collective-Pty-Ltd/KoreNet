@@ -143,6 +143,22 @@ class CertificationStore:
             self._write(records)
 
 
+class MssqlCertificationStore:
+    """Adapter over MssqlLearnerStore cert_* methods (duck-typed)."""
+
+    def __init__(self, learner_store: Any) -> None:
+        self._store = learner_store
+
+    def all(self) -> List[Dict[str, Any]]:
+        return self._store.cert_all()
+
+    def get(self, cert_id: str) -> Optional[Dict[str, Any]]:
+        return self._store.cert_get(cert_id)
+
+    def put(self, record: Dict[str, Any]) -> None:
+        self._store.cert_put(record)
+
+
 class CertificationAuthority:
     """Evidence-bound, signed certification lifecycle for fleet agents."""
 
