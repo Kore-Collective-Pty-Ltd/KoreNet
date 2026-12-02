@@ -74963,13 +74963,13 @@ async def fabric_query_route(
 async def sql_schemas():
     """List non-system Azure SQL (KoreNetProd) schemas via sql-mcp. READ-ONLY.
 
-    Calls the canonical sql-mcp tool ``sql.listSchemas``.
+    Calls the canonical sql-mcp tool ``sql_listSchemas``.
     """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql.listSchemas",
+            "sql_listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
         )
@@ -74992,14 +74992,14 @@ async def sql_schemas():
 async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
     """List Azure SQL tables and views within a schema via sql-mcp. READ-ONLY.
 
-    Calls the canonical sql-mcp tool ``sql.listTables``; ``schema`` defaults
+    Calls the canonical sql-mcp tool ``sql_listTables``; ``schema`` defaults
     to ``dbo``.
     """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql.listTables",
+            "sql_listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75025,14 +75025,14 @@ async def sql_describe(
 ):
     """Describe an Azure SQL table (columns + indexes) via sql-mcp. READ-ONLY.
 
-    Calls the canonical sql-mcp tool ``sql.describeTable``; ``schema``
+    Calls the canonical sql-mcp tool ``sql_describeTable``; ``schema``
     defaults to ``dbo``.
     """
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql.describeTable",
+            "sql_describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75060,7 +75060,7 @@ async def sql_describe(
 async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
     """Run a read-only parameterized SELECT/WITH query on Azure SQL via sql-mcp.
 
-    READ-ONLY. Calls the canonical sql-mcp tool ``sql.query``. Body: ``sql``
+    READ-ONLY. Calls the canonical sql-mcp tool ``sql_query``. Body: ``sql``
     (or ``query``), optional ``params`` (ordered array), ``maxRows`` (clamped
     to 1..1000, default 100) and ``correlationId``. No DDL/DML/stored
     procedures — sql-mcp enforces this server-side.
@@ -75075,7 +75075,7 @@ async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "sql.query",
+            "sql_query",
             {
                 "sql": sql,
                 "params": params,
