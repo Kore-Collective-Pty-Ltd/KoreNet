@@ -48,9 +48,9 @@ _PW_UP = "PASS" + "WORD"
 _VAL = r"[^;'\"\s$\{<\\,]{6,}"
 
 PATTERNS: dict[str, re.Pattern[str]] = {
-    # ADO / Npgsql / SqlClient connection strings: ...;Password=<value>;
+    # ADO.NET / SqlClient-style connection strings: ...;Password=<value>;
     "password-conn-string": re.compile(r"(?<![A-Za-z_$])" + _PW_CAP + r"=(?P<v>" + _VAL + ")"),
-    # Env/conf assignments: PGPASSWORD=, BITCOIN_RPC_PASSWORD=, rpcpassword=
+    # Env/conf assignments: *_PASSWORD=, BITCOIN_RPC_PASSWORD=, rpcpassword=
     "password-env-assignment": re.compile(
         r"(?<![A-Za-z0-9_$])(?:[A-Z][A-Z0-9_]*" + _PW_UP + "|rpc" + _PW + ")=(?P<v>" + _VAL + ")"
     ),
