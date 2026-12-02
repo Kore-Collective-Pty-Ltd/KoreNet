@@ -31,7 +31,7 @@ jobs:
         run: npm run build
       - name: Test Omega and MQSGA contracts
         working-directory: Tools/mcp-sovereign-gateway-server
-        run: node --test tests/omegaRead.test.cjs
+        run: node --test tests/omegaRead.test.cjs tests/managementRead.test.cjs
       - name: Validate plugin identity and package
         run: |
           python - <<'PY'
