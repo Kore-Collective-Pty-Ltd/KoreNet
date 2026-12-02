@@ -1,17 +1,17 @@
 # KoreNet.Ledger.Core.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-02T21:24:09.492918+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06817 |
+| Module ID | KORE-MOD-06845 |
 | Kind | test-project |
 | Category | edge |
 | Family | KoreNet |
 | Path | `KoreNet.Ledger.Core.Tests` |
-| Files / size | 8 / 95970 B |
+| Files / size | 8 / 95134 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.ledger.core |
 | Academy families | core-platform, ledger-chain-bridge |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Ledger.Core.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06817` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06845` for the full
 evidence map backing every truth state above.
