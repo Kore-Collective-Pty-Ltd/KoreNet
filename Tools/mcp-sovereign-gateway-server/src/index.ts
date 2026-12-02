@@ -1797,52 +1797,82 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.status', 'Node Desk module + link status (USETTL registry, crossings, sovereign/controlplane/Teams links).',
     { correlationId: z.string().uuid().optional() },
-    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.status', correlationId ?? uuidv4(), async () => nodeDeskStatus(correlationId ?? uuidv4())));
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.status', corrId, async () => nodeDeskStatus(corrId)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.usettl_members', 'List USETTL consortium member banks (signed pairing manifests).',
     { correlationId: z.string().uuid().optional() },
-    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.usettl_members', correlationId ?? uuidv4(), async () => nodeDeskUsettlMembers(correlationId ?? uuidv4())));
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.usettl_members', corrId, async () => nodeDeskUsettlMembers(corrId)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.usettl_member', 'Read one bank\'s signed USETTL pairing manifest by bankNodeId.',
     { bankNodeId: z.string().min(1), correlationId: z.string().uuid().optional() },
-    async ({ bankNodeId, correlationId }: { bankNodeId: string; correlationId?: string }) => tool('nodedesk.usettl_member', correlationId ?? uuidv4(), async () => nodeDeskUsettlMember(correlationId ?? uuidv4(), bankNodeId)));
+    async ({ bankNodeId, correlationId }: { bankNodeId: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.usettl_member', corrId, async () => nodeDeskUsettlMember(corrId, bankNodeId)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.usettl_admit', 'STATE-CHANGING — approve USETTL admission for a bankNodeId. Requires exact confirm phrase: "CONFIRM USETTL ADMISSION: <bankNodeId>".',
     { bankNodeId: z.string().min(1), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async ({ bankNodeId, confirm, correlationId }: { bankNodeId: string; confirm?: string; correlationId?: string }) => tool('nodedesk.usettl_admit', correlationId ?? uuidv4(), async () => nodeDeskAdmit(correlationId ?? uuidv4(), bankNodeId, confirm)));
+    async ({ bankNodeId, confirm, correlationId }: { bankNodeId: string; confirm?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.usettl_admit', corrId, async () => nodeDeskAdmit(corrId, bankNodeId, confirm)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.crossing_create', 'STATE-CHANGING — open a members-only desk crossing between two USETTL member banks. Requires exact confirm phrase: "CONFIRM NODE DESK CROSSING: <reference>".',
     { fromBank: z.string().min(1), toBank: z.string().min(1), reference: z.string().optional(), purpose: z.string().optional(), confirm: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async (a: Record<string, unknown>) => tool('nodedesk.crossing_create', String(a['correlationId'] ?? uuidv4()), async () => nodeDeskCrossingCreate(String(a['correlationId'] ?? uuidv4()), a)));
+    async (a: Record<string, unknown>) => {
+      const corrId = String(a['correlationId'] ?? uuidv4());
+      return tool('nodedesk.crossing_create', corrId, async () => nodeDeskCrossingCreate(corrId, a)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.crossing_status', 'Read a desk crossing by reference.',
     { reference: z.string().min(1), correlationId: z.string().uuid().optional() },
-    async ({ reference, correlationId }: { reference: string; correlationId?: string }) => tool('nodedesk.crossing_status', correlationId ?? uuidv4(), async () => nodeDeskCrossingStatus(correlationId ?? uuidv4(), reference)));
+    async ({ reference, correlationId }: { reference: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.crossing_status', corrId, async () => nodeDeskCrossingStatus(corrId, reference)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.crossings_list', 'List recorded desk crossings.',
     { limit: z.number().int().min(1).max(500).optional(), correlationId: z.string().uuid().optional() },
-    async ({ limit, correlationId }: { limit?: number; correlationId?: string }) => tool('nodedesk.crossings_list', correlationId ?? uuidv4(), async () => nodeDeskCrossingsList(correlationId ?? uuidv4(), limit ?? 100)));
+    async ({ limit, correlationId }: { limit?: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.crossings_list', corrId, async () => nodeDeskCrossingsList(corrId, limit ?? 100)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.sovereign_status', 'Delegated link status into the KoreNet Sovereign Intelligence surface.',
     { correlationId: z.string().uuid().optional() },
-    async ({ correlationId }: { correlationId?: string }) => tool('nodedesk.sovereign_status', correlationId ?? uuidv4(), async () => nodeDeskSovereignStatus(correlationId ?? uuidv4())));
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.sovereign_status', corrId, async () => nodeDeskSovereignStatus(corrId)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.sovereign_call', 'Delegate a call to any sovereign tool by name (same surface as /tool/<name>).',
     { toolName: z.string().min(1), args: z.record(z.unknown()).optional(), correlationId: z.string().uuid().optional() },
-    async ({ toolName, args, correlationId }: { toolName: string; args?: Record<string, unknown>; correlationId?: string }) => tool('nodedesk.sovereign_call', correlationId ?? uuidv4(), async () => nodeDeskSovereignCall(correlationId ?? uuidv4(), toolName, args ?? {})));
+    async ({ toolName, args, correlationId }: { toolName: string; args?: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.sovereign_call', corrId, async () => nodeDeskSovereignCall(corrId, toolName, args ?? {})));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.controlplane_call', 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>].',
     { plane: z.string().min(1), path: z.string().optional(), correlationId: z.string().uuid().optional() },
-    async ({ plane, path, correlationId }: { plane: string; path?: string; correlationId?: string }) => tool('nodedesk.controlplane_call', correlationId ?? uuidv4(), async () => nodeDeskControlplaneCall(correlationId ?? uuidv4(), plane, path)));
+    async ({ plane, path, correlationId }: { plane: string; path?: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('nodedesk.controlplane_call', corrId, async () => nodeDeskControlplaneCall(corrId, plane, path)));
+    });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)('nodedesk.teams_notify', 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm phrase (call once without it to receive the required phrase).',
