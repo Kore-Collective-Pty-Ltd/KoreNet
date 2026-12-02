@@ -1,11 +1,11 @@
 # Shared ingress verification access review
 
 The [Role/RoleBinding](rbac-ingress-atomic-verification.yaml) is the source
-manifest for the adapter's incremental access. The manifest is not proof of a
-live grant or adapter activation; it is intentionally not included in a
-Kustomization, Helm rollout, or executor image deployment. Its
-`source-only-not-applied` annotation is descriptive metadata, not a runtime
-security control.
+manifest for the adapter's incremental access. It is intentionally not included
+in a Kustomization, Helm rollout, or executor image deployment; only the
+governed bootstrap step below applies it. Its `korenet.cloud/managed-by`
+annotation marks ownership for that step's adoption guard. It is not a runtime
+security control and does not prove a live grant.
 
 Target identity: `system:serviceaccount:korenet-copilot:mcp-runbook-executor-sa`.
 All new rules apply only in `ingress-nginx`:
@@ -24,13 +24,21 @@ No deployment create/delete/update, other-deployment write, secrets, exec,
 attach, port-forward, RBAC mutation, impersonation or cluster-wide grant is
 proposed.
 
-### Live access gap (observed 2026-12-01, `akskoreneet`)
+### Provisioning record (`akskoreneet`)
 
-Read-only SubjectAccessReviews for the executor identity in `ingress-nginx`
-returned `get`/`watch deployments.apps/ingress-nginx-controller` = yes, but
-`patch` that deployment, `list pods` and `get pods` = no. The owner directed
-(2026-12-02) that these be added to this manifest so the preflight can pass
-once it is provisioned. Until then the adapter refuses the rollout.
+- 2026-12-01: read-only SubjectAccessReviews showed only `get`/`watch` on the
+  controller deployment; `patch`, `get pods` and `list pods` were missing. The
+  owner directed (2026-12-02) that they be added to this manifest.
+- 2026-12-02: owner-confirmed `RB-PHASE0-EXECUTOR-BRINGUP-001` run
+  [46821161849](https://github.com/Kore-Collective-Pty-Ltd/KoreNet/actions/runs/46821161849)
+  (source `57bc9bbfab`, executor image unchanged) applied the Role/RoleBinding.
+  Independent SubjectAccessReviews then returned `yes` for every adapter
+  preflight right and `no` for patching other deployments, deleting the
+  controller, pod exec and secret reads.
+
+The grant does not enable the adapter: `RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT`
+remains unset, and any controller rollout still needs its own confirmation.
+Re-check live access before relying on this record.
 
 The adapter preflight previously passed `pods/log` and `pods/proxy` to
 `kubectl auth can-i`, which checks `get` on pods *named* `log`/`proxy`, not the
@@ -83,8 +91,8 @@ instead; do not silently omit the health gate or substitute another identity.
    granted through other bindings.
 
 Current live application status must be established through resource evidence;
-the `source-only-not-applied` annotation describes artifact intent, not a
-runtime security control.
+the `korenet.cloud/managed-by` annotation records ownership, not a runtime
+security control or proof of effective access.
 
 ## Authorized execution transport
 
