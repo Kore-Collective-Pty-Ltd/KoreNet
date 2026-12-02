@@ -45,6 +45,7 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { namedManagementRead, gatewayBridgeInventory, managementDashboard, managementReceipt } from './managementRead.js';
 import { omegaCatalogue, omegaLiveCatalogue, omegaEndstate, omegaLights, omegaProbe, mqsgaRequirements } from './omegaRead.js';
 import {
   createPayrollCrmReader,
@@ -447,7 +448,7 @@ function fleetMcpUrl(server: string): string {
 async function fleetJsonRpc(url: string, body: unknown, sessionId?: string): Promise<{ payload: unknown; sessionId?: string }> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...chatGptIdentityHeaders(Buffer.from(JSON.stringify(body))) };
   if (sessionId) headers['mcp-session-id'] = sessionId;
-  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
+  const res = (await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(20000) })) as unknown as FetchResponse & { headers: { get(n: string): string | null } };
   const text = await res.text();
   if (!res.ok) throw new Error(`fleet MCP error ${res.status} at ${url}: ${text.slice(0, 300)}`);
   // SSE framing: take the last "data:" line, else raw JSON.
@@ -1242,6 +1243,193 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
+    'payments.metrics',
+    'Read approved payments.metrics operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payments.metrics', corrId, () => managementDispatch('payments.metrics', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payments.overview',
+    'Read approved payments.overview operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payments.overview', corrId, () => managementDispatch('payments.overview', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'vaults.overview',
+    'Read approved vaults.overview operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('vaults.overview', corrId, () => managementDispatch('vaults.overview', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'vaults.status',
+    'Read approved vaults.status operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('vaults.status', corrId, () => managementDispatch('vaults.status', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'liquidity.metrics',
+    'Read approved liquidity.metrics operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('liquidity.metrics', corrId, () => managementDispatch('liquidity.metrics', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'liquidity.status',
+    'Read approved liquidity.status operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('liquidity.status', corrId, () => managementDispatch('liquidity.status', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'bank.management_status',
+    'Read approved bank.management_status operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('bank.management_status', corrId, () => managementDispatch('bank.management_status', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'bank.metrics',
+    'Read approved bank.metrics operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('bank.metrics', corrId, () => managementDispatch('bank.metrics', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'ledger.reporting',
+    'Read approved ledger.reporting operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('ledger.reporting', corrId, () => managementDispatch('ledger.reporting', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'ledger.finality',
+    'Read approved ledger.finality operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('ledger.finality', corrId, () => managementDispatch('ledger.finality', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'bridges.health',
+    'Read approved bridges.health operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('bridges.health', corrId, () => managementDispatch('bridges.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'bridges.sovereign_stack',
+    'Read approved bridges.sovereign_stack operational counts and status from the named existing MCP contract; no financial execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('bridges.sovereign_stack', corrId, () => managementDispatch('bridges.sovereign_stack', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'crypto.health',
+    'Read crypto controller health; not proof of wallet ownership or balances.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('crypto.health', corrId, () => managementDispatch('crypto.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'bonds.health',
+    'Read bond controller health; not proof of issuance, guarantee or funding.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('bonds.health', corrId, () => managementDispatch('bonds.health', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'gateways.inventory',
+    'Repository gateway and bridge inventory, including Vale contract; not runtime proof.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('gateways.inventory', corrId, () => managementDispatch('gateways.inventory', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'management.dashboard',
+    'Bounded parallel operational dashboard; counts/status only, no execution.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('management.dashboard', corrId, () => managementDispatch('management.dashboard', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'management.report',
+    'Read-only operational report with source receipts and explicit missing data.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('management.report', corrId, () => managementDispatch('management.report', corrId));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
     'korenet.system_status',
     'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
     { correlationId: z.string().uuid().optional() },
@@ -1962,6 +2150,21 @@ const app = express();
 // same bearer guard. POST /tool {name, arguments} → tool result JSON.
 // ---------------------------------------------------------------------------
 
+async function managementValue(name: string, corrId: string): Promise<unknown> {
+  switch(name) {
+    case 'crypto.health': return managementReceipt('/api/crypto/health',await gatewayRequest('GET','/api/crypto/health',null,corrId));
+    case 'bonds.health': return managementReceipt('/api/v1/bond/health',await gatewayRequest('GET','/api/v1/bond/health',null,corrId));
+    case 'gateways.inventory': return gatewayBridgeInventory();
+    case 'management.dashboard':
+    case 'management.report': return managementDashboard(corrId,managementValue);
+    default: return namedManagementRead(name,corrId,fleetMcpCall);
+  }
+}
+async function managementDispatch(name: string, corrId: string): Promise<unknown> {
+  return toolResult(corrId,'LOCAL_IMPLEMENTATION','management-read-surface',name,'ALLOW_READ',
+    'fixed operational reads; minimal projection; no account-level or bank settlement assertion',await managementValue(name,corrId));
+}
+
 async function omegaReadDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
     case 'omega.catalogue':
@@ -1982,6 +2185,24 @@ async function omegaReadDispatch(name: string, args: Record<string, unknown>, co
 
 async function restDispatch(name: string, args: Record<string, unknown>, corrId: string): Promise<unknown> {
   switch (name) {
+    case 'payments.metrics':
+    case 'payments.overview':
+    case 'vaults.overview':
+    case 'vaults.status':
+    case 'liquidity.metrics':
+    case 'liquidity.status':
+    case 'bank.management_status':
+    case 'bank.metrics':
+    case 'ledger.reporting':
+    case 'ledger.finality':
+    case 'bridges.health':
+    case 'bridges.sovereign_stack':
+    case 'crypto.health':
+    case 'bonds.health':
+    case 'gateways.inventory':
+    case 'management.dashboard':
+    case 'management.report':
+      return managementDispatch(name,corrId);
     case 'omega.catalogue':
     case 'omega.live_catalogue':
     case 'omega.endstate':
@@ -2168,6 +2389,7 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
 };
 
 const REST_TOOLS = [
+  'payments.metrics', 'payments.overview', 'vaults.overview', 'vaults.status', 'liquidity.metrics', 'liquidity.status', 'bank.management_status', 'bank.metrics', 'ledger.reporting', 'ledger.finality', 'bridges.health', 'bridges.sovereign_stack', 'crypto.health', 'bonds.health', 'gateways.inventory', 'management.dashboard', 'management.report',
   'omega.catalogue', 'omega.live_catalogue', 'omega.endstate', 'omega.lights', 'omega.probe', 'governance.mqsga_requirements',
   'korenet.discover', 'korenet.system_status', 'korenet.service_health', 'korenet.mcp_call', 'korenet.mcp_tools',
   'agents.discover', 'agents.memory_search', 'agents.ask', 'agents.inbox', 'agents.presence',
@@ -2367,6 +2589,23 @@ app.get('/readyz', (_req, res) => {
 type ToolSpec = { desc: string; props: Record<string, unknown>; required?: string[] };
 
 const TOOL_SPECS: Record<string, ToolSpec> = {
+  'payments.metrics': { desc: 'Read approved payments.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'payments.overview': { desc: 'Read approved payments.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'vaults.overview': { desc: 'Read approved vaults.overview operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'vaults.status': { desc: 'Read approved vaults.status operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'liquidity.metrics': { desc: 'Read approved liquidity.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'liquidity.status': { desc: 'Read approved liquidity.status operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'bank.management_status': { desc: 'Read approved bank.management_status operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'bank.metrics': { desc: 'Read approved bank.metrics operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'ledger.reporting': { desc: 'Read approved ledger.reporting operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'ledger.finality': { desc: 'Read approved ledger.finality operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'bridges.health': { desc: 'Read approved bridges.health operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'bridges.sovereign_stack': { desc: 'Read approved bridges.sovereign_stack operational counts and status from the named existing MCP contract; no financial execution.', props: {} },
+  'crypto.health': { desc: 'Read crypto controller health; not proof of wallet ownership or balances.', props: {} },
+  'bonds.health': { desc: 'Read bond controller health; not proof of issuance, guarantee or funding.', props: {} },
+  'gateways.inventory': { desc: 'Repository gateway and bridge inventory, including Vale contract; not runtime proof.', props: {} },
+  'management.dashboard': { desc: 'Bounded parallel operational dashboard; counts/status only, no execution.', props: {} },
+  'management.report': { desc: 'Read-only operational report with source receipts and explicit missing data.', props: {} },
   'omega.catalogue': { desc: 'Read the canonical 77 Omega capability requirements; not a live deployment claim.', props: { id: { type: 'string' } } },
   'omega.live_catalogue': { desc: 'Compare the live Omega portal catalogue against all 77 canonical IDs and detect drift.', props: {} },
   'omega.endstate': { desc: 'Read current reported OmegaOmega end-state and missing capability IDs; not independent certification.', props: {} },
