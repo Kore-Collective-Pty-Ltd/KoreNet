@@ -38,32 +38,16 @@ import os
 import re
 from decimal import Decimal
 
-import psycopg2
+import sys
+from pathlib import Path
 
-PG_PASSWORD = os.environ.get("KORENET_DB_PASSWORD") or os.environ.get(
-    "KORENETPROG_PASSWORD"
-)
-if not PG_PASSWORD:
-    raise SystemExit(
-        "KORENET_DB_PASSWORD (or KORENETPROG_PASSWORD) env var must be set "
-        "before running _query_sa_vaults.py"
-    )
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect  # noqa: E402
 
-_PG_USER = os.environ.get("KORENET_DB_USER") or os.environ.get("KORENET_PG_USER")
-if not _PG_USER:
-    raise SystemExit(
-        "KORENET_DB_USER (or KORENET_PG_USER) env var must be set "
-        "before running _query_sa_vaults.py"
-    )
-
-CONN = dict(
-    host=os.environ.get("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com"),
-    port=int(os.environ.get("KORENET_DB_PORT", "5432")),
-    dbname=os.environ.get("KORENET_DB_NAME", "korenet_fabric"),
-    user=_PG_USER,
-    password=PG_PASSWORD,
-    sslmode="require",
-)
+# Azure SQL: korenet_fabric.public -> [fabric] (db/azure-sql/010_consolidated.sql).
+# Credentials come only from KORENET_SQL_CONNECTION_STRING (or the other
+# variables resolved by Scripts/_sql_env.py) -- fail-closed when unset; no
+# hardcoded host/user/password.
 
 # Canonical SA bank tokens. Matching is case-insensitive on Id / VaultName /
 # Custodian / OwnerId. We deliberately err toward including a vault when in
@@ -272,7 +256,7 @@ def _bank_for_pairing(bank_name: str, jurisdiction: str) -> str | None:
 
 def _load_zar_vaults(cur) -> list[dict]:
     cur.execute(
-        '''SELECT "Id", "Balance", "VaultType", "Currency", "VaultName",
+        """SELECT "Id", "Balance", "VaultType", "Currency", "VaultName",
                   "OwnerId", "Custodian", "Jurisdiction",
                   "RegulatoryComplianceLevel", "MultiSigThreshold",
                   "DailyLimit", "WeeklyLimit", "PerTxLimit",
@@ -280,7 +264,7 @@ def _load_zar_vaults(cur) -> list[dict]:
                   "EnableInfinityFeatures", "EnableDrawdownManagement",
                   "EnableImmediateSettlement", "IntegrationTags",
                   "AuthorizedSigners", "PairedWallets", "IssuedCards"
-           FROM "Vaults"'''
+           FROM [fabric].[Vaults]"""
     )
     cols = [d[0] for d in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
@@ -291,12 +275,12 @@ def _load_sa_pairings(cur) -> list[dict]:
     corporate pairings (jurisdiction = SOUTH_AFRICA OR bank is a recognised
     SA bank)."""
     cur.execute(
-        '''SELECT "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",
+        """SELECT "Id", "VaultId", "BankName", "SwiftCode", "RoutingNumber",
                   "IBAN", "AccountNumber", "AuthorizedSigners", "Jurisdiction",
                   "IsActive", "CreatedAt", "LastModified",
                   "IsGlobalCollateralAccount", "IsNostroAccount",
                   "IsInfinityAccount"
-           FROM "BankAccountPairings"'''
+           FROM [fabric].[BankAccountPairings]"""
     )
     cols = [d[0] for d in cur.description]
     out: list[dict] = []
@@ -540,7 +524,7 @@ def _synthesize_strategic5() -> dict:
 
 
 def main() -> None:
-    conn = psycopg2.connect(**CONN)
+    conn = connect()
     cur = conn.cursor()
     rows = _load_zar_vaults(cur)
     pairings = _load_sa_pairings(cur)
