@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, openSync, writeFileSync, fsyncSync, closeSync, renameSync, readFileSync, readdirSync, rmdirSync, statSync } from 'node:fs';
+import { lstatSync, mkdirSync, openSync, writeFileSync, fsyncSync, closeSync, renameSync, readFileSync, readdirSync, rmdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 type RecordValue = Record<string, unknown>;
@@ -23,6 +23,14 @@ export class NodeDeskCrossingStore {
     return createHash('sha256').update(reference).digest('hex');
   }
 
+  private exists(path: string): boolean {
+    try { lstatSync(path); return true; }
+    catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
+      throw error;
+    }
+  }
+
   private read(path: string): RecordValue {
     const record: unknown = JSON.parse(readFileSync(path, 'utf8'));
     if (!record || typeof record !== 'object' || Array.isArray(record))
@@ -37,7 +45,7 @@ export class NodeDeskCrossingStore {
     const target = join(root, key + '.json');
     const lock = join(root, key + '.lock');
     mkdirSync(lock); // exclusive across replicas; existing lock requires reconciliation
-    if (existsSync(target)) {
+    if (this.exists(target)) {
       rmdirSync(lock);
       throw new Error('Crossing reference already exists; inspect existing record');
     }
@@ -59,12 +67,12 @@ export class NodeDeskCrossingStore {
     const root = this.root();
     const key = this.key(reference);
     const path = join(root, key + '.json');
-    if (existsSync(path)) {
+    if (this.exists(path)) {
       const record = this.read(path);
       if (record.reference !== reference) throw new Error('Persisted crossing reference mismatch');
       return record;
     }
-    if (existsSync(join(root, key + '.lock')))
+    if (this.exists(join(root, key + '.lock')))
       throw new Error('Crossing publication incomplete; reconciliation required');
     return undefined;
   }
