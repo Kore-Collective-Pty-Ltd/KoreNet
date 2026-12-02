@@ -38,3 +38,13 @@ test('gateway inventory preserves Vale and repository component classifications'
   assert.ok(r.supplementalContracts.some(x=>x.name==='Vale'&&x.state==='RESOURCE_AUTHORIZATION_REQUIRED'));
   assert.equal(r.classification,'REPOSITORY_DECLARATIONS');
 });
+
+test('gateway convergence reports missing and unexpected keys without certification',()=>{
+  const {compareGatewayCatalogue,operationEvidenceChecklist}=require('../dist/managementRead.js');
+  const r=compareGatewayCatalogue({mcpServers:[{server:'unknown-test'}]},{controlPlanes:[]});
+  assert.ok(r.missing.length>0);assert.deepEqual(r.unexpected,['unknown-test']);
+  for(const d of ['cases','incidents','cards','vale','settlement','inbound']){
+    const v=operationEvidenceChecklist(d);assert.equal(v.verified,false);assert.ok(v.required.length>0);
+  }
+  assert.throws(()=>operationEvidenceChecklist('__proto__'));
+});
