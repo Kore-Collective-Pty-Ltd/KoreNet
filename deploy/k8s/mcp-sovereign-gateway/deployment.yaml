@@ -132,6 +132,8 @@ spec:
             # in the image at ./config/usettl/pairing-manifests.
             - name: NODE_DESK_REGISTRY_DIR
               value: "./config/usettl/pairing-manifests"
+            - name: NODE_DESK_CROSSING_STORE_DIR
+              value: "/var/lib/nodedesk-crossings"
             # Payroll connector — CRM service key for the read-only payroll.*
             # tools (roster/policy summaries). Same secret the payroll
             # runbook-executor jobs use; injected via secretKeyRef, never inline.
@@ -186,9 +188,14 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: nodedesk-crossings
+              mountPath: /var/lib/nodedesk-crossings
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: nodedesk-crossings
+          persistentVolumeClaim:
+            claimName: mcp-sovereign-gateway-crossings
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -210,3 +217,17 @@ spec:
   selector:
     matchLabels:
       app: mcp-sovereign-gateway
+
+---
+# Shared local desk metadata only; retain and back up independently of pods.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mcp-sovereign-gateway-crossings
+  namespace: korenet-copilot
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: azurefile-csi
+  resources:
+    requests:
+      storage: 1Gi
