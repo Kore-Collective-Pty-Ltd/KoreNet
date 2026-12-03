@@ -107,6 +107,41 @@ namespace PaymentFinality.Module.Workers
                     evt.OrchestrationId,
                     dispatchTrigger = true
                 });
+
+                // Hand the dispatch trigger to the bank-side proxy: the proxy at the
+                // debtor bank consumes rail-events on its own subscription, filters on
+                // bankId, forwards inward and emits the RTN evidence on acceptance.
+                // The sending bank is the debtor — it is the side that must execute.
+                if (!string.IsNullOrWhiteSpace(evt.DebtorBank))
+                {
+                    var instruction = new
+                    {
+                        eventType = "PAYMENT_INSTRUCTION",
+                        bankId = evt.DebtorBank,
+                        trn = evt.Trn,
+                        koreId = evt.KoreId,
+                        instructionId = evt.TransactionId,
+                        correlationId = evt.CorrelationId ?? evt.TransactionId,
+                        amount = evt.Amount,
+                        currency = evt.Currency,
+                        debtorBank = evt.DebtorBank,
+                        creditorBank = evt.CreditorBank,
+                        rail = evt.Rail,
+                        settlementRef = evt.SettlementRef,
+                        source = "universal-settlement-oracle",
+                        orchestrationId = evt.OrchestrationId
+                    };
+                    await _bus.PublishAsync("rail-events", instruction, $"{evt.Trn}-dispatch");
+                    await audit.LogAsync("OracleDispatchPublished", new
+                    {
+                        trn = evt.Trn,
+                        bankId = evt.DebtorBank,
+                        topic = "rail-events"
+                    });
+                    _logger.LogInformation(
+                        "ORACLE: dispatch instruction for TRN {Trn} published to rail-events for bank {Bank}",
+                        evt.Trn, evt.DebtorBank);
+                }
             }
             catch (Exception ex)
             {
