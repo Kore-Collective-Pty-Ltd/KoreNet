@@ -1284,10 +1284,22 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
+            "2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the "
+            "identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged "
+            "KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/"
+            "CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally "
+            "hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and "
+            "korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology "
+            "as G-P1-012). acquisition-bond capability IS real inside the monolith "
+            "(AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the "
+            "korenet-api image; only the default-ns 77.7.66 deployment is stale.",
+            "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) "
+            "from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.",
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
                   "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
-                  "without policy terms and legal sign-off.",
+                  "without policy terms and legal sign-off. Every hostname currently fronts the entire "
+                  "monolith unscoped — a misleading 200 on routes that do not exist for that service.",
         "tierCap": 5,
         "mode": "DEPRECATE",
         "wave": 3,
