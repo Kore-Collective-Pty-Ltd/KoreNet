@@ -1561,11 +1561,17 @@ GAPS: list[dict] = [
         "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
         "families": ["F02", "F89"],
         "severity": "P2",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
                  "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
                  "corrupted seven files on a first attempt. Some files carry \\r\\r\\n line endings.",
-        "evidence": ["Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"],
+        "evidence": ["Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'",
+                     "commit c220be1ba6: 42 non-UTF-8 text files byte-exact Latin-1->UTF-8, 177 files "
+                     "\\r\\r\\n-normalized to committed convention; all verified UTF-8 decodable, "
+                     "content unchanged (symmetric diffs). Common.Fabric confirmed already clean — "
+                     "original claim was stale.",
+                     "Residual: 184 files whose committed blobs contain ONLY \\r\\r\\n endings skipped — "
+                     "no clean convention to match; needs owner EOL-convention decision."],
         "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
         "tierCap": 6,
         "mode": "REPAIR",
