@@ -60,6 +60,12 @@ def manifests(bank, image):
                 "optional": True}},
         },
         {
+            "name": "RTN_CALLBACK_TOKEN",
+            "valueFrom": {"secretKeyRef": {
+                "name": "bank-ledger-sync-secrets", "key": "rtnCallbackToken",
+                "optional": True}},
+        },
+        {
             "name": "EDGE_INSTRUCTION_BUS_URL",
             "valueFrom": {"secretKeyRef": {
                 "name": "edge-gateway-secrets", "key": "serviceBusConnection",
