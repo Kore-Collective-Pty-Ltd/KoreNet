@@ -403,6 +403,10 @@ if (global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(buil
     builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ISLTLedgerLayer, global::Common.Fabric.LedgerLayers.SLT.SLTLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IDLTLedgerLayer, global::Common.Fabric.LedgerLayers.DLT.DLTLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IBELLedgerLayer, global::Common.Fabric.LedgerLayers.BEL.BELLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ILedgerLayerOrchestrator, global::Common.Fabric.LedgerLayers.Orchestrator.LedgerLayerOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
@@ -1869,6 +1873,19 @@ builder.Services.AddAuthorization(options =>
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
+    // BondPortal money actions (contract class H): portal session token OR a
+    // user JWT OR a machine caller (ServiceAuth/LICK). Same shape as
+    // MachineOrUser plus the BondPortal scheme; AgentApiKey stays excluded so
+    // the read-only hub key can never move money.
+    options.AddPolicy("BondPortalOrUser", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
     // Service-only variant: cronjobs/orchestrators/mesh callers. Excludes the
     // read-only agent hub key — ServiceAuth or LICK only (JWT still accepted for
     // operator-driven service calls via MachineOrUser where appropriate).
@@ -2817,6 +2834,11 @@ builder.Services.AddAuthentication()
         _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
+        _ => { })
+    // Portal-session scheme (service-auth contract class H): validates the
+    // signed session token BondPortalController/authenticate issues.
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
+        KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
         _ => { });
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -3718,6 +3740,34 @@ app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
+    // Webhook signature contract: shared-secret timestamped HMAC
+    // (X-Webhook-Signature / X-Webhook-Timestamp over the raw body), enforced
+    // whenever OPEN_BANKING_WEBHOOK_SECRET / OpenBanking:WebhookSecret /
+    // Key Vault OPEN-BANKING-WEBHOOK-SECRET is provisioned.
+    var cfg = context.RequestServices.GetRequiredService<IConfiguration>();
+    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
+        .CreateLogger("OpenBankingSettlementWebhook");
+    var secret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+        "OPEN_BANKING_WEBHOOK_SECRET", "OpenBanking:WebhookSecret",
+        "OPEN-BANKING-WEBHOOK-SECRET", cfg, logger, context.RequestAborted);
+    var (outcome, _) = await KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyAsync(
+        context.Request, secret, ct: context.RequestAborted);
+    switch (outcome)
+    {
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
+            // TODO(owner): provision OPEN_BANKING_WEBHOOK_SECRET / Key Vault
+            // OPEN-BANKING-WEBHOOK-SECRET to fail closed on unsigned calls.
+            logger.LogWarning(
+                "Open-banking settlement webhook accepted WITHOUT signature verification: no secret configured");
+            break;
+        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.Valid:
+            break;
+        default:
+            context.Response.StatusCode = 401;
+            await context.Response.WriteAsync($"Webhook signature validation failed: {outcome}");
+            return;
+    }
+    context.Response.StatusCode = 200;
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
@@ -3726,22 +3776,23 @@ app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext contex
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Missing Stripe signature");
         return;
     }
     using var reader = new StreamReader(context.Request.Body);
     var payload = await reader.ReadToEndAsync();
+    // Fail closed: unsigned/invalidly-signed calls never reach processing.
     if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
     {
-        context.Response.StatusCode = 400;
+        context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Invalid signature");
         return;
     }
     try
     {
         var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
-            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
+            await stripeWebhookService.ResolveWebhookSecretAsync());
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");
