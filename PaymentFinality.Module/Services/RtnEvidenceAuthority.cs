@@ -139,10 +139,12 @@ namespace PaymentFinality.Module.Services
             if (string.IsNullOrWhiteSpace(input.KoreId) && string.IsNullOrWhiteSpace(input.InstructionId)
                 && string.IsNullOrWhiteSpace(input.TransferId))
                 return "no KoreId, InstructionId or TransferId to key the tracking row";
-            if (!input.Amount.HasValue || input.Amount.Value <= 0m)
-                return "evidence carries no positive amount — tracking row is never minted with a defaulted amount";
-            if (string.IsNullOrWhiteSpace(input.Currency) || input.Currency.Trim().Length != 3)
-                return "evidence carries no ISO 4217 currency — tracking row is never minted with a defaulted currency";
+            var amount = input.InstructionAmount ?? input.Amount;
+            var currency = input.InstructionCurrency ?? input.Currency;
+            if (!amount.HasValue || amount.Value <= 0m)
+                return "no positive instruction or evidence amount — tracking row is never minted with a defaulted amount";
+            if (string.IsNullOrWhiteSpace(currency) || currency.Trim().Length != 3)
+                return "no ISO 4217 instruction or evidence currency — tracking row is never minted with a defaulted currency";
             return null;
         }
 
