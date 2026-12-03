@@ -496,11 +496,23 @@ GAPS: list[dict] = [
         "families": ["F70", "F72", "F100"],
         "severity": "P0",
         "state": "OPEN",
-        "claim": "The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for "
-                 "JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). "
-                 "SENTINEL_BEARER itself was rotated; the siblings were not.",
+        "claim": "Re-verified live 2026-12-03 (hash comparison, values never printed): the leaked 64-char ops "
+                 "token (sha256 prefix f7b1286f5a16) is STILL LIVE in 10 locations — all four keys of "
+                 "pnr-ops-auth in korenet-copilot, plus PnrEmergencyPayroll__ApiBearer/CRM_API_KEY/"
+                 "SENTINEL_BEARER in default and korenet pnr-ops-auth, and korenet/koreconfigsa "
+                 "SENTINEL-BEARER. The recorded claim that SENTINEL_BEARER 'was rotated' is not borne out — "
+                 "what rotated was the differently-named sentinel-bearer-token keys in korenet-secrets. "
+                 "korenet-copilot/pnr-ops-auth/JWT_BEARER is still the opaque leaked token, NOT a JWT "
+                 "(default/ and korenet/ copies ARE valid HS256 JWTs iss=korenet.cloud aud=api.korenet.cloud). "
+                 "No existing rotation runbook covers pnr-ops-auth — RB-KRN-JWT-SECRET-ROTATION-001 and "
+                 "RB-KRN-FLEET-SECRET-ROTATION-002 keyPlans exclude these keys; no execution evidence exists.",
         "evidence": [
             "Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)",
+            "Live re-verification 2026-12-03: sha256-prefix matrix across pnr-ops-auth (x3 ns), "
+            "koreconfigsa, jwt-bearer-token, korenet-secrets copies — f7b1286f5a16 in 10 locations",
+            "Consumers: KoreOps.PNR.Module PnrEmergencyPayrollPaymentRailExecutor.cs:70-74, "
+            "PnrEmergencyPayrollCrmClient.cs:40-41, Security/PnrSentinelAuthAttribute.cs:19-23; 22 deployments "
+            "consume pnr-ops-auth across default/korenet/korenet-copilot",
             "_run_sovereign_stack.py — source literal scrubbed; value remains in git history",
         ],
         "impact": "The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name "
@@ -513,8 +525,10 @@ GAPS: list[dict] = [
         "risk": "korenet-copilot/pnr-ops-auth[JWT_BEARER] must become a valid PNR JWT, not another opaque token, "
                 "or the executor bootstrap rollout stays 401.",
         "validation": [
-            "No two logical secrets share a value (hash comparison, values never printed)",
-            "Old token rejected on the PNR endpoint",
+            "No two logical secrets share a value (hash comparison, values never printed) — currently FAILS: "
+            "f7b1286f5a16 shared across 10 live locations",
+            "Old token rejected on the PNR endpoint — unverified (read-only scope)",
+            "pnr-ops-auth covered by a rotation runbook keyPlan — currently FAILS: no runbook includes it",
         ],
         "owner": "OPERATOR",
     },
