@@ -236,6 +236,9 @@ GAPS: list[dict] = [
             "call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)",
             "Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. "
             "restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency",
+            "2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments "
+            "(2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone "
+            "but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.",
         ],
         "impact": "Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. "
                   "The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.",
@@ -421,6 +424,10 @@ GAPS: list[dict] = [
             "Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)",
             "korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back",
             "korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money",
+            "2026-12-03 deployment: POST /api/universal/ledger/post is live behind authorization and the Service Bus "
+            "core-ledger-entries topic plus universal-settlement-oracle subscription now exist. This establishes a candidate "
+            "canonical write/fanout path, but convergence is not proven: no owner-approved financial write was executed and the "
+            "legacy divergent stores remain populated.",
         ],
         "impact": "No store can answer 'what is the state of this payment'. Forty percent of payment records are "
                   "orphaned in a single store.",
@@ -1092,6 +1099,11 @@ GAPS: list[dict] = [
             "run the harness once with the real LICK key; until then arming fails closed (intended). "
             "Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py "
             "gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
+            "2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence "
+            "validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and "
+            "reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the "
+            "standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout "
+            "before live closure can be claimed.",
         ],
         "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible "
                   "risk is downstream real payments once corridors open.",
@@ -1160,6 +1172,10 @@ GAPS: list[dict] = [
             "22 new tests green.",
             "Residual: 4 planes unverifiable externally need credentialed in-mesh probe (existing governed "
             "incluster-readiness-job path); PNR preflight needs pnr-ops-auth token (owner).",
+            "2026-12-03 credentialed read-only probe: https://pnr.korenet.cloud/health returned 200 with "
+            "KoreOps.PNR.StandaloneHost; /api/v1/pnr/go-live/status returned state=Armed, killSwitchArmed=false, "
+            "crmAnchored=true and oracleProofAttached=true. This confirms the corrected PNR registry target is real and reachable; "
+            "it does not close G-P1-005 because the standalone PNR image still predates the measured-shadow-evidence validator.",
         ],
         "impact": "The readiness verdict is the primary human decision input for go-live. Drift in either "
                   "direction corrupts that input.",

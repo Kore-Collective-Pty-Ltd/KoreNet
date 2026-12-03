@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -27,7 +27,7 @@ So the honest reading is not "the system is at DISCOVERY". It is: **a real, subs
 platform contains 18 families that have not cleared FOUNDATION, and the
 system can only be as strong as those.**
 
-**OMEGA FINAL is not achievable today.** 19 P0 and 16 P1 gaps are open.
+**OMEGA FINAL is not achievable today.** 19 P0 and 14 P1 gaps are open.
 By the stated acceptance criteria a single unresolved P0 is disqualifying.
 
 The most important finding is not any individual defect. It is that **the estate's reporting
@@ -70,8 +70,8 @@ This is a large, real system. It is not a shell.
 | Packaging (chart / manifest directories) | 12 |
 | Build manifest but no source (UNKNOWN) | 6 |
 | Families with no owning component | 15 of 100 |
-| Open gaps | 45 (P0 19, P1 16, P2 8, P3 1, P4 1) |
-| Closed gaps retained for audit | 8 |
+| Open gaps | 43 (P0 19, P1 14, P2 8, P3 1, P4 1) |
+| Closed gaps retained for audit | 10 |
 
 No family is absent. The ['F16', 'F17', 'F22', 'F29', 'F30', 'F40', 'F43', 'F45', 'F49', 'F53', 'F54', 'F68', 'F73', 'F75', 'F97'] families with no owning component all have
 source-code references — UETR alone appears in 4,047 source files. They are **un-owned, not
@@ -86,7 +86,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F02 KORENET | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 4 | 2 | 0 | PARTIAL (waves 0-4) | G-P0-003, G-P1-003 | G-P0-001 | BLOCKED |
 | F03 KORECHAIN | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F04 KOREID | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F05 KOREVAULT | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 1 | 0 | 0 | YES | G-P0-007, G-P0-009 | G-P0-008 | BLOCKED |
+| F05 KOREVAULT | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 0 | 0 | YES | G-P0-007 | G-P0-008 | BLOCKED |
 | F06 KOREROUTER | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F07 KOREORACLE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 1 | 0 | YES | - | G-P2-009 | STRUCTURAL WORK ONLY |
 | F08 KOREPULSE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -141,11 +141,11 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F57 UETR | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | STRUCTURAL WORK ONLY |
 | F58 UV VERIFICATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
 | F59 BANK INTEGRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 4 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-001 | BLOCKED |
-| F60 PAYMENT RAILS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 1 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
+| F60 PAYMENT RAILS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-004 | BLOCKED |
 | F61 ISO 20022 | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F62 SWIFT CONNECTIVITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F63 CLEARING | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F64 SETTLEMENT | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 3 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
+| F64 SETTLEMENT | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 2 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F65 RECONCILIATION | 2 CORE | 14 OMEGA FINAL | 12 | 4 | 2 | 0 | 0 | PARTIAL (waves 2-6) | G-P0-007, G-P0-009 | G-P0-005 | BLOCKED |
 | F66 RESERVE MANAGEMENT | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 0 | 0 | YES | G-P0-007 | G-P0-006 | BLOCKED |
 | F67 COLLATERAL | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -157,7 +157,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F73 HSM | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 1 | 1 | 0 | PARTIAL (waves 1-3) | G-P0-009, G-P0-011 | G-P0-011 | UNOWNED — capability embedded elsewhere |
 | F74 POST-QUANTUM SECURITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F75 ZERO TRUST | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 1-3) | G-P0-009 | G-P0-011 | UNOWNED — capability embedded elsewhere |
-| F76 OBSERVABILITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 2 | 1 | 0 | PARTIAL (waves 0-6) | G-P1-003, G-P1-006, G-P1-011 | G-P0-003 | BLOCKED |
+| F76 OBSERVABILITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 1 | 1 | 0 | PARTIAL (waves 0-6) | G-P1-003, G-P1-011 | G-P0-003 | BLOCKED |
 | F77 SRE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 1 | 1 | 0 | PARTIAL (waves 0-6) | G-P1-011 | G-P0-003 | BLOCKED |
 | F78 DISASTER RECOVERY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-014 | IN PROGRESS |
 | F79 AI GOVERNANCE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 0 | 1 | 0 | YES | G-P0-021 | G-P0-021 | BLOCKED |
@@ -181,7 +181,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F97 LICENSING / AUTHORITY REGISTRY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-009 | G-P0-018 | UNOWNED — capability embedded elsewhere |
 | F98 RISK MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-020 | BLOCKED |
 | F99 AML / CFT / SANCTIONS | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 0 | 0 | YES | - | G-P0-018 | BLOCKED |
-| F100 PROGRAMME GOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 5 | 1 | 1 | PARTIAL (waves 1-6) | G-P0-003, G-P0-017, G-P0-021, G-P1-006 | G-P0-013 | BLOCKED |
+| F100 PROGRAMME GOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 4 | 1 | 1 | PARTIAL (waves 1-6) | G-P0-003, G-P0-017, G-P0-021 | G-P0-013 | BLOCKED |
 
 ## TOP 10 BLOCKERS
 
