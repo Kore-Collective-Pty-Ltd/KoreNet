@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -12,7 +12,7 @@ Every gap that blocks PRODUCTION or below, in full
 
 A P0 is an uncontrolled financial execution path, a broken authorization boundary, a data-corruption or double-spend risk, a missing reconciliation, a security bypass, an unrecoverable-data exposure, or production secrets in source. A single unresolved P0 prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, a major incomplete subsystem, or a missing audit trail.
 
-**Open: 19 P0, 16 P1.** 8 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
+**Open: 19 P0, 14 P1.** 10 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
 
 ## Summary
 
@@ -37,13 +37,11 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | PARTIAL | 0 | DEPRECATE | HUMAN |
 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
 | G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
-| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
 | G-P1-004 — Runbook registration does not imply an executable handler | **P1** | PARTIAL | 5 | REFACTOR | ENGINEERING |
-| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
+| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | PARTIAL | 5 | CREATE | HUMAN |
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
-| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | **P1** | PARTIAL | 3 | EXTEND | ENGINEERING |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | **P1** | PARTIAL | 4 | EXTEND | ENGINEERING |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | **P1** | OPEN | 3 | EXTEND | OPERATOR |
@@ -78,6 +76,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)
 - KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]
 - KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous
+- 2025-12-03 re-scan (ccf081fc7e): claim stale — only 8 class-level [AllowAnonymous] remained of 485 controller files; 5 remediated to Bearer/AgentApiKey (+VectorZulu tenant scheme); 3 retained as intentional self-authenticating webhooks (Linear HMAC, KoreBridge bearer, BounceBack LICK). Key mechanism: ZeroTrustMiddleware skips ALL validation on IAllowAnonymous endpoints. ANONYMOUS-ENDPOINT-POSTURE.md committed (validation item 2).
+- Residual: no CI test yet asserting zero class-level AllowAnonymous outside allow-list (validation item 1); live 401 probes pending next korenet-api deploy; MtlsUniversalController still a fabrication stub needing real mTLS or deletion; OmegaVisibility vs Visibility are duplicate controllers on identical route.
 
 **Impact.** An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an uncontrolled financial execution path. The same shape already produced a chained anonymous-auth -> anonymous-payment defect on the Investec controller.
 
@@ -137,7 +137,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo-tracked manifests still carry spoof payloads (ratcheted, owner-gated removal).
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.
 
 **Evidence.**
 
@@ -146,6 +146,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
 - Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
 - Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
+- Repo remediation 2026-12-03: deploy/staging/prod-deploy.yaml (applied to akskoreneetstage via deploy/staging/overlays/) — 53 spoof responder sites rewritten to inline honest-503 fail-closed responders (python3||perl||nc chain, service-named not_implemented body); scanner findings for the file 154→0. Residual 11 spoof findings are historical records (prod-ns-korenet.yaml export, rendered/ snapshots, ops backup, _stub_deploy_patch.json) or the honest-503 koredex regional-spine manifest.
 
 **Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
 
@@ -216,6 +217,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)
 - KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
 - Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
+- 2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments (2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -352,6 +354,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
 - korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
 - korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
+- 2026-12-03 deployment: POST /api/universal/ledger/post is live behind authorization and the Service Bus core-ledger-entries topic plus universal-settlement-oracle subscription now exist. This establishes a candidate canonical write/fanout path, but convergence is not proven: no owner-approved financial write was executed and the legacy divergent stores remain populated.
 
 **Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
 
@@ -703,38 +706,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 ## P1 — HIGH
 
-### G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers
-
-| | |
-|---|---|
-| Severity | **P1** |
-| State | PARTIAL |
-| Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
-| Brownfield mode | INTEGRATE |
-| Wave | 2 |
-| Blocked by | G-P0-009 |
-| Tier cap while open | TIER 4 PRODUCTION |
-| Complexity | MEDIUM |
-| Closable by | ENGINEERING |
-
-**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.
-
-**Evidence.**
-
-- `KoreNet.API/Services/TreasuryReservationService.cs`
-- KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
-- Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
-
-**Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
-
-**Remediation risk.** DefaultTtl is 15 minutes; a bank ack can take days. Using the default on a payment reservation would release funds while the payment is in flight. Pass an explicit long TTL.
-
-**Done when.**
-
-- Dispatch path fails closed on InsufficientFunds / ReservationConflict
-- Commit on pacs.002 ACCC, Release on RJCT
-- Reserved balance non-zero for in-flight payments
-
 ### G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable
 
 | | |
@@ -820,6 +791,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 - Tools/runbook-executor/src/index.ts (verified present 2026-09-05)
 - Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'
+- 2025-12-03 audit (fd035a083a): 446 registered IDs, 0 without reachable dispatch branch, 0 registry drift; 189 spec YAMLs correctly doc-only; 9 inert intentional. Found and fixed 4 executable runbooks whose handlers were missing from runtime-payload-manifest.txt (CSOB MULTICASH, GAB CYRUS USD/ZAR, UNIFIED-ORCH-LIVE-ENABLE) — registrations were truthful, image payload was not. New Scripts/check_runbook_dispatch_coverage.py wired into runbook-executor-ci.yml satisfies validation item 1 (handler present in repo AND image).
+- Residual: registry is still a hand-maintained array in index.ts — spec-dir-derived registry (validation item 2) unimplemented.
 
 **Impact.** An operator can burn a full signed-envelope plus PNR plus confirmation-phrase cycle on a runbook that cannot run. It fails closed, but the control surface is misleading.
 
@@ -835,7 +808,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F20 SENTINEL |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -844,13 +817,16 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | HUMAN |
 
-**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.
+**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1. REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured evidence; override path quorum-gated; fails closed until first real artifact is minted.
 
 **Evidence.**
 
 - Recorded finding: master-sovereign-armed-gate-boundary
 - KoreOps.PNR.Module (verified present 2026-09-05)
 - docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
+- f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.
+- Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must run the harness once with the real LICK key; until then arming fails closed (intended). Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.
+- 2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed.
 
 **Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
 
@@ -892,37 +868,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Host ownership uniqueness enforced by an admission check or CI validation
 - Readiness tooling refuses to score a host that has no defining ingress
 
-### G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs
-
-| | |
-|---|---|
-| Severity | **P1** |
-| State | PARTIAL |
-| Families | F100 PROGRAMME GOVERNANCE, F76 OBSERVABILITY |
-| Brownfield mode | REPAIR |
-| Wave | 4 |
-| Blocked by | G-P1-006 |
-| Tier cap while open | TIER 5 SOVEREIGN |
-| Complexity | MEDIUM |
-| Closable by | ENGINEERING |
-
-**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).
-
-**Evidence.**
-
-- docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)
-- KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)
-- Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain
-
-**Impact.** The readiness verdict is the primary human decision input for go-live. Drift in either direction corrupts that input.
-
-**Remediation risk.** Fixing a registry entry to make a probe green is only legitimate when the host genuinely serves the contract; never weaken mTLS or accept a wildcard answer to pass a probe.
-
-**Done when.**
-
-- Registry entries validated against live ingress definitions in CI
-- Probe distinguishes 'reachable and correct' from 'reachable via wildcard'
-
 ### G-P1-008 — Genesis chain cannot run end to end and has produced zero runs
 
 | | |
@@ -944,6 +889,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)
 - GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required
 - readiness_core.readiness_runs = 230,996 by contrast
+- 2026-12-03: zero-runs root cause isolated — code path is sound; nothing invokes POST /api/genesis/finalization/execute (manual-only trigger on the ledger-truth host) and no DbMigratorHostedService<GenesisDbContext> is registered (schema must be pre-applied). Shadow proof added: KoreNet.GenesisFinalization.Tests runs the real orchestrator + all 18 executors + report generator in-memory — 4/4 pass, including fail-closed S13->S14-S18 Skipped semantics. First-live-run runbook: docs/runbooks/genesis-finalization-first-run.md
 
 **Impact.** The finalisation chain is materially repaired but unexercised. 70 of 71 orchestrators still count GodMode bypasses as completed phases.
 
@@ -1295,6 +1241,74 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 - Every referenced governance record resolvable from a clean clone — verified, 0 unresolvable
 - Agent fails closed and reports when governance cannot be resolved — per-skill governance marker verified by agent_skills_foundry catalog (OMP-W008)
+
+### G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | CLOSED |
+| Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
+| Brownfield mode | INTEGRATE |
+| Wave | 2 |
+| Blocked by | G-P0-009 |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths. RESOLVED 2025-12-03 (commit b1bd1f0fff): all four direct ISO 20022 dispatch paths now reserve.
+
+**Evidence.**
+
+- `KoreNet.API/Services/TreasuryReservationService.cs`
+- KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
+- Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
+- b1bd1f0fff: FNB/StandardBank/Capitec orchestration services already wired (prior waves, verified); AbnAmroApiService.InitiateAsync now calls ReserveAsync before any network I/O, releases on failure, resolves commit/release on polled bank status (ACCC/SETTLED->commit, RJCT/DECLIN->release, ambiguous->stays reserved). Fail-closed via AbnAmroApi:RequireReservation (default true), 72h TTL parity. 20/20 AbnAmro + 78/78 Iso20022 tests green.
+- Residual: paymentId->reservationId mapping is in-memory (pod restart loses it; reservation stays RESERVED until TTL sweep — funds held not lost); reserved amount comes from request field not pain.001 XML (future hardening: cross-check).
+
+**Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
+
+**Remediation risk.** DefaultTtl is 15 minutes; a bank ack can take days. Using the default on a payment reservation would release funds while the payment is in flight. Pass an explicit long TTL.
+
+**Done when.**
+
+- Dispatch path fails closed on InsufficientFunds / ReservationConflict
+- Commit on pacs.002 ACCC, Release on RJCT
+- Reserved balance non-zero for in-flight payments
+
+### G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | CLOSED |
+| Families | F100 PROGRAMME GOVERNANCE, F76 OBSERVABILITY |
+| Brownfield mode | REPAIR |
+| Wave | 4 |
+| Blocked by | G-P1-006 |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500). RESOLVED 2025-12-03 (b3a3cd7c94): drifted entries corrected against live ingress reality.
+
+**Evidence.**
+
+- docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)
+- KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)
+- Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain
+- b3a3cd7c94: 27->26 planes; kors-pnr URL fixed, msteams-gateway repointed to real health host, korenet-api-fleet -> UNVERIFIED_AUTH, 3 mcp planes -> UNVERIFIED_MTLS, event-hub duplicate removed. Live result: 22/26 healthy, 4 honestly UNVERIFIED, 0 unexplained REDs, 0 WRONG_BACKEND. golive_readiness_check.py classifies WRONG_BACKEND/UNVERIFIED_*; new Scripts/validate_golive_registry.py wired into cluster-drift-check CI validates every registry URL against live ingress objects with 45d staleness TTL (0 findings vs 831 ingresses). 22 new tests green.
+- Residual: 4 planes unverifiable externally need credentialed in-mesh probe (existing governed incluster-readiness-job path); PNR preflight needs pnr-ops-auth token (owner).
+- 2026-12-03 credentialed read-only probe: https://pnr.korenet.cloud/health returned 200 with KoreOps.PNR.StandaloneHost; /api/v1/pnr/go-live/status returned state=Armed, killSwitchArmed=false, crmAnchored=true and oracleProofAttached=true. This confirms the corrected PNR registry target is real and reachable; it does not close G-P1-005 because the standalone PNR image still predates the measured-shadow-evidence validator.
+
+**Impact.** The readiness verdict is the primary human decision input for go-live. Drift in either direction corrupts that input.
+
+**Remediation risk.** Fixing a registry entry to make a probe green is only legitimate when the host genuinely serves the contract; never weaken mTLS or accept a wildcard answer to pass a probe.
+
+**Done when.**
+
+- Registry entries validated against live ingress definitions in CI
+- Probe distinguishes 'reachable and correct' from 'reachable via wildcard'
 
 ### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
 
