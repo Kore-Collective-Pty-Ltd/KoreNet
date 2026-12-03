@@ -40,9 +40,9 @@ institution-authenticated credit evidence exists today.
 | ID | Decision required | Owner |
 |---|---|---|
 | DR-RTN-A | ~~Implement an institutional authenticator at the RTN boundary.~~ **Implemented (2026-12-02, follow-up):** RTN corridor message signatures — see "Corridor signature" below. Remaining: issue corridor certs, configure the CA PEM, and update corridor producers to sign. | Platform engineering |
-| DR-RTN-B | `SettlementCallbacksController.RtnEvidence` still sets `TransferStatus.Completed` and confirms escrow credit on unauthenticated `CREDIT_EVIDENCE`. Gate on attestation once DR-RTN-A exists. | Owner |
-| DR-RTN-C | Commit `14fac7aa92` (SQL connect-timeout PR) deleted the RTN ledger-posting lifecycle (settlement / reversal legs, posting acceptance); 5 `SettlementCallbacksRtnTests` fail on `main`. Restoring it would post settlement legs on unauthenticated credit — decide restore-behind-attestation vs. retire tests. | Owner |
-| SEC-PF-01 | `PaymentFinalityController` POST transitions (`nostro-confirmed` … `economically-final`) have no `[Authorize]` policy; any principal that passes ZeroTrust (incl. agent API keys) may call them. Needs a dedicated policy + maker-checker. RBAC change — owner-gated. | Owner |
+| DR-RTN-B | ~~Unauthenticated `CREDIT_EVIDENCE` completes the transfer and confirms escrow.~~ **Implemented (2026-12-02, owner "continue and remediation"):** terminal outcomes require a verified corridor signature whose BIC equals the evidence `BankCode ?? BankId` (mismatch → `401 ISSUER_ATTESTATION_MISMATCH`). Unattested credit/rejection → `202`, `held = UNATTESTED_TERMINAL_EVIDENCE`, recorded + projected, no status change, no escrow, no ledger legs, no QGM bank-truth feed. Unattested early ACK never releases escrow. | Platform engineering |
+| DR-RTN-C | ~~`14fac7aa92` deleted the RTN ledger-posting lifecycle.~~ **Restored behind attestation:** settlement legs (credit) and reversal legs (rejection) post only on attested evidence; posting acceptance (status-only) restored unconditionally; `MovementStatus = "DISPATCHED"` restored on RTN transfer registration. | Platform engineering |
+| SEC-PF-01 | ~~`PaymentFinalityController` POST transitions have no `[Authorize]` policy.~~ **PR #8918:** `PaymentFinalityTransition` policy on all 13 state-changing actions. Maker-checker remains a follow-up. | Owner (review/merge) |
 | GW-01 | `Tools/mcp-sovereign-gateway-server/src/finalityRead.ts` never existed in this repository; transaction-scoped finality diagnostics (§28) remain unimplemented. | Engineering (next slice) |
 
 ## Corridor signature (DR-RTN-A follow-up)
@@ -77,4 +77,6 @@ producers to sign with `RtnCorridorSignature.Sign`. Hardening: restrict `*.rtn-c
 `dotnet test KoreNet.API.Tests --filter RtnEvidenceAuthorityTests` — 9/9 pass.
 `RtnCorridorSignatureTests` + controller signature tests — pass (forged signature refused before
 mutation; valid signature attests credit with evidence-only economics).
-`SettlementCallbacksRtnTests` — 5 pre-existing failures (DR-RTN-C), unchanged by this work.
+`SettlementCallbacksRtnTests` + `RtnCorridorSignatureTests` + `RtnEvidenceAuthorityTests` — 51/51
+pass after DR-RTN-B/C (includes unattested credit held, unattested rejection held, unattested early
+ACK not released, cross-bank signature refused).
