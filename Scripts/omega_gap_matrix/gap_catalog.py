@@ -285,15 +285,22 @@ GAPS: list[dict] = [
         "title": "The bank-statement store exists and is well modelled, but no bank channel has ever fed it",
         "families": ["F65", "F59", "F91"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "The previously recorded claim - that no statement table exists - searched for BankStatements, "
-                 "BankTransactions, StatementLines and bank_statements and missed the tables that are there. "
-                 "settlement.inward_statements and settlement.inward_statement_entries exist across the 41-schema "
-                 "estate and are properly modelled: statement_reference, sequence_number, opening and closing "
-                 "balance with dates, raw_payload_hash and evidence_ref for provenance, and per-entry value_date "
-                 "vs entry_date, credit_debit, is_reversal, account_servicer_reference and uetr. Both hold ZERO "
-                 "rows. The conclusion therefore stands - every is_reconciled flag in the estate is self-asserted, "
-                 "including all 408 nostro rows - but the missing work is a bank feed, not a schema.",
+        "state": "PARTIAL",
+        "claim": "Bridge built 2026-12-03 (commit 5bce21c79a), not yet deployed: producers now emit a "
+                 "full-fidelity BankStatementIngest message per statement (source_sha256 over raw received "
+                 "bytes, period dates, booking_date/end_to_end_id/bank_reference/remittance per entry — "
+                 "fields the old events lacked), and KoreNet.Ops.Workers hosts BankStatementBridgeWorker "
+                 "consuming banking-rail-events -> IngestBankStatementRequest -> korenet-azuresql-host:8081 "
+                 "with RecordCollectionAttempt + dead-letter/abandon discipline. The store itself was "
+                 "already idempotent on (BankBic, StatementId). Remaining: deploy (puller CronJob image "
+                 "rebuild, Ops.Workers rollout, SB subscription korenet-ops-bank-statement-bridge), then a "
+                 "real bank channel must actually deliver a statement — KSSCP 46 bindings and bank-side "
+                 "SFTP/EBICS credentials remain owner-gated, so first rows still require bank material. "
+                 "Original finding: the previously recorded claim - that no statement table exists - missed "
+                 "settlement.inward_statements and settlement.inward_statement_entries (41-schema estate, "
+                 "properly modelled with raw_payload_hash/evidence_ref provenance) — both hold ZERO rows; "
+                 "inward-confirmation-ingestor does write them (traffic issue, not missing producer). Every "
+                 "is_reconciled flag in the estate therefore remains self-asserted.",
         "evidence": [
             "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
             "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no "
