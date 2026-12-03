@@ -1,8 +1,8 @@
 # Implementation prompts
 
-_Generated 2026-12-03T08:41:54Z._
+_Generated 2026-12-03T10:46:51Z._
 
-One repository-specific implementation prompt per open P0, P1 and P2 gap (43 prompts). Each is scoped to this codebase — no generic instructions.
+One repository-specific implementation prompt per open P0, P1 and P2 gap (41 prompts). Each is scoped to this codebase — no generic instructions.
 
 | Gap | Severity | Wave | Closable by | Prompt |
 |---|---|---|---|---|
@@ -25,13 +25,11 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (43 pro
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | P0 | 0 | HUMAN | [G-P0-018.md](implementation-prompts/G-P0-018.md) |
 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | ENGINEERING | [G-P0-020.md](implementation-prompts/G-P0-020.md) |
 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | ENGINEERING | [G-P0-021.md](implementation-prompts/G-P0-021.md) |
-| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | P1 | 2 | ENGINEERING | [G-P1-001.md](implementation-prompts/G-P1-001.md) |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | OPERATOR | [G-P1-002.md](implementation-prompts/G-P1-002.md) |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | HUMAN | [G-P1-003.md](implementation-prompts/G-P1-003.md) |
 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | ENGINEERING | [G-P1-004.md](implementation-prompts/G-P1-004.md) |
 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | 5 | HUMAN | [G-P1-005.md](implementation-prompts/G-P1-005.md) |
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | 4 | ENGINEERING | [G-P1-006.md](implementation-prompts/G-P1-006.md) |
-| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | P1 | 4 | ENGINEERING | [G-P1-007.md](implementation-prompts/G-P1-007.md) |
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | 3 | ENGINEERING | [G-P1-008.md](implementation-prompts/G-P1-008.md) |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | ENGINEERING | [G-P1-009.md](implementation-prompts/G-P1-009.md) |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | OPERATOR | [G-P1-010.md](implementation-prompts/G-P1-010.md) |

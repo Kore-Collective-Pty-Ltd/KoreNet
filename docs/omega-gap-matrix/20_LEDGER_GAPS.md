@@ -2,7 +2,7 @@
 
 Hydration, merge, synchronisation and conflict handling
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -128,6 +128,7 @@ name.
 - KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)
 - KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
 - Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
+- 2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments (2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -264,6 +265,7 @@ name.
 - Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
 - korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
 - korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
+- 2026-12-03 deployment: POST /api/universal/ledger/post is live behind authorization and the Service Bus core-ledger-entries topic plus universal-settlement-oracle subscription now exist. This establishes a candidate canonical write/fanout path, but convergence is not proven: no owner-approved financial write was executed and the legacy divergent stores remain populated.
 
 **Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
 
@@ -296,6 +298,7 @@ name.
 - src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)
 - GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required
 - readiness_core.readiness_runs = 230,996 by contrast
+- 2026-12-03: zero-runs root cause isolated — code path is sound; nothing invokes POST /api/genesis/finalization/execute (manual-only trigger on the ledger-truth host) and no DbMigratorHostedService<GenesisDbContext> is registered (schema must be pre-applied). Shadow proof added: KoreNet.GenesisFinalization.Tests runs the real orchestrator + all 18 executors + report generator in-memory — 4/4 pass, including fail-closed S13->S14-S18 Skipped semantics. First-live-run runbook: docs/runbooks/genesis-finalization-first-run.md
 
 **Impact.** The finalisation chain is materially repaired but unexercised. 70 of 71 orchestrators still count GodMode bypasses as completed phases.
 

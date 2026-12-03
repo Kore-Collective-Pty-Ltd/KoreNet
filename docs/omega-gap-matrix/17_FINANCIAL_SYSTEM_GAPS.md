@@ -2,7 +2,7 @@
 
 Ledger integrity, settlement state, reserves, treasury and liquidity
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -69,7 +69,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | REUSE | EXTERNAL |
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | CLOSED | 0 | REPAIR | HUMAN |
-| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
+| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | CLOSED | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
@@ -203,6 +203,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)
 - KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
 - Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
+- 2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments (2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -339,6 +340,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)
 - korenet_infrastructure/reconciliation/payments_convergence.py — reporter only, no write-back
 - korenet_infrastructure/services/ledger_fabric.py — in-memory dict, float money
+- 2026-12-03 deployment: POST /api/universal/ledger/post is live behind authorization and the Service Bus core-ledger-entries topic plus universal-settlement-oracle subscription now exist. This establishes a candidate canonical write/fanout path, but convergence is not proven: no owner-approved financial write was executed and the legacy divergent stores remain populated.
 
 **Impact.** No store can answer 'what is the state of this payment'. Forty percent of payment records are orphaned in a single store.
 
@@ -420,7 +422,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P1** |
-| State | PARTIAL |
+| State | CLOSED |
 | Families | F05 KOREVAULT, F60 PAYMENT RAILS, F64 SETTLEMENT |
 | Brownfield mode | INTEGRATE |
 | Wave | 2 |
@@ -429,13 +431,15 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.
+**Claim.** TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on (IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths. RESOLVED 2025-12-03 (commit b1bd1f0fff): all four direct ISO 20022 dispatch paths now reserve.
 
 **Evidence.**
 
 - `KoreNet.API/Services/TreasuryReservationService.cs`
 - KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync
 - Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py
+- b1bd1f0fff: FNB/StandardBank/Capitec orchestration services already wired (prior waves, verified); AbnAmroApiService.InitiateAsync now calls ReserveAsync before any network I/O, releases on failure, resolves commit/release on polled bank status (ACCC/SETTLED->commit, RJCT/DECLIN->release, ambiguous->stays reserved). Fail-closed via AbnAmroApi:RequireReservation (default true), 72h TTL parity. 20/20 AbnAmro + 78/78 Iso20022 tests green.
+- Residual: paymentId->reservationId mapping is in-memory (pod restart loses it; reservation stays RESERVED until TTL sweep — funds held not lost); reserved amount comes from request field not pain.001 XML (future hardening: cross-check).
 
 **Impact.** A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed twice against the same balance.
 
