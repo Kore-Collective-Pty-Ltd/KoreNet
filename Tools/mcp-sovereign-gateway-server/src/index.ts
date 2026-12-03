@@ -1721,7 +1721,7 @@ function createMcpServer(): McpServer {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
-    'treasury.transaction_status',
+    'treasury.transaction_status', 'treasury.finality_status',
     'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
     { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
     async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
@@ -1729,6 +1729,33 @@ function createMcpServer(): McpServer {
       return tool('treasury.transaction_status', corrId, async () => {
         const result = await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(uetr)}`, null, corrId);
         return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer', result);
+      }, { uetr });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'treasury.finality_status',
+    'Look up canonical PaymentFinality status by UETR. Read-only; reports the KoreNet finality state machine and separately never claims bank-side beneficiary credit.',
+    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
+    async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('treasury.finality_status', corrId, async () => {
+        const result = await gatewayRequest(
+          'GET',
+          `/api/v1/finality/uetr/${encodeURIComponent(uetr.trim())}`,
+          null,
+          corrId
+        );
+        return toolResult(
+          corrId,
+          'INTERNAL_AUTHORITATIVE',
+          'payment-finality',
+          '/api/v1/finality/uetr/{uetr}',
+          'ALLOW_READ',
+          'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+          result
+        );
       }, { uetr });
     }
   );
@@ -2527,6 +2554,9 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
     case 'treasury.transaction_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer',
         await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(String(args.uetr ?? ''))}`, null, corrId));
+    case 'treasury.finality_status':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'payment-finality', '/api/v1/finality/uetr/{uetr}', 'ALLOW_READ', 'canonical KoreNet PaymentFinality state; external bank evidence remains separately classified',
+        await gatewayRequest('GET', `/api/v1/finality/uetr/${encodeURIComponent(String(args.uetr ?? '').trim())}`, null, corrId));
     case 'governance.pnr_status':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway',
         await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId));
@@ -2935,6 +2965,7 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'memory.shared': { desc: 'Unified knowledge read across the shared memory plane (VectorMesh + Benjii mesh + shared-memory entries), per-source evidence', props: { query: { type: 'string' }, limit: { type: 'integer' }, namespace: { type: 'string' } } },
   'teams.notify': { desc: 'STATE-CHANGING — post a message to the fleet Teams channel via the real webhook relay. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, channel: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'treasury.transaction_status': { desc: 'Look up a payment/settlement transaction by UETR in the fabric store', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
+  'treasury.finality_status': { desc: 'Look up canonical KoreNet PaymentFinality state by UETR; external bank evidence is classified separately', props: { uetr: { type: 'string', description: 'End-to-end transaction reference UUID' } }, required: ['uetr'] },
   'governance.pnr_status': { desc: 'PNR (payments-and-release) go-live readiness/governance status', props: {} },
   'benjii.identify': { desc: 'Canonical identity record for Benjii Prime — the AUTHORIZED_DELEGATE (NOT the original Global General Benjii)', props: {} },
   'benjii.status': { desc: 'Live status of Benjii Prime: health, autonomy policy, mesh stats', props: {} },
