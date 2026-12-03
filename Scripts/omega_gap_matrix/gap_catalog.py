@@ -72,14 +72,27 @@ GAPS: list[dict] = [
         "title": "Production JWT signing secret carried as plaintext env on live workloads",
         "families": ["F11", "F70", "F72"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "A single JWT signing literal is exposed as a plaintext env value on 15 workloads and duplicated "
-                 "across 36 Secret keys in 10+ namespaces. Reading a pod spec is sufficient to mint valid tokens "
-                 "for the production API.",
+        "state": "PARTIAL",
+        "claim": "Live pod-spec exposure eliminated 2026-12-02: full-cluster sweep of deployments/statefulsets/"
+                 "daemonsets found zero plaintext JWT/signing-secret env literals; the only two residual "
+                 "literals (Sentinel__LickMasterSecret on sync-fleet-manifests initContainers of "
+                 "default/korenet-korenet-api + default/korenet-fastapi — dead env on a file-shuffle init, "
+                 "never consumed) were removed and both deployments rolled out clean. The documented "
+                 "default/korenet-api KORENET_JWT_SECRET drift is already gone (all secret envs now "
+                 "valueFrom). Remaining: credential ROTATION never executed — RB-KRN-JWT-SECRET-ROTATION-001 "
+                 "and RB-KRN-FLEET-SECRET-ROTATION-002 exist as gated runbooks with no evidence dir; "
+                 "previously-exposed values remain valid until rotation runs. 36 duplicated Secret keys "
+                 "across namespaces also unconsolidated.",
         "evidence": [
             "Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)",
-            "default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs",
+            "Live sweep 2026-12-02 (kubectl get deploy/sts/ds -A -o json, env literal scan): 0 credential "
+            "literals cluster-wide after initContainer rebind",
             "korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var",
+            "config/runbooks/RB-KRN-JWT-SECRET-ROTATION-001.yaml + RB-KRN-FLEET-SECRET-ROTATION-002.yaml — "
+            "gated rotation runbooks, unexecuted (no deployments/sovereign_evidence/fleet_secret_rotation/)",
+            "Repo-side residual: prod-deploy.yaml/prod-statefulset.yaml checked-in exports still contain "
+            "real AUTH_SESSION_SECRET literals (stale exports — no longer live); dev-compose files carry "
+            "insecure defaults; drift-baseline security.txt ratchets all of them",
         ],
         "impact": "Authentication bypass for the production API. Secret-store indirection provides no protection "
                   "while the same value is in the pod spec.",
@@ -137,27 +150,33 @@ GAPS: list[dict] = [
         "title": "jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days",
         "families": ["F59", "F60", "F64", "F92"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "The originally recorded defect — a fake responder returning 200 {\"status\":\"ok\"} on every path "
-                 "while discarding the body — is no longer present. default/kore-jpm-callback-unifier runs the real "
-                 "ASP.NET Core service (image jwt-failclosed-20260731-1551, 3/3 ready) behind a zero-trust ingress "
-                 "auth-url, and every unauthenticated path now returns 401 from nginx. Two defects remain. First, the "
-                 "service defines no HTTP POST route at all: Program.cs calls MapControllers() but the project has no "
-                 "controllers and no MapPost, so the only HTTP surface is MapGet(\"/\"), /health and Swagger. An "
-                 "authenticated POST to /api/v1/callback reaches a 404, not a handler; inbound callbacks are accepted "
-                 "only over gRPC. Second, CallbackUnifierService.SaveCallbackAsync writes to Redis with "
-                 "TimeSpan.FromDays(30) and to no durable store, so a counterparty bank's record of a payment or "
-                 "settlement is deleted by design 30 days after receipt.",
+        "state": "PARTIAL",
+        "claim": "Wired 2026-12-02 (repo; not yet deployed): MapCallbackIngress() is now called in Program.cs "
+                 "(POST /api/v1/callbacks, POST /api/v1/callback, GET /api/v1/callbacks/{correlationId}) with "
+                 "HmacCallbackSignatureVerifier DI from Callbacks:SigningSecret/CALLBACK_SIGNING_SECRET — "
+                 "absent secret fails closed 503, present-but-short rejected at ctor. ICallbackArchive "
+                 "(SqlCallbackArchive, durable dbo.jpm_callback_archive on Azure SQL, no TTL) is registered and "
+                 "InitializeAsync runs at startup; CallbackUnifierService.ProcessCallbackAsync now archives "
+                 "every non-HTTP-ingress callback before processing (archive-before-ack, archive failure "
+                 "propagates fail-closed; HTTP path skips via archiveCallbackId marker — no double-archive). "
+                 "Both helm charts' ingresses corrected grpcPort/GRPC → httpPort/HTTP; umbrella values.yaml "
+                 "adds optional Callbacks__SigningSecret secretKeyRef (jpm-callback-secrets/"
+                 "CALLBACK_SIGNING_SECRET). 9/9 JPMHandlers.Tests pass incl. 5 new ingress tests "
+                 "(signed→202+archive, unsigned→401 dead-letter, unconfigured→503, GET 200/404). Remaining: "
+                 "image build+deploy, secret provisioning, live ingress dedupe, and the JPMorgan wire "
+                 "contract is still unconfirmed (endpoints deliberately schema-agnostic; RequireAuthorization "
+                 "means JPM must present a korenet-fleet JWT AND X-Signature HMAC).",
         "evidence": [
-            "KoreNet.JPM.Totality/kore-jpm-callback-unifier — no Controllers directory; no MapPost or HttpPost anywhere in the project",
-            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 — StringSetAsync with a 30-day TTL is the only persistence",
-            "Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401",
-            "Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly",
-            "KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml — the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier/Program.cs — MapCallbackIngress() + ICallbackSignatureVerifier + ICallbackArchive registrations",
+            "kore-jpm-callback-unifier/Endpoints/CallbackIngressEndpoints.cs — archive-before-2xx, HMAC verify, dead-letter malformed, 503 when secret unconfigured",
+            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs — ArchiveReceivedAsync archives gRPC/internal callbacks (correlationId else callbackId, SHA-256 digest)",
+            "Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/{templates/ingress.yaml,values.yaml} — httpPort + optional signing-secret env",
+            "JPMHandlers.Tests/CallbackIngressTests.cs — 5 TestServer tests, 9/9 suite green, dotnet build clean",
+            "Still outstanding: deploy, jpm-callback-secrets/CALLBACK_SIGNING_SECRET provisioning (>=32 bytes, Key Vault-sourced), duplicate-ingress reconciliation on jpm-callback.korenet.cloud",
         ],
-        "impact": "A counterparty bank posting a payment or settlement callback over HTTPS reaches a service with no "
-                  "route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, "
-                  "so the evidence of what the bank told us expires well inside any financial retention obligation.",
+        "impact": "Closed in code: callbacks now have an authenticated, signature-verified HTTP surface with "
+                  "durable SQL archive (no expiry) ahead of any Redis caching. Not closed in production until "
+                  "deployed and the counterparty contract confirmed.",
         "tierCap": 2,
         # The callback-receiving capability exists over gRPC; the HTTP binding and durable
         # persistence are the incomplete parts, which makes this EXTEND rather than CREATE.
@@ -165,17 +184,15 @@ GAPS: list[dict] = [
         "wave": 0,
         "blockedBy": ["G-P0-003"],
         "complexity": "MEDIUM",
-        "risk": "Blocked on a fact that is not in the repository: the protocol, path and payload JPMorgan actually "
-                "posts. Building an HTTP endpoint without the counterparty integration specification would be "
-                "inventing the contract. Confirm whether the bank was ever intended to call gRPC, or whether an HTTP "
-                "endpoint was assumed and never written, before any code is added. Changing the ingress or deploying "
-                "a callback processor is a change to an external counterparty path.",
+        "risk": "Deploying changes an external counterparty path. The JPMorgan wire contract (path variants, "
+                "payload schema, JWT expectation) is not in the repo — endpoints are schema-agnostic by "
+                "design, but owner/counterparty confirmation is required before go-live.",
         "validation": [
-            "Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL",
-            "Callback retrievable by correlation id after the cache would have expired",
-            "Malformed payload dead-lettered, never 200-ACKed",
-            "Counterparty-visible acknowledgement matches internal persistence",
-            "Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets",
+            "Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL — code done (dbo.jpm_callback_archive), pending deploy",
+            "Callback retrievable by correlation id after the cache would have expired — GET endpoint live post-deploy",
+            "Malformed payload dead-lettered, never 200-ACKed — verified in tests",
+            "Counterparty-visible acknowledgement matches internal persistence — archive-before-ack verified in tests",
+            "Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets — chart fixed; live dedupe pending deploy",
         ],
         "owner": "ENGINEERING",
     },
