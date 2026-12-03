@@ -31,6 +31,7 @@ builder.Services.AddPostGenesisVerification(builder.Configuration);
 builder.Services.AddHostedService<InstructionProcessorWorker>();
 builder.Services.AddHostedService<UvReconcilerWorker>();
 builder.Services.AddHostedService<EscalationDispatcherWorker>();
+builder.Services.AddHostedService<BankStatementBridgeWorker>();
 
 var host = builder.Build();
 host.Run();
