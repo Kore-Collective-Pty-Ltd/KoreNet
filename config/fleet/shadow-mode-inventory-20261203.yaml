@@ -1,0 +1,630 @@
+# KoreNet fleet shadow-mode / propose-only / observe surface inventory
+# Generated for owner instruction: "remove all shadow runs and arm the agents autonomously"
+# Governance: AGENTS.md (Benjii Prime - Orchestration Authority). This file is a
+# READ-ONLY INVENTORY. It grants nothing and flips nothing. Execution is governed
+# solely by docs/runbooks/RB-FLEET-AUTONOMOUS-ARMING-001.yaml.
+schema: korenet.fleet-shadow-inventory/v1
+version: "1.0.0"
+generatedAt: "2026-12-03"
+branch: feat/gw01-transaction-finality-diagnostics
+ownerInstruction: "remove all shadow runs and arm the agents autonomously"
+governingRunbook: docs/runbooks/RB-FLEET-AUTONOMOUS-ARMING-001.yaml
+shadowRehearsalEvidence:
+  artifact: docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json
+  schema: korenet.shadow_run_evidence/v1
+  mode: SHADOW_ONLY
+  executeMode: false
+  armed: false
+  armPerformed: false
+  movesMoney: false
+  externalDispatches: 0
+  writesSuppressed: true
+  lickSigned: true          # LICK-HMAC-SHA256, keyId korenet-lick-hmac-primary
+  runUtc: "2026-12-03T11:26:33.894947Z"
+  note: >-
+    Attested shadow-mode rehearsal for the arming control path. Satisfies the
+    live-fire arming precondition (attested rehearsal) for NON-financial fleet
+    arming only. It does NOT authorise money movement - see classDSurfaces.
+
+classificationLegend:
+  A_SAFE_NO_ARM:
+    meaning: >-
+      Read-only / observe-only charter. Shadow posture IS the correct terminal
+      state; there is no shadow run to remove and nothing to arm. Arming does
+      not apply. Verify only that the read-only declaration remains intact.
+  B_ARMABLE_MANIFEST_FLAG:
+    meaning: >-
+      Gated write/propose surface currently shadow-suppressed by a manifest,
+      config or policy flag. Can be armed by flipping the declared flag WITH an
+      audit record, under RB-FLEET-AUTONOMOUS-ARMING-001 phases. The state-change
+      gate (confirmation phrase + PNR preflight) still applies per action.
+  C_REQUIRES_CODE_OR_DEPLOY:
+    meaning: >-
+      Shadow/propose-only behaviour is enforced in code, MCP server surfaces or
+      deploy manifests. Requires a code change and/or redeploy before arming;
+      tracked as follow-on work, not flippable by this runbook.
+  D_OWNER_DECISION_FINANCIAL:
+    meaning: >-
+      Financial execution authority (money movement, settlement, ledger, vault,
+      bank instructions, treasury, liquidity rebalancing execution). Requires an
+      explicit per-domain owner decision and its own gated runbook. This
+      fleet-arming runbook NEVER arms these surfaces.
+
+counts:
+  agentManifests:
+    total: 71
+    classA_safeNoArm: 42
+    classB_armableManifestFlag: 21
+    classC_requiresCodeOrDeploy: 0
+    classDOwnerDecisionFinancial: 8
+  mcpServers:
+    totalDirsUnderTools: 121
+    lickEnforced: 8
+    noLickEnforcement: 113
+    classification: "8 -> B (enforcement present, arm via grant); 113 -> C (add LICK enforcement before any write arm)"
+  configFleetSurfaces: 6
+  codeGates: 9
+  k8sEnvSurfaces: 4
+
+# ---------------------------------------------------------------------------
+# 1. PER-AGENT WRITE-AUTHORITY / SHADOW POSTURE (.github/agents/*.agent.md)
+#    Tool grants are identity surface only; authority is bound by the embedded
+#    governance block + AGENTS.md role. Classification is by declared role.
+# ---------------------------------------------------------------------------
+agentManifests:
+  - slug: admiral-togo
+    manifest: .github/agents/admiral-togo.agent.md
+    name: 'Admiral Togo'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: ananzi
+    manifest: .github/agents/ananzi.agent.md
+    name: 'Ananzi'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: anna
+    manifest: .github/agents/anna.agent.md
+    name: 'Anna'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: automation-architect
+    manifest: .github/agents/automation-architect.agent.md
+    name: 'Automation Architect'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: autonomous-operator
+    manifest: .github/agents/autonomous-operator.agent.md
+    name: 'Autonomous Operator'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: benjii-prime
+    manifest: .github/agents/benjii-prime.agent.md
+    name: 'Benjii Prime'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: bob-the-builder
+    manifest: .github/agents/bob-the-builder.agent.md
+    name: 'Bob The Builder'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: bryan-fury
+    manifest: .github/agents/bryan-fury.agent.md
+    name: 'Bryan Fury'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: builder-agent
+    manifest: .github/agents/builder-agent.agent.md
+    name: 'Builder Agent'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: bunny
+    manifest: .github/agents/bunny.agent.md
+    name: 'Bunny'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: captain-balto
+    manifest: .github/agents/captain-balto.agent.md
+    name: 'Captain Balto'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: captain-benton
+    manifest: .github/agents/captain-benton.agent.md
+    name: 'Captain Benton'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: chain-index-agent
+    manifest: .github/agents/chain-index-agent.agent.md
+    name: 'Chain Index Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: copilot-prime
+    manifest: .github/agents/copilot-prime.agent.md
+    name: 'KoreNet Prime'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: corridor-agent
+    manifest: .github/agents/corridor-agent.agent.md
+    name: 'Corridor Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: csob-sk-bank
+    manifest: .github/agents/csob-sk-bank.agent.md
+    name: 'CSOB SK Bank Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: csob-sk-edge
+    manifest: .github/agents/csob-sk-edge.agent.md
+    name: 'CSOB SK Edge Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: csob-sk-rail
+    manifest: .github/agents/csob-sk-rail.agent.md
+    name: 'CSOB SK Rail Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: deployer-agent
+    manifest: .github/agents/deployer-agent.agent.md
+    name: 'Deployer Agent'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: efg-lu-bank
+    manifest: .github/agents/efg-lu-bank.agent.md
+    name: 'EFG LU Bank Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: efg-lu-edge
+    manifest: .github/agents/efg-lu-edge.agent.md
+    name: 'EFG LU Edge Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: efg-lu-rail
+    manifest: .github/agents/efg-lu-rail.agent.md
+    name: 'EFG LU Rail Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: emperor-satoshi
+    manifest: .github/agents/emperor-satoshi.agent.md
+    name: 'Emperor Satoshi'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: eternal-dragon-kingdom
+    manifest: .github/agents/eternal-dragon-kingdom.agent.md
+    name: 'Eternal Dragon Kingdom'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: frontliners
+    manifest: .github/agents/frontliners.agent.md
+    name: 'Frontliners'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: graph-agent
+    manifest: .github/agents/graph-agent.agent.md
+    name: 'Graph Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: hachiko
+    manifest: .github/agents/hachiko.agent.md
+    name: 'Hachiko'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: hardkore-team
+    manifest: .github/agents/hardkore-team.agent.md
+    name: 'HardKore Team'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: hummingbird
+    manifest: .github/agents/hummingbird.agent.md
+    name: 'Hummingbird'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: hydration-agent
+    manifest: .github/agents/hydration-agent.agent.md
+    name: 'Hydration Agent'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: inspector-gadget
+    manifest: .github/agents/inspector-gadget.agent.md
+    name: 'Inspector Gadget'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: invisible-force
+    manifest: .github/agents/invisible-force.agent.md
+    name: 'Invisible Force'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: invisible-hand
+    manifest: .github/agents/invisible-hand.agent.md
+    name: 'Invisible Hand'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: kalef
+    manifest: .github/agents/kalef.agent.md
+    name: 'K-ALEF'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: king-kong
+    manifest: .github/agents/king-kong.agent.md
+    name: 'King Kong'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: kore-ops-01
+    manifest: .github/agents/kore-ops-01.agent.md
+    name: 'KORE-OPS-01'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: koredoctor
+    manifest: .github/agents/koredoctor.agent.md
+    name: 'KoreDoctor'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: korehq
+    manifest: .github/agents/korehq.agent.md
+    name: 'KoreHQ'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: koremesh
+    manifest: .github/agents/koremesh.agent.md
+    name: 'KoreMesh'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: korenet-fleet
+    manifest: .github/agents/korenet-fleet.agent.md
+    name: 'KoreNet Fleet Intel'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: krypto
+    manifest: .github/agents/krypto.agent.md
+    name: 'Krypto'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: lex
+    manifest: .github/agents/lex.agent.md
+    name: 'Lex'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: liquidity-agent
+    manifest: .github/agents/liquidity-agent.agent.md
+    name: 'Liquidity Agent'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: liquidity-oracle-agent
+    manifest: .github/agents/liquidity-oracle-agent.agent.md
+    name: 'Liquidity Oracle Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: livinci-codex
+    manifest: .github/agents/livinci-codex.agent.md
+    name: 'LiVinci Codex'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: livinci
+    manifest: .github/agents/livinci.agent.md
+    name: 'Livinci'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: lord-vader
+    manifest: .github/agents/lord-vader.agent.md
+    name: 'Lord Vader'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: mass
+    manifest: .github/agents/mass.agent.md
+    name: 'MASS'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: morrison
+    manifest: .github/agents/morrison.agent.md
+    name: 'Morrison'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: omegafinal-certification-authority
+    manifest: .github/agents/omegafinal-certification-authority.agent.md
+    name: 'OMEGAFINAL Certification Authority'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: omegafinal-librarian
+    manifest: .github/agents/omegafinal-librarian.agent.md
+    name: 'OMEGAFINAL Librarian'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: omegafinal-training-director
+    manifest: .github/agents/omegafinal-training-director.agent.md
+    name: 'OMEGAFINAL Training Director'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: orchestrator
+    manifest: .github/agents/orchestrator.agent.md
+    name: 'Orchestrator'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: quantum-satellite-mesh
+    manifest: .github/agents/quantum-satellite-mesh.agent.md
+    name: 'Quantum Satellite Mesh'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: sentinel
+    manifest: .github/agents/sentinel.agent.md
+    name: 'Sentinel'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: settlement-reconciliation-agent
+    manifest: .github/agents/settlement-reconciliation-agent.agent.md
+    name: 'Settlement Reconciliation Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: sgbd-bh-bank
+    manifest: .github/agents/sgbd-bh-bank.agent.md
+    name: 'SGBD BH Bank Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: sgbd-bh-edge
+    manifest: .github/agents/sgbd-bh-edge.agent.md
+    name: 'SGBD BH Edge Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: sgbd-bh-rail
+    manifest: .github/agents/sgbd-bh-rail.agent.md
+    name: 'SGBD BH Rail Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: smart-contract-auditor
+    manifest: .github/agents/smart-contract-auditor.agent.md
+    name: 'Smart Contract Auditor'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: sniff-sniff
+    manifest: .github/agents/sniff-sniff.agent.md
+    name: 'Sniff Sniff'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: sovereign-cloud
+    manifest: .github/agents/sovereign-cloud.agent.md
+    name: 'Sovereign Cloud'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: the-commander
+    manifest: .github/agents/the-commander.agent.md
+    name: 'The Commander'
+    class: D
+    rationale: 'Financial execution authority (money movement/settlement/treasury). Requires explicit owner decision per runbook; NEVER armed by this fleet-arming runbook.'
+    financialAuthority: true   # money/settlement/treasury scope - owner decision only
+  - slug: the-dominatrix
+    manifest: .github/agents/the-dominatrix.agent.md
+    name: 'The Dominatrix'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+  - slug: the-jurist
+    manifest: .github/agents/the-jurist.agent.md
+    name: 'The Jurist'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: the-oracle
+    manifest: .github/agents/the-oracle.agent.md
+    name: 'The Oracle'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: the-scribe
+    manifest: .github/agents/the-scribe.agent.md
+    name: 'The Scribe'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: the-tart
+    manifest: .github/agents/the-tart.agent.md
+    name: 'The Tart'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: tokoloshe
+    manifest: .github/agents/tokoloshe.agent.md
+    name: 'Tokoloshe'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: topology-agent
+    manifest: .github/agents/topology-agent.agent.md
+    name: 'Topology Agent'
+    class: A
+    rationale: 'Read-only/observe charter; shadow posture is the correct terminal state. No arm action.'
+  - slug: worker-swarm
+    manifest: .github/agents/worker-swarm.agent.md
+    name: 'Worker Swarm'
+    class: B
+    rationale: 'Gated write/propose surface currently shadow-suppressed; armable via manifest/config flag flip with audit trail under this runbook.'
+
+# ---------------------------------------------------------------------------
+# 2. MCP SERVER SURFACES (Tools/mcp-*, Tools/kalef-mcp-lick-bridge)
+#    LICK enforcement = inbound signature verification on state-changing tools.
+#    ~8 of ~121 surfaces show LICK code evidence; the rest are class C.
+# ---------------------------------------------------------------------------
+mcpServers:
+  lickEnforced:
+    - { path: Tools/mcp-sovereign-gateway-server, evidence: "src/index.ts X-Kore-LICK-* headers + verify", class: B }
+    - { path: Tools/mcp-treasury-ops-server, evidence: "src/index.ts 33 LICK references", class: B }
+    - { path: Tools/mcp-sovereign-signing-server, evidence: "src/index.ts LICK signing/verify", class: B }
+    - { path: Tools/mcp-korevaults-server, evidence: "src/index.ts LICK headers", class: B }
+    - { path: Tools/mcp-koreoracle-server, evidence: "src/index.ts outbound X-Kore-LICK signer (KORE_LICK_HMAC_KEY)", class: B }
+    - { path: Tools/mcp-golive-server, evidence: "src/index.ts LICK references", class: B }
+    - { path: Tools/mcp-graph-server, evidence: "src/lickEnvelope.ts LICK envelope module", class: B }
+    - { path: Tools/kalef-mcp-lick-bridge, evidence: "bridge.js X-Kore-LICK-*", class: B }
+  note: >-
+      'Enforced' means LICK code is present; per-tool write grants still flow
+      through agent manifests + runbook gates. Arming write tools on these
+      surfaces is class B (manifest/grant flag with audit).
+  noLickEnforcement:
+    count: 113
+    class: C
+    representative: "all remaining Tools/mcp-* directories (~113)"
+    action: >-
+      Add inbound LICK verification (Common.Fabric.Security.LickSigner contract:
+      X-Kore-LICK-Signature/-Timestamp/-Nonce, HMAC-SHA256, Key Vault key) before
+      ANY write/execute tool on these servers may be armed. Until then they
+      remain observe/propose-only by construction.
+
+# ---------------------------------------------------------------------------
+# 3. CONFIG/FLEET POSTURE FLAGS
+# ---------------------------------------------------------------------------
+configFleetSurfaces:
+  - id: mesh-topology-autonomy-block
+    file: config/fleet/quantum-sovereign-mesh-topology.option3.yaml
+    flags:
+      selfHealingAllowed: true
+      autonomousPaymentExecution: false
+      autonomousSettlementExecution: false
+      autonomousGoLiveArming: false
+      autonomousCredentialProvisioning: false
+      stateChangeGate.confirmationPhraseRequired: true
+      stateChangeGate.pnrPreflightRequired: true
+      stateChangeGate.failClosed: true
+    class: D
+    rationale: >-
+      autonomousPaymentExecution / autonomousSettlementExecution /
+      autonomousGoLiveArming / autonomousCredentialProvisioning are
+      owner-control flags. 'Arm the agents autonomously' does NOT authorise
+      flipping these - they are the safety model itself (AGENTS.md owner
+      controls). selfHealingAllowed is already true.
+  - id: orchestration-shadow-writes
+    file: config/fleet/orchestration-agents.option3.yaml
+    flags:
+      - "planner surface /api/v1/prime/orchestrate: shadow-mode; commit/arm steps returned gated"
+      - "copilot-prime writes: shadow (produces tagged candidates; does not deploy)"
+      - "worker-swarm writes: shadow (read/shadow by default; commit steps gated)"
+      - "bypassesStateChangeGate: false"
+    class: B
+    action: >-
+      Flip writes: shadow -> writes: gated-live for copilot-prime + worker-swarm
+      under RB-FLEET-AUTONOMOUS-ARMING-001 Phase 2, with audit event per flip.
+      Commit/arm steps remain gated regardless.
+  - id: service-inventory-shadow-adapters
+    file: config/fleet/service-inventory.option3.yaml
+    flags:
+      - "event-compliance-monitor adapterHints: production-read-only, shadow-mode, servicebus-consumer"
+      - "payments-settlement service adapterHints: api-first, internal-only, ledger, iso20022, propose-only"
+      - "agent-os-foundation adapterHints: internal-clusterip, shadow-mode-orchestration, propose-only, ..."
+      - "gadget-portal adapterHints: spa, mission-control, read-only, agent-os-proxy"
+    class: C
+    rationale: >-
+      adapterHints are declarative; actual shadow/propose behaviour is enforced
+      in the service adapters (see codeGates). Hint text update rides with the
+      code change, not independently.
+  - id: benjii-prime-inheritance-arm
+    file: config/fleet/benjii-prime-fleet-inheritance.option3.yaml
+    flags:
+      - "arm: true  # may ARM live-fire campaigns (attested shadow-mode rehearsal first)"
+      - "autonomous: false  # no autonomous self-promotion of a trained model"
+    class: B
+    rationale: >-
+      Benjii Prime already holds arm authority (arm != launch) conditioned on
+      attested rehearsal - now satisfied by the evidence artifact. No flag flip
+      needed; execution flows through RB-MASTER-SOVEREIGN-ARMED-V1 /
+      RB-FLEET-AUTONOMOUS-ARMING-001 gate sequence.
+  - id: agent-federation-authority-matrix
+    file: config/fleet/agent-federation.v1.yaml
+    flags:
+      - "authorityMatrix domains: financialExecution -> benjii-prime GATED; all others PROPOSE; humanApproval -> all NONE"
+      - "mode: FAIL_CLOSED"
+    class: D
+    rationale: >-
+      Restates AGENTS.md authority. Changing it is an AI-governance change -
+      always gated, owner-only. This runbook does not amend it.
+  - id: agent-runtime-contract
+    file: config/fleet/agent-runtime-contract.v1.yaml
+    class: B
+    rationale: "Runtime contract posture flags; arm via contract version bump + audit under Phase 2."
+
+# ---------------------------------------------------------------------------
+# 4. CODE-LEVEL SHADOW GATES
+# ---------------------------------------------------------------------------
+codeGates:
+  - id: pnr-golive-arming-service
+    path: KoreOps.PNR.Module/Services/PnrGoLiveArmingService.cs
+    behaviour: >-
+      ArmAsync requires: sovereign (non-delegable CEO) signature, not already
+      armed, kill-switch clear, AND PnrShadowAttestationValidator pass
+      (SHADOW_RUN_EVIDENCE artifact, LICK-verified, freshness-checked).
+      ConfirmShadowAttestation flag is NOT an override (G-P1-005).
+    class: B
+    note: "Gate already implemented and fail-closed; arming executes THROUGH it, not around it."
+  - id: pnr-shadow-attestation-validator
+    path: KoreOps.PNR.Module/Services/PnrShadowAttestationValidator.cs
+    behaviour: "Verifies SHADOW_RUN_EVIDENCE_* artifacts: SHADOW_ONLY mode, armed=false, armPerformed=false, writesSuppressed, HMAC signature, freshness."
+    class: B
+    note: "Satisfied by docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json"
+  - id: armed-execution-gate
+    path: core/governance/armed_gate.py
+    class: B
+    note: "ArmedExecutionGate + pnr_preflight consumed by runbook executor; unchanged."
+  - id: globalpipelines-orchestrator-shadow
+    path: korenet_infrastructure/orchestration/globalpipelines_orchestrator.py
+    behaviour: "shadowMode: true (lines ~1378,1508); domains propose-only in shadow, armed-gated under live_effect; 'money movement is human-gated, never executed here'"
+    class: C
+    action: "Requires code change to leave shadowMode for non-financial domains; money domains stay propose-only permanently."
+  - id: globalpipelines-service-shadow
+    path: korenet_infrastructure/orchestration/globalpipelines_service.py
+    behaviour: "shadowMode: true (lines ~160,216)"
+    class: C
+  - id: payments-convergence-shadow
+    path: korenet_infrastructure/reconciliation/payments_convergence.py
+    behaviour: "shadowMode: true (line ~588)"
+    class: C
+  - id: release777-money-flags
+    path: korenet_infrastructure/release777/{plan,approvals,workflows,__main__}.py
+    behaviour: "moves_money flag gates amount/currency in approvals; __main__ moves_money=not args.non_money"
+    class: D
+    note: "Money-moving release777 flows stay behind per-runbook gates; never armed by fleet runbook."
+  - id: ledger-sync-moves-money
+    path: korenet_infrastructure/global_sync/ledger_sync_instructions.py
+    behaviour: "movesMoney: false (line ~438)"
+    class: D
+  - id: smart-contract-orchestrator
+    path: korenet_infrastructure/services/smart_contract_orchestrator.py
+    behaviour: "Deliberately read + propose only"
+    class: C
+
+# ---------------------------------------------------------------------------
+# 5. K8S / DEPLOY ENV FLAG SURFACES
+# ---------------------------------------------------------------------------
+k8sEnvSurfaces:
+  - id: pnr-golive-env
+    file: deploy/staging/prod-ns-korenet.yaml (exported desired state)
+    flags:
+      PNR_GO_LIVE_ARMED: "true"
+      PNR_KILL_SWITCH_ARMED: "false"
+      PnrControlPlane__GoLiveArmed: "true"
+      PnrControlPlane__KillSwitchArmed: "false"
+      PNR_DOMAIN_GATES_ENABLED: "true"
+      LICK_ENABLED: "true"
+      LICK_SERVER_WIDE_ENABLED: "true"
+      LICK_VARIANT_ANY_ENABLED: "true"
+    class: B
+    verification: "Desired-state export shows armed posture; MUST be re-verified against live cluster (kubectl) at runbook Phase 0 - no cluster writes performed by this inventory."
+  - id: koreops-configmap
+    file: deploy/staging/prod-ns-korenet.yaml (koreops-config ConfigMap)
+    flags:
+      KOREOPS_AUTO_EXECUTE: "true"
+      KOREOPS_HUMAN_GATE_ENABLED: "true"
+      SENTINEL_ENABLED: "true"
+      SENTINEL_POLICY_BOUNDARY: "EXECUTE"
+      GBCC_AUTHORITY_ENABLED: "true"
+    class: B
+    note: "AUTO_EXECUTE already true with human gate enabled; verify human-gate semantics cover fleet arming before Phase 2."
+  - id: shadow-balancing-deployment
+    file: deploy/staging/prod-deploy.yaml + prod-ns-korenet.yaml
+    flags: "shadow-balancing service deployed (helm 7.7.7, image korenetsacr.azurecr.io/shadow-balancing:77.7.7)"
+    class: C
+    note: "Dedicated shadow-balancing workload; disarming/removing is a deploy action, out of scope for flag arming."
+  - id: mcp-brain-layer-deploy
+    file: deploy/k8s/mcp-brain-layer.yaml
+    class: C
+    note: "Brain-layer MCP deployments; LICK enforcement rollout tracked under mcpServers.noLickEnforcement."
+
+prohibitions:
+  - "Never arm classD financial surfaces under this runbook - owner decision + dedicated gated runbook required."
+  - "Never flip mesh-topology autonomy flags (autonomousPaymentExecution, autonomousSettlementExecution, autonomousGoLiveArming, autonomousCredentialProvisioning)."
+  - "Never bypass PNR preflight, quorum, confirmation phrase, or kill-switch."
+  - "Kill switch is supreme - any armed kill-switch halts every phase."
+  - "No cluster writes, no commits, no secret values in any artefact."
