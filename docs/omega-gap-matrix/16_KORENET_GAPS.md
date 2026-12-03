@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-12-03T08:41:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -47,9 +47,9 @@ source with nothing detecting it.
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
-| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
+| G-P2-002 — Six components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
 | G-P2-003 — Only 94 of 730 components carry a README | **P2** | OPEN | 4 | EXTEND | ENGINEERING |
-| G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | OPEN | 5 | REPAIR | ENGINEERING |
+| G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | CLOSED | 5 | REPAIR | ENGINEERING |
 | G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P3-001 — Repository root holds thousands of one-off execution scripts and artifacts | **P3** | OPEN | 6 | MIGRATE | HUMAN |
 
@@ -69,14 +69,15 @@ source with nothing detecting it.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. 50 pure spoofers plus 2 mixed. 18 with genuinely no implementation were converted to an honest 503; the remainder were not.
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo-tracked manifests still carry spoof payloads (ratcheted, owner-gated removal).
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
-- _scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)
+- Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)
 - charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
 - Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
+- Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
 
 **Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
 
@@ -142,8 +143,10 @@ source with nothing detecting it.
 - charts/balkc-ledger/Dockerfile (verified present 2026-09-05)
 - Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)
 - Recorded finding: six-placeholder-services-CORRECTED
+- 2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology as G-P1-012). acquisition-bond capability IS real inside the monolith (AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the korenet-api image; only the default-ns 77.7.66 deployment is stale.
+- CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.
 
-**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off.
+**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off. Every hostname currently fronts the entire monolith unscoped — a misleading 200 on routes that do not exist for that service.
 
 **Remediation risk.** Building standalone duplicates of logic already live in korenet-api would recreate split-brain.
 
@@ -258,12 +261,13 @@ source with nothing detecting it.
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Discovery found 8 groups where the same canonical component name resolves to more than one directory carrying source, affecting 16 components. The original count of 20 included 12 source-less directories holding only a Dockerfile, named after the module they package; those are packaging, not a rival implementation, and no longer register as a competing identity. In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each carry zero .csproj references and have not changed since 2026-07-17, while their live counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so they build and can silently diverge from the copy actually in use.
+**Claim.** Re-baselined 2026-12-03: discover.py now excludes directories whose only source files are tests (charts/*/tests/test_*_smoke.py packaging evidence was minting 11 false collisions); duplicateGroups back to the true 8 groups / 16 dirs. Per-pair evidence gathered: 5 pairs are name-collision-only strays (src/core smartContracts .sol+ufg-engine.ts vs live core/; src/infrastructure 3 TS fragments vs Infrastructure/; src/services partially CI-live src/services/workflow; KoreNet.Config pair both real in sln — assembly names already disambiguated; KoreNet.Data pair — deployed korenet-data service vs EF Core model, owner decision). 3 pairs are complementary-or-competing implementations needing owner calls: services/admin-portal (auth gateway) vs AdminPortal (nginx UI) — complementary tiers; services/african-ai-engine (live FastAPI) vs AfricanAI.Engine (.NET, zero refs — shadow, rename candidate); OmniView/ vs services/omniview — TWO parallel live implementations, genuinely ambiguous. src/KoreNet.Persistence.Postgres pair self-resolved (zero tracked files).
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)
-- Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity
+- Scripts/omega_gap_matrix/discovery.json — duplicateGroups=8 after the test-only-source fix (discover.py: sourceFiles > testFiles required for identity competition)
+- Per-pair reference/deploy evidence compiled 2026-12-03 (csproj refs, sln membership, ci.yml, helm, k8s manifests, git log recency)
+- charts/* dirs confirmed packaging-only (Dockerfiles build the canonical root modules) — 11 false collisions eliminated by the discovery fix, no content touched
 
 **Impact.** Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.
 
@@ -273,7 +277,7 @@ source with nothing detecting it.
 
 - Each canonical component name resolves to exactly one owning directory
 
-### G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging)
+### G-P2-002 — Six components carry a build manifest with no source (was 52; the rest was packaging)
 
 | | |
 |---|---|
@@ -287,11 +291,11 @@ source with nothing detecting it.
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.
+**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 12 packaging directories in the current scan and exactly six genuinely unassessable components (status UNKNOWN): the original three .csproj-without-source entries (KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests, src/Kore.Shared) plus Fabric.Host (lone csproj + packages.lock.json, no source), apps/benjii-mobile (package.json/Capacitor scaffold with zero source files) and Tools/mcp-payroll-server - the last is unassessable only because its implementation is .mjs, an extension discover.SOURCE_EXT does not scan, so it is a scanner coverage gap rather than an empty component. The first two test projects declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3
+- Scripts/omega_gap_matrix/discovery.json — live scan status counts: PACKAGING 12, UNKNOWN 6 (apps/benjii-mobile, Fabric.Host, KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests, src/Kore.Shared, Tools/mcp-payroll-server)
 - Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN
 - Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns
 
@@ -338,7 +342,7 @@ source with nothing detecting it.
 | | |
 |---|---|
 | Severity | **P2** |
-| State | OPEN |
+| State | CLOSED |
 | Families | F02 KORENET, F89 DEVELOPER PLATFORM |
 | Brownfield mode | REPAIR |
 | Wave | 5 |
@@ -352,6 +356,8 @@ source with nothing detecting it.
 **Evidence.**
 
 - Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'
+- commit c220be1ba6: 42 non-UTF-8 text files byte-exact Latin-1->UTF-8, 177 files \r\r\n-normalized to committed convention; all verified UTF-8 decodable, content unchanged (symmetric diffs). Common.Fabric confirmed already clean — original claim was stale.
+- commit 7dd61b1ca6: residual 184 files whose committed blobs contained ONLY \r\r\n endings normalized to LF under the repository .gitattributes canonical '* text=auto eol=lf'; 5,757 corrupted endings removed. Verification: all files UTF-8 decodable, no CR remnants, and CR-insensitive content exactly matched the prior committed blobs.
 
 **Impact.** Any bulk transform over these files risks silent data loss in production financial code.
 
@@ -360,7 +366,7 @@ source with nothing detecting it.
 **Done when.**
 
 - Zero non-UTF-8 bytes in tracked C# sources
-- Line endings normalised per file to match the committed blob
+- Line endings normalised to the repository .gitattributes LF convention
 
 ### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
 

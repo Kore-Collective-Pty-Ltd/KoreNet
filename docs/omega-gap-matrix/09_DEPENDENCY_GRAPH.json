@@ -1,5 +1,5 @@
 {
-  "generated": "2026-09-13T02:35:05Z",
+  "generated": "2026-12-03T08:41:54Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
@@ -122,7 +122,7 @@
       "from": "F02",
       "to": "F90",
       "type": "SHARED_COMPONENT",
-      "weight": 8,
+      "weight": 10,
       "layer": "family"
     },
     {
@@ -140,6 +140,13 @@
       "layer": "family"
     },
     {
+      "from": "F06",
+      "to": "F56",
+      "type": "SHARED_COMPONENT",
+      "weight": 4,
+      "layer": "family"
+    },
+    {
       "from": "F07",
       "to": "F50",
       "type": "SHARED_COMPONENT",
@@ -154,8 +161,15 @@
       "layer": "family"
     },
     {
-      "from": "F06",
-      "to": "F56",
+      "from": "F01",
+      "to": "F52",
+      "type": "SHARED_COMPONENT",
+      "weight": 3,
+      "layer": "family"
+    },
+    {
+      "from": "F14",
+      "to": "F61",
       "type": "SHARED_COMPONENT",
       "weight": 3,
       "layer": "family"
@@ -224,13 +238,6 @@
       "layer": "family"
     },
     {
-      "from": "F01",
-      "to": "F52",
-      "type": "SHARED_COMPONENT",
-      "weight": 2,
-      "layer": "family"
-    },
-    {
       "from": "F89",
       "to": "F90",
       "type": "SHARED_COMPONENT",
@@ -289,13 +296,6 @@
     {
       "from": "F13",
       "to": "F89",
-      "type": "SHARED_COMPONENT",
-      "weight": 2,
-      "layer": "family"
-    },
-    {
-      "from": "F14",
-      "to": "F61",
       "type": "SHARED_COMPONENT",
       "weight": 2,
       "layer": "family"
@@ -378,6 +378,13 @@
       "layer": "family"
     },
     {
+      "from": "F60",
+      "to": "F91",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
       "from": "F64",
       "to": "F96",
       "type": "SHARED_COMPONENT",
@@ -406,6 +413,13 @@
       "layer": "family"
     },
     {
+      "from": "F84",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
       "from": "F89",
       "to": "F95",
       "type": "SHARED_COMPONENT",
@@ -421,6 +435,13 @@
     },
     {
       "from": "F89",
+      "to": "F93",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F91",
       "to": "F93",
       "type": "SHARED_COMPONENT",
       "weight": 2,
@@ -534,6 +555,20 @@
     {
       "from": "F56",
       "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F06",
+      "to": "F96",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F56",
+      "to": "F96",
       "type": "SHARED_COMPONENT",
       "weight": 1,
       "layer": "family"
@@ -665,6 +700,13 @@
       "layer": "family"
     },
     {
+      "from": "F50",
+      "to": "F62",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
       "from": "F51",
       "to": "F84",
       "type": "SHARED_COMPONENT",
@@ -716,6 +758,13 @@
     {
       "from": "F58",
       "to": "F94",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F59",
+      "to": "F79",
       "type": "SHARED_COMPONENT",
       "weight": 1,
       "layer": "family"
@@ -813,6 +862,13 @@
     },
     {
       "from": "F74",
+      "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
+    },
+    {
+      "from": "F74",
       "to": "F84",
       "type": "SHARED_COMPONENT",
       "weight": 1,
@@ -861,13 +917,6 @@
       "layer": "family"
     },
     {
-      "from": "F84",
-      "to": "F89",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
       "from": "F87",
       "to": "F94",
       "type": "SHARED_COMPONENT",
@@ -901,6 +950,13 @@
       "type": "SHARED_COMPONENT",
       "weight": 1,
       "layer": "family"
+    },
+    {
+      "from": "F94",
+      "to": "F98",
+      "type": "SHARED_COMPONENT",
+      "weight": 1,
+      "layer": "family"
     }
   ],
   "criticalPath": [
@@ -910,11 +966,9 @@
     "G-P0-016",
     "G-P0-017",
     "G-P0-018",
-    "G-P1-016",
     "G-P0-001",
     "G-P0-002",
     "G-P0-011",
-    "G-P0-012",
     "G-P0-013",
     "G-P0-015",
     "G-P0-020",
@@ -938,7 +992,6 @@
     "G-P1-012",
     "G-P1-014",
     "G-P0-021",
-    "G-P0-022",
     "G-P1-004",
     "G-P1-005",
     "G-P1-015"
@@ -982,8 +1035,11 @@
     }
   ],
   "orphanServices": [
+    "apps/benjii-mobile",
     "src/Kore.Shared",
     "KoreNet.API.BatchMigration.Tests",
-    "KoreNet.API.ComplianceDigest.Tests"
+    "KoreNet.API.ComplianceDigest.Tests",
+    "Tools/mcp-payroll-server",
+    "Fabric.Host"
   ]
 }
