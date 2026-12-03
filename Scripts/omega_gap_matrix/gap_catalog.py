@@ -935,12 +935,28 @@ GAPS: list[dict] = [
         "families": ["F77", "F65", "F100"],
         "severity": "P1",
         "state": "OPEN",
-        "claim": "pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been "
-                 "succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends "
-                 "in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, "
-                 "all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler "
-                 "and ledger monitor.",
-        "evidence": ["Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)"],
+        "claim": "Root cause identified 2026-12-03: there is no korenetprod NAMESPACE — 'korenetprod' is the "
+                 "AKS resource group/cluster identity. The real duplication is default<->korenet on akskoreneet: "
+                 "default holds a stale REVISION-1 helm release 'korenet' from 2026-04-14 never uninstalled, "
+                 "while korenet is the ArgoCD-managed umbrella (installed 2026-10-20, ApplicationSet "
+                 "korenet-umbrella-multicluster). Duplicated firing pairs confirmed live: credit-settlement "
+                 "(*/15 both), credit-reconciler (*/10 both), lick-autofix TRIPLE-firing (default + two korenet "
+                 "copies). Inverted ownership: default/korenet-ledger-monitor runs the real ledger_monitor.py "
+                 "while the korenet twin is an exit-0 stub. The recorded pay-recon 'mutating POST + || true' "
+                 "object does NOT exist live or in repo — repo copy is a suspended health-check GET. One real "
+                 "|| true success-masker WAS found and fixed: sentinel-trigger-checks-cronjob.yaml ran "
+                 "sentinel_trigger_checks.py || true, hiding T01-T04 security findings — exit code now "
+                 "propagates (manifest fix committed; apply is owner-gated).",
+        "evidence": [
+            "Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)",
+            "Live analysis 2026-12-03: helm list -A shows default fleet rev1 2026-04-14 vs korenet rev3+ "
+            "2026-10-20 ArgoCD-managed; 78 cronjobs enumerated, duplication matrix built",
+            "deploy/k8s/sentinel/sentinel-trigger-checks-cronjob.yaml — || true removed from "
+            "sentinel_trigger_checks.py invocation (exits 1 on T01-T04 findings)",
+            "Owner decision needed: uninstall/suspend stale default-ns helm release 'korenet' — resolves all "
+            "default<->korenet duplication but default-only jobs (broker-bridge-sync, lick-key-sync, "
+            "crm-crypto-reconciliation, intel/omega jobs) target default-ns resources and must be verified first",
+        ],
         "impact": "A deliberate operator control was silently defeated by a duplicate namespace, and the success "
                   "signal is meaningless. Financial jobs are double-firing.",
         "tierCap": 4,
@@ -1221,19 +1237,25 @@ GAPS: list[dict] = [
         "families": ["F02", "F89"],
         "severity": "P1",
         "state": "OPEN",
-        "claim": "Discovery found 8 groups where the same canonical component name resolves to more than one "
-                 "directory carrying source, affecting 16 components. The original count of 20 included 12 "
-                 "source-less directories holding only a Dockerfile, named after the module they package; those "
-                 "are packaging, not a rival implementation, and no longer register as a competing identity. "
-                 "In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, "
-                 "src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each "
-                 "carry zero .csproj references and have not changed since 2026-07-17, while their live "
-                 "counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and "
-                 "src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so "
-                 "they build and can silently diverge from the copy actually in use.",
+        "claim": "Re-baselined 2026-12-03: discover.py now excludes directories whose only source files are "
+                 "tests (charts/*/tests/test_*_smoke.py packaging evidence was minting 11 false collisions); "
+                 "duplicateGroups back to the true 8 groups / 16 dirs. Per-pair evidence gathered: 5 pairs are "
+                 "name-collision-only strays (src/core smartContracts .sol+ufg-engine.ts vs live core/; "
+                 "src/infrastructure 3 TS fragments vs Infrastructure/; src/services partially CI-live "
+                 "src/services/workflow; KoreNet.Config pair both real in sln — assembly names already "
+                 "disambiguated; KoreNet.Data pair — deployed korenet-data service vs EF Core model, owner "
+                 "decision). 3 pairs are complementary-or-competing implementations needing owner calls: "
+                 "services/admin-portal (auth gateway) vs AdminPortal (nginx UI) — complementary tiers; "
+                 "services/african-ai-engine (live FastAPI) vs AfricanAI.Engine (.NET, zero refs — shadow, "
+                 "rename candidate); OmniView/ vs services/omniview — TWO parallel live implementations, "
+                 "genuinely ambiguous. src/KoreNet.Persistence.Postgres pair self-resolved (zero tracked files).",
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)",
-            "Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity",
+            "Scripts/omega_gap_matrix/discovery.json — duplicateGroups=8 after the test-only-source fix "
+            "(discover.py: sourceFiles > testFiles required for identity competition)",
+            "Per-pair reference/deploy evidence compiled 2026-12-03 (csproj refs, sln membership, ci.yml, "
+            "helm, k8s manifests, git log recency)",
+            "charts/* dirs confirmed packaging-only (Dockerfiles build the canonical root modules) — "
+            "11 false collisions eliminated by the discovery fix, no content touched",
         ],
         "impact": "Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the "
                   "same mechanism that produced the split-brain deployment topology.",
