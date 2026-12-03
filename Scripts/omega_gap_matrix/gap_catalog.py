@@ -568,13 +568,19 @@ GAPS: list[dict] = [
         "state": "PARTIAL",
         "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, "
              "transaction orchestration and validation routes now refuse unsupported actions rather than "
-             "assert compliance, signatures or finality. Local regression tests pass; estate-wide audit "
-             "coverage and deployed behavior reconciliation remain unverified.",
+             "assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline "
+             "(fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous "
+             "POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, "
+             "and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.",
         "evidence": [
             "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
             "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
             "services/verification-portal/app.py — unsupported orchestration and verification actions refuse success",
             "tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests",
+            ".github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755",
+            "Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 "
+            "{\"detail\":\"Authentication required\"} on superadmin.korenet.cloud, admin.korenet.cloud "
+            "and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal",
         ],
         "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the "
                   "estate's purpose.",
