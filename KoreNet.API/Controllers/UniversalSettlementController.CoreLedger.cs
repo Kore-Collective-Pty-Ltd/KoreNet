@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.LedgerLayers.Interfaces;
 using global::Common.Fabric.LedgerLayers.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.API.Controllers
 {
@@ -47,6 +48,7 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> PostToCoreLedger(
             [FromBody] CoreLedgerPostRequest request,
             [FromServices] ILedgerLayerOrchestrator ledgerOrchestrator,
+            [FromServices] global::Fabric.Data.Data.FabricDbContext fabricDb,
             CancellationToken ct = default)
         {
             if (request == null || request.Amount <= 0)
@@ -91,10 +93,69 @@ namespace KoreNet.API.Controllers
                 });
             }
 
+            // Owner instruction 2026-12-03: every payment must also be registered in
+            // universal-settlement's transfer store. Registered truthfully as PENDING —
+            // nothing here claims dispatch; the oracle/proxy chain advances it. Idempotent
+            // on the TRN so a retried write never double-registers.
+            try
+            {
+                var transferId = result.KoreId;
+                var existing = await fabricDb.TreasuryTransfers
+                    .AsNoTracking()
+                    .AnyAsync(t => t.TransferId == transferId, ct);
+                if (!existing)
+                {
+                    fabricDb.TreasuryTransfers.Add(new global::Fabric.Data.Data.Models.TreasuryTransfer
+                    {
+                        TransferId = transferId,
+                        FromVaultId = request.VaultId ?? request.DebitAccountId,
+                        ToRecipientCode = request.CreditAccountId,
+                        Amount = request.Amount,
+                        Currency = request.Currency,
+                        TransferType = "CORE_LEDGER_POSTING",
+                        Status = global::Fabric.Data.Data.Models.TransferStatus.Pending,
+                        Provider = request.DebtorBank,
+                        Method = request.Rail,
+                        ProviderReference = request.SettlementRef,
+                        InitiatedBy = string.IsNullOrWhiteSpace(request.RequestedBy) ? "core-ledger-write-path" : request.RequestedBy,
+                        CreatedAt = DateTime.UtcNow,
+                        Metadata = System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            trn = result.KoreId,
+                            transactionId = request.TransactionId,
+                            orchestrationId = result.OrchestrationId,
+                            debtorBank = request.DebtorBank,
+                            creditorBank = request.CreditorBank,
+                            rail = request.Rail,
+                            settlementRef = request.SettlementRef,
+                            consolidatedHash = result.ConsolidatedHash,
+                            source = "core-ledger-write-path"
+                        })
+                    });
+                    await fabricDb.SaveChangesAsync(ct);
+                }
+            }
+            catch (Exception regEx)
+            {
+                // Registration failure must not unsay the ledger write — but it is never
+                // silent: the response carries it so the caller knows the transfer store
+                // does not hold this payment.
+                return Ok(new
+                {
+                    success = true,
+                    trn = result.KoreId,
+                    transferRegistered = false,
+                    transferRegistrationError = regEx.Message,
+                    transactionId = request.TransactionId,
+                    orchestrationId = result.OrchestrationId
+                });
+            }
+
             return Ok(new
             {
                 success = true,
                 trn = result.KoreId,
+                transferRegistered = true,
                 koreId = result.KoreId,
                 transactionId = request.TransactionId,
                 orchestrationId = result.OrchestrationId,
