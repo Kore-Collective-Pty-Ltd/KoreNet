@@ -903,15 +903,24 @@ GAPS: list[dict] = [
         "title": "Vault reservation is not wired into the direct ISO 20022 bank controllers",
         "families": ["F05", "F60", "F64"],
         "severity": "P1",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "TreasuryReservationService is a correct two-phase service (SELECT FOR UPDATE, idempotent on "
                  "(IdempotencyKey, RequestHash), TTL expiry). It is called by TreasuryReservationsController, "
                  "TreasuryWebhookController and SettlementRelayService (Prepare+Commit, verified 2026-09-05). "
-                 "It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths.",
+                 "It is not called from the FNB / Standard Bank / ABN AMRO dispatch paths. "
+                 "RESOLVED 2025-12-03 (commit b1bd1f0fff): all four direct ISO 20022 dispatch paths now reserve.",
         "evidence": [
             "KoreNet.API/Services/TreasuryReservationService.cs",
             "KoreNet.API/Services/SettlementRelayService.cs:193-194 — PrepareReservationAsync + CommitReservationAsync",
             "Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py",
+            "b1bd1f0fff: FNB/StandardBank/Capitec orchestration services already wired (prior waves, verified); "
+            "AbnAmroApiService.InitiateAsync now calls ReserveAsync before any network I/O, releases on "
+            "failure, resolves commit/release on polled bank status (ACCC/SETTLED->commit, RJCT/DECLIN->release, "
+            "ambiguous->stays reserved). Fail-closed via AbnAmroApi:RequireReservation (default true), "
+            "72h TTL parity. 20/20 AbnAmro + 78/78 Iso20022 tests green.",
+            "Residual: paymentId->reservationId mapping is in-memory (pod restart loses it; reservation stays "
+            "RESERVED until TTL sweep — funds held not lost); reserved amount comes from request field not "
+            "pain.001 XML (future hardening: cross-check).",
         ],
         "impact": "A dispatched instruction on the direct bank paths reserves nothing, so funds can be committed "
                   "twice against the same balance.",
