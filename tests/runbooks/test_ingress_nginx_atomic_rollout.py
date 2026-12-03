@@ -488,7 +488,7 @@ def test_enable_overlay_only_adds_flag_adapter_spec_and_receipt_on_live_baseline
     froms = [line for line in overlay.splitlines() if line.startswith("FROM ")]
     assert froms == [
         "FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:"
-        "9fe27fe867cb1d8fb36a64d68e52d0611d905412b220674d8f0ef394c9b5b5ee"
+        "4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07"
     ]
     copies = sorted(
         line.split()[1] for line in overlay.splitlines() if line.startswith("COPY ")
