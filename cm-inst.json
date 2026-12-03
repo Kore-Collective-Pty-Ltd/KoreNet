@@ -422,6 +422,27 @@
         "accountName": "KoreNet Settlement Funding EUR",
         "accountType": "TREASURY"
       }
+    },
+    "vaultLinkages": {
+      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "metadataOnly": true,
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "linkedAccounts": [
+          {
+            "accountRef": "6250012345",
+            "linkageRole": "PRIMARY_NOSTRO",
+            "pairingId": "PAIR-OMG777-FNB-NOSTRO-001",
+            "postingRouteVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
+          },
+          {
+            "accountRef": "62792142095",
+            "linkageRole": "TREASURY_EVIDENCE",
+            "pairingId": "PAIR-OMG777-FNB-TREASURY-001",
+            "postingRouteVaultId": "FIRNZAJJ-TENANT-ACC-62792142095"
+          }
+        ]
+      }
     }
   },
   "grindrod": {
