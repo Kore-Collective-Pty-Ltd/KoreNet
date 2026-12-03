@@ -175,6 +175,11 @@ import {
   type FnbFourOne7R10mResult,
 } from './fnbFourOne7R10mRunbook';
 import { executeFnbR1Eft, FNB_R1_EFT_RUNBOOK_ID, type FnbR1EftResult } from './fnbR1EftRunbook';
+import {
+  handleMercantileSbsaRequest,
+  MERCANTILE_SBSA_BW_MAIDEN_ZAR45000_RUNBOOK_ID,
+  type MercantileSbsaResult,
+} from './mercantileSbsaBwMaidenZar45000Handler';
 import { dispatchFnbR1ProvisionRunbook, FNB_R1_PROVISION_RUNBOOK_ID } from './fnbR1ProvisionRunbook';
 import { dispatchThoriumActivation, FNB_THORIUM_ACTIVATION_RUNBOOK_ID } from './fnbThoriumActivation';
 import { dispatchExecutorPnrDnsRepair, executorDnsKube, executorDnsPreflight, verifyExecutorConfigurationHandoff,
@@ -3160,6 +3165,7 @@ type RunbookExecutionResult =
   | StbPain001InnovatorsResult
   | FnbFourOne7R10mResult
   | FnbR1EftResult
+  | MercantileSbsaResult
   | FnbThoriumEftResult
   | GenesisBurnResult
   | BenjiiCertificateResult
@@ -3334,6 +3340,13 @@ function isK777Result(result: RunbookExecutionResult): result is K777RunbookResu
 
 function isFnbR1EftResult(result: RunbookExecutionResult): result is FnbR1EftResult {
   return result.runbookId === FNB_R1_EFT_RUNBOOK_ID && 'payloadSha256' in result;
+}
+
+function isMercantileSbsaResult(
+  result: RunbookExecutionResult
+): result is MercantileSbsaResult {
+  return result.runbookId === MERCANTILE_SBSA_BW_MAIDEN_ZAR45000_RUNBOOK_ID
+    && 'fingerprint' in result;
 }
 
 function isFnbThoriumEftResult(result: RunbookExecutionResult): result is FnbThoriumEftResult {
@@ -3771,6 +3784,31 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
       `is claimed solely by the reconciler on real bank evidence. ` +
       `Synthetic-flagged or locally-patterned references fail closed.`,
   })),
+  {
+    runbookId: MERCANTILE_SBSA_BW_MAIDEN_ZAR45000_RUNBOOK_ID,
+    title: 'Mercantile Vostro to BW Maiden Standard Bank Signature ZAR 45,000',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MERCANTILE_SBSA_BW_MAIDEN_ZAR45000', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    verificationOnly: false,
+    executionPath: 'in-process-mercantile-sbsa-node-crossing',
+    requiredParams: [
+      'amount', 'currency', 'sourceBic', 'sourceAccountRef',
+      'destinationBic', 'destinationAccountRef', 'beneficiaryId',
+      'reference', 'correlationId', 'causationId', 'tenantId',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-mercantile-sbsa-bw-maiden-zar45000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'BLOCKED_IMPLEMENTATION_NOT_BUILT',
+    note: 'Fixed ZAR 45,000 Mercantile/77777777 to BW Maiden/10277185279 request binding. Dry-run validates and fingerprints only. Live execute is blocked until the node-crossing and Internrails adapter contracts are verified and implemented. No bank call, node crossing, settlement or posting occurs in this handler.',
+  },
   {
     runbookId: FNB_R1_EFT_RUNBOOK_ID,
     title: 'FNB EFT to BW Maiden ZAR 1.00 Trial',
@@ -10762,6 +10800,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isFnbR1EftResult(result)) {
+    return { ...result };
+  }
+
+  if (isMercantileSbsaResult(result)) {
     return { ...result };
   }
 
@@ -18569,6 +18611,20 @@ function createMcpServer(): McpServer {
         status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
         runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
       };
+    } else if (runbookId === MERCANTILE_SBSA_BW_MAIDEN_ZAR45000_RUNBOOK_ID) {
+      result = handleMercantileSbsaRequest({
+        ...parameters,
+        correlationId: corrId,
+      });
+      if (result.status === 'BLOCKED') {
+        await publishAuditEvent(corrId, 'CRITICAL', 'korenet-payment-errors', {
+          event: 'MERCANTILE_SBSA_NODE_CROSSING_BLOCKED',
+          runbookId,
+          reason: result.reason,
+          correlationId: corrId,
+        });
+        throw new Error('Mercantile/Standard Bank node crossing blocked: live adapter not verified.');
+      }
     } else if (runbookId === FNB_R1_EFT_RUNBOOK_ID) {
       try {
         result = await executeFnbR1Eft({ parameters, correlationId: corrId, persistence: executionStore });
