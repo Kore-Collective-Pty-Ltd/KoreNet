@@ -1106,8 +1106,10 @@ GAPS: list[dict] = [
             "evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; "
             "ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST "
             "artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
-            "Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must "
-            "run the harness once with the real LICK key; until then arming fails closed (intended). "
+            "Residual: first genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 — "
+            "docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} "
+            "(all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). Validator changes not yet "
+            "deployed — KoreOps.PNR.Module image rebuild + rollout pending. "
             "Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py "
             "gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
             "2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence "
