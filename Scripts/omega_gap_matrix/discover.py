@@ -407,8 +407,10 @@ def main() -> int:
         # Only a component that carries source can compete for an identity. A
         # source-less directory holding just a Dockerfile or a chart is the
         # packaging for a module, named after it deliberately, not a rival
-        # implementation of it.
-        if ev["sourceFiles"] > 0:
+        # implementation of it. A directory whose only source files are tests
+        # (e.g. charts/*/tests/test_*_smoke.py) is likewise packaging evidence,
+        # not an implementation — it must not mint a competing identity.
+        if ev["sourceFiles"] > ev["testFiles"]:
             name_index[canonical].append(rel)
 
     components.sort(key=lambda c: (c["primaryFamily"], c["componentName"].lower()))
