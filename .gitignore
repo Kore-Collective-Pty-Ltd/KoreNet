@@ -215,3 +215,6 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /deploys_fresh.json
 /deploys*.json
 /*-dump.json
+
+# Never commit PFX passphrases
+**/PFX_PASSPHRASE*
