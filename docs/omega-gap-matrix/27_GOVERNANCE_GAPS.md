@@ -2,7 +2,7 @@
 
 Policy enforcement, authorization boundaries, audit and evidence
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -72,9 +72,9 @@ unauthenticated status call returns 401.
 | G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | CLOSED | 0 | REPAIR | HUMAN |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
-| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
+| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | **P1** | CLOSED | 4 | REPAIR | ENGINEERING |
 | G-P1-004 — Runbook registration does not imply an executable handler | **P1** | PARTIAL | 5 | REFACTOR | ENGINEERING |
-| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
+| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | PARTIAL | 5 | CREATE | HUMAN |
 | G-P2-001 — 15 families have no owning component directory (17 assessed; F28 and F57 gained owners since) | **P2** | PARTIAL | 3 | REFACTOR | ENGINEERING |
 | G-P2-004 — GodMode bypass counting still inflates completion in 70 orchestrators | **P2** | PARTIAL | 5 | REPAIR | ENGINEERING |
 | G-P2-007 — Agent tool grants and hub visibility can widen without a corresponding gate change | **P2** | PARTIAL | 5 | EXTEND | ENGINEERING |
@@ -379,7 +379,7 @@ unauthenticated status call returns 401.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | PARTIAL |
+| State | CLOSED |
 | Families | F100 PROGRAMME GOVERNANCE, F76 OBSERVABILITY |
 | Brownfield mode | REPAIR |
 | Wave | 4 |
@@ -388,13 +388,16 @@ unauthenticated status call returns 401.
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).
+**Claim.** The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and endpoints that never existed (governance). Two control planes still fail for genuine reasons (gbcc-authority router never included in router_bootstrap; copilot-agents returns 500). RESOLVED 2025-12-03 (b3a3cd7c94): drifted entries corrected against live ingress reality.
 
 **Evidence.**
 
 - docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)
 - KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)
 - Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain
+- b3a3cd7c94: 27->26 planes; kors-pnr URL fixed, msteams-gateway repointed to real health host, korenet-api-fleet -> UNVERIFIED_AUTH, 3 mcp planes -> UNVERIFIED_MTLS, event-hub duplicate removed. Live result: 22/26 healthy, 4 honestly UNVERIFIED, 0 unexplained REDs, 0 WRONG_BACKEND. golive_readiness_check.py classifies WRONG_BACKEND/UNVERIFIED_*; new Scripts/validate_golive_registry.py wired into cluster-drift-check CI validates every registry URL against live ingress objects with 45d staleness TTL (0 findings vs 831 ingresses). 22 new tests green.
+- Residual: 4 planes unverifiable externally need credentialed in-mesh probe (existing governed incluster-readiness-job path); PNR preflight needs pnr-ops-auth token (owner).
+- 2026-12-03 credentialed read-only probe: https://pnr.korenet.cloud/health returned 200 with KoreOps.PNR.StandaloneHost; /api/v1/pnr/go-live/status returned state=Armed, killSwitchArmed=false, crmAnchored=true and oracleProofAttached=true. This confirms the corrected PNR registry target is real and reachable; it does not close G-P1-005 because the standalone PNR image still predates the measured-shadow-evidence validator.
 
 **Impact.** The readiness verdict is the primary human decision input for go-live. Drift in either direction corrupts that input.
 
@@ -425,6 +428,8 @@ unauthenticated status call returns 401.
 
 - Tools/runbook-executor/src/index.ts (verified present 2026-09-05)
 - Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'
+- 2025-12-03 audit (fd035a083a): 446 registered IDs, 0 without reachable dispatch branch, 0 registry drift; 189 spec YAMLs correctly doc-only; 9 inert intentional. Found and fixed 4 executable runbooks whose handlers were missing from runtime-payload-manifest.txt (CSOB MULTICASH, GAB CYRUS USD/ZAR, UNIFIED-ORCH-LIVE-ENABLE) — registrations were truthful, image payload was not. New Scripts/check_runbook_dispatch_coverage.py wired into runbook-executor-ci.yml satisfies validation item 1 (handler present in repo AND image).
+- Residual: registry is still a hand-maintained array in index.ts — spec-dir-derived registry (validation item 2) unimplemented.
 
 **Impact.** An operator can burn a full signed-envelope plus PNR plus confirmation-phrase cycle on a runbook that cannot run. It fails closed, but the control surface is misleading.
 
@@ -440,7 +445,7 @@ unauthenticated status call returns 401.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F20 SENTINEL |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -449,13 +454,16 @@ unauthenticated status call returns 401.
 | Complexity | HIGH |
 | Closable by | HUMAN |
 
-**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.
+**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1. REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured evidence; override path quorum-gated; fails closed until first real artifact is minted.
 
 **Evidence.**
 
 - Recorded finding: master-sovereign-armed-gate-boundary
 - KoreOps.PNR.Module (verified present 2026-09-05)
 - docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
+- f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.
+- Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must run the harness once with the real LICK key; until then arming fails closed (intended). Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.
+- 2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed.
 
 **Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
 

@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -69,7 +69,7 @@ source with nothing detecting it.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo-tracked manifests still carry spoof payloads (ratcheted, owner-gated removal).
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.
 
 **Evidence.**
 
@@ -78,6 +78,7 @@ source with nothing detecting it.
 - charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
 - Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
 - Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
+- Repo remediation 2026-12-03: deploy/staging/prod-deploy.yaml (applied to akskoreneetstage via deploy/staging/overlays/) — 53 spoof responder sites rewritten to inline honest-503 fail-closed responders (python3||perl||nc chain, service-named not_implemented body); scanner findings for the file 154→0. Residual 11 spoof findings are historical records (prod-ns-korenet.yaml export, rendered/ snapshots, ops backup, _stub_deploy_patch.json) or the honest-503 koredex regional-spine manifest.
 
 **Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
 
@@ -111,6 +112,8 @@ source with nothing detecting it.
 - KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)
 - KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]
 - KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous
+- 2025-12-03 re-scan (ccf081fc7e): claim stale — only 8 class-level [AllowAnonymous] remained of 485 controller files; 5 remediated to Bearer/AgentApiKey (+VectorZulu tenant scheme); 3 retained as intentional self-authenticating webhooks (Linear HMAC, KoreBridge bearer, BounceBack LICK). Key mechanism: ZeroTrustMiddleware skips ALL validation on IAllowAnonymous endpoints. ANONYMOUS-ENDPOINT-POSTURE.md committed (validation item 2).
+- Residual: no CI test yet asserting zero class-level AllowAnonymous outside allow-list (validation item 1); live 401 probes pending next korenet-api deploy; MtlsUniversalController still a fabrication stub needing real mTLS or deletion; OmegaVisibility vs Visibility are duplicate controllers on identical route.
 
 **Impact.** An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an uncontrolled financial execution path. The same shape already produced a chained anonymous-auth -> anonymous-payment defect on the Investec controller.
 

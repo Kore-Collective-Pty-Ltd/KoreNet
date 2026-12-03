@@ -2,7 +2,7 @@
 
 Security control plane, escalation and monitoring
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -40,7 +40,7 @@ attestation.
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
-| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | OPEN | 5 | CREATE | HUMAN |
+| G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | **P1** | PARTIAL | 5 | CREATE | HUMAN |
 
 ## Detail
 
@@ -87,7 +87,7 @@ attestation.
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F20 SENTINEL |
 | Brownfield mode | CREATE |
 | Wave | 5 |
@@ -96,13 +96,16 @@ attestation.
 | Complexity | HIGH |
 | Closable by | HUMAN |
 
-**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.
+**Claim.** PnrShadowAttestationValidator reads static configuration only; it does not measure a real rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1. REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured evidence; override path quorum-gated; fails closed until first real artifact is minted.
 
 **Evidence.**
 
 - Recorded finding: master-sovereign-armed-gate-boundary
 - KoreOps.PNR.Module (verified present 2026-09-05)
 - docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
+- f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.
+- Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must run the harness once with the real LICK key; until then arming fails closed (intended). Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.
+- 2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed.
 
 **Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
 

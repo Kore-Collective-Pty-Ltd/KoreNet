@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -68,7 +68,6 @@ Establish what is true about money. This is the largest single body of work and 
 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | REPAIR | HIGH | - | G-P0-006, G-P0-008, G-P1-008 | ENGINEERING |
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | P0 | REPAIR | HIGH | G-P0-007 | - | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | REFACTOR | VERY_HIGH | - | G-P1-001, G-P1-009, G-P1-015, G-P2-001, G-P2-010 | HUMAN |
-| G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | P1 | INTEGRATE | MEDIUM | G-P0-009 | - | ENGINEERING |
 
 ## WAVE 3 — EXTERNAL RAILS AND OWNERSHIP
 
@@ -93,7 +92,6 @@ Make the platform operable and recoverable. Depends on Wave 0 because you cannot
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | REPAIR | MEDIUM | - | - | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | MIGRATE | VERY_HIGH | G-P0-003 | G-P1-006 | HUMAN |
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | REPAIR | HIGH | G-P1-003 | G-P1-007 | ENGINEERING |
-| G-P1-007 — Go-live readiness registry drifts from reality and produces false REDs and false GREENs | P1 | REPAIR | MEDIUM | G-P1-006 | - | ENGINEERING |
 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | EXTEND | MEDIUM | G-P0-009 | - | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | EXTEND | VERY_HIGH | - | G-P2-008 | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | MIGRATE | MEDIUM | - | - | ENGINEERING |

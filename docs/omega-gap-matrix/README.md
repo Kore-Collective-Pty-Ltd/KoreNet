@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — brownfield assessment index
 
-**Generated:** 2026-12-03T08:41:54Z  
+**Generated:** 2026-12-03T10:46:51Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -11,7 +11,7 @@ KORE NATION / KORENET / L.I.F.E. — brownfield assessment index
 ## Verdict in one line
 
 **System tier 0 — TIER 0 DISCOVERY.**
-19 open P0 and 16 open P1 gaps. OMEGA FINAL is not achievable today.
+19 open P0 and 14 open P1 gaps. OMEGA FINAL is not achievable today.
 
 ## How this was produced
 
