@@ -30,11 +30,6 @@ spec:
             - /bin/bash
             - /scripts/run_all.sh
             env:
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:

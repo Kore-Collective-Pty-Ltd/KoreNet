@@ -1519,13 +1519,13 @@ banking-module:
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        key: database-connection-string
+        name: korenet-secrets
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -14928,12 +14928,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        key: database-connection-string
+        name: korenet-secrets
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:

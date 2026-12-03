@@ -84,8 +84,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -125,8 +125,8 @@ spec:
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: sql-connection-string
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

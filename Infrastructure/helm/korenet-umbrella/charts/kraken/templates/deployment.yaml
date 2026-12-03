@@ -35,7 +35,7 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
-            {{- $reservedEnv := dict "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true "ConnectionStrings__Redis" true "SERVICEBUS_CONNECTION_STRING" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "ENCRYPTION_KEY" true "POSTGRES_CONNECTION_STRING" true "ConnectionStrings__FabricSqlDb" true "KORE_DB_PROVIDER" true "FABRIC_DB_PROVIDER" true "ConnectionStrings__PostgresConnection" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "Azure__Storage__ConnectionString" true "LICK__HmacKey" true }}
+            {{- $reservedEnv := dict "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true "ConnectionStrings__Redis" true "SERVICEBUS_CONNECTION_STRING" true "JWT__SecretKey" true "DATABASE_CONNECTION_STRING" true "ConnectionStrings__FabricDb" true "HMAC_KEY" true "AZURE_TENANT_ID" true "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "ENCRYPTION_KEY" true "ConnectionStrings__FabricSqlDb" true "KORE_DB_PROVIDER" true "FABRIC_DB_PROVIDER" true "MicrosoftGraph__TenantId" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "Azure__Storage__ConnectionString" true "LICK__HmacKey" true }}
             # Operator-supplied extras from .Values.env (filtered so they
             # cannot duplicate the critical secret-backed env vars below;
             # duplicate env keys break ArgoCD structured-merge diff).
@@ -80,8 +80,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: database-connection-string
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -114,11 +114,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
@@ -128,11 +123,6 @@ spec:
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
               value: sqlserver
-            - name: ConnectionStrings__PostgresConnection
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
