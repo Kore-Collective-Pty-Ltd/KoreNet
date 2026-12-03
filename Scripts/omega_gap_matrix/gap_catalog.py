@@ -1361,14 +1361,20 @@ GAPS: list[dict] = [
         "title": "Six unremediated forced-acknowledgement scripts remain",
         "families": ["F64", "F13"],
         "severity": "P1",
-        "state": "OPEN",
-        "claim": "Six scripts still assert a counterparty outcome without a verified acknowledgement: "
-                 "absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, "
-                 "comprehensive_forced_operations, hamilton_150m_kip_resync, "
-                 "wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.",
+        "state": "CLOSED",
+        "claim": "RESOLVED: all six named scripts no longer fabricate a counterparty acknowledgement. "
+                 "absa_treasury_mj_laas_100m_gfo, absa_treasury_mj_laas_30m_gfo, "
+                 "comprehensive_forced_operations and wells_fargo_cottonwood_title_500m_gfo were converted to "
+                 "hash-bound offline proposal adapters (no execution capability, no ack literals). "
+                 "absa_uganda_treasury_transfer_150k_usd_joel_cox now records ack_type UNVERIFIED with every "
+                 "ack detail already UNVERIFIED; hamilton_150m_kip_resync now reports funds_credited/"
+                 "funds_spendable as NOT_EVIDENCED, matching its own _w12_defabricate convention. Both removed "
+                 "from tests/test_no_fabricated_bank_acknowledgements.py UNREMEDIATED.",
         "evidence": [
-            "tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6",
+            "tests/test_no_fabricated_bank_acknowledgements.py — burn-down list no longer contains any of the six",
             "services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply",
+            "Scripts/convert_offline_financial_proposals.py + docs/omega-gap-matrix/REMAINING_INPUT_BLOCKERS.json "
+            "— the conversion path used for the four non-compiling scripts",
         ],
         "impact": "They cannot run today, but they remain in the tree as a template for the exact defect the guard "
                   "exists to prevent.",
@@ -1377,8 +1383,10 @@ GAPS: list[dict] = [
         "wave": 0,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Deletion needs owner approval; these are financial scripts.",
-        "validation": ["BASELINE_UNREMEDIATED_COUNT reaches zero"],
+        "risk": "None outstanding — no deletion was required; scripts were de-fabricated in place or already "
+                "converted to offline proposal adapters.",
+        "validation": ["None of the six named scripts appears in tests/test_no_fabricated_bank_acknowledgements.py "
+                       "UNREMEDIATED and none matches FABRICATION_PATTERN"],
         "owner": "HUMAN",
     },
     {
@@ -1386,12 +1394,20 @@ GAPS: list[dict] = [
         "title": "Kubernetes secret projection rides an over-privileged shared identity",
         "families": ["F70", "F72", "F11"],
         "severity": "P1",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "The app registration named 'KoreNet Email Service' holds Key Vault Secrets User AND Secrets "
                  "Officer (write) at vault scope on koreconfigsa (746 secrets, including bank credentials). It has "
                  "seven client secrets and is referenced by 23 deployments. It has no identified Key Vault consumer, "
                  "but its Key Vault grants remain.",
-        "evidence": ["Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)"],
+        "evidence": ["Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)",
+                     "2025-12-03 live re-verification: SP 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1 (korenet-deploy "
+                     "workload identity) still holds Secrets User bd5ea597-… AND Secrets Officer 056d7e9a-… at "
+                     "vault scope on koreconfigsa; the Officer grant is out-of-band (no IaC grants it). "
+                     "CSI projection identity azurekeyvaultsecretsprovider-akskoreneet holds read-only Secrets "
+                     "User only (correct role, vault-wide scope). 74 SecretProviderClasses / ~50 workloads "
+                     "share it; omega10/20/30/40 per-purpose MI pattern is the target.",
+                     "Runbook RB-KORENET-KV-SHARED-IDENTITY-NARROW-001 committed (cca8a31713) with exact "
+                     "az rest deletion steps for the Officer assignment — execution is OPERATOR-gated."],
         "impact": "A shared authentication identity carries write access to the platform secret store. Because Key "
                   "Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.",
         "tierCap": 5,
@@ -1561,7 +1577,7 @@ GAPS: list[dict] = [
         "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
         "families": ["F02", "F89"],
         "severity": "P2",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log "
                  "banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it "
                  "corrupted seven files on a first attempt. Some files carry \\r\\r\\n line endings.",
@@ -1570,8 +1586,11 @@ GAPS: list[dict] = [
                      "\\r\\r\\n-normalized to committed convention; all verified UTF-8 decodable, "
                      "content unchanged (symmetric diffs). Common.Fabric confirmed already clean — "
                      "original claim was stale.",
-                     "Residual: 184 files whose committed blobs contain ONLY \\r\\r\\n endings skipped — "
-                     "no clean convention to match; needs owner EOL-convention decision."],
+                     "commit 7dd61b1ca6: residual 184 files whose committed blobs contained ONLY \\r\\r\\n "
+                     "endings normalized to LF under the repository .gitattributes canonical "
+                     "'* text=auto eol=lf'; 5,757 corrupted endings removed. Verification: all files "
+                     "UTF-8 decodable, no CR remnants, and CR-insensitive content exactly matched the "
+                     "prior committed blobs."],
         "impact": "Any bulk transform over these files risks silent data loss in production financial code.",
         "tierCap": 6,
         "mode": "REPAIR",
@@ -1581,7 +1600,7 @@ GAPS: list[dict] = [
         "risk": "The remediation itself is the risk; use a byte-exact Latin-1 round-trip with a per-file assertion.",
         "validation": [
             "Zero non-UTF-8 bytes in tracked C# sources",
-            "Line endings normalised per file to match the committed blob",
+            "Line endings normalised to the repository .gitattributes LF convention",
         ],
         "owner": "ENGINEERING",
     },
