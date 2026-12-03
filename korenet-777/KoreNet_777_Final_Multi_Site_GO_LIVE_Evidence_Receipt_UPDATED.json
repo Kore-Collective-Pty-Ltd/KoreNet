@@ -1,0 +1,204 @@
+{
+  "schema": "korenet.777.multi-site.go-live-receipt.v1",
+  "receiptType": "FINAL_MULTI_SITE_GO_LIVE_EVIDENCE_RECEIPT",
+  "correlationId": "korenet777-final-evidence-20261124",
+  "causationId": "korenet777-one-install",
+  "generatedAtUtc": "2026-11-24T03:57:45.120290+00:00",
+  "release": "7.7.7",
+  "environment": "production",
+  "directive": "GO LIVE",
+  "scope": [
+    "CRM",
+    "KCM1",
+    "KCM2",
+    "CARD/CARDS",
+    "NCD",
+    "TREASURY",
+    "PAYROLL"
+  ],
+  "decision": "HOLD_PENDING_PRODUCTION_EVIDENCE",
+  "goLiveVerified": false,
+  "trafficEnableVerified": false,
+  "evidenceAssessment": {
+    "packageCoverage": {
+      "status": "PASS",
+      "evidence": "Combined coverage matrix: 34 requirements, 30 Included, 2 Evidence-pending, 2 Superseded/Separate, 0 Missing."
+    },
+    "unifiedEligibilityDefinition": {
+      "status": "PASS",
+      "evidence": "Unified manifest defines LIVE_VERIFIED eligibility and receipt-chain definition of done."
+    },
+    "crmDeployment": {
+      "status": "PENDING",
+      "evidence": "CRM publication remains HOLD_PENDING_PRODUCTION_EVIDENCE; production deployment/runtime/readback/security/rollback and signed GO LIVE receipts are pending."
+    },
+    "cardsDeployment": {
+      "status": "PENDING",
+      "evidence": "Cards package state EXECUTION_READY_PENDING_RUNTIME_RECEIPTS; deploymentExecuted=false; productionVerified=false."
+    },
+    "ncdDeployment": {
+      "status": "PENDING",
+      "evidence": "NCD package state EXECUTION_READY_PENDING_RUNTIME_RECEIPTS; deploymentExecuted=false; productionVerified=false."
+    },
+    "kcm1Kcm2Payroll": {
+      "status": "PENDING",
+      "evidence": "Readiness and ownership artifacts exist; authoritative runtime routing/release/readback receipts not found."
+    },
+    "treasury": {
+      "status": "PENDING",
+      "evidence": "Workflow/specification exists; current authoritative funding/account mappings, runtime readback, and zero-double-count production receipt not found."
+    },
+    "buildProvenance": {
+      "status": "PENDING",
+      "evidence": "Current searched records still require CI build IDs, commit SHAs, SBOMs and artifact digests for this multi-site release."
+    },
+    "runtimeIntegrity": {
+      "status": "PENDING",
+      "evidence": "No current multi-site authoritative artifactDigest==runtimeDigest and sourceRuntimeDrift==0 receipt found."
+    },
+    "healthReadiness": {
+      "status": "PENDING",
+      "evidence": "No current multi-site health/readiness receipt covering all targets found."
+    },
+    "crossSiteSync": {
+      "status": "PENDING",
+      "evidence": "Coverage matrix explicitly lists cross-site deployment/readback receipts as remaining evidence."
+    },
+    "securityAccess": {
+      "status": "PENDING",
+      "evidence": "Current package requires production security/access receipts; no complete multi-site current receipt found."
+    },
+    "rollbackRestore": {
+      "status": "PENDING",
+      "evidence": "Current package requires rollback/restore verification; no complete multi-site receipt found."
+    },
+    "financialFinality": {
+      "status": "CONDITIONAL",
+      "evidence": "Where applicable, FINAL requires authenticated external finality + KoreLedger posting + reconciliation variance exactly 0.00; no universal release receipt proving this across applicable financial workflows was found."
+    },
+    "trafficReceipt": {
+      "status": "PENDING",
+      "evidence": "No current multi-site traffic-enable receipt found."
+    },
+    "signedGoLiveReceipt": {
+      "status": "PENDING",
+      "evidence": "No signed multi-site 7.7.7 GO LIVE receipt found."
+    }
+  },
+  "releaseCondition": "Change decision to GO only after all applicable PENDING items have authoritative environment-matched evidence references, required approvals are recorded, deployment/runtime/readback/security/rollback pass, cross-site synchronization passes, and traffic-enable plus signed GO LIVE receipts exist.",
+  "financialFinalityRule": "externalFinalityVerified && ledgerPostingVerified && reconciliationVariance == 0.00",
+  "truthStatement": "Receipt updated with newly verified records. Current verified 7.7.7 domain manifests still show CRM, Cards and NCD production execution/verification pending; historical green-light and workload records are preserved as historical/partial evidence but do not prove this unified release. Decision remains HOLD_PENDING_PRODUCTION_EVIDENCE.",
+  "updatedAtUtc": "2026-11-24T04:00:13.968229+00:00",
+  "verifiedEvidenceUpdate": {
+    "unifiedEligibilityCriteria": {
+      "status": "VERIFIED",
+      "source": "Download the unified v7.7.7 manifest.docx",
+      "facts": [
+        "automaticReevaluation=true",
+        "eligibility requires checks PASS, current authoritative sources, schema validation, zero source/runtime drift, readback, health, readiness, cross-system sync, required external evidence, approval envelope, deployment receipt and traffic receipt"
+      ]
+    },
+    "crmCurrentState": {
+      "status": "VERIFIED_PENDING",
+      "source": "Download the complete CRM 7.7.7 GO LIVE Publication JSON.docx",
+      "facts": [
+        "currentDecision=HOLD_PENDING_PRODUCTION_EVIDENCE",
+        "GO requires deployment receipt, artifact/runtime equality, zero drift, health, production readback, security/access tests and rollback/recovery"
+      ]
+    },
+    "crmCanonicalDeploymentState": {
+      "status": "VERIFIED_PENDING",
+      "source": "Download the CRM 7.7.7 Production GO LIVE JSON.docx",
+      "facts": [
+        "deploymentExecuted=false",
+        "productionVerified=false",
+        "releaseStatus=PRODUCTION_READY_PENDING_LIVE_SOURCE_AND_RUNTIME_RECEIPTS"
+      ]
+    },
+    "cardsDeploymentState": {
+      "status": "VERIFIED_PENDING",
+      "source": "Download KoreNet_Cards_Omega_777_Multi_Portal_Production_Final_v1.9.docx",
+      "facts": [
+        "deploymentState=EXECUTION_READY_PENDING_RUNTIME_RECEIPTS",
+        "deploymentExecuted=false",
+        "productionVerified=false"
+      ]
+    },
+    "ncdDeploymentState": {
+      "status": "VERIFIED_PENDING",
+      "source": "Download KoreNet_NCD_777_Production_GO_LIVE_Final.docx",
+      "facts": [
+        "deploymentState=EXECUTION_READY_PENDING_RUNTIME_RECEIPTS",
+        "deploymentExecuted=false",
+        "productionVerified=false",
+        "buildId/commitSha/artifactDigest/runtimeDigest remain unassigned/unmeasured"
+      ]
+    },
+    "payrollReadinessControls": {
+      "status": "VERIFIED_CONTROL",
+      "source": "KCM1_Payroll_Readiness_Runbook_Correction 7.docx",
+      "facts": [
+        "503/unavailable blocks payroll readiness",
+        "safe/masked payroll-card data",
+        "audit requires correlation/receipt/audit IDs",
+        "Fabric status/readiness is displayed"
+      ]
+    },
+    "pipelineSecurityContract": {
+      "status": "VERIFIED_CONTROL",
+      "source": "KoreNet_Pipeline_Spec.pdf",
+      "facts": [
+        "queryFleet before routing",
+        "reads via PostgreSQL MCP",
+        "writes via Fabric Gateway",
+        "JWT",
+        "LICK HMAC state-change signing",
+        "errors via EventBus",
+        "correlationId required"
+      ]
+    },
+    "historicalGreenLight": {
+      "status": "HISTORICAL_NOT_RELEASE_SPECIFIC",
+      "source": "LIFE KoreNet KoreNations Launch Runbook - Green Light.docx",
+      "facts": [
+        "records earlier deployment confirmed/runtime green/closeout complete",
+        "current evidence must override historical diagnostics",
+        "not accepted as proof of this new unified 7.7.7 multi-site release"
+      ]
+    },
+    "bankAdjacentRuntimeInventory": {
+      "status": "HISTORICAL_PARTIAL",
+      "source": "KORENET_DIGITAL_BANK_TECHNICAL_HANDOFF_AND_SUBLEDGER_MANUAL_20260826.pdf",
+      "facts": [
+        "observed workloads include banking, pay-recon, koreswiftnet and card issuance",
+        "document explicitly says configuration object names do not prove secrets current/authorized and connectivity is not inferred",
+        "not accepted as current multi-site deployment receipt"
+      ]
+    },
+    "financialFinalityPolicy": {
+      "status": "VERIFIED_CONTROL",
+      "source": "KoreNet_Wise_Payments_Go_Live_Pack_Bryan_Maiden 1.docx",
+      "facts": [
+        "release candidate is not live-money authorization",
+        "GO only after tests/webhook controls pass, external settlement authenticated, KoreLedger posted and unexplained variance=0.00"
+      ]
+    }
+  },
+  "remainingAuthoritativeEvidence": [
+    "current per-site CI build IDs and commit SHAs",
+    "current SBOMs and artifact digests",
+    "current per-site deployment/rollout receipts",
+    "artifactDigest==runtimeDigest for all release targets",
+    "sourceRuntimeDrift==0 current receipt",
+    "current CRM/KCM1/KCM2/Card/NCD/Treasury/Payroll health+readback",
+    "current cross-site sync receipt",
+    "current security/access receipt",
+    "current rollback/restore receipt",
+    "current Treasury runtime and zero-double-count receipt",
+    "current Payroll runtime/readiness/release integration receipt",
+    "applicable current external financial finality + KoreLedger + reconciliationVariance=0.00",
+    "current traffic-enable receipt",
+    "signed multi-site GO LIVE receipt"
+  ],
+  "receiptDigest": "sha256:c3e4dfaded0d061aeb151f38b3805d0d727078e56a5954993b8049c4580d6037"
+}
