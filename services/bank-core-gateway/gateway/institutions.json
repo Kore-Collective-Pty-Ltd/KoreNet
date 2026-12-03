@@ -896,11 +896,17 @@
   },
   "deutsche-bank": {
     "tenantVaultId": "DEUTDEDB-TENANT",
+    "postingAccountId": "SOV-DEUTDEFF-1002050012345678",
     "accounts": {
       "SOV-DEUTDEFF-1002050012345678": {
         "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEFF-1002050012345678",
         "accountName": "Deutsche Bank Treasury Corridor EUR Nostro",
         "accountType": "NOSTRO"
+      },
+      "SOV-DEUTDEFF-M-TREASURY": {
+        "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEFF-M-TREASURY",
+        "accountName": "Deutsche Bank Treasury EUR Account",
+        "accountType": "TREASURY"
       }
     }
   },
@@ -1386,6 +1392,7 @@
   },
   "deutsche-bundesbank": {
     "tenantVaultId": "DEUTSCHEBUNDESBANK",
+    "postingAccountId": "DEUTSCHEBUNDESBANK-SETTLEMENT-EUR",
     "accounts": {
       "DEUTSCHEBUNDESBANK-TREASURY-EUR": {
         "vaultId": "DEUTSCHEBUNDESBANK-ACC-DEUTSCHEBUNDESBANK-TREASURY-EUR",

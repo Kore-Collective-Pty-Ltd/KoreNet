@@ -88,12 +88,25 @@ def _institution(connector_id: str):
     return _INSTITUTIONS.get(connector_id) or _INSTITUTIONS.get(connector_id.lower())
 
 
-def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posting_type: str) -> str | None:
-    acct_key = counterparty_account if posting_type.upper() == "CREDIT" else account_id
-    acct_key = acct_key or account_id or counterparty_account
-    hit = (inst.get("accounts") or {}).get(str(acct_key))
-    if hit and hit.get("vaultId"):
-        return hit["vaultId"]
+def _resolve_vault(
+    inst: dict,
+    account_id: str,
+    counterparty_account: str,
+    posting_type: str,
+    authorized_by: str = "",
+) -> str | None:
+    ptype = posting_type.upper()
+    if ptype == "CREDIT" and authorized_by.strip().lower() == "nodedesk":
+        candidates = [inst.get("postingAccountId") or "", account_id, counterparty_account]
+    elif ptype == "CREDIT":
+        candidates = [counterparty_account, account_id]
+    else:
+        candidates = [account_id]
+    accounts = inst.get("accounts") or {}
+    for acct_key in candidates:
+        hit = accounts.get(str(acct_key))
+        if hit and hit.get("vaultId"):
+            return hit["vaultId"]
     return None  # hard block: no tenant-vault fallback on posting execution
 
 
@@ -173,7 +186,11 @@ async def execute_posting(connector_id: str, request: Request):
     posting_type = str(r.get("postingType") or "")
     ptype = 0 if posting_type.upper() == "DEBIT" else 1
     vault_id = _resolve_vault(
-        inst, str(r.get("accountId") or ""), str(r.get("counterpartyAccount") or ""), posting_type
+        inst,
+        str(r.get("accountId") or ""),
+        str(r.get("counterpartyAccount") or ""),
+        posting_type,
+        str(r.get("authorizedBy") or ""),
     )
     if not vault_id:
         acct_key = str(r.get("counterpartyAccount") or "") if posting_type.upper() == "CREDIT" else str(r.get("accountId") or "")
