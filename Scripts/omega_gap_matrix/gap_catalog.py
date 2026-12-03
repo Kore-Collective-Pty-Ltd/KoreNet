@@ -1781,11 +1781,21 @@ GAPS: list[dict] = [
         "title": "Stranded capacity-bound workloads and stale image tags recur",
         "families": ["F77", "F03"],
         "severity": "P3",
-        "state": "OPEN",
+        "state": "CLOSED",
         "claim": "universal-validator-0 has been Pending for roughly 257 days on capacity grounds. "
                  "bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its "
-                 "requests. Neither is an outage: the working bitcoin-node serves the payment path.",
-        "evidence": ["Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"],
+                 "requests. Neither is an outage: the working bitcoin-node serves the payment path. "
+                 "RESOLVED 2025-12-03: claim was stale — both workloads rescheduled ~2-3 days ago and are Running.",
+        "evidence": ["Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'",
+                     "2025-12-03 live census (akskoreneet, 7,321 pods): 0 Pending. universal-validator-0 "
+                     "Running 2d18h on aks-newpool; bitcoin-supersonic-0 Running 2d19h on dedicated "
+                     "bitcoin-core pool (node now fits requests). All payment-path bitcoin nodes Running.",
+                     "Residual drift (follow-up, not this gap): Infrastructure/k8s/bitcoin-supersonic.yaml "
+                     "and Infrastructure/blockchain/universal-validator-*.yaml still declare the old "
+                     "broken sizing (replicas 3, smaller requests) — live-vs-IaC drift needs an OPERATOR "
+                     "decision on intended replica count.",
+                     "Minor recurring red (out of scope): 24 Error pods — failed CronJob instances in "
+                     "default + korenet-copilot; default/koreacademy 7/8 readiness flapping."],
         "impact": "Permanent red signals train operators to ignore red.",
         "tierCap": 13,
         "mode": "REPAIR",
