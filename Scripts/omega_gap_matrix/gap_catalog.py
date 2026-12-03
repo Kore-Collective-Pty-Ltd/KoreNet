@@ -168,10 +168,10 @@ GAPS: list[dict] = [
                  "means JPM must present a korenet-fleet JWT AND X-Signature HMAC).",
         "evidence": [
             "KoreNet.JPM.Totality/kore-jpm-callback-unifier/Program.cs — MapCallbackIngress() + ICallbackSignatureVerifier + ICallbackArchive registrations",
-            "kore-jpm-callback-unifier/Endpoints/CallbackIngressEndpoints.cs — archive-before-2xx, HMAC verify, dead-letter malformed, 503 when secret unconfigured",
-            "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs — ArchiveReceivedAsync archives gRPC/internal callbacks (correlationId else callbackId, SHA-256 digest)",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier/Endpoints/CallbackIngressEndpoints.cs — archive-before-2xx, HMAC verify, dead-letter malformed, 503 when secret unconfigured",
+            "KoreNet.JPM.Totality/kore-jpm-callback-unifier/Services/CallbackUnifierService.cs — ArchiveReceivedAsync archives gRPC/internal callbacks (correlationId else callbackId, SHA-256 digest)",
             "Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/{templates/ingress.yaml,values.yaml} — httpPort + optional signing-secret env",
-            "JPMHandlers.Tests/CallbackIngressTests.cs — 5 TestServer tests, 9/9 suite green, dotnet build clean",
+            "KoreNet.JPM.Totality/JPMHandlers.Tests/CallbackIngressTests.cs — 5 TestServer tests, 9/9 suite green, dotnet build clean",
             "Still outstanding: deploy, jpm-callback-secrets/CALLBACK_SIGNING_SECRET provisioning (>=32 bytes, Key Vault-sourced), duplicate-ingress reconciliation on jpm-callback.korenet.cloud",
         ],
         "impact": "Closed in code: callbacks now have an authenticated, signature-verified HTTP surface with "
@@ -1039,14 +1039,25 @@ GAPS: list[dict] = [
         "title": "Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override",
         "families": ["F100", "F12", "F20"],
         "severity": "P1",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "PnrShadowAttestationValidator reads static configuration only; it does not measure a real "
                  "rehearsal. Arming can proceed via ConfirmShadowAttestation=true, and history shows the override "
-                 "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1.",
+                 "used every time. No SHADOW_RUN_EVIDENCE artifact exists for RB-MASTER-SOVEREIGN-ARMED-V1. "
+                 "REMEDIATED 2025-12-03 (commit f65f0b4271): validator rewritten to require signed measured "
+                 "evidence; override path quorum-gated; fails closed until first real artifact is minted.",
         "evidence": [
             "Recorded finding: master-sovereign-armed-gate-boundary",
             "KoreOps.PNR.Module (verified present 2026-09-05)",
             "docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work",
+            "f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor "
+            "payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + "
+            "evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; "
+            "ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST "
+            "artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
+            "Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must "
+            "run the harness once with the real LICK key; until then arming fails closed (intended). "
+            "Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py "
+            "gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
         ],
         "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible "
                   "risk is downstream real payments once corridors open.",
@@ -1441,18 +1452,28 @@ GAPS: list[dict] = [
     # =====================================================================
     {
         "id": "G-P2-001",
-        "title": "17 families have no owning component directory",
+        "title": "15 families have no owning component directory (17 assessed; F28 and F57 gained owners since)",
         "families": ["F16", "F17", "F22", "F28", "F29", "F30", "F40", "F43", "F45", "F49",
                      "F53", "F54", "F57", "F68", "F73", "F75", "F97"],
         "severity": "P2",
-        "state": "OPEN",
-        "claim": "These families are referenced by source code but no component directory owns them. The capability "
-                 "probe found source-file mentions for every one of them, so none is absent — each is un-owned. "
-                 "UETR (4,047 mentions), LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) "
-                 "are substantial capabilities with no home.",
+        "state": "PARTIAL",
+        "claim": "Of the 17 families originally assessed, F28 KOREUP (services/koreup) and F57 UETR "
+                 "(services/uetr-event-reader) now have owning component directories, leaving 15 with "
+                 "componentCount=0. Every one of the 17 now carries a recorded ownership decision in "
+                 "gap_catalog.FAMILY_OWNERSHIP, surfaced through discovery.json "
+                 "(families.*.ownershipDecision) and the family register: 4 ASSIGN_OWNER (F17, F49, "
+                 "F68, F73 — de-facto implementing component named), 11 STAYS_EMBEDDED (capability "
+                 "intentionally distributed; hosts named), 2 OWNED (F28, F57). UETR (4,047 mentions), "
+                 "LICENSING (2,511), LEDGER HYDRATION (1,625) and ASSET REGISTRY (1,471) remain the "
+                 "largest un-owned capabilities; note services/uetr-event-reader is a delivery "
+                 "observer only and does NOT resolve the six-divergent-stores consolidation.",
         "evidence": [
             "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-09-05, 21,729 source files scanned)",
-            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for each of the 17",
+            "Scripts/omega_gap_matrix/discovery.json — componentCount=0 for 15 families; "
+            "ownershipDecision recorded for all 17",
+            "Scripts/omega_gap_matrix/gap_catalog.py FAMILY_OWNERSHIP — curated per-family ownership matrix "
+            "(decision, implementing components, rationale, evidence paths)",
+            "services/koreup (F28 owner), services/uetr-event-reader (F57 nominal owner, observer only)",
         ],
         "impact": "Un-owned capability cannot be versioned, tested, deployed or held to an SLA independently. "
                   "This is why UETR handling is spread across six divergent stores.",
@@ -1467,7 +1488,7 @@ GAPS: list[dict] = [
     },
     {
         "id": "G-P2-002",
-        "title": "Three components carry a build manifest with no source (was 52; the rest was packaging)",
+        "title": "Six components carry a build manifest with no source (was 52; the rest was packaging)",
         "families": ["F02"],
         "severity": "P2",
         "state": "PARTIAL",
@@ -1476,14 +1497,22 @@ GAPS: list[dict] = [
                  "charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at "
                  "all - were being reported as components that could not be assessed. A chart has no source "
                  "because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves "
-                 "60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with "
-                 "no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and "
-                 "src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and "
-                 "contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any "
-                 "workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under "
-                 "the src/ shadow tree covered by G-P1-012.",
+                 "12 packaging directories in the current scan and exactly six genuinely unassessable components "
+                 "(status UNKNOWN): the original "
+                 "three .csproj-without-source entries (KoreNet.API.BatchMigration.Tests, "
+                 "KoreNet.API.ComplianceDigest.Tests, src/Kore.Shared) plus Fabric.Host (lone csproj + "
+                 "packages.lock.json, no source), apps/benjii-mobile (package.json/Capacitor scaffold with zero "
+                 "source files) and Tools/mcp-payroll-server - the last is unassessable only because its "
+                 "implementation is .mjs, an extension discover.SOURCE_EXT does not scan, so it is a scanner "
+                 "coverage gap rather than an empty component. The first two test projects declare IsTestProject "
+                 "with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in "
+                 "KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing "
+                 "runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by "
+                 "G-P1-012.",
         "evidence": [
-            "Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3",
+            "Scripts/omega_gap_matrix/discovery.json — live scan status counts: PACKAGING 12, UNKNOWN 6 "
+            "(apps/benjii-mobile, Fabric.Host, KoreNet.API.BatchMigration.Tests, "
+            "KoreNet.API.ComplianceDigest.Tests, src/Kore.Shared, Tools/mcp-payroll-server)",
             "Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence "
             "or a charts/ path rather than being folded into UNKNOWN",
             "Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, "
@@ -1964,3 +1993,505 @@ EXTERNAL_DEPENDENCIES: list[dict] = [
         "note": "Recovery is host-side only; there is no API to remotely restart them.",
     },
 ]
+
+
+# ---------------------------------------------------------------------------
+# FAMILY OWNERSHIP DECISIONS (G-P2-001)
+#
+# discover.py derives family ownership mechanically from component path/name
+# keywords; capability embedded in differently-named components is invisible to
+# that rule. FAMILY_OWNERSHIP records the curated per-family decision for the 17
+# families G-P2-001 assessed: OWNED | ASSIGN_OWNER | STAYS_EMBEDDED, with the
+# implementing component paths as evidence. It is a decision record only and
+# does not change componentCount.
+# ---------------------------------------------------------------------------
+
+FAMILY_OWNERSHIP: dict[str, dict] = {
+    # ------------------------------------------------------------- registries
+    "F16": {
+        "familyName": "KOREREPOSITORY",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "UniversalOnboarding.Module",
+            "src/KoreNet.Ksscp",
+            "unified_settlement",
+            "Common.Fabric",
+            "Fabric.Data",
+        ],
+        "rationale": (
+            "No component named for KoreRepository exists and the literal keyword "
+            "'korerepository' appears only in the discovery scripts themselves. The "
+            "registry/repository capability is real but generic: UniversalOnboarding.Module "
+            "serves the operational registries (RegistriesController, "
+            "OperationalRegistryService, RegistryQueryService), src/KoreNet.Ksscp carries "
+            "the KSSCP registries and their persistence (Registry/, Persistence/), and "
+            "unified_settlement/registries.py plus Fabric.Data liquidity-registry entities "
+            "hold settlement-side registry state. 'registries' is too generic a keyword to "
+            "mint a family owner; recorded decision is that registry capability stays "
+            "embedded in these hosts."
+        ),
+        "evidence": [
+            "UniversalOnboarding.Module/Controllers/RegistriesController.cs, "
+            "Services/OperationalRegistryService.cs, Services/RegistryQueryService.cs",
+            "src/KoreNet.Ksscp/Registry/KsscpRegistries.cs, "
+            "src/KoreNet.Ksscp/Persistence/{Cosmos,Mssql,JsonFile}KsscpRegistry.cs",
+            "unified_settlement/registries.py",
+            "Common.Fabric/Services/SovereignAssetRegistryService.cs (asset-side registry)",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F17": {
+        "familyName": "KOREDEPOSITORY",
+        "decision": "ASSIGN_OWNER",
+        "implementingComponents": [
+            "korenet_infrastructure",
+            "KoreNet.API",
+            "Fabric.Data",
+            "services/ncd-portal",
+            "Common.Fabric",
+        ],
+        "rationale": (
+            "KOREDEPOSITORY is the central-securities-depository capability and it has a "
+            "coherent implementation: the payment_csd_* service suite under "
+            "korenet_infrastructure/services (custody, settlement matching, corporate "
+            "actions, dividend processing, tax handling, reporting) plus the CSD account "
+            "manager, with depository/CSD record surfaces in KoreNet.API and Fabric.Data "
+            "and the NCD portal. Recorded decision: korenet_infrastructure is the de-facto "
+            "owner of the CSD service suite; extraction into a dedicated depository "
+            "component is optional wave-3 work."
+        ),
+        "evidence": [
+            "korenet_infrastructure/services/payment_csd_{account_manager,custody_service,"
+            "settlement_matcher,corporate_actions,dividend_processor,tax_handler,reporting}"
+            "_r243.py, payment_central_securities_depository_r243.py",
+            "korenet_infrastructure/banking_rails/{custody_confirmation_connector,"
+            "custody_confirmations_cli,euroclear_connector,clearstream_connector}.py",
+            "services/ncd-portal (negotiable-certificate-of-deposit surface)",
+        ],
+        "gap": "G-P2-001",
+    },
+    # -------------------------------------------------------------------- small
+    "F22": {
+        "familyName": "DQS",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "KoreNet.Common",
+            "KoreNet.API",
+        ],
+        "rationale": (
+            "DQS is the data-quality domain of the KRPT trigger framework — 'ingest, "
+            "validate, deduplicate, reconcile, alert, correct, seal' — implemented as "
+            "KrptDqsHandler/KrptDqsRegistration/KrptDqsTriggerHandlers in KoreNet.Common/Krpt "
+            "with the audit sink at KoreNet.API/Services/Events/KrptDqsAuditSink.cs. The "
+            "handlers deliberately record events rather than mutate data (KoreNet.Common is "
+            "a leaf with no writer). DQS is a domain inside KRPT, not a standalone "
+            "component; recorded decision: stays embedded in the KRPT framework."
+        ),
+        "evidence": [
+            "KoreNet.Common/Krpt/KrptDqsHandler.cs, KrptDqsRegistration.cs, "
+            "KrptDqsTriggerHandlers.cs",
+            "KoreNet.API/Services/Events/KrptDqsAuditSink.cs",
+            "KoreNet.Krpt.Tests/KrptDqsHandlerTests.cs",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F28": {
+        "familyName": "KOREUP",
+        "decision": "OWNED",
+        "implementingComponents": [
+            "services/koreup",
+            "KoreNet.API",
+            "KoreNet.Common",
+        ],
+        "rationale": (
+            "Discovery now maps services/koreup (KOREUP consumer account & payment "
+            "lifecycle surface, KRPT.KOREUP.* triggers, intent-record only) as the owning "
+            "component. KRPT handler plumbing remains in KoreNet.Common/Krpt and audit "
+            "surfaces in KoreNet.API, which is the normal pattern for every KRPT domain."
+        ),
+        "evidence": [
+            "services/koreup/app.py (636-line FastAPI service, Dockerfile, requirements.txt)",
+            "KoreNet.Common/Krpt KrptKoreup* handlers",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F29": {
+        "familyName": "GETBACK",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "KoreNet.Common",
+            "KoreNet.API",
+            "KoreOrchestrator.Module",
+            "KoreRouter.Module",
+        ],
+        "rationale": (
+            "GETBACK is the KRPT get-back/recovery domain: KrptGetbackHandler, "
+            "KrptGetbackRegistration and KrptGetbackTriggerHandlers in KoreNet.Common/Krpt, "
+            "with the CommandType/orchestration wiring in KoreNet.API/Orchestration and "
+            "execution surfaces in KoreOrchestrator.Module and KoreRouter.Module. Like DQS "
+            "it is a domain inside the KRPT framework; recorded decision: stays embedded."
+        ),
+        "evidence": [
+            "KoreNet.Common/Krpt/KrptGetbackHandler.cs, KrptGetbackRegistration.cs, "
+            "KrptGetbackTriggerHandlers.cs",
+            "KoreNet.API/Orchestration/{Adapters/KoreServicesAdapter.cs, "
+            "Interfaces/CommandType.cs, Services/OrchestrationEngine.cs}",
+            "KoreNet.API/Services/Events/KrptGetbackAuditSink.cs",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F30": {
+        "familyName": "KORE TAXI",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "Scripts",
+        ],
+        "rationale": (
+            "The KORE TAXI capability exists only as settlement-operations scripts (ABSA/Zola "
+            "taxi treasury transfers) — every source mention is a one-off execute_*/generate_* "
+            "script or test fixture, not a platform component. Recorded decision: no owning "
+            "component is warranted; the capability stays embedded in operational scripts "
+            "until a real KORE TAXI product surface exists."
+        ),
+        "evidence": [
+            "execute_absa_250m_zar_zola_taxi_treasury_t0_transfer.py and sibling scripts",
+            "capability_probe.json: F30 source-file mentions are script/test files only",
+        ],
+        "gap": "G-P2-001",
+    },
+    # ------------------------------------------------------- monetary / assets
+    "F40": {
+        "familyName": "LEGACY-MONETARY TRANSITION",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "src/Monetary.V2.Evidence",
+            "MoneySupply.Module",
+            "KoreNet.Blockchain",
+            "Common.Fabric",
+            "Fabric.Data",
+            "KoreNet.Common",
+        ],
+        "rationale": (
+            "The legacy-to-sovereign monetary transition is cross-cutting by nature: "
+            "src/Monetary.V2.Evidence holds the transition evidence models/services, "
+            "MoneySupply.Module (F39 MONETARY LAYER) the monetary layer itself, "
+            "KoreNet.Blockchain and Fabric.Data carry the on-chain/ledger records, and the "
+            "KRPT MonetaryLegacy handler family (KoreNet.Common/Krpt/KrptMonetaryLegacy*) "
+            "audits transition events. Recorded decision: stays embedded across these hosts; "
+            "a dedicated transition component is not justified while the monetary layer "
+            "itself is still stabilising."
+        ),
+        "evidence": [
+            "src/Monetary.V2.Evidence/{Models/MonetaryModels.cs, Services/EvidenceService.cs}",
+            "KoreNet.Common/Krpt/KrptMonetaryLegacyHandler.cs, "
+            "KoreNet.API/Services/Events/KrptMonetaryLegacyAuditSink.cs",
+            "MoneySupply.Module/Services (monetary layer, F39-owned)",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F43": {
+        "familyName": "BURN / RETIREMENT",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "KoreNet.API",
+            "MoneySupply.Module",
+            "Tokenization.Module",
+            "TokenLaunch.Module",
+            "Stablecoin.Module",
+            "NFT.Module",
+            "KoreVaultDAO.Module",
+            "KorePaymentMirror.Module",
+            "UniversalOnboarding.Module",
+        ],
+        "rationale": (
+            "Burn/retire is inherently per-asset-domain: each asset module burns or retires "
+            "its own instrument (Tokenization, TokenLaunch, Stablecoin, NFT, KoreVaultDAO, "
+            "KorePaymentMirror, MoneySupply), KoreNet.API/Services/AssetLifecycle is the "
+            "cross-cutting lifecycle service, and UniversalOnboarding.Module carries the "
+            "lifecycle entities. A single burn/retirement component would have to reach into "
+            "every asset domain; recorded decision: stays embedded, with "
+            "KoreNet.API/Services/AssetLifecycle as the canonical cross-domain surface."
+        ),
+        "evidence": [
+            "KoreNet.API/Services/AssetLifecycle/* (4 files)",
+            "MoneySupply.Module/Services, Tokenization.Module/Services, "
+            "TokenLaunch.Module/Services, Stablecoin.Module/Services, NFT.Module/Services",
+            "UniversalOnboarding.Module/{Entities,Services,Engines} lifecycle records",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F45": {
+        "familyName": "PRIVATE MARKETS",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "KorePaymentMirror.Module",
+            "Tools/runbook-executor",
+        ],
+        "rationale": (
+            "Private-markets capability is thin: KorePaymentMirror.Module carries the venue "
+            "router and flash-loan client that touch private placement/pool flows, and "
+            "Tools/runbook-executor holds the DEX liquidity-seed verification used to "
+            "provision private pools. Recorded decision: stays embedded in KOREPAY "
+            "(KorePaymentMirror.Module) until private-markets volume justifies a dedicated "
+            "component."
+        ),
+        "evidence": [
+            "KorePaymentMirror.Module/Services/{CryptoHostVenueRouter,FlashLoanClient,"
+            "IKorePaymentMirrorService}.cs",
+            "Tools/runbook-executor/src/{prepareDexLiquiditySeed,verifyDexLiquiditySeed}.ts",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F49": {
+        "familyName": "ARBITRAGE",
+        "decision": "ASSIGN_OWNER",
+        "implementingComponents": [
+            "KoreVault.Master",
+            "korenet-omega777",
+            "CryptoHostService.Module",
+            "KoreBridge.Module",
+        ],
+        "rationale": (
+            "Two real arbitrage implementations exist and they are different capabilities "
+            "sharing a name: KoreVault.Master/Services/CrossVaultArbitrageService.cs is the "
+            "cross-vault arbitrage service with fail-closed tests, while "
+            "korenet-omega777/{bots/arbitrage_bot.py,services/arbitrage_engine.py} is a DEX "
+            "arbitrage bot. Recorded decision: KoreVault.Master is the canonical owner of "
+            "cross-vault arbitrage; the omega777 bot is recorded as a duplicate-candidate "
+            "requiring a consolidation decision (adjacent to G-P1-012 duplicate handling) "
+            "rather than a second owner."
+        ),
+        "evidence": [
+            "KoreVault.Master/Services/CrossVaultArbitrageService.cs + "
+            "KoreVault.Master.Tests/CrossVaultArbitrageFailClosedTests.cs",
+            "korenet-omega777/bots/arbitrage_bot.py, korenet-omega777/services/arbitrage_engine.py",
+            "CryptoHostService.Module/src/server.js, KoreBridge.Module Omega777 integration",
+        ],
+        "gap": "G-P2-001",
+    },
+    # ------------------------------------------------------- ledger / settlement
+    "F53": {
+        "familyName": "LEDGER HYDRATION",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "Common.Fabric",
+            "korenet_infrastructure",
+            "KoreNet.API",
+        ],
+        "rationale": (
+            "Ledger hydration is the pre-genesis readiness capability and its canonical "
+            "engine is Common.Fabric/Services/GlobalHydrationOrchestrator.cs ('Full Ledger "
+            "and Account Hydration Engine': account-structure, ledger-entry, vault-pairing "
+            "and corridor hydration across 14 ledgers). korenet_infrastructure carries the "
+            "gate side — hydration_validator.py plus hydration checks embedded through the "
+            "generated payment_* service estate — and KoreNet.API exposes the KRPT "
+            "LedgerHydration audit surface. The fleet Hydration Agent "
+            "(.github/agents/hydration-agent.agent.md) is the KoreID-gated operational "
+            "consumer. Recorded decision: stays embedded; GlobalHydrationOrchestrator is "
+            "the named canonical engine."
+        ),
+        "evidence": [
+            "Common.Fabric/Services/GlobalHydrationOrchestrator.cs",
+            "korenet_infrastructure/services/hydration_validator.py",
+            "KoreNet.API/Services/Events/KrptLedgerHydrationAuditSink.cs",
+            ".github/agents/hydration-agent.agent.md",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F54": {
+        "familyName": "LEDGER MERGE",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "Common.Fabric",
+            "KORS.GoLive.Module",
+            "KoreNet.Common",
+            "KoreNet.API",
+            "korenet_infrastructure",
+        ],
+        "rationale": (
+            "Ledger merge is split across the orchestration engine and the go-live "
+            "canonicaliser by design: Common.Fabric/Services/"
+            "LedgerMergeSyncUnifyIntegrateOrchestrator.cs and LedgerSyncOrchestrator.cs are "
+            "the merge/sync engine, KORS.GoLive.Module/Services/CanonicalLedgerMergeService.cs "
+            "is the canonical merge used at go-live, KoreNet.Common/Krpt/KrptLedgerMerge* is "
+            "the audit domain, KoreNet.API/Controllers/LedgerSyncOrchestratorController.cs "
+            "the HTTP surface, and "
+            "korenet_infrastructure/services/global_ledger_merge_sync_orchestrator.py the "
+            "Python-side orchestrator. Recorded decision: stays embedded with "
+            "CanonicalLedgerMergeService named as the canonical merge implementation; a "
+            "unifying component would duplicate the KRPT/orchestration pattern every other "
+            "ledger domain already follows."
+        ),
+        "evidence": [
+            "Common.Fabric/Services/LedgerMergeSyncUnifyIntegrateOrchestrator.cs, "
+            "LedgerSyncOrchestrator.cs",
+            "KORS.GoLive.Module/Services/CanonicalLedgerMergeService.cs",
+            "KoreNet.Common/Krpt/KrptLedgerMerge{Handler,Registration,TriggerHandlers}.cs",
+            "korenet_infrastructure/services/global_ledger_merge_sync_orchestrator.py",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F57": {
+        "familyName": "UETR",
+        "decision": "OWNED",
+        "implementingComponents": [
+            "services/uetr-event-reader",
+            "KoreNet.API",
+            "Common.Fabric",
+            "korenet_infrastructure",
+            "Fabric.Data",
+            "services/payment-confirmation-fabric",
+            "Sentinel",
+            "KoreEcoSystem",
+        ],
+        "rationale": (
+            "Discovery maps services/uetr-event-reader as the owning component, but that "
+            "service is a Service-Bus observer only — it records UETR event delivery and "
+            "explicitly disclaims settlement evidence. The UETR capability itself remains "
+            "embedded across the payment estate (KoreNet.API controllers/services/models, "
+            "Common.Fabric SettlementTruth/Finality/PaymentConfirmation/KoreChain-ack "
+            "stores, Fabric.Data entities, korenet_infrastructure, Sentinel ledger "
+            "finality, PaymentFinality.Module, src/modules and the KoreEcoSystem "
+            "UetrAnchorService) — the 'six divergent stores' the gap impact names. Recorded "
+            "decision: nominally OWNED by services/uetr-event-reader for discovery "
+            "purposes; the real consolidation work stays open under G-P0-009/G-P2-001 "
+            "wave-3 REFACTOR and must not be read as resolved by the observer service."
+        ),
+        "evidence": [
+            "services/uetr-event-reader/uetr_event_reader/app.py (delivery observer, "
+            "DISCLAIMER: not settlement evidence)",
+            "KoreNet.API/{Controllers,Services,Models,Workers} — 298 UETR-mentioning files",
+            "Common.Fabric/{SettlementTruth,Finality,PaymentConfirmation,KoreChain/"
+            "BeneficiaryAck,GAPA} — 233 files",
+            "KoreEcoSystem/repos/UetrAnchorService",
+        ],
+        "gap": "G-P2-001",
+    },
+    # ------------------------------------------------------------- registries 2
+    "F68": {
+        "familyName": "ASSET REGISTRY",
+        "decision": "ASSIGN_OWNER",
+        "implementingComponents": [
+            "Common.Fabric",
+            "KoreNet.API",
+            "Fabric.Data",
+            "korenet_infrastructure",
+            "ALIE.Module",
+            "Sentinel",
+            "KoreNet.Blockchain",
+        ],
+        "rationale": (
+            "The canonical asset-registry service already exists: "
+            "Common.Fabric/Services/SovereignAssetRegistryService.cs and "
+            "SovereignAssetRegistryGrpcService.cs implement the sovereign asset registry "
+            "(SovereignRegistryInfo: asset KoreId, jurisdiction, asset class, sovereign "
+            "authority, treaty recognition, sovereign hash, legal proof). Supporting "
+            "surfaces live in KoreNet.API, Fabric.Data entities, korenet_infrastructure, "
+            "ALIE.Module, Sentinel and KoreNet.Blockchain. Recorded decision: "
+            "Common.Fabric's SovereignAssetRegistry* services are the de-facto owner; "
+            "formal ownership extraction is wave-3 REFACTOR work."
+        ),
+        "evidence": [
+            "Common.Fabric/Services/SovereignAssetRegistryService.cs, "
+            "SovereignAssetRegistryGrpcService.cs",
+            "Common.Fabric/Services/LicenseRegistrationOrchestrator.cs (registration flow)",
+            "Fabric.Data asset/registry entities",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F73": {
+        "familyName": "HSM",
+        "decision": "ASSIGN_OWNER",
+        "implementingComponents": [
+            "ITT-Transmission-Settlement-Escrow",
+            "KoreEcoSystem",
+            "KoreNet.API",
+            "KoreNet.Common",
+            "Fabric.Data",
+            "Common.Fabric",
+        ],
+        "rationale": (
+            "The only component built specifically for HSM is the signing gateway at "
+            "ITT-Transmission-Settlement-Escrow/production-modules/hsm-signing/"
+            "(signing_gateway.py + signing_gateway_api.py). Around it sit the adapter and "
+            "failure-handling surfaces: KoreEcoSystem ThalesHSMAdapter, KoreNet.API "
+            "Security/KrptHsmFailureClassifier, KoreNet.Common/Krpt "
+            "KrptCryptoHsmFailureHandler + KrptKeyLifecycleHandler, Fabric.Data "
+            "MilitaryGradeSecurityService and the Common.Fabric signing paths. Recorded "
+            "decision: the hsm-signing gateway is the de-facto owner; whether it should be "
+            "promoted out of the ITT escrow tree into a dedicated signing-gateway "
+            "component is an ENGINEERING extraction decision under this gap."
+        ),
+        "evidence": [
+            "ITT-Transmission-Settlement-Escrow/production-modules/hsm-signing/"
+            "signing_gateway.py, signing_gateway_api.py",
+            "KoreEcoSystem/repos/CoreBankingAdapters/.../ThalesHSMAdapter.cs",
+            "KoreNet.API/Security/KrptHsmFailureClassifier.cs",
+            "KoreNet.Common/Krpt/KrptCryptoHsmFailureHandler.cs, KrptKeyLifecycleHandler.cs",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F75": {
+        "familyName": "ZERO TRUST",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "Common.Fabric",
+            "KoreNet.API",
+            "korenet_infrastructure",
+            "apps/benjii-orchestrator",
+            "UniversalOnboarding.Module",
+        ],
+        "rationale": (
+            "Zero trust is a cross-cutting security posture, correctly implemented as "
+            "shared middleware rather than a component: Common.Fabric/Security/"
+            "ZeroTrustMiddleware.cs, ZeroTrustIpAllowlist.cs, IZeroTrustIpAllowlist.cs, "
+            "MilitaryGradeSecurityExtensions.cs and LickAuthenticationMiddleware.cs are "
+            "consumed estate-wide, the mTLS/JWT/LICK contract is mandated fleet-wide by "
+            "AGENTS.md, and the .github/workflows zero-trust/mTLS workflows provision it. "
+            "Recorded decision: stays embedded in Common.Fabric/Security — extracting it "
+            "would convert a shared library into a deployment dependency every service "
+            "must call."
+        ),
+        "evidence": [
+            "Common.Fabric/Security/{ZeroTrustMiddleware,ZeroTrustIpAllowlist,"
+            "IZeroTrustIpAllowlist,MilitaryGradeSecurityExtensions}.cs",
+            "Common.Fabric/Middleware/LickAuthenticationMiddleware.cs",
+            ".github/workflows/{apply-zero-trust-config,register-zero-trust-ip,"
+            "issue-vector-zulu-mtls,apply-vector-zulu-mtls-trust}.yaml",
+        ],
+        "gap": "G-P2-001",
+    },
+    "F97": {
+        "familyName": "LICENSING / AUTHORITY REGISTRY",
+        "decision": "STAYS_EMBEDDED",
+        "implementingComponents": [
+            "Common.Fabric",
+            "UniversalOnboarding.Module",
+            "KoreNet.API",
+            "Fabric.Data",
+            "korenet_infrastructure",
+            "KoreNet.Common",
+        ],
+        "rationale": (
+            "The licensing/authority-registry capability is split across the registration "
+            "engine and the credential/authority stores by design: "
+            "Common.Fabric/Services/LicenseRegistrationOrchestrator.cs drives registration, "
+            "Fabric.Data/Entities/CorePlatform/{CredentialRegistry,EntityCredentialMap}.cs "
+            "and KoreNet.API/Services/CorePlatform/CredentialRegistryService.cs hold the "
+            "authority records, EntityVerificationEngine + UniversalOnboarding.Module "
+            "(BankProfileEngine, FormSchemaEngine) handle entity verification and "
+            "licence-profile onboarding. Recorded decision: stays embedded across these "
+            "hosts; a dedicated licensing component is not warranted while authority "
+            "records are a platform-wide concern owned by the data platform (F91) and the "
+            "onboarding surface."
+        ),
+        "evidence": [
+            "Common.Fabric/Services/LicenseRegistrationOrchestrator.cs",
+            "Fabric.Data/Entities/CorePlatform/CredentialRegistry.cs, EntityCredentialMap.cs",
+            "KoreNet.API/Services/CorePlatform/CredentialRegistryService.cs, "
+            "Services/EntityIntegration/EntityVerificationEngine.cs",
+            "UniversalOnboarding.Module/Engines/{BankProfileEngine,FormSchemaEngine}.cs",
+        ],
+        "gap": "G-P2-001",
+    },
+}
