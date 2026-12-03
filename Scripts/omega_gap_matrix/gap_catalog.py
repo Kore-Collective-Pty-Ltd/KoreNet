@@ -290,6 +290,15 @@ GAPS: list[dict] = [
             "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly "
             "two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both "
             "count(*) = 0",
+            "Full producer-path audit 2026-12-03: a SECOND statement store exists — src/KoreNet.AzureSql "
+            "BankStatement/BankStatementEntry/BankStatementCollection (KoreNetSqlDbContext DbSets, migration "
+            "20260921020524, gRPC IngestBankStatement/GetBankStatement/ListStatements/FindEntryByUetr/"
+            "RecordCollectionAttempt in korenet_data.proto, idempotent on (BankBic, StatementId)) — and NO "
+            "client anywhere in the repo calls the ingest RPC",
+            "Existing pipelines (bank_ledger_ingestion -> banking-rail-events Service Bus topic, "
+            "h2h_statement_channel MT940/camt.053, standard_bank/csob_sk collectors, KSSCP feed sweep "
+            "46 bindings all PROVISIONED_AWAITING_ENDPOINT, Correspondent MirrorStatement store, "
+            "inward-collector -> ICI) all write elsewhere — none reach either statement store",
         ],
         "impact": "Reconciliation is unattainable in practice while the statement store is empty, so no "
                   "reconciliation flag anywhere in the estate is evidence-backed. The blocker is narrower than "
@@ -405,6 +414,15 @@ GAPS: list[dict] = [
             "Recorded finding: standard-bank-rails-credential-state",
             "services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour",
             "korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate",
+            "Full per-bank audit 2026-12-03 (config/banking/rails-credentials-audit.md + cronjob SPC mappings): "
+            "Standard Bank H2H is the provisioned-pattern reference (KV STANDARD-BANK-* -> SPC + dedicated CSI "
+            "secret-provider-standardbank.yaml -> sb-edge allowlisted egress); Capitec best-covered; FNB/Absa/"
+            "Nedbank/Investec/TymeBank/BankZero PARTIAL (client-id/secret only, endpoint registry defaults); "
+            "Stanlib + EFG LU + Morgan Stanley/ABN AMRO/Clearstream/Euroclear/Aceudo placeholders REPLACE_ME; "
+            "CSOB-SK SFTP/EBICS/FTPS mapped but values pending (private-key path incomplete); SGBD BH has no "
+            "SPC/KV mapping or feed binding at all; ~20 US/international stubs unmapped",
+            "KSSCP feeds.v1.json: 46 bank bindings ALL PROVISIONED_AWAITING_ENDPOINT — no bank-side channel "
+            "material delivered",
         ],
         "impact": "No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence "
                   "of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.",
