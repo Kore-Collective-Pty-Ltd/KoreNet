@@ -49,6 +49,15 @@ GAPS: list[dict] = [
             "BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)",
             "KoreNet.API/Controllers/SettlementReportingController.cs — previously anonymous, now [Authorize]",
             "KoreNet.API/Controllers/InvestecOpenBankingController.cs — /auth + /payments previously anonymous",
+            "2025-12-03 re-scan (ccf081fc7e): claim stale — only 8 class-level [AllowAnonymous] remained of 485 "
+            "controller files; 5 remediated to Bearer/AgentApiKey (+VectorZulu tenant scheme); 3 retained as "
+            "intentional self-authenticating webhooks (Linear HMAC, KoreBridge bearer, BounceBack LICK). "
+            "Key mechanism: ZeroTrustMiddleware skips ALL validation on IAllowAnonymous endpoints. "
+            "ANONYMOUS-ENDPOINT-POSTURE.md committed (validation item 2).",
+            "Residual: no CI test yet asserting zero class-level AllowAnonymous outside allow-list "
+            "(validation item 1); live 401 probes pending next korenet-api deploy; "
+            "MtlsUniversalController still a fabrication stub needing real mTLS or deletion; "
+            "OmegaVisibility vs Visibility are duplicate controllers on identical route.",
         ],
         "impact": "An unauthenticated caller reaching a bank-connector or ledger-deposit surface is an "
                   "uncontrolled financial execution path. The same shape already produced a chained "
@@ -1133,14 +1142,24 @@ GAPS: list[dict] = [
         "title": "Go-live readiness registry drifts from reality and produces false REDs and false GREENs",
         "families": ["F100", "F76"],
         "severity": "P1",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "The readiness registry carried hostnames with no ingress (bitcoin-service, ncd-portal) and "
                  "endpoints that never existed (governance). Two control planes still fail for genuine reasons "
-                 "(gbcc-authority router never included in router_bootstrap; copilot-agents returns 500).",
+                 "(gbcc-authority router never included in router_bootstrap; copilot-agents returns 500). "
+                 "RESOLVED 2025-12-03 (b3a3cd7c94): drifted entries corrected against live ingress reality.",
         "evidence": [
             "docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)",
             "KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)",
             "Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain",
+            "b3a3cd7c94: 27->26 planes; kors-pnr URL fixed, msteams-gateway repointed to real health host, "
+            "korenet-api-fleet -> UNVERIFIED_AUTH, 3 mcp planes -> UNVERIFIED_MTLS, event-hub duplicate "
+            "removed. Live result: 22/26 healthy, 4 honestly UNVERIFIED, 0 unexplained REDs, 0 WRONG_BACKEND. "
+            "golive_readiness_check.py classifies WRONG_BACKEND/UNVERIFIED_*; new "
+            "Scripts/validate_golive_registry.py wired into cluster-drift-check CI validates every registry "
+            "URL against live ingress objects with 45d staleness TTL (0 findings vs 831 ingresses). "
+            "22 new tests green.",
+            "Residual: 4 planes unverifiable externally need credentialed in-mesh probe (existing governed "
+            "incluster-readiness-job path); PNR preflight needs pnr-ops-auth token (owner).",
         ],
         "impact": "The readiness verdict is the primary human decision input for go-live. Drift in either "
                   "direction corrupts that input.",
