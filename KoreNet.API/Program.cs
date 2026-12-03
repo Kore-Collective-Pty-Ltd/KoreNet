@@ -1366,6 +1366,10 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 // QGM bank-truth layer — the virtual truth root runs in-process so live RTN
 // evidence feeds assertions into the same settlement boundary. Singleton:
 // the assertion store is in-memory by design (spec §24 virtual layer).
