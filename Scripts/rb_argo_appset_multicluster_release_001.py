@@ -286,6 +286,10 @@ def terminate_application_operation() -> None:
                 }
             }
         )
+        # NOTE: the Application CRD in this cluster declares no status
+        # subresource, so /status patching returns NotFound and status is a
+        # regular field - patch it through the main resource endpoint.
+        status_patch = json.dumps({"status": json.loads(status_patch)["status"]})
         status_result = run(
             [
                 "kubectl",
@@ -295,7 +299,6 @@ def terminate_application_operation() -> None:
                 "-n",
                 APPSET_NAMESPACE,
                 "--type=merge",
-                "--subresource=status",
                 "--patch",
                 status_patch,
             ]
