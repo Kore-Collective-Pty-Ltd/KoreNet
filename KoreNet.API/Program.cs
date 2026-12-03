@@ -1856,6 +1856,21 @@ builder.Services.AddAuthorization(options =>
     });
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
+    // Direct payment-finality state transitions (nostro-confirmed … economically-final,
+    // terminate, legal ownership, booking, reconciliation). Superadmin or an explicit
+    // permission only; agent hub keys and unscoped services can never satisfy it.
+    options.AddPolicy(PaymentFinality.Module.Controllers.PaymentFinalityController.TransitionPolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+        p.RequireAssertion(ctx =>
+            ctx.User.HasClaim("permission", "payment-finality.transition") ||
+            ctx.User.IsInRole("superadmin") ||
+            ctx.User.HasClaim("role", "superadmin"));
+    });
     // Machine-caller policy (service-auth contract, docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md):
     // accepts user JWT, agent API key, per-service key (ServiceAuth) or LICK HMAC.
     // Any one valid scheme authenticates; each scheme issues only its own claims,

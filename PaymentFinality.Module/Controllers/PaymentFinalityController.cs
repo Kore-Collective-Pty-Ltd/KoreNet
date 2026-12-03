@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
@@ -19,6 +20,13 @@ namespace PaymentFinality.Module.Controllers
     [Route("api/payment")]
     public class PaymentFinalityController : ControllerBase
     {
+        /// <summary>
+        /// Authorization policy (registered by the host) required for every action that
+        /// advances, terminates or records state on a payment. Reads and initiation are
+        /// not covered.
+        /// </summary>
+        public const string TransitionPolicy = "PaymentFinalityTransition";
+
         private readonly IPaymentFinalityService _paymentFinalityService;
         private readonly ISettlementSentinelService _settlementSentinel;
         private readonly IPostingSentinelService _postingSentinel;
@@ -165,6 +173,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records instruction acceptance from payment processor.
         /// Transitions: INITIATED → INSTRUCTION_ACCEPTED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/instruction-accepted")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -180,6 +189,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records interbank settlement confirmation.
         /// Transitions: INSTRUCTION_ACCEPTED → INTERBANK_SETTLED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/interbank-settled")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -195,6 +205,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records nostro account confirmation.
         /// Transitions: INTERBANK_SETTLED → NOSTRO_CONFIRMED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/nostro-confirmed")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -210,6 +221,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records treasury booking completion.
         /// Transitions: NOSTRO_CONFIRMED → TREASURY_BOOKED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/treasury-booked")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -225,6 +237,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records GL posting completion.
         /// Transitions: TREASURY_BOOKED → GL_POSTED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/gl-posted")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -240,6 +253,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records sub-ledger posting completion.
         /// Transitions: GL_POSTED → SUBLEDGER_POSTED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/subledger-posted")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -255,6 +269,7 @@ namespace PaymentFinality.Module.Controllers
         /// Records reconciliation completion.
         /// Transitions: SUBLEDGER_POSTED → RECONCILED
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/reconciled")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -272,6 +287,7 @@ namespace PaymentFinality.Module.Controllers
         ///
         /// This is THE ULTIMATE STATE. Money is real only after this.
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/economically-final")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -294,6 +310,7 @@ namespace PaymentFinality.Module.Controllers
         /// - 409 when the row is past the pre-settlement window, already settled,
         ///   or any evidence indicates live bank-side processing
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/terminate")]
         [ProducesResponseType(typeof(PaymentTerminationResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -346,6 +363,7 @@ namespace PaymentFinality.Module.Controllers
         /// 
         /// Establishes legal ownership for a payment.
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/legal-ownership")]
         [ProducesResponseType(typeof(PaymentFinalityResult), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -371,6 +389,7 @@ namespace PaymentFinality.Module.Controllers
         /// 
         /// Creates a booking instruction for a payment.
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/booking-instruction")]
         [ProducesResponseType(typeof(BookingInstructionEntity), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -386,6 +405,7 @@ namespace PaymentFinality.Module.Controllers
         /// 
         /// Classifies a payment into a booking category.
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/classify")]
         [ProducesResponseType(typeof(BookingClassificationResult), StatusCodes.Status200OK)]
         public async Task<ActionResult<BookingClassificationResult>> ClassifyPayment(string id, [FromBody] ClassifyPaymentRequest request, CancellationToken cancellationToken)
@@ -404,6 +424,7 @@ namespace PaymentFinality.Module.Controllers
         /// 
         /// Performs reconciliation for a payment.
         /// </summary>
+        [Authorize(Policy = TransitionPolicy)]
         [HttpPost("{id}/reconcile")]
         [ProducesResponseType(typeof(ReconciliationRecordEntity), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
