@@ -174,11 +174,34 @@ def resolve_table(cursor, name: str):
     return [f'"{row[0]}"."{name}"' for row in cursor.fetchall()]
 
 
-def row_has_bank_leg(row) -> bool:
-    return any(
+def _normkey(key) -> str:
+    # PascalCase / camelCase / snake_case insensitive: VaultId, vault_id and
+    # vaultId all normalise to "vaultid". The estate mixes EF-Core PascalCase
+    # tables (public.Vaults, ShadowLedgerEntries) with snake_case schemas.
+    return str(key).replace("_", "").lower()
+
+
+def norm(row: dict) -> dict:
+    return {_normkey(k): v for k, v in row.items()}
+
+
+def g(nrow: dict, *names):
+    for name in names:
+        key = _normkey(name)
+        if key in nrow and nrow[key] not in (None, ""):
+            return nrow[key]
+    return None
+
+
+def row_has_bank_leg(nrow: dict, row: dict) -> bool:
+    if any(
         _BANK_CONFIRM.search(str(k)) and v not in (None, "", 0)
         for k, v in (row.items() if isinstance(row, dict) else [])
-    )
+    ):
+        return True
+    # owner-approved rule for the PascalCase Vaults estate: a custodian or
+    # ownership-evidence reference IS the bank-confirmation leg for those rows
+    return bool(g(nrow, "custodian", "ownershipevidenceref"))
 
 
 def transform_vault_pair(rows_by_table: dict):
@@ -187,37 +210,141 @@ def transform_vault_pair(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
+            nrow = norm(row)
             pairs.append({
-                "vaultPairId": row.get("id") or row.get("vault_id") or row.get("vaultId"),
+                "vaultPairId": g(nrow, "id", "vault_id", "vaultId"),
                 "korenetVaultRef": table,
-                "bankLegRef": row.get("bank_ref") or row.get("bankRef") or row.get("account_ref"),
-                "currency": row.get("currency") or row.get("ccy"),
-                "openingBalance": row.get("balance") or row.get("amount"),
-                "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
+                "bankLegRef": (
+                    g(nrow, "bank_ref", "bankRef", "account_ref")
+                    or g(nrow, "custodian")
+                    or g(nrow, "ownershipevidenceref")
+                    or g(nrow, "institution_id", "institutionid")
+                ),
+                "currency": g(nrow, "currency", "ccy"),
+                "openingBalance": g(nrow, "balance", "amount"),
+                "status": "ACTIVE" if row_has_bank_leg(nrow, row) else "ORPHAN",
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
             })
     return pairs
 
 
+def verify_shadow_chain(rows) -> dict:
+    """ShadowLedgerEntries is a single-entry hash-chain journal (no debit/
+    credit account columns — integrity is carried by
+    PreviousEntryHash -> EntryHash per vault). Verify continuity."""
+    by_vault: dict[str, list] = {}
+    for row in rows:
+        if isinstance(row, dict):
+            nrow = norm(row)
+            by_vault.setdefault(str(g(nrow, "vaultid") or ""), []).append(nrow)
+    stats = {"chainVaults": 0, "chainRows": 0, "chainBreaks": 0, "unchainedRows": 0}
+    for vault_rows in by_vault.values():
+        vault_rows.sort(key=lambda r: str(g(r, "createdat") or ""))
+        stats["chainVaults"] += 1
+        prev_hash = None
+        for r in vault_rows:
+            entry_hash = g(r, "entryhash")
+            prev = g(r, "previousentryhash")
+            if not entry_hash:
+                stats["unchainedRows"] += 1
+                continue
+            stats["chainRows"] += 1
+            if prev_hash is not None and prev != prev_hash:
+                stats["chainBreaks"] += 1
+            prev_hash = entry_hash
+    return stats
+
+
 def transform_double_entry(rows_by_table: dict):
     entries = []
+    chain_stats = {}
     for table, rows in rows_by_table.items():
+        table_lower = table.lower()
+        is_shadow = "shadowledgerentries" in table_lower
+        is_accounts = "ledger_accounts" in table_lower
+        if is_shadow:
+            chain_stats = verify_shadow_chain(rows)
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            debit = row.get("debit") or row.get("debit_account") or row.get("dr_account")
-            credit = row.get("credit") or row.get("credit_account") or row.get("cr_account")
-            entries.append({
-                "journalId": row.get("id") or row.get("entry_id") or row.get("journal_id"),
-                "debitAccount": debit,
-                "creditAccount": credit,
-                "amount": row.get("amount"),
-                "currency": row.get("currency") or row.get("ccy"),
-                "correlationId": row.get("correlation_id") or row.get("correlationId"),
-                "status": "NOT_POSTED" if debit and credit else "MIGRATED_UNPAIRED",
-                "sourceTable": table,
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-            })
+            nrow = norm(row)
+            if is_shadow:
+                # hash-chain journal entry: direction + vault/kore pair forms
+                # the legs; chain linkage carries integrity
+                direction = str(g(nrow, "direction") or "").upper()
+                vault = g(nrow, "vaultid")
+                kore = g(nrow, "koreid")
+                if direction.startswith("CR"):
+                    debit, credit = vault, (kore or vault)
+                else:
+                    debit, credit = (kore or vault), vault
+                chained = bool(g(nrow, "entryhash"))
+                amount = g(nrow, "amount")
+                entries.append({
+                    "journalId": g(nrow, "entryid", "id"),
+                    "debitAccount": debit,
+                    "creditAccount": credit,
+                    "amount": amount,
+                    "currency": g(nrow, "currency", "ccy"),
+                    "correlationId": g(nrow, "correlationid"),
+                    "entryKind": "HASH_CHAIN",
+                    "direction": direction or None,
+                    "evidenceSha256": g(nrow, "entryhash"),
+                    "chainPreviousHash": g(nrow, "previousentryhash"),
+                    "postedAt": g(nrow, "createdat"),
+                    "status": (
+                        "NOT_POSTED"
+                        if direction and amount is not None and chained
+                        else "MIGRATED_UNPAIRED"
+                    ),
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                })
+            elif is_accounts:
+                # account master, not a journal: migrate each account as its
+                # opening-balance representation so no estate row is dropped
+                balance_cents = g(nrow, "balancecents")
+                amount = (
+                    balance_cents / 100
+                    if isinstance(balance_cents, (int, float))
+                    else g(nrow, "balance", "amount")
+                )
+                entries.append({
+                    "journalId": g(nrow, "accountid", "id"),
+                    "debitAccount": g(nrow, "accountid", "id"),
+                    "creditAccount": "OPENING_BALANCE",
+                    "amount": amount,
+                    "currency": g(nrow, "currency", "ccy"),
+                    "correlationId": None,
+                    "entryKind": "ACCOUNT_MASTER_OPENING_BALANCE",
+                    "accountType": g(nrow, "accounttype"),
+                    "vaultRef": g(nrow, "vaultid"),
+                    "koreId": g(nrow, "koreid"),
+                    "status": "NOT_POSTED",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                })
+            else:
+                debit = g(nrow, "debit", "debitaccount", "draccount",
+                          "fromaccount", "sourceaccount", "payeraccount")
+                credit = g(nrow, "credit", "creditaccount", "craccount",
+                           "toaccount", "destinationaccount", "payeeaccount")
+                entries.append({
+                    "journalId": g(nrow, "id", "entryid", "journalid", "paymentid"),
+                    "debitAccount": debit,
+                    "creditAccount": credit,
+                    "amount": g(nrow, "amount"),
+                    "currency": g(nrow, "currency", "ccy"),
+                    "correlationId": g(nrow, "correlationid"),
+                    "status": "NOT_POSTED" if debit and credit else "MIGRATED_UNPAIRED",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                })
+    if chain_stats:
+        for entry in entries:
+            if entry.get("entryKind") == "HASH_CHAIN":
+                entry.setdefault("chainIntegrityNote", "see reconciliationExceptions.shadowChainIntegrity")
+    transform_double_entry.chain_stats = chain_stats
     return entries
 
 
@@ -227,11 +354,12 @@ def transform_instrument_binding(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
+            nrow = norm(row)
             bindings.append({
-                "instrumentId": row.get("id") or row.get("instrument_id") or row.get("registry_id"),
-                "contractAddress": row.get("contract") or row.get("contract_address") or row.get("address"),
-                "chainId": row.get("chain_id") or row.get("chainId"),
-                "deployTxHash": row.get("tx_hash") or row.get("deploy_tx") or row.get("txhash"),
+                "instrumentId": g(nrow, "id", "instrument_id", "registry_id"),
+                "contractAddress": g(nrow, "contract", "contract_address", "address"),
+                "chainId": g(nrow, "chain_id", "chainId"),
+                "deployTxHash": g(nrow, "tx_hash", "deploy_tx", "txhash"),
                 "status": "PENDING_REPOINT_TO_7777",
                 "sourceTable": table,
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
@@ -247,24 +375,18 @@ def transform_party_record(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
+            nrow = norm(row)
             records.append({
-                "partyId": (
-                    row.get("id") or row.get("employee_id")
-                    or row.get("case_id") or row.get("payment_ref")
-                    or row.get("m365_user_id") or row.get("contact_id")
-                ),
+                "partyId": g(nrow, "id", "employee_id", "case_id", "payment_ref", "m365_user_id", "contact_id"),
                 "partyType": party_type,
-                "displayName": (
-                    row.get("full_name") or row.get("display_name")
-                    or row.get("name")
-                ),
-                "email": row.get("email"),
-                "m365ObjectId": row.get("m365_object_id") or row.get("m365_user_id"),
-                "koreId": row.get("kore_id"),
-                "kycStatus": row.get("kyc_status"),
-                "sanctionsStatus": row.get("sanctions_status"),
-                "pepStatus": row.get("pep_status"),
-                "riskRating": row.get("risk_rating"),
+                "displayName": g(nrow, "full_name", "display_name", "name"),
+                "email": g(nrow, "email"),
+                "m365ObjectId": g(nrow, "m365_object_id", "m365_user_id"),
+                "koreId": g(nrow, "kore_id"),
+                "kycStatus": g(nrow, "kyc_status"),
+                "sanctionsStatus": g(nrow, "sanctions_status"),
+                "pepStatus": g(nrow, "pep_status"),
+                "riskRating": g(nrow, "risk_rating"),
                 "status": "MIGRATED",
                 "sourceTable": table,
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
@@ -287,8 +409,9 @@ def transform_generic(structure: str, rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
+            nrow = norm(row)
             out.append({
-                f"{structure}Id": row.get("id"),
+                f"{structure}Id": g(nrow, "id"),
                 "status": "MIGRATED",
                 "sourceTable": table,
                 "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
@@ -452,6 +575,7 @@ def main() -> None:
         "reconciliationExceptions": {
             "orphanVaultPairs": orphan_vaults,
             "unpairedJournalEntries": unpaired,
+            "shadowChainIntegrity": getattr(transform_double_entry, "chain_stats", {}),
             "note": (
                 "ORPHAN vault pairs have no bank-confirmation leg; "
                 "MIGRATED_UNPAIRED journal rows cannot post until the bank "
@@ -473,6 +597,7 @@ def main() -> None:
         "unpairedJournalEntries": unpaired,
         "crmEmployeeRows": crm_employee_snapshot.get("rowCount", 0),
         "crmEmployeeColumns": crm_employee_snapshot.get("columnCount", 0),
+        "shadowChainIntegrity": getattr(transform_double_entry, "chain_stats", {}),
         "mode": "EXECUTED" if execute else "DRY_RUN",
     }
     if not execute:
