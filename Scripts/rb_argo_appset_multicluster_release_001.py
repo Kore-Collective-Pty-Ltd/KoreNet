@@ -233,6 +233,22 @@ def refresh_application() -> None:
         raise RuntimeError(f"Application refresh failed: {detail(result)}")
 
 
+def operation_failure_is_stale(operation: dict[str, Any], mutation_started_at: str) -> bool:
+    """An Error/Failed operationState only evidences a release failure if the
+    operation finished after the mutation began. A stale terminal state from
+    before the release (for example the ComparisonError this release exists
+    to repair) must not abort the wait loop before Argo can start the new sync."""
+    finished_at = operation.get("finishedAt")
+    if not isinstance(finished_at, str) or not finished_at:
+        return False
+    try:
+        finished = datetime.fromisoformat(finished_at.replace("Z", "+00:00"))
+        mutated = datetime.fromisoformat(mutation_started_at.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return finished < mutated
+
+
 def terminate_application_operation() -> None:
     result = run(
         [
@@ -755,6 +771,7 @@ def wait_for_release(
     timeout_seconds: int,
     baseline_unavailable_names: list[str],
     _baseline_non_running_pods: int,
+    mutation_started_at: str,
 ) -> dict[str, Any]:
     baseline_names = set(baseline_unavailable_names)
     previous_new_failures: tuple[str, ...] = ()
@@ -798,7 +815,9 @@ def wait_for_release(
         else:
             previous_new_failures = ()
             consecutive_new_failure_samples = 0
-        if last["operationPhase"] in {"Error", "Failed"}:
+        if last["operationPhase"] in {"Error", "Failed"} and not operation_failure_is_stale(
+            operation, mutation_started_at
+        ):
             raise RuntimeError(
                 f"Argo operation failed during release: {last['operationPhase']}"
             )
@@ -817,6 +836,7 @@ def wait_for_recovery(
     timeout_seconds: int,
     allowed_unavailable_names: list[str] | None = None,
     allowed_non_running_pods: int = 0,
+    mutation_started_at: str = "",
 ) -> dict[str, Any]:
     allowed_names = set(allowed_unavailable_names or [])
     deadline = time.monotonic() + timeout_seconds
@@ -848,7 +868,10 @@ def wait_for_recovery(
                 "Rollback introduced unavailable deployments outside the approved "
                 f"baseline: {sorted(new_failures)}"
             )
-        if last["operationPhase"] in {"Error", "Failed"}:
+        if last["operationPhase"] in {"Error", "Failed"} and (
+            not mutation_started_at
+            or not operation_failure_is_stale(operation, mutation_started_at)
+        ):
             raise RuntimeError(
                 f"Argo operation failed during rollback: {last['operationPhase']}"
             )
@@ -962,6 +985,7 @@ def execute_recovery(
         return 0
 
     try:
+        recovery_started_at = datetime.now(timezone.utc).isoformat()
         if current_revision != rollback_revision:
             patch_revision(rollback_revision)
         refresh_application()
@@ -970,6 +994,7 @@ def execute_recovery(
             timeout_seconds,
             baseline["unavailableDeploymentNames"],
             baseline["nonRunningPods"],
+            recovery_started_at,
         )
     except Exception as exc:
         emit(
@@ -1137,6 +1162,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
     mutated = False
     try:
         terminate_application_operation()
+        mutation_started_at = datetime.now(timezone.utc).isoformat()
         patch_revision(target_revision)
         mutated = True
         refresh_application()
@@ -1145,6 +1171,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
             timeout_seconds,
             approved_unavailable_names,
             baseline["nonRunningPods"],
+            mutation_started_at,
         )
         verification["applicationSet"] = require_application_set_ready()
     except Exception as exc:
@@ -1152,6 +1179,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
         if mutated:
             try:
                 terminate_application_operation()
+                rollback_started_at = datetime.now(timezone.utc).isoformat()
                 patch_revision(rollback_revision)
                 refresh_application()
                 rollback["verification"] = wait_for_recovery(
@@ -1159,6 +1187,7 @@ def execute(parameters: dict[str, Any], correlation_id: str) -> int:
                     timeout_seconds,
                     approved_unavailable_names,
                     baseline["nonRunningPods"],
+                    rollback_started_at,
                 )
             except Exception as rollback_exc:
                 rollback["error"] = str(rollback_exc)
