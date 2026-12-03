@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-09-13T02:35:05Z  
+**Generated:** 2026-12-03T08:41:54Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -12,33 +12,31 @@ Every gap that blocks PRODUCTION or below, in full
 
 A P0 is an uncontrolled financial execution path, a broken authorization boundary, a data-corruption or double-spend risk, a missing reconciliation, a security bypass, an unrecoverable-data exposure, or production secrets in source. A single unresolved P0 prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, a major incomplete subsystem, or a missing audit trail.
 
-**Open: 21 P0, 17 P1.** 2 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
+**Open: 19 P0, 16 P1.** 8 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
 
 ## Summary
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
-| G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | PARTIAL | 1 | REPAIR | OPERATOR |
 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
-| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | OPEN | 0 | EXTEND | ENGINEERING |
+| G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | PARTIAL | 0 | EXTEND | ENGINEERING |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
-| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
+| G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | **P0** | PARTIAL | 2 | REPAIR | ENGINEERING |
 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | **P0** | PARTIAL | 2 | REFACTOR | HUMAN |
 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | **P0** | OPEN | 3 | REUSE | EXTERNAL |
 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | **P0** | PARTIAL | 1 | EXTEND | HUMAN |
-| G-P0-012 — Key Vault audit logging absent on all 21 vaults | **P0** | OPEN | 1 | CREATE | OPERATOR |
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | **P0** | PARTIAL | 1 | REPAIR | HUMAN |
 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
-| G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | OPEN | 0 | DEPRECATE | HUMAN |
-| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | OPEN | 1 | REPAIR | ENGINEERING |
+| G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | PARTIAL | 0 | DEPRECATE | HUMAN |
+| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
 | G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
-| G-P0-022 — Governance records that agents are instructed to read are untracked in git | **P0** | OPEN | 5 | REPAIR | HUMAN |
 | G-P1-001 — Vault reservation is not wired into the direct ISO 20022 bank controllers | **P1** | PARTIAL | 2 | INTEGRATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
@@ -54,8 +52,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | **P1** | PARTIAL | 4 | CREATE | ENGINEERING |
 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | **P1** | PARTIAL | 6 | CREATE | ENGINEERING |
-| G-P1-016 — Six unremediated forced-acknowledgement scripts remain | **P1** | OPEN | 0 | REPAIR | HUMAN |
-| G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | OPEN | 1 | REPAIR | OPERATOR |
+| G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | **P1** | PARTIAL | 1 | REPAIR | OPERATOR |
 
 ## P0 — CRITICAL
 
@@ -97,7 +94,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F11 KOREAUTH, F70 SECURITY, F72 KEY MANAGEMENT |
 | Brownfield mode | REPAIR |
 | Wave | 1 |
@@ -106,13 +103,15 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | OPERATOR |
 
-**Claim.** A single JWT signing literal is exposed as a plaintext env value on 15 workloads and duplicated across 36 Secret keys in 10+ namespaces. Reading a pod spec is sufficient to mint valid tokens for the production API.
+**Claim.** Live pod-spec exposure eliminated 2026-12-02: full-cluster sweep of deployments/statefulsets/daemonsets found zero plaintext JWT/signing-secret env literals; the only two residual literals (Sentinel__LickMasterSecret on sync-fleet-manifests initContainers of default/korenet-korenet-api + default/korenet-fastapi — dead env on a file-shuffle init, never consumed) were removed and both deployments rolled out clean. The documented default/korenet-api KORENET_JWT_SECRET drift is already gone (all secret envs now valueFrom). Remaining: credential ROTATION never executed — RB-KRN-JWT-SECRET-ROTATION-001 and RB-KRN-FLEET-SECRET-ROTATION-002 exist as gated runbooks with no evidence dir; previously-exposed values remain valid until rotation runs. 36 duplicated Secret keys across namespaces also unconsolidated.
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)
-- default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs
+- Live sweep 2026-12-02 (kubectl get deploy/sts/ds -A -o json, env literal scan): 0 credential literals cluster-wide after initContainer rebind
 - korenet_infrastructure/api/app.py — KORENET_JWT_SECRET is the signing var
+- config/runbooks/RB-KRN-JWT-SECRET-ROTATION-001.yaml + RB-KRN-FLEET-SECRET-ROTATION-002.yaml — gated rotation runbooks, unexecuted (no deployments/sovereign_evidence/fleet_secret_rotation/)
+- Repo-side residual: prod-deploy.yaml/prod-statefulset.yaml checked-in exports still contain real AUTH_SESSION_SECRET literals (stale exports — no longer live); dev-compose files carry insecure defaults; drift-baseline security.txt ratchets all of them
 
 **Impact.** Authentication bypass for the production API. Secret-store indirection provides no protection while the same value is in the pod spec.
 
@@ -138,14 +137,15 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. 50 pure spoofers plus 2 mixed. 18 with genuinely no implementation were converted to an honest 503; the remainder were not.
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo-tracked manifests still carry spoof payloads (ratcheted, owner-gated removal).
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
-- _scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)
+- Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)
 - charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
 - Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
+- Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
 
 **Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
 
@@ -162,7 +162,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F59 BANK INTEGRATION, F60 PAYMENT RAILS, F64 SETTLEMENT, F92 EVENT PLATFORM |
 | Brownfield mode | EXTEND |
 | Wave | 0 |
@@ -171,27 +171,28 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** The originally recorded defect — a fake responder returning 200 {"status":"ok"} on every path while discarding the body — is no longer present. default/kore-jpm-callback-unifier runs the real ASP.NET Core service (image jwt-failclosed-20260731-1551, 3/3 ready) behind a zero-trust ingress auth-url, and every unauthenticated path now returns 401 from nginx. Two defects remain. First, the service defines no HTTP POST route at all: Program.cs calls MapControllers() but the project has no controllers and no MapPost, so the only HTTP surface is MapGet("/"), /health and Swagger. An authenticated POST to /api/v1/callback reaches a 404, not a handler; inbound callbacks are accepted only over gRPC. Second, CallbackUnifierService.SaveCallbackAsync writes to Redis with TimeSpan.FromDays(30) and to no durable store, so a counterparty bank's record of a payment or settlement is deleted by design 30 days after receipt.
+**Claim.** Wired 2026-12-02 (repo; not yet deployed): MapCallbackIngress() is now called in Program.cs (POST /api/v1/callbacks, POST /api/v1/callback, GET /api/v1/callbacks/{correlationId}) with HmacCallbackSignatureVerifier DI from Callbacks:SigningSecret/CALLBACK_SIGNING_SECRET — absent secret fails closed 503, present-but-short rejected at ctor. ICallbackArchive (SqlCallbackArchive, durable dbo.jpm_callback_archive on Azure SQL, no TTL) is registered and InitializeAsync runs at startup; CallbackUnifierService.ProcessCallbackAsync now archives every non-HTTP-ingress callback before processing (archive-before-ack, archive failure propagates fail-closed; HTTP path skips via archiveCallbackId marker — no double-archive). Both helm charts' ingresses corrected grpcPort/GRPC → httpPort/HTTP; umbrella values.yaml adds optional Callbacks__SigningSecret secretKeyRef (jpm-callback-secrets/CALLBACK_SIGNING_SECRET). 9/9 JPMHandlers.Tests pass incl. 5 new ingress tests (signed→202+archive, unsigned→401 dead-letter, unconfigured→503, GET 200/404). Remaining: image build+deploy, secret provisioning, live ingress dedupe, and the JPMorgan wire contract is still unconfirmed (endpoints deliberately schema-agnostic; RequireAuthorization means JPM must present a korenet-fleet JWT AND X-Signature HMAC).
 
 **Evidence.**
 
-- KoreNet.JPM.Totality/kore-jpm-callback-unifier — no Controllers directory; no MapPost or HttpPost anywhere in the project
-- kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 — StringSetAsync with a 30-day TTL is the only persistence
-- Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401
-- Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly
-- KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml — the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Program.cs — MapCallbackIngress() + ICallbackSignatureVerifier + ICallbackArchive registrations
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Endpoints/CallbackIngressEndpoints.cs — archive-before-2xx, HMAC verify, dead-letter malformed, 503 when secret unconfigured
+- KoreNet.JPM.Totality/kore-jpm-callback-unifier/Services/CallbackUnifierService.cs — ArchiveReceivedAsync archives gRPC/internal callbacks (correlationId else callbackId, SHA-256 digest)
+- Infrastructure/helm/korenet-umbrella/charts/kore-jpm-callback-unifier/{templates/ingress.yaml,values.yaml} — httpPort + optional signing-secret env
+- KoreNet.JPM.Totality/JPMHandlers.Tests/CallbackIngressTests.cs — 5 TestServer tests, 9/9 suite green, dotnet build clean
+- Still outstanding: deploy, jpm-callback-secrets/CALLBACK_SIGNING_SECRET provisioning (>=32 bytes, Key Vault-sourced), duplicate-ingress reconciliation on jpm-callback.korenet.cloud
 
-**Impact.** A counterparty bank posting a payment or settlement callback over HTTPS reaches a service with no route to receive it. Callbacks that do arrive over gRPC are retained for 30 days and then removed, so the evidence of what the bank told us expires well inside any financial retention obligation.
+**Impact.** Closed in code: callbacks now have an authenticated, signature-verified HTTP surface with durable SQL archive (no expiry) ahead of any Redis caching. Not closed in production until deployed and the counterparty contract confirmed.
 
-**Remediation risk.** Blocked on a fact that is not in the repository: the protocol, path and payload JPMorgan actually posts. Building an HTTP endpoint without the counterparty integration specification would be inventing the contract. Confirm whether the bank was ever intended to call gRPC, or whether an HTTP endpoint was assumed and never written, before any code is added. Changing the ingress or deploying a callback processor is a change to an external counterparty path.
+**Remediation risk.** Deploying changes an external counterparty path. The JPMorgan wire contract (path variants, payload schema, JWT expectation) is not in the repo — endpoints are schema-agnostic by design, but owner/counterparty confirmation is required before go-live.
 
 **Done when.**
 
-- Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL
-- Callback retrievable by correlation id after the cache would have expired
-- Malformed payload dead-lettered, never 200-ACKed
-- Counterparty-visible acknowledgement matches internal persistence
-- Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets
+- Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL — code done (dbo.jpm_callback_archive), pending deploy
+- Callback retrievable by correlation id after the cache would have expired — GET endpoint live post-deploy
+- Malformed payload dead-lettered, never 200-ACKed — verified in tests
+- Counterparty-visible acknowledgement matches internal persistence — archive-before-ack verified in tests
+- Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets — chart fixed; live dedupe pending deploy
 
 ### G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
 
@@ -207,13 +208,14 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.
+**Claim.** Code-complete since 2026-09-13 (commit 9d4d48db8b): StandardBankIso20022LedgerAckStore is the DI-registered production store (Program.cs:2351/2553) — durable settlement.payment + settlement.bank_ack writes via FabricDbContext, upsert-per-family idempotency, unknown-UETR acks create ACK_RECEIVED_UNMATCHED payment rows (never dropped), TryGet survives restart. The in-memory ConcurrentDictionary store is no longer DI-registered (unit tests only). 58/58 ack-store tests pass. Deployed: default/korenet-korenet-api runs korenet-api:20261201-282d5a977e — post-dates the 2026-09-13 commit, so the durable store is live. Remaining: observe a real ack row in settlement.bank_ack (requires a live Standard Bank pain.002/pacs.002 or bank poll).
 
 **Evidence.**
 
 - Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)
-- FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)
-- StandardBankIso20022AckStore — still ConcurrentDictionary
+- KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)
+- KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
+- Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -265,7 +267,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F65 RECONCILIATION, F59 BANK INTEGRATION, F91 DATA PLATFORM |
 | Brownfield mode | REPAIR |
 | Wave | 2 |
@@ -274,13 +276,15 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** The previously recorded claim - that no statement table exists - searched for BankStatements, BankTransactions, StatementLines and bank_statements and missed the tables that are there. settlement.inward_statements and settlement.inward_statement_entries exist across the 41-schema estate and are properly modelled: statement_reference, sequence_number, opening and closing balance with dates, raw_payload_hash and evidence_ref for provenance, and per-entry value_date vs entry_date, credit_debit, is_reversal, account_servicer_reference and uetr. Both hold ZERO rows. The conclusion therefore stands - every is_reconciled flag in the estate is self-asserted, including all 408 nostro rows - but the missing work is a bank feed, not a schema.
+**Claim.** Bridge built AND deployed 2026-12-03 (commit 5bce21c79a): producers emit full-fidelity BankStatementIngest messages (source_sha256 over raw received bytes, period dates, booking_date/end_to_end_id/bank_reference/remittance per entry); KoreNet.Ops.Workers hosts BankStatementBridgeWorker consuming banking-rail-events -> IngestBankStatementRequest -> korenet-azuresql-host:8081 with RecordCollectionAttempt + dead-letter/abandon discipline. DEPLOYED: SB subscription korenet-ops-bank-statement-bridge on korenet-servicebus-premium/banking-rail-events; korenet-ops-ops-workers rolled to korenet-ops-workers@sha256:93c4ff74 (logs: 'BankStatementBridgeWorker listening on banking-rail-events/korenet-ops-bank-statement-bridge -> http://korenet-azuresql-host:8081'); bank-ledger-puller CronJob on bank-ledger-puller@sha256:e491bfcb, manual job Completed cleanly (ingested:0 — honest, no bank channel delivers yet). Remaining: first real bank-originated statement — still requires owner-side bank material (KSSCP 46 bindings PROVISIONED_AWAITING_ENDPOINT, SFTP/EBICS credentials pending). Original finding: the previously recorded claim - that no statement table exists - missed settlement.inward_statements and settlement.inward_statement_entries (41-schema estate, properly modelled with raw_payload_hash/evidence_ref provenance) — both hold ZERO rows; inward-confirmation-ingestor does write them (traffic issue, not missing producer). Every is_reconciled flag in the estate therefore remains self-asserted.
 
 **Evidence.**
 
 - Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)
 - korenet_infrastructure/banking_rails/bank_ledger_ingestion.py — ingestion is faithful but has no live source feeding it
 - Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0
+- Full producer-path audit 2026-12-03: a SECOND statement store exists — src/KoreNet.AzureSql BankStatement/BankStatementEntry/BankStatementCollection (KoreNetSqlDbContext DbSets, migration 20260921020524, gRPC IngestBankStatement/GetBankStatement/ListStatements/FindEntryByUetr/RecordCollectionAttempt in korenet_data.proto, idempotent on (BankBic, StatementId)) — and NO client anywhere in the repo calls the ingest RPC
+- Existing pipelines (bank_ledger_ingestion -> banking-rail-events Service Bus topic, h2h_statement_channel MT940/camt.053, standard_bank/csob_sk collectors, KSSCP feed sweep 46 bindings all PROVISIONED_AWAITING_ENDPOINT, Correspondent MirrorStatement store, inward-collector -> ICI) all write elsewhere — none reach either statement store
 
 **Impact.** Reconciliation is unattainable in practice while the statement store is empty, so no reconciliation flag anywhere in the estate is evidence-backed. The blocker is narrower than recorded: the modelling is done and the remaining work is connecting a real bank channel to it.
 
@@ -381,6 +385,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Recorded finding: standard-bank-rails-credential-state
 - services/fnb-edge — returns 503 transportConfigured:false, which is correct fail-closed behaviour
 - korenet_infrastructure/banking_rails/ — connectors fail-gate rather than fabricate
+- Full per-bank audit 2026-12-03 (config/banking/rails-credentials-audit.md + cronjob SPC mappings): Standard Bank H2H is the provisioned-pattern reference (KV STANDARD-BANK-* -> SPC + dedicated CSI secret-provider-standardbank.yaml -> sb-edge allowlisted egress); Capitec best-covered; FNB/Absa/Nedbank/Investec/TymeBank/BankZero PARTIAL (client-id/secret only, endpoint registry defaults); Stanlib + EFG LU + Morgan Stanley/ABN AMRO/Clearstream/Euroclear/Aceudo placeholders REPLACE_ME; CSOB-SK SFTP/EBICS/FTPS mapped but values pending (private-key path incomplete); SGBD BH has no SPC/KV mapping or feed binding at all; ~20 US/international stubs unmapped
+- KSSCP feeds.v1.json: 46 bank bindings ALL PROVISIONED_AWAITING_ENDPOINT — no bank-side channel material delivered
 
 **Impact.** No FNB or Capitec rail can authenticate. Presence of a secret name in Key Vault is not evidence of a usable rail. Wiring the placeholders in would turn an honest 503 into a false green.
 
@@ -424,35 +430,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Documented, exercised revocation path
 - Trust bundle carries the root so re-parenting the intermediate needs no bundle swap
 
-### G-P0-012 — Key Vault audit logging absent on all 21 vaults
-
-| | |
-|---|---|
-| Severity | **P0** |
-| State | OPEN |
-| Families | F70 SECURITY, F72 KEY MANAGEMENT, F95 REPORTING, F13 KORECOMPLIANCE |
-| Brownfield mode | CREATE |
-| Wave | 1 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 4 PRODUCTION |
-| Complexity | LOW |
-| Closable by | OPERATOR |
-
-**Claim.** az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. 55 Log Analytics workspaces exist; nothing was ever wired to them.
-
-**Evidence.**
-
-- Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)
-
-**Impact.** The question 'which principal read this bank credential, and when' cannot be answered. Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision to narrow a vault role assignment and contradicts the estate's own auditability doctrine.
-
-**Remediation risk.** Log ingestion cost across 21 vaults should be sized before enabling.
-
-**Done when.**
-
-- AuditEvent diagnostic setting present on every vault, declared as IaC in-repo
-- A test secret read appears in the workspace
-
 ### G-P0-013 — Leaked ops token still live under three unrotated key names
 
 | | |
@@ -467,11 +444,13 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | LOW |
 | Closable by | OPERATOR |
 
-**Claim.** The 64-char ops token that SENTINEL_BEARER was rotated away from was reused verbatim for JWT_BEARER (korenet-copilot), PnrEmergencyPayroll__ApiBearer (x3) and CRM_API_KEY (x2). SENTINEL_BEARER itself was rotated; the siblings were not.
+**Claim.** Re-verified live 2026-12-03 (hash comparison, values never printed): the leaked 64-char ops token (sha256 prefix f7b1286f5a16) is STILL LIVE in 10 locations — all four keys of pnr-ops-auth in korenet-copilot, plus PnrEmergencyPayroll__ApiBearer/CRM_API_KEY/SENTINEL_BEARER in default and korenet pnr-ops-auth, and korenet/koreconfigsa SENTINEL-BEARER. The recorded claim that SENTINEL_BEARER 'was rotated' is not borne out — what rotated was the differently-named sentinel-bearer-token keys in korenet-secrets. korenet-copilot/pnr-ops-auth/JWT_BEARER is still the opaque leaked token, NOT a JWT (default/ and korenet/ copies ARE valid HS256 JWTs iss=korenet.cloud aud=api.korenet.cloud). No existing rotation runbook covers pnr-ops-auth — RB-KRN-JWT-SECRET-ROTATION-001 and RB-KRN-FLEET-SECRET-ROTATION-002 keyPlans exclude these keys; no execution evidence exists.
 
 **Evidence.**
 
 - Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)
+- Live re-verification 2026-12-03: sha256-prefix matrix across pnr-ops-auth (x3 ns), koreconfigsa, jwt-bearer-token, korenet-secrets copies — f7b1286f5a16 in 10 locations
+- Consumers: KoreOps.PNR.Module PnrEmergencyPayrollPaymentRailExecutor.cs:70-74, PnrEmergencyPayrollCrmClient.cs:40-41, Security/PnrSentinelAuthAttribute.cs:19-23; 22 deployments consume pnr-ops-auth across default/korenet/korenet-copilot
 - _run_sovereign_stack.py — source literal scrubbed; value remains in git history
 
 **Impact.** The compromised token remains valid on the PNR/Sentinel ops auth path. Rotating one key name did not scrub the value.
@@ -480,8 +459,9 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 **Done when.**
 
-- No two logical secrets share a value (hash comparison, values never printed)
-- Old token rejected on the PNR endpoint
+- No two logical secrets share a value (hash comparison, values never printed) — currently FAILS: f7b1286f5a16 shared across 10 live locations
+- Old token rejected on the PNR endpoint — unverified (read-only scope)
+- pnr-ops-auth covered by a rotation runbook keyPlan — currently FAILS: no runbook includes it
 
 ### G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication
 
@@ -497,13 +477,14 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | HUMAN |
 
-**Claim.** GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows 74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants including a live partner and a central bank. A session-scoped fix exists locally; it is not deployed.
+**Claim.** GET /packs/{tenant_id}/download had no auth check and served a ZIP containing client_id, client_secret, an HS256 JWT secret, a minted bearer and a PFX passphrase. Log Analytics shows 74 successful downloads from 73 distinct external IPs in a 7-day window across 10 tenants including a live partner and a central bank. Session-scoped fix deployed and verified 2026-12-03 (anonymous download → 404); credential rotation and counterparty notification remain.
 
 **Evidence.**
 
 - Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)
 - `korenet_portal/app/main.py`
 - The referenced exposure evidence directory is NOT present in this working tree — `evidence/` exists but contains no pack-download-exposure folder. The Log Analytics query is the reproducible source; the exported evidence must be re-located or re-exported before it can be relied on for the counterparty notification.
+- Verified deployed 2026-12-03: korenet-portal:77.7.64-m365 carries _require_pack_session (PR #6378); anonymous GET /packs/{absa,investec,sarb}/download → 404 and / → 200 on the korenet.cloud edge
 
 **Impact.** A leaked pack grants a full portal session as that tenant, reaching vault pairing, NCD issuance, settlements and secret rotation. An attacker could rotate the tenant's own secrets.
 
@@ -561,7 +542,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Local regression tests pass; estate-wide audit coverage and deployed behavior reconciliation remain unverified.
+**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.
 
 **Evidence.**
 
@@ -569,6 +550,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
 - services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
 - tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
+- .github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755
+- Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {"detail":"Authentication required"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal
 
 **Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
 
@@ -617,7 +600,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F97 LICENSING / AUTHORITY REGISTRY, F99 AML / CFT / SANCTIONS, F96 LEGAL / CONTRACT MANAGEMENT, F87 CENTRAL-BANK INTERFACES |
 | Brownfield mode | DEPRECATE |
 | Wave | 0 |
@@ -626,11 +609,13 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | LOW |
 | Closable by | HUMAN |
 
-**Claim.** issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range 196.43.128.0/17 belongs to RENU/Makerere University, Uganda.
+**Claim.** issue_card_issuing_licenses.py fabricates Visa/Mastercard/Amex/UnionPay/Discover licences: authority is a hardcoded dict string, identifiers are secrets.token_hex(), and the signature is a keyless sha256 of the document itself. issue_ap_numbers_and_swift_bic.py mints ASN 400001 and SWIFT BIC KOREZAMIXXX with uuid4 registry references. RDAP shows the claimed IP range 196.43.128.0/17 belongs to RENU/Makerere University, Uganda. Both generators are now hard-gated behind issuer-side confirmations (authority_artifact_guard, 2026-12-03).
 
 **Evidence.**
 
 - issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)
+- authority_artifact_guard.py — fail-closed KORE_AUTHORITY_CONFIRMATIONS gate wired into both generators
+- tests/scripts/test_authority_artifact_guard.py — 9/9 green incl. self-source rejection
 - _full_ncd_registry.json — sovereign_certified:true x960, a self-asserted boolean
 - apollo_ndiritu_bank_officer_appointment_*.json — sanctions_screening CLEARED with no provider called
 
@@ -649,7 +634,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | | |
 |---|---|
 | Severity | **P0** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F21 KRPT, F20 SENTINEL, F98 RISK MANAGEMENT |
 | Brownfield mode | REPAIR |
 | Wave | 1 |
@@ -658,7 +643,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change.
+**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the default-namespace deployment defined both configMap volumes but mounted neither and set no SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status endpoint now reports tiersConfigured:6, triggersConfigured:8. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change.
 
 **Evidence.**
 
@@ -669,6 +654,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts
 - services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt
 - config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
+- Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event
 
 **Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.
 
@@ -714,36 +700,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - verified | asserted | unverifiable is a protocol field, not prose
 - Gateway strips or blocks compliance claims lacking machine provenance
 - Agent reports a loaded-corpus hash the gateway can check
-
-### G-P0-022 — Governance records that agents are instructed to read are untracked in git
-
-| | |
-|---|---|
-| Severity | **P0** |
-| State | OPEN |
-| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F95 REPORTING |
-| Brownfield mode | REPAIR |
-| Wave | 5 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 4 PRODUCTION |
-| Complexity | LOW |
-| Closable by | HUMAN |
-
-**Claim.** 17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.
-
-**Evidence.**
-
-- Recorded finding: active-governance-model, section 2026-08-01
-- AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json
-
-**Impact.** The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, so an agent that cannot resolve its governance is operating ungoverned.
-
-**Remediation risk.** Registration is human-gated; agents must not mass-commit governance records unilaterally.
-
-**Done when.**
-
-- Every referenced governance record resolvable from a clean clone
-- Agent fails closed and reports when governance cannot be resolved
 
 ## P1 — HIGH
 
@@ -793,11 +749,14 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | OPERATOR |
 
-**Claim.** pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler and ledger monitor.
+**Claim.** Root cause identified 2026-12-03: there is no korenetprod NAMESPACE — 'korenetprod' is the AKS resource group/cluster identity. The real duplication is default<->korenet on akskoreneet: default holds a stale REVISION-1 helm release 'korenet' from 2026-04-14 never uninstalled, while korenet is the ArgoCD-managed umbrella (installed 2026-10-20, ApplicationSet korenet-umbrella-multicluster). Duplicated firing pairs confirmed live: credit-settlement (*/15 both), credit-reconciler (*/10 both), lick-autofix TRIPLE-firing (default + two korenet copies). Inverted ownership: default/korenet-ledger-monitor runs the real ledger_monitor.py while the korenet twin is an exit-0 stub. The recorded pay-recon 'mutating POST + || true' object does NOT exist live or in repo — repo copy is a suspended health-check GET. One real || true success-masker WAS found and fixed: sentinel-trigger-checks-cronjob.yaml ran sentinel_trigger_checks.py || true, hiding T01-T04 security findings — exit code now propagates (manifest fix committed; apply is owner-gated).
 
 **Evidence.**
 
 - Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)
+- Live analysis 2026-12-03: helm list -A shows default fleet rev1 2026-04-14 vs korenet rev3+ 2026-10-20 ArgoCD-managed; 78 cronjobs enumerated, duplication matrix built
+- deploy/k8s/sentinel/sentinel-trigger-checks-cronjob.yaml — || true removed from sentinel_trigger_checks.py invocation (exits 1 on T01-T04 findings)
+- Owner decision needed: uninstall/suspend stale default-ns helm release 'korenet' — resolves all default<->korenet duplication but default-only jobs (broker-bridge-sync, lick-key-sync, crm-crypto-reconciliation, intel/omega jobs) target default-ns resources and must be verified first
 
 **Impact.** A deliberate operator control was silently defeated by a duplicate namespace, and the success signal is meaningless. Financial jobs are double-firing.
 
@@ -1099,12 +1058,13 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Discovery found 8 groups where the same canonical component name resolves to more than one directory carrying source, affecting 16 components. The original count of 20 included 12 source-less directories holding only a Dockerfile, named after the module they package; those are packaging, not a rival implementation, and no longer register as a competing identity. In six of the eight the shadow copy is measurably dead: src/infrastructure, src/core, src/KoreNet.Data, src/KoreNet.Config, src/KoreNet.Persistence.Postgres and src/services each carry zero .csproj references and have not changed since 2026-07-17, while their live counterparts carry up to 109 references and are still being modified. src/KoreNet.Config and src/KoreNet.Persistence.Postgres are in KoreNet.Solution.sln yet referenced by nothing, so they build and can silently diverge from the copy actually in use.
+**Claim.** Re-baselined 2026-12-03: discover.py now excludes directories whose only source files are tests (charts/*/tests/test_*_smoke.py packaging evidence was minting 11 false collisions); duplicateGroups back to the true 8 groups / 16 dirs. Per-pair evidence gathered: 5 pairs are name-collision-only strays (src/core smartContracts .sol+ufg-engine.ts vs live core/; src/infrastructure 3 TS fragments vs Infrastructure/; src/services partially CI-live src/services/workflow; KoreNet.Config pair both real in sln — assembly names already disambiguated; KoreNet.Data pair — deployed korenet-data service vs EF Core model, owner decision). 3 pairs are complementary-or-competing implementations needing owner calls: services/admin-portal (auth gateway) vs AdminPortal (nginx UI) — complementary tiers; services/african-ai-engine (live FastAPI) vs AfricanAI.Engine (.NET, zero refs — shadow, rename candidate); OmniView/ vs services/omniview — TWO parallel live implementations, genuinely ambiguous. src/KoreNet.Persistence.Postgres pair self-resolved (zero tracked files).
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — duplicateNameGroups=8 (regenerated after the fix)
-- Scripts/omega_gap_matrix/discover.py — only source-bearing directories compete for an identity
+- Scripts/omega_gap_matrix/discovery.json — duplicateGroups=8 after the test-only-source fix (discover.py: sourceFiles > testFiles required for identity competition)
+- Per-pair reference/deploy evidence compiled 2026-12-03 (csproj refs, sln membership, ci.yml, helm, k8s manifests, git log recency)
+- charts/* dirs confirmed packaging-only (Dockerfiles build the canonical root modules) — 11 false collisions eliminated by the discovery fix, no content touched
 
 **Impact.** Ambiguous ownership. A fix applied to one copy silently leaves the other in place, which is the same mechanism that produced the split-brain deployment topology.
 
@@ -1135,8 +1095,10 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - charts/balkc-ledger/Dockerfile (verified present 2026-09-05)
 - Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)
 - Recorded finding: six-placeholder-services-CORRECTED
+- 2025-12-03 live re-verification (akskoreneet): all three hostnames serve HTTP 200 with the identical ~9,808-path 'KoreNet API' swagger — the dedicated images are repackaged KoreNet.API.dll monolith builds (ps confirms dotnet KoreNet.API.dll; no BalkcLedger/CarbonCredits/AcquisitionBond dll exists). acquisition-bond.korenet.cloud additionally hangs on POST /api/v1/AcquisitionBond/create — stale backend. Duplicate ingresses and korenet-akskoreneet-* split-brain deployments confirmed in korenet ns (same topology as G-P1-012). acquisition-bond capability IS real inside the monolith (AcquisitionBondController.cs, ~20 endpoints) — the umbrella chart already targets the korenet-api image; only the default-ns 77.7.66 deployment is stale.
+- CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.
 
-**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off.
+**Impact.** Three need a decommission-or-route decision, not a build. Three need requirements that do not exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable without policy terms and legal sign-off. Every hostname currently fronts the entire monolith unscoped — a misleading 200 on routes that do not exist for that service.
 
 **Remediation risk.** Building standalone duplicates of logic already live in korenet-api would recreate split-brain.
 
@@ -1208,41 +1170,12 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Replay of a captured event window reproduces identical terminal state
 - Duplicate delivery produces no second effect
 
-### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
-
-| | |
-|---|---|
-| Severity | **P1** |
-| State | OPEN |
-| Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
-| Brownfield mode | REPAIR |
-| Wave | 0 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 5 SOVEREIGN |
-| Complexity | LOW |
-| Closable by | HUMAN |
-
-**Claim.** Six scripts still assert a counterparty outcome without a verified acknowledgement: absa_treasury_mj_laas_100m/30m_gfo, absa_uganda_150k_usd_joel_cox, comprehensive_forced_operations, hamilton_150m_kip_resync, wells_fargo_cottonwood_title_500m_gfo. All currently fail to compile.
-
-**Evidence.**
-
-- tests/test_no_fabricated_bank_acknowledgements.py — BASELINE_UNREMEDIATED_COUNT=6
-- services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
-
-**Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
-
-**Remediation risk.** Deletion needs owner approval; these are financial scripts.
-
-**Done when.**
-
-- BASELINE_UNREMEDIATED_COUNT reaches zero
-
 ### G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity
 
 | | |
 |---|---|
 | Severity | **P1** |
-| State | OPEN |
+| State | PARTIAL |
 | Families | F70 SECURITY, F72 KEY MANAGEMENT, F11 KOREAUTH |
 | Brownfield mode | REPAIR |
 | Wave | 1 |
@@ -1256,6 +1189,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 **Evidence.**
 
 - Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)
+- 2025-12-03 live re-verification: SP 19dc8c12-c0f4-4c8c-ba62-8e8f14e0d0f1 (korenet-deploy workload identity) still holds Secrets User bd5ea597-… AND Secrets Officer 056d7e9a-… at vault scope on koreconfigsa; the Officer grant is out-of-band (no IaC grants it). CSI projection identity azurekeyvaultsecretsprovider-akskoreneet holds read-only Secrets User only (correct role, vault-wide scope). 74 SecretProviderClasses / ~50 workloads share it; omega10/20/30/40 per-purpose MI pattern is the target.
+- Runbook RB-KORENET-KV-SHARED-IDENTITY-NARROW-001 committed (cca8a31713) with exact az rest deletion steps for the Officer assignment — execution is OPERATOR-gated.
 
 **Impact.** A shared authentication identity carries write access to the platform secret store. Because Key Vault audit logging is absent (G-P0-012), it cannot be proven whether it has ever been used.
 
@@ -1267,6 +1202,38 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Vault-scope Secrets Officer held by no shared authentication identity
 
 ## Closed, retained for audit
+
+### G-P0-012 — Key Vault audit logging absent on all 21 vaults
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F70 SECURITY, F72 KEY MANAGEMENT, F95 REPORTING, F13 KORECOMPLIANCE |
+| Brownfield mode | CREATE |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** RESOLVED 2026-12-03: the 2026-08-02 finding was stale — 21 of 27 vault/HSM resources already had korenet-keyvault-audit -> AzureDiagnostics -> workspace korenet-kv. The 7 genuinely uncovered resources (korenet-genesis-hsm, kv-cattle-prod, kv-nomfc-sdsbszmb, kv-nomfc-sbswszmb, kore-sovereign-seal + Managed HSMs mhsm-korenet-prod/mhsm-staging) now have AuditEvent diagnostic settings (HSMs reject AzurePolicyEvaluationDetails — AuditEvent only). Verified end-to-end: a SecretGet on korehubvault appears in AzureDiagnostics, and Scripts/verify_kv_audit_logging.py passes all 27 resources.
+
+**Evidence.**
+
+- Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)
+- infra/bicep/keyvault-diagnostics.bicep + modules — IaC declaration of the fleet convention (korenet-keyvault-audit -> korenet-kv workspace), idempotent upsert
+- Scripts/verify_kv_audit_logging.py — read-only gap checker, PASS 27/27 on 2026-12-03
+- Workspace query: AuditEvent SecretGet korehubvault 2026-12-03T01:31:44Z ResultSignature=OK; koreconfigsa emitting ~159k AuditEvents/hr
+
+**Impact.** The question 'which principal read this bank credential, and when' cannot be answered. Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision to narrow a vault role assignment and contradicts the estate's own auditability doctrine.
+
+**Remediation risk.** Log ingestion cost across 21 vaults should be sized before enabling.
+
+**Done when.**
+
+- AuditEvent diagnostic setting present on every vault, declared as IaC in-repo
+- A test secret read appears in the workspace
 
 ### G-P0-019 — Fabricated ABOR BIC family contaminated authoritative bank-profile tables
 
@@ -1298,6 +1265,67 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 - Substring test for 'ABOR' across all BIC columns returns zero
 
+### G-P0-022 — Governance records that agents are instructed to read are untracked in git
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F100 PROGRAMME GOVERNANCE, F12 KOREGOVERNANCE, F95 REPORTING |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 4 PRODUCTION |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** RESOLVED 2026-12-02: the recorded finding is stale. docs/runbooks/registration/ now has 125 tracked files (0 untracked, 0 ignored); the boundary packet is tracked; no .gitignore rule blocks any governance path. verify_governance_resolvable.py scans 72 sources / 88 distinct paths with 0 unresolvable from a clean clone. The AGENTS.md reference cited in the original evidence no longer exists (owner rewrite).
+
+**Evidence.**
+
+- Recorded finding: active-governance-model, section 2026-08-01
+- git ls-files / ls-tree / check-ignore on docs/runbooks/registration/, docs/governance/, config/fleet/ — all tracked, clean status (verified 2026-12-02)
+- python Scripts/omega_gap_matrix/verify_governance_resolvable.py — 72 sources, 88 paths, 0 unresolvable
+
+**Impact.** Closed. Two untracked config files remain (rb-mercantile-*.yaml runbook, mercantile.json pairing manifest) but are session-owned money-movement artifacts, not governance records agents are instructed to read — tracking them is an owner decision.
+
+**Remediation risk.** None outstanding.
+
+**Done when.**
+
+- Every referenced governance record resolvable from a clean clone — verified, 0 unresolvable
+- Agent fails closed and reports when governance cannot be resolved — per-skill governance marker verified by agent_skills_foundry catalog (OMP-W008)
+
+### G-P1-016 — Six unremediated forced-acknowledgement scripts remain
+
+| | |
+|---|---|
+| Severity | **P1** |
+| State | CLOSED |
+| Families | F64 SETTLEMENT, F13 KORECOMPLIANCE |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 5 SOVEREIGN |
+| Complexity | LOW |
+| Closable by | HUMAN |
+
+**Claim.** RESOLVED: all six named scripts no longer fabricate a counterparty acknowledgement. absa_treasury_mj_laas_100m_gfo, absa_treasury_mj_laas_30m_gfo, comprehensive_forced_operations and wells_fargo_cottonwood_title_500m_gfo were converted to hash-bound offline proposal adapters (no execution capability, no ack literals). absa_uganda_treasury_transfer_150k_usd_joel_cox now records ack_type UNVERIFIED with every ack detail already UNVERIFIED; hamilton_150m_kip_resync now reports funds_credited/funds_spendable as NOT_EVIDENCED, matching its own _w12_defabricate convention. Both removed from tests/test_no_fabricated_bank_acknowledgements.py UNREMEDIATED.
+
+**Evidence.**
+
+- tests/test_no_fabricated_bank_acknowledgements.py — burn-down list no longer contains any of the six
+- services/shared/bank_acknowledgement_guard.py — the fail-closed guard to apply
+- Scripts/convert_offline_financial_proposals.py + docs/omega-gap-matrix/REMAINING_INPUT_BLOCKERS.json — the conversion path used for the four non-compiling scripts
+
+**Impact.** They cannot run today, but they remain in the tree as a template for the exact defect the guard exists to prevent.
+
+**Remediation risk.** None outstanding — no deletion was required; scripts were de-fabricated in place or already converted to offline proposal adapters.
+
+**Done when.**
+
+- None of the six named scripts appears in tests/test_no_fabricated_bank_acknowledgements.py UNREMEDIATED and none matches FABRICATION_PATTERN
+
 ### G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed
 
 | | |
@@ -1328,3 +1356,97 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 - No values key declares a mount path that the template does not honour
 - helm template output for the chart is byte-identical before and after the removal
+
+### G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | CLOSED |
+| Families | F02 KORENET, F89 DEVELOPER PLATFORM |
+| Brownfield mode | REPAIR |
+| Wave | 5 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 6 OMEGA |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** ReconciliationService.cs contains a bare 0xA6 byte; several files have box characters in log banners. A UTF-8 round-trip silently replaces these with U+FFFD and persists the loss — it corrupted seven files on a first attempt. Some files carry \r\r\n line endings.
+
+**Evidence.**
+
+- Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'
+- commit c220be1ba6: 42 non-UTF-8 text files byte-exact Latin-1->UTF-8, 177 files \r\r\n-normalized to committed convention; all verified UTF-8 decodable, content unchanged (symmetric diffs). Common.Fabric confirmed already clean — original claim was stale.
+- commit 7dd61b1ca6: residual 184 files whose committed blobs contained ONLY \r\r\n endings normalized to LF under the repository .gitattributes canonical '* text=auto eol=lf'; 5,757 corrupted endings removed. Verification: all files UTF-8 decodable, no CR remnants, and CR-insensitive content exactly matched the prior committed blobs.
+
+**Impact.** Any bulk transform over these files risks silent data loss in production financial code.
+
+**Remediation risk.** The remediation itself is the risk; use a byte-exact Latin-1 round-trip with a per-file assertion.
+
+**Done when.**
+
+- Zero non-UTF-8 bytes in tracked C# sources
+- Line endings normalised to the repository .gitattributes LF convention
+
+### G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day
+
+| | |
+|---|---|
+| Severity | **P2** |
+| State | CLOSED |
+| Families | F60 PAYMENT RAILS, F63 CLEARING |
+| Brownfield mode | REUSE |
+| Wave | 3 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 8 OMEGA ULTRA |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000. RESOLVED as correct-constraint documentation: enforcement verified in committed code.
+
+**Evidence.**
+
+- `KoreNet.API/Controllers/PayShapController.cs:157`
+- PayShapService.cs:26,65-67,82-83,109-110 — MaxTxnAmountZar=3000m, ArgumentException above limit
+- Workers/Rails/PayShapRailProvider.cs:22,53-55,67-76 — CanHandle refuses >R3,000 ZAR so over-limit value falls through to the next rail; explicit PayShap instructions fail visibly
+- MovementOrchestratorWorker.cs:179-189 + TransferRailRoutingService.cs:36-49 — CanHandle-gated selection, unmatched transfers DLQ not PayShap
+- Caveat: dailyLimitZar is declared metadata only — no cumulative daily tracking exists; per-transaction enforcement satisfies the stated validation.
+
+**Impact.** Any treasury-value proposal routed over PayShap is off by roughly six orders of magnitude. The Standard Bank H2H on-us book transfer is the correct rail for that value band.
+
+**Remediation risk.** None — this is a correct constraint that must be respected, not removed.
+
+**Done when.**
+
+- Rail selection logic rejects PayShap above the declared limit
+
+### G-P3-002 — Stranded capacity-bound workloads and stale image tags recur
+
+| | |
+|---|---|
+| Severity | **P3** |
+| State | CLOSED |
+| Families | F77 SRE, F03 KORECHAIN |
+| Brownfield mode | REPAIR |
+| Wave | 6 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 13 OMEGA ULTRA PRIME INFINITY+++ |
+| Complexity | LOW |
+| Closable by | OPERATOR |
+
+**Claim.** universal-validator-0 has been Pending for roughly 257 days on capacity grounds. bitcoin-supersonic cannot be scheduled because its dedicated tainted node is smaller than its requests. Neither is an outage: the working bitcoin-node serves the payment path. RESOLVED 2025-12-03: claim was stale — both workloads rescheduled ~2-3 days ago and are Running.
+
+**Evidence.**
+
+- Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'
+- 2025-12-03 live census (akskoreneet, 7,321 pods): 0 Pending. universal-validator-0 Running 2d18h on aks-newpool; bitcoin-supersonic-0 Running 2d19h on dedicated bitcoin-core pool (node now fits requests). All payment-path bitcoin nodes Running.
+- Residual drift (follow-up, not this gap): Infrastructure/k8s/bitcoin-supersonic.yaml and Infrastructure/blockchain/universal-validator-*.yaml still declare the old broken sizing (replicas 3, smaller requests) — live-vs-IaC drift needs an OPERATOR decision on intended replica count.
+- Minor recurring red (out of scope): 24 Error pods — failed CronJob instances in default + korenet-copilot; default/koreacademy 7/8 readiness flapping.
+
+**Impact.** Permanent red signals train operators to ignore red.
+
+**Remediation risk.** Node-pool sizing is a cost decision.
+
+**Done when.**
+
+- Zero permanently Pending workloads, or an explicit recorded acceptance for each
