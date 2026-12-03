@@ -1693,7 +1693,10 @@ def execute_ef_migrations(
         return aggregate
 
     conn = _resolve_ef_connection_string(conn_parts)
-    sql_conn = SQL_CONNECTION_STRING or conn
+    # DATABASE_CONNECTION_STRING is the legacy Postgres/fabric connection in the
+    # deployed cron environment. Never let that global fallback override the
+    # SQL Server-specific resolution above when wiring design-time factories.
+    sql_conn = conn or SQL_CONNECTION_STRING
     env = os.environ.copy()
     env["KORENET_SQL_CONNECTION_STRING"] = sql_conn
     env["AZURE_SQL_CONNECTION_STRING"] = sql_conn
