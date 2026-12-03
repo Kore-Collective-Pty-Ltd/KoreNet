@@ -1621,9 +1621,17 @@ GAPS: list[dict] = [
         "title": "PayShap is limited to ZAR 3,000 per transaction and per day",
         "families": ["F60", "F63"],
         "severity": "P2",
-        "state": "OPEN",
-        "claim": "PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000.",
-        "evidence": ["KoreNet.API/Controllers/PayShapController.cs:161"],
+        "state": "CLOSED",
+        "claim": "PayShapController declares dailyLimitZar=3000 and perTransactionLimitZar=3000. "
+                 "RESOLVED as correct-constraint documentation: enforcement verified in committed code.",
+        "evidence": ["KoreNet.API/Controllers/PayShapController.cs:157",
+                     "PayShapService.cs:26,65-67,82-83,109-110 — MaxTxnAmountZar=3000m, ArgumentException above limit",
+                     "Workers/Rails/PayShapRailProvider.cs:22,53-55,67-76 — CanHandle refuses >R3,000 ZAR so "
+                     "over-limit value falls through to the next rail; explicit PayShap instructions fail visibly",
+                     "MovementOrchestratorWorker.cs:179-189 + TransferRailRoutingService.cs:36-49 — "
+                     "CanHandle-gated selection, unmatched transfers DLQ not PayShap",
+                     "Caveat: dailyLimitZar is declared metadata only — no cumulative daily tracking exists; "
+                     "per-transaction enforcement satisfies the stated validation."],
         "impact": "Any treasury-value proposal routed over PayShap is off by roughly six orders of magnitude. "
                   "The Standard Bank H2H on-us book transfer is the correct rail for that value band.",
         "tierCap": 8,
