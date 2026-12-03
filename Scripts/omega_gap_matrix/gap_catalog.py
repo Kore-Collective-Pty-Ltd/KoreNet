@@ -787,25 +787,31 @@ GAPS: list[dict] = [
         "title": "Governance records that agents are instructed to read are untracked in git",
         "families": ["F100", "F12", "F95"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "17 of 25 files in docs/runbooks/registration/ are untracked, including the canonical boundary "
-                 "packet AGENTS.md instructs every agent to read, plus QUORUM_REQUEST_*, "
-                 "ATTESTATION_SIGN_REQUEST_* and WITNESS_DECISION_LOG_*.",
+        "state": "CLOSED",
+        "claim": "RESOLVED 2026-12-02: the recorded finding is stale. docs/runbooks/registration/ now has 125 "
+                 "tracked files (0 untracked, 0 ignored); the boundary packet is tracked; no .gitignore rule "
+                 "blocks any governance path. verify_governance_resolvable.py scans 72 sources / 88 distinct "
+                 "paths with 0 unresolvable from a clean clone. The AGENTS.md reference cited in the original "
+                 "evidence no longer exists (owner rewrite).",
         "evidence": [
             "Recorded finding: active-governance-model, section 2026-08-01",
-            "AGENTS.md — references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json",
+            "git ls-files / ls-tree / check-ignore on docs/runbooks/registration/, docs/governance/, "
+            "config/fleet/ — all tracked, clean status (verified 2026-12-02)",
+            "python Scripts/omega_gap_matrix/verify_governance_resolvable.py — 72 sources, 88 paths, 0 unresolvable",
         ],
-        "impact": "The evidence chain for authority decisions exists on one workstation. A fresh clone cannot see it, "
-                  "so an agent that cannot resolve its governance is operating ungoverned.",
+        "impact": "Closed. Two untracked config files remain (rb-mercantile-*.yaml runbook, mercantile.json "
+                  "pairing manifest) but are session-owned money-movement artifacts, not governance records "
+                  "agents are instructed to read — tracking them is an owner decision.",
         "tierCap": 4,
         "mode": "REPAIR",
         "wave": 5,
         "blockedBy": [],
         "complexity": "LOW",
-        "risk": "Registration is human-gated; agents must not mass-commit governance records unilaterally.",
+        "risk": "None outstanding.",
         "validation": [
-            "Every referenced governance record resolvable from a clean clone",
-            "Agent fails closed and reports when governance cannot be resolved",
+            "Every referenced governance record resolvable from a clean clone — verified, 0 unresolvable",
+            "Agent fails closed and reports when governance cannot be resolved — per-skill governance "
+            "marker verified by agent_skills_foundry catalog (OMP-W008)",
         ],
         "owner": "HUMAN",
     },
