@@ -118,7 +118,9 @@ GAPS: list[dict] = [
         "state": "PARTIAL",
         "claim": "Deployments run a base64 socket responder that answers every request with 200 {\"status\":\"ok\"} "
                  "without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); "
-                 "repo-tracked manifests still carry spoof payloads (ratcheted, owner-gated removal).",
+                 "repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging "
+                 "overlay input — now serves honest-503 fail-closed responders); residual repo findings are "
+                 "historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.",
         "evidence": [
             "Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)",
             "Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)",
@@ -129,6 +131,12 @@ GAPS: list[dict] = [
             "to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + "
             "cqo + sovereign-core converted to honest-503 responders (korenet-api image "
             "lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)",
+            "Repo remediation 2026-12-03: deploy/staging/prod-deploy.yaml (applied to akskoreneetstage "
+            "via deploy/staging/overlays/) — 53 spoof responder sites rewritten to inline honest-503 "
+            "fail-closed responders (python3||perl||nc chain, service-named not_implemented body); "
+            "scanner findings for the file 154→0. Residual 11 spoof findings are historical records "
+            "(prod-ns-korenet.yaml export, rendered/ snapshots, ops backup, _stub_deploy_patch.json) "
+            "or the honest-503 koredex regional-spine manifest.",
         ],
         "impact": "Every uptime, SLA and monitoring signal derived from these workloads is meaningless. "
                   "Any go-live readiness verdict computed from them is unsound.",
@@ -1156,6 +1164,13 @@ GAPS: list[dict] = [
             "src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)",
             "GenesisBlock07.Module/Services/GenesisBlock07Service.cs — anchor acknowledgement now required",
             "readiness_core.readiness_runs = 230,996 by contrast",
+            "2026-12-03: zero-runs root cause isolated — code path is sound; nothing invokes "
+            "POST /api/genesis/finalization/execute (manual-only trigger on the ledger-truth host) "
+            "and no DbMigratorHostedService<GenesisDbContext> is registered (schema must be "
+            "pre-applied). Shadow proof added: KoreNet.GenesisFinalization.Tests runs the real "
+            "orchestrator + all 18 executors + report generator in-memory — 4/4 pass, including "
+            "fail-closed S13->S14-S18 Skipped semantics. First-live-run runbook: "
+            "docs/runbooks/genesis-finalization-first-run.md",
         ],
         "impact": "The finalisation chain is materially repaired but unexercised. 70 of 71 orchestrators still "
                   "count GodMode bypasses as completed phases.",
