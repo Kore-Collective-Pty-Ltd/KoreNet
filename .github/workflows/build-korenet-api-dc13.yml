@@ -24,6 +24,14 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - run: az acr login --name korenetsacr
+      - name: Free disk space
+        # Image layers plus the build context exceed runner disk; the build
+        # died with ENOSPC (worker could not even write diag logs).
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
       - run: |
           set -euo pipefail
           docker build -f Dockerfile.korenet-api -t "${REGISTRY}/korenet-api:${{ inputs.tag }}" .
