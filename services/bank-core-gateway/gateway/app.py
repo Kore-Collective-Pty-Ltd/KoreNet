@@ -97,6 +97,16 @@ def _resolve_vault(inst: dict, account_id: str, counterparty_account: str, posti
     return None  # hard block: no tenant-vault fallback on posting execution
 
 
+def _vault_linkages(inst: dict) -> dict:
+    """Return non-routing vault linkage metadata.
+
+    ``vaultLinkages`` is evidence/audit/unity metadata only. Posting-route
+    resolution intentionally remains the scalar ``accounts[account].vaultId``
+    lookup above; this helper must never be called by posting execution.
+    """
+    return inst.get("vaultLinkages") or {}
+
+
 def _epoch() -> str:
     return "EP-" + datetime.now(timezone.utc).strftime("%Y%m")
 
@@ -153,6 +163,20 @@ async def connector_health(connector_id: str):
         "systemName": "KoreNet Bank Core Gateway", "version": "1.0.0",
         "checkedAtUtc": datetime.now(timezone.utc).isoformat(),
         "metadata": {"tenantVaultId": inst["tenantVaultId"], "accounts": len(inst.get("accounts") or {})},
+    }
+
+
+@app.get("/api/v1/connectors/{connector_id}/vault-linkages")
+async def vault_linkages(connector_id: str):
+    inst = _institution(connector_id)
+    if not inst:
+        return _err(404, f"Connector '{connector_id}' not found")
+    return {
+        "success": True,
+        "connectorId": connector_id,
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "vaultLinkages": _vault_linkages(inst),
     }
 
 
