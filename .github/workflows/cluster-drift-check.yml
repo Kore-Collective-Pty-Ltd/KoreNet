@@ -18,6 +18,8 @@ on:
     paths:
       - 'deploy/k8s/**'
       - 'Scripts/detect_cluster_drift.py'
+      - 'Scripts/validate_golive_registry.py'
+      - 'KoreNet.API/Fleet/fleet-sovereign-control-planes.json'
       - '.github/workflows/cluster-drift-check.yml'
 
 permissions:
@@ -66,6 +68,12 @@ jobs:
 
       - name: Detect drift between committed manifests and live cluster
         run: python3 Scripts/detect_cluster_drift.py
+
+      - name: Validate go-live readiness registry against live ingresses
+        # G-P1-007: registry entries must name hosts+paths a dedicated
+        # (non-wildcard) ingress actually routes, and verifiedAt must not be
+        # stale. Read-only kubectl get ingress; fails the job on drift.
+        run: python3 Scripts/validate_golive_registry.py
 
       - name: Declare coverage boundary in the run summary
         if: always()
