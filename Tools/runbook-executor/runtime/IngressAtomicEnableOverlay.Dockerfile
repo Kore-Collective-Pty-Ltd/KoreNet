@@ -1,6 +1,7 @@
 # Enables RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001 on the live executor build without rebuilding unrelated source.
-# Baseline is the executor image running in akskoreneet on 2026-12-02; its compiled registration is reused as-is.
-FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:9fe27fe867cb1d8fb36a64d68e52d0611d905412b220674d8f0ef394c9b5b5ee
+# Baseline is the executor image running in akskoreneet on 2026-12-03 (card-authz-3755f6bb); its compiled
+# registration is reused as-is and only the ingress adapter, its spec and the candidate receipt are replaced.
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07
 
 WORKDIR /app
 COPY Scripts/rb_ingress_nginx_atomic_rollout_001.py ./Scripts/rb_ingress_nginx_atomic_rollout_001.py
