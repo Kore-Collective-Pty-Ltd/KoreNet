@@ -361,6 +361,11 @@
     "vaultId": "CABLZAJJ-TENANT-ACC-1560706447",
     "accountName": "CAPITECUS HOLDINGS (PTY) LTD",
     "accountType": "CUSTOMER"
+   },
+   "777-SBZAZAJJ-ZAR": {
+    "vaultId": "CABLZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+    "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Capitec",
+    "accountType": "NOSTRO"
    }
   }
  },
@@ -582,11 +587,6 @@
     "accountName": "Standard Bank Eswatini central-bank-licensed nostro at Mercantile",
     "accountType": "NOSTRO"
    },
-   "777-SBZAZAJJ": {
-    "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ",
-    "accountName": "Standard Bank of South Africa central-bank-licensed nostro at Mercantile",
-    "accountType": "NOSTRO"
-   },
    "777-SWAZSZMB": {
     "vaultId": "LISAZAJJ-TENANT-ACC-777-SWAZSZMB",
     "accountName": "Central Bank of Eswatini central-bank nostro at Mercantile",
@@ -595,6 +595,16 @@
    "777-UGBAUGKA": {
     "vaultId": "LISAZAJJ-TENANT-ACC-777-UGBAUGKA",
     "accountName": "Bank of Uganda central-bank nostro at Mercantile",
+    "accountType": "NOSTRO"
+   },
+   "77777777": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO",
+    "accountName": "Mercantile Vostro ZAR account 77777777 (KoreNet-held)",
+    "accountType": "VOSTRO"
+   },
+   "777-SBZAZAJJ-ZAR": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-777-SBZAZAJJ-ZAR",
+    "accountName": "Standard Bank of South Africa central-bank-licensed ZAR nostro at Mercantile",
     "accountType": "NOSTRO"
    }
   }
