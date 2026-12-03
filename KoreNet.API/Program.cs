@@ -2937,14 +2937,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 string matchedRole = null;
                 string matchedSubject = null;
                 string matchedName = null;
-                // Convert cert thumbprint (hex without separators) to colon-separated format for comparison
-                var thumbprint = cert.Thumbprint?.ToUpper() ?? "";
-                var colonThumbprint = string.Join(":", Enumerable.Range(0, thumbprint.Length / 2).Select(i => thumbprint.Substring(i * 2, 2)));
+                // Registered fingerprints may be SHA-1 or SHA-256 (colon-separated hex).
+                static string Colonize(byte[] hash) => string.Join(":", hash.Select(b => b.ToString("X2")));
+                var colonThumbprint = Colonize(cert.GetCertHash());
+                var colonSha256 = Colonize(cert.GetCertHash(System.Security.Cryptography.HashAlgorithmName.SHA256));
                 foreach (var trustedCert in trustedCerts)
                 {
                     var fingerprint = trustedCert["fingerprint"];
                     if (!string.IsNullOrEmpty(fingerprint) &&
-                        string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase))
+                        (string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(colonSha256, fingerprint, StringComparison.OrdinalIgnoreCase)))
                     {
                         matchedRole = trustedCert["role"];
                         matchedSubject = trustedCert["subject"];
