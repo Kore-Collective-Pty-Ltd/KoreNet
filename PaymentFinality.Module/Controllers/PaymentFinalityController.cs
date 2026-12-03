@@ -12,7 +12,7 @@ namespace PaymentFinality.Module.Controllers
     /// <summary>
     /// Payment Finality API Controller.
     /// Exposes the canonical API for payment finality status.
-    /// 
+    ///
     /// CEO-Level Truth: This is not a payments system. This is a financial truth enforcement system.
     /// Its job is not to move money. Its job is to prevent the company from lying to itself about money.
     /// </summary>
@@ -54,7 +54,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/finality
-        /// 
+        ///
         /// The canonical API for checking payment finality.
         /// Returns:
         /// - Rail settlement status
@@ -82,7 +82,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/uetr/{uetr}/finality
-        /// 
+        ///
         /// Get finality status by UETR (SWIFT GPI tracking).
         /// </summary>
         [HttpGet("uetr/{uetr}/finality")]
@@ -107,7 +107,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/initiate
-        /// 
+        ///
         /// Initiates a new payment in the finality state machine.
         /// </summary>
         [HttpPost("initiate")]
@@ -132,7 +132,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}
-        /// 
+        ///
         /// Gets the full payment finality record.
         /// </summary>
         [HttpGet("{id}")]
@@ -152,7 +152,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/transitions
-        /// 
+        ///
         /// Gets all state transitions for a payment (immutable audit trail).
         /// </summary>
         [HttpGet("{id}/transitions")]
@@ -169,7 +169,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/instruction-accepted
-        /// 
+        ///
         /// Records instruction acceptance from payment processor.
         /// Transitions: INITIATED → INSTRUCTION_ACCEPTED
         /// </summary>
@@ -185,7 +185,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/interbank-settled
-        /// 
+        ///
         /// Records interbank settlement confirmation.
         /// Transitions: INSTRUCTION_ACCEPTED → INTERBANK_SETTLED
         /// </summary>
@@ -201,7 +201,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/nostro-confirmed
-        /// 
+        ///
         /// Records nostro account confirmation.
         /// Transitions: INTERBANK_SETTLED → NOSTRO_CONFIRMED
         /// </summary>
@@ -217,7 +217,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/treasury-booked
-        /// 
+        ///
         /// Records treasury booking completion.
         /// Transitions: NOSTRO_CONFIRMED → TREASURY_BOOKED
         /// </summary>
@@ -233,7 +233,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/gl-posted
-        /// 
+        ///
         /// Records GL posting completion.
         /// Transitions: TREASURY_BOOKED → GL_POSTED
         /// </summary>
@@ -249,7 +249,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/subledger-posted
-        /// 
+        ///
         /// Records sub-ledger posting completion.
         /// Transitions: GL_POSTED → SUBLEDGER_POSTED
         /// </summary>
@@ -265,7 +265,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/reconciled
-        /// 
+        ///
         /// Records reconciliation completion.
         /// Transitions: SUBLEDGER_POSTED → RECONCILED
         /// </summary>
@@ -339,7 +339,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/economic-finality-check
-        /// 
+        ///
         /// Checks if all economic finality conditions are met.
         /// </summary>
         [HttpGet("{id}/economic-finality-check")]
@@ -360,7 +360,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/legal-ownership
-        /// 
+        ///
         /// Establishes legal ownership for a payment.
         /// </summary>
         [Authorize(Policy = TransitionPolicy)]
@@ -386,7 +386,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/booking-instruction
-        /// 
+        ///
         /// Creates a booking instruction for a payment.
         /// </summary>
         [Authorize(Policy = TransitionPolicy)]
@@ -402,7 +402,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/classify
-        /// 
+        ///
         /// Classifies a payment into a booking category.
         /// </summary>
         [Authorize(Policy = TransitionPolicy)]
@@ -421,7 +421,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/reconcile
-        /// 
+        ///
         /// Performs reconciliation for a payment.
         /// </summary>
         [Authorize(Policy = TransitionPolicy)]
@@ -443,7 +443,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/reconciliation-records
-        /// 
+        ///
         /// Gets reconciliation records for a payment.
         /// </summary>
         [HttpGet("{id}/reconciliation-records")]
@@ -456,7 +456,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/reconciliation-exceptions
-        /// 
+        ///
         /// Gets all reconciliation exceptions (mismatches).
         /// </summary>
         [HttpGet("reconciliation-exceptions")]
@@ -473,7 +473,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/settlement-status
-        /// 
+        ///
         /// Checks settlement status via Settlement Sentinel.
         /// </summary>
         [HttpGet("{id}/settlement-status")]
@@ -494,7 +494,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/{id}/posting-status
-        /// 
+        ///
         /// Checks posting status via Posting Sentinel.
         /// </summary>
         [HttpGet("{id}/posting-status")]
@@ -525,7 +525,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/by-state/{state}
-        /// 
+        ///
         /// Gets payments by state.
         /// </summary>
         [HttpGet("by-state/{state}")]
@@ -538,7 +538,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/pending
-        /// 
+        ///
         /// Gets payments that are not economically final.
         /// </summary>
         [HttpGet("pending")]
@@ -551,7 +551,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/sla-breached
-        /// 
+        ///
         /// Gets payments with SLA breaches.
         /// </summary>
         [HttpGet("sla-breached")]
@@ -564,7 +564,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/awaiting-settlement
-        /// 
+        ///
         /// Gets payments awaiting settlement confirmation.
         /// </summary>
         [HttpGet("awaiting-settlement")]
@@ -577,7 +577,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/awaiting-gl-posting
-        /// 
+        ///
         /// Gets payments awaiting GL posting.
         /// </summary>
         [HttpGet("awaiting-gl-posting")]
@@ -590,7 +590,7 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// GET /payment/awaiting-subledger-posting
-        /// 
+        ///
         /// Gets payments awaiting sub-ledger posting.
         /// </summary>
         [HttpGet("awaiting-subledger-posting")]
