@@ -459,12 +459,21 @@ GAPS: list[dict] = [
         "title": "Key Vault audit logging absent on all 21 vaults",
         "families": ["F70", "F72", "F95", "F13"],
         "severity": "P0",
-        "state": "OPEN",
-        "claim": "az monitor diagnostic-settings list returns [] for all 21 Key Vaults in the subscription, "
-                 "including koreconfigsa (746 secrets, bank credentials) and the six per-bank edge vaults. "
-                 "55 Log Analytics workspaces exist; nothing was ever wired to them.",
+        "state": "CLOSED",
+        "claim": "RESOLVED 2026-12-03: the 2026-08-02 finding was stale — 21 of 27 vault/HSM resources already "
+                 "had korenet-keyvault-audit -> AzureDiagnostics -> workspace korenet-kv. The 7 genuinely "
+                 "uncovered resources (korenet-genesis-hsm, kv-cattle-prod, kv-nomfc-sdsbszmb, "
+                 "kv-nomfc-sbswszmb, kore-sovereign-seal + Managed HSMs mhsm-korenet-prod/mhsm-staging) now "
+                 "have AuditEvent diagnostic settings (HSMs reject AzurePolicyEvaluationDetails — AuditEvent "
+                 "only). Verified end-to-end: a SecretGet on korehubvault appears in AzureDiagnostics, and "
+                 "Scripts/verify_kv_audit_logging.py passes all 27 resources.",
         "evidence": [
             "Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)",
+            "infra/bicep/keyvault-diagnostics.bicep + modules — IaC declaration of the fleet convention "
+            "(korenet-keyvault-audit -> korenet-kv workspace), idempotent upsert",
+            "Scripts/verify_kv_audit_logging.py — read-only gap checker, PASS 27/27 on 2026-12-03",
+            "Workspace query: AuditEvent SecretGet korehubvault 2026-12-03T01:31:44Z ResultSignature=OK; "
+            "koreconfigsa emitting ~159k AuditEvents/hr",
         ],
         "impact": "The question 'which principal read this bank credential, and when' cannot be answered. "
                   "Data-plane secret reads are not in the Activity Log. This blocks any evidence-based decision "
