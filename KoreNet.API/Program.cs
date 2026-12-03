@@ -1366,6 +1366,10 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 // QGM bank-truth layer — the virtual truth root runs in-process so live RTN
 // evidence feeds assertions into the same settlement boundary. Singleton:
 // the assertion store is in-memory by design (spec §24 virtual layer).
@@ -2952,14 +2956,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 string matchedRole = null;
                 string matchedSubject = null;
                 string matchedName = null;
-                // Convert cert thumbprint (hex without separators) to colon-separated format for comparison
-                var thumbprint = cert.Thumbprint?.ToUpper() ?? "";
-                var colonThumbprint = string.Join(":", Enumerable.Range(0, thumbprint.Length / 2).Select(i => thumbprint.Substring(i * 2, 2)));
+                // Registered fingerprints may be SHA-1 or SHA-256 (colon-separated hex).
+                static string Colonize(byte[] hash) => string.Join(":", hash.Select(b => b.ToString("X2")));
+                var colonThumbprint = Colonize(cert.GetCertHash());
+                var colonSha256 = Colonize(cert.GetCertHash(System.Security.Cryptography.HashAlgorithmName.SHA256));
                 foreach (var trustedCert in trustedCerts)
                 {
                     var fingerprint = trustedCert["fingerprint"];
                     if (!string.IsNullOrEmpty(fingerprint) &&
-                        string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase))
+                        (string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(colonSha256, fingerprint, StringComparison.OrdinalIgnoreCase)))
                     {
                         matchedRole = trustedCert["role"];
                         matchedSubject = trustedCert["subject"];
@@ -2967,17 +2973,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         break;
                     }
                 }
-                // Also match by subject CN for backward compatibility
-                if (matchedRole == null &&
-                    (cert.Subject.Contains("bryan@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
-                     cert.Subject.Contains("superadmin@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud")))
-                {
-                    matchedRole = "superadmin";
-                    matchedSubject = "bryan@korenet.cloud";
-                    matchedName = "bryan-korenet-superadmin-mtls";
-                }
+                // Exact fingerprint match only. Subject/CN matching is never used:
+                // anyone can mint a self-signed certificate with any subject.
                 if (matchedRole != null)
                 {
                     var certSubject = matchedSubject ?? cert.Subject;
@@ -3328,6 +3325,19 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "",
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
+});
+// A forwarded client certificate is honoured only when ingress-nginx verified it
+// in the same hop (it sets ssl-client-verify alongside ssl-client-cert on mTLS
+// routes). Any other ssl-client-cert header is dropped before forwarding runs.
+app.Use(async (context, next) =>
+{
+    var headers = context.Request.Headers;
+    if (headers.ContainsKey("ssl-client-cert") &&
+        !string.Equals(headers["ssl-client-verify"].ToString(), "SUCCESS", StringComparison.Ordinal))
+    {
+        headers.Remove("ssl-client-cert");
+    }
+    await next();
 });
 app.UseCertificateForwarding();
 // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE EARLY IN PIPELINE)
