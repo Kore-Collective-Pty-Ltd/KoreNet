@@ -202,12 +202,23 @@ GAPS: list[dict] = [
         "families": ["F64", "F65", "F91"],
         "severity": "P0",
         "state": "PARTIAL",
-        "claim": "Both tables exist with DbSets on FabricDbContext and hold 0 rows. The FNB ack store was moved to "
-                 "the ledger; the Standard Bank twin remains an in-memory ConcurrentDictionary.",
+        "claim": "Code-complete since 2026-09-13 (commit 9d4d48db8b): StandardBankIso20022LedgerAckStore is the "
+                 "DI-registered production store (Program.cs:2351/2553) — durable settlement.payment + "
+                 "settlement.bank_ack writes via FabricDbContext, upsert-per-family idempotency, unknown-UETR "
+                 "acks create ACK_RECEIVED_UNMATCHED payment rows (never dropped), TryGet survives restart. "
+                 "The in-memory ConcurrentDictionary store is no longer DI-registered (unit tests only). "
+                 "58/58 ack-store tests pass. Deployed: default/korenet-korenet-api runs "
+                 "korenet-api:20261201-282d5a977e — post-dates the 2026-09-13 commit, so the durable store "
+                 "is live. Remaining: observe a real ack row in settlement.bank_ack (requires a live "
+                 "Standard Bank pain.002/pacs.002 or bank poll).",
         "evidence": [
             "Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)",
-            "FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)",
-            "StandardBankIso20022AckStore — still ConcurrentDictionary",
+            "KoreNet.API/Services/StandardBankIso20022LedgerAckStore.cs + IStandardBankIso20022AckStore.cs — "
+            "durable ledger store, DI-registered at Program.cs:2351 and :2553 (duplicate, harmless)",
+            "KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks "
+            "call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)",
+            "Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. "
+            "restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency",
         ],
         "impact": "Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. "
                   "The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.",
