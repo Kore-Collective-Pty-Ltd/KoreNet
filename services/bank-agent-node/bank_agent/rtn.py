@@ -477,24 +477,19 @@ def build_evidence_envelope(
     }
 
 
-def post_rtn_evidence(
-    universal_settlement_url: str,
-    evidence_path: str,
-    envelope: Dict[str, Any],
-    timeout: Optional[float] = None,
-) -> Dict[str, Any]:
-    """POST the envelope to universal-settlement. Transient transport errors
-    are retried a bounded number of times then raised; a non-2xx is returned,
-    not raised, so the caller can surface the real status (a 404 means the
-    endpoint is not deployed — that is reported, not hidden)."""
-    if timeout is None:
-        timeout = _CALLBACK_TIMEOUT_S
+def _rtn_post(url: str, payload: Dict[str, Any], correlation_id: str,
+              timeout: float) -> Dict[str, Any]:
+    """Shared authenticated POST for the universal-settlement RTN surface.
+    Transient transport errors are retried a bounded number of times then
+    raised; a non-2xx is returned, not raised, so the caller can surface the
+    real status (a 404 means the endpoint is not deployed — that is reported,
+    not hidden)."""
     secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
-    body = json.dumps(envelope, separators=(",", ":"), sort_keys=True,
+    body = json.dumps(payload, separators=(",", ":"), sort_keys=True,
                       default=str).encode("utf-8")
     headers = {
         "Content-Type": "application/json; charset=utf-8",
-        "X-Correlation-Id": envelope["correlationId"],
+        "X-Correlation-Id": correlation_id,
     }
     if secret:
         headers["X-Kore-Signature"] = "sha256=" + hmac.new(
@@ -506,7 +501,6 @@ def post_rtn_evidence(
     api_key = os.environ.get("RTN_CALLBACK_API_KEY", "")
     if api_key:
         headers["X-Api-Key"] = api_key
-    url = universal_settlement_url.rstrip("/") + evidence_path
     last_exc: Optional[Exception] = None
     for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
         try:
@@ -529,7 +523,77 @@ def post_rtn_evidence(
         raise last_exc  # type: ignore[misc]
     return {
         "httpStatus": resp.status_code,
-        "correlationId": envelope["correlationId"],
+        "correlationId": correlation_id,
         "callbackResponse": resp.text[:300],
         "callbackUrl": url,
     }
+
+
+def post_rtn_evidence(
+    universal_settlement_url: str,
+    evidence_path: str,
+    envelope: Dict[str, Any],
+    timeout: Optional[float] = None,
+) -> Dict[str, Any]:
+    """POST the envelope to universal-settlement."""
+    if timeout is None:
+        timeout = _CALLBACK_TIMEOUT_S
+    url = universal_settlement_url.rstrip("/") + evidence_path
+    return _rtn_post(url, envelope, envelope["correlationId"], timeout)
+
+
+def build_registration_payload(
+    envelope: Dict[str, Any],
+    bank_key: str,
+    node_id: str,
+    correlation_id: str,
+    counterparty_bic: str = "",
+) -> Optional[Dict[str, Any]]:
+    """Build the /rtn/transfers registration payload from a typed envelope.
+    Returns None when the envelope lacks the correlation or amount fields a
+    registration requires — a partial registration is never sent."""
+    instruction_id = (
+        envelope.get("instructionId") or envelope.get("koreId")
+        or envelope.get("endToEndId") or envelope.get("uetr") or ""
+    )
+    amount_raw = envelope.get("amount")
+    currency = envelope.get("currency") or ""
+    if not instruction_id or amount_raw in (None, "") or not currency:
+        return None
+    try:
+        amount = round(float(amount_raw), 2)
+    except (TypeError, ValueError):
+        return None
+    if amount <= 0:
+        return None
+    return {
+        "instructionId": instruction_id,
+        "uetr": envelope.get("uetr") or None,
+        "koreId": envelope.get("koreId") or None,
+        "endToEndId": envelope.get("endToEndId") or None,
+        "bankCode": bank_key,
+        "bankId": envelope.get("bankId") or bank_key,
+        "nodeId": node_id,
+        "counterpartyBankCode": counterparty_bic or None,
+        "providerReference": envelope.get("providerReference") or None,
+        "correlationId": correlation_id,
+        "amount": amount,
+        "currency": currency,
+        "observedAt": envelope.get("observedAt"),
+    }
+
+
+def register_rtn_transfer(
+    universal_settlement_url: str,
+    registration_path: str,
+    registration: Dict[str, Any],
+    timeout: Optional[float] = None,
+) -> Dict[str, Any]:
+    """Idempotently register the bank-rail transfer at universal-settlement
+    so terminal evidence can correlate instead of failing closed on an
+    unknown transfer. Server-side insert is keyed on instructionId."""
+    if timeout is None:
+        timeout = _CALLBACK_TIMEOUT_S
+    url = (universal_settlement_url.rstrip("/") + registration_path)
+    return _rtn_post(url, registration,
+                     registration.get("correlationId") or "", timeout)
