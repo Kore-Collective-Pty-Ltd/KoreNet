@@ -101,11 +101,11 @@ spec:
             # Read-only connection to the authoritative settlement tables. Sourced
             # from the existing platform Key Vault-backed secret. Optional so the
             # service still starts (fail-closed, empty scans) if it is absent.
-            - name: SQL_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING_ODBC
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_SQL_CONNECTION_STRING
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING_ODBC
                   optional: true
           readinessProbe:
             httpGet:
