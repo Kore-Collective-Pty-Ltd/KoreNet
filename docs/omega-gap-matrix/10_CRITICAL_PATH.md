@@ -2,7 +2,7 @@
 
 Shortest defensible path from the current state to OMEGA FINAL
 
-**Generated:** 2026-12-03T10:46:51Z  
+**Generated:** 2026-12-03T11:02:17Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -91,39 +91,38 @@ The shortest ordering that respects the blocking dependencies in
 
 | # | Gap | Severity | Wave | Why it is on the critical path |
 |---|---|---|---|---|
-| 1 | G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | P0 | 0 | caps affected families at TIER 3 INTEGRATED |
-| 2 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | 0 | caps affected families at TIER 2 CORE |
-| 3 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | P0 | 0 | caps affected families at TIER 2 CORE |
-| 4 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | 0 | caps affected families at TIER 2 CORE |
-| 5 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | 0 | caps affected families at TIER 3 INTEGRATED |
-| 6 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | P0 | 0 | caps affected families at TIER 2 CORE |
-| 7 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | P0 | 1 | caps affected families at TIER 2 CORE |
-| 8 | G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | P0 | 1 | caps affected families at TIER 2 CORE |
-| 9 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
-| 10 | G-P0-013 — Leaked ops token still live under three unrotated key names | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
-| 11 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
-| 12 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
-| 13 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | caps affected families at TIER 5 SOVEREIGN |
-| 14 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | caps affected families at TIER 3 INTEGRATED |
-| 15 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | caps affected families at TIER 2 CORE |
-| 16 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | 2 | caps affected families at TIER 2 CORE |
-| 17 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | P0 | 2 | caps affected families at TIER 2 CORE |
-| 18 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | 2 | caps affected families at TIER 2 CORE |
-| 19 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | 3 | caps affected families at TIER 3 INTEGRATED |
-| 20 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
-| 21 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
-| 22 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
-| 23 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 24 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 25 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 26 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | caps affected families at TIER 6 OMEGA |
-| 27 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 28 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
-| 29 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
-| 30 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | caps affected families at TIER 3 INTEGRATED |
-| 31 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
-| 32 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
-| 33 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | caps affected families at TIER 6 OMEGA |
+| 1 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | P0 | 0 | caps affected families at TIER 2 CORE |
+| 2 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | P0 | 0 | caps affected families at TIER 2 CORE |
+| 3 | G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | 0 | caps affected families at TIER 2 CORE |
+| 4 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | 0 | caps affected families at TIER 3 INTEGRATED |
+| 5 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | P0 | 0 | caps affected families at TIER 2 CORE |
+| 6 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | P0 | 1 | caps affected families at TIER 2 CORE |
+| 7 | G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | P0 | 1 | caps affected families at TIER 2 CORE |
+| 8 | G-P0-011 — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
+| 9 | G-P0-013 — Leaked ops token still live under three unrotated key names | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
+| 10 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
+| 11 | G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | caps affected families at TIER 3 INTEGRATED |
+| 12 | G-P1-017 — Kubernetes secret projection rides an over-privileged shared identity | P1 | 1 | caps affected families at TIER 5 SOVEREIGN |
+| 13 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | P0 | 2 | caps affected families at TIER 3 INTEGRATED |
+| 14 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | P0 | 2 | caps affected families at TIER 2 CORE |
+| 15 | G-P0-007 — The bank-statement store exists and is well modelled, but no bank channel has ever fed it | P0 | 2 | caps affected families at TIER 2 CORE |
+| 16 | G-P0-008 — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree | P0 | 2 | caps affected families at TIER 2 CORE |
+| 17 | G-P0-009 — Payment/settlement state has no single source of truth (6+ divergent stores) | P0 | 2 | caps affected families at TIER 2 CORE |
+| 18 | G-P0-010 — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned | P0 | 3 | caps affected families at TIER 3 INTEGRATED |
+| 19 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
+| 20 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
+| 21 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | 3 | caps affected families at TIER 5 SOVEREIGN |
+| 22 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 23 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 24 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 25 | G-P1-009 — Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows | P1 | 4 | caps affected families at TIER 6 OMEGA |
+| 26 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 27 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | P1 | 4 | caps affected families at TIER 5 SOVEREIGN |
+| 28 | G-P1-014 — Disaster recovery is undeclared and untested for critical financial systems | P1 | 4 | caps affected families at TIER 4 PRODUCTION |
+| 29 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | caps affected families at TIER 3 INTEGRATED |
+| 30 | G-P1-004 — Runbook registration does not imply an executable handler | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
+| 31 | G-P1-005 — Shadow-mode rehearsal evidence is not measured — arming can proceed on a config override | P1 | 5 | caps affected families at TIER 5 SOVEREIGN |
+| 32 | G-P1-015 — Event replay and idempotency are not demonstrated on the settlement event path | P1 | 6 | caps affected families at TIER 6 OMEGA |
 
 ## Honest note on duration
 

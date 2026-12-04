@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-12-03T10:46:51Z  
+**Generated:** 2026-12-03T11:02:17Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -27,7 +27,7 @@ So the honest reading is not "the system is at DISCOVERY". It is: **a real, subs
 platform contains 18 families that have not cleared FOUNDATION, and the
 system can only be as strong as those.**
 
-**OMEGA FINAL is not achievable today.** 19 P0 and 14 P1 gaps are open.
+**OMEGA FINAL is not achievable today.** 18 P0 and 14 P1 gaps are open.
 By the stated acceptance criteria a single unresolved P0 is disqualifying.
 
 The most important finding is not any individual defect. It is that **the estate's reporting
@@ -70,8 +70,8 @@ This is a large, real system. It is not a shell.
 | Packaging (chart / manifest directories) | 12 |
 | Build manifest but no source (UNKNOWN) | 6 |
 | Families with no owning component | 15 of 100 |
-| Open gaps | 43 (P0 19, P1 14, P2 8, P3 1, P4 1) |
-| Closed gaps retained for audit | 10 |
+| Open gaps | 42 (P0 18, P1 14, P2 8, P3 1, P4 1) |
+| Closed gaps retained for audit | 11 |
 
 No family is absent. The ['F16', 'F17', 'F22', 'F29', 'F30', 'F40', 'F43', 'F45', 'F49', 'F53', 'F54', 'F68', 'F73', 'F75', 'F97'] families with no owning component all have
 source-code references — UETR alone appears in 4,047 source files. They are **un-owned, not
@@ -83,7 +83,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | Family | Current tier | Target | Gap to OmegaFinal | P0 | P1 | P2 | P3 | Parallelizable | Blocked by | Critical dependency | Implementation status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | F01 KORE NATION CORE | 2 CORE | 14 OMEGA FINAL | 12 | 0 | 1 | 0 | 0 | YES | G-P0-007 | G-P1-008 | IN PROGRESS |
-| F02 KORENET | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 4 | 2 | 0 | PARTIAL (waves 0-4) | G-P0-003, G-P1-003 | G-P0-001 | BLOCKED |
+| F02 KORENET | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 4 | 2 | 0 | PARTIAL (waves 1-4) | G-P0-003, G-P1-003 | G-P0-001 | BLOCKED |
 | F03 KORECHAIN | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F04 KOREID | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F05 KOREVAULT | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 0 | 0 | YES | G-P0-007 | G-P0-008 | BLOCKED |
@@ -157,8 +157,8 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F73 HSM | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 1 | 1 | 0 | PARTIAL (waves 1-3) | G-P0-009, G-P0-011 | G-P0-011 | UNOWNED — capability embedded elsewhere |
 | F74 POST-QUANTUM SECURITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F75 ZERO TRUST | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 1-3) | G-P0-009 | G-P0-011 | UNOWNED — capability embedded elsewhere |
-| F76 OBSERVABILITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 1 | 1 | 0 | PARTIAL (waves 0-6) | G-P1-003, G-P1-011 | G-P0-003 | BLOCKED |
-| F77 SRE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 1 | 1 | 0 | PARTIAL (waves 0-6) | G-P1-011 | G-P0-003 | BLOCKED |
+| F76 OBSERVABILITY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 1 | 0 | PARTIAL (waves 4-6) | G-P1-003, G-P1-011 | G-P1-006 | IN PROGRESS |
+| F77 SRE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 1 | 0 | PARTIAL (waves 4-6) | G-P1-011 | G-P1-002 | IN PROGRESS |
 | F78 DISASTER RECOVERY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-014 | IN PROGRESS |
 | F79 AI GOVERNANCE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 0 | 1 | 0 | YES | G-P0-021 | G-P0-021 | BLOCKED |
 | F80 B.R.Y.A.N. | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -187,14 +187,14 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 
 1. **G-P0-001** — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces
 2. **G-P0-002** — Production JWT signing secret carried as plaintext env on live workloads
-3. **G-P0-003** — 50 live workloads serve a fabricated HTTP 200 health response on every path
-4. **G-P0-004** — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days
-5. **G-P0-005** — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
-6. **G-P0-006** — nostro_accounts balances are seeded placeholders presented as reconciled
-7. **G-P0-007** — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
-8. **G-P0-008** — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree
-9. **G-P0-009** — Payment/settlement state has no single source of truth (6+ divergent stores)
-10. **G-P0-010** — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
+3. **G-P0-004** — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days
+4. **G-P0-005** — settlement.payment and settlement.bank_ack have no producer — zero rows ever written
+5. **G-P0-006** — nostro_accounts balances are seeded placeholders presented as reconciled
+6. **G-P0-007** — The bank-statement store exists and is well modelled, but no bank channel has ever fed it
+7. **G-P0-008** — Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree
+8. **G-P0-009** — Payment/settlement state has no single source of truth (6+ divergent stores)
+9. **G-P0-010** — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
+10. **G-P0-011** — No reachable issuing CA — the SuperAdmin Universal CA private key is not in the estate
 
 ## TOP 10 QUICK WINS
 
@@ -274,7 +274,7 @@ Low-complexity items that measurably move the assessment.
 
 ## TOP 10 ITEMS PREVENTING OMEGA FINAL
 
-1. 19 open P0 gaps. Any one is disqualifying.
+1. 18 open P0 gaps. Any one is disqualifying.
 2. No reconciliation is possible: there is no statement store — G-P0-007.
 3. No single source of truth for payment state — G-P0-009.
 4. Uncontrolled authorization surface on 79 controllers — G-P0-001.

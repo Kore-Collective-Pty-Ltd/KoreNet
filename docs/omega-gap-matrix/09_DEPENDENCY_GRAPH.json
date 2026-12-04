@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T10:46:51Z",
+  "generated": "2026-12-03T11:02:17Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
@@ -960,7 +960,6 @@
     }
   ],
   "criticalPath": [
-    "G-P0-003",
     "G-P0-004",
     "G-P0-014",
     "G-P0-016",

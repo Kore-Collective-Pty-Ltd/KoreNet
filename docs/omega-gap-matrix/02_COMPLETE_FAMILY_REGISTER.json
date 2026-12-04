@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T10:46:51Z",
+  "generated": "2026-12-03T11:02:17Z",
   "familyCount": 100,
   "note": "ownershipStatus OWNED means at least one component directory maps to the family. UNOWNED_EMBEDDED means no component owns it but source code references it \u2014 the capability exists without a home. No family in this estate is fully absent.",
   "families": [
@@ -58,11 +58,11 @@
       "gapToOmegaFinal": 12,
       "scores": {
         "FUNCTIONAL": 68.5,
-        "INTEGRATION": 46.3,
+        "INTEGRATION": 49.7,
         "SECURITY": 35.0,
         "DATA": 55.0,
         "OPERATIONS": 21.9,
-        "OBSERVABILITY": 14.7,
+        "OBSERVABILITY": 31.8,
         "TEST": 80.5,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -71,7 +71,6 @@
       },
       "openGaps": [
         "G-P0-001",
-        "G-P0-003",
         "G-P1-003",
         "G-P1-006",
         "G-P1-011",
@@ -80,10 +79,11 @@
         "G-P2-003"
       ],
       "closedGaps": [
+        "G-P0-003",
         "G-P2-005"
       ],
       "severityCounts": {
-        "p0": 2,
+        "p0": 1,
         "p1": 4,
         "p2": 2,
         "p3": 0,
@@ -3447,11 +3447,11 @@
       "gapToOmegaFinal": 11,
       "scores": {
         "FUNCTIONAL": 73.5,
-        "INTEGRATION": 72.1,
+        "INTEGRATION": 75.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 69.2,
-        "OBSERVABILITY": 13.4,
+        "OBSERVABILITY": 30.5,
         "TEST": 76.9,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -3459,15 +3459,15 @@
         "DOCUMENTATION": 66.5
       },
       "openGaps": [
-        "G-P0-003",
         "G-P1-006",
         "G-P2-008"
       ],
       "closedGaps": [
+        "G-P0-003",
         "G-P1-007"
       ],
       "severityCounts": {
-        "p0": 1,
+        "p0": 0,
         "p1": 1,
         "p2": 1,
         "p3": 0,
@@ -3496,11 +3496,11 @@
       "gapToOmegaFinal": 11,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 73.9,
+        "INTEGRATION": 78.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 38.0,
-        "OBSERVABILITY": 16.6,
+        "OBSERVABILITY": 39.6,
         "TEST": 80.0,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -3508,15 +3508,15 @@
         "DOCUMENTATION": 55.0
       },
       "openGaps": [
-        "G-P0-003",
         "G-P1-002",
         "G-P2-008"
       ],
       "closedGaps": [
+        "G-P0-003",
         "G-P3-002"
       ],
       "severityCounts": {
-        "p0": 1,
+        "p0": 0,
         "p1": 1,
         "p2": 1,
         "p3": 0,
