@@ -1,6 +1,6 @@
 enabled: true
 registry: korenetsacr.azurecr.io
-tag: "77.7.7"
+tag: "20261201-282d5a977e"
 pullPolicy: Always
 imagePullSecrets:
   - name: acr-secret
