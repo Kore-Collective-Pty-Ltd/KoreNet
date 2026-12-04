@@ -158,3 +158,22 @@ spec:
     - port: 8080
       targetPort: 8080
       name: http
+---
+# Compatibility alias for consumers still configured with the legacy service
+# name. It intentionally selects the ledger-bridge pods, not the retired
+# payment-confirmation-fabric deployment.
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-confirmation-fabric
+  namespace: default
+  labels:
+    app.kubernetes.io/name: payment-confirmation-fabric
+    app.kubernetes.io/part-of: korenet-settlement
+spec:
+  selector:
+    app: payment-confirmation-ledger-bridge
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http
