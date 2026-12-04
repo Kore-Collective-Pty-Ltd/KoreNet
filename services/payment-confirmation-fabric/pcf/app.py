@@ -15,6 +15,7 @@ locally they return honest 5xx/UNKNOWN — never a fabricated confirmation.
 
 from __future__ import annotations
 
+import os
 from dataclasses import asdict
 from uuid import uuid4
 
@@ -151,7 +152,9 @@ def readiness():
         )
     ):
         try:
-            connection = source_factory.connect(timeout_s=2)
+            connection = source_factory.connect(
+                timeout_s=int(os.environ.get("PCF_SQL_READYZ_TIMEOUT_S", "45"))
+            )
             try:
                 checks["evidenceDatabaseReachable"] = (
                     connection.cursor().execute("SELECT 1").fetchone()[0] == 1
