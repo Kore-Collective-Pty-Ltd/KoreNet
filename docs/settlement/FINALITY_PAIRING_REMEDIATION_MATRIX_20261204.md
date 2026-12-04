@@ -181,7 +181,7 @@ The active staging path has now been converted to Azure SQL:
 
 | Surface | Result |
 |---|---|
-| `deploy/staging/provision-backing-and-secrets.sh` | provisions `sql-korenet-staging` / `KoreNetStaging` as serverless Azure SQL, writes canonical SQL secrets, and no longer creates PostgreSQL |
+| `deploy/staging/provision-backing-and-secrets.sh` | provisions `sql-korenet-staging-eus2` / `KoreNetStaging` as serverless Azure SQL, writes canonical SQL secrets, and no longer creates PostgreSQL |
 | staging secret bootstrap/fill scripts | consume and populate canonical SQL aliases; no PostgreSQL connection variables remain in the active scripts |
 | direct-apply staging manifests | SQL env/secret names, Azure SQL hostnames, port `1433`, canonical connection-string keys, one-replica staging sizing and suspended CronJobs; stale apply annotations/export status removed |
 | legacy LICK direct database mutation ConfigMap | PostgreSQL `psql` requeue path disabled fail-safe in favor of the canonical SQL reconciliation/runbook path |
