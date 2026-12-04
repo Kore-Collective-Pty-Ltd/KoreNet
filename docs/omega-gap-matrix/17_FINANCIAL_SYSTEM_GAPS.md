@@ -2,7 +2,7 @@
 
 Ledger integrity, settlement state, reserves, treasury and liquidity
 
-**Generated:** 2026-12-03T11:02:17Z  
+**Generated:** 2026-12-04T22:08:52Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -60,7 +60,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | PARTIAL | 0 | EXTEND | ENGINEERING |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
+| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
@@ -119,7 +119,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | CLOSED |
 | Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -128,7 +128,7 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 | Complexity | MEDIUM |
 | Closable by | ENGINEERING |
 
-**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.
+**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. CLOSED 2026-12-04: image provenance resolved — every live pod serves gunicorn truthful_app:app (dynamic Flask backend, truthful_app.py and truthful_pages.py md5-identical to repo HEAD); the fabricated static activity feed exists only in unserved app.py dead code. Duplicate ingresses removed, failed helm release 'superadmin-dashboard' uninstalled, orphaned default-ns deployment deleted; single canonical backend per tier remains (korenet-akskoreneet umbrella at the edge, korenet-superadmin-dashboard internal). Evidence: docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json.
 
 **Evidence.**
 
@@ -138,10 +138,11 @@ about USD 3.77 quadrillion, roughly 37 times world GDP — into real payment ins
 - tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
 - .github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755
 - Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {"detail":"Authentication required"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal
+- Provenance verification 2026-12-04: all live pods run 'gunicorn truthful_app:app'; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f and truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c byte-identical to repo HEAD; live /health returns the truthful observability payload; docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json
 
 **Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
 
-**Remediation risk.** The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced — it exists in no repository clone.
+**Remediation risk.** RESOLVED 2026-12-04: provenance established — the running pods were always the repo-built truthful_app entrypoint (md5-verified against HEAD); app.py was dead code. Original risk note: live and repo behaviour appeared divergent because app.py in the image still carried the fabricated feed while never being served.
 
 **Done when.**
 
