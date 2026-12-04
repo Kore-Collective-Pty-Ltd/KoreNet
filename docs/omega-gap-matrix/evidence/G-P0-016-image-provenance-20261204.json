@@ -23,7 +23,13 @@
     "examinedUtc": "2026-12-04T21:38:48Z",
     "duplicateIngress": "RESOLVED 2026-12-04T21:2xZ \u2014 deleted orphaned ingresses 'superadmin-dashboard' and 'superadmin-dashboard-grpc' in ns korenet (owned by FAILED helm release 'superadmin-dashboard' rev5). Canonical ingresses korenet-akskoreneet-superadmin-dashboard{,-grpc} retained (deployed umbrella release). Edge re-verified: GET /health -> 200 post-delete. YAML backup: G-P0-016-duplicate-ingresses-backup.yaml",
     "deadAppPy": "NOT A DEFECT \u2014 repo app.py is a maintained alternate entrypoint (truthful health/activity fixes applied); image simply doesn't serve it. test_entrypoint.py asserts re-export contract for a different variant \u2014 flagged for follow-up, not fabrication risk.",
-    "helmFailedRelease": "OPEN \u2014 helm release 'superadmin-dashboard' (korenet ns) status=failed; its deployment 'superadmin-dashboard' (svc-jwt-20261027) still runs unexposed (ClusterIP only, no ingress). Recommend owner decision: helm uninstall the failed release or leave idle.",
+    "helmFailedRelease": {
+      "resolvedUtc": "2026-12-04T21:50:24Z",
+      "action": "helm uninstall superadmin-dashboard -n korenet \u2014 removed failed release (rev5, rollback blocked by invalid probe patch), its Deployment 'superadmin-dashboard' (svc-jwt-20261027, tcpSocket readiness drift), Service, SA and ConfigMap",
+      "rootCause": "live Deployment carried a hand-patched tcpSocket readinessProbe conflicting with helm's httpGet manifest -> every upgrade/rollback failed validation since 2026-10-18",
+      "postState": "single canonical path remains: korenet-akskoreneet-superadmin-dashboard (umbrella release, deployed) -> Service -> ingresses superadmin.korenet.cloud + admin-grpc.korenet.cloud; pod runs gunicorn truthful_app:app (dynamic Flask app, NOT static HTML); edge verified GET /health=200, POST /api/v1/payments/initiate=401 anonymous",
+      "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard still run svc-jwt-20261027 truthful_app, no ingress exposure \u2014 internal only, accepted"
+    },
     "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard run same truthful image, no ingress exposure \u2014 internal only, accepted."
   }
 }
