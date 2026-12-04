@@ -136,6 +136,45 @@ Normal broader repository check:
 
 `dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj --no-restore -v minimal` completed with **1051 passed, 28 failed, 1079 total**. The failures are outside the focused RTN test class and include `BankDispatcherTests`, `MovementOrchestratorTests`, banking ledger read isolation, treasury webhook authentication, rail events, and lazy visibility construction. Several movement/dispatcher failures are directly relevant to the wider financial-safety mandate, so they are release-blocking evidence rather than noise. They were not introduced by the unified-settlement Python rewrite, but they remain unresolved repository truth.
 
+
+## 7A. PostgreSQL retirement cleanup evidence (owner-directed)
+
+The owner-directed PostgreSQL-to-SQL cleanup is incorporated in this branch as a separate remediation layer. It removes active PostgreSQL driver dependencies and retires active PostgreSQL wiring where the branch could prove the replacement; it does **not** claim that every historical or rendered artifact in this very large repository has been rewritten.
+
+Verified cleanup scope:
+
+| Surface | Result |
+|---|---|
+| Python runtime dependencies | `psycopg`, `psycopg2-binary` and `asyncpg` removed from the active KoreNet API requirement files; `pyodbc` is the relational driver |
+| Local `deploy/korenet-api` compose path | PostgreSQL service replaced by SQL Server 2022 plus explicit `mssql-init`; compose configuration validates |
+| `deploy/korenet-api` container images | `libpq-dev` removed; Microsoft ODBC Driver 18 / `unixodbc-dev` installed for pyodbc |
+| Azure Container Apps ARM deployment | PostgreSQL server/database replaced with Azure SQL server/database; JSON parses and all parameters resolve; workflow now requires `SQL_ADMIN_PASSWORD` |
+| regional API SecretProviderClass | mounts `korenet-sql-connection-string` as canonical SQL env/config keys and no longer mounts PostgreSQL objects |
+| Sentinel enforcement deployment | relational environment bindings now use `korenet-sql-connection-string` / SQL connection keys |
+| bank-ledger puller CSI manifest | retired `pg-connection-string` mount removed; canonical SQL mount already present |
+| legacy asyncpg settlement-status migration job | moved to `retired/deploy/k8s/jobs/`; the equivalent schema is already represented in Azure SQL migrations |
+| treasury clearing stores | canonical SQL store module/name restored; explicit `postgres`/`postgresql` backend overrides now fail closed instead of selecting a retired backend |
+| CRM persistence | already-pyodbc implementation renamed from PostgreSQL compatibility naming to `CRMSqlStore` |
+| Round 4 operational persistence | PostgreSQL-named module/class/endpoints renamed to SQL Server naming; embedded DDL converted from PostgreSQL dialect to T-SQL |
+| sync-ledger async surface | misleading `asyncpg`/`psycopg2` compatibility aliases removed; active callers use `sql_connect` / `pyodbc_connect` |
+| PostgreSQL guard baseline | 15 retired dependency/deployment entries removed from `Scripts/guards/pg_baseline.txt` |
+
+Verification additions:
+
+| Command | Result |
+|---|---|
+| `python -m pytest tests/test_treasury_clearing.py -q` | exit 0 |
+| `python -m pytest tests/test_uetr_sql_connect_wrapper.py tests/test_core_cycles_shadow_gate.py -q` | 46 passed |
+| `python -m pytest tests/test_korenet_infrastructure.py -k 'SqlRound4Persistence or sql_round4' -q` | 6 passed |
+| combined unified-settlement/pairing pytest command | exit 0 after isolating temporary FastAPI test stubs |
+| `dotnet test src/KoreNet.Ksscp.Tests/KoreNet.Ksscp.Tests.csproj --no-restore -v minimal` | 104 passed, 29 skipped, 0 failed |
+| `docker compose -f deploy/korenet-api/docker-compose.yml config --quiet` | exit 0 |
+| YAML parse: API SPC, Sentinel deployment, banking-rails cronjob | pass |
+| JSON/parameter reference validation: `deploy/korenet-api/azure-deploy.json` | pass; no PostgreSQL tokens |
+| Python compile over edited Python files | pass |
+
+Residual PostgreSQL surface is deliberately classified rather than silently rewritten: legacy payroll/runbook/one-off scripts, frozen evidence, generated or rendered deployment snapshots, migration provenance, DR-cutover artifacts, tests that assert rejection of legacy PostgreSQL input, and the intentional guardrail literal used to reject `postgres.database.azure.com`. `deploy/staging/provision-backing-and-secrets.sh` still provisions PostgreSQL and remains an active staging-source gap; it was not converted in this branch because that requires an owned staging SQL sizing/firewall/secret-consumption decision and cannot be verified locally. This residual gap is release-relevant for staging recreation but does not reintroduce a PostgreSQL driver into the active KoreNet API artifacts cleaned above.
+
 ## 8. Migration and rollback
 
 ### Apply
