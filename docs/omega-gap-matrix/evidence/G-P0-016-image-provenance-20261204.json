@@ -28,7 +28,11 @@
       "action": "helm uninstall superadmin-dashboard -n korenet \u2014 removed failed release (rev5, rollback blocked by invalid probe patch), its Deployment 'superadmin-dashboard' (svc-jwt-20261027, tcpSocket readiness drift), Service, SA and ConfigMap",
       "rootCause": "live Deployment carried a hand-patched tcpSocket readinessProbe conflicting with helm's httpGet manifest -> every upgrade/rollback failed validation since 2026-10-18",
       "postState": "single canonical path remains: korenet-akskoreneet-superadmin-dashboard (umbrella release, deployed) -> Service -> ingresses superadmin.korenet.cloud + admin-grpc.korenet.cloud; pod runs gunicorn truthful_app:app (dynamic Flask app, NOT static HTML); edge verified GET /health=200, POST /api/v1/payments/initiate=401 anonymous",
-      "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard still run svc-jwt-20261027 truthful_app, no ingress exposure \u2014 internal only, accepted"
+      "defaultNs": {
+        "resolvedUtc": "2026-12-04T21:52:07Z",
+        "action": "deleted orphan Deployment+Service 'superadmin-dashboard' in ns default (kubectl-applied, image drifted :latest->svc-jwt-20261027, no helm owner, no ingress)",
+        "postState": "default ns retains only canonical korenet-superadmin-dashboard (3/3, helm release 'korenet', truthful_app) + korenet-superadmin-http; zero stray superadmin workloads cluster-wide"
+      }
     },
     "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard run same truthful image, no ingress exposure \u2014 internal only, accepted."
   }
