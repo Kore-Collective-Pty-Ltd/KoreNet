@@ -2,7 +2,7 @@
 
 Stores, quality, lineage, residency and the data platform
 
-**Generated:** 2026-12-04T22:08:52Z  
+**Generated:** 2026-12-04T23:27:47Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -202,6 +202,7 @@ returned 200.
 - KoreNet.API/Controllers/StandardBankIso20022Controller.cs:135,156 — pain.002/pacs.002 webhooks call UpsertAck + StandardBankBankAckPersister (dedupes via raw_payload_hash)
 - Tests: KoreNet.API.Tests/StandardBankIso20022LedgerAckPersistenceTests.cs — 58/58 pass incl. restart-survival, unknown-UETR unmatched, non-UUID UETR, per-family idempotency
 - 2026-12-03 deployment: KoreNet.API image 20261203-f65f0b4271 rolled out to the four primary API deployments (2/2 ready each). The new core-ledger write path is present behind authorization; this is a producer-path milestone but not yet payment/bank_ack closure because no real bank ack or owner-approved ledger posting has been observed.
+- 2026-12-05 verification: edge deployment default/korenet-korenet-api (api.korenet.cloud, image 20261204-bd53938913) carries STANDARD_BANK_ISO20022_LIVE=1, STANDARD_BANK_H2H_ARMED=true, STANDARD_BANK_ARMED=true. STANDARD_BANK_WEBHOOK_SECRET is provisioned nowhere (KV koreconfigsa checked) — the push path fails closed 401 by design; the poll path needs no webhook secret. Dual-writer dedupe VERIFIED safe: UpsertAck (EF) and StandardBankBankAckPersister (raw SQL) emit identical SHA-256 lowercase-hex payload hashes and same message_type, so the persister's WHERE NOT EXISTS matches the EF row and inserts nothing — no double-write on one webhook. Non-UUID UETR rejection confirmed correct per ISO 20022 (UETR is defined as UUID). Remaining is purely external: one owner-approved Standard Bank dispatch so a real pain.002/pacs.002 or poll lands an ack row.
 
 **Impact.** Acknowledgements do not survive a pod restart and are invisible outside KoreNet.API. The reconciler reporting scanned:0 is correct behaviour against an empty table, not a bug.
 
@@ -235,6 +236,7 @@ returned 200.
 - Tools/seed_nostro_and_payments.py — the seeding source
 - config/accounts/_bank_accounts_*.yaml — 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)
 - Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision
+- Write-path remediation verified 2026-12-05: NostroAccountIntegrity rejects WF-SPV-* placeholders and non-digit account numbers; IsReconciled/LastReconciliationDate are insert/update-immutable; MarkReconciledAsync is the only flag-setter, gated by AutonomyLatch + statement reference. NEW 2026-12-05: migrations-sql/nostro-integrity-constraints.sql adds NOT VALID CHECK constraints on fabric.nostro_accounts — bank-issued digit-only account_number and is_reconciled=>=last_reconciliation_date — closing the raw-SQL bypass-writer hole at the store (constraints reject all new/updated rows immediately; existing 408 rows grandfathered until the gated data-repair runbook quarantines them, after which they can be VALIDATEd).
 
 **Impact.** Any dashboard, SITREP or liquidity view summing nostro current_balance reports fiction and overstates by 3.22x from duplicates alone, before the cross-currency addition and the float type. A payment sourced from such a row has no funding.
 
