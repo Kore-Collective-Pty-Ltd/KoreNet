@@ -51,7 +51,7 @@ EMAIL_TO_SIGNER = {
     "bryan@korenet.cloud": "bryan-maiden",
     "guy@korenet.cloud": "guy",
     "zaheer@korenet.cloud": "zaheer",
-    "buddy@korenet.cloud": "buddy",
+    "buddyf@korenet.cloud": "buddy",
     "millicent@korenet.cloud": "millicent",
 }
 

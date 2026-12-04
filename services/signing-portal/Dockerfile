@@ -1,5 +1,5 @@
 FROM python:3.11-slim
-LABEL version="7.7.8" \
+LABEL version="7.7.9" \
       org.opencontainers.image.title="signing-portal" \
       org.opencontainers.image.vendor="KoreNet"
 
