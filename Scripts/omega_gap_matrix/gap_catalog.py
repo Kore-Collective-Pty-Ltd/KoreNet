@@ -669,13 +669,19 @@ GAPS: list[dict] = [
         "title": "Fabricated write endpoints assert financial outcomes while performing no work",
         "families": ["F94", "F10", "F58"],
         "severity": "P0",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, "
              "transaction orchestration and validation routes now refuse unsupported actions rather than "
              "assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline "
              "(fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous "
              "POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, "
-             "and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.",
+             "and 401 in-pod on korenet-superadmin-dashboard. CLOSED 2026-12-04: image provenance resolved — "
+             "every live pod serves gunicorn truthful_app:app (dynamic Flask backend, truthful_app.py and "
+             "truthful_pages.py md5-identical to repo HEAD); the fabricated static activity feed exists only "
+             "in unserved app.py dead code. Duplicate ingresses removed, failed helm release "
+             "'superadmin-dashboard' uninstalled, orphaned default-ns deployment deleted; single canonical "
+             "backend per tier remains (korenet-akskoreneet umbrella at the edge, korenet-superadmin-dashboard "
+             "internal). Evidence: docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json.",
         "evidence": [
             "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
             "services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
@@ -685,6 +691,11 @@ GAPS: list[dict] = [
             "Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 "
             "{\"detail\":\"Authentication required\"} on superadmin.korenet.cloud, admin.korenet.cloud "
             "and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal",
+            "Provenance verification 2026-12-04: all live pods run 'gunicorn truthful_app:app'; "
+            "truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f and truthful_pages.py md5 "
+            "7c5186d3bb1161ab861ce16e9ba6146c byte-identical to repo HEAD; live /health returns the "
+            "truthful observability payload; docs/omega-gap-matrix/evidence/"
+            "G-P0-016-image-provenance-20261204.json",
         ],
         "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the "
                   "estate's purpose.",
@@ -693,9 +704,10 @@ GAPS: list[dict] = [
         "wave": 0,
         "blockedBy": [],
         "complexity": "MEDIUM",
-        "risk": "The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the "
-                "REPO source returns fabricated success. Deploying repo to live would be a regression. The running "
-                "console is unsourced — it exists in no repository clone.",
+        "risk": "RESOLVED 2026-12-04: provenance established — the running pods were always the "
+                "repo-built truthful_app entrypoint (md5-verified against HEAD); app.py was dead code. "
+                "Original risk note: live and repo behaviour appeared divergent because app.py in the "
+                "image still carried the fabricated feed while never being served.",
         "validation": [
             "Every flagged handler either performs the real call or returns a fail-closed error",
             "Audit script wired into CI with a baseline that only shrinks",
@@ -798,7 +810,7 @@ GAPS: list[dict] = [
         "title": "KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted",
         "families": ["F21", "F20", "F98"],
         "severity": "P0",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds "
                  "0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the "
                  "default-namespace deployment defined both configMap volumes but mounted neither and set no "
@@ -812,7 +824,12 @@ GAPS: list[dict] = [
                  "'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The "
                  "raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would "
                  "load the triggers. The defect is therefore live-cluster drift from the repository, not a "
-                 "repository defect — so the remediation is a governed redeploy, not a code change.",
+                 "repository defect — so the remediation is a governed redeploy, not a code change. "
+                 "CLOSED 2026-12-05: drift patch verified live in both default and korenet namespaces "
+                 "(env + volumeMounts present, status endpoint tiersConfigured:6 triggersConfigured:8 in "
+                 "each), synthetic ingest traversed trigger -> state machine -> audited outcome on "
+                 "2026-12-03, and per-bank krptTriggers are explicitly marked DECLARATIVE ONLY in "
+                 "config/banks/_schema.yaml.",
         "evidence": [
             "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
             "config/krpt/triggers.yaml — 8 escalation triggers, flat format",
@@ -827,6 +844,12 @@ GAPS: list[dict] = [
             "SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch "
             "added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, "
             "triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event",
+            "Re-verified live 2026-12-04/05 via kubectl port-forward: BOTH default and korenet "
+            "sentinel-krpt-api deployments now carry SENTINEL_CONFIG_PATH=/config/sentinel and mount "
+            "korenet-krpt-yaml + korenet-sentinel-yaml; GET /sentinel/config/v1/status returns "
+            "tiersConfigured:6, triggersConfigured:8, mode:LIVE in both namespaces",
+            "Per-bank krptTriggers marked DECLARATIVE ONLY in config/banks/_schema.yaml — BankProfileLoader "
+            "deserialises the list with no consumer; the KRPT engine loads config/krpt/triggers.yaml only",
         ],
         "impact": "The risk and escalation control plane is declaratively configured but has never fired. "
                   "Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected "
