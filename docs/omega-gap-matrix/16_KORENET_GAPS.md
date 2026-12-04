@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-12-03T10:46:51Z  
+**Generated:** 2026-12-03T11:02:17Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -40,7 +40,7 @@ source with nothing detecting it.
 
 | Gap | Severity | State | Wave | Mode | Closable by |
 |---|---|---|---|---|---|
-| G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
+| G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | CLOSED | 0 | REPAIR | ENGINEERING |
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | **P1** | OPEN | 3 | DEPRECATE | HUMAN |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
@@ -60,7 +60,7 @@ source with nothing detecting it.
 | | |
 |---|---|
 | Severity | **P0** |
-| State | PARTIAL |
+| State | CLOSED |
 | Families | F76 OBSERVABILITY, F77 SRE, F02 KORENET |
 | Brownfield mode | REPAIR |
 | Wave | 0 |
@@ -69,7 +69,7 @@ source with nothing detecting it.
 | Complexity | HIGH |
 | Closable by | ENGINEERING |
 
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted. CLOSED 2025-12-03: zero fake-200 responders live AND zero in deployable repo manifests.
 
 **Evidence.**
 
