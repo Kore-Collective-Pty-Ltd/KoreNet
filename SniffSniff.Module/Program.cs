@@ -128,7 +128,7 @@ app.Use(async (context, next) =>
     }
     context.Request.Body.Position = 0;
 
-    if (!await keyService.ValidateLickSignatureAsync(body, timestamp, signature, signer, context.RequestAborted))
+    if (!await keyService.ValidateLickSignatureAsync(body, signature, timestamp, signer, context.RequestAborted))
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsJsonAsync(new { error = "invalid_lick_signature" });
