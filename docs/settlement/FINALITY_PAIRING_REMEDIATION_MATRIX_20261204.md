@@ -173,7 +173,23 @@ Verification additions:
 | JSON/parameter reference validation: `deploy/korenet-api/azure-deploy.json` | pass; no PostgreSQL tokens |
 | Python compile over edited Python files | pass |
 
-Residual PostgreSQL surface is deliberately classified rather than silently rewritten: legacy payroll/runbook/one-off scripts, frozen evidence, generated or rendered deployment snapshots, migration provenance, DR-cutover artifacts, tests that assert rejection of legacy PostgreSQL input, and the intentional guardrail literal used to reject `postgres.database.azure.com`. `deploy/staging/provision-backing-and-secrets.sh` still provisions PostgreSQL and remains an active staging-source gap; it was not converted in this branch because that requires an owned staging SQL sizing/firewall/secret-consumption decision and cannot be verified locally. This residual gap is release-relevant for staging recreation but does not reintroduce a PostgreSQL driver into the active KoreNet API artifacts cleaned above.
+Residual PostgreSQL surface is deliberately classified rather than silently rewritten: legacy payroll/runbook/one-off scripts, frozen evidence, raw production-export snapshots outside the active staging apply path, migration provenance, DR-cutover artifacts, tests that assert rejection of legacy PostgreSQL input, and the intentional guardrail literal used to reject `postgres.database.azure.com`.
+
+### Staging Azure SQL conversion update
+
+The active staging path has now been converted to Azure SQL:
+
+| Surface | Result |
+|---|---|
+| `deploy/staging/provision-backing-and-secrets.sh` | provisions `sql-korenet-staging` / `KoreNetStaging` as serverless Azure SQL, writes canonical SQL secrets, and no longer creates PostgreSQL |
+| staging secret bootstrap/fill scripts | consume and populate canonical SQL aliases; no PostgreSQL connection variables remain in the active scripts |
+| direct-apply staging manifests | SQL env/secret names, Azure SQL hostnames, port `1433`, canonical connection-string keys, one-replica staging sizing and suspended CronJobs; stale apply annotations/export status removed |
+| legacy LICK direct database mutation ConfigMap | PostgreSQL `psql` requeue path disabled fail-safe in favor of the canonical SQL reconciliation/runbook path |
+| dormant PostgreSQL-era seed/migration ConfigMaps | removed from the active staging ConfigMap list after confirming no active mount/reference |
+| `/api/v1/postgres/*` compatibility gateway | renamed to `/api/v1/sql/*` and bound to the actual Azure SQL MCP tool names (`sql_*`, default schema `dbo`) |
+| bank-ledger puller image | `psycopg2-binary` runtime dependency removed |
+
+Static validation completed before staging deployment: active staging files have zero `postgres`/`psql` matches, all five direct-apply YAML files parse, all SQL secret references resolve to keys emitted by the provisioning/fill scripts, shell syntax passes, and focused Python regression suites pass. Raw `deploy/staging/prod-ns-*.yaml` exports are reference snapshots, not resources applied by `Invoke-StagingSetup.ps1`; any PostgreSQL content left there is non-active export residue and remains subject to honest residual reporting rather than hidden rewriting.
 
 ## 8. Migration and rollback
 
