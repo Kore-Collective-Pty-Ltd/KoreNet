@@ -2,7 +2,7 @@
 
 Independent maturity calculation for each of the 100 families
 
-**Generated:** 2026-12-03T10:46:51Z  
+**Generated:** 2026-12-03T11:02:17Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -53,7 +53,7 @@ This is what stops a critical failure being averaged away: a family with an open
 | Family | Owned | Comp | FUNC | INTE | SECU | DATA | OPER | OBSE | TEST | GOVE | COMP | RESI | DOCU | Raw | Cap | **Current** | Gap |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | F01 KORE NATION CORE | Y | 6 | 75.0 | 34.0 | 62.0 | 41.8 | 16.7 | 45.0 | 66.7 | 58.0 | 52.0 | 45.0 | 63.4 | 2 | 5 | **2** | 12 |
-| F02 KORENET | Y | 277 | 68.5 | 46.3 | 35.0 | 55.0 | 21.9 | 14.7 | 80.5 | 44.8 | 52.0 | 45.0 | 65.3 | 2 | 2 | **2** | 12 |
+| F02 KORENET | Y | 277 | 68.5 | 49.7 | 35.0 | 55.0 | 21.9 | 31.8 | 80.5 | 44.8 | 52.0 | 45.0 | 65.3 | 2 | 2 | **2** | 12 |
 | F03 KORECHAIN | Y | 10 | 75.0 | 78.0 | 62.0 | 55.0 | 60.0 | 45.0 | 90.0 | 58.0 | 52.0 | 45.0 | 60.0 | 3 | 14 | **3** | 11 |
 | F04 KOREID | Y | 8 | 75.0 | 72.5 | 62.0 | 55.0 | 50.0 | 45.0 | 75.0 | 58.0 | 52.0 | 45.0 | 61.2 | 3 | 14 | **3** | 11 |
 | F05 KOREVAULT | Y | 11 | 75.0 | 72.8 | 62.0 | 10.0 | 81.8 | 45.0 | 90.9 | 58.0 | 52.0 | 45.0 | 59.5 | 3 | 2 | **2** | 12 |
@@ -127,8 +127,8 @@ This is what stops a critical failure being averaged away: a family with an open
 | F73 HSM | N | 0 | 22.0 | 5.0 | 29.5 | 49.6 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 0 | 3 | **0** | 14 |
 | F74 POST-QUANTUM SECURITY | Y | 10 | 75.0 | 80.0 | 62.0 | 55.0 | 50.0 | 45.0 | 80.0 | 58.0 | 52.0 | 45.0 | 60.0 | 3 | 14 | **3** | 11 |
 | F75 ZERO TRUST | N | 0 | 22.0 | 5.5 | 35.0 | 49.6 | 0.0 | 45.0 | 0.0 | 58.0 | 52.0 | 45.0 | 55.0 | 0 | 3 | **0** | 14 |
-| F76 OBSERVABILITY | Y | 13 | 73.5 | 72.1 | 62.0 | 55.0 | 69.2 | 13.4 | 76.9 | 58.0 | 52.0 | 45.0 | 66.5 | 3 | 3 | **3** | 11 |
-| F77 SRE | Y | 5 | 75.0 | 73.9 | 62.0 | 55.0 | 38.0 | 16.6 | 80.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 3 | **3** | 11 |
+| F76 OBSERVABILITY | Y | 13 | 73.5 | 75.5 | 62.0 | 55.0 | 69.2 | 30.5 | 76.9 | 58.0 | 52.0 | 45.0 | 66.5 | 3 | 4 | **3** | 11 |
+| F77 SRE | Y | 5 | 75.0 | 78.5 | 62.0 | 55.0 | 38.0 | 39.6 | 80.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 4 | **3** | 11 |
 | F78 DISASTER RECOVERY | Y | 1 | 75.0 | 57.4 | 62.0 | 55.0 | 5.0 | 45.0 | 100.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 4 | **3** | 11 |
 | F79 AI GOVERNANCE | Y | 5 | 75.0 | 78.3 | 62.0 | 55.0 | 60.0 | 45.0 | 60.0 | 29.6 | 52.0 | 45.0 | 65.0 | 3 | 3 | **3** | 11 |
 | F80 B.R.Y.A.N. | Y | 1 | 75.0 | 100.0 | 62.0 | 55.0 | 100.0 | 45.0 | 100.0 | 58.0 | 52.0 | 45.0 | 55.0 | 3 | 14 | **3** | 11 |

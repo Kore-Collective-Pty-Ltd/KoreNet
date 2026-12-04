@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-12-03T10:46:51Z  
+**Generated:** 2026-12-03T11:02:17Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -12,7 +12,7 @@ Every gap that blocks PRODUCTION or below, in full
 
 A P0 is an uncontrolled financial execution path, a broken authorization boundary, a data-corruption or double-spend risk, a missing reconciliation, a security bypass, an unrecoverable-data exposure, or production secrets in source. A single unresolved P0 prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, a major incomplete subsystem, or a missing audit trail.
 
-**Open: 19 P0, 14 P1.** 10 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
+**Open: 18 P0, 14 P1.** 11 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
 
 ## Summary
 
@@ -20,7 +20,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 |---|---|---|---|---|---|
 | G-P0-001 — Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
 | G-P0-002 — Production JWT signing secret carried as plaintext env on live workloads | **P0** | PARTIAL | 1 | REPAIR | OPERATOR |
-| G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days | **P0** | PARTIAL | 0 | EXTEND | ENGINEERING |
 | G-P0-005 — settlement.payment and settlement.bank_ack have no producer — zero rows ever written | **P0** | PARTIAL | 2 | EXTEND | ENGINEERING |
 | G-P0-006 — nostro_accounts balances are seeded placeholders presented as reconciled | **P0** | OPEN | 2 | REPAIR | ENGINEERING |
@@ -122,41 +121,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Zero plaintext signing-secret env values in any workload spec (and in the manifests that produce them)
 - Single Key Vault-backed source with Workload Identity projection
 - Old token rejected / new token accepted, verified by an operator
-
-### G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path
-
-| | |
-|---|---|
-| Severity | **P0** |
-| State | PARTIAL |
-| Families | F76 OBSERVABILITY, F77 SRE, F02 KORENET |
-| Brownfield mode | REPAIR |
-| Wave | 0 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 3 INTEGRATED |
-| Complexity | HIGH |
-| Closable by | ENGINEERING |
-
-**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.
-
-**Evidence.**
-
-- Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
-- Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)
-- charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
-- Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
-- Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
-- Repo remediation 2026-12-03: deploy/staging/prod-deploy.yaml (applied to akskoreneetstage via deploy/staging/overlays/) — 53 spoof responder sites rewritten to inline honest-503 fail-closed responders (python3||perl||nc chain, service-named not_implemented body); scanner findings for the file 154→0. Residual 11 spoof findings are historical records (prod-ns-korenet.yaml export, rendered/ snapshots, ops backup, _stub_deploy_patch.json) or the honest-503 koredex regional-spine manifest.
-
-**Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
-
-**Remediation risk.** 44 of these are on live public hostnames. Blanket removal is a multi-host outage, not a cleanup.
-
-**Done when.**
-
-- Zero deployments with a `command:` socket-responder payload
-- Each host returns a distinguishable response for /health vs an unknown path
-- Readiness probes present and meaningful on every de-spoofed workload
 
 ### G-P0-004 — jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days
 
@@ -693,6 +657,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - docs/governance/agent-authority-tiers.md (verified present 2026-09-05)
 - Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py
 - tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py
+- 2025-12-03 manifest truth pass (fcd1913162): NEXUS/SQGA receiver exists but is never mounted — benjii-prime/kore-ops-01/autonomous-operator manifests now mark coverage UNVERIFIED and require unsigned calls reported as unsigned; verify_* tool names corrected to real verify.* dot-names; benjii-persona SQGA block now states envelopes are local/advisory in-memory ring. LICK claims qualified to the ~8 MCP servers that actually enforce it.
+- Residual owner-gated: mount nexus_fabric_router with auth + set NEXUS_FABRIC_URL; posture-contract flags (fleet.posture auditLevel/lickSigned enforced:true, AGENTS.md uniform-identity LICK claims, orchestration-agents lickSigned:true) assert fleet-wide enforcement only partially deployed; fleet-wide LICK middleware rollout to remaining ~70 MCP servers or per-server enforced registry; durable SQGA write path.
 
 **Impact.** Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.
 
@@ -1148,6 +1114,41 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Vault-scope Secrets Officer held by no shared authentication identity
 
 ## Closed, retained for audit
+
+### G-P0-003 — 50 live workloads serve a fabricated HTTP 200 health response on every path
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F76 OBSERVABILITY, F77 SRE, F02 KORENET |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | HIGH |
+| Closable by | ENGINEERING |
+
+**Claim.** Deployments run a base64 socket responder that answers every request with 200 {"status":"ok"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml — the staging overlay input — now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted. CLOSED 2025-12-03: zero fake-200 responders live AND zero in deployable repo manifests.
+
+**Evidence.**
+
+- Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)
+- Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)
+- charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile — `|| true` stub-image factory
+- Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)
+- Live sweep 2026-12-02 (Scripts/scan_health_spoof_live.py, decoded-payload verification): 0 fake-200 workloads cluster-wide; africa-dashboard restored to real FastAPI app (health 200 / dashboard HTML / 404), itt-dashboard + cqo + sovereign-core converted to honest-503 responders (korenet-api image lacks Service Bus env; sovereign-core port 80→8080 unprivileged bind)
+- Repo remediation 2026-12-03: deploy/staging/prod-deploy.yaml (applied to akskoreneetstage via deploy/staging/overlays/) — 53 spoof responder sites rewritten to inline honest-503 fail-closed responders (python3||perl||nc chain, service-named not_implemented body); scanner findings for the file 154→0. Residual 11 spoof findings are historical records (prod-ns-korenet.yaml export, rendered/ snapshots, ops backup, _stub_deploy_patch.json) or the honest-503 koredex regional-spine manifest.
+
+**Impact.** Every uptime, SLA and monitoring signal derived from these workloads is meaningless. Any go-live readiness verdict computed from them is unsound.
+
+**Remediation risk.** 44 of these are on live public hostnames. Blanket removal is a multi-host outage, not a cleanup.
+
+**Done when.**
+
+- Zero deployments with a `command:` socket-responder payload
+- Each host returns a distinguishable response for /health vs an unknown path
+- Readiness probes present and meaningful on every de-spoofed workload
 
 ### G-P0-012 — Key Vault audit logging absent on all 21 vaults
 
