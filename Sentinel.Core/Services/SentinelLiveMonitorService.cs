@@ -523,8 +523,9 @@ public class SentinelLiveMonitorService : ISentinelLiveMonitorService
             {
                 Content = new StringContent(JsonSerializer.Serialize(new
                 {
+                    transactionId = payload,
                     signature = Convert.ToBase64String(signature),
-                    payload
+                    variant = "STANDARD"
                 }), Encoding.UTF8, "application/json")
             };
 
