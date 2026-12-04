@@ -3,25 +3,25 @@ set -euo pipefail
 
 # Provision REAL staging backing services (Azure SQL, Azure Service Bus,
 # Azure Cache for Redis, Storage) in korenet-staging / eastus and write every
-# connection string into the staging cluster secrets. Idempotent — safe to
+# connection string into the staging cluster secrets. Idempotent ï¿½ safe to
 # re-run; existing resources are reused and the generated secrets are
 # refreshed in place.
 #
 # Usage:  bash deploy/staging/provision-backing-and-secrets.sh
 
 RG="korenet-staging"
-LOC="eastus"
+LOC="eastus2"
 CTX="akskoreneetstage"
 NS="default"
 
-SQLSRV="sql-korenet-staging"
+SQLSRV="sql-korenet-staging-eus2"
 SQLDB="KoreNetStaging"
 SB="sb-korenet-staging"
 REDIS="redis-korenet-staging"
 ST="stkorenetstaging"
 
 echo "==> ensuring resource group $RG"
-az group create -n "$RG" -l "$LOC" --output none
+az group show -n "$RG" >/dev/null 2>&1 || az group create -n "$RG" -l "$LOC" --output none
 
 echo "==> Azure SQL Server $SQLSRV"
 # SQL Server names are globally unique; reuse this fixed name if it is already
@@ -143,7 +143,7 @@ kubectl --context "$CTX" create secret generic korenet-storage-secret -n "$NS" \
   --from-literal="AZURE_BLOB_CONNECTION_STRING=${ST_CS}" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
-# korenet-api-db-connstrings — the canonical SQL connection string under every
+# korenet-api-db-connstrings ï¿½ the canonical SQL connection string under every
 # alias the KoreNet API deployment mounts.
 kubectl --context "$CTX" create secret generic korenet-api-db-connstrings -n "$NS" \
   --from-literal="ConnectionStrings__Default=${SQL_CS}" \
