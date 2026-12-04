@@ -86,12 +86,12 @@ def _load_pg_connection_string() -> str:
 
 
 def apply(*, use_file: bool = True, backfill: bool = False) -> dict:
-    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
     conn_str = _load_pg_connection_string()
     os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str
     db = os.environ.get("KORENET_DB_PERSISTENCE") or None
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
     conn.autocommit = False
     cur = conn.cursor()
     try:

@@ -103,7 +103,7 @@ from ..services.observability import ObservabilityManager
 from ..services.payment_monitor import AlertSeverity, AlertStatus, PaymentMonitor
 from ..services.payment_scheduler import PaymentScheduler
 from ..services.persistent_pipeline import PersistentPipeline
-from ..services.pg_round4_persistence import PGRound4Persistence
+from ..services.sql_round4_persistence import SqlRound4Persistence
 from ..services.pipeline_orchestrator import PipelineOrchestrator
 from ..services.rate_limiter import RateLimiter
 from ..services.reconciliation_scheduler import ReconciliationSchedulerManager
@@ -2977,8 +2977,8 @@ def create_app(
     # R5-1: Real Redis rate limiting backend (Lua-scripted atomic operations)
     redis_rate_backend = RedisRateBackend()
 
-    # R5-2: PostgreSQL persistence for Round 4 services
-    pg_round4 = PGRound4Persistence(database=db)
+    # R5-2: SQL Server persistence for Round 4 services
+    sql_round4 = SqlRound4Persistence(database=db)
 
     # R5-3: Webhook retry worker (background retry from dead letter queue)
     webhook_retry = WebhookRetryWorker(delivery_engine=webhook_engine)
@@ -7144,44 +7144,44 @@ def create_app(
         """Get Redis rate backend dashboard data."""
         return redis_rate_backend.get_dashboard()
 
-    # R5-2: PostgreSQL Round 4 Persistence
+    # R5-2: SQL Server Round 4 Persistence
     @app.get(
-        "/api/v1/pg-round4/statistics",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/statistics",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_statistics() -> Dict[str, Any]:
-        """Get PostgreSQL Round 4 persistence statistics."""
-        return pg_round4.get_dashboard()
+    def sql_round4_statistics() -> Dict[str, Any]:
+        """Get SQL Server Round 4 persistence statistics."""
+        return sql_round4.get_dashboard()
 
     @app.get(
-        "/api/v1/pg-round4/vault-operations",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/vault-operations",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_vault_ops(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted vault operations."""
-        ops = pg_round4.get_vault_operations(limit=limit)
+        ops = sql_round4.get_vault_operations(limit=limit)
         return {"total": len(ops), "operations": ops}
 
     @app.get(
-        "/api/v1/pg-round4/pipeline-executions",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/pipeline-executions",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_pipeline_execs(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted pipeline executions."""
-        execs = pg_round4.get_pipeline_executions(limit=limit)
+        execs = sql_round4.get_pipeline_executions(limit=limit)
         return {"total": len(execs), "executions": execs}
 
     @app.get(
-        "/api/v1/pg-round4/compliance-results",
-        tags=["PG Round4 Persistence"],
+        "/api/v1/sql-round4/compliance-results",
+        tags=["SQL Round4 Persistence"],
         dependencies=[Depends(auth_mw.require_auth)],
     )
-    def pg_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
+    def sql_round4_compliance(limit: int = Query(default=50)) -> Dict[str, Any]:
         """List persisted compliance results."""
-        results = pg_round4.get_compliance_results(limit=limit)
+        results = sql_round4.get_compliance_results(limit=limit)
         return {"total": len(results), "results": results}
 
     # R5-3: Webhook Retry Worker
@@ -8416,7 +8416,7 @@ def create_app(
             "cicd": cicd_manager.get_dashboard(),
             # Round 5 features
             "redis_rate_backend": redis_rate_backend.get_dashboard(),
-            "pg_round4": pg_round4.get_dashboard(),
+            "sql_round4": sql_round4.get_dashboard(),
             "webhook_retry": webhook_retry.get_dashboard(),
             "grpc_runtime": grpc_runtime.get_dashboard(),
             "tenant_middleware": tenant_middleware.get_dashboard(),
@@ -18351,7 +18351,7 @@ payment_link_mgr = _shared(
     _payments="List[LinkPayment]",
     _code_map="Dict[str, str]",
 )
-beneficiary_mgr = BeneficiaryManager()  # already CRMPostgresStore-backed when configured — left as-is
+beneficiary_mgr = BeneficiaryManager()  # already CRMSqlStore-backed when configured — left as-is
 settlement_netting = _shared(
     SettlementNettingEngine(), "settlement-netting",
     _sessions="Dict[str, NettingSession]",
