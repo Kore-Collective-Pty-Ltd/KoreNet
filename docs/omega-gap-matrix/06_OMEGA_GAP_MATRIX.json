@@ -1,17 +1,17 @@
 {
-  "generated": "2026-12-03T10:46:51Z",
+  "generated": "2026-12-03T11:02:17Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
   "severityCounts": {
-    "P0": 19,
+    "P0": 18,
     "P1": 14,
     "P2": 8,
     "P3": 1,
     "P4": 1
   },
-  "openGapCount": 43,
-  "closedGapCount": 10,
+  "openGapCount": 42,
+  "closedGapCount": 11,
   "gaps": [
     {
       "id": "G-P0-001",
@@ -89,8 +89,8 @@
         "F02"
       ],
       "severity": "P0",
-      "state": "PARTIAL",
-      "claim": "Deployments run a base64 socket responder that answers every request with 200 {\"status\":\"ok\"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml \u2014 the staging overlay input \u2014 now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted.",
+      "state": "CLOSED",
+      "claim": "Deployments run a base64 socket responder that answers every request with 200 {\"status\":\"ok\"} without reading the path. Live cluster swept clean 2026-12-02 (0 fake-200 workloads); repo deployable manifests remediated 2026-12-03 (deploy/staging/prod-deploy.yaml \u2014 the staging overlay input \u2014 now serves honest-503 fail-closed responders); residual repo findings are historical exports/snapshots plus the honest-503 koredex responder, all ratcheted. CLOSED 2025-12-03: zero fake-200 responders live AND zero in deployable repo manifests.",
       "evidence": [
         "Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)",
         "Scripts/detect_health_spoof.py (repo-manifest ratchet) + Scripts/scan_health_spoof_live.py (cluster sweep)",
@@ -684,7 +684,9 @@
         "docs/runbooks/tools/golive_readiness_check.py \u2014 the independent-verifier model to replicate",
         "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
         "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
-        "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py"
+        "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py",
+        "2025-12-03 manifest truth pass (fcd1913162): NEXUS/SQGA receiver exists but is never mounted \u2014 benjii-prime/kore-ops-01/autonomous-operator manifests now mark coverage UNVERIFIED and require unsigned calls reported as unsigned; verify_* tool names corrected to real verify.* dot-names; benjii-persona SQGA block now states envelopes are local/advisory in-memory ring. LICK claims qualified to the ~8 MCP servers that actually enforce it.",
+        "Residual owner-gated: mount nexus_fabric_router with auth + set NEXUS_FABRIC_URL; posture-contract flags (fleet.posture auditLevel/lickSigned enforced:true, AGENTS.md uniform-identity LICK claims, orchestration-agents lickSigned:true) assert fleet-wide enforcement only partially deployed; fleet-wide LICK middleware rollout to remaining ~70 MCP servers or per-server enforced registry; durable SQGA write path."
       ],
       "impact": "Humans hold all authority, so corrupting the human's decision input defeats the control model. In audit terms this is a false attestation. It is self-concealing and scales with the fleet.",
       "tierCap": 3,
@@ -1704,11 +1706,11 @@
       "sourceFileMentions": 2697,
       "scores": {
         "FUNCTIONAL": 68.5,
-        "INTEGRATION": 46.3,
+        "INTEGRATION": 49.7,
         "SECURITY": 35.0,
         "DATA": 55.0,
         "OPERATIONS": 21.9,
-        "OBSERVABILITY": 14.7,
+        "OBSERVABILITY": 31.8,
         "TEST": 80.5,
         "GOVERNANCE": 44.8,
         "COMPLIANCE": 52.0,
@@ -1723,7 +1725,6 @@
       "gapToOmegaFinal": 12,
       "openGapIds": [
         "G-P0-001",
-        "G-P0-003",
         "G-P1-003",
         "G-P1-006",
         "G-P1-011",
@@ -1732,9 +1733,10 @@
         "G-P2-003"
       ],
       "closedGapIds": [
+        "G-P0-003",
         "G-P2-005"
       ],
-      "p0": 2,
+      "p0": 1,
       "p1": 4,
       "p2": 2,
       "p3": 0,
@@ -4571,11 +4573,11 @@
       "sourceFileMentions": 4076,
       "scores": {
         "FUNCTIONAL": 73.5,
-        "INTEGRATION": 72.1,
+        "INTEGRATION": 75.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 69.2,
-        "OBSERVABILITY": 13.4,
+        "OBSERVABILITY": 30.5,
         "TEST": 76.9,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4583,20 +4585,20 @@
         "DOCUMENTATION": 66.5
       },
       "rawTier": 3,
-      "tierCap": 3,
+      "tierCap": 4,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
       "openGapIds": [
-        "G-P0-003",
         "G-P1-006",
         "G-P2-008"
       ],
       "closedGapIds": [
+        "G-P0-003",
         "G-P1-007"
       ],
-      "p0": 1,
+      "p0": 0,
       "p1": 1,
       "p2": 1,
       "p3": 0,
@@ -4615,11 +4617,11 @@
       "sourceFileMentions": 570,
       "scores": {
         "FUNCTIONAL": 75.0,
-        "INTEGRATION": 73.9,
+        "INTEGRATION": 78.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 38.0,
-        "OBSERVABILITY": 16.6,
+        "OBSERVABILITY": 39.6,
         "TEST": 80.0,
         "GOVERNANCE": 58.0,
         "COMPLIANCE": 52.0,
@@ -4627,20 +4629,20 @@
         "DOCUMENTATION": 55.0
       },
       "rawTier": 3,
-      "tierCap": 3,
+      "tierCap": 4,
       "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
       "gapToOmegaFinal": 11,
       "openGapIds": [
-        "G-P0-003",
         "G-P1-002",
         "G-P2-008"
       ],
       "closedGapIds": [
+        "G-P0-003",
         "G-P3-002"
       ],
-      "p0": 1,
+      "p0": 0,
       "p1": 1,
       "p2": 1,
       "p3": 0,
