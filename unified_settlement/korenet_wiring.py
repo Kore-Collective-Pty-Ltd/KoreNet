@@ -14,8 +14,8 @@ Provider semantics:
   ABN AMRO on-us node desk (internal book transfer between the ABN AMRO
   nostro and beneficiary accounts held at ABN AMRO). Returns an authenticated
   desk acceptance reference and records the settlement entry in KoreLedger.
-* ``PostgresKoreLedger`` — durable KoreLedger adapter backed by
-  ``public.unified_settlement_ledger`` in korenet_fabric.
+* ``SqlKoreLedger`` — durable KoreLedger adapter backed by
+  ``settlement.unified_settlement_ledger`` in canonical Azure SQL.
 * ``StaticEvidenceVerifier`` — authenticates settlement evidence sourced from
   ``KORENET_NODE_DESK_SETTLEMENT`` (the desk's own confirmation channel).
 
@@ -916,119 +916,294 @@ def build_dlt_registry() -> "DLTRegistry":
 
 
 # ---------------------------------------------------------------------------
-# Durable KoreLedger — Postgres-backed, falls back to in-memory.
+# Canonical durable KoreLedger — Azure SQL only. PostgreSQL is retired as the
+# canonical persistence provider; active wiring fails closed rather than
+# silently degrading settlement truth to process memory.
 # ---------------------------------------------------------------------------
 
-class PostgresKoreLedger:
-    """KoreLedger protocol backed by public.unified_settlement_ledger."""
+
+def service_bus_error_publisher(topic: str, payload: Dict[str, Any]) -> None:
+    """Publish a unified-settlement error through the production Service Bus.
+
+    The singleton publish helper already emits an EventBus-silence marker and
+    attempts the emergency Event Hub path when the primary bus is unavailable.
+    Raising here lets ErrorRouter record the local emission failure as well;
+    it never retries a financial operation.
+    """
+    from korenet_infrastructure.middleware.event_bus_singleton import _publish
+    if not _publish(topic, payload):
+        raise RuntimeError(f"Service Bus publish not acknowledged for {topic}")
+
+
+def teams_error_publisher(channel: str, payload: Dict[str, Any]) -> None:
+    """Post a redacted unified-settlement error to its mapped Teams channel."""
+    from korenet_infrastructure.middleware.event_bus_singleton import get_teams
+    teams = get_teams()
+    if teams is None:
+        raise RuntimeError("Teams integration unavailable")
+    message = (
+        f"[{payload.get('severity', 'HIGH')}] {payload.get('errorCode', 'ERROR')}: "
+        f"{payload.get('message', '')} "
+        f"(paymentId={payload.get('paymentId', '')}, "
+        f"correlationId={payload.get('correlationId', '')}, "
+        f"case={payload.get('secureCaseReference', '')})"
+    )
+    result = teams.send_to_teams(channel, message, card_data=payload)
+    if not isinstance(result, dict) or result.get("status") != "SENT":
+        raise RuntimeError(f"Teams delivery failed for {channel}")
+
+
+def _sql_connection_string() -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+    value = resolve_sql_connection_string().strip()
+    return value if value and "${" not in value else ""
+
+
+class UnifiedSettlementPersistenceUnavailable(RuntimeError):
+    """Canonical Azure SQL settlement persistence is required but unavailable."""
+
+
+class SqlKoreLedger:
+    """KoreLedger protocol backed by settlement.unified_settlement_ledger."""
+
+    _SCHEMA = """
+IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
+IF OBJECT_ID(N'settlement.unified_settlement_ledger', N'U') IS NULL
+CREATE TABLE settlement.unified_settlement_ledger (
+    entry_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+    payment_id NVARCHAR(450) NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    created_at DATETIME2 NOT NULL CONSTRAINT DF_usl_created DEFAULT SYSUTCDATETIME()
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_usl_payment_created' AND object_id = OBJECT_ID(N'settlement.unified_settlement_ledger'))
+    CREATE INDEX IX_usl_payment_created ON settlement.unified_settlement_ledger(payment_id, created_at DESC);
+"""
 
     def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or self._resolve_dsn()
-        self._conn = None
-        self._memory: List[Dict[str, Any]] = []
-        self._durable = self._connect()
-
-    _DSN_ENV_VARS = (
-        "ConnectionStrings__KoreId",
-        "KOREID_PG_CONNECTION_STRING",
-        "LEDGER_DB_CONNECTION_STRING",
-        "KORENET_PG_CONNECTION_STRING",
-        "CONNECTIONSTRINGS__POSTGRESCONNECTION",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "KORENET_DB_FABRIC",
-        "FABRICDB_CONNECTION_STRING",
-    )
-
-    @classmethod
-    def _resolve_dsn(cls) -> str:
-        raw = ""
-        for var in cls._DSN_ENV_VARS:
-            raw = os.environ.get(var) or ""
-            if raw:
-                break
-        if not raw:
-            return ""
-        parts = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
-        host = (parts.get("Host") or parts.get("host")
-                or parts.get("Server") or parts.get("server"))
-        if not host:
-            return ""
-        user = (parts.get("Username") or parts.get("User Id")
-                or parts.get("User ID") or parts.get("user id") or "")
-        return (f"host={host} port={parts.get('Port', '5432')} "
-                f"dbname={parts.get('Database', 'korenet_fabric')} "
-                f"user={user} password={parts.get('Password', '')} "
-                f"sslmode=require connect_timeout=15")
-
-    def _connect(self) -> bool:
+        self._dsn = dsn or _sql_connection_string()
         if not self._dsn:
-            return False
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL connection string is not configured")
         try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_ledger (
-                        entry_id TEXT PRIMARY KEY,
-                        payment_id TEXT,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-            return True
+            self._ensure_schema()
+        except Exception as exc:
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL settlement ledger is unavailable") from exc
+
+    def _connect(self):
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        return pyodbc_connect(self._dsn)
+
+    def _ensure_schema(self) -> None:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(self._SCHEMA)
+            conn.commit()
         except Exception:
-            self._conn = None
-            return False
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def record_entry(self, entry: Dict[str, Any]) -> str:
         eid = entry.get("entry_id") or str(uuid.uuid4())
         entry = dict(entry)
         entry["entry_id"] = eid
-        if self._durable and self._conn is not None:
-            try:
-                import psycopg2.extras
-                with self._conn.cursor() as cur:
-                    cur.execute(
-                        "INSERT INTO public.unified_settlement_ledger (entry_id, payment_id, payload) VALUES (%s,%s,%s)",
-                        (eid, str(entry.get("PAYMENT_ID", "")), psycopg2.extras.Json(entry)))
-                return eid
-            except Exception as exc:
-                raise RuntimeError("KoreLedger write failed") from exc
-        self._memory.append(entry)
+        pid = str(entry.get("PAYMENT_ID", ""))
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+IF NOT EXISTS (SELECT 1 FROM settlement.unified_settlement_ledger WITH (UPDLOCK, HOLDLOCK) WHERE entry_id = ?)
+    INSERT INTO settlement.unified_settlement_ledger (entry_id, payment_id, payload)
+    VALUES (?, ?, ?)
+""",
+                    (eid, eid, pid, json.dumps(entry, default=str)))
+            conn.commit()
+        except Exception as exc:
+            conn.rollback()
+            raise RuntimeError("KoreLedger write failed") from exc
+        finally:
+            conn.close()
         return eid
 
     def find_entry(self, match_fields: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         pid = str(match_fields.get("PAYMENT_ID", match_fields.get("payment_id", "")))
-        if self._durable and self._conn is not None:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+SELECT TOP (1) payload
+FROM settlement.unified_settlement_ledger
+WHERE payment_id = ?
+ORDER BY created_at DESC
+""",
+                    (pid,))
+                row = cur.fetchone()
+            return json.loads(row[0]) if row else None
+        except Exception as exc:
+            raise RuntimeError("KoreLedger read failed") from exc
+        finally:
+            conn.close()
+
+
+class SqlIdempotencyStore:
+    """Durable idempotency store backed by canonical Azure SQL.
+
+    Identifier registration is atomic under SERIALIZABLE key-range locking.
+    A duplicate or backend failure fails closed; process memory is never the
+    authority for duplicate payment detection.
+    """
+
+    _SCHEMA = """
+IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
+IF OBJECT_ID(N'settlement.unified_settlement_idempotency', N'U') IS NULL
+CREATE TABLE settlement.unified_settlement_idempotency (
+    identity_hash NVARCHAR(64) NOT NULL PRIMARY KEY,
+    identity_key NVARCHAR(1024) NOT NULL,
+    payment_id NVARCHAR(450) NOT NULL,
+    created_at DATETIME2 NOT NULL CONSTRAINT DF_usi_created DEFAULT SYSUTCDATETIME()
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_usi_payment' AND object_id = OBJECT_ID(N'settlement.unified_settlement_idempotency'))
+    CREATE INDEX IX_usi_payment ON settlement.unified_settlement_idempotency(payment_id);
+"""
+
+    def __init__(self, dsn: Optional[str] = None):
+        self._dsn = dsn or _sql_connection_string()
+        if not self._dsn:
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL connection string is not configured")
+        try:
+            self._ensure_schema()
+            self._backfill_from_settlement_state()
+        except Exception as exc:
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL idempotency store is unavailable") from exc
+
+    def _connect(self):
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        return pyodbc_connect(self._dsn)
+
+    def _ensure_schema(self) -> None:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(self._SCHEMA)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    @staticmethod
+    def _hash(identity_key: str) -> str:
+        return hashlib.sha256(identity_key.encode()).hexdigest()
+
+    def _backfill_from_settlement_state(self) -> None:
+        """Register identifiers for already persisted in-flight instructions.
+
+        This preserves duplicate protection across the PostgreSQL-to-Azure-SQL
+        migration and ordinary service restarts. Only a completely empty store
+        is backfilled; once rows exist the table itself is authoritative.
+        """
+        from .idempotency import PaymentIdentity
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM settlement.unified_settlement_idempotency")
+                if int(cur.fetchone()[0]) != 0:
+                    return
+                cur.execute("SELECT COUNT(*) FROM sys.objects WHERE object_id = OBJECT_ID(N'settlement.unified_settlement_state')")
+                if int(cur.fetchone()[0]) == 0:
+                    return
+                cur.execute("SELECT payload FROM settlement.unified_settlement_state")
+                rows = cur.fetchall()
+        finally:
+            conn.close()
+        for row in rows:
             try:
-                import psycopg2.extras
-                with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                rec = json.loads(row[0])
+                ins = rec.get("instruction") or {}
+                identity = PaymentIdentity(
+                    payment_id=str(ins.get("payment_id") or ""),
+                    msg_id=str(ins.get("msg_id") or ""),
+                    instr_id=str(ins.get("instr_id") or ""),
+                    end_to_end_id=str(ins.get("end_to_end_id") or ""),
+                    tx_id=str(ins.get("tx_id") or ""),
+                    uetr=str(ins.get("uetr") or ""),
+                    dlt_network_id=str(ins.get("dlt_network_id") or ""),
+                    dlt_transaction_hash=str(ins.get("dlt_transaction_hash") or ""),
+                )
+                if identity.payment_id:
+                    self.check_and_register(identity)
+            except Exception:
+                # Backfill is best-effort per malformed historical document; new
+                # writes remain strict. Existing state can still be reconciled.
+                continue
+
+    def check_and_register(self, identity) -> Optional[str]:
+        keys = identity.candidate_keys()
+        if not keys:
+            return None
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+                for ident in keys:
+                    ih = self._hash(ident)
                     cur.execute(
-                        "SELECT payload FROM public.unified_settlement_ledger WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
-                        (pid,))
+                        """
+SELECT payment_id
+FROM settlement.unified_settlement_idempotency WITH (UPDLOCK, HOLDLOCK)
+WHERE identity_hash = ?
+""",
+                        (ih,))
                     row = cur.fetchone()
-                if row:
-                    return dict(row["payload"])
-            except Exception as exc:
-                raise RuntimeError("KoreLedger read failed") from exc
-        for e in reversed(self._memory):
-            if str(e.get("PAYMENT_ID", "")) == pid:
-                return e
-        return None
+                    if row and row[0] != identity.payment_id:
+                        conn.rollback()
+                        return row[0]
+                    if not row:
+                        cur.execute(
+                            """
+INSERT INTO settlement.unified_settlement_idempotency
+    (identity_hash, identity_key, payment_id)
+VALUES (?, ?, ?)
+""",
+                            (ih, ident, identity.payment_id))
+            conn.commit()
+            return None
+        except Exception:
+            conn.rollback()
+            raise RuntimeError("durable idempotency registration failed")
+        finally:
+            conn.close()
+
+    def is_registered(self, identity) -> bool:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) FROM settlement.unified_settlement_idempotency WHERE payment_id = ?",
+                    (identity.payment_id,))
+                return int(cur.fetchone()[0]) > 0
+        finally:
+            conn.close()
 
 
 def build_engine():
     """Construct the production-wired UnifiedSettlementEngine."""
-    from .engine import InMemoryKoreLedger, UnifiedSettlementEngine
+    from .engine import UnifiedSettlementEngine
     from .spec import load_spec
 
-    dsn = PostgresKoreLedger._resolve_dsn()
-    if not dsn:
-        ledger = InMemoryKoreLedger()
-    else:
-        ledger = PostgresKoreLedger(dsn)
-        if not getattr(ledger, "_durable", False):
-            raise RuntimeError("configured KoreLedger Postgres backend is unavailable")
+    # Canonical persistence is Azure SQL. A missing or unreachable backend is a
+    # hard availability failure — never a silent in-memory settlement ledger.
+    ledger = SqlKoreLedger()
 
     gateway = InternalNodeDeskBankGateway(ledger=ledger)
     trusted_sources = [_INTERNAL_SETTLEMENT_SOURCE]
@@ -1053,24 +1228,29 @@ def build_engine():
         finality_provider = KoreChainFinalityProvider(anchors=anchors)
         trusted_sources.append(KORECHAIN_SOURCE)
 
+    idempotency = SqlIdempotencyStore()
+
     return UnifiedSettlementEngine(
         spec=load_spec(),
         bank_registry=build_bank_registry(),
         dlt_registry=dlt_registry,
         compliance=KycRegistryComplianceProvider(),
+        idempotency=idempotency,
         bank_gateway=gateway,
         dlt_gateway=dlt_gateway,
         finality_provider=finality_provider,
         evidence_verifier=StaticEvidenceVerifier(
             trusted_sources=trusted_sources),
         ledger=ledger,
+        event_bus=service_bus_error_publisher,
+        teams=teams_error_publisher,
     ), gateway
 
 
 # ---------------------------------------------------------------------------
-# Durable settlement state — persists engine instructions/state/routes to
-# Postgres so payment state survives worker restarts and is visible to both
-# uvicorn workers (engine state is otherwise per-process memory).
+# Settlement-state snapshot serialization. The document shape is deliberately
+# stable so operator-exported legacy snapshots can be migrated into canonical
+# Azure SQL without changing field semantics.
 # ---------------------------------------------------------------------------
 
 _SCALAR_FIELDS = (
@@ -1084,42 +1264,13 @@ _SCALAR_FIELDS = (
 )
 
 
-class PostgresSettlementStore:
-    """Snapshots UnifiedSettlementEngine state into Postgres."""
+class SqlSettlementStore:
+    """Canonical Azure SQL settlement-state store.
 
-    def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
-        self._conn = None
-        self._ok = self._connect()
-
-    def _connect(self) -> bool:
-        if not self._dsn:
-            return False
-        try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_state (
-                        payment_id TEXT PRIMARY KEY,
-                        payload JSONB NOT NULL,
-                        updated_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-            return True
-        except Exception:
-            self._conn = None
-            return False
-
-    @property
-    def configured(self) -> bool:
-        return bool(self._dsn)
-
-    @property
-    def durable(self) -> bool:
-        return self._ok and self._conn is not None
-
-    # -- serialization ------------------------------------------------------
+    Serialization is shared with the legacy snapshot document shape so any
+    operator-exported state can be migrated without changing the document
+    shape. Persistence itself is MSSQL-only and fail-closed.
+    """
 
     @staticmethod
     def _snapshot(engine) -> Dict[str, Dict[str, Any]]:
@@ -1155,40 +1306,94 @@ class PostgresSettlementStore:
                 ins.parties = resolve_parties(ins.transaction)
         return ins
 
-    # -- persistence ---------------------------------------------------------
+    _SCHEMA = """
+IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
+IF OBJECT_ID(N'settlement.unified_settlement_state', N'U') IS NULL
+CREATE TABLE settlement.unified_settlement_state (
+    payment_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+    payload NVARCHAR(MAX) NOT NULL,
+    updated_at DATETIME2 NOT NULL CONSTRAINT DF_uss_updated DEFAULT SYSUTCDATETIME()
+);
+"""
+
+    def __init__(self, dsn: Optional[str] = None):
+        self._dsn = dsn or _sql_connection_string()
+        self._ok = False
+        if not self._dsn:
+            return
+        try:
+            self._ensure_schema()
+            self._ok = True
+        except Exception:
+            self._ok = False
+
+    def _connect(self):
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        return pyodbc_connect(self._dsn)
+
+    def _ensure_schema(self) -> None:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(self._SCHEMA)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._dsn)
+
+    @property
+    def durable(self) -> bool:
+        return self._ok
 
     def save(self, engine) -> None:
         if not self.durable:
-            return
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL settlement state store is unavailable")
+        conn = self._connect()
         try:
-            import psycopg2.extras
-            snap = self._snapshot(engine)
-            with self._conn.cursor() as cur:
-                for pid, rec in snap.items():
+            with conn.cursor() as cur:
+                for pid, rec in self._snapshot(engine).items():
+                    payload = json.dumps(rec, default=str)
                     cur.execute(
-                        """INSERT INTO public.unified_settlement_state (payment_id, payload, updated_at)
-                           VALUES (%s, %s, now())
-                           ON CONFLICT (payment_id) DO UPDATE SET payload=EXCLUDED.payload, updated_at=now()""",
-                        (pid, psycopg2.extras.Json(rec)))
+                        """
+MERGE settlement.unified_settlement_state WITH (HOLDLOCK) AS target
+USING (SELECT ? AS payment_id) AS source
+   ON target.payment_id = source.payment_id
+WHEN MATCHED THEN UPDATE
+    SET payload = ?, updated_at = SYSUTCDATETIME()
+WHEN NOT MATCHED THEN INSERT
+    (payment_id, payload) VALUES (?, ?);
+""",
+                        (pid, payload, pid, payload))
+            conn.commit()
         except Exception as exc:
+            conn.rollback()
             raise RuntimeError("unified settlement state write failed") from exc
+        finally:
+            conn.close()
 
     def load(self, engine, payment_id: str) -> bool:
-        """Hydrate engine state for payment_id from Postgres. Returns True if loaded."""
         if payment_id in engine.instructions:
             return True
         if not self.durable:
-            return False
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL settlement state store is unavailable")
+        conn = self._connect()
         try:
-            import psycopg2.extras
-            with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state WHERE payment_id=%s",
+                    "SELECT payload FROM settlement.unified_settlement_state WHERE payment_id = ?",
                     (payment_id,))
                 row = cur.fetchone()
             if not row:
                 return False
-            rec = row["payload"]
+            rec = json.loads(row[0])
             ins = self._restore_instruction(rec["instruction"])
             engine.instructions[payment_id] = ins
             engine.states[payment_id] = rec.get("state") or "RECEIVED"
@@ -1204,89 +1409,110 @@ class PostgresSettlementStore:
             if rec.get("external_refs"):
                 engine._external_refs[payment_id] = rec["external_refs"]
             return True
-        except Exception:
-            return False
+        finally:
+            conn.close()
 
 
 # ---------------------------------------------------------------------------
 # Core-ledger -> external bank connector.
 #
-# Watches durable settlement state (public.unified_settlement_state) for
-# SETTLED bank-rail instructions and dispatches the external bank leg through
-# the armed external gateway (RailDispatcher or TrueLayer Payouts). Every
-# attempt is recorded in public.coreledger_bank_dispatches — idempotent per
-# payment_id.
-#
-# Fail-closed: when no external rail is armed the dispatch is recorded as
-# BLOCKED_NO_EXTERNAL_RAIL. It never falls back to the internal node-desk
-# gateway and never marks bank-side settlement without external evidence.
+# Watches canonical Azure SQL settlement state for SETTLED bank-rail
+# instructions and dispatches the external bank leg through the explicitly
+# armed external gateway (RailDispatcher or TrueLayer Payouts). Every payment
+# has at most one dispatch intent in settlement.coreledger_bank_dispatches.
+# The intent is written before the financial call; a crash or exception after
+# that point leaves DISPATCH_INTENT/UNKNOWN_OUTCOME and is never automatically
+# resubmitted. Authoritative bank inquiry and reconciliation are required
+# before any operator-driven replacement instruction.
 # ---------------------------------------------------------------------------
 
 CORELEDGER_DISPATCH_SOURCE = "CORELEDGER_BANK_CONNECTOR"
 
 
 class CoreLedgerBankConnector:
-    """Dispatches the external bank leg for settled core-ledger payments."""
+    """Dispatches the external bank leg for settled core-ledger payments.
+
+    Safety invariant: a payment is submitted at most once by this connector.
+    The unique payment_id row is the idempotency boundary. If the outcome is
+    uncertain, the row remains an operational contradiction for inquiry and
+    reconciliation; retry_blocked may only retry BLOCKED_NO_EXTERNAL_RAIL,
+    a state in which no financial submission was attempted.
+    """
+
+    _SCHEMA = """
+IF SCHEMA_ID(N'settlement') IS NULL EXEC(N'CREATE SCHEMA [settlement];');
+IF OBJECT_ID(N'settlement.coreledger_bank_dispatches', N'U') IS NULL
+CREATE TABLE settlement.coreledger_bank_dispatches (
+    dispatch_id NVARCHAR(450) NOT NULL PRIMARY KEY,
+    payment_id NVARCHAR(450) NOT NULL,
+    uetr NVARCHAR(450) NULL,
+    gateway NVARCHAR(450) NOT NULL CONSTRAINT DF_clbd_gateway DEFAULT '',
+    status NVARCHAR(64) NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL,
+    created_at DATETIME2 NOT NULL CONSTRAINT DF_clbd_created DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 NOT NULL CONSTRAINT DF_clbd_updated DEFAULT SYSUTCDATETIME()
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_clbd_payment' AND object_id = OBJECT_ID(N'settlement.coreledger_bank_dispatches'))
+    CREATE UNIQUE INDEX UX_clbd_payment ON settlement.coreledger_bank_dispatches(payment_id);
+"""
 
     def __init__(self, ledger: Optional[KoreLedger] = None,
                  gateway: Optional[Any] = None,
                  dsn: Optional[str] = None):
         self.ledger = ledger
         self.gateway = gateway
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
-        self._conn = None
-        self._ok = self._connect()
+        self._dsn = dsn or _sql_connection_string()
+        self._ok = False
+        if not self._dsn:
+            return
+        try:
+            self._ensure_schema()
+            self._ok = True
+        except Exception:
+            self._ok = False
+
+    @property
+    def configured(self) -> bool:
+        return bool(self._dsn)
 
     @property
     def durable(self) -> bool:
-        return self._ok and self._conn is not None
+        return self._ok
 
-    def _connect(self) -> bool:
-        if not self._dsn:
-            return False
+    def _connect(self):
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+        return pyodbc_connect(self._dsn)
+
+    def _ensure_schema(self) -> None:
+        conn = self._connect()
         try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
-            with self._conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.coreledger_bank_dispatches (
-                        dispatch_id TEXT PRIMARY KEY,
-                        payment_id TEXT NOT NULL,
-                        uetr TEXT,
-                        gateway TEXT,
-                        status TEXT NOT NULL,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now(),
-                        updated_at TIMESTAMPTZ DEFAULT now()
-                    )""")
-                cur.execute("""
-                    CREATE INDEX IF NOT EXISTS coreledger_bank_dispatches_pid
-                    ON public.coreledger_bank_dispatches (payment_id)""")
-            return True
+            with conn.cursor() as cur:
+                cur.execute(self._SCHEMA)
+            conn.commit()
         except Exception:
-            self._conn = None
-            return False
-
-    # -- scans ---------------------------------------------------------------
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def _settled_bank_instructions(self) -> List[Any]:
         """SETTLED bank-rail instructions with their persisted routes."""
         if not self.durable:
             return []
+        conn = self._connect()
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state")
+                    "SELECT payload FROM settlement.unified_settlement_state")
                 rows = cur.fetchall()
-        except Exception:
-            return []
+        finally:
+            conn.close()
         out = []
-        store = PostgresSettlementStore(self._dsn)
         for row in rows:
-            rec = row["payload"] or {}
+            try:
+                rec = json.loads(row[0])
+            except Exception:
+                continue
             if (rec.get("state") or "") != "SETTLED":
                 continue
             route_rec = rec.get("route") or {}
@@ -1299,7 +1525,11 @@ class CoreLedgerBankConnector:
                 continue
             if not route.eligible:
                 continue
-            ins = store._restore_instruction(rec.get("instruction") or {})
+            try:
+                ins = SqlSettlementStore._restore_instruction(
+                    rec.get("instruction") or {})
+            except Exception:
+                continue
             if not ins.payment_id:
                 continue
             out.append((ins, route))
@@ -1308,34 +1538,86 @@ class CoreLedgerBankConnector:
     def _existing_dispatch(self, payment_id: str) -> Optional[Dict[str, Any]]:
         if not self.durable:
             return None
+        conn = self._connect()
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT * FROM public.coreledger_bank_dispatches "
-                    "WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                    """
+SELECT TOP (1) dispatch_id, payment_id, uetr, gateway, status, payload,
+       created_at, updated_at
+FROM settlement.coreledger_bank_dispatches
+WHERE payment_id = ?
+""",
                     (payment_id,))
                 row = cur.fetchone()
-            return dict(row) if row else None
-        except Exception:
-            return None
+            if not row:
+                return None
+            cols = ["dispatch_id", "payment_id", "uetr", "gateway",
+                    "status", "payload", "created_at", "updated_at"]
+            rec = dict(zip(cols, row))
+            try:
+                rec["payload"] = json.loads(rec.get("payload") or "{}")
+            except Exception:
+                pass
+            return rec
+        finally:
+            conn.close()
 
-    def _record(self, payment_id: str, uetr: str, gateway_name: str,
-                status: str, payload: Dict[str, Any]) -> None:
-        if not self.durable:
-            return
-        import psycopg2.extras
+    def _insert_intent(self, payment_id: str, uetr: str,
+                       payload: Dict[str, Any]) -> bool:
+        """Insert the one-shot dispatch intent. False means another worker won."""
         did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
-        with self._conn.cursor() as cur:
-            cur.execute(
-                """INSERT INTO public.coreledger_bank_dispatches
-                   (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
-                   VALUES (%s,%s,%s,%s,%s,%s, now())""",
-                (did, payment_id, uetr, gateway_name, status,
-                 psycopg2.extras.Json(payload)))
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+INSERT INTO settlement.coreledger_bank_dispatches
+    (dispatch_id, payment_id, uetr, gateway, status, payload)
+VALUES (?, ?, ?, '', 'DISPATCH_INTENT', ?)
+""",
+                    (did, payment_id, uetr, json.dumps(payload, default=str)))
+            conn.commit()
+            return True
+        except Exception:
+            conn.rollback()
+            # Unique-payment conflict means a concurrent worker already owns the
+            # one-shot dispatch boundary. Any other failure is availability and
+            # must surface rather than looking like a clean skip.
+            if self._existing_dispatch(payment_id) is not None:
+                return False
+            raise
+        finally:
+            conn.close()
 
-    # -- dispatch ------------------------------------------------------------
+    def _complete_dispatch(self, payment_id: str, uetr: str, gateway_name: str,
+                           status: str, payload: Dict[str, Any]) -> None:
+        conn = self._connect()
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+UPDATE settlement.coreledger_bank_dispatches
+SET uetr = ?, gateway = ?, status = ?, payload = ?, updated_at = SYSUTCDATETIME()
+WHERE payment_id = ?
+""",
+                    (uetr, gateway_name, status,
+                     json.dumps(payload, default=str), payment_id))
+            conn.commit()
+        except Exception as exc:
+            conn.rollback()
+            raise RuntimeError("coreledger dispatch outcome write failed") from exc
+        finally:
+            conn.close()
+
+    def _record_blocked(self, payment_id: str, uetr: str,
+                        payload: Dict[str, Any]) -> None:
+        existing = self._existing_dispatch(payment_id)
+        if existing is None:
+            if not self._insert_intent(payment_id, uetr, payload):
+                return
+        self._complete_dispatch(payment_id, uetr, "",
+                                "BLOCKED_NO_EXTERNAL_RAIL", payload)
 
     @staticmethod
     def _external_gateway() -> Optional[Any]:
@@ -1349,8 +1631,11 @@ class CoreLedgerBankConnector:
         return None
 
     def sync(self, retry_blocked: bool = False) -> Dict[str, Any]:
+        if not self.durable:
+            raise UnifiedSettlementPersistenceUnavailable(
+                "canonical Azure SQL coreledger dispatch store is unavailable")
         report = {"scanned": 0, "dispatched": 0, "blocked": 0,
-                  "skipped": 0, "errors": [], "durable": self.durable}
+                  "skipped": 0, "unknown": 0, "errors": [], "durable": self.durable}
         instructions = self._settled_bank_instructions()
         report["scanned"] = len(instructions)
         for ins, candidate in instructions:
@@ -1361,37 +1646,103 @@ class CoreLedgerBankConnector:
                         retry_blocked
                         and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL"):
                     report["skipped"] += 1
+                    if existing.get("status") in ("DISPATCH_INTENT", "UNKNOWN_OUTCOME"):
+                        report["unknown"] += 1
                     continue
+
                 gateway = self.gateway or self._external_gateway()
                 gname = (getattr(gateway, "source", "")
-                         or type(gateway).__name__ if gateway else "")
+                         or (type(gateway).__name__ if gateway else ""))
                 if gateway is None:
-                    self._record(pid, ins.uetr or "", "",
-                                 "BLOCKED_NO_EXTERNAL_RAIL",
-                                 {"reason": "no external bank rail armed "
-                                            "(UNIFIED_SETTLEMENT_RAIL_DISPATCHER "
-                                            "and TRUELAYER_PAYOUTS are both "
-                                            "unarmed/unconfigured)"})
+                    self._record_blocked(pid, ins.uetr or "", {
+                        "reason": "no external bank rail armed "
+                                  "(UNIFIED_SETTLEMENT_RAIL_DISPATCHER and "
+                                  "TRUELAYER_PAYOUTS are both unarmed/unconfigured)",
+                        "financialSubmissionAttempted": False,
+                    })
                     report["blocked"] += 1
                     continue
-                result = gateway.submit(candidate, ins)
-                status = ("DISPATCHED" if result.get("accepted")
-                          else "REJECTED")
-                self._record(pid, ins.uetr or "", str(gname), status, result)
-                if self.ledger is not None:
-                    self.ledger.record_entry({
-                        "PAYMENT_ID": pid,
-                        "UETR": ins.uetr,
-                        "AMOUNT": getattr(
-                            getattr(ins, "transaction", None), "amount", ""),
-                        "SOURCE": CORELEDGER_DISPATCH_SOURCE,
-                        "SETTLEMENT_REFERENCE": str(
-                            result.get("settlement_reference") or ""),
-                        "GATEWAY": str(gname),
-                        "STATUS": status,
-                        "SETTLED_AT": "",
+
+                intent = {
+                    "payment_id": pid,
+                    "uetr": ins.uetr or "",
+                    "route": candidate.__dict__,
+                    "gateway": str(gname),
+                    "financialSubmissionAttempted": False,
+                }
+                if existing and existing.get("status") == "BLOCKED_NO_EXTERNAL_RAIL":
+                    # A blocked-no-rail row is proof that no financial submission
+                    # was attempted. Reuse the same one-shot row as the intent.
+                    intent["priorStatus"] = "BLOCKED_NO_EXTERNAL_RAIL"
+                    self._complete_dispatch(pid, ins.uetr or "", str(gname),
+                                            "DISPATCH_INTENT", intent)
+                elif not self._insert_intent(pid, ins.uetr or "", intent):
+                    report["skipped"] += 1
+                    continue
+
+                try:
+                    result = gateway.submit(candidate, ins)
+                except Exception as exc:
+                    # The call may or may not have reached the bank. This row is
+                    # terminal for automation: inquiry/reconciliation must decide
+                    # whether any replacement instruction is safe.
+                    self._complete_dispatch(pid, ins.uetr or "", str(gname),
+                                            "UNKNOWN_OUTCOME", {
+                                                **intent,
+                                                "financialSubmissionAttempted": True,
+                                                "error": str(exc)[:500],
+                                                "resolution": "AUTHORITATIVE_INQUIRY_REQUIRED",
+                                            })
+                    report["unknown"] += 1
+                    report["errors"].append({
+                        "payment_id": pid,
+                        "status": "UNKNOWN_OUTCOME",
+                        "error": str(exc)[:300],
                     })
-                report["dispatched" if result.get("accepted") else "blocked"] += 1
+                    continue
+
+                accepted = result.get("accepted")
+                if accepted is True:
+                    status = "DISPATCHED"
+                elif accepted is False:
+                    status = "REJECTED"
+                else:
+                    status = "UNKNOWN_OUTCOME"
+                outcome = dict(result)
+                outcome["financialSubmissionAttempted"] = True
+                if status == "UNKNOWN_OUTCOME":
+                    outcome["resolution"] = "AUTHORITATIVE_INQUIRY_REQUIRED"
+                self._complete_dispatch(pid, ins.uetr or "", str(gname),
+                                        status, outcome)
+                if self.ledger is not None:
+                    try:
+                        self.ledger.record_entry({
+                            "PAYMENT_ID": pid,
+                            "UETR": ins.uetr,
+                            "AMOUNT": getattr(
+                                getattr(ins, "transaction", None), "amount", ""),
+                            "SOURCE": CORELEDGER_DISPATCH_SOURCE,
+                            "SETTLEMENT_REFERENCE": str(
+                                result.get("settlement_reference") or ""),
+                            "GATEWAY": str(gname),
+                            "STATUS": status,
+                            "SETTLED_AT": "",
+                        })
+                    except Exception as exc:
+                        # Dispatch itself is already terminally recorded. The
+                        # ledger projection failure is a reconciliation error,
+                        # never a reason to submit again.
+                        report["errors"].append({
+                            "payment_id": pid,
+                            "status": "LEDGER_PROJECTION_FAILED",
+                            "error": str(exc)[:300],
+                        })
+                if status == "DISPATCHED":
+                    report["dispatched"] += 1
+                elif status == "UNKNOWN_OUTCOME":
+                    report["unknown"] += 1
+                else:
+                    report["blocked"] += 1
             except Exception as exc:
                 report["errors"].append({"payment_id": pid,
                                          "error": str(exc)[:300]})
@@ -1401,23 +1752,36 @@ class CoreLedgerBankConnector:
         if not self.durable:
             return {"configured": bool(self._dsn), "durable": False,
                     "dispatches": []}
+        conn = self._connect()
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT dispatch_id, payment_id, uetr, gateway, status, "
-                    "payload, created_at FROM public.coreledger_bank_dispatches "
-                    "ORDER BY created_at DESC LIMIT %s", (limit,))
-                rows = [dict(r) for r in cur.fetchall()]
-            for r in rows:
-                if r.get("created_at"):
-                    r["created_at"] = r["created_at"].isoformat()
-            return {"configured": True, "durable": True, "dispatches": rows}
+                    """
+SELECT TOP (?) dispatch_id, payment_id, uetr, gateway, status, payload, created_at, updated_at
+FROM settlement.coreledger_bank_dispatches
+ORDER BY created_at DESC
+""",
+                    (max(1, min(int(limit), 500)),))
+                rows = cur.fetchall()
+            out = []
+            for row in rows:
+                cols = ["dispatch_id", "payment_id", "uetr", "gateway",
+                        "status", "payload", "created_at", "updated_at"]
+                rec = dict(zip(cols, row))
+                for key in ("created_at", "updated_at"):
+                    if rec.get(key) is not None and hasattr(rec[key], "isoformat"):
+                        rec[key] = rec[key].isoformat()
+                try:
+                    rec["payload"] = json.loads(rec.get("payload") or "{}")
+                except Exception:
+                    pass
+                out.append(rec)
+            return {"configured": True, "durable": True, "dispatches": out}
         except Exception as exc:
             return {"configured": True, "durable": False,
                     "error": str(exc)[:200], "dispatches": []}
-
+        finally:
+            conn.close()
 
 
 # ---------------------------------------------------------------------------
