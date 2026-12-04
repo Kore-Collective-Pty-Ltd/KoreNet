@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Provision REAL staging backing services (Azure SQL, Azure Service Bus,
-# Azure Cache for Redis, Storage) in korenet-staging / eastus and write every
+# Azure Cache for Redis, Storage) in korenet-staging / eastus2 and write every
 # connection string into the staging cluster secrets. Idempotent � safe to
 # re-run; existing resources are reused and the generated secrets are
 # refreshed in place.
@@ -239,6 +239,12 @@ export STAGING_WORKLOAD_IDENTITY_CLIENT_ID="$WI_CLIENT_ID"
 
 echo "=== 7. Fill the korenet-secrets 88-key surface (real endpoints + placeholders) ==="
 python deploy/staging/fill-korenet-secrets.py
+
+echo "=== 7b. Purge copied production backing endpoints and repair secret drift ==="
+python deploy/staging/remediate-backing-secret-drift.py
+
+echo "=== 7c. Apply idempotent staging SQL compatibility migrations ==="
+python deploy/staging/apply-staging-sql-migrations.py ||   echo "WARNING: SQL compatibility migrations could not be applied from this host; apply them before workload validation"
 
 echo "=== 8. Create korenet-deploy SA + placeholder fleet manifest configmaps ==="
 kubectl --context "$CTX" create serviceaccount korenet-deploy -n "$NS" 2>/dev/null || true
