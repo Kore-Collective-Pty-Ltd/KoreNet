@@ -31,7 +31,7 @@ SIGNER_DIRECTORY = {
     "bryan-maiden": ("bryan@korenet.cloud", "Bryan Maiden"),
     "guy": ("guy@korenet.cloud", "Guy Vandal"),
     "zaheer": ("zaheer@korenet.cloud", "Zaheer Sheikh"),
-    "buddy": ("buddy@korenet.cloud", "Buddy Ford"),
+    "buddy": ("buddyf@korenet.cloud", "Buddy Ford"),
     "millicent": ("millicent@korenet.cloud", "Millicent Bozeman"),
 }
 
