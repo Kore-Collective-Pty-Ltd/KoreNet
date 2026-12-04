@@ -23986,6 +23986,8 @@ items:
             value: 'true'
           - name: Orchestration__Payments__ApprovalWorkflowEnabled
             value: 'true'
+          - name: Teams__ApprovalPersistence__ExpectedDatabase
+            value: KoreNetStaging
           - name: Orchestration__Vaults__EnableValidation
             value: 'true'
           - name: Orchestration__Vaults__EnableCompliance
@@ -29861,6 +29863,8 @@ items:
             value: 'true'
           - name: Orchestration__Payments__ApprovalWorkflowEnabled
             value: 'true'
+          - name: Teams__ApprovalPersistence__ExpectedDatabase
+            value: KoreNetStaging
           - name: Orchestration__Vaults__EnableValidation
             value: 'true'
           - name: Orchestration__Vaults__EnableCompliance
@@ -35275,6 +35279,8 @@ items:
             value: 'true'
           - name: Orchestration__Payments__ApprovalWorkflowEnabled
             value: 'true'
+          - name: Teams__ApprovalPersistence__ExpectedDatabase
+            value: KoreNetStaging
           - name: Orchestration__Vaults__EnableValidation
             value: 'true'
           - name: Orchestration__Vaults__EnableCompliance
@@ -53599,11 +53605,6 @@ items:
       spec:
         containers:
         - env:
-          - name: REDIS_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                key: redis-connection-string
-                name: korenet-secrets
           - name: REDIS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
