@@ -53,7 +53,12 @@ namespace KoreNet.API.Services
                 var workloadIdentityProvisioned =
                     !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE"));
 
-                if (workloadIdentityProvisioned && !string.IsNullOrWhiteSpace(namespaceFqdn))
+                if (!string.IsNullOrWhiteSpace(connectionString))
+                {
+                    _client = new ServiceBusClient(connectionString);
+                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with connection string");
+                }
+                else if (workloadIdentityProvisioned && !string.IsNullOrWhiteSpace(namespaceFqdn))
                 {
                     var managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
                     var credential = !string.IsNullOrEmpty(managedIdentityClientId)
@@ -61,11 +66,6 @@ namespace KoreNet.API.Services
                         : new DefaultAzureCredential();
                     _client = new ServiceBusClient(namespaceFqdn, credential);
                     _logger?.LogInformation("ServiceBusPdfJobQueue initialized with workload identity for {Namespace}", namespaceFqdn);
-                }
-                else if (!string.IsNullOrWhiteSpace(connectionString))
-                {
-                    _client = new ServiceBusClient(connectionString);
-                    _logger?.LogInformation("ServiceBusPdfJobQueue initialized with connection string");
                 }
                 else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
                 {
