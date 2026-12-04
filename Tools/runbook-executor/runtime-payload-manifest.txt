@@ -3663,6 +3663,7 @@ Scripts/rb_csob_sk_multicash_submit_001.py|Scripts/rb_csob_sk_multicash_submit_0
 Scripts/rb_csrb_disbursement_001.py|Scripts/rb_csrb_disbursement_001.py
 Scripts/rb_csrb_instruction_posting_001.py|Scripts/rb_csrb_instruction_posting_001.py
 Scripts/rb_csrb_paired_wallet_funding_001.py|Scripts/rb_csrb_paired_wallet_funding_001.py
+Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py|Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py
 Scripts/rb_deploy_001.py|Scripts/rb_deploy_001.py
 Scripts/rb_dex_deep_001.py|Scripts/rb_dex_deep_001.py
 Scripts/rb_emirates_tenant_ingress_rollout_001.py|Scripts/rb_emirates_tenant_ingress_rollout_001.py
@@ -4157,6 +4158,8 @@ Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastru
 _all_employees_extracted.json|_all_employees_extracted.json
 clients/kcm1-trading/ingress.yaml|clients/kcm1-trading/ingress.yaml
 config/blockchain/csrb-allocation-register.v1.7-amendments.json|config/blockchain/csrb-allocation-register.v1.7-amendments.json
+config/blockchain/csrb-allocation-register.v1.27-amendments.json|config/blockchain/csrb-allocation-register.v1.27-amendments.json
+config/blockchain/csrb-allocation-register.v1.28-amendments.json|config/blockchain/csrb-allocation-register.v1.28-amendments.json
 config/blockchain/csrb-allocation-register.v1.json|config/blockchain/csrb-allocation-register.v1.json
 config/blockchain/genesis-monetary-layers.v1.json|config/blockchain/genesis-monetary-layers.v1.json
 config/blockchain/genesis-monetary-layers.v2.json|config/blockchain/genesis-monetary-layers.v2.json
@@ -4237,6 +4240,7 @@ config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml|config/runbooks/RB-CRONJOB
 config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml|config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
 config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml|config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml
 config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml|config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
+config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml|config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml
 config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml|config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
 config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml|config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
 config/runbooks/RB-DEPLOY-001.yaml|config/runbooks/RB-DEPLOY-001.yaml
@@ -4917,3 +4921,7 @@ config/runbooks/RB-K777-TREASURY-RESERVE.yaml|config/runbooks/RB-K777-TREASURY-R
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
 release/korenet-777/approval-policy.json|release/korenet-777/approval-policy.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
+config/usettl/pairing-manifests/smbc.json|config/usettl/pairing-manifests/smbc.json
+config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml|config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml
+config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml|config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
+config/beneficiaries/koichi-tsuda-smbc.yaml|config/beneficiaries/koichi-tsuda-smbc.yaml
