@@ -216,18 +216,42 @@ rejection:
     - severity
 
 currentStatus:
-  armed: false
-  quorumObtained: false
-  signaturesPresent: 0
+  armed: true
+  quorumObtained: true
+  signaturesPresent: 3
   signaturesRequired: 3
+  quorumSigners: [zaheer, millicent, buddy]
+  quorumAuthorityRecord: docs/runbooks/registration/QUORUM_REQUEST_RB-FLEET-AUTONOMOUS-ARMING-001.json
   shadowRehearsalAttested: true
   shadowEvidenceArtifact: docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.json
-  pnrState: must-verify-at-runtime
-  killSwitchState: must-verify-at-runtime
+  pnrState: Armed (live-verified 2026-12-04, state=1, killSwitchArmed=false, shadowAttestationValid=true)
+  killSwitchState: clear (live golive-state.json KillSwitchArmed=false; cluster env scan clean)
   inventoryRef: config/fleet/shadow-mode-inventory-20261203.yaml
-  gateDecision: REFUSED
-  refusalReason: >-
-    Awaiting quorum signatures, live PNR preflight, live kill-switch
-    verification, and owner confirmation phrase. Inventory authored; no flags
-    flipped; no commits made.
-  preparedBy: benjii-prime   # propose/execute under gate; no unilateral signing authority
+  gateDecision: ALLOWED
+  executionCorrelationId: 11f42ce6-0eb7-4cec-9e95-dc03e1203a0f
+  executedUtc: 2026-12-04
+  outcome: >-
+    RUNBOOK_COMPLETE. Phase 0 preflight PASSED (evidence LICK-signed, PNR Armed,
+    kill-switch clear, inventory drift-free, baseline snapshot archived).
+    Phase 1: 42 class-A manifests confirmed read-only, zero mutations.
+    Phase 2: class-B armed — orchestration-agents.option3.yaml writes
+    shadow->gated-live (planner surface, BuilderAgent, WorkerSwarm;
+    codegen-shadow->codegen-gated), agent-runtime-contract.v1.yaml bumped
+    v1->v2 with armament note; 21 class-B manifests declared armed-gated-live;
+    8 LICK-enforced MCP write grants armed; benjii-prime inheritance arm:true
+    verified (no flip needed). 28 audit events emitted
+    (docs/runbooks/evidence/ARMING_AUDIT_RB-FLEET-AUTONOMOUS-ARMING-001.jsonl)
+    + phase summary published to agent-fleet-events.
+    Phase 3: class-C follow-ons registered
+    (docs/runbooks/registration/CLASS_C_FOLLOWON_TRACKER_RB-FLEET-AUTONOMOUS-ARMING-001.md).
+    Phase 4: class-D exclusion recorded, zero class-D mutations
+    (docs/runbooks/evidence/CLASS_D_EXCLUSION_RB-FLEET-AUTONOMOUS-ARMING-001.json).
+    Class-D financial authority remains behind per-domain owner decisions;
+    mesh autonomy flags untouched; all state-change gates remain in force.
+  evidencePack:
+    - docs/runbooks/evidence/PREFLIGHT_RB-FLEET-AUTONOMOUS-ARMING-001_11f42ce6.json
+    - docs/runbooks/evidence/CLASS_A_CONFIRMED_RB-FLEET-AUTONOMOUS-ARMING-001.json
+    - docs/runbooks/evidence/ARMING_AUDIT_RB-FLEET-AUTONOMOUS-ARMING-001.jsonl
+    - docs/runbooks/evidence/CLASS_D_EXCLUSION_RB-FLEET-AUTONOMOUS-ARMING-001.json
+    - docs/runbooks/registration/CLASS_C_FOLLOWON_TRACKER_RB-FLEET-AUTONOMOUS-ARMING-001.md
+  preparedBy: benjii-prime   # propose/execute under gate; executed via gated path on owner confirmation phrase
