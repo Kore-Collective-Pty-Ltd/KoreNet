@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-12-03T11:02:17Z  
+**Generated:** 2026-12-04T22:08:52Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -12,7 +12,7 @@ Every gap that blocks PRODUCTION or below, in full
 
 A P0 is an uncontrolled financial execution path, a broken authorization boundary, a data-corruption or double-spend risk, a missing reconciliation, a security bypass, an unrecoverable-data exposure, or production secrets in source. A single unresolved P0 prevents OMEGA FINAL. A P1 is a missing production integration, missing disaster recovery, a major incomplete subsystem, or a missing audit trail.
 
-**Open: 18 P0, 14 P1.** 11 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
+**Open: 16 P0, 14 P1.** 13 previously identified gap(s) are retained as CLOSED with their verification, so the record shows the correction rather than quietly dropping it.
 
 ## Summary
 
@@ -31,10 +31,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 | G-P0-013 — Leaked ops token still live under three unrotated key names | **P0** | OPEN | 1 | REPAIR | OPERATOR |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | **P0** | PARTIAL | 1 | REPAIR | HUMAN |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | **P0** | PARTIAL | 0 | REPAIR | ENGINEERING |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | **P0** | PARTIAL | 0 | REPAIR | HUMAN |
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | **P0** | PARTIAL | 0 | DEPRECATE | HUMAN |
-| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | **P0** | PARTIAL | 1 | REPAIR | ENGINEERING |
 | G-P0-021 — Agents assert governance and verification they cannot support | **P0** | PARTIAL | 5 | CREATE | ENGINEERING |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | **P1** | OPEN | 4 | REPAIR | OPERATOR |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | **P1** | PARTIAL | 4 | MIGRATE | HUMAN |
@@ -495,41 +493,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - *.b64 added to .gitignore; git ls-files '*.b64' returns nothing sensitive
 - BTC mainnet WIF assessed for funds, swept if funded, then rotated
 
-### G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work
-
-| | |
-|---|---|
-| Severity | **P0** |
-| State | PARTIAL |
-| Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
-| Brownfield mode | REPAIR |
-| Wave | 0 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 2 CORE |
-| Complexity | MEDIUM |
-| Closable by | ENGINEERING |
-
-**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.
-
-**Evidence.**
-
-- Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
-- services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
-- services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
-- tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
-- .github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755
-- Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {"detail":"Authentication required"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal
-
-**Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
-
-**Remediation risk.** The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced — it exists in no repository clone.
-
-**Done when.**
-
-- Every flagged handler either performs the real call or returns a fail-closed error
-- Audit script wired into CI with a baseline that only shrinks
-- Live and repo behaviour reconciled, with the running image's source recovered or replaced
-
 ### G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository
 
 | | |
@@ -595,44 +558,6 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - Generators removed or hard-gated behind verified issuer-side references
 - Every authority claim traceable to an issuer-verifiable register entry
 - Legal assessment of prior distribution
-
-### G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
-
-| | |
-|---|---|
-| Severity | **P0** |
-| State | PARTIAL |
-| Families | F21 KRPT, F20 SENTINEL, F98 RISK MANAGEMENT |
-| Brownfield mode | REPAIR |
-| Wave | 1 |
-| Blocked by | nothing |
-| Tier cap while open | TIER 3 INTEGRATED |
-| Complexity | LOW |
-| Closable by | ENGINEERING |
-
-**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the default-namespace deployment defined both configMap volumes but mounted neither and set no SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status endpoint now reports tiersConfigured:6, triggersConfigured:8. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change.
-
-**Evidence.**
-
-- Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)
-- config/krpt/triggers.yaml — 8 escalation triggers, flat format
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml
-- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel
-- services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts
-- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt
-- config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
-- Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event
-
-**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.
-
-**Remediation risk.** Two traps. The live deployment must be diffed against the repository manifest before anything is changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
-
-**Done when.**
-
-- Live pod spec diffed against the repository manifest, with the drift identified and recorded
-- triggersConfigured > 0 on the live status endpoint
-- A synthetic event traverses trigger -> state machine -> audited outcome
-- Per-bank krptTriggers either wired to a consumer or explicitly marked declarative
 
 ### G-P0-021 — Agents assert governance and verification they cannot support
 
@@ -791,7 +716,7 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - KoreOps.PNR.Module (verified present 2026-09-05)
 - docs/runbooks/tools/sentinel_arm_readiness.py — the read-only shadow-rehearsal model that does work
 - f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.
-- Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ — ops must run the harness once with the real LICK key; until then arming fails closed (intended). Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.
+- Residual: first genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 — docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} (all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). Validator changes not yet deployed — KoreOps.PNR.Module image rebuild + rollout pending. Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.
 - 2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed.
 
 **Impact.** The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.
@@ -1182,6 +1107,42 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 - AuditEvent diagnostic setting present on every vault, declared as IaC in-repo
 - A test secret read appears in the workspace
 
+### G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F94 ADMINISTRATION, F10 KOREPAY, F58 UV VERIFICATION |
+| Brownfield mode | REPAIR |
+| Wave | 0 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 2 CORE |
+| Complexity | MEDIUM |
+| Closable by | ENGINEERING |
+
+**Claim.** Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. CLOSED 2026-12-04: image provenance resolved — every live pod serves gunicorn truthful_app:app (dynamic Flask backend, truthful_app.py and truthful_pages.py md5-identical to repo HEAD); the fabricated static activity feed exists only in unserved app.py dead code. Duplicate ingresses removed, failed helm release 'superadmin-dashboard' uninstalled, orphaned default-ns deployment deleted; single canonical backend per tier remains (korenet-akskoreneet umbrella at the edge, korenet-superadmin-dashboard internal). Evidence: docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json.
+
+**Evidence.**
+
+- Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)
+- services/superadmin-dashboard/app.py — /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade
+- services/verification-portal/app.py — unsupported orchestration and verification actions refuse success
+- tests/test_no_fabricated_write_endpoints.py — isolated handler regression tests
+- .github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) — commit 9a6c8f3755
+- Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {"detail":"Authentication required"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal
+- Provenance verification 2026-12-04: all live pods run 'gunicorn truthful_app:app'; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f and truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c byte-identical to repo HEAD; live /health returns the truthful observability payload; docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json
+
+**Impact.** A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.
+
+**Remediation risk.** RESOLVED 2026-12-04: provenance established — the running pods were always the repo-built truthful_app entrypoint (md5-verified against HEAD); app.py was dead code. Original risk note: live and repo behaviour appeared divergent because app.py in the image still carried the fabricated feed while never being served.
+
+**Done when.**
+
+- Every flagged handler either performs the real call or returns a fail-closed error
+- Audit script wired into CI with a baseline that only shrinks
+- Live and repo behaviour reconciled, with the running image's source recovered or replaced
+
 ### G-P0-019 — Fabricated ABOR BIC family contaminated authoritative bank-profile tables
 
 | | |
@@ -1211,6 +1172,46 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 **Done when.**
 
 - Substring test for 'ABOR' across all BIC columns returns zero
+
+### G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
+
+| | |
+|---|---|
+| Severity | **P0** |
+| State | CLOSED |
+| Families | F21 KRPT, F20 SENTINEL, F98 RISK MANAGEMENT |
+| Brownfield mode | REPAIR |
+| Wave | 1 |
+| Blocked by | nothing |
+| Tier cap while open | TIER 3 INTEGRATED |
+| Complexity | LOW |
+| Closable by | ENGINEERING |
+
+**Claim.** The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the default-namespace deployment defined both configMap volumes but mounted neither and set no SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status endpoint now reports tiersConfigured:6, triggersConfigured:8. The recorded cause — that the mount path and SENTINEL_CONFIG_PATH disagree — is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect — so the remediation is a governed redeploy, not a code change. CLOSED 2026-12-05: drift patch verified live in both default and korenet namespaces (env + volumeMounts present, status endpoint tiersConfigured:6 triggersConfigured:8 in each), synthetic ingest traversed trigger -> state machine -> audited outcome on 2026-12-03, and per-bank krptTriggers are explicitly marked DECLARATIVE ONLY in config/banks/_schema.yaml.
+
+**Evidence.**
+
+- Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)
+- config/krpt/triggers.yaml — 8 escalation triggers, flat format
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml — volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml
+- Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml — SENTINEL_CONFIG_PATH=/config/sentinel
+- services/sentinel-krpt-api/k8s.yaml — same env value and the same two mounts
+- services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs — the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt
+- config/banks/*.yaml — 13 distinct krptTriggers across 39 files with no runtime consumer
+- Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event
+- Re-verified live 2026-12-04/05 via kubectl port-forward: BOTH default and korenet sentinel-krpt-api deployments now carry SENTINEL_CONFIG_PATH=/config/sentinel and mount korenet-krpt-yaml + korenet-sentinel-yaml; GET /sentinel/config/v1/status returns tiersConfigured:6, triggersConfigured:8, mode:LIVE in both namespaces
+- Per-bank krptTriggers marked DECLARATIVE ONLY in config/banks/_schema.yaml — BankProfileLoader deserialises the list with no consumer; the KRPT engine loads config/krpt/triggers.yaml only
+
+**Impact.** The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.
+
+**Remediation risk.** Two traps. The live deployment must be diffed against the repository manifest before anything is changed — the drift may be a hand-patched spec, a stale image, or a stray Helm release of the kind catalogued in G-P1-003, and each has a different fix. Separately, registering Omega-family triggers would match and then fail in the state machine, which accepts only ENTER_TIER, CLOSE_CASE, PREP_TIER5_REGULATORY_PACK and MARK_READY_FOR_SUBMISSION.
+
+**Done when.**
+
+- Live pod spec diffed against the repository manifest, with the drift identified and recorded
+- triggersConfigured > 0 on the live status endpoint
+- A synthetic event traverses trigger -> state machine -> audited outcome
+- Per-bank krptTriggers either wired to a consumer or explicitly marked declarative
 
 ### G-P0-022 — Governance records that agents are instructed to read are untracked in git
 

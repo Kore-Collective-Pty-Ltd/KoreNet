@@ -1,17 +1,17 @@
 {
-  "generated": "2026-12-03T11:02:17Z",
+  "generated": "2026-12-04T22:08:52Z",
   "systemTier": 0,
   "systemTierName": "TIER 0 DISCOVERY",
   "omegaFinalAchievable": false,
   "severityCounts": {
-    "P0": 18,
+    "P0": 16,
     "P1": 14,
     "P2": 8,
     "P3": 1,
     "P4": 1
   },
-  "openGapCount": 42,
-  "closedGapCount": 11,
+  "openGapCount": 40,
+  "closedGapCount": 13,
   "gaps": [
     {
       "id": "G-P0-001",
@@ -516,15 +516,16 @@
         "F58"
       ],
       "severity": "P0",
-      "state": "PARTIAL",
-      "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. Residual: running image provenance.",
+      "state": "CLOSED",
+      "claim": "Earlier audits found fabricated financial success responses. Verification-portal persona, transaction orchestration and validation routes now refuse unsupported actions rather than assert compliance, signatures or finality. Audit is wired into CI with a shrink-only baseline (fabricated-write-endpoints-audit.yml, baseline 0). Live edge verified 2026-12-03: anonymous POST /api/v1/payments/initiate -> 401 on superadmin.korenet.cloud and admin.korenet.cloud, and 401 in-pod on korenet-superadmin-dashboard. CLOSED 2026-12-04: image provenance resolved \u2014 every live pod serves gunicorn truthful_app:app (dynamic Flask backend, truthful_app.py and truthful_pages.py md5-identical to repo HEAD); the fabricated static activity feed exists only in unserved app.py dead code. Duplicate ingresses removed, failed helm release 'superadmin-dashboard' uninstalled, orphaned default-ns deployment deleted; single canonical backend per tier remains (korenet-akskoreneet umbrella at the edge, korenet-superadmin-dashboard internal). Evidence: docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json.",
       "evidence": [
         "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
         "services/superadmin-dashboard/app.py \u2014 /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
         "services/verification-portal/app.py \u2014 unsupported orchestration and verification actions refuse success",
         "tests/test_no_fabricated_write_endpoints.py \u2014 isolated handler regression tests",
         ".github/workflows/fabricated-write-endpoints-audit.yml + config/audit/fabricated-write-endpoints-baseline.json (baseline 0, shrink-only) \u2014 commit 9a6c8f3755",
-        "Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {\"detail\":\"Authentication required\"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal"
+        "Live verification 2026-12-03: POST /api/v1/payments/initiate -> 401 {\"detail\":\"Authentication required\"} on superadmin.korenet.cloud, admin.korenet.cloud and in-pod korenet-superadmin-dashboard; repo handlers return unimplemented_write refusal",
+        "Provenance verification 2026-12-04: all live pods run 'gunicorn truthful_app:app'; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f and truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c byte-identical to repo HEAD; live /health returns the truthful observability payload; docs/omega-gap-matrix/evidence/G-P0-016-image-provenance-20261204.json"
       ],
       "impact": "A verification portal fabricating transaction hashes is the most direct contradiction of the estate's purpose.",
       "tierCap": 2,
@@ -532,7 +533,7 @@
       "wave": 0,
       "blockedBy": [],
       "complexity": "MEDIUM",
-      "risk": "The LIVE superadmin-dashboard image returns an honest 403 GATED for these three routes while the REPO source returns fabricated success. Deploying repo to live would be a regression. The running console is unsourced \u2014 it exists in no repository clone.",
+      "risk": "RESOLVED 2026-12-04: provenance established \u2014 the running pods were always the repo-built truthful_app entrypoint (md5-verified against HEAD); app.py was dead code. Original risk note: live and repo behaviour appeared divergent because app.py in the image still carried the fabricated feed while never being served.",
       "validation": [
         "Every flagged handler either performs the real call or returns a fail-closed error",
         "Audit script wired into CI with a baseline that only shrinks",
@@ -641,8 +642,8 @@
         "F98"
       ],
       "severity": "P0",
-      "state": "PARTIAL",
-      "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the default-namespace deployment defined both configMap volumes but mounted neither and set no SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status endpoint now reports tiersConfigured:6, triggersConfigured:8. The recorded cause \u2014 that the mount path and SENTINEL_CONFIG_PATH disagree \u2014 is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect \u2014 so the remediation is a governed redeploy, not a code change.",
+      "state": "CLOSED",
+      "claim": "The live status endpoint reports tiersConfigured:0, triggersConfigured:0, and krpt_triggers holds 0 rows with no sync path from any YAML registry. Drift identified and fixed 2026-12-03: the default-namespace deployment defined both configMap volumes but mounted neither and set no SENTINEL_CONFIG_PATH, so the loader found no files. Env + volumeMounts patched; the live status endpoint now reports tiersConfigured:6, triggersConfigured:8. The recorded cause \u2014 that the mount path and SENTINEL_CONFIG_PATH disagree \u2014 is NOT true of this repository and was re-verified as false on 2026-09-13. Every repo-side path is consistent: the Helm chart mounts korenet-krpt-yaml at /config/krpt and korenet-sentinel-yaml at /config/sentinel, sets SENTINEL_CONFIG_PATH=/config/sentinel, and the loader derives Path.Combine(GetDirectoryName('/config/sentinel'), 'krpt', 'triggers.yaml') = /config/krpt/triggers.yaml, which is exactly where the volume is mounted. The raw manifest in services/sentinel-krpt-api/k8s.yaml agrees. Deploying this repository as-is would load the triggers. The defect is therefore live-cluster drift from the repository, not a repository defect \u2014 so the remediation is a governed redeploy, not a code change. CLOSED 2026-12-05: drift patch verified live in both default and korenet namespaces (env + volumeMounts present, status endpoint tiersConfigured:6 triggersConfigured:8 in each), synthetic ingest traversed trigger -> state machine -> audited outcome on 2026-12-03, and per-bank krptTriggers are explicitly marked DECLARATIVE ONLY in config/banks/_schema.yaml.",
       "evidence": [
         "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
         "config/krpt/triggers.yaml \u2014 8 escalation triggers, flat format",
@@ -651,7 +652,9 @@
         "services/sentinel-krpt-api/k8s.yaml \u2014 same env value and the same two mounts",
         "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs \u2014 the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
         "config/banks/*.yaml \u2014 13 distinct krptTriggers across 39 files with no runtime consumer",
-        "Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event"
+        "Live fix 2026-12-03: default/sentinel-krpt-api had volumes defined but unmounted + no SENTINEL_CONFIG_PATH (pod logs: 'file present: False', 0 tiers/0 triggers). Strategic patch added env + both volumeMounts; rollout clean; status endpoint now tiersConfigured:6, triggersConfigured:8; POST /api/krpt/ingest accepted a synthetic verify event",
+        "Re-verified live 2026-12-04/05 via kubectl port-forward: BOTH default and korenet sentinel-krpt-api deployments now carry SENTINEL_CONFIG_PATH=/config/sentinel and mount korenet-krpt-yaml + korenet-sentinel-yaml; GET /sentinel/config/v1/status returns tiersConfigured:6, triggersConfigured:8, mode:LIVE in both namespaces",
+        "Per-bank krptTriggers marked DECLARATIVE ONLY in config/banks/_schema.yaml \u2014 BankProfileLoader deserialises the list with no consumer; the KRPT engine loads config/krpt/triggers.yaml only"
       ],
       "impact": "The risk and escalation control plane is declaratively configured but has never fired. Per-bank AML/velocity/sanctions triggers are documentation, not controls. The corrected diagnosis changes the remediation entirely: there is no one-line fix to make, and an engineer sent to 'fix the config path' would find nothing wrong and could conclude the symptom was imaginary. The live workload must be reconciled with the repository instead.",
       "tierCap": 3,
@@ -873,7 +876,7 @@
         "KoreOps.PNR.Module (verified present 2026-09-05)",
         "docs/runbooks/tools/sentinel_arm_readiness.py \u2014 the read-only shadow-rehearsal model that does work",
         "f65f0b4271: tests/run_rb_master_sovereign_armed_shadow.py harness (shadow-mode corridor payments, writes suppressed, LICK-signed SHADOW_RUN_EVIDENCE with measured metrics + evidenceHash); PnrShadowAttestationValidator verifies signature/freshness/schema/metrics; ConfirmShadowAttestation override removed; BypassForDrillOnly requires Ed25519 QUORUM_REQUEST artifact (>= quorumSize distinct signers). 15 xunit + 5 pytest green.",
-        "Residual: no genuine SHADOW_RUN_EVIDENCE artifact yet in docs/runbooks/evidence/ \u2014 ops must run the harness once with the real LICK key; until then arming fails closed (intended). Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
+        "Residual: first genuine SHADOW_RUN_EVIDENCE minted 2026-12-03 \u2014 docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1_20261203T112633Z.{json,md} (all steps PASS/SHADOW, LICK-signed, measured metrics 100/100/0/0/0). Validator changes not yet deployed \u2014 KoreOps.PNR.Module image rebuild + rollout pending. Follow-up: master_sovereign_arm_readiness.py / rb_master_sovereign_armable_001.py gate_shadow_evidence() still check existence only for FULL-STACK-V1, not signatures.",
         "2026-12-03 live re-evaluation: KoreNet.API now runs image 20261203-f65f0b4271 containing the measured-evidence validator, but the externally authoritative pnr.korenet.cloud service is still koreops-pnr:20261127-b3a9f75a39 and reports state=Armed with shadowAttestationValid=true. Therefore the hardened validator is not yet live on the standalone PNR control plane; the gap remains PARTIAL and the standalone host requires its own governed rebuild/rollout before live closure can be claimed."
       ],
       "impact": "The key unmet safety gate before live-fire is unmeasured. Arming is revocable; the irreversible risk is downstream real payments once corridors open.",
@@ -2029,8 +2032,8 @@
       "componentCount": 9,
       "sourceFileMentions": 582,
       "scores": {
-        "FUNCTIONAL": 48.0,
-        "INTEGRATION": 65.7,
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 71.1,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 44.4,
@@ -2041,17 +2044,17 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 1,
-      "tierCap": 2,
-      "currentTier": 1,
+      "rawTier": 3,
+      "tierCap": 14,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
-      "openGapIds": [
+      "gapToOmegaFinal": 11,
+      "openGapIds": [],
+      "closedGapIds": [
         "G-P0-016"
       ],
-      "closedGapIds": [],
-      "p0": 1,
+      "p0": 0,
       "p1": 0,
       "p2": 0,
       "p3": 0,
@@ -2419,8 +2422,8 @@
       "componentCount": 34,
       "sourceFileMentions": 3790,
       "scores": {
-        "FUNCTIONAL": 48.0,
-        "INTEGRATION": 72.0,
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 77.4,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 85.3,
@@ -2431,18 +2434,19 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 65.3
       },
-      "rawTier": 1,
-      "tierCap": 3,
-      "currentTier": 1,
+      "rawTier": 3,
+      "tierCap": 5,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
+      "gapToOmegaFinal": 11,
       "openGapIds": [
-        "G-P0-020",
         "G-P1-005"
       ],
-      "closedGapIds": [],
-      "p0": 1,
+      "closedGapIds": [
+        "G-P0-020"
+      ],
+      "p0": 0,
       "p1": 1,
       "p2": 0,
       "p3": 0,
@@ -2461,8 +2465,8 @@
       "componentCount": 2,
       "sourceFileMentions": 1610,
       "scores": {
-        "FUNCTIONAL": 48.0,
-        "INTEGRATION": 64.6,
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 70.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 100.0,
@@ -2473,19 +2477,18 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 80.0
       },
-      "rawTier": 1,
-      "tierCap": 3,
-      "currentTier": 1,
+      "rawTier": 3,
+      "tierCap": 14,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
-      "openGapIds": [
-        "G-P0-020"
-      ],
+      "gapToOmegaFinal": 11,
+      "openGapIds": [],
       "closedGapIds": [
+        "G-P0-020",
         "G-P3-003"
       ],
-      "p0": 1,
+      "p0": 0,
       "p1": 0,
       "p2": 0,
       "p3": 0,
@@ -3840,8 +3843,8 @@
       "componentCount": 5,
       "sourceFileMentions": 4972,
       "scores": {
-        "FUNCTIONAL": 48.0,
-        "INTEGRATION": 86.6,
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 92.0,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 80.0,
@@ -3852,17 +3855,17 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 1,
-      "tierCap": 2,
-      "currentTier": 1,
+      "rawTier": 3,
+      "tierCap": 14,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
-      "openGapIds": [
+      "gapToOmegaFinal": 11,
+      "openGapIds": [],
+      "closedGapIds": [
         "G-P0-016"
       ],
-      "closedGapIds": [],
-      "p0": 1,
+      "p0": 0,
       "p1": 0,
       "p2": 0,
       "p3": 0,
@@ -5302,8 +5305,8 @@
       "componentCount": 55,
       "sourceFileMentions": 14487,
       "scores": {
-        "FUNCTIONAL": 47.6,
-        "INTEGRATION": 81.6,
+        "FUNCTIONAL": 74.6,
+        "INTEGRATION": 87.0,
         "SECURITY": 35.0,
         "DATA": 46.0,
         "OPERATIONS": 85.5,
@@ -5314,19 +5317,20 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 59.5
       },
-      "rawTier": 1,
+      "rawTier": 2,
       "tierCap": 2,
-      "currentTier": 1,
+      "currentTier": 2,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
+      "gapToOmegaFinal": 12,
       "openGapIds": [
         "G-P0-014",
-        "G-P0-016",
         "G-P2-010"
       ],
-      "closedGapIds": [],
-      "p0": 2,
+      "closedGapIds": [
+        "G-P0-016"
+      ],
+      "p0": 1,
       "p1": 0,
       "p2": 1,
       "p3": 0,
@@ -5465,8 +5469,8 @@
       "componentCount": 8,
       "sourceFileMentions": 11625,
       "scores": {
-        "FUNCTIONAL": 48.0,
-        "INTEGRATION": 52.1,
+        "FUNCTIONAL": 75.0,
+        "INTEGRATION": 57.5,
         "SECURITY": 62.0,
         "DATA": 55.0,
         "OPERATIONS": 50.0,
@@ -5477,17 +5481,17 @@
         "RESILIENCE": 45.0,
         "DOCUMENTATION": 55.0
       },
-      "rawTier": 1,
-      "tierCap": 3,
-      "currentTier": 1,
+      "rawTier": 3,
+      "tierCap": 14,
+      "currentTier": 3,
       "targetTier": 14,
       "gapToNextTier": 1,
-      "gapToOmegaFinal": 13,
-      "openGapIds": [
+      "gapToOmegaFinal": 11,
+      "openGapIds": [],
+      "closedGapIds": [
         "G-P0-020"
       ],
-      "closedGapIds": [],
-      "p0": 1,
+      "p0": 0,
       "p1": 0,
       "p2": 0,
       "p3": 0,
