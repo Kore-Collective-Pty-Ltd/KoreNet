@@ -14,6 +14,7 @@ public interface ITraceStore
     Task<TraceReceipt> CreateTraceAsync(TraceRecord trace, CancellationToken ct);
     Task<(TraceRecord Trace, int SpanCount)?> GetTraceAsync(string traceId, CancellationToken ct);
     Task<IReadOnlyList<TraceRecord>> QueryTracesAsync(string? serviceName, string? operationName, int limit, CancellationToken ct);
+    Task<IReadOnlyList<TraceRecord>> QueryTracesSinceAsync(DateTime sinceUtc, int limit, CancellationToken ct);
 
     /// <summary>Returns null when the parent trace does not exist.</summary>
     Task<TraceReceipt?> StartSpanAsync(SpanRecord span, CancellationToken ct);
@@ -44,7 +45,7 @@ public record TraceRecord(string TraceId, string ServiceName, string OperationNa
 public record SpanRecord(string SpanId, string TraceId, string? ParentSpanId, string OperationName, string Status, DateTime StartTime, DateTime? EndTime);
 public record SpanEvent(string EventId, string EventName, Dictionary<string, string>? Attributes, DateTime Timestamp);
 public record RouteTrace(string RouteId, string RouteName, string SourceService, string DestinationService, string Status, DateTime CreatedAt, List<string> Hops);
-public record AlertRecord(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt);
+public record AlertRecord(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt, Dictionary<string, string>? Context = null);
 
 public record TraceReceipt(long Sequence, string PreviousHash, string RecordHash, DateTime RecordedAt);
 public record TraceChainAnchor(long Sequence, string RecordHash);
