@@ -275,7 +275,7 @@ afri-commodity-nexus:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -555,7 +555,7 @@ afri-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -1128,7 +1128,7 @@ alie:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '2'
@@ -1729,7 +1729,7 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 benjii-commandcenter:
   enabled: true
   env:
@@ -1856,7 +1856,7 @@ benjii-commandcenter:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 benjii-dashboard:
   enabled: true
   env:
@@ -2304,7 +2304,7 @@ binance:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 bitcoin-service:
   enabled: true
 bitcoinservice:
@@ -2588,7 +2588,7 @@ bitcoinservice:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '2'
@@ -2873,7 +2873,7 @@ bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -3275,7 +3275,7 @@ bridge-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 bridge-eth-btc:
   enabled: true
   env:
@@ -3547,7 +3547,7 @@ bridge-eth-btc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -3827,7 +3827,7 @@ bridge-tron-eth:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -4107,7 +4107,7 @@ bullion-backed-carbon:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -4387,7 +4387,7 @@ carbon-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -5499,7 +5499,7 @@ certifications:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -5633,7 +5633,7 @@ chain-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 command-dashboard:
   enabled: true
   env:
@@ -6176,7 +6176,7 @@ community-projects-tax:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -6456,7 +6456,7 @@ deploy-job:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -7153,7 +7153,7 @@ digitalbridge:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -7708,7 +7708,7 @@ energy-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -8412,7 +8412,7 @@ flashloan-service:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 0
 flashmint:
   enabled: true
@@ -8942,7 +8942,7 @@ form-43-101:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -9507,7 +9507,7 @@ fux-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -9791,7 +9791,7 @@ gfv-tokens:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -10335,7 +10335,7 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -10614,7 +10614,7 @@ gold-tourism:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -10734,7 +10734,7 @@ governance-dashboard:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 grafana-dashboard:
   enabled: true
   env:
@@ -11006,7 +11006,7 @@ grafana-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -11307,7 +11307,7 @@ green-bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -11690,7 +11690,7 @@ help-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -12500,7 +12500,7 @@ iot-rfid-tracking:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -12786,7 +12786,7 @@ itt:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -13348,7 +13348,7 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -14180,7 +14180,7 @@ kip:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -15306,7 +15306,7 @@ koredex:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -15591,7 +15591,7 @@ koreexchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -16518,7 +16518,7 @@ kraken:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 morrison:
   enabled: true
   env:
@@ -16790,7 +16790,7 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -17071,7 +17071,7 @@ nft:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 nomfc-community:
   enabled: true
   env:
@@ -17342,7 +17342,7 @@ nomfc-community:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -17764,7 +17764,7 @@ okx:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 onofframp:
   enabled: true
   env:
@@ -18305,7 +18305,7 @@ payblockx:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -18828,7 +18828,7 @@ paystack:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -19107,7 +19107,7 @@ physical-storage-network:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -19393,7 +19393,7 @@ rememberme:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -19678,7 +19678,7 @@ revolut:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -19974,7 +19974,7 @@ rrr:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -20259,7 +20259,7 @@ sahara:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -20537,7 +20537,7 @@ skr-issuance:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -20822,7 +20822,7 @@ smartcity:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   resources:
     limits:
       cpu: '1'
@@ -21101,7 +21101,7 @@ spot-commodity-exchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -21673,7 +21673,7 @@ sustainable-gold:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
@@ -21906,7 +21906,7 @@ token-launch:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 tokenization:
   enabled: true
   env:
@@ -23015,7 +23015,7 @@ usa:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261201-282d5a977e"
 vale:
   enabled: true
   env:
@@ -23365,6 +23365,8 @@ vale:
       memory: 256Mi
 vip-portal:
   env:
+    - name: Teams__ApprovalPersistence__ExpectedDatabase
+      value: KoreNetProd
     - name: ConnectionStrings__KoreNetDb
       valueFrom:
         secretKeyRef:
