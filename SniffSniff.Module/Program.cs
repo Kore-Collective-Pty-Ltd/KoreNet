@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
+builder.Services.AddSingleton<IAuditPersistence, SniffSniffSqlAuditPersistence>();
 
 // Add gRPC
 builder.Services.AddGrpc();
@@ -73,6 +74,69 @@ builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementM
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
+
+// Machine-authenticate the operational telemetry contracts consumed by Sentinel.
+// The signatures use the canonical LICK HMAC contract over the exact request body.
+var lickProtectedSniffPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    "/scan-telemetry",
+    "/analyze-behavior",
+    "/quarantine-trigger",
+    "/generate-report",
+    "/active-alerts"
+};
+
+app.Use(async (context, next) =>
+{
+    if (!lickProtectedSniffPaths.Contains(context.Request.Path.Value ?? string.Empty))
+    {
+        await next();
+        return;
+    }
+
+    var keyService = context.RequestServices.GetService<ILickKeyService>();
+    if (keyService is null)
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        await context.Response.WriteAsJsonAsync(new { error = "lick_key_service_unavailable" });
+        return;
+    }
+
+    var timestamp = context.Request.Headers["x-lick-ts"].FirstOrDefault();
+    var signature = context.Request.Headers["x-lick-sig"].FirstOrDefault();
+    var signer = context.Request.Headers["x-lick-signer"].FirstOrDefault();
+    if (string.IsNullOrWhiteSpace(timestamp) || string.IsNullOrWhiteSpace(signature) || string.IsNullOrWhiteSpace(signer))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { error = "lick_machine_authentication_required" });
+        return;
+    }
+
+    if (!long.TryParse(timestamp, out var unixSeconds)
+        || Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - unixSeconds) > 300)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { error = "lick_timestamp_outside_allowed_skew" });
+        return;
+    }
+
+    context.Request.EnableBuffering();
+    string body;
+    using (var reader = new StreamReader(context.Request.Body, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, leaveOpen: true))
+    {
+        body = await reader.ReadToEndAsync(context.RequestAborted);
+    }
+    context.Request.Body.Position = 0;
+
+    if (!await keyService.ValidateLickSignatureAsync(body, timestamp, signature, signer, context.RequestAborted))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        await context.Response.WriteAsJsonAsync(new { error = "invalid_lick_signature" });
+        return;
+    }
+
+    await next();
+});
 
 // Configure HTTP pipeline
 // Swagger enabled in all environments for API documentation
