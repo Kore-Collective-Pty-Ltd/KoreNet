@@ -1,8 +1,8 @@
 # Implementation prompts
 
-_Generated 2026-12-03T11:02:17Z._
+_Generated 2026-12-04T22:08:52Z._
 
-One repository-specific implementation prompt per open P0, P1 and P2 gap (40 prompts). Each is scoped to this codebase — no generic instructions.
+One repository-specific implementation prompt per open P0, P1 and P2 gap (38 prompts). Each is scoped to this codebase — no generic instructions.
 
 | Gap | Severity | Wave | Closable by | Prompt |
 |---|---|---|---|---|
@@ -19,10 +19,8 @@ One repository-specific implementation prompt per open P0, P1 and P2 gap (40 pro
 | G-P0-013 — Leaked ops token still live under three unrotated key names | P0 | 1 | OPERATOR | [G-P0-013.md](implementation-prompts/G-P0-013.md) |
 | G-P0-014 — Tenant welcome packs with credentials were downloadable without authentication | P0 | 0 | HUMAN | [G-P0-014.md](implementation-prompts/G-P0-014.md) |
 | G-P0-015 — Committed private keys and credential material remain compromised in pushed history | P0 | 1 | HUMAN | [G-P0-015.md](implementation-prompts/G-P0-015.md) |
-| G-P0-016 — Fabricated write endpoints assert financial outcomes while performing no work | P0 | 0 | ENGINEERING | [G-P0-016.md](implementation-prompts/G-P0-016.md) |
 | G-P0-017 — Fabricated financial proof artifacts (~433) remain in the repository | P0 | 0 | HUMAN | [G-P0-017.md](implementation-prompts/G-P0-017.md) |
 | G-P0-018 — Self-generated authority artifacts assert third-party issuance | P0 | 0 | HUMAN | [G-P0-018.md](implementation-prompts/G-P0-018.md) |
-| G-P0-020 — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted | P0 | 1 | ENGINEERING | [G-P0-020.md](implementation-prompts/G-P0-020.md) |
 | G-P0-021 — Agents assert governance and verification they cannot support | P0 | 5 | ENGINEERING | [G-P0-021.md](implementation-prompts/G-P0-021.md) |
 | G-P1-002 — 27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable | P1 | 4 | OPERATOR | [G-P1-002.md](implementation-prompts/G-P1-002.md) |
 | G-P1-003 — Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella | P1 | 4 | HUMAN | [G-P1-003.md](implementation-prompts/G-P1-003.md) |
