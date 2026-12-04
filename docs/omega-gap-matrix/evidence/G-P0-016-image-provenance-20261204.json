@@ -1,0 +1,17 @@
+{
+  "gapId": "G-P0-016",
+  "examinedUtc": "2026-12-04T21:14:59Z",
+  "correlationContext": "omega-gap-matrix remediation",
+  "finding": "Running image provenance RESOLVED as divergent-build, not unsourced-mystery.",
+  "liveImage": "korenetsacr.azurecr.io/superadmin-dashboard:svc-jwt-20261027 (default + korenet ns)",
+  "livePod": "korenet-superadmin-dashboard-5bfb679fd7-g76jc /app/app.py md5=8faf350f0e0e16f8b39e6a9fbf52cef0 lines=1448 version=7.7.9",
+  "repoSource": "services/superadmin-dashboard/app.py md5=10ccdeb65b82d1816894efda92c5da27 lines=1414 (unchanged across last 15 commits)",
+  "diffSummary": [
+    "pod still renders STATIC fabricated 'Live Activity Feed' (fake settlement/SWIFT/KYC/LICK/Oracle entries)",
+    "repo replaced it with truthful UNVERIFIED panel (truth_panel.process_health + honest health payload)",
+    "pod lacks 'import truth_panel'; has verbose hardcoded /health page list",
+    "both contain fabricated_write_guard.unimplemented_write on the 3 write routes \u2014 write-refusal parity confirmed"
+  ],
+  "conclusion": "Live dashboard displays fabricated activity feed; repo source is truthful. Gap stays PARTIAL until a gated deploy replaces svc-jwt-20261027 with a repo-built image. Deploy is a production rollout \u2014 requires governed path (runbook/PNR), not executed here.",
+  "recommendedAction": "Build superadmin-dashboard image from repo HEAD (includes shared/fabricated_write_guard.py via Dockerfile COPY shared/), deploy via governed rollout, re-verify /api/v1/payments|cards|crypto refuse + activity feed shows UNVERIFIED."
+}
