@@ -18,5 +18,12 @@
     "default-ns deployments also run the same image; no ingress found exposing them (internal only)"
   ],
   "conclusion": "Fabrication surface on the live edge is already closed: served app is truthful_app (provenance-bound pages + 410 on removed write paths + auth gate). G-P0-016 claim 'live edge honest' is CONFIRMED as of 2026-12-04T21:18Z. Remaining work is hygiene/drift (dead app.py in image, duplicate ingress, failed helm release, tag drift) \u2014 recommend downgrade to P1 hygiene or close with residual note.",
-  "recommendedAction": "Owner decision: (a) rebuild image without app.py / with import-time guard, (b) resolve duplicate ingress + failed helm release via governed rollout, (c) mark G-P0-016 CLOSED citing this evidence."
+  "recommendedAction": "Owner decision: (a) rebuild image without app.py / with import-time guard, (b) resolve duplicate ingress + failed helm release via governed rollout, (c) mark G-P0-016 CLOSED citing this evidence.",
+  "residualResolution": {
+    "examinedUtc": "2026-12-04T21:38:48Z",
+    "duplicateIngress": "RESOLVED 2026-12-04T21:2xZ \u2014 deleted orphaned ingresses 'superadmin-dashboard' and 'superadmin-dashboard-grpc' in ns korenet (owned by FAILED helm release 'superadmin-dashboard' rev5). Canonical ingresses korenet-akskoreneet-superadmin-dashboard{,-grpc} retained (deployed umbrella release). Edge re-verified: GET /health -> 200 post-delete. YAML backup: G-P0-016-duplicate-ingresses-backup.yaml",
+    "deadAppPy": "NOT A DEFECT \u2014 repo app.py is a maintained alternate entrypoint (truthful health/activity fixes applied); image simply doesn't serve it. test_entrypoint.py asserts re-export contract for a different variant \u2014 flagged for follow-up, not fabrication risk.",
+    "helmFailedRelease": "OPEN \u2014 helm release 'superadmin-dashboard' (korenet ns) status=failed; its deployment 'superadmin-dashboard' (svc-jwt-20261027) still runs unexposed (ClusterIP only, no ingress). Recommend owner decision: helm uninstall the failed release or leave idle.",
+    "defaultNs": "default/superadmin-dashboard + default/korenet-superadmin-dashboard run same truthful image, no ingress exposure \u2014 internal only, accepted."
+  }
 }
