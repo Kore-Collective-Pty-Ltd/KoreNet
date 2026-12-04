@@ -2854,7 +2854,7 @@ def create_app(
     #
     # GATED: registered only when KORENET_TREASURY_CLEARING_ENABLED is truthy.
     # Default OFF in production because the clearing-instruction / queue / exception
-    # state is still in-memory (only the ledger is Postgres-backed), so it is not
+    # state is still in-memory (only the ledger is Azure SQL-backed), so it is not
     # yet safe across multiple replicas. Single-replica dev/staging may enable it.
     if os.environ.get("KORENET_TREASURY_CLEARING_ENABLED", "").strip().lower() in (
         "1",
@@ -2949,7 +2949,7 @@ def create_app(
     # R4-1: Vault Manager (real fund release/pairings logic)
     vault_manager_svc = VaultManager()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
     persistent_pipeline = PersistentPipeline(database=db)
 
     # R4-3: Redis Rate Limiter (distributed rate limiting)
@@ -6539,7 +6539,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="Vault not found")
         return vault.to_dict()
 
-    # R4-2: Persistent Pipeline (E2E payment with PostgreSQL persistence)
+    # R4-2: Persistent Pipeline (E2E payment with Azure SQL persistence)
 
     class PersistentPaymentRequest(BaseModel):
         amount: float = Field(..., gt=0)
@@ -74946,18 +74946,18 @@ async def fabric_query_route(
         ) from exc
 
 
-# ── postgres/* — postgres MCP (read-only schema discovery + SELECT) ──
+# ── sql/* — Azure SQL MCP (read-only schema discovery + SELECT) ──
 @app.get(
-    "/api/v1/postgres/schemas",
+    "/api/v1/sql/schemas",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_schemas():
-    """List non-system PostgreSQL schemas via postgres MCP. READ-ONLY."""
+async def sql_schemas():
+    """List non-system Azure SQL schemas via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listSchemas",
+            "sql_listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
         )
@@ -74974,16 +74974,16 @@ async def postgres_schemas():
 
 
 @app.get(
-    "/api/v1/postgres/tables",
+    "/api/v1/sql/tables",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_tables(schema: str = Query(default="public", min_length=1)):
-    """List tables and views within a schema via postgres MCP. READ-ONLY."""
+async def sql_tables(schema: str = Query(default="dbo", min_length=1)):
+    """List tables and views within a schema via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_listTables",
+            "sql_listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75000,19 +75000,19 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
 
 
 @app.get(
-    "/api/v1/postgres/table",
+    "/api/v1/sql/table",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_describe(
+async def sql_describe(
     table: str = Query(..., min_length=1),
-    schema: str = Query(default="public", min_length=1),
+    schema: str = Query(default="dbo", min_length=1),
 ):
-    """Describe a table (columns + indexes) via postgres MCP. READ-ONLY."""
+    """Describe a table (columns + indexes) via Azure SQL MCP. READ-ONLY."""
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_describeTable",
+            "sql_describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
         )
@@ -75034,13 +75034,13 @@ async def postgres_describe(
 
 
 @app.post(
-    "/api/v1/postgres/query",
+    "/api/v1/sql/query",
     dependencies=[Depends(agent_plugin_auth_dependency)],
 )
-async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
-    """Run a read-only parameterized SELECT/WITH query via postgres MCP. READ-ONLY.
+async def sql_query_route(payload: Dict[str, Any] = Body(default_factory=dict)):
+    """Run a read-only parameterized SELECT/WITH query via Azure SQL MCP. READ-ONLY.
 
-    No DDL/DML/stored-procedures — the postgres MCP enforces this server-side.
+    No DDL/DML/stored-procedures — the Azure SQL MCP enforces this server-side.
     """
     correlation_id = payload.get("correlationId") or str(uuid.uuid4())
     sql = payload.get("sql") or payload.get("query")
@@ -75052,7 +75052,7 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
     try:
         result = _mcp_call(
             _mcp_url_for("sql-mcp"),
-            "postgres_query",
+            "sql_query",
             {
                 "sql": sql,
                 "params": params,
