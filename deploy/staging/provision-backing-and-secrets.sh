@@ -1,121 +1,163 @@
 #!/usr/bin/env bash
-# =============================================================================
-# KoreNet Staging â€” Provision Backing Services + Bring Up .NET Core
-#
-# Provisions the REAL Azure backing services the fail-closed .NET services
-# (korenet-api, atomic-settlement) require, wires their connection strings into
-# staging-scoped secrets, and brings those services up. All values are staging
-# scoped; nothing is copied from production.
-#
-# Prereqs: run deploy/staging/bringup-core.sh first (parks the herd, brings up
-# the Python core). Requires: az logged in, kubectl context akskoreneetstage.
-#
-# NOTE: this creates PAID Azure resources (Service Bus Standard ~$10/mo,
-# Postgres Flexible B1ms ~$12/mo, Azure Cache for Redis Basic C0 ~$16/mo,
-# Storage LRS ~pennies). Delete the korenet-staging RG resources to stop billing.
-#
-# Backing services are Azure-managed ONLY: no in-cluster RabbitMQ, Postgres or
-# Redis. Messaging is Azure Service Bus.
-# KoreNet.API rejects anything else at startup (Program.cs PRODUCTION-ENFORCEMENT).
-#
-# Usage:
-#   export STAGING_PG_ADMIN_PASSWORD='<a strong password>'   # never commit this
-#   bash deploy/staging/provision-backing-and-secrets.sh
-# =============================================================================
 set -euo pipefail
+
+# Provision REAL staging backing services (Azure SQL, Azure Service Bus,
+# Azure Cache for Redis, Storage) in korenet-staging / eastus and write every
+# connection string into the staging cluster secrets. Idempotent — safe to
+# re-run; existing resources are reused and the generated secrets are
+# refreshed in place.
+#
+# Usage:  bash deploy/staging/provision-backing-and-secrets.sh
 
 RG="korenet-staging"
 LOC="eastus"
 CTX="akskoreneetstage"
 NS="default"
-SB_NS="sb-korenet-staging"
-PG="pg-korenet-staging"
-SA="stkorenetstaging"
+
+SQLSRV="sql-korenet-staging"
+SQLDB="KoreNetStaging"
+SB="sb-korenet-staging"
 REDIS="redis-korenet-staging"
+ST="stkorenetstaging"
 
-: "${STAGING_PG_ADMIN_PASSWORD:?Set STAGING_PG_ADMIN_PASSWORD (a strong password) before running}"
+echo "==> ensuring resource group $RG"
+az group create -n "$RG" -l "$LOC" --output none
 
-echo "=== 1. Service Bus (Standard â€” topics need Standard) ==="
-az servicebus namespace create -g "$RG" -n "$SB_NS" -l "$LOC" --sku Standard -o none
-for t in korenet-payment-errors korenet-settlement-errors korenet-compliance-errors \
-         korenet-infrastructure-errors korenet-vault-errors sentinel-events \
-         korenet-github-events korenet-graph-events; do
-  az servicebus topic create -g "$RG" --namespace-name "$SB_NS" -n "$t" -o none
-done
-SB_CS="$(az servicebus namespace authorization-rule keys list -g "$RG" \
-  --namespace-name "$SB_NS" -n RootManageSharedAccessKey \
-  --query primaryConnectionString -o tsv)"
+echo "==> Azure SQL Server $SQLSRV"
+# SQL Server names are globally unique; reuse this fixed name if it is already
+# owned by this subscription and fail clearly if Azure reports a conflict.
+if ! az sql server show -g "$RG" -n "$SQLSRV" >/dev/null 2>&1; then
+  SQL_ADMIN_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+  az sql server create -g "$RG" -n "$SQLSRV" -l "$LOC" \
+    --admin-user korenetadmin --admin-password "$SQL_ADMIN_PASSWORD" \
+    --minimal-tls-version 1.2 --output none
+else
+  SQL_ADMIN_PASSWORD="$(python -c 'import secrets; print(secrets.token_urlsafe(24))')"
+  az sql server update -g "$RG" -n "$SQLSRV" \
+    --admin-password "$SQL_ADMIN_PASSWORD" --output none
+fi
 
-echo "=== 2. Postgres Flexible Server (Burstable B1ms) + databases ==="
-az postgres flexible-server create -g "$RG" -n "$PG" -l "$LOC" \
-  --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 16 \
-  --admin-user koreadmin --admin-password "$STAGING_PG_ADMIN_PASSWORD" \
-  --public-access 0.0.0.0-255.255.255.255 --yes -o none
-for db in korenet korenet_persistence; do
-  az postgres flexible-server db create -g "$RG" -s "$PG" -n "$db" -o none || true
-done
-PG_HOST="${PG}.postgres.database.azure.com"
-PG_CS="Host=${PG_HOST};Port=5432;Database=korenet;Username=koreadmin;Password=${STAGING_PG_ADMIN_PASSWORD};SslMode=Require;Trust Server Certificate=true"
+echo "==> firewall access for AKS egress"
+ensure_fw_rule() {
+  local name="$1" start_ip="$2" end_ip="$3"
+  if ! az sql server firewall-rule show -g "$RG" --server "$SQLSRV" -n "$name" >/dev/null 2>&1; then
+    az sql server firewall-rule create -g "$RG" --server "$SQLSRV" -n "$name" \
+      --start-ip-address "$start_ip" --end-ip-address "$end_ip" --output none
+  fi
+}
+fw_added=0
+while IFS= read -r pip_id; do
+  [[ -z "$pip_id" ]] && continue
+  ip="$(az network public-ip show --ids "$pip_id" --query ipAddress -o tsv 2>/dev/null || true)"
+  if [[ -n "$ip" ]]; then
+    ensure_fw_rule "aks-egress-${ip//./-}" "$ip" "$ip"
+    fw_added=1
+  fi
+done < <(az aks show -g "$RG" -n "$CTX" --query "networkProfile.loadBalancerProfile.effectiveOutboundIps[].id" -o tsv 2>/dev/null || true)
+if [[ "$fw_added" -eq 0 ]]; then
+  # Fallback for clusters using managed outbound or not yet reporting effective IPs.
+  # This is still restricted to Azure backbone traffic and does not open public internet access.
+  ensure_fw_rule "AllowAzureServices" "0.0.0.0" "0.0.0.0"
+fi
 
-echo "=== 3. Storage account ==="
-az storage account create -g "$RG" -n "$SA" -l "$LOC" --sku Standard_LRS --kind StorageV2 -o none
-ST_CS="$(az storage account show-connection-string -g "$RG" -n "$SA" --query connectionString -o tsv)"
+echo "==> Azure SQL database $SQLDB"
+az sql db create -g "$RG" --server "$SQLSRV" -n "$SQLDB" \
+  --edition GeneralPurpose --family Gen5 --capacity 2 \
+  --compute-model Serverless --auto-pause-delay 60 \
+  --min-capacity 0.5 --zone-redundant false --output none
 
-echo "=== 4. Azure Cache for Redis (Basic C0, TLS only) ==="
-# Must be classic *.redis.cache.windows.net: RedisManagedServicePolicy rejects
-# every other host, including Azure Managed Redis (*.redis.azure.net).
-az redis create -g "$RG" -n "$REDIS" -l "$LOC" --sku Basic --vm-size c0 \
-  --minimum-tls-version 1.2 -o none
-REDIS_HOST="$(az redis show -g "$RG" -n "$REDIS" --query hostName -o tsv)"
+SQL_CS="Server=tcp:${SQLSRV}.database.windows.net,1433;Initial Catalog=${SQLDB};User ID=korenetadmin;Password=${SQL_ADMIN_PASSWORD};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;"
+
+echo "==> Azure Service Bus $SB"
+az servicebus namespace create -g "$RG" -n "$SB" -l "$LOC" --sku Standard --output none 2>/dev/null || true
+SB_CS="$(az servicebus namespace authorization-rule keys list -g "$RG" --namespace-name "$SB" -n RootManageSharedAccessKey --query primaryConnectionString -o tsv)"
+
+echo "==> Azure Cache for Redis $REDIS"
+# Basic C0 is the smallest managed cache. Creation can take 15-20 min on first run.
+az redis create -g "$RG" -n "$REDIS" -l "$LOC" --sku Basic --vm-size c0 --output none 2>/dev/null || true
 REDIS_KEY="$(az redis list-keys -g "$RG" -n "$REDIS" --query primaryKey -o tsv)"
-# StackExchange form: .NET reads it as-is; Python normalize_redis_url -> rediss://
-REDIS_CS="${REDIS_HOST}:6380,password=${REDIS_KEY},ssl=True,abortConnect=False"
-export REDIS_CS
+REDIS_CS="${REDIS}.redis.cache.windows.net:6380,password=${REDIS_KEY},ssl=True,abortConnect=False"
 
-echo "=== 5. Wire real connection strings into staging secrets ==="
-kubectl --context "$CTX" create secret generic korenet-servicebus-secret -n "$NS" \
-  --from-literal="SERVICEBUS_CONNECTION_STRING=$SB_CS" \
-  --from-literal="ServiceBusConnectionString=$SB_CS" \
-  --from-literal="connection-string=$SB_CS" \
+echo "==> Storage account $ST"
+az storage account create -g "$RG" -n "$ST" -l "$LOC" --sku Standard_LRS --output none 2>/dev/null || true
+ST_CS="$(az storage account show-connection-string -g "$RG" -n "$ST" -o tsv)"
+
+echo "==> writing secrets into cluster $CTX"
+kubectl --context "$CTX" create secret generic korenet-sql-secret -n "$NS" \
+  --from-literal="KORENET_SQL_CONNECTION_STRING=${SQL_CS}" \
+  --from-literal="korenet-sql-connection-string=${SQL_CS}" \
+  --from-literal="SQL_CONNECTION_STRING=${SQL_CS}" \
+  --from-literal="sql-connection-string=${SQL_CS}" \
+  --from-literal="AZURE_SQL_CONNECTION_STRING=${SQL_CS}" \
+  --from-literal="DATABASE_URL=${SQL_CS}" \
+  --from-literal="DATABASE_CONNECTION_STRING=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SqlConnection=${SQL_CS}" \
+  --from-literal="ConnectionStrings__Default=${SQL_CS}" \
+  --from-literal="ConnectionStrings__DefaultConnection=${SQL_CS}" \
+  --from-literal="ConnectionStrings__GenesisDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__FabricDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__ReconcileDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SentinelDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__LedgerDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__LedgerFinalityDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SovereignDb=${SQL_CS}" \
+  --from-literal="sql-admin-password=${SQL_ADMIN_PASSWORD}" \
+  --from-literal="SQL_PASSWORD=${SQL_ADMIN_PASSWORD}" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
-kubectl --context "$CTX" create secret generic korenet-postgres-secret -n "$NS" \
-  --from-literal="ConnectionStrings__PostgresConnection=$PG_CS" \
-  --from-literal="POSTGRES_CONNECTION_STRING=$PG_CS" \
-  --from-literal="KORENET_PG_CONNECTION_STRING=$PG_CS" \
-  --from-literal="ConnectionStrings__KoreNetDb=$PG_CS" \
-  --from-literal="ConnectionStrings__FabricDb=$PG_CS" \
-  --from-literal="DB_CONNECTION_STRING=$PG_CS" \
-  --from-literal="FABRIC_DB_CONNECTION_STRING=$PG_CS" \
-  --from-literal="AZURE_POSTGRESQL_CONNECTION_STRING=$PG_CS" \
+kubectl --context "$CTX" create secret generic nostro-sql-creds -n "$NS" \
+  --from-literal="host=${SQLSRV}.database.windows.net" \
+  --from-literal="port=1433" \
+  --from-literal="database=${SQLDB}" \
+  --from-literal="username=korenetadmin" \
+  --from-literal="password=${SQL_ADMIN_PASSWORD}" \
+  --from-literal="url=${SQL_CS}" \
+  --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
+
+kubectl --context "$CTX" create secret generic korenet-servicebus-secret -n "$NS" \
+  --from-literal="SERVICEBUS_CONNECTION_STRING=${SB_CS}" \
+  --from-literal="ServiceBusConnectionString=${SB_CS}" \
+  --from-literal="connection-string=${SB_CS}" \
+  --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
+
+kubectl --context "$CTX" create secret generic koreconfigsa -n "$NS" \
+  --from-literal="SQL_SERVER=${SQLSRV}.database.windows.net" \
+  --from-literal="SQL_DATABASE=${SQLDB}" \
+  --from-literal="SQL_USER=korenetadmin" \
+  --from-literal="SQL_PASSWORD=${SQL_ADMIN_PASSWORD}" \
+  --from-literal="SQL_PORT=1433" \
+  --from-literal="SQL_ENCRYPT=true" \
+  --from-literal="DB_HOST=${SQLSRV}.database.windows.net" \
+  --from-literal="DB_NAME=${SQLDB}" \
+  --from-literal="DB_USER=korenetadmin" \
+  --from-literal="DB_PASSWORD=${SQL_ADMIN_PASSWORD}" \
+  --from-literal="DB_PORT=1433" \
+  --from-literal="REDIS_CONNECTION_STRING=${REDIS_CS}" \
+  --from-literal="redis-connection-string=${REDIS_CS}" \
+  --from-literal="ConnectionStrings__Redis=${REDIS_CS}" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
 kubectl --context "$CTX" create secret generic korenet-storage-secret -n "$NS" \
-  --from-literal="Azure__Storage__ConnectionString=$ST_CS" \
-  --from-literal="AZURE_STORAGE_CONNECTION_STRING=$ST_CS" \
+  --from-literal="Azure__Storage__ConnectionString=${ST_CS}" \
+  --from-literal="storage-connection-string=${ST_CS}" \
+  --from-literal="AZURE_BLOB_CONNECTION_STRING=${ST_CS}" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
+# korenet-api-db-connstrings — the canonical SQL connection string under every
+# alias the KoreNet API deployment mounts.
 kubectl --context "$CTX" create secret generic korenet-api-db-connstrings -n "$NS" \
-  --from-literal="ConnectionStrings__Default=$PG_CS" \
-  --from-literal="ConnectionStrings__DefaultConnection=$PG_CS" \
-  --from-literal="ConnectionStrings__FabricDb=$PG_CS" \
-  --from-literal="ConnectionStrings__GenesisDb=$PG_CS" \
-  --from-literal="ConnectionStrings__PostgresConnection=$PG_CS" \
-  --from-literal="ConnectionStrings__ReconcileDb=$PG_CS" \
-  --from-literal="ConnectionStrings__SentinelDb=$PG_CS" \
-  --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
-
-# koreconfigsa (DB components + Redis + Bitcoin RPC placeholders)
-kubectl --context "$CTX" create secret generic koreconfigsa -n "$NS" \
-  --from-literal="DB_HOST=$PG_HOST" --from-literal="DB_PORT=5432" \
-  --from-literal="DB_NAME=korenet" --from-literal="DB_USER=koreadmin" \
-  --from-literal="DB_PASSWORD=$STAGING_PG_ADMIN_PASSWORD" \
-  --from-literal="POSTGRES_HOST=$PG_HOST" --from-literal="POSTGRES_PORT=5432" \
-  --from-literal="POSTGRES_DB=korenet" --from-literal="POSTGRES_USER=koreadmin" \
-  --from-literal="DATABASE_URL=postgresql://koreadmin:${STAGING_PG_ADMIN_PASSWORD}@${PG_HOST}:5432/korenet?sslmode=require" \
-  --from-literal="REDIS_CONNECTION_STRING=$REDIS_CS" \
-  --from-literal="BITCOIN_RPC_USERNAME=staging-btc" \
-  --from-literal="BITCOIN_RPC_PASSWORD=staging-btc-$(head -c8 /dev/urandom | od -An -tx1 | tr -d ' \n')" \
+  --from-literal="ConnectionStrings__Default=${SQL_CS}" \
+  --from-literal="ConnectionStrings__DefaultConnection=${SQL_CS}" \
+  --from-literal="ConnectionStrings__GenesisDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__FabricDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__ReconcileDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SentinelDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SqlConnection=${SQL_CS}" \
+  --from-literal="ConnectionStrings__LedgerDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__LedgerFinalityDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__SovereignDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__ReadinessDb=${SQL_CS}" \
+  --from-literal="ConnectionStrings__KoreNetDb=${SQL_CS}" \
   --dry-run=client -o yaml | kubectl --context "$CTX" apply -f -
 
 # pnr-ops-auth bearer tokens (generated)
