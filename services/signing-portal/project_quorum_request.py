@@ -1,10 +1,14 @@
 """Project a QUORUM_REQUEST_*.json authority record into a signing-portal
 envelope spec (JSON on stdout).
 
-The signing portal (signing.korenet.cloud) is an ADVISORY awareness surface:
-portal signatures do NOT satisfy the quorum gate. The authoritative signature
-is still the Ed25519 signatureB64 produced by Scripts/sovereign_sign_quorum.py
-over the request's canonical payload, committed back to the registration file.
+The signing portal (signing.korenet.cloud) hosts the sovereign quorum bridge:
+a signer authenticates with their Entra identity and clicks "Cast quorum
+signature". The portal fetches that signer's sovereign-signing-key-* secret
+from Key Vault via its dedicated workload identity (secret-scoped), produces
+the Ed25519-over-canonical-request signature, and records it in the portal
+registry (/data/quorum-signatures/<requestId>.json). The authoritative vote
+still lives in the registry + the committed QUORUM_REQUEST_*.json file —
+portal envelope signatures remain advisory awareness records.
 
 Usage:
     python services/signing-portal/project_quorum_request.py \
@@ -32,12 +36,17 @@ SIGNER_DIRECTORY = {
 }
 
 SIGNING_INSTRUCTIONS = """\
-GOVERNANCE SIGN-OFF (advisory envelope — NOT the quorum signature)
+SOVEREIGN QUORUM SIGNATURE — {request_id} / {runbook_id}
 
-This envelope records governance awareness for {request_id} / {runbook_id}.
-Signing here does NOT produce the Ed25519 signature the quorum gate requires.
+This envelope carries the authoritative quorum vote for {request_id}.
 
-To cast the AUTHORITATIVE vote, each signer must run:
+IF YOU SEE A "CAST QUORUM SIGNATURE" BUTTON on this envelope's page:
+it signs the canonical payload with your sovereign-signing-key held in
+Azure Key Vault (secret-scoped workload identity). The private key never
+leaves the vault; only the Ed25519 signature is recorded. This IS the
+authoritative quorum vote. One click per signer.
+
+ALTERNATIVE (CLI): each signer may instead run
 
   python Scripts/sovereign_sign_quorum.py sign --signer <signer-id> \\
     --request docs/runbooks/registration/{filename} --vault koreconfigsa
