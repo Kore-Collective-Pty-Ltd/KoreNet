@@ -3,6 +3,13 @@
 Record of every remaining class-level `[AllowAnonymous]` in
 `KoreNet.API/Controllers`, and the remediation applied to the rest.
 
+The machine-readable allow-list enforced by
+`KoreNet.API.Tests/FinancialControllerAuthorizationGuardTests.cs` lives at
+`config/audit/class-level-anonymous-allowlist.json` — the three controllers
+below are its only permitted entries. Adding a class-level `[AllowAnonymous]`
+anywhere else fails the guard test; removing one without updating the JSON
+leaves a stale entry to clean up.
+
 **Why `[AllowAnonymous]` matters here:** `Common.Fabric/Security/ZeroTrustMiddleware.cs`
 skips *all* zero-trust validation (trusted-CIDR, mTLS superadmin cert, IP allowlist,
 continuous auth) for any endpoint carrying `IAllowAnonymous` metadata. A class-level
