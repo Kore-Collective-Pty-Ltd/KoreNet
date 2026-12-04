@@ -156,7 +156,8 @@ class Settings:
     # from Key Vault; never hardcoded. When unset, the DB path is simply skipped.
     pg_connection_string: str = field(
         default_factory=lambda: (
-            os.getenv("SQL_CONNECTION_STRING")
+            os.getenv("KORENET_SQL_CONNECTION_STRING_ODBC")
+            or os.getenv("SQL_CONNECTION_STRING")
             or os.getenv("KORENET_SQL_CONNECTION_STRING")
             or ""
         ).strip()
