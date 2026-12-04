@@ -1,0 +1,35 @@
+[
+  {
+    "file": "sars-tcs-kore-collective-9043142281-compliant-2026-07-15.pdf",
+    "sha256": "b12bc970aca42ab8311b6e5ff4aebb28b9b646eeba76e63dabe0730841510edc",
+    "pii": true,
+    "handling": "PII - certified document for goAML upload; access-controlled, do not distribute"
+  },
+  {
+    "file": "sars-tcs-pin-bw-maiden-2026-07-10.pdf",
+    "sha256": "c3e743a904c0fbec668b51ba493d50557a68e4848b4545932c75c0a688176be0",
+    "pii": true,
+    "handling": "PII - certified document for goAML upload; access-controlled, do not distribute"
+  },
+  {
+    "file": "investec-10012696544-hawman-statement-2026-10-31.pdf",
+    "sha256": "4f69bc0f7e82d47c65722770fe0a9fc7d341d7a7d63717776a16e7d27cd49330",
+    "pii": true,
+    "handling": "PII - certified document for goAML upload; access-controlled, do not distribute"
+  },
+  {
+    "file": "mlco-thabiso-morrison-mokoena-id-card.jpg",
+    "sha256": "994440b9aff3afe551b330136581c9c9956d56c07c903b2b079fc77de7fcd80c",
+    "pii": true,
+    "handling": "PII - MLCO identity document for goAML upload; note: photo of ID card, commissioner-of-oaths certification still required for certified copy",
+    "extracted": {
+      "surname": "MOKOENA",
+      "names": "THABISO MORRISON",
+      "idNumber": "6307215612089",
+      "dob": "1963-07-21",
+      "nationality": "RSA",
+      "status": "CITIZEN",
+      "sex": "M"
+    }
+  }
+]
