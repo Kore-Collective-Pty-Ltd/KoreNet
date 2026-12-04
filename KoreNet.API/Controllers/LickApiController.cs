@@ -65,12 +65,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/lick/verify")]
         public async Task<IActionResult> VerifyLick([FromBody] LickVerifyRequest request, CancellationToken ct = default)
         {
-            _logger.LogInformation("LICK verification request - TransactionId: {TransactionId}", request?.TransactionId);
+            var transactionId = request?.TransactionId ?? request?.TransactionIdCamelCase;
+            _logger.LogInformation("LICK verification request - TransactionId: {TransactionId}", transactionId);
 
             var signedPayload = request?.Payload;
             if (string.IsNullOrWhiteSpace(signedPayload))
             {
-                signedPayload = request?.TransactionId;
+                signedPayload = transactionId;
             }
 
             if (string.IsNullOrWhiteSpace(signedPayload) || string.IsNullOrWhiteSpace(request?.Signature))
@@ -82,7 +83,9 @@ namespace KoreNet.API.Controllers
                 });
             }
 
-            var signerId = string.IsNullOrWhiteSpace(request.SignerId) ? "LickApi" : request.SignerId;
+            var signerId = string.IsNullOrWhiteSpace(request.SignerId)
+                ? (string.IsNullOrWhiteSpace(request.SignerIdCamelCase) ? "LickApi" : request.SignerIdCamelCase)
+                : request.SignerId;
             bool verificationResult;
             if (!string.IsNullOrWhiteSpace(request.Timestamp))
             {
@@ -106,7 +109,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 status = verificationResult ? "VERIFIED" : "INVALID",
-                transaction_id = request.TransactionId,
+                transaction_id = transactionId,
                 signer_id = signerId,
                 variant = request.Variant ?? "STANDARD",
                 verification_timestamp = DateTime.UtcNow,
@@ -126,13 +129,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("api/v1/lick/generate")]
         public async Task<IActionResult> GenerateLick([FromBody] LickGenerateRequest request, CancellationToken ct = default)
         {
+            var transactionId = request?.TransactionId ?? request?.TransactionIdCamelCase;
             _logger.LogInformation("LICK generation request - TransactionId: {TransactionId}, Variant: {Variant}",
-                request?.TransactionId, request?.Variant);
+                transactionId, request?.Variant);
 
             var payload = request?.Payload;
             if (string.IsNullOrWhiteSpace(payload))
             {
-                payload = request?.TransactionId;
+                payload = transactionId;
             }
 
             if (string.IsNullOrWhiteSpace(payload))
@@ -145,7 +149,9 @@ namespace KoreNet.API.Controllers
             }
 
             var variant = request.Variant ?? "STANDARD";
-            var signerId = string.IsNullOrWhiteSpace(request.SignerId) ? "LickApi" : request.SignerId;
+            var signerId = string.IsNullOrWhiteSpace(request.SignerId)
+                ? (string.IsNullOrWhiteSpace(request.SignerIdCamelCase) ? "LickApi" : request.SignerIdCamelCase)
+                : request.SignerId;
             var lickResult = await _lickService.GenerateLickSignatureAsync(payload, signerId, ct);
             if (!lickResult.Success)
             {
@@ -160,7 +166,7 @@ namespace KoreNet.API.Controllers
             return Ok(new
             {
                 status = "GENERATED",
-                transaction_id = request.TransactionId,
+                transaction_id = transactionId,
                 payload = payload,
                 signer_id = signerId,
                 variant = variant,
@@ -369,37 +375,38 @@ namespace KoreNet.API.Controllers
     public class LickVerifyRequest
     {
         [JsonPropertyName("transaction_id")]
-        public string TransactionId { get; set; }
+        public string? TransactionId { get; set; }
+        [JsonPropertyName("transactionId")]
+        public string? TransactionIdCamelCase { get; set; }
         [JsonPropertyName("payload")]
-        public string Payload { get; set; }
+        public string? Payload { get; set; }
         [JsonPropertyName("signature")]
-        public string Signature { get; set; }
+        public string? Signature { get; set; }
         [JsonPropertyName("signer_id")]
-        public string SignerId { get; set; }
+        public string? SignerId { get; set; }
+        [JsonPropertyName("signerId")]
+        public string? SignerIdCamelCase { get; set; }
         [JsonPropertyName("timestamp")]
-        public string Timestamp { get; set; }
+        public string? Timestamp { get; set; }
         [JsonPropertyName("variant")]
-        public string Variant { get; set; }
+        public string? Variant { get; set; }
     }
 
     public class LickGenerateRequest
     {
         [JsonPropertyName("transaction_id")]
-        public string TransactionId { get; set; }
+        public string? TransactionId { get; set; }
+        [JsonPropertyName("transactionId")]
+        public string? TransactionIdCamelCase { get; set; }
         [JsonPropertyName("payload")]
-        public string Payload { get; set; }
+        public string? Payload { get; set; }
         [JsonPropertyName("signer_id")]
-        public string SignerId { get; set; }
+        public string? SignerId { get; set; }
+        [JsonPropertyName("signerId")]
+        public string? SignerIdCamelCase { get; set; }
         [JsonPropertyName("variant")]
-        public string Variant { get; set; }
+        public string? Variant { get; set; }
         [JsonPropertyName("metadata")]
-        public object Metadata { get; set; }
-
-
-
-
-
-
-
+        public object? Metadata { get; set; }
     }
 }
