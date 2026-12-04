@@ -5074,7 +5074,7 @@ items:
                 name: korenet-secrets
                 key: sql-admin-password
           - name: SQL_SERVER
-            value: sql-korenet-staging.database.windows.net
+            value: sql-korenet-staging-eus2.database.windows.net
           - name: SQL_USER
             value: korenetadmin
           - name: AzureServiceBus__ConnectionString
@@ -9021,7 +9021,7 @@ items:
                 name: korenet-secrets
                 key: sql-admin-password
           - name: SQL_SERVER
-            value: sql-korenet-staging.database.windows.net
+            value: sql-korenet-staging-eus2.database.windows.net
           - name: SQL_USER
             value: korenetadmin
           - name: OTEL_EXPORTER_OTLP_ENDPOINT
@@ -28011,7 +28011,7 @@ items:
                 key: SERVICE_BUS_CONNECTION_STRING
                 name: servicebus-connection
           - name: SQL_SERVER
-            value: sql-korenet-staging.database.windows.net
+            value: sql-korenet-staging-eus2.database.windows.net
           - name: SQL_PORT
             value: '1433'
           - name: SQL_DATABASE
