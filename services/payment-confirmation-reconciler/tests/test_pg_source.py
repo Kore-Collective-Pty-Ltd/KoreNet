@@ -200,12 +200,25 @@ def test_normalize_odbc() -> None:
 def test_sql_config_ignores_legacy_environment(monkeypatch) -> None:
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING_ODBC", raising=False)
     monkeypatch.setenv("POSTGRES_CONNECTION_STRING", "postgresql://offline/fixture")
     assert Settings().pg_connection_string == ""
     monkeypatch.setenv(
         "KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture"
     )
     assert Settings().pg_connection_string == "Server=offline;Database=fixture"
+
+
+def test_sql_config_prefers_odbc_connection_string(monkeypatch) -> None:
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING",
+        "Server=offline;Database=fixture;Authentication=Active Directory Default",
+    )
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING_ODBC",
+        "Driver={ODBC Driver 18 for SQL Server};Server=offline;Database=fixture",
+    )
+    assert Settings().pg_connection_string.startswith("Driver={ODBC Driver 18")
 
 
 def test_odbc_rejects_unsafe_and_ambiguous_options():
