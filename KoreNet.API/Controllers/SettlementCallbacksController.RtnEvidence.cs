@@ -87,7 +87,33 @@ namespace KoreNet.API.Controllers
                     return Accepted(new { received = true, matched = false, rtnClass });
                 }
 
+                var scopeErrors = ValidateRtnEvidenceScope(request!, transfer);
+                if (scopeErrors.Count != 0)
+                {
+                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_ScopeConflict", new
+                    {
+                        rtnClass,
+                        transferId = transfer.TransferId,
+                        instructionId = request!.InstructionId,
+                        koreId = request.KoreId,
+                        uetr = request.Uetr,
+                        amount = request.Amount,
+                        currency = request.Currency,
+                        errors = scopeErrors,
+                        correlationId = request.CorrelationId,
+                        upstreamDigest = request.UpstreamDigest
+                    });
+                    return Conflict(new
+                    {
+                        error = "RTN evidence does not match the authorized transfer scope",
+                        transferId = transfer.TransferId,
+                        rtnClass,
+                        errors = scopeErrors
+                    });
+                }
+
                 EarlyAckReleaseResult? releaseOutcome = null;
+                string? ledgerPostingError = null;
 
                 if (isCredit)
                 {
@@ -96,6 +122,25 @@ namespace KoreNet.API.Controllers
                         request.ProviderReference, request.UpstreamDigest, ct);
                     transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Completed, request.ProviderReference);
+
+                    try
+                    {
+                        await _ledgerPostings.PostSettlementLegsAsync(
+                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.ProviderReference, request.UpstreamDigest, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Settlement ledger posting failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                    }
 
                     // Escrow-side anchor — failure here must not swallow the bank
                     // evidence; it is audited and surfaced, never silent.
@@ -119,6 +164,24 @@ namespace KoreNet.API.Controllers
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Failed,
                         request!.ProviderReference, request.ErrorMessage);
 
+                    try
+                    {
+                        await _ledgerPostings.PostReversalLegsAsync(
+                            transfer, request.ErrorMessage ?? "bank rejection", rejected: true, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Settlement reversal posting failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = request.Uetr ?? transfer.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                    }
+
                     await ProjectSafelyAsync(
                         p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer), ct), request!);
                 }
@@ -141,6 +204,24 @@ namespace KoreNet.API.Controllers
                     await _treasuryTransferService.RecordPostingAcceptanceAsync(
                         transfer.TransferId, ack.KoreId, ack.Uetr,
                         ack.NodeId, ack.AcceptanceReference, ack.UpstreamDigest, ack.BankId, ct);
+
+                    try
+                    {
+                        await _ledgerPostings.RecordPostingAcceptanceAsync(
+                            transfer, ack.KoreId, ack.Uetr, ack.NodeId, ack.BankId, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = ex.Message;
+                        _logger.LogError(ex, "Ledger finality acknowledgement failed for {TransferId}", transfer.TransferId);
+                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
+                        {
+                            transferId = transfer.TransferId,
+                            uetr = ack.Uetr,
+                            error = ex.Message,
+                            correlationId = request.CorrelationId
+                        });
+                    }
 
                     await ProjectSafelyAsync(
                         p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer), ct), request!);
@@ -206,6 +287,7 @@ namespace KoreNet.API.Controllers
                     status = transfer.Status,
                     released = releaseOutcome?.Released,
                     releaseReason = releaseOutcome?.Reason,
+                    ledgerPostingError,
                     correlationId = request.CorrelationId
                 });
             }
@@ -219,6 +301,34 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Error processing RTN evidence for instruction {InstructionId}", request!.InstructionId);
                 return StatusCode(500, new { error = "Callback processing failed" });
             }
+        }
+
+        /// <summary>
+        /// Scope binding for bank-authored evidence. Evidence may update only the
+        /// transfer whose value and identifiers it names; contradictions are retained
+        /// for reconciliation and never mutate state. Fields absent from the callback
+        /// or transfer schema cannot be validated here, but present fields must agree.
+        /// </summary>
+        private static List<string> ValidateRtnEvidenceScope(
+            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
+        {
+            var errors = new List<string>();
+            if (!string.IsNullOrWhiteSpace(request.Uetr)
+                && !string.IsNullOrWhiteSpace(transfer.Uetr)
+                && !string.Equals(request.Uetr, transfer.Uetr, StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add("UETR_MISMATCH");
+            }
+            if (request.Amount.HasValue && request.Amount.Value != transfer.Amount)
+            {
+                errors.Add("AMOUNT_MISMATCH");
+            }
+            if (!string.IsNullOrWhiteSpace(request.Currency)
+                && !string.Equals(request.Currency, transfer.Currency, StringComparison.OrdinalIgnoreCase))
+            {
+                errors.Add("CURRENCY_MISMATCH");
+            }
+            return errors;
         }
 
         private static string? NormalizeRtnClass(string? rtnClass)

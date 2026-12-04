@@ -1,4 +1,6 @@
 {
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
   "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
   "bankNodeId": "mercantile",
   "edgeNodeId": "agent-mercantile",
