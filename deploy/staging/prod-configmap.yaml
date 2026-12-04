@@ -3,7 +3,7 @@ items:
 - apiVersion: v1
   data:
     SQL_DATABASE: KoreNetStaging
-    SQL_SERVER: sql-korenet-staging.database.windows.net
+    SQL_SERVER: sql-korenet-staging-eus2.database.windows.net
     SQL_PORT: '1433'
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REDIS_PORT: '6380'
@@ -3510,7 +3510,7 @@ items:
       cluster: akskoreneetstage
 - apiVersion: v1
   data:
-    appsettings.json: "{\n  \"ConnectionStrings\": {\n    \"DefaultConnection\": \"Server=tcp:sql-korenet-staging.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"LedgerFinality\": \"Server=tcp:sql-korenet-staging.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"KoreChain\": \"Server=tcp:sql-korenet-staging.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\"\n  },\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\"\
+    appsettings.json: "{\n  \"ConnectionStrings\": {\n    \"DefaultConnection\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"LedgerFinality\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"KoreChain\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\"\n  },\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\"\
       ,\n        \"ChainId\": 1\n      }\n    }\n  },\n  \"Ethereum\": {\n    \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\",\n    \"ChainId\": 1\n  }\n}\n"
   kind: ConfigMap
   metadata:
@@ -3607,7 +3607,7 @@ items:
 - apiVersion: v1
   data:
     config: placeholder
-    secrets.json: "{\n  \"database\": {\n    \"host\": \"sql-korenet-staging.database.windows.net\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${SQL_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"
+    secrets.json: "{\n  \"database\": {\n    \"host\": \"sql-korenet-staging-eus2.database.windows.net\",\n    \"port\": 5432,\n    \"database\": \"korenet\",\n    \"user\": \"${SQL_USER}\",\n    \"ssl\": true\n  },\n  \"redis\": {\n    \"host\": \"korenet-redis.redis.cache.windows.net\",\n    \"port\": 6380,\n    \"ssl\": true\n  },\n  \"servicebus\": {\n    \"namespace\": \"korenet-servicebus.servicebus.windows.net\"\n  }\n}\n"
   kind: ConfigMap
   metadata:
     annotations:
@@ -3915,7 +3915,7 @@ items:
     azure-vault-uri: https://koreconfigsa.vault.azure.net
     blockchain-anchoring-enabled: 'true'
     blockchain-network: EthereumMainnet
-    database-host: sql-korenet-staging.database.windows.net
+    database-host: sql-korenet-staging-eus2.database.windows.net
     database-name: korenet
     database-port: '1433'
     hooks-domain: hooks.korenet.cloud
@@ -4078,7 +4078,7 @@ items:
     LIQUID_FIELD_ENABLED: 'true'
     OMNIVIEW_ENABLED: 'true'
     OMNIVIEW_URL: http://omniview.korenet.svc:8080
-    SQL_SERVER: sql-korenet-staging.database.windows.net
+    SQL_SERVER: sql-korenet-staging-eus2.database.windows.net
     RAIL_SYMMETRY_ENABLED: 'true'
     REDIS_HOST: korenet-redis.redis.cache.windows.net
     REGULATOR_MULTIFRAME_ENABLED: 'true'
@@ -4775,7 +4775,7 @@ items:
 - apiVersion: v1
   data:
     SQL_DATABASE: KoreNetStaging
-    SQL_SERVER: sql-korenet-staging.database.windows.net
+    SQL_SERVER: sql-korenet-staging-eus2.database.windows.net
     SQL_PORT: '1433'
     SQL_ENCRYPT: require
     REDIS_HOST: korenet-redis.redis.cache.windows.net
