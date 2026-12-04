@@ -2,7 +2,7 @@
 
 Hydration, merge, synchronisation and conflict handling
 
-**Generated:** 2026-12-03T11:02:17Z  
+**Generated:** 2026-12-04T22:08:52Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 

@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-12-03T11:02:17Z  
+**Generated:** 2026-12-04T22:08:52Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -19,15 +19,15 @@ behind that single number is:
 | Tier | Families | Comment |
 |---|---|---|
 | 0 TIER 0 DISCOVERY | 18 | includes all 17 families with no owning component |
-| 1 TIER 1 FOUNDATION | 8 |  |
-| 2 TIER 2 CORE | 23 |  |
-| 3 TIER 3 INTEGRATED | 51 |  |
+| 1 TIER 1 FOUNDATION | 2 |  |
+| 2 TIER 2 CORE | 24 |  |
+| 3 TIER 3 INTEGRATED | 56 |  |
 
 So the honest reading is not "the system is at DISCOVERY". It is: **a real, substantially built
 platform contains 18 families that have not cleared FOUNDATION, and the
 system can only be as strong as those.**
 
-**OMEGA FINAL is not achievable today.** 18 P0 and 14 P1 gaps are open.
+**OMEGA FINAL is not achievable today.** 16 P0 and 14 P1 gaps are open.
 By the stated acceptance criteria a single unresolved P0 is disqualifying.
 
 The most important finding is not any individual defect. It is that **the estate's reporting
@@ -55,7 +55,7 @@ This is a large, real system. It is not a shell.
 - **Several severe defects have already been closed**, and this assessment verified the closures
   rather than assuming them — for example the Genesis S13/S14/S15 executors now inject
   `IGenesisLedgerEvidence` and emit honest markers such as `not_applicable_one_directional_mirror`
-  instead of hardcoded `true` (verified 2026-12-03).
+  instead of hardcoded `true` (verified 2026-12-04).
 
 ## Structural measurements
 
@@ -70,8 +70,8 @@ This is a large, real system. It is not a shell.
 | Packaging (chart / manifest directories) | 12 |
 | Build manifest but no source (UNKNOWN) | 6 |
 | Families with no owning component | 15 of 100 |
-| Open gaps | 42 (P0 18, P1 14, P2 8, P3 1, P4 1) |
-| Closed gaps retained for audit | 11 |
+| Open gaps | 40 (P0 16, P1 14, P2 8, P3 1, P4 1) |
+| Closed gaps retained for audit | 13 |
 
 No family is absent. The ['F16', 'F17', 'F22', 'F29', 'F30', 'F40', 'F43', 'F45', 'F49', 'F53', 'F54', 'F68', 'F73', 'F75', 'F97'] families with no owning component all have
 source-code references — UETR alone appears in 4,047 source files. They are **un-owned, not
@@ -91,7 +91,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F07 KOREORACLE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 1 | 0 | YES | - | G-P2-009 | STRUCTURAL WORK ONLY |
 | F08 KOREPULSE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F09 KOREVALUES | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F10 KOREPAY | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F10 KOREPAY | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F11 KOREAUTH | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 1 | 0 | 0 | YES | G-P0-012 | G-P0-001 | BLOCKED |
 | F12 KOREGOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 1 | 1 | 0 | YES | - | G-P0-021 | BLOCKED |
 | F13 KORECOMPLIANCE | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 0 | 0 | 0 | YES | - | G-P0-017 | BLOCKED |
@@ -101,8 +101,8 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F17 KOREDEPOSITORY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
 | F18 KOREORCHESTRATOR | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 1 | 0 | YES | - | G-P2-004 | STRUCTURAL WORK ONLY |
 | F19 KOREAI | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
-| F20 SENTINEL | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 1 | 0 | 0 | PARTIAL (waves 1-5) | - | G-P0-020 | BLOCKED |
-| F21 KRPT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-020 | BLOCKED |
+| F20 SENTINEL | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-005 | IN PROGRESS |
+| F21 KRPT | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F22 DQS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | UNOWNED — capability embedded elsewhere |
 | F23 IFICH | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F24 AFRA | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -139,7 +139,7 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F55 LEDGER SYNCHRONIZATION | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 2 | 0 | 0 | PARTIAL (waves 2-3) | G-P0-003, G-P0-007 | G-P0-009 | BLOCKED |
 | F56 RAILSYNC | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F57 UETR | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 0 | 0 | 1 | 0 | YES | G-P0-009 | G-P2-001 | STRUCTURAL WORK ONLY |
-| F58 UV VERIFICATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-016 | BLOCKED |
+| F58 UV VERIFICATION | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F59 BANK INTEGRATION | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 4 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-001 | BLOCKED |
 | F60 PAYMENT RAILS | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 2 | 0 | 0 | 0 | PARTIAL (waves 0-3) | G-P0-003 | G-P0-004 | BLOCKED |
 | F61 ISO 20022 | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
@@ -175,11 +175,11 @@ G-P2-001 now carry a recorded ownership decision (gap_catalog.FAMILY_OWNERSHIP).
 | F91 DATA PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 5 | 2 | 2 | 0 | PARTIAL (waves 2-6) | G-P0-007, G-P0-009, G-P1-011 | G-P0-005 | BLOCKED |
 | F92 EVENT PLATFORM | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 1 | 0 | 0 | PARTIAL (waves 0-6) | G-P0-003, G-P0-009 | G-P0-004 | BLOCKED |
 | F93 WORKFLOW PLATFORM | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 1 | 0 | 0 | YES | - | G-P1-004 | IN PROGRESS |
-| F94 ADMINISTRATION | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 2 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
+| F94 ADMINISTRATION | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 1 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-014 | BLOCKED |
 | F95 REPORTING | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 1 | 1 | 0 | 0 | PARTIAL (waves 0-4) | G-P0-009 | G-P0-017 | BLOCKED |
 | F96 LEGAL / CONTRACT MANAGEMENT | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 0 | 0 | 0 | YES | - | G-P0-017 | BLOCKED |
 | F97 LICENSING / AUTHORITY REGISTRY | 0 DISCOVERY | 14 OMEGA FINAL | 14 | 1 | 0 | 1 | 0 | PARTIAL (waves 0-3) | G-P0-009 | G-P0-018 | UNOWNED — capability embedded elsewhere |
-| F98 RISK MANAGEMENT | 1 FOUNDATION | 14 OMEGA FINAL | 13 | 1 | 0 | 0 | 0 | YES | - | G-P0-020 | BLOCKED |
+| F98 RISK MANAGEMENT | 3 INTEGRATED | 14 OMEGA FINAL | 11 | 0 | 0 | 0 | 0 | YES | - | - | STRUCTURAL WORK ONLY |
 | F99 AML / CFT / SANCTIONS | 2 CORE | 14 OMEGA FINAL | 12 | 1 | 0 | 0 | 0 | YES | - | G-P0-018 | BLOCKED |
 | F100 PROGRAMME GOVERNANCE | 2 CORE | 14 OMEGA FINAL | 12 | 2 | 4 | 1 | 1 | PARTIAL (waves 1-6) | G-P0-003, G-P0-017, G-P0-021 | G-P0-013 | BLOCKED |
 
@@ -203,9 +203,8 @@ Low-complexity items that measurably move the assessment.
 1. **G-P0-010** (P0, EXTERNAL) — Bank rail credentials are placeholders — only Standard Bank H2H is provisioned
 2. **G-P0-013** (P0, OPERATOR) — Leaked ops token still live under three unrotated key names
 3. **G-P0-018** (P0, HUMAN) — Self-generated authority artifacts assert third-party issuance
-4. **G-P0-020** (P0, ENGINEERING) — KRPT trigger registry is empty in production — the repository config is correct, the live deployment drifted
-5. **G-P2-002** (P2, ENGINEERING) — Six components carry a build manifest with no source (was 52; the rest was packaging)
-6. **G-P4-001** (P4, OPERATOR) — Fabric capacity billed hourly should be paused between uses
+4. **G-P2-002** (P2, ENGINEERING) — Six components carry a build manifest with no source (was 52; the rest was packaging)
+5. **G-P4-001** (P4, OPERATOR) — Fabric capacity billed hourly should be paused between uses
 
 ## TOP 10 ARCHITECTURAL RISKS
 
@@ -274,7 +273,7 @@ Low-complexity items that measurably move the assessment.
 
 ## TOP 10 ITEMS PREVENTING OMEGA FINAL
 
-1. 18 open P0 gaps. Any one is disqualifying.
+1. 16 open P0 gaps. Any one is disqualifying.
 2. No reconciliation is possible: there is no statement store — G-P0-007.
 3. No single source of truth for payment state — G-P0-009.
 4. Uncontrolled authorization surface on 79 controllers — G-P0-001.
