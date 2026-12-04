@@ -1,17 +1,22 @@
 {
   "gapId": "G-P0-016",
-  "examinedUtc": "2026-12-04T21:14:59Z",
+  "examinedUtc": "2026-12-04T21:18:16Z",
+  "correctionOf": "G-P0-016-image-provenance-20261004 (supersedes earlier same-day draft)",
   "correlationContext": "omega-gap-matrix remediation",
-  "finding": "Running image provenance RESOLVED as divergent-build, not unsourced-mystery.",
-  "liveImage": "korenetsacr.azurecr.io/superadmin-dashboard:svc-jwt-20261027 (default + korenet ns)",
-  "livePod": "korenet-superadmin-dashboard-5bfb679fd7-g76jc /app/app.py md5=8faf350f0e0e16f8b39e6a9fbf52cef0 lines=1448 version=7.7.9",
-  "repoSource": "services/superadmin-dashboard/app.py md5=10ccdeb65b82d1816894efda92c5da27 lines=1414 (unchanged across last 15 commits)",
-  "diffSummary": [
-    "pod still renders STATIC fabricated 'Live Activity Feed' (fake settlement/SWIFT/KYC/LICK/Oracle entries)",
-    "repo replaced it with truthful UNVERIFIED panel (truth_panel.process_health + honest health payload)",
-    "pod lacks 'import truth_panel'; has verbose hardcoded /health page list",
-    "both contain fabricated_write_guard.unimplemented_write on the 3 write routes \u2014 write-refusal parity confirmed"
+  "finding": "CORRECTION: live superadmin-dashboard is NOT serving the fabricated app.py. All inspected pods run `gunicorn truthful_app:app` (the Dockerfile CMD); app.py is dead code shipped in the image but never served.",
+  "evidence": [
+    "korenet/korenet-akskoreneet-superadmin-dashboard pod: /proc/1/cmdline = gunicorn truthful_app:app; truthful_app.py md5 d25e6fbe33d9865b132e08f2fe99d22f == repo HEAD; truthful_pages.py md5 7c5186d3bb1161ab861ce16e9ba6146c == repo HEAD",
+    "korenet/superadmin-dashboard pod (svc-jwt-20261027): same truthful_app md5s, same CMD",
+    "default/superadmin-dashboard pod: same truthful_app md5, same CMD; default/korenet-superadmin-dashboard (3 pods) run svc-jwt-20261027",
+    "Live edge: GET /health -> truthful observability payload (serviceName superadmin-dashboard--superadmin-korenet-cloud, v77.7.38, uptime ~28.7h matching akskoreneet pod); POST /api/v1/payments/initiate -> 401 anonymous",
+    "truthful_pages.py serves only provenance-bound PAGE_SOURCES and returns 410 LOCAL_EXECUTION_SURFACE_REMOVED for REMOVED_WRITE_PATHS; fabricated_write_guard parity present in app.py (dead) and truthful path refuses writes"
   ],
-  "conclusion": "Live dashboard displays fabricated activity feed; repo source is truthful. Gap stays PARTIAL until a gated deploy replaces svc-jwt-20261027 with a repo-built image. Deploy is a production rollout \u2014 requires governed path (runbook/PNR), not executed here.",
-  "recommendedAction": "Build superadmin-dashboard image from repo HEAD (includes shared/fabricated_write_guard.py via Dockerfile COPY shared/), deploy via governed rollout, re-verify /api/v1/payments|cards|crypto refuse + activity feed shows UNVERIFIED."
+  "residuals": [
+    "app.py containing the fabricated static 'Live Activity Feed' is still COPY'd into the image (dead code, not served) \u2014 remove or replace with stub raising on import",
+    "Duplicate ingress: korenet ns has BOTH korenet-akskoreneet-superadmin-dashboard and superadmin-dashboard ingresses claiming host superadmin.korenet.cloud -> routing ambiguity (uptime indicates akskoreneet backend currently serves)",
+    "Helm release 'superadmin-dashboard' in korenet ns is status=failed (rev 5, 2026-10-20); live deployments run tag svc-jwt-20261027 while chart values pin 77.7.7-lick \u2014 deploy provenance is outside helm",
+    "default-ns deployments also run the same image; no ingress found exposing them (internal only)"
+  ],
+  "conclusion": "Fabrication surface on the live edge is already closed: served app is truthful_app (provenance-bound pages + 410 on removed write paths + auth gate). G-P0-016 claim 'live edge honest' is CONFIRMED as of 2026-12-04T21:18Z. Remaining work is hygiene/drift (dead app.py in image, duplicate ingress, failed helm release, tag drift) \u2014 recommend downgrade to P1 hygiene or close with residual note.",
+  "recommendedAction": "Owner decision: (a) rebuild image without app.py / with import-time guard, (b) resolve duplicate ingress + failed helm release via governed rollout, (c) mark G-P0-016 CLOSED citing this evidence."
 }
