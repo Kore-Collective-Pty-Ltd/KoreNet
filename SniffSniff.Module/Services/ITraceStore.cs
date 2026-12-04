@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace SniffSniff.Module.Services;
 
@@ -45,7 +46,14 @@ public record TraceRecord(string TraceId, string ServiceName, string OperationNa
 public record SpanRecord(string SpanId, string TraceId, string? ParentSpanId, string OperationName, string Status, DateTime StartTime, DateTime? EndTime);
 public record SpanEvent(string EventId, string EventName, Dictionary<string, string>? Attributes, DateTime Timestamp);
 public record RouteTrace(string RouteId, string RouteName, string SourceService, string DestinationService, string Status, DateTime CreatedAt, List<string> Hops);
-public record AlertRecord(string AlertId, string AlertName, string Severity, string Message, string Status, DateTime CreatedAt, Dictionary<string, string>? Context = null);
+public record AlertRecord(
+    string AlertId,
+    string AlertName,
+    string Severity,
+    string Message,
+    string Status,
+    DateTime CreatedAt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, string>? Context = null);
 
 public record TraceReceipt(long Sequence, string PreviousHash, string RecordHash, DateTime RecordedAt);
 public record TraceChainAnchor(long Sequence, string RecordHash);
