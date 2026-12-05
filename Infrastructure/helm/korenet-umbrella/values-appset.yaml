@@ -3337,7 +3337,7 @@ universal-settlement:
     valueFrom: *id004
   image:
     digest: ''
-    tag: "20261201-282d5a977e"
+    tag: "20261205-433137a66b"
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
