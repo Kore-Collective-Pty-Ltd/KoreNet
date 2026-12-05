@@ -2,7 +2,7 @@
 
 715 deployable applications, grouped by primary family
 
-**Generated:** 2026-12-04T23:27:47Z  
+**Generated:** 2026-12-05T09:29:20Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -157,7 +157,7 @@ stub-image incidents recorded in this repository.
 | korenet-umbrella | `charts/korenet-umbrella` | none | 0 | - | - | Y | Y | Y | - | PACKAGING |
 | KoreNet.AccountsOrchestrator.Module | `KoreNet.AccountsOrchestrator.Module` | csharp | 56 | Y | Y | - | - | Y | - | COMPLETE |
 | KoreNet.Activation | `src/KoreNet.Activation` | csharp | 10 | - | Y | - | Y | Y | - | PARTIAL |
-| KoreNet.API | `KoreNet.API` | csharp | 1408 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| KoreNet.API | `KoreNet.API` | csharp | 1410 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | KoreNet.API.BounceHarness | `KoreNet.API.BounceHarness` | csharp | 2 | Y | Y | - | - | - | - | PARTIAL |
 | KoreNet.Api.Client | `src/KoreNet.Api.Client` | csharp | 19 | - | Y | Y | Y | Y | - | PARTIAL |
 | KoreNet.API.HealthProbe | `KoreNet.API.HealthProbe` | csharp | 2 | Y | Y | - | - | - | - | PARTIAL |
@@ -202,9 +202,9 @@ stub-image incidents recorded in this repository.
 | manifests | `manifests` | sql | 2 | Y | - | Y | Y | Y | - | COMPLETE |
 | mcp-entra-edge | `services/mcp-entra-edge` | python | 2 | - | Y | - | - | Y | - | PARTIAL |
 | migration-runner | `charts/migration-runner` | python | 1 | Y | Y | Y | Y | Y | - | COMPLETE |
-| migrations-sql | `migrations-sql` | sql | 29 | Y | Y | - | - | - | - | PARTIAL |
+| migrations-sql | `migrations-sql` | sql | 30 | Y | Y | - | - | - | - | PARTIAL |
 | MLG.AnomalyHunt.Module | `MLG.AnomalyHunt.Module` | csharp | 24 | Y | Y | - | - | - | Y | PARTIAL |
-| modules | `src/modules` | csharp | 484 | Y | Y | Y | Y | Y | - | COMPLETE |
+| modules | `src/modules` | csharp | 487 | Y | Y | Y | Y | Y | - | COMPLETE |
 | MSTeamsNotification.Module | `MSTeamsNotification.Module` | csharp | 35 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | NCD_Issuance_Orchestrator_Pack | `NCD_Issuance_Orchestrator_Pack` | python | 7 | Y | - | - | Y | - | Y | PARTIAL |
 | NetworkTokenService.Module | `NetworkTokenService.Module` | csharp | 3 | Y | Y | - | - | - | - | PARTIAL |
@@ -235,16 +235,16 @@ stub-image incidents recorded in this repository.
 | sars-efiling | `services/sars-efiling` | python | 9 | Y | Y | Y | - | - | - | PARTIAL |
 | sb-edge | `services/sb-edge` | python | 1 | - | Y | - | - | - | - | PARTIAL |
 | sb-event-archiver | `services/sb-event-archiver` | python | 3 | Y | Y | - | - | - | Y | PARTIAL |
-| Scripts | `Scripts` | python | 1216 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| Scripts | `Scripts` | python | 1228 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | search-events | `services/search-events` | python | 8 | Y | Y | - | Y | Y | Y | COMPLETE |
-| services | `services` | python | 2375 | Y | Y | Y | Y | Y | Y | DUPLICATE |
+| services | `services` | python | 2378 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | services | `src/services` | typescript | 7 | - | Y | Y | Y | Y | - | DUPLICATE |
 | shadow-balancing | `charts/shadow-balancing` | python | 1 | Y | Y | Y | Y | - | - | PARTIAL |
 | shared | `services/shared` | python | 117 | Y | - | Y | Y | Y | - | COMPLETE |
 | site | `site` | python | 1 | - | Y | Y | Y | Y | - | PARTIAL |
 | skr-issuance | `charts/skr-issuance` | python | 1 | Y | Y | Y | Y | - | - | PARTIAL |
 | spot-commodity-exchange | `charts/spot-commodity-exchange` | python | 1 | Y | Y | Y | Y | Y | - | COMPLETE |
-| src | `src` | csharp | 1161 | Y | Y | - | Y | - | Y | PARTIAL |
+| src | `src` | csharp | 1164 | Y | Y | - | Y | - | Y | PARTIAL |
 | stablecoin-module | `charts/stablecoin-module` | python | 1 | Y | Y | - | - | - | - | PARTIAL |
 | Stablecoin.Module | `Stablecoin.Module` | csharp | 9 | Y | Y | Y | Y | Y | - | COMPLETE |
 | stripe-webhook-injector | `services/stripe-webhook-injector` | python | 1 | Y | Y | Y | Y | Y | - | COMPLETE |
@@ -676,7 +676,7 @@ stub-image incidents recorded in this repository.
 | Component | Path | Lang | Src | Tests | Docker | Helm | K8s | CI | README | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
 | bank-acceptance-factory | `bank-acceptance-factory` | javascript | 2 | - | Y | - | Y | - | Y | PARTIAL |
-| bank-agent-node | `services/bank-agent-node` | python | 11 | Y | Y | - | Y | - | - | PARTIAL |
+| bank-agent-node | `services/bank-agent-node` | python | 12 | Y | Y | - | Y | - | - | PARTIAL |
 | bank-core-gateway | `services/bank-core-gateway` | python | 1 | - | Y | - | - | - | - | PARTIAL |
 | bank-dashboard | `services/bank-dashboard` | python | 10 | Y | Y | Y | Y | Y | - | COMPLETE |
 | bank-korenet-deployment | `bank-korenet-deployment` | python | 1 | Y | Y | - | Y | - | Y | PARTIAL |
@@ -756,7 +756,7 @@ stub-image incidents recorded in this repository.
 | Settlement.StateMachine | `src/Settlement.StateMachine` | csharp | 6 | - | Y | - | - | - | - | PARTIAL |
 | settlements-dashboard | `services/settlements-dashboard` | python | 8 | Y | Y | Y | Y | Y | - | COMPLETE |
 | SovereignEscrow.Module | `SovereignEscrow.Module` | csharp | 7 | Y | Y | - | - | - | - | PARTIAL |
-| unified_settlement | `unified_settlement` | python | 16 | Y | - | - | Y | - | Y | PARTIAL |
+| unified_settlement | `unified_settlement` | python | 17 | Y | - | - | Y | - | Y | PARTIAL |
 
 ### F65 — RECONCILIATION (5 applications)
 
@@ -1034,8 +1034,8 @@ stub-image incidents recorded in this repository.
 | mcp-workiq-sharepoint-server | `Tools/mcp-workiq-sharepoint-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mcp-workiq-teams-server | `Tools/mcp-workiq-teams-server` | typescript | 3 | - | Y | - | - | Y | - | PARTIAL |
 | mssql-migration | `Tools/mssql-migration` | typescript | 15 | Y | Y | - | - | Y | Y | COMPLETE |
-| runbook-executor | `Tools/runbook-executor` | typescript | 507 | Y | Y | Y | Y | Y | Y | COMPLETE |
-| Tools | `Tools` | typescript | 1062 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| runbook-executor | `Tools/runbook-executor` | typescript | 503 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| Tools | `Tools` | typescript | 1058 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | whitepapers-site | `Tools/whitepapers-site` | python | 1 | - | Y | Y | - | - | - | PARTIAL |
 
 ### F90 — API / SDK (12 applications)
@@ -1121,7 +1121,7 @@ stub-image incidents recorded in this repository.
 | overdraft-dashboard | `services/overdraft-dashboard` | python | 9 | Y | Y | - | Y | Y | - | COMPLETE |
 | portals | `portals` | typescript | 14 | Y | Y | Y | Y | Y | - | COMPLETE |
 | quest-dashboard | `services/quest-dashboard` | python | 7 | - | - | Y | - | - | - | PARTIAL |
-| signing-portal | `services/signing-portal` | python | 5 | Y | - | - | Y | - | - | PARTIAL |
+| signing-portal | `services/signing-portal` | python | 7 | Y | Y | - | Y | - | - | PARTIAL |
 | superadmin-dashboard | `services/superadmin-dashboard` | python | 13 | Y | Y | Y | Y | Y | - | COMPLETE |
 | user-portal | `user-portal` | javascript | 11 | Y | Y | - | - | - | Y | PARTIAL |
 | wise-portal | `services/wise-portal` | python | 12 | Y | Y | Y | Y | Y | - | COMPLETE |
