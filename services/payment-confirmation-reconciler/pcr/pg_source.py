@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from typing import Any, Dict, List, Optional
 
 from .config import Settings
@@ -101,13 +102,32 @@ ORDER BY created_at
 """
 
 
+def _connect_pyodbc(conn_string: str, timeout_ms: int):
+    """Open a pyodbc connection with bounded retries for transient AAD/SQL login timeouts."""
+    import pyodbc
+
+    timeout_s = max(1, (timeout_ms + 999) // 1000)
+    transient_prefixes = ("HYT00", "HYT01", "08S01")
+    attempts = 3
+    for attempt in range(attempts):
+        try:
+            return pyodbc.connect(
+                conn_string,
+                autocommit=False,
+                timeout=timeout_s,
+            )
+        except pyodbc.OperationalError as exc:
+            sqlstate = str(getattr(exc, "args", [""])[0] or "")
+            if attempt == attempts - 1 or not sqlstate.startswith(transient_prefixes):
+                raise
+            time.sleep(0.2 * (attempt + 1))
+
+
 def _pg_query_sync(
     conn_string: str, sql: str, params: Dict[str, Any], timeout_ms: int
 ) -> List[Dict[str, Any]]:
     """Execute only one of the static SELECT contracts; always rollback and close."""
     import json
-
-    import pyodbc
 
     if sql == _PENDING_SQL:
         values = (params["limit"], params["window_minutes"])
@@ -118,11 +138,7 @@ def _pg_query_sync(
         values = (bics, bics, params["limit"])
     else:
         raise ValueError("Only registered read-only source queries are permitted")
-    conn = pyodbc.connect(
-        _normalize_conn(conn_string),
-        autocommit=False,
-        timeout=max(1, (timeout_ms + 999) // 1000),
-    )
+    conn = _connect_pyodbc(_normalize_conn(conn_string), timeout_ms)
     try:
         conn.timeout = max(1, (timeout_ms + 999) // 1000)
         cur = conn.cursor()
