@@ -471,3 +471,14 @@ _all_secrets.json
 # context. Re-include the directory so the image builds reproducibly.
 !deploy/globalpipelines/
 !deploy/globalpipelines/**
+
+# --- type-stub bulk exclusion (2026-12-05) ---
+# .stubs/ is 31k+ pyspark .pyi type-stub files: dev-time typechecking input,
+# never COPYed by any Dockerfile in the estate, and the dominant contributor
+# to pathological build-context transfer times in root-context docker builds.
+.stubs
+.stubs/
+**/.stubs
+**/.stubs/
+AFRA_GLOBAL
+AFRA_GLOBAL/
