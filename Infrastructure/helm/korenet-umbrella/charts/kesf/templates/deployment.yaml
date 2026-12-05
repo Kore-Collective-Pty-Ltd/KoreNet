@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "kesf.selectorLabels" . | nindent 6 }}
