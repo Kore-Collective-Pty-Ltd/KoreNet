@@ -105,9 +105,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # The full monorepo checkout is ~9.5 GB; on a 14 GB runner it leaves
+          # no room for base images and image layers - the docker job died
+          # mid-build on every push with the runner killed before it could
+          # even upload logs. This job only needs the project closure.
           sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
+            /JPM.Module/
+            /Common.Fabric/
+            /Fabric.Data/
+            /KoreNet.Common/
+            /KoreNet.Sentinel.Contracts/
+            /RailSync.Contracts/
+            /Directory.Build.props
+            /Directory.Packages.props
+            /NuGet.config
+            /global.json
           sparse-checkout-cone-mode: false
 
       - name: Set up Docker Buildx
