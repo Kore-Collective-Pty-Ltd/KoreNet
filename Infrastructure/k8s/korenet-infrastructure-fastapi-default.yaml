@@ -722,6 +722,12 @@ spec:
           name: fleet-manifests-work
         - mountPath: /app/infra/agent-registry
           name: korenet-agent-registry
+        # BRIDGE (2026-12-05 read_failed remediation): fixed omegafinal read
+        # router mounted over the image copy. REMOVE after an image rebuild
+        # ships commit d8fcee7e6b - the mount shadows future image versions.
+        - mountPath: /app/korenet_infrastructure/api/omegafinal_read_router.py
+          name: omegafinal-router-fix
+          subPath: omegafinal_read_router.py
         resources:
           limits:
             cpu: '1'
@@ -769,6 +775,10 @@ spec:
           runAsNonRoot: true
           runAsUser: 1001
       volumes:
+      - configMap:
+          defaultMode: 420
+          name: omegafinal-read-router-fix
+        name: omegafinal-router-fix
       - emptyDir: {}
         name: fleet-manifests-work
       - configMap:
