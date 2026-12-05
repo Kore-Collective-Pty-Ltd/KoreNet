@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-12-04T23:27:47Z  
+**Generated:** 2026-12-05T09:29:20Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -55,7 +55,7 @@ This is a large, real system. It is not a shell.
 - **Several severe defects have already been closed**, and this assessment verified the closures
   rather than assuming them — for example the Genesis S13/S14/S15 executors now inject
   `IGenesisLedgerEvidence` and emit honest markers such as `not_applicable_one_directional_mirror`
-  instead of hardcoded `true` (verified 2026-12-04).
+  instead of hardcoded `true` (verified 2026-12-05).
 
 ## Structural measurements
 
