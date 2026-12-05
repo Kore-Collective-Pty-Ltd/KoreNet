@@ -137,11 +137,6 @@ EF_PROJECTS = [
         "context": "EscrowDbContext",
     },
     {
-        "id": "efcore-fabricdbcontext",
-        "rel_path": "Fabric.Data/Fabric.Data.csproj",
-        "context": "FabricDbContext",
-    },
-    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
@@ -160,11 +155,6 @@ EF_PROJECTS = [
         "id": "efcore-reconciledbcontext",
         "rel_path": "KoreReconcile.Data/KoreReconcile.Data.csproj",
         "context": "ReconcileDbContext",
-    },
-    {
-        "id": "efcore-paymentfinalitydbcontext",
-        "rel_path": "PaymentFinality.Module/PaymentFinality.Module.csproj",
-        "context": "PaymentFinalityDbContext",
     },
     {
         "id": "efcore-sentineldbcontext-core",
@@ -294,6 +284,24 @@ EF_PROJECTS_EXEMPT = {
     # over the synonyms or seed ownership history for them. Keep the legacy
     # migration inventory visible here but outside bulk-runner management.
     "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure",
+    # FabricDbContext is intentionally outside the bulk runner as of the
+    # 2026-12-05 completion program. This is not a drift mask: production
+    # inspection documented substantial unresolved schema/history divergence
+    # (67 missing tables, 146 mostly absent rename targets, uniqueidentifier vs
+    # nvarchar type drift, and repo-absent SnapshotResyncSqlServer history rows).
+    # Applying or auto-scaffolding here could therefore write a large, incorrect
+    # production schema. Fabric requires a separately reviewed reconciliation
+    # program; see docs/architecture/fabric-dbcontext-drift-remediation.md.
+    # Keeping it registered here preserves coverage visibility while preventing
+    # the healthy fleet from being blocked by that independent program.
+    "Fabric.Data",
+    # PaymentFinalityDbContext is only a backward-compatibility shim over
+    # FabricDbContext: PaymentFinality.Module/DependencyInjection.cs states that
+    # the persistence model was folded into the shared fabric/finality store.
+    # It has no independent schema authority or design-time factory. Keep its
+    # legacy migration inventory visible here under the same Fabric remediation
+    # program rather than double-migrating Fabric-owned finality tables.
+    "PaymentFinality.Module",
     # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
     # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
     # bootstrapper already performs the same out-of-band drift reconciliation

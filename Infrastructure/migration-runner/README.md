@@ -75,6 +75,30 @@ RABBITMQ_PASSWORD: "..." (optional)
 TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional)
 ```
 
+## Image build context contract
+
+The image build must use the **complete repository checkout** as the Docker
+context. Do not use a hand-curated or filtered project closure: the runner
+executes `dotnet ef database update` across many module projects, and those
+projects carry transitive project references plus `Content`/`None` copy items
+outside their immediate directories. A filtered closure that omits any of
+those files fails only at runtime with generic `dotnet ef` output such as
+`Build failed`.
+
+Use ACR's remote-source build path (or an equivalently complete pushed source
+context), with the Dockerfile path
+`Infrastructure/migration-runner/Dockerfile`. The Dockerfile intentionally
+contains `COPY . /app/korenet`; supplying anything less than the full repo root
+breaks that contract.
+
+A post-build smoke check must verify at minimum that these previously exposed
+failure cases can run `dotnet build` inside the image:
+
+- `BlockchainMonitor.Module/BlockchainMonitor.Module.csproj`
+- `Escrow.Module/Escrow.Module.csproj`
+- `src/KoreNet.Data/KoreNet.Data.csproj`
+- `src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/KoreNet.Payments.SA.Infrastructure.csproj`
+
 ## Deployment
 
 ### Manual Deployment
@@ -135,9 +159,13 @@ Supported script types:
 
 ## EF Core Orchestration
 
-Before SQL/Python scripts run, the runner can orchestrate EF Core for `Fabric.Data`:
-- `dotnet ef migrations add <EF_MIGRATION_NAME>` (only when `EF_MIGRATION_NAME` is non-empty)
-- `dotnet ef database update`
+Before SQL/Python scripts run, the runner orchestrates `dotnet ef database update`
+for each project in `EF_PROJECTS`. `FabricDbContext` and the legacy `PaymentFinalityDbContext` shim are deliberately
+registered in `EF_PROJECTS_EXEMPT`: Fabric production schema/history drift is
+substantial and unresolved, and PaymentFinality persistence is folded into the
+shared fabric/finality store rather than independently owned. See
+`docs/architecture/fabric-dbcontext-drift-remediation.md`. These exemptions are
+explicit containment, not drift remediation.
 
 This behavior is enabled by default via `ENABLE_EF_MIGRATIONS=true`.
 
