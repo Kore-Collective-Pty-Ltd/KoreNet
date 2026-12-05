@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels: {{ include "topology.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -61,21 +62,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             - name: ConnectionStrings__ServiceBus
               valueFrom:
                 secretKeyRef:
@@ -90,22 +76,22 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: DB_CONNECTION_STRING
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: fabric-pg-connection-string
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: fabric-pg-connection-string
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: DB_CONNECTION_STRING
             - name: KORE_DB_PROVIDER
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
@@ -114,7 +100,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: fabric-pg-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
