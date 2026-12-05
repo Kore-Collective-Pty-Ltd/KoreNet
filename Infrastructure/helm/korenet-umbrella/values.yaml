@@ -2972,7 +2972,7 @@ morrison:
 # Jobs
 migration-runner:
   enabled: true
-  replicaCount: 0
+  replicaCount: 1
   autoscaling:
     enabled: false
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
