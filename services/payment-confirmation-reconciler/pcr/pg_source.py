@@ -16,7 +16,10 @@ is a routing hint, not authorization; SQL Server grants enforce the read boundar
 from __future__ import annotations
 
 import logging
+import os
 import re
+import struct
+import threading
 import time
 from typing import Any, Dict, List, Optional
 
@@ -102,6 +105,77 @@ ORDER BY created_at
 """
 
 
+_SQL_TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+_TOKEN_PROVIDER = None
+
+
+class _SqlTokenProvider:
+    """Cache Entra SQL access tokens in-process instead of re-authenticating per query."""
+
+    def __init__(self) -> None:
+        self._credential = None
+        self._token_struct = b""
+        self._expires_on = 0.0
+        self._lock = threading.Lock()
+
+    def token_struct(self) -> bytes:
+        now = time.time()
+        with self._lock:
+            if self._token_struct and now < self._expires_on - 300:
+                return self._token_struct
+            if self._credential is None:
+                from azure.identity import DefaultAzureCredential
+
+                kwargs = (
+                    {"exclude_environment_credential": True}
+                    if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+                    else {}
+                )
+                self._credential = DefaultAzureCredential(**kwargs)
+            token = self._credential.get_token(_SQL_TOKEN_SCOPE)
+            raw = token.token.encode("utf-16-le")
+            self._token_struct = struct.pack(f"<I{len(raw)}s", len(raw), raw)
+            self._expires_on = float(token.expires_on)
+            return self._token_struct
+
+
+def _token_provider() -> _SqlTokenProvider:
+    global _TOKEN_PROVIDER
+    if _TOKEN_PROVIDER is None:
+        _TOKEN_PROVIDER = _SqlTokenProvider()
+    return _TOKEN_PROVIDER
+
+
+def _connection_parts(conn_string: str) -> Dict[str, str]:
+    parts: Dict[str, str] = {}
+    for item in conn_string.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        parts[key.strip().lower()] = value.strip()
+    return parts
+
+
+def _uses_entra_token(conn_string: str) -> bool:
+    parts = _connection_parts(conn_string)
+    auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
+    trusted = parts.get("trusted_connection", "").strip().lower()
+    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
+        return False
+    return bool(auth) or not parts.get("uid")
+
+
+def _without_driver_auth(conn_string: str) -> str:
+    excluded = {"authentication", "uid", "user id", "pwd", "password"}
+    return ";".join(
+        item
+        for item in conn_string.split(";")
+        if item.strip()
+        and item.split("=", 1)[0].strip().lower() not in excluded
+    )
+
+
 def _connect_pyodbc(conn_string: str, timeout_ms: int):
     """Open a pyodbc connection with bounded retries for transient AAD/SQL login timeouts."""
     import pyodbc
@@ -109,12 +183,23 @@ def _connect_pyodbc(conn_string: str, timeout_ms: int):
     timeout_s = max(1, (timeout_ms + 999) // 1000)
     transient_prefixes = ("HYT00", "HYT01", "08S01")
     attempts = 3
+    entra_token = _uses_entra_token(conn_string)
+    effective_conn_string = (
+        _without_driver_auth(conn_string) if entra_token else conn_string
+    )
     for attempt in range(attempts):
         try:
+            attrs_before = (
+                {_SQL_COPT_SS_ACCESS_TOKEN: _token_provider().token_struct()}
+                if entra_token
+                else None
+            )
+            connect_kwargs = {"autocommit": False, "timeout": timeout_s}
+            if attrs_before is not None:
+                connect_kwargs["attrs_before"] = attrs_before
             return pyodbc.connect(
-                conn_string,
-                autocommit=False,
-                timeout=timeout_s,
+                effective_conn_string,
+                **connect_kwargs,
             )
         except pyodbc.OperationalError as exc:
             sqlstate = str(getattr(exc, "args", [""])[0] or "")
