@@ -109,6 +109,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: ksscp-functions-data
 spec:
+  storageClassName: default
   accessModes: [ "ReadWriteOnce" ]
   storageClassName: {{ .Values.storage.storageClassName | default "default" }}
   resources:

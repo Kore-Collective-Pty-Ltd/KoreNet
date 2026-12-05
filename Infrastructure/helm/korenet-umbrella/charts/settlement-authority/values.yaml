@@ -202,9 +202,9 @@ env:
   - name: OMEGA_ULTRA_SOVEREIGN_ENABLED
     value: 'true'
   - name: JWT__Issuer
-    value: korenet.cloud
+    value: https://auth.korenet.cloud
   - name: JWT__Audience
-    value: settlement.korenet.cloud
+    value: korenet-fleet
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS
