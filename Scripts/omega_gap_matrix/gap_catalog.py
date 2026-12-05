@@ -1196,6 +1196,17 @@ GAPS: list[dict] = [
         "evidence": [
             "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
             "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05",
+            "2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, "
+            "nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 "
+            "ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — "
+            "verified identical routing config before/after) and surgically removed 8 shadowed rules "
+            "from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, "
+            "korenet-akskoreneet-accounts-orchestrator). Final state: 0 contested claims; 2 remaining "
+            "collisions are SAME_BACKEND duplicates. Backups: "
+            "docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + "
+            "G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.",
+            "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into "
+            "cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.",
         ],
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
                   "return false greens.",
