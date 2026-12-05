@@ -423,7 +423,7 @@ class AdvancedCrossModuleOrchestrator:
                 "phase": "infrastructure_validation",
                 "status": "completed",
                 "checks": [
-                    "PostgreSQL connectivity",
+                    "Azure SQL connectivity",
                     "RabbitMQ availability",
                     "Redis cluster health",
                     "Fabric.Data gRPC endpoint",

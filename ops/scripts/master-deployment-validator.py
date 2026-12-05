@@ -112,7 +112,6 @@ class MasterDeploymentValidator:
     def _check_infrastructure(self) -> Tuple[bool, str, Dict]:
         """Check infrastructure services"""
         required_services = [
-            "korenet-postgresql",
             "korenet-rabbitmq",
             "korenet-redis-master",
         ]

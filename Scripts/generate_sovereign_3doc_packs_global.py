@@ -256,7 +256,7 @@ def doc_technical(entity: dict, out_dir: str) -> str:
     for x in _bul(["Cloud-native on Azure Kubernetes Service (AKS); images from Azure Container Registry (ACR).",
                    "Microservice + Model Context Protocol (MCP) fleet for observability and diagnostics.",
                    "Event-driven backbone on Azure Service Bus with correlation-tracked events.",
-                   "PostgreSQL accessed read-only for observability via Workload Identity.",
+                   "Azure SQL accessed read-only for observability via Workload Identity.",
                    "Structured JSON logging with a correlationId on every call."]):
         st.append(x)
     st.append(Paragraph("4. Settlement &amp; payments", ST["h1"]))

@@ -152,10 +152,6 @@ rotate_database_secrets() {
   echo "    - FabricDb-ConnectionString"
   echo "    - NOSTRO-RECON-DB-PASSWORD"
   echo "    - NOSTRO-RECON-DB-URI"
-  
-  # Generate new database passwords (to be applied to databases first)
-  DB_PASSWORD=$(generate_api_key)
-  safe_rotate "postgresql-password" "$DB_PASSWORD" "PostgreSQL database password"
 }
 
 # === MESSAGING SECRETS ===

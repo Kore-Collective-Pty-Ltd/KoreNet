@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Historical Data Migration Script
-Migrates all historical payment/transaction data to Azure Service Bus and PostgreSQL
+Migrates all historical payment/transaction data to Azure Service Bus (PostgreSQL retired — Azure SQL is the persistence target)
 """
 
 import json

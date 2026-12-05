@@ -149,25 +149,20 @@ apiGateway:
         hosts:
           - api.korenet.cloud
 
-# Database Configuration
+# Database Configuration (Azure SQL / SQL Server — PostgreSQL is retired)
 database:
   enabled: true
-  type: "postgresql"
+  type: "sqlserver"
   image:
-    repository: postgres
-    tag: "18-alpine"
-    
+    repository: mcr.microsoft.com/mssql/server
+    tag: "2022-latest"
+
   primary:
     persistence:
       enabled: true
       size: 100Gi
       storageClass: "premium-ssd"
-      
-  config:
-    maxConnections: 1000
-    sharedBuffers: "256MB"
-    effectiveCacheSize: "1GB"
-    
+
   backup:
     enabled: true
     schedule: "0 2 * * *"

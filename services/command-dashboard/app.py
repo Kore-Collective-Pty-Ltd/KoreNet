@@ -1280,7 +1280,7 @@ def health_ui_page():
     <div class="quantum-card">
       <h3>SYSTEM HEALTH <span class="badge-military">ALL PASS</span></h3>
       <div class="q-metric"><span class="q-label">API Gateway</span><span class="q-val q-green">HEALTHY</span></div>
-      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">HEALTHY - 2ms</span></div>
+      <div class="q-metric"><span class="q-label">Azure SQL</span><span class="q-val q-green">HEALTHY</span></div>
       <div class="q-metric"><span class="q-label">Redis Cache</span><span class="q-val q-green">HEALTHY - 1ms</span></div>
       <div class="q-metric"><span class="q-label">RabbitMQ</span><span class="q-val q-green">HEALTHY - 3ms</span></div>
       <div class="q-metric"><span class="q-label">Blockchain Nodes</span><span class="q-val q-green">HEALTHY - 6 synced</span></div>

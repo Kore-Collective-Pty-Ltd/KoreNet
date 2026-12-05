@@ -25,7 +25,7 @@ spec:
         - |
           objectName: FabricDb-ConnectionString
           objectType: secret
-          objectAlias: POSTGRES_CONNECTION_STRING
+          objectAlias: KORENET_SQL_CONNECTION_STRING
         - |
           objectName: AZURE-CLIENT-ID
           objectType: secret
@@ -106,21 +106,21 @@ spec:
     - secretName: database-connection
       type: Opaque
       data:
-        - objectName: POSTGRES_CONNECTION_STRING
-          key: POSTGRES_CONNECTION_STRING
-        - objectName: POSTGRES_CONNECTION_STRING
-          key: PostgresConnection
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
+          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
+          key: database-connection-string
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: DATABASE_CONNECTION_STRING
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: FABRIC_DB_CONNECTION_STRING
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: ConnectionStrings__FabricDb
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: ConnectionStrings__KoreNetDb
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: ConnectionStrings__LedgerFinalityDb
-        - objectName: POSTGRES_CONNECTION_STRING
+        - objectName: KORENET_SQL_CONNECTION_STRING
           key: ConnectionStrings__SentinelDb
     - secretName: azure-client-id
       type: Opaque

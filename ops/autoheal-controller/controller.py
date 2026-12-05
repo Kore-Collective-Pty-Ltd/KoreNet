@@ -107,7 +107,7 @@ class Config:
     deny_substrings: list[str] = field(
         default_factory=lambda: [
             "payment", "settlement", "ledger", "vault", "bitcoin", "besu",
-            "postgres", "redis", "swift", "rtgs", "nostro", "clearing",
+            "redis", "swift", "rtgs", "nostro", "clearing",
             "treasury", "custody", "korenet-api", "pnr", "gbcc", "lick", "ull",
         ]
     )
@@ -126,7 +126,7 @@ class Config:
         deny = _split_csv(
             os.getenv(
                 "DENY_SUBSTRINGS",
-                "payment,settlement,ledger,vault,bitcoin,besu,postgres,redis,"
+                "payment,settlement,ledger,vault,bitcoin,besu,redis,"
                 "swift,rtgs,nostro,clearing,treasury,custody,korenet-api,pnr,"
                 "gbcc,lick,ull",
             )

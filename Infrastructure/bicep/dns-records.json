@@ -88,7 +88,6 @@
       "trace",
       "kafka",
       "redis",
-      "postgres",
       "signalr",
       "cdn",
       "static",

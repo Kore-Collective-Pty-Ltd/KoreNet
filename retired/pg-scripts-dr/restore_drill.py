@@ -17,14 +17,14 @@ What this script will NOT do, by construction:
 
 Usage (plan only — safe):
 
-    python Scripts/dr/restore_drill.py \
+    python retired/pg-scripts-dr/restore_drill.py \
         --store korenet_fabric \
         --source-dsn-env DR_SOURCE_DSN \
         --target-dsn-env DR_TARGET_DSN
 
 Usage (owner-gated, isolated target only):
 
-    python Scripts/dr/restore_drill.py ... --execute
+    python retired/pg-scripts-dr/restore_drill.py ... --execute
 
 Connection strings are read from environment variables, never from arguments, so
 they cannot land in shell history or a process listing. Passwords are never
@@ -59,7 +59,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DECLARATION_PATH = SCRIPT_DIR / "rpo_rto_declaration.json"
 
 EVENT_TYPE = "dr.restore.drill"
-SOURCE_NAME = "Scripts/dr/restore_drill.py"
+SOURCE_NAME = "retired/pg-scripts-dr/restore_drill.py"
 
 #: A drill target database name must start with this. A positive marker is far
 #: harder to satisfy by accident than a deny-list is to evade.

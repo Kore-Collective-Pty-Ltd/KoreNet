@@ -39,7 +39,7 @@ def rand(n=32):
 
 
 # --- pull the real endpoints we already provisioned ---
-pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
+sql = get_secret_value("korenet-sql-secret", "database-connection-string") or ""
 sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING") or ""
 storage = (
     get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
@@ -53,9 +53,9 @@ if ".redis.cache.windows.net" not in redis_cs:
 redis_pw = ""
 if "password=" in redis_cs:
     redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
-pg_pw = ""
-if "Password=" in pg:
-    pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
+sql_pw = ""
+if "Password=" in sql:
+    sql_pw = sql.split("Password=", 1)[1].split(";", 1)[0]
 
 lick = rand(32)
 jwt = rand(48)
@@ -63,7 +63,7 @@ jwt = rand(48)
 # --- categorised key -> value map (all 87+ referenced keys) ---
 values = {}
 
-# DB connection strings -> real staging Postgres
+# DB connection strings -> real staging Azure SQL
 db_keys = [
     "ConnectionStrings__DefaultConnection",
     "ConnectionStrings__GenesisDb",
@@ -79,10 +79,12 @@ db_keys = [
     "ledger-finality-db-connection-string",
     "SOVEREIGN_DB_CONNECTION_STRING",
     "sql-connection-string",
-    "KORENET_CRM_PG_CONNECTION_STRING",
+    "KORENET_CRM_SQL_CONNECTION_STRING",
+    "database-connection-string",
+    "KORENET_SQL_CONNECTION_STRING",
 ]
 for k in db_keys:
-    values[k] = pg
+    values[k] = sql
 
 # Service Bus -> real
 for k in [
@@ -132,7 +134,7 @@ for k in [
 values["korevault-jwt-secret"] = jwt
 values["encryption-key"] = rand(32)
 values["KORENET_SERVICE_SECRET"] = rand(32)
-values["postgres-password"] = pg_pw
+values["sql-password"] = sql_pw
 
 # Azure identity / graph (dev placeholders)
 for k in [

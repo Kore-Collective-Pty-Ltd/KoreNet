@@ -278,7 +278,6 @@ class UltraGenesisOrchestrator:
             ("redis", "redis", "https://redis.korenet.cloud", 6379),
             ("rabbitmq", "rabbitmq", "https://rabbitmq.korenet.cloud", 5672),
             ("kafka", "kafka", "https://kafka.korenet.cloud", 9092),
-            ("postgres", "postgres", "https://postgres.korenet.cloud", 5432),
         ],
         UltraModuleCategory.IDENTITY: [
             ("koreid", "koreid", "https://koreid.korenet.cloud", 5003),

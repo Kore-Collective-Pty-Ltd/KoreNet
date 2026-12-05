@@ -16,8 +16,3 @@ variable "cluster_version" {
   default     = "1.28"
 }
 
-variable "db_password" {
-  description = "Password for Benjii database"
-  type        = string
-  sensitive   = true
-}

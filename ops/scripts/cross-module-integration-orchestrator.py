@@ -52,7 +52,6 @@ class KoreNetIntegrationOrchestrator:
         logger.info("🔍 Checking infrastructure services...")
 
         services = {
-            "postgresql": {"service": "korenet-postgresql", "port": 5432},
             "rabbitmq": {"service": "korenet-rabbitmq", "port": 5672},
             "redis": {"service": "korenet-redis-master", "port": 6379},
             "fabric-data": {"service": "fabric-data", "port": 50051},

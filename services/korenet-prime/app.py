@@ -5,7 +5,7 @@ The orchestration brain of the KoreNet Sovereign Enterprise OS. It:
   * maintains a fleet agent registry,
   * plans multi-agent work (shadow-mode: it PROPOSES, it never executes),
   * owns the Unified Agent Memory Fabric (capability #2) with real Redis /
-    Postgres backends and Azure OpenAI embedding-based semantic recall,
+    SQL Server backends and Azure OpenAI embedding-based semantic recall,
   * proposes workflows/runbooks through the gated runbook-executor path
     (capability #8) — it NEVER executes, approves, or reverses a payment,
     settlement, or any state change on its own.
@@ -17,7 +17,7 @@ Doctrine (governed by AGENTS.md / copilot-instructions.md / shadow-mode-governan
   * Tier-2 (money/settlement/arming) is PROPOSE-ONLY here; execution is gated by
     `CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight in runbook-executor.
 
-Backends activate from environment (Redis/Postgres/Azure OpenAI). With none set,
+Backends activate from environment (Redis/SQL Server/Azure OpenAI). With none set,
 the service still runs on an in-memory fallback with lexical recall.
 """
 

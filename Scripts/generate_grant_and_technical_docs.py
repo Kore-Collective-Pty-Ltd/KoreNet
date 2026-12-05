@@ -327,7 +327,7 @@ def build_technical(out_dir) -> str:
         "Cloud-native on Azure Kubernetes Service (AKS), images from Azure Container Registry (ACR).",
         "Microservice and Model Context Protocol (MCP) fleet for observability, orchestration and diagnostics.",
         "Event-driven backbone on Azure Service Bus (the EventBus) with structured, correlation-tracked events.",
-        "PostgreSQL persistence accessed read-only for observability via Workload Identity.",
+        "Azure SQL persistence accessed read-only for observability via Workload Identity.",
         "Structured JSON logging with a correlationId on every call for end-to-end traceability.",
     ]):
         st.append(b)

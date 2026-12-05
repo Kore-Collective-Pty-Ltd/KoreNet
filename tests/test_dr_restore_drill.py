@@ -1,4 +1,4 @@
-"""Offline tests for the DR restore drill (Scripts/dr/restore_drill.py).
+"""Offline tests for the DR restore drill (retired/pg-scripts-dr/restore_drill.py).
 
 These tests never connect to a database and never invoke pg_dump/pg_restore. They
 exercise the safety guards, the dry-run default, and the rule that no RPO/RTO value
@@ -15,8 +15,8 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = REPO_ROOT / "Scripts" / "dr" / "restore_drill.py"
-DECLARATION = REPO_ROOT / "Scripts" / "dr" / "rpo_rto_declaration.json"
+SCRIPT = REPO_ROOT / "retired" / "pg-scripts-dr" / "restore_drill.py"
+DECLARATION = REPO_ROOT / "retired" / "pg-scripts-dr" / "rpo_rto_declaration.json"
 
 PROD_SOURCE = (
     "postgresql://reader@korenetprog.postgres.database.azure.com:5432/korenet_fabric"
@@ -96,7 +96,7 @@ def test_dry_run_emits_correlation_id_and_event_envelope(drill, capsys):
     )
     assert payload["correlationId"] == "corr-dr-0001"
     assert payload["eventType"] == "dr.restore.drill"
-    assert payload["source"] == "Scripts/dr/restore_drill.py"
+    assert payload["source"] == "retired/pg-scripts-dr/restore_drill.py"
     assert payload["timestampUtc"].endswith("Z")
 
 

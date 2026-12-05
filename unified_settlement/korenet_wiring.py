@@ -14,8 +14,8 @@ Provider semantics:
   ABN AMRO on-us node desk (internal book transfer between the ABN AMRO
   nostro and beneficiary accounts held at ABN AMRO). Returns an authenticated
   desk acceptance reference and records the settlement entry in KoreLedger.
-* ``PostgresKoreLedger`` — durable KoreLedger adapter backed by
-  ``public.unified_settlement_ledger`` in korenet_fabric.
+* ``SqlKoreLedger`` — durable KoreLedger adapter backed by
+  ``dbo.unified_settlement_ledger`` in Azure SQL (KoreNetProd).
 * ``StaticEvidenceVerifier`` — authenticates settlement evidence sourced from
   ``KORENET_NODE_DESK_SETTLEMENT`` (the desk's own confirmation channel).
 
@@ -28,6 +28,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -916,11 +917,51 @@ def build_dlt_registry() -> "DLTRegistry":
 
 
 # ---------------------------------------------------------------------------
-# Durable KoreLedger — Postgres-backed, falls back to in-memory.
+# Durable KoreLedger — Azure SQL-backed, falls back to in-memory.
 # ---------------------------------------------------------------------------
 
-class PostgresKoreLedger:
-    """KoreLedger protocol backed by public.unified_settlement_ledger."""
+_SQL_DSN_ENV_VARS = (
+    "KORENET_SQL_CONNECTION_STRING",
+    "database-connection-string",
+    "ConnectionStrings__FabricDb",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
+    "ConnectionStrings__KoreId",
+    "LEDGER_DB_CONNECTION_STRING",
+    "KORENET_DB_FABRIC",
+    "FABRICDB_CONNECTION_STRING",
+    "DATABASE_CONNECTION_STRING",
+    "DB_CONNECTION_STRING",
+)
+
+
+def _sql_connect(dsn: str):
+    """Open an autocommit pyodbc connection to Azure SQL."""
+    import pyodbc
+    conn = pyodbc.connect(dsn, timeout=15)
+    conn.autocommit = True
+    return conn
+
+
+def _dict_row(cursor, row) -> Dict[str, Any]:
+    """Map a pyodbc row tuple to a dict using cursor.description."""
+    if row is None:
+        return {}
+    cols = [c[0] for c in cursor.description]
+    return dict(zip(cols, row))
+
+
+def _loads_payload(value: Any) -> Any:
+    if isinstance(value, str):
+        try:
+            return json.loads(value)
+        except Exception:
+            return value
+    return value
+
+
+class SqlKoreLedger:
+    """KoreLedger protocol backed by dbo.unified_settlement_ledger (Azure SQL)."""
 
     def __init__(self, dsn: Optional[str] = None):
         self._dsn = dsn or self._resolve_dsn()
@@ -928,16 +969,7 @@ class PostgresKoreLedger:
         self._memory: List[Dict[str, Any]] = []
         self._durable = self._connect()
 
-    _DSN_ENV_VARS = (
-        "ConnectionStrings__KoreId",
-        "KOREID_PG_CONNECTION_STRING",
-        "LEDGER_DB_CONNECTION_STRING",
-        "KORENET_PG_CONNECTION_STRING",
-        "CONNECTIONSTRINGS__POSTGRESCONNECTION",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "KORENET_DB_FABRIC",
-        "FABRICDB_CONNECTION_STRING",
-    )
+    _DSN_ENV_VARS = _SQL_DSN_ENV_VARS
 
     @classmethod
     def _resolve_dsn(cls) -> str:
@@ -948,6 +980,10 @@ class PostgresKoreLedger:
                 break
         if not raw:
             return ""
+        # Already an ADO.NET / ODBC connection string?
+        if re.search(r"(?i)(Server|Data Source|Driver|UID|User Id)\s*=", raw):
+            return raw
+        # Npgsql-style Host= form -> ODBC Driver 18 for SQL Server.
         parts = dict(p.split("=", 1) for p in raw.split(";") if "=" in p)
         host = (parts.get("Host") or parts.get("host")
                 or parts.get("Server") or parts.get("server"))
@@ -955,25 +991,29 @@ class PostgresKoreLedger:
             return ""
         user = (parts.get("Username") or parts.get("User Id")
                 or parts.get("User ID") or parts.get("user id") or "")
-        return (f"host={host} port={parts.get('Port', '5432')} "
-                f"dbname={parts.get('Database', 'korenet_fabric')} "
-                f"user={user} password={parts.get('Password', '')} "
-                f"sslmode=require connect_timeout=15")
+        password = parts.get("Password", "")
+        database = parts.get("Database", "KoreNetProd")
+        port = parts.get("Port", "1433")
+        server = host if "," in host else f"{host},{port}"
+        if not server.lower().startswith("tcp:"):
+            server = f"tcp:{server}"
+        return ("DRIVER={ODBC Driver 18 for SQL Server};"
+                f"SERVER={server};DATABASE={database};"
+                f"UID={user};PWD={password};Encrypt=yes")
 
     def _connect(self) -> bool:
         if not self._dsn:
             return False
         try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
+            self._conn = _sql_connect(self._dsn)
             with self._conn.cursor() as cur:
                 cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_ledger (
-                        entry_id TEXT PRIMARY KEY,
-                        payment_id TEXT,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now()
+                    IF OBJECT_ID(N'dbo.unified_settlement_ledger', 'U') IS NULL
+                    CREATE TABLE dbo.unified_settlement_ledger (
+                        entry_id NVARCHAR(256) NOT NULL PRIMARY KEY,
+                        payment_id NVARCHAR(256) NULL,
+                        payload NVARCHAR(MAX) NOT NULL,
+                        created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
                     )""")
             return True
         except Exception:
@@ -986,11 +1026,10 @@ class PostgresKoreLedger:
         entry["entry_id"] = eid
         if self._durable and self._conn is not None:
             try:
-                import psycopg2.extras
                 with self._conn.cursor() as cur:
                     cur.execute(
-                        "INSERT INTO public.unified_settlement_ledger (entry_id, payment_id, payload) VALUES (%s,%s,%s)",
-                        (eid, str(entry.get("PAYMENT_ID", "")), psycopg2.extras.Json(entry)))
+                        "INSERT INTO dbo.unified_settlement_ledger (entry_id, payment_id, payload) VALUES (?, ?, ?)",
+                        (eid, str(entry.get("PAYMENT_ID", "")), json.dumps(entry)))
                 return eid
             except Exception as exc:
                 raise RuntimeError("KoreLedger write failed") from exc
@@ -1001,14 +1040,13 @@ class PostgresKoreLedger:
         pid = str(match_fields.get("PAYMENT_ID", match_fields.get("payment_id", "")))
         if self._durable and self._conn is not None:
             try:
-                import psycopg2.extras
-                with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                with self._conn.cursor() as cur:
                     cur.execute(
-                        "SELECT payload FROM public.unified_settlement_ledger WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                        "SELECT TOP 1 payload FROM dbo.unified_settlement_ledger WHERE payment_id=? ORDER BY created_at DESC",
                         (pid,))
                     row = cur.fetchone()
                 if row:
-                    return dict(row["payload"])
+                    return _loads_payload(row[0])
             except Exception as exc:
                 raise RuntimeError("KoreLedger read failed") from exc
         for e in reversed(self._memory):
@@ -1022,13 +1060,13 @@ def build_engine():
     from .engine import InMemoryKoreLedger, UnifiedSettlementEngine
     from .spec import load_spec
 
-    dsn = PostgresKoreLedger._resolve_dsn()
+    dsn = SqlKoreLedger._resolve_dsn()
     if not dsn:
         ledger = InMemoryKoreLedger()
     else:
-        ledger = PostgresKoreLedger(dsn)
+        ledger = SqlKoreLedger(dsn)
         if not getattr(ledger, "_durable", False):
-            raise RuntimeError("configured KoreLedger Postgres backend is unavailable")
+            raise RuntimeError("configured KoreLedger SQL backend is unavailable")
 
     gateway = InternalNodeDeskBankGateway(ledger=ledger)
     trusted_sources = [_INTERNAL_SETTLEMENT_SOURCE]
@@ -1084,11 +1122,11 @@ _SCALAR_FIELDS = (
 )
 
 
-class PostgresSettlementStore:
-    """Snapshots UnifiedSettlementEngine state into Postgres."""
+class SqlSettlementStore:
+    """Snapshots UnifiedSettlementEngine state into Azure SQL."""
 
     def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
+        self._dsn = dsn or SqlKoreLedger._resolve_dsn()
         self._conn = None
         self._ok = self._connect()
 
@@ -1096,15 +1134,14 @@ class PostgresSettlementStore:
         if not self._dsn:
             return False
         try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
+            self._conn = _sql_connect(self._dsn)
             with self._conn.cursor() as cur:
                 cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.unified_settlement_state (
-                        payment_id TEXT PRIMARY KEY,
-                        payload JSONB NOT NULL,
-                        updated_at TIMESTAMPTZ DEFAULT now()
+                    IF OBJECT_ID(N'dbo.unified_settlement_state', 'U') IS NULL
+                    CREATE TABLE dbo.unified_settlement_state (
+                        payment_id NVARCHAR(256) NOT NULL PRIMARY KEY,
+                        payload NVARCHAR(MAX) NOT NULL,
+                        updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
                     )""")
             return True
         except Exception:
@@ -1161,34 +1198,34 @@ class PostgresSettlementStore:
         if not self.durable:
             return
         try:
-            import psycopg2.extras
             snap = self._snapshot(engine)
             with self._conn.cursor() as cur:
                 for pid, rec in snap.items():
                     cur.execute(
-                        """INSERT INTO public.unified_settlement_state (payment_id, payload, updated_at)
-                           VALUES (%s, %s, now())
-                           ON CONFLICT (payment_id) DO UPDATE SET payload=EXCLUDED.payload, updated_at=now()""",
-                        (pid, psycopg2.extras.Json(rec)))
+                        "UPDATE dbo.unified_settlement_state SET payload=?, updated_at=SYSUTCDATETIME() WHERE payment_id=?",
+                        (json.dumps(rec), pid))
+                    if cur.rowcount == 0:
+                        cur.execute(
+                            "INSERT INTO dbo.unified_settlement_state (payment_id, payload, updated_at) VALUES (?, ?, SYSUTCDATETIME())",
+                            (pid, json.dumps(rec)))
         except Exception as exc:
             raise RuntimeError("unified settlement state write failed") from exc
 
     def load(self, engine, payment_id: str) -> bool:
-        """Hydrate engine state for payment_id from Postgres. Returns True if loaded."""
+        """Hydrate engine state for payment_id from Azure SQL. Returns True if loaded."""
         if payment_id in engine.instructions:
             return True
         if not self.durable:
             return False
         try:
-            import psycopg2.extras
-            with self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with self._conn.cursor() as cur:
                 cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state WHERE payment_id=%s",
+                    "SELECT payload FROM dbo.unified_settlement_state WHERE payment_id=?",
                     (payment_id,))
                 row = cur.fetchone()
             if not row:
                 return False
-            rec = row["payload"]
+            rec = _loads_payload(row[0])
             ins = self._restore_instruction(rec["instruction"])
             engine.instructions[payment_id] = ins
             engine.states[payment_id] = rec.get("state") or "RECEIVED"
@@ -1233,7 +1270,7 @@ class CoreLedgerBankConnector:
                  dsn: Optional[str] = None):
         self.ledger = ledger
         self.gateway = gateway
-        self._dsn = dsn or PostgresKoreLedger._resolve_dsn()
+        self._dsn = dsn or SqlKoreLedger._resolve_dsn()
         self._conn = None
         self._ok = self._connect()
 
@@ -1245,24 +1282,26 @@ class CoreLedgerBankConnector:
         if not self._dsn:
             return False
         try:
-            import psycopg2
-            self._conn = psycopg2.connect(self._dsn)
-            self._conn.autocommit = True
+            self._conn = _sql_connect(self._dsn)
             with self._conn.cursor() as cur:
                 cur.execute("""
-                    CREATE TABLE IF NOT EXISTS public.coreledger_bank_dispatches (
-                        dispatch_id TEXT PRIMARY KEY,
-                        payment_id TEXT NOT NULL,
-                        uetr TEXT,
-                        gateway TEXT,
-                        status TEXT NOT NULL,
-                        payload JSONB,
-                        created_at TIMESTAMPTZ DEFAULT now(),
-                        updated_at TIMESTAMPTZ DEFAULT now()
+                    IF OBJECT_ID(N'dbo.coreledger_bank_dispatches', 'U') IS NULL
+                    CREATE TABLE dbo.coreledger_bank_dispatches (
+                        dispatch_id NVARCHAR(64) NOT NULL PRIMARY KEY,
+                        payment_id NVARCHAR(256) NOT NULL,
+                        uetr NVARCHAR(64) NULL,
+                        gateway NVARCHAR(128) NULL,
+                        status NVARCHAR(64) NOT NULL,
+                        payload NVARCHAR(MAX) NULL,
+                        created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+                        updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
                     )""")
                 cur.execute("""
-                    CREATE INDEX IF NOT EXISTS coreledger_bank_dispatches_pid
-                    ON public.coreledger_bank_dispatches (payment_id)""")
+                    IF NOT EXISTS (SELECT 1 FROM sys.indexes
+                                   WHERE name = 'coreledger_bank_dispatches_pid'
+                                     AND object_id = OBJECT_ID('dbo.coreledger_bank_dispatches'))
+                    CREATE INDEX coreledger_bank_dispatches_pid
+                    ON dbo.coreledger_bank_dispatches (payment_id)""")
             return True
         except Exception:
             self._conn = None
@@ -1275,18 +1314,16 @@ class CoreLedgerBankConnector:
         if not self.durable:
             return []
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with self._conn.cursor() as cur:
                 cur.execute(
-                    "SELECT payload FROM public.unified_settlement_state")
+                    "SELECT payload FROM dbo.unified_settlement_state")
                 rows = cur.fetchall()
         except Exception:
             return []
         out = []
-        store = PostgresSettlementStore(self._dsn)
+        store = SqlSettlementStore(self._dsn)
         for row in rows:
-            rec = row["payload"] or {}
+            rec = _loads_payload(row[0]) or {}
             if (rec.get("state") or "") != "SETTLED":
                 continue
             route_rec = rec.get("route") or {}
@@ -1309,15 +1346,15 @@ class CoreLedgerBankConnector:
         if not self.durable:
             return None
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with self._conn.cursor() as cur:
                 cur.execute(
-                    "SELECT * FROM public.coreledger_bank_dispatches "
-                    "WHERE payment_id=%s ORDER BY created_at DESC LIMIT 1",
+                    "SELECT TOP 1 * FROM dbo.coreledger_bank_dispatches "
+                    "WHERE payment_id=? ORDER BY created_at DESC",
                     (payment_id,))
-                row = cur.fetchone()
-            return dict(row) if row else None
+                row = _dict_row(cur, cur.fetchone())
+            if row:
+                row["payload"] = _loads_payload(row.get("payload"))
+            return row or None
         except Exception:
             return None
 
@@ -1325,15 +1362,14 @@ class CoreLedgerBankConnector:
                 status: str, payload: Dict[str, Any]) -> None:
         if not self.durable:
             return
-        import psycopg2.extras
         did = f"CLD-{uuid.uuid4().hex[:12].upper()}"
         with self._conn.cursor() as cur:
             cur.execute(
-                """INSERT INTO public.coreledger_bank_dispatches
+                """INSERT INTO dbo.coreledger_bank_dispatches
                    (dispatch_id, payment_id, uetr, gateway, status, payload, updated_at)
-                   VALUES (%s,%s,%s,%s,%s,%s, now())""",
+                   VALUES (?,?,?,?,?,?,SYSUTCDATETIME())""",
                 (did, payment_id, uetr, gateway_name, status,
-                 psycopg2.extras.Json(payload)))
+                 json.dumps(payload)))
 
     # -- dispatch ------------------------------------------------------------
 
@@ -1402,15 +1438,14 @@ class CoreLedgerBankConnector:
             return {"configured": bool(self._dsn), "durable": False,
                     "dispatches": []}
         try:
-            import psycopg2.extras
-            with self._conn.cursor(
-                    cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+            with self._conn.cursor() as cur:
                 cur.execute(
-                    "SELECT dispatch_id, payment_id, uetr, gateway, status, "
-                    "payload, created_at FROM public.coreledger_bank_dispatches "
-                    "ORDER BY created_at DESC LIMIT %s", (limit,))
-                rows = [dict(r) for r in cur.fetchall()]
+                    "SELECT TOP (" + str(int(limit)) + ") dispatch_id, payment_id, uetr, gateway, status, "
+                    "payload, created_at FROM dbo.coreledger_bank_dispatches "
+                    "ORDER BY created_at DESC")
+                rows = [_dict_row(cur, r) for r in cur.fetchall()]
             for r in rows:
+                r["payload"] = _loads_payload(r.get("payload"))
                 if r.get("created_at"):
                     r["created_at"] = r["created_at"].isoformat()
             return {"configured": True, "durable": True, "dispatches": rows}

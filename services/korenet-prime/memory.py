@@ -3,8 +3,8 @@
 Scopes:
   * ``session`` — ephemeral, TTL-oriented. Prefers Redis (native TTL); falls back
     to the in-memory backend when Redis is not configured.
-  * ``agent``   — per-agent durable. Prefers Postgres; in-memory fallback.
-  * ``org``     — shared durable. Prefers Postgres; in-memory fallback.
+  * ``agent``   — per-agent durable. Prefers SQL Server; in-memory fallback.
+  * ``org``     — shared durable. Prefers SQL Server; in-memory fallback.
 
 Recall is semantic when Azure OpenAI embeddings are configured (cosine ranking
 over stored vectors) and lexical (substring) otherwise. Every write stores an

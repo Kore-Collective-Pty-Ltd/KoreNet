@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bootstrap env for Pappas $1B GFO-36: KV secrets, beneficiary SSI, LICK, PG."""
+"""Bootstrap env for Pappas $1B GFO-36: KV secrets, beneficiary SSI, LICK, SQL."""
 from __future__ import annotations
 
 import json
@@ -21,10 +21,10 @@ AZ_CLI = os.environ.get(
 )
 
 KV_MAP = {
-    "KORENET_PG_CONNECTION_STRING": (
-        "pg-connection-string",
-        "KORENET-PG-CONNECTION-STRING",
-        "ADO-PG-CONNECTION-STRING",
+    "KORENET_SQL_CONNECTION_STRING": (
+        "sql-connection-string",
+        "KORENET-SQL-CONNECTION-STRING",
+        "ADO-SQL-CONNECTION-STRING",
     ),
     "CITIBANK_CLIENT_ID": ("CITIBANK-CLIENT-ID", "CITIBANK-CLIENT-ID-PROD", "CITI-FEDWIRE-API-KEY"),
     "CITIBANK_CLIENT_SECRET": ("CITIBANK-CLIENT-SECRET", "CITIBANK-CLIENT-SECRET-PROD", "CITI-FEDWIRE-API-SECRET"),
@@ -71,7 +71,7 @@ def _az_secret(vault: str, name: str) -> Optional[str]:
     return None
 
 
-def _pg_connection_usable(value: str) -> bool:
+def _sql_connection_usable(value: str) -> bool:
     v = value.strip()
     if len(v) < 80:
         return False
@@ -79,14 +79,13 @@ def _pg_connection_usable(value: str) -> bool:
     return (
         "host=" in lower
         or "server=" in lower
-        or v.startswith("postgresql://")
-        or v.startswith("postgres://")
+        or "data source=" in lower
     )
 
 
 def _load_kv(env_key: str, names: tuple[str, ...]) -> Optional[str]:
     existing = os.environ.get(env_key, "").strip()
-    if existing and (env_key != "KORENET_PG_CONNECTION_STRING" or _pg_connection_usable(existing)):
+    if existing and (env_key != "KORENET_SQL_CONNECTION_STRING" or _sql_connection_usable(existing)):
         return existing
     for name in names:
         val = _az_secret(VAULT, name)
@@ -156,14 +155,6 @@ def apply_bootstrap() -> Dict[str, bool]:
     )
     loaded["MTLS_SUPERADMIN_UNIVERSAL"] = bool(sovereign.get("mtlsSuperadminUniversal"))
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
-    pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if pg and not os.environ.get("KORENET_DB_PERSISTENCE", "").strip():
-        for pair in pg.split(";"):
-            if "=" in pair:
-                k, _, v = pair.partition("=")
-                if k.strip().lower() in ("database", "initial catalog"):
-                    os.environ["KORENET_DB_PERSISTENCE"] = v.strip()
-                    break
     os.environ.setdefault("KORENET_VERIFY_SSL", "0")
     os.environ.setdefault("CORRELATION_ID", "SOV-GFO36-KORE-COLLECTIVE-20260521")
     return loaded

@@ -533,11 +533,11 @@ environment:
   KORENET_API_URL: "https://api.korenet.cloud/api/v1"
   
 database:
-  postgresql:
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
+  sqlserver:
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
     database: korenet
-    ssl_mode: require
+    encrypt: true
   
   redis:
     host: korenet-redis.redis.cache.windows.net

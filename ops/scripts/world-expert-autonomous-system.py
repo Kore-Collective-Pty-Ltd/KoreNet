@@ -209,12 +209,12 @@ class WorldExpertAutonomousSystem:
                 current_state={
                     "rabbitmq_pool": 50,
                     "redis_pool": 30,
-                    "postgres_pool": 20,
+                    "sql_pool": 20,
                 },
                 optimal_state={
                     "rabbitmq_pool": 150,
                     "redis_pool": 75,
-                    "postgres_pool": 45,
+                    "sql_pool": 45,
                 },
                 efficiency_gain=34.2,
                 cost_reduction=5.8,

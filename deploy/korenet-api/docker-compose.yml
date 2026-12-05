@@ -6,26 +6,12 @@
 #   Local dev runs single-worker with in-process broadcast by default.
 #   To test multi-worker broadcast locally, set KORENET_REDIS_URL to an
 #   Azure Cache for Redis instance or a local Redis you manage separately.
+#
+# Database:
+#   PostgreSQL is retired. The canonical store is Azure SQL
+#   (korenet-sql-san-prod / KoreNetProd); set KORENET_SQL_CONNECTION_STRING.
 
 services:
-  # ── PostgreSQL (Fabric DB + module databases) ─────────────────
-  postgres:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: korenet
-      POSTGRES_PASSWORD: korenet-dev
-      POSTGRES_DB: korenet_fabric
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U korenet"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
   # ── KoreNet API ───────────────────────────────────────────────
   korenet-api:
     build:
@@ -34,7 +20,7 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - KORENET_PG_CONNECTION_STRING=${KORENET_PG_CONNECTION_STRING:?set KORENET_PG_CONNECTION_STRING}
+      - KORENET_SQL_CONNECTION_STRING=${KORENET_SQL_CONNECTION_STRING:?set KORENET_SQL_CONNECTION_STRING}
       # KORENET_REDIS_URL is intentionally unset for local dev (in-process broadcast).
       # For multi-worker testing, point to Azure Cache for Redis:
       #   KORENET_REDIS_URL=rediss://:ACCESS_KEY@HOST:6380/0
@@ -44,9 +30,6 @@ services:
       - KORENET_FX_API_KEY=${KORENET_FX_API_KEY:-}
       - KORENET_FX_API_URL=${KORENET_FX_API_URL:-https://openexchangerates.org/api/latest.json}
       - LOG_LEVEL=info
-    depends_on:
-      postgres:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
       interval: 15s
@@ -54,6 +37,3 @@ services:
       start_period: 15s
       retries: 3
     restart: unless-stopped
-
-volumes:
-  pgdata:

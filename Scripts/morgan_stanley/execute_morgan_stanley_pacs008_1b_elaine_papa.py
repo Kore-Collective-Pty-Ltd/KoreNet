@@ -48,9 +48,9 @@ from korenet_infrastructure.models.kore_id import (  # noqa: E402
     KoreIdGenerator,
     KoreIdType,
 )
-from korenet_infrastructure.persistence.pg_database import (  # noqa: E402
+from korenet_infrastructure.persistence.sql_database import (  # noqa: E402
     DB_PERSISTENCE,
-    KoreNetPGDatabase,
+    KoreNetSqlDatabase,
 )
 
 # W8-PACS008: durable idempotency for the pacs.008 dispatch leg.
@@ -230,15 +230,15 @@ def build_uetr() -> str:
     return generate_uuid4_uetr()
 
 
-def require_postgres() -> KoreNetPGDatabase:
-    conn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    db = KoreNetPGDatabase(connection_string=conn, database=DB_PERSISTENCE)
-    if not db.is_pg:
+def require_sql_persistence() -> KoreNetSqlDatabase:
+    conn = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    db = KoreNetSqlDatabase(connection_string=conn, database=DB_PERSISTENCE)
+    if not db.is_sql:
         fail_gate(
-            "PostgreSQL persistence unavailable",
+            "SQL Server persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
+                "required": "Azure SQL via KORENET_SQL_CONNECTION_STRING",
             },
         )
     return db
@@ -421,7 +421,7 @@ async def execute() -> ExecutionReport:
             "sovereign stack override with mTLS superadmin universal not armed",
             sovereign_override_payload(override),
         )
-    require_postgres()
+    require_sql_persistence()
     from korenet_infrastructure.uetr_search import search_by_uetr
 
     gates = await collect_sync_gates()

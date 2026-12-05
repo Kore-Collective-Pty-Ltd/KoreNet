@@ -166,51 +166,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "korenation_data_l
   }
 }
 
-resource "aws_db_subnet_group" "benjii" {
-  name       = "benjii-db-subnet-group"
-  subnet_ids = module.network.database_subnets
-  
-  tags = {
-    Name      = "benjii-db-subnet-group"
-    Component = "Benjii"
-  }
-}
-
-resource "aws_db_instance" "benjii" {
-  identifier     = "benjii-controlplane"
-  engine         = "postgres"
-  engine_version = "15.4"
-  
-  instance_class    = "db.r6i.2xlarge"
-  allocated_storage = 500
-  storage_type      = "gp3"
-  storage_encrypted = true
-  kms_key_id        = aws_kms_key.eks.arn
-  
-  db_name  = "benjii"
-  username = "benjii_admin"
-  password = var.db_password
-  
-  db_subnet_group_name   = aws_db_subnet_group.benjii.name
-  vpc_security_group_ids = [module.network.security_group_ids["database"]]
-  
-  backup_retention_period = 30
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "mon:04:00-mon:05:00"
-  
-  multi_az               = true
-  publicly_accessible    = false
-  skip_final_snapshot    = false
-  final_snapshot_identifier = "benjii-final-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
-  
-  enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
-  
-  tags = {
-    Name      = "benjii-controlplane"
-    Component = "Benjii"
-  }
-}
-
 output "cluster_endpoint" {
   description = "Endpoint for EKS control plane"
   value       = module.eks.cluster_endpoint
@@ -236,8 +191,3 @@ output "data_lake_bucket" {
   value       = aws_s3_bucket.korenation_data_lake.id
 }
 
-output "benjii_db_endpoint" {
-  description = "Endpoint for Benjii database"
-  value       = aws_db_instance.benjii.endpoint
-  sensitive   = true
-}

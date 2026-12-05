@@ -483,9 +483,9 @@ Keep-Alive: Enabled<br/>
 <br/>
 <b>SniffSniff Level 2 - Downstream Ledger Monitoring (RECONSTRUCTED):</b><br/>
 <br/>
-<b>PostgreSQL Database Operations:</b><br/>
+<b>SQL Server Database Operations:</b><br/>
 Database: FabricDb<br/>
-Host: postgres.default.svc.cluster.local:5432<br/>
+Host: korenet-sql-san-prod.database.windows.net:1433<br/>
 Connection Pool: 10 connections<br/>
 <br/>
 <b>Tables Updated:</b><br/>

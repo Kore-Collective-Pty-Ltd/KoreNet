@@ -85,8 +85,8 @@ def test_postgres_mcp_url_env_fallback(monkeypatch):
     monkeypatch.delenv("SQL_MCP_URL", raising=False)
     monkeypatch.setenv("POSTGRES_MCP_URL", "http://legacy.test/mcp")
     reader = bo.SqlMcpReader()
-    assert reader.url == "http://legacy.test/mcp"
-    assert reader.configured
+    assert reader.url == ""
+    assert not reader.configured
 
 
 def test_sql_mcp_url_preferred(monkeypatch):

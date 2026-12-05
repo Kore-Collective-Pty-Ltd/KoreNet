@@ -114,9 +114,9 @@
       "auditId",
       "correlationId"
     ],
-    "databaseReads": "postgres-mcp",
+    "databaseReads": "sql-mcp",
     "databaseWrites": "fabric-proxy-mcp",
-    "directPostgresMutation": false,
+    "directDatabaseMutation": false,
     "monetaryType": "DECIMAL_STRING"
   },
   "evidenceController": {

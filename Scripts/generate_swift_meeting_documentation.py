@@ -238,7 +238,7 @@ KoreNet is an enterprise-grade payment gateway implementing military-grade secur
 - **Service Mesh**: Istio
 - **API Gateway**: Kong
 
-- **Database**: PostgreSQL (FabricDb)
+- **Database**: Azure SQL (FabricDb)
 - **Cache**: Redis
 - **Message Queue**: RabbitMQ
 - **Event Sourcing**: Event Store

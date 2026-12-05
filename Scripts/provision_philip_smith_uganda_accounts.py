@@ -38,9 +38,9 @@ Workflow
       lines for each account.
   6.  Emit MT199 ops notice, KIP audit report, Event Hub envelope, and
       KoreChain anchor row.
-  7.  All steps written to PostgreSQL (korenet_entities + korenet_fabric)
-      via the existing ``KoreNetPGDatabase``.  Fail-closed if PG
-      unavailable — no SQLite fallback (per knowledge rule).
+  7.  All steps written to Azure SQL (korenet_entities + korenet_fabric)
+      via the existing ``KoreNetSqlDatabase`` persistence shim.
+      Fail-closed if SQL unavailable — no SQLite fallback (per knowledge rule).
 
 Identity
 ========
@@ -56,7 +56,7 @@ Required env vars
   KORE_LICK_HMAC_KEY              — LICK HMAC secret (koreconfigsa)
   KORENET_API_URL                 — CoreLedger base URL (default: api.korenet.cloud)
   KORENET_OPENBANKING_URL         — openbanking proxy base URL
-  KORENET_PG_CONNECTION_STRING    — Azure managed PostgreSQL connection
+  KORENET_SQL_CONNECTION_STRING   — Azure SQL (FabricDb) connection string
   KORENET_SETTLEMENT_IDENTITY     — settlement actor email (default: bryan@korenet.cloud)
 
 Invocation
@@ -735,7 +735,7 @@ def fetch_account_numbers(
 
 
 def _load_persistence_module():
-    """Import KoreNetPGDatabase without triggering the heavy
+    """Import the SQL persistence shim without triggering the heavy
     korenet_infrastructure package __init__ (fastapi / requests)."""
     pkg_dir = REPO_ROOT / "korenet_infrastructure" / "persistence"
     spec = importlib.util.spec_from_file_location(

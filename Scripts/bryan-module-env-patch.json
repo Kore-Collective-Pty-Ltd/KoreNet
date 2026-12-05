@@ -7,7 +7,7 @@
       "valueFrom": {
         "secretKeyRef": {
           "name": "korenet-secrets",
-          "key": "postgres-connection-string"
+          "key": "database-connection-string"
         }
       }
     }
@@ -20,7 +20,7 @@
       "valueFrom": {
         "secretKeyRef": {
           "name": "korenet-secrets",
-          "key": "postgres-connection-string"
+          "key": "database-connection-string"
         }
       }
     }

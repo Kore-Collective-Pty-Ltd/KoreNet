@@ -124,7 +124,7 @@ def main() -> int:
             "module": "korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator",
             "executeMode": True,
             "liveConfigKeys": [
-                "KORENET_PG_CONNECTION_STRING", "GLOBAL_SYNC_RAILS_ENDPOINT",
+                "KORENET_SQL_CONNECTION_STRING", "GLOBAL_SYNC_RAILS_ENDPOINT",
                 "GLOBAL_SYNC_UV_ENDPOINT", "GLOBAL_SYNC_LEDGER_ENDPOINT",
                 "GLOBAL_SYNC_UETR_FILE", "SERVICE_BUS_NAMESPACE_FQDN", "LICK_HMAC_KEY"],
             "appliedBy": "HUMAN_OPERATOR_VIA_GATED_EXECUTOR",

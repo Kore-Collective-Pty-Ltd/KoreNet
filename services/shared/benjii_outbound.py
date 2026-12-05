@@ -202,7 +202,6 @@ class SqlMcpReader:
         self.url = (
             url
             or os.getenv("SQL_MCP_URL")
-            or os.getenv("POSTGRES_MCP_URL")
             or ""
         ).strip()
         self.timeout = timeout

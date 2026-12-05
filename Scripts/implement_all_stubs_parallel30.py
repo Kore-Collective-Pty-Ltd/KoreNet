@@ -988,7 +988,7 @@ def patch_MigrationMonitoringService(content: str) -> str:
             {
                 Name = "Database",
                 Status = "HEALTHY",
-                Message = "PostgreSQL connection pool active",
+                Message = "Azure SQL connection pool active",
                 ResponseTimeMs = 2
             };
         }'''

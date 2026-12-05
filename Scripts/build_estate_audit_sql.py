@@ -19,12 +19,6 @@ Outputs (all generated; do not hand-edit)::
 Usage::
 
     python Scripts/build_estate_audit_sql.py                 # SQLite (default)
-    python Scripts/build_estate_audit_sql.py --postgres-dsn postgresql://...
-
-``--postgres-dsn`` additionally loads the estate_audit schema into a Postgres
-instance when the ``psycopg`` driver is installed; without a driver the step is
-reported as skipped, never failed. The mcp-postgres surface is read-only, so
-production loading is a runbook step — this script prepares it.
 
 Exit code is 0 when every asserted check passes, 1 on any FAIL, 2 on missing
 input artifacts.
@@ -1090,40 +1084,16 @@ def emit_report(result: Dict[str, Any], path: Path) -> None:
         "not re-read the filesystem.",
         "- `PRODUCTION_VERIFIED` is asserted at **0 by policy** — external "
         "sign-off is required before any unit may claim it.",
-        "- Postgres: apply `estate/sql/schema.sql`, then load tables ("
-        "`--postgres-dsn`) and run `estate/sql/audit_queries.sql`.",
+        "- Postgres is retired; the audit DB is SQLite only.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
-
-
-def try_postgres_load(dsn: str) -> Dict[str, Any]:
-    """Best-effort load into Postgres; reports 'skipped' without a driver."""
-    try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
-    except ImportError:
-        try:
-            from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                                  try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                                  sql_errors as _sql_errors)  # noqa: E402
-        except ImportError:
-            return {"status": "skipped", "reason": "no psycopg driver installed"}
-    return {"status": "skipped",
-            "reason": "postgres loader not executed in this run"}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--db", default=str(DB_PATH),
                     help="SQLite output path (default estate/sql/estate_audit.db)")
-    ap.add_argument("--postgres-dsn", default=None,
-                    help="Optional Postgres DSN to also load estate_audit schema")
     args = ap.parse_args(argv)
 
     missing = [k for k, p in ARTIFACTS.items() if not p.exists()]
@@ -1143,9 +1113,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     AUDIT_JSON_OUT.write_text(json.dumps(result, indent=2), encoding="utf-8")
     emit_report(result, REPORT_MD)
 
-    pg = (try_postgres_load(args.postgres_dsn) if args.postgres_dsn
-          else {"status": "not-requested"})
-    result["postgres_load"] = pg
+    result["postgres_load"] = {"status": "retired", "reason": "PostgreSQL decommissioned"}
     AUDIT_JSON_OUT.write_text(json.dumps(result, indent=2), encoding="utf-8")
 
     print(json.dumps({
@@ -1154,7 +1122,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "checks": result["totals"],
         "database": result["database"],
         "failures": result["integrityFindings"],
-        "postgres_load": pg,
+        "postgres_load": result["postgres_load"],
     }, indent=2))
     return 0 if result["verdict"] == "PASS" else 1
 

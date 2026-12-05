@@ -11,9 +11,8 @@ Scripts/generate_all_payroll_payslips.py from crm_payroll_employees):
      employee's September slip followed by their back-pay slip).
 
 Outputs land under artifacts/payroll_payslips/2026-09-backpay-combined/ with a
-manifest.json carrying sha256 of every artefact. Read-only against CRM;
-employee details enrich the back-pay slip when KORENET_CRM_PG_CONNECTION_STRING
-(or CRM_DATABASE_URL) is set, otherwise manifest fields are used.
+manifest.json carrying sha256 of every artefact. Read-only; employee details
+are not enriched (PostgreSQL CRM is retired) — manifest fields are used.
 """
 from __future__ import annotations
 
@@ -167,28 +166,8 @@ def cover_pdf(out: Path, entries: list[dict]) -> None:
 
 
 def crm_details() -> dict:
-    raw = ""
-    for key in ("KORENET_CRM_PG_CONNECTION_STRING", "CRM_DATABASE_URL", "DATABASE_URL"):
-        if os.environ.get(key, "").strip():
-            raw = os.environ[key].strip()
-            break
-    if not raw:
-        return {}
-    try:
-        import psycopg2
-        with psycopg2.connect(raw) as conn:
-            conn.set_session(readonly=True)
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT employee_id, position, department, bank_name, account_number "
-                    "FROM public.crm_payroll_employees"
-                )
-                return {r[0]: {"position": r[1] or "", "department": r[2] or "",
-                               "bank_name": r[3] or "", "account_number": r[4] or ""}
-                        for r in cur.fetchall()}
-    except Exception as exc:
-        print(f"  WARN CRM enrichment unavailable: {exc}", file=sys.stderr)
-        return {}
+    # PostgreSQL CRM is retired — no live enrichment source remains.
+    return {}
 
 
 def main() -> int:

@@ -246,7 +246,7 @@ def bank_letter(name: str, data: dict[str, str]) -> Document:
     title(document, "BANK-EDGE ONBOARDING AND EVIDENCE REQUEST", "Fail-closed production-readiness notice")
     add_metadata(document, f"Authorized owner, {name}", f"KoreNet read-only bank-edge onboarding — {data['bic']}")
     document.add_paragraph(
-        f"KoreNet has completed the private PostgreSQL and immutable-image foundation for {name}, but has not "
+        f"KoreNet has completed the private Azure SQL and immutable-image foundation for {name}, but has not "
         "deployed the bank-edge workloads. The route remains fail-closed until the bank and KoreNet complete the "
         "evidence, credential, certificate and UAT requirements below. No payment or bank instruction is created by this letter."
     )
@@ -374,7 +374,7 @@ def internal_letter() -> Document:
     heading(document, "Verified completed foundation")
     for item in [
         "Three immutable runtime images built and digest-verified.",
-        "Private PostgreSQL connectivity, seven Entra principals and append-only schemas verified.",
+        "Private Azure SQL connectivity, seven Entra principals and append-only schemas verified.",
         "All seven roles have SELECT/INSERT only; UPDATE/DELETE denied and mutation trigger present.",
         "No bank workloads deployed and no rollout confirmation consumed.",
     ]:

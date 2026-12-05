@@ -23,7 +23,7 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
 )
 
 
-def _pg_database() -> str:
+def _sql_database() -> str:
     return os.environ.get("KORENET_DB_PERSISTENCE", "").strip() or None  # type: ignore[return-value]
 
 
@@ -33,11 +33,11 @@ def seed_sync(
     uetr: str | None = None,
     correlation_id: str | None = None,
 ) -> dict:
-    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    conn_str = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
     if not conn_str:
-        raise RuntimeError("KORENET_PG_CONNECTION_STRING is required")
+        raise RuntimeError("KORENET_SQL_CONNECTION_STRING is required")
 
-    db = _pg_database()
+    db = _sql_database()
     conn = psycopg2_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
@@ -58,10 +58,10 @@ def seed_sync(
         cur.execute(sql, args)
 
     cur.execute(
-        """SELECT COUNT(*) FILTER (WHERE sync_status = 'SYNCED'),
-                  COUNT(*) FILTER (WHERE sync_status = 'PENDING'),
-                  COUNT(*) FILTER (WHERE sync_status = 'FAILED')
-           FROM uetr_sync_ledger WHERE service_name = %s""",
+        """SELECT ISNULL(SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END), 0),
+                  ISNULL(SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END), 0),
+                  ISNULL(SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END), 0)
+           FROM uetr_sync_ledger WHERE service_name = ?""",
         (service_name,),
     )
     row = cur.fetchone()

@@ -117,8 +117,8 @@ def require_nonlocal_managed_backends() -> None:
     candidates = [
         os.getenv("REDIS_CONNECTION_STRING", ""),
         os.getenv("REDIS_CONNECTIONSTRING", ""),
-        os.getenv("POSTGRES_CONNECTION_STRING", ""),
-        os.getenv("POSTGRES_URL", ""),
+        os.getenv("KORENET_SQL_CONNECTION_STRING", ""),
+        os.getenv("SQL_CONNECTION_STRING", ""),
         os.getenv("RABBITMQ_CONNECTIONSTRING", ""),
         os.getenv("RABBITMQ_URL", ""),
     ]

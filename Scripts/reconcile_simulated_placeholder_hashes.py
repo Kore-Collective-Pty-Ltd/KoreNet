@@ -59,17 +59,13 @@ Recommended actions
 
 Modes
 -----
-Default is REPORT-ONLY (dry-run). ``--apply`` mutates the Postgres store only:
-it creates ``payment_mirror_tranche_quarantine`` + ``payment_mirror_tranche_reconciliation_audit``
-tables, nulls placeholder hash columns, and records every change. ``--apply``
-REQUIRES ``--confirm APPLY`` and is intended for owner-approved execution only.
-File stores are NEVER mutated; a remediation SQL script is emitted for them.
+Default is REPORT-ONLY (dry-run). Postgres mutation was retired with the
+PostgreSQL -> Azure SQL migration: ``--apply`` is refused and the DB scan is
+skipped. File stores are NEVER mutated; a remediation SQL script is emitted
+for them.
 
 Environment
 -----------
-- ``KORENET_FABRIC_PG_DSN`` or ``KORENET_PG_CONNECTION_STRING`` /
-  ``ConnectionStrings__PostgresConnection`` — Postgres DSN (postgresql:// or
-  keyword form). If unset, the DB scan is skipped.
 - ``KORECHAIN_API_ENDPOINT`` / ``KoreChain:ApiEndpoint`` — for --verify-chain.
 - ``KOREPAYMENTMIRROR_CONTRACT`` — contract address for chain lookups.
 
@@ -189,97 +185,6 @@ class RecordFinding:
     @property
     def evidence_invalid(self) -> bool:
         return any(h.evidence_invalid for h in self.hashes)
-
-
-# --------------------------------------------------------------------------- #
-# Postgres store                                                               #
-# --------------------------------------------------------------------------- #
-def resolve_pg_dsn() -> Optional[str]:
-    for var in ("KORENET_FABRIC_PG_DSN", "KORENET_PG_CONNECTION_STRING",
-                "ConnectionStrings__PostgresConnection", "KORENET_MIRROR_PG_DSN"):
-        v = os.environ.get(var)
-        if v:
-            return v
-    return None
-
-
-def _normalize_dsn(dsn: str) -> str:
-    """Accept postgres:// URL or ADO-style key=value; return libpq keyword DSN."""
-    dsn = dsn.strip()
-    if dsn.startswith("postgres"):
-        return dsn
-    # ADO-style → libpq keywords
-    kv = {}
-    for part in dsn.split(";"):
-        if "=" in part:
-            k, _, v = part.partition("=")
-            kv[k.strip().lower()] = v.strip()
-    host = kv.get("host") or kv.get("server", "").replace("tcp:", "").split(",")[0]
-    port = kv.get("port", "5432")
-    db = kv.get("database") or kv.get("initial catalog")
-    user = kv.get("username") or kv.get("user id") or kv.get("uid")
-    pwd = kv.get("password") or kv.get("pwd")
-    out = f"host={host} port={port} dbname={db} user={user} password={pwd} sslmode=require"
-    return out
-
-
-def scan_postgres(dsn: str, limit: int = 100000) -> Tuple[List[RecordFinding], Optional[str]]:
-    """Read-only SELECT of payment_mirror_tranches. Returns (findings, error)."""
-    findings: List[RecordFinding] = []
-    try:
-        import psycopg2  # type: ignore
-        import psycopg2.extras  # type: ignore
-    except ImportError:
-        try:
-            import psycopg  # type: ignore
-            conn = psycopg.connect(dsn)
-            cur = conn.cursor()
-            cur.execute(
-                "SELECT uetr, customer_kore_id, asset, recipient, destination_vault, "
-                "minted_amount, outstanding, fiat_redeemed, proceeds_captured, minted_at, "
-                "settled_at, status, rail_ref, tx_hash_mint, tx_hash_settle, "
-                "tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id "
-                "FROM public.payment_mirror_tranches ORDER BY minted_at DESC LIMIT %s", (limit,))
-            cols = [d.name for d in cur.description]
-            rows = cur.fetchall()
-            conn.close()
-        except Exception as exc:  # noqa: BLE001
-            return findings, f"postgres scan failed: {exc}"
-    else:
-        try:
-            conn = psycopg2.connect(_normalize_dsn(dsn))
-            cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
-            cur.execute(
-                "SELECT uetr, customer_kore_id, asset, recipient, destination_vault, "
-                "minted_amount, outstanding, fiat_redeemed, proceeds_captured, minted_at, "
-                "settled_at, status, rail_ref, tx_hash_mint, tx_hash_settle, "
-                "tx_hash_redeem, tx_hash_proceeds, receipt_nft_token_id "
-                "FROM public.payment_mirror_tranches ORDER BY minted_at DESC LIMIT %s", (limit,))
-            rows = cur.fetchall()
-            conn.close()
-        except Exception as exc:  # noqa: BLE001
-            return findings, f"postgres scan failed: {exc}"
-
-    store = "postgres:public.payment_mirror_tranches"
-    for row in rows:
-        rec = dict(row)
-        hashes = []
-        classes = []
-        for f in HASH_FIELDS:
-            v = rec.get(f)
-            cls = classify_hash(v)
-            if v is not None and str(v).strip():
-                classes.append(cls)
-                hashes.append(HashFinding(field=f, value=str(v),
-                                          classification=cls,
-                                          evidence_invalid=hash_is_evidence_invalid(cls)))
-        action = recommended_action(classes, None)
-        f_ = RecordFinding(store=store, locator=str(rec.get("uetr", "?")),
-                           record={k: (str(v) if v is not None else None) for k, v in rec.items()},
-                           hashes=hashes, recommended_action=action)
-        if f_.has_placeholder or action != RECOMMEND_LEAVE:
-            findings.append(f_)
-    return findings, None
 
 
 # --------------------------------------------------------------------------- #
@@ -561,7 +466,7 @@ def build_report(findings: List[RecordFinding], file_errors: List[str],
             "evidence_ref; settlement-status surfaces must treat them as "
             "NON_AUTHORITATIVE until a real KoreChain tx is proven."
         ),
-        "errors": {"file_scan": file_errors, "postgres": db_error},
+        "errors": {"file_scan": file_errors, "db": db_error},
         "findings": [
             {
                 "store": f.store,
@@ -579,84 +484,6 @@ def build_report(findings: List[RecordFinding], file_errors: List[str],
 
 
 # --------------------------------------------------------------------------- #
-# Apply (Postgres only, owner-gated)                                            #
-# --------------------------------------------------------------------------- #
-APPLY_SQL_TEMPLATE = """
--- W5 reconciliation apply — owner-approved only.
--- Marks placeholder tx-hashes NON_AUTHORITATIVE and quarantines the records.
-BEGIN;
-CREATE TABLE IF NOT EXISTS public.payment_mirror_tranche_quarantine (
-    uetr TEXT PRIMARY KEY,
-    quarantined_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    reason TEXT NOT NULL,
-    original_tx_hashes JSONB NOT NULL
-);
-CREATE TABLE IF NOT EXISTS public.payment_mirror_tranche_reconciliation_audit (
-    id BIGSERIAL PRIMARY KEY,
-    uetr TEXT NOT NULL,
-    field TEXT NOT NULL,
-    old_value TEXT,
-    new_value TEXT,
-    applied_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    applied_by TEXT NOT NULL DEFAULT current_user
-);
-{updates}
-INSERT INTO public.payment_mirror_tranche_quarantine (uetr, reason, original_tx_hashes)
-VALUES {values}
-ON CONFLICT (uetr) DO UPDATE SET quarantined_at = now(), reason = EXCLUDED.reason,
-    original_tx_hashes = EXCLUDED.original_tx_hashes;
-COMMIT;
-"""
-
-
-def apply_postgres(dsn: str, findings: List[RecordFinding], actor: str) -> Dict[str, Any]:
-    """Null out evidence-invalid hash fields and quarantine affected tranches."""
-    targets = [f for f in findings if f.recommended_action == RECOMMEND_QUARANTINE
-               and f.store.startswith("postgres:")]
-    if not targets:
-        return {"applied": False, "reason": "no postgres records require quarantine"}
-    updates, audit_values, quarantine_values = [], [], []
-    for f in targets:
-        uetr = f.locator.replace("'", "''")
-        bad_fields = [h.field for h in f.hashes
-                      if h.classification in EVIDENCE_INVALID_CLASSES
-                      or (h.classification == "chain_hash_unverified"
-                          and f.chain_lookup is False)]
-        for fld in bad_fields:
-            updates.append(
-                f"UPDATE public.payment_mirror_tranches SET {fld} = NULL WHERE uetr = '{uetr}';")
-            audit_values.append(
-                f"('{uetr}', '{fld}', NULL, NULL, '{actor}')")
-        orig = {h.field: h.value for h in f.hashes}
-        quarantine_values.append(
-            f"('{uetr}', 'placeholder_or_unverified_chain_hash', '{json.dumps(orig)}'::jsonb)")
-    sql = APPLY_SQL_TEMPLATE.format(
-        updates="\n".join(updates),
-        values=",\n".join(quarantine_values))
-    # audit inserts appended inside transaction
-    sql = sql.replace("COMMIT;",
-                      "INSERT INTO public.payment_mirror_tranche_reconciliation_audit "
-                      "(uetr, field, old_value, new_value, applied_by) VALUES\n"
-                      + ",\n".join(audit_values) + ";\nCOMMIT;")
-    import psycopg2  # type: ignore
-    conn = psycopg2.connect(_normalize_dsn(dsn))
-    conn.autocommit = False
-    try:
-        cur = conn.cursor()
-        cur.execute(sql)
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-    return {"applied": True, "records_quarantined": len(targets),
-            "fields_nulled": sum(len([h for h in f.hashes
-                                      if h.classification in EVIDENCE_INVALID_CLASSES])
-                                 for f in targets)}
-
-
-# --------------------------------------------------------------------------- #
 # CLI                                                                          #
 # --------------------------------------------------------------------------- #
 def main(argv: Optional[List[str]] = None) -> int:
@@ -665,10 +492,6 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--scan-root", action="append", default=None,
                     help="Directory/file to scan for tranche-shaped records "
                          "(repeatable; default: repo root minus heavy dirs)")
-    ap.add_argument("--pg-dsn", default=None,
-                    help="Postgres DSN (default: env KORENET_FABRIC_PG_DSN / "
-                         "KORENET_PG_CONNECTION_STRING / ConnectionStrings__PostgresConnection)")
-    ap.add_argument("--no-db", action="store_true", help="Skip the Postgres scan")
     ap.add_argument("--verify-chain", action="store_true",
                     help="Best-effort KoreChain tranche lookup per UETR")
     ap.add_argument("--korechain-endpoint",
@@ -679,10 +502,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     default=os.environ.get("KOREPAYMENTMIRROR_CONTRACT", ""))
     ap.add_argument("--out", default=None, help="Write JSON report to this path")
     ap.add_argument("--apply", action="store_true",
-                    help="MUTATE the Postgres tranche store (owner-approved runs only)")
+                    help="(retired) Postgres store mutation was removed in the Azure SQL migration")
     ap.add_argument("--confirm", default="",
                     help="Required with --apply; must be exactly 'APPLY'")
-    ap.add_argument("--actor", default=os.environ.get("USERNAME", "reconciler"))
     args = ap.parse_args(argv)
 
     out_path = Path(args.out) if args.out else (
@@ -691,14 +513,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     roots = [Path(r) for r in args.scan_root] if args.scan_root else [REPO_ROOT]
     findings: List[RecordFinding] = []
     file_errors: List[str] = []
-    db_error: Optional[str] = None
-
-    dsn = args.pg_dsn or resolve_pg_dsn()
-    if not args.no_db and dsn:
-        pg_findings, db_error = scan_postgres(dsn)
-        findings.extend(pg_findings)
-    elif not args.no_db:
-        db_error = "no Postgres DSN configured (set KORENET_FABRIC_PG_DSN) — DB scan skipped"
+    db_error: Optional[str] = (
+        "PostgreSQL store retired — Azure SQL migration; DB scan skipped")
 
     f_findings, f_errors = scan_files(roots, exclude=out_path)
     findings.extend(f_findings)
@@ -734,17 +550,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[reconcile] file-error: {e}")
 
     if args.apply:
-        if args.confirm != "APPLY":
-            print("[reconcile] REFUSED: --apply requires --confirm APPLY", file=sys.stderr)
-            return 2
-        if not dsn:
-            print("[reconcile] REFUSED: --apply needs a Postgres DSN", file=sys.stderr)
-            return 2
-        res = apply_postgres(dsn, findings, args.actor)
-        print(f"[reconcile] apply result: {res}")
+        print("[reconcile] REFUSED: --apply retired — the Postgres store no longer "
+              "exists (Azure SQL migration). File-store findings are report-only.",
+              file=sys.stderr)
+        return 2
     elif findings:
-        print("[reconcile] DRY-RUN: no mutations performed. Re-run with "
-              "--apply --confirm APPLY (owner approval required) to quarantine.")
+        print("[reconcile] DRY-RUN: no mutations performed. Report-only; the "
+              "Postgres apply path was retired with the Azure SQL migration.")
     return 0
 
 

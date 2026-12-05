@@ -367,7 +367,7 @@ cannot be determined until authenticated Bank statements or API responses are su
 
 Target design for edge-rollout banks: edge observer, read-only BIC-scoped Bank server and
 mTLS gateway, minimum two replicas each, EndpointSlice readiness, immutable ACR digests,
-PostgreSQL Entra principal, TLS/client-CA bindings and scoped API-token reference.
+Azure SQL Entra principal, TLS/client-CA bindings and scoped API-token reference.
 
 ## 5. Channels, connector and endpoints
 

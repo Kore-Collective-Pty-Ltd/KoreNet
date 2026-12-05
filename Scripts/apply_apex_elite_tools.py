@@ -112,15 +112,6 @@ CANONICAL_TOOLS = """tools:
   - mcp: payments-mcp
   # -- playwright (all tools) --
   - mcp: playwright
-  # -- postgres-mcp --
-  - mcp: postgres-mcp
-    tool: postgres.query
-  - mcp: postgres-mcp
-    tool: postgres.listSchemas
-  - mcp: postgres-mcp
-    tool: postgres.listTables
-  - mcp: postgres-mcp
-    tool: postgres.describeTable
   # -- redis-mcp --
   - mcp: redis-mcp
     tool: redis.get
