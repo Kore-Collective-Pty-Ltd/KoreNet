@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: af530ce4ef54274d242b55d667e14dd8806317fe
+        targetRevision: 2de0727fc064ec8db5911f986b1abf066355d3fe
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -175,6 +175,160 @@ spec:
           kind: CronJob
           jsonPointers:
             - /spec/suspend
+        # Workload-identity remediation (2026-12-05): these deployments had
+        # AZURE_CLIENT_ID pinned to the shared korenet-secrets value, which
+        # mismatches the per-serviceaccount federated client id and broke
+        # Active Directory Default SQL auth at EF MigrateAsync.  Live state:
+        # the env var is removed so the WI webhook injects the SA client id,
+        # and pods carry azure.workload.identity/use=true.  Persisted here
+        # so selfHeal does not revert the operator-applied env/labels.
+        - group: apps
+          kind: Deployment
+          name: alie
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: escrow
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: fx
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-admin
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-banks
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-cardcorrespondence
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-corridor-management
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-ethereum-node
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-flashmint
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-globalmesh-dashboard
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-korerouter
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-korevirtualcardmanager
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-node-management
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-nostro-management
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-sa-payment-visibility
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-security
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-smartcontract
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-toggle-management
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-unified-account-view
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-korecardgateway
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
+        - group: apps
+          kind: Deployment
+          name: korenet-akskoreneet-quantum-handshake
+          namespace: korenet
+          jqPathExpressions:
+            - .spec.template.metadata.labels
+            - .spec.template.spec.containers[].env
       syncPolicy:
         automated:
           prune: false
