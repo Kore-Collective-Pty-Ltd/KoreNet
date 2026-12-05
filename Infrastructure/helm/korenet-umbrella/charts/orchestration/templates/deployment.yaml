@@ -90,21 +90,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: AZURE_TENANT_ID
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: AZURE_CLIENT_ID
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: AZURE_CLIENT_SECRET
           - name: MicrosoftGraph__TenantId
             valueFrom:
               secretKeyRef:
