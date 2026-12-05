@@ -658,9 +658,9 @@ spec:
               key: token
               optional: true
         - name: OMEGAFINAL_SQL_SERVER
-          value: koresql0001.database.windows.net
+          value: korenet-sql-san-prod.database.windows.net
         - name: OMEGAFINAL_SQL_DATABASE
-          value: KoreNetLedgerDb
+          value: KoreNetProd
         - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:
