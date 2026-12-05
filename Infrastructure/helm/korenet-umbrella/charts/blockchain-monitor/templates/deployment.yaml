@@ -8,6 +8,7 @@ metadata:
     app: blockchain-monitor
     version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
