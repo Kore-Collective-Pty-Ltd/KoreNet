@@ -172,7 +172,7 @@ resources:
     cpu: 100m
     memory: 2Gi
   limits:
-    cpu: 8
+    cpu: "8"
     memory: 16Gi
 
 nodeSelector:
