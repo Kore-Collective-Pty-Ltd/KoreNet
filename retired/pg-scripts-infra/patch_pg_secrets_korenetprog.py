@@ -238,7 +238,11 @@ def main() -> None:
         _patch_keyvault(apply=args.apply)
 
     mode = "APPLIED" if args.apply else "DRY-RUN"
-    print(f"\n{mode}: {total_changes} secret key(s) would change" if not args.apply else f"\n{mode}: {total_changes} secret key(s) changed")
+    print(
+        f"\n{mode}: {total_changes} secret key(s) would change"
+        if not args.apply
+        else f"\n{mode}: {total_changes} secret key(s) changed"
+    )
     if not args.apply and total_changes:
         print("Re-run with --apply to patch cluster secrets.")
 

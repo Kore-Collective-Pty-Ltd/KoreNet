@@ -7,23 +7,26 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, AsyncGenerator
 
-from fastapi import FastAPI, Depends, HTTPException, status
-from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import Counter, generate_latest
-from pydantic import BaseModel, Field
-from starlette.responses import Response
-
+from essl_common.auth import get_current_user
 from essl_common.bus import get_event_bus
 from essl_common.config import get_settings
 from essl_common.logging import setup_logging
 from essl_common.models import HealthResponse, SignalType
 from essl_common.redis_client import check_redis_health, close_redis
-from essl_common.auth import get_current_user
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import Counter, generate_latest
+from pydantic import BaseModel, Field
+from starlette.responses import Response
 
 logger = setup_logging("ingestion-service")
 
-SIGNALS_INGESTED = Counter("essl_signals_ingested_total", "Total signals ingested", ["signal_type"])
-SIGNALS_REJECTED = Counter("essl_signals_rejected_total", "Total signals rejected", ["reason"])
+SIGNALS_INGESTED = Counter(
+    "essl_signals_ingested_total", "Total signals ingested", ["signal_type"]
+)
+SIGNALS_REJECTED = Counter(
+    "essl_signals_rejected_total", "Total signals rejected", ["reason"]
+)
 
 
 @asynccontextmanager
@@ -125,8 +128,15 @@ async def ingest_signals(
             rejected += 1
             SIGNALS_REJECTED.labels(reason="publish_error").inc()
 
-    logger.info("Batch ingestion complete", accepted=accepted, rejected=rejected, project_id=body.project_id)
-    return IngestResponse(accepted=accepted, rejected=rejected, signal_ids=signal_ids, errors=errors)
+    logger.info(
+        "Batch ingestion complete",
+        accepted=accepted,
+        rejected=rejected,
+        project_id=body.project_id,
+    )
+    return IngestResponse(
+        accepted=accepted, rejected=rejected, signal_ids=signal_ids, errors=errors
+    )
 
 
 @app.post("/ingest/single")
@@ -174,7 +184,9 @@ async def health_check() -> HealthResponse:
         "kafka": "ok" if bus_ok else "degraded",
     }
     overall = "ok" if all([redis_ok, bus_ok]) else "degraded"
-    return HealthResponse(status=overall, service="ingestion-service", dependencies=deps)
+    return HealthResponse(
+        status=overall, service="ingestion-service", dependencies=deps
+    )
 
 
 @app.get("/metrics")

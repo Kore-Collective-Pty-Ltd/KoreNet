@@ -11,7 +11,10 @@ from typing import Any
 
 from celery import Celery
 
-redis_url = os.environ.get("REDIS_URL", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0")
+redis_url = os.environ.get(
+    "REDIS_URL",
+    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0",
+)
 
 celery_app = Celery(
     "simulation-worker",
@@ -31,8 +34,17 @@ celery_app.conf.update(
 )
 
 
-@celery_app.task(bind=True, name="app.workers.celery_app.run_simulation_task", max_retries=3)
-def run_simulation_task(self: Any, run_id: str, scenario_id: str, project_id: str, params: dict[str, Any], monte_carlo_iterations: int = 200) -> dict[str, Any]:
+@celery_app.task(
+    bind=True, name="app.workers.celery_app.run_simulation_task", max_retries=3
+)
+def run_simulation_task(
+    self: Any,
+    run_id: str,
+    scenario_id: str,
+    project_id: str,
+    params: dict[str, Any],
+    monte_carlo_iterations: int = 200,
+) -> dict[str, Any]:
     from app.workers.cascade import run_cascade_simulation, run_monte_carlo_simulation
 
     loop = asyncio.new_event_loop()

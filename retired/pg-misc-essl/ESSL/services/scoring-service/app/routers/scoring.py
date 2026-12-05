@@ -4,18 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel, Field
-
-from essl_common.auth import get_current_user
-from essl_common.logging import get_logger
-
 from app.workers.algorithms import (
     compute_criticality_scores,
     compute_fragility_scores,
     generate_recommendations,
     generate_scorecard,
 )
+from essl_common.auth import get_current_user
+from essl_common.logging import get_logger
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 
 logger = get_logger("scoring-router")
 router = APIRouter()

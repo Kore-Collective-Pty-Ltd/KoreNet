@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -14,12 +18,17 @@ async def run():
         "   OR LOWER(name) LIKE '%wfbi%' "
         "ORDER BY instrument_type, instrument_id"
     )
-    print(f"{'UUID':<40}  {'INSTRUMENT ID':<35}  {'TYPE':<20}  CCY      FACE VALUE           BENEF")
+    print(
+        f"{'UUID':<40}  {'INSTRUMENT ID':<35}  {'TYPE':<20}  CCY      FACE VALUE           BENEF"
+    )
     print("-" * 180)
     for r in rows:
-        print(f"{str(r['id']):<40}  {r['instrument_id']:<35}  {r['instrument_type']:<20}  {r['currency']:<8} {str(r['face_value']):<20} {r['beneficiary_id']}")
+        print(
+            f"{str(r['id']):<40}  {r['instrument_id']:<35}  {r['instrument_type']:<20}  {r['currency']:<8} {str(r['face_value']):<20} {r['beneficiary_id']}"
+        )
     print(f"\nTotal: {len(rows)}")
 
     await conn.close()
+
 
 asyncio.run(run())

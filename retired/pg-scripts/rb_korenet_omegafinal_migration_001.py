@@ -47,14 +47,21 @@ STRUCTURE_SOURCES = {
     "double_entry_journal": ["ShadowLedgerEntries", "ledger_accounts"],
     "bank_confirmation": ["account_records", "institution_records"],
     "instrument_binding": [
-        "instrument_registry", "bond_records", "bond_issuances",
-        "kore_asset_full", "kore_network_full", "crypto_wallets",
+        "instrument_registry",
+        "bond_records",
+        "bond_issuances",
+        "kore_asset_full",
+        "kore_network_full",
+        "crypto_wallets",
     ],
     "authority_record": ["signatory_records", "treasury_profiles"],
     "corridor_route": ["corridor_records", "liquidity_routes"],
     "evidence_anchor": [
-        "genesis_runs", "genesis_section_results", "genesis_anchors",
-        "evidence_bundles", "forensic_events",
+        "genesis_runs",
+        "genesis_section_results",
+        "genesis_anchors",
+        "evidence_bundles",
+        "forensic_events",
     ],
 }
 
@@ -65,37 +72,66 @@ STRUCTURE_SOURCES = {
 CRM_STRUCTURE_SOURCES = {
     "vault_pair": ["crm_vaults"],
     "bank_confirmation": [
-        "bank_accounts", "crm_banking_accounts", "crm_bank_entities",
-        "crm_institutions", "crm_institution_branches",
-        "crm_nostro_accounts", "crm_vostro_accounts",
+        "bank_accounts",
+        "crm_banking_accounts",
+        "crm_bank_entities",
+        "crm_institutions",
+        "crm_institution_branches",
+        "crm_nostro_accounts",
+        "crm_vostro_accounts",
     ],
     "instrument_binding": [
-        "crm_instruments", "crm_wallets", "crm_crypto_transactions",
-        "ncd_instrument_registry", "ncd_instruments",
-        "ncd_global_isin_registry", "crm_enterprise_sovereign_ncd",
+        "crm_instruments",
+        "crm_wallets",
+        "crm_crypto_transactions",
+        "ncd_instrument_registry",
+        "ncd_instruments",
+        "ncd_global_isin_registry",
+        "crm_enterprise_sovereign_ncd",
     ],
     "double_entry_journal": [
-        "crm_payments", "crm_revenue_records", "crm_overdrafts",
-        "crm_card_fund_settlements", "crm_card_loads",
-        "crm_card_loads_archive_20260919", "overdraft_facilities",
-        "overdraft_drawdowns", "overdraft_extensions",
-        "overdraft_releases", "overdraft_courtesy_deposits",
+        "crm_payments",
+        "crm_revenue_records",
+        "crm_overdrafts",
+        "crm_card_fund_settlements",
+        "crm_card_loads",
+        "crm_card_loads_archive_20260919",
+        "overdraft_facilities",
+        "overdraft_drawdowns",
+        "overdraft_extensions",
+        "overdraft_releases",
+        "overdraft_courtesy_deposits",
     ],
     "corridor_route": [
-        "crm_corridor_links", "crm_rails", "crm_liquidity_positions",
+        "crm_corridor_links",
+        "crm_rails",
+        "crm_liquidity_positions",
     ],
     "authority_record": ["crm_treasuries"],
     "evidence_anchor": [
-        "crm_audit_trail", "crm_cases", "crm_case_events",
-        "ncd_audit_log", "overdraft_audit_log",
+        "crm_audit_trail",
+        "crm_cases",
+        "crm_case_events",
+        "ncd_audit_log",
+        "overdraft_audit_log",
     ],
     "party_record": [
-        "crm_payroll_employees", "crm_m365_users", "crm_employee_benefits",
-        "crm_emergency_payroll_cases", "crm_payroll_runs",
-        "crm_payroll_payments", "crm_payroll_settings",
-        "crm_payroll_mt199_log", "crm_contacts", "crm_accounts",
-        "crm_entities", "crm_beneficiaries", "crm_beneficiary_links",
-        "crm_benefit_schemes", "crm_relationships", "crm_m365_sync_log",
+        "crm_payroll_employees",
+        "crm_m365_users",
+        "crm_employee_benefits",
+        "crm_emergency_payroll_cases",
+        "crm_payroll_runs",
+        "crm_payroll_payments",
+        "crm_payroll_settings",
+        "crm_payroll_mt199_log",
+        "crm_contacts",
+        "crm_accounts",
+        "crm_entities",
+        "crm_beneficiaries",
+        "crm_beneficiary_links",
+        "crm_benefit_schemes",
+        "crm_relationships",
+        "crm_m365_sync_log",
     ],
 }
 CRM_INTERNAL_TABLES = {
@@ -136,9 +172,7 @@ def fail(message: str) -> None:
 
 
 def canonical(obj) -> bytes:
-    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode(
-        "utf-8"
-    )
+    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
 
 
 def connect_postgres(raw: str):
@@ -187,15 +221,21 @@ def transform_vault_pair(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            pairs.append({
-                "vaultPairId": row.get("id") or row.get("vault_id") or row.get("vaultId"),
-                "korenetVaultRef": table,
-                "bankLegRef": row.get("bank_ref") or row.get("bankRef") or row.get("account_ref"),
-                "currency": row.get("currency") or row.get("ccy"),
-                "openingBalance": row.get("balance") or row.get("amount"),
-                "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-            })
+            pairs.append(
+                {
+                    "vaultPairId": row.get("id")
+                    or row.get("vault_id")
+                    or row.get("vaultId"),
+                    "korenetVaultRef": table,
+                    "bankLegRef": row.get("bank_ref")
+                    or row.get("bankRef")
+                    or row.get("account_ref"),
+                    "currency": row.get("currency") or row.get("ccy"),
+                    "openingBalance": row.get("balance") or row.get("amount"),
+                    "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                }
+            )
     return pairs
 
 
@@ -205,19 +245,28 @@ def transform_double_entry(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            debit = row.get("debit") or row.get("debit_account") or row.get("dr_account")
-            credit = row.get("credit") or row.get("credit_account") or row.get("cr_account")
-            entries.append({
-                "journalId": row.get("id") or row.get("entry_id") or row.get("journal_id"),
-                "debitAccount": debit,
-                "creditAccount": credit,
-                "amount": row.get("amount"),
-                "currency": row.get("currency") or row.get("ccy"),
-                "correlationId": row.get("correlation_id") or row.get("correlationId"),
-                "status": "NOT_POSTED" if debit and credit else "MIGRATED_UNPAIRED",
-                "sourceTable": table,
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-            })
+            debit = (
+                row.get("debit") or row.get("debit_account") or row.get("dr_account")
+            )
+            credit = (
+                row.get("credit") or row.get("credit_account") or row.get("cr_account")
+            )
+            entries.append(
+                {
+                    "journalId": row.get("id")
+                    or row.get("entry_id")
+                    or row.get("journal_id"),
+                    "debitAccount": debit,
+                    "creditAccount": credit,
+                    "amount": row.get("amount"),
+                    "currency": row.get("currency") or row.get("ccy"),
+                    "correlationId": row.get("correlation_id")
+                    or row.get("correlationId"),
+                    "status": "NOT_POSTED" if debit and credit else "MIGRATED_UNPAIRED",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                }
+            )
     return entries
 
 
@@ -227,15 +276,23 @@ def transform_instrument_binding(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            bindings.append({
-                "instrumentId": row.get("id") or row.get("instrument_id") or row.get("registry_id"),
-                "contractAddress": row.get("contract") or row.get("contract_address") or row.get("address"),
-                "chainId": row.get("chain_id") or row.get("chainId"),
-                "deployTxHash": row.get("tx_hash") or row.get("deploy_tx") or row.get("txhash"),
-                "status": "PENDING_REPOINT_TO_7777",
-                "sourceTable": table,
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-            })
+            bindings.append(
+                {
+                    "instrumentId": row.get("id")
+                    or row.get("instrument_id")
+                    or row.get("registry_id"),
+                    "contractAddress": row.get("contract")
+                    or row.get("contract_address")
+                    or row.get("address"),
+                    "chainId": row.get("chain_id") or row.get("chainId"),
+                    "deployTxHash": row.get("tx_hash")
+                    or row.get("deploy_tx")
+                    or row.get("txhash"),
+                    "status": "PENDING_REPOINT_TO_7777",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                }
+            )
     return bindings
 
 
@@ -247,29 +304,36 @@ def transform_party_record(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            records.append({
-                "partyId": (
-                    row.get("id") or row.get("employee_id")
-                    or row.get("case_id") or row.get("payment_ref")
-                    or row.get("m365_user_id") or row.get("contact_id")
-                ),
-                "partyType": party_type,
-                "displayName": (
-                    row.get("full_name") or row.get("display_name")
-                    or row.get("name")
-                ),
-                "email": row.get("email"),
-                "m365ObjectId": row.get("m365_object_id") or row.get("m365_user_id"),
-                "koreId": row.get("kore_id"),
-                "kycStatus": row.get("kyc_status"),
-                "sanctionsStatus": row.get("sanctions_status"),
-                "pepStatus": row.get("pep_status"),
-                "riskRating": row.get("risk_rating"),
-                "status": "MIGRATED",
-                "sourceTable": table,
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                "payload": row,
-            })
+            records.append(
+                {
+                    "partyId": (
+                        row.get("id")
+                        or row.get("employee_id")
+                        or row.get("case_id")
+                        or row.get("payment_ref")
+                        or row.get("m365_user_id")
+                        or row.get("contact_id")
+                    ),
+                    "partyType": party_type,
+                    "displayName": (
+                        row.get("full_name")
+                        or row.get("display_name")
+                        or row.get("name")
+                    ),
+                    "email": row.get("email"),
+                    "m365ObjectId": row.get("m365_object_id")
+                    or row.get("m365_user_id"),
+                    "koreId": row.get("kore_id"),
+                    "kycStatus": row.get("kyc_status"),
+                    "sanctionsStatus": row.get("sanctions_status"),
+                    "pepStatus": row.get("pep_status"),
+                    "riskRating": row.get("risk_rating"),
+                    "status": "MIGRATED",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                    "payload": row,
+                }
+            )
     return records
 
 
@@ -287,13 +351,15 @@ def transform_generic(structure: str, rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            out.append({
-                f"{structure}Id": row.get("id"),
-                "status": "MIGRATED",
-                "sourceTable": table,
-                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                "payload": row,
-            })
+            out.append(
+                {
+                    f"{structure}Id": row.get("id"),
+                    "status": "MIGRATED",
+                    "sourceTable": table,
+                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                    "payload": row,
+                }
+            )
     return out
 
 
@@ -333,9 +399,7 @@ def main() -> None:
     raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
         fail("KORENET_PG_CONNECTION_STRING is not configured")
-    crm_connection = os.environ.get(
-        "KORENET_CRM_PG_CONNECTION_STRING", ""
-    ).strip()
+    crm_connection = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
     if not crm_connection:
         fail(
             "KORENET_CRM_PG_CONNECTION_STRING is not configured - "
@@ -378,9 +442,7 @@ def main() -> None:
                     if not cursor.fetchone():
                         continue
                     qualified = f'korenet_crm.public."{name}"'
-                    cursor.execute(
-                        f'SELECT row_to_json(t) FROM public."{name}" t'
-                    )
+                    cursor.execute(f'SELECT row_to_json(t) FROM public."{name}" t')
                     source_rows[structure][qualified] = [
                         row[0] for row in cursor.fetchall()
                     ]
@@ -395,9 +457,7 @@ def main() -> None:
             source_rows.setdefault("operational_record", {})
             for (name,) in cursor.fetchall():
                 qualified = f'korenet_crm.public."{name}"'
-                cursor.execute(
-                    f'SELECT row_to_json(t) FROM public."{name}" t'
-                )
+                cursor.execute(f'SELECT row_to_json(t) FROM public."{name}" t')
                 source_rows["operational_record"][qualified] = [
                     row[0] for row in cursor.fetchall()
                 ]
@@ -424,9 +484,7 @@ def main() -> None:
     for structure, by_table in source_rows.items():
         transform = TRANSFORMS.get(structure)
         records = (
-            transform(by_table)
-            if transform
-            else transform_generic(structure, by_table)
+            transform(by_table) if transform else transform_generic(structure, by_table)
         )
         structures[structure] = records
         counts[structure] = len(records)

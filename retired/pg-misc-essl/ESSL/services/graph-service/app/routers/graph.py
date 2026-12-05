@@ -4,9 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
-
 from essl_common.auth import get_current_user
 from essl_common.logging import get_logger
 from essl_common.neo4j_client import (
@@ -16,6 +13,8 @@ from essl_common.neo4j_client import (
     get_neo4j_driver,
 )
 from essl_common.redis_client import cache_get, cache_set
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel
 
 logger = get_logger("graph")
 router = APIRouter()
@@ -107,7 +106,9 @@ async def get_graph_stats(
         node_record = await node_result.single()
         total_nodes = node_record["count"] if node_record else 0
 
-        rel_result = await session.run("MATCH ()-[r:DEPENDS_ON]->() RETURN count(r) AS count")
+        rel_result = await session.run(
+            "MATCH ()-[r:DEPENDS_ON]->() RETURN count(r) AS count"
+        )
         rel_record = await rel_result.single()
         total_rels = rel_record["count"] if rel_record else 0
 

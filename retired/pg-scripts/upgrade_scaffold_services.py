@@ -50,7 +50,9 @@ def _ensure_import(text: str) -> str:
         )
     insert_at = text.find("\n\n", text.find('"""', text.find('"""') + 3) + 3)
     if insert_at == -1:
-        insert_at = text.find("\nfrom ") if "from " in text[:200] else text.find("\nimport ")
+        insert_at = (
+            text.find("\nfrom ") if "from " in text[:200] else text.find("\nimport ")
+        )
     if insert_at == -1:
         insert_at = 0
     return text[:insert_at] + "\n" + IMPORT_LINE + text[insert_at:]
@@ -85,12 +87,12 @@ def upgrade_dict_scaffold(path: Path, dry_run: bool = False) -> bool:
         rf"(\s+)self\._items(?:: Dict\[str, {re.escape(record_cls)}\])? = \{{\}}\s*$",
         re.MULTILINE,
     )
-    replacement = (
-        rf"\1self._items = ScaffoldPersistedDict('{svc}', {record_cls}, id_field='{id_field}')"
-    )
+    replacement = rf"\1self._items = ScaffoldPersistedDict('{svc}', {record_cls}, id_field='{id_field}')"
     new_text, count = line_pattern.subn(replacement, text, count=1)
     if count == 0:
-        line_pattern2 = re.compile(r"(\s+)self\._items(?::[^=]+)? = \{\}\s*$", re.MULTILINE)
+        line_pattern2 = re.compile(
+            r"(\s+)self\._items(?::[^=]+)? = \{\}\s*$", re.MULTILINE
+        )
         new_text, count = line_pattern2.subn(replacement, text, count=1)
     if count == 0:
         return False
@@ -119,12 +121,12 @@ def upgrade_portal_scaffold(path: Path, dry_run: bool = False) -> bool:
         rf"(\s+)self\._records(?:: List\[{re.escape(record_cls)}\])? = \[\]\s*$",
         re.MULTILINE,
     )
-    replacement = (
-        rf"\1self._records = ScaffoldPersistedRecords('{svc}', {record_cls}, id_field='{id_field}')"
-    )
+    replacement = rf"\1self._records = ScaffoldPersistedRecords('{svc}', {record_cls}, id_field='{id_field}')"
     new_text, count = line_pattern.subn(replacement, text, count=1)
     if count == 0:
-        line_pattern2 = re.compile(r"(\s+)self\._records(?::[^=]+)? = \[\]\s*$", re.MULTILINE)
+        line_pattern2 = re.compile(
+            r"(\s+)self\._records(?::[^=]+)? = \[\]\s*$", re.MULTILINE
+        )
         new_text, count = line_pattern2.subn(replacement, text, count=1)
     if count == 0:
         return False
@@ -154,7 +156,9 @@ def upgrade_portal_scaffold(path: Path, dry_run: bool = False) -> bool:
             new_text,
             count=1,
         )
-        new_text = new_text.replace("len(self._audit)", "len(self._records.audit_log())")
+        new_text = new_text.replace(
+            "len(self._audit)", "len(self._records.audit_log())"
+        )
         new_text = new_text.replace("list(self._audit)", "self._records.audit_log()")
 
     new_text = new_text.replace("list(self._records)", "self._records.list_all()")

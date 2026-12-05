@@ -67,7 +67,7 @@ def seed_sync(
     row = cur.fetchone()
     cur.close()
     conn.close()
-    synced, pending, failed = (row or (0, 0, 0))
+    synced, pending, failed = row or (0, 0, 0)
     return {
         "serviceName": service_name,
         "database": db or "(from connection string)",
@@ -80,8 +80,12 @@ def seed_sync(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Seed Citibank PACS.008 sync gates")
-    parser.add_argument("--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger")
-    parser.add_argument("--correlation-id", default=os.environ.get("CORRELATION_ID", ""))
+    parser.add_argument(
+        "--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger"
+    )
+    parser.add_argument(
+        "--correlation-id", default=os.environ.get("CORRELATION_ID", "")
+    )
     args = parser.parse_args()
     result = seed_sync(
         uetr=(args.uetr or "").strip() or None,

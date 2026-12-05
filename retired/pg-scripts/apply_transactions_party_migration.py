@@ -18,7 +18,9 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     TRANSACTIONS_PARTY_REFERENCE_MIGRATION_ID,
 )
 
-MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260617_transaction_party_references.sql"
+MIGRATION_SQL = (
+    REPO_ROOT / "db" / "migrations" / "20260617_transaction_party_references.sql"
+)
 VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
 _PG_SECRET_KEYS = (
     "KORENET_PG_CONNECTION_STRING",
@@ -128,9 +130,15 @@ def apply(*, use_file: bool = True, backfill: bool = False) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Apply transaction party/reference migration")
-    parser.add_argument("--backfill", action="store_true", help="Backfill GFO-36 rows after migrate")
-    parser.add_argument("--inline-ddl", action="store_true", help="Use Python DDL instead of SQL file")
+    parser = argparse.ArgumentParser(
+        description="Apply transaction party/reference migration"
+    )
+    parser.add_argument(
+        "--backfill", action="store_true", help="Backfill GFO-36 rows after migrate"
+    )
+    parser.add_argument(
+        "--inline-ddl", action="store_true", help="Use Python DDL instead of SQL file"
+    )
     args = parser.parse_args()
     result = apply(use_file=not args.inline_ddl, backfill=args.backfill)
     print(json.dumps(result, indent=2, default=str))

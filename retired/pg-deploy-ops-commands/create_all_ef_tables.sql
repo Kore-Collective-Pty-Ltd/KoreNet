@@ -854,6 +854,6 @@ CREATE TABLE IF NOT EXISTS "sentinel_live_monitor_authority_chain_links" (
 -- VERIFY ALL TABLES CREATED
 -- ============================================================================
 
-SELECT table_name FROM information_schema.tables 
-WHERE table_schema = 'public' 
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public'
 ORDER BY table_name;

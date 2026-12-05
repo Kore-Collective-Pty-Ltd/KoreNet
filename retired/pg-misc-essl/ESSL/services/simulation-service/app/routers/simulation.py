@@ -5,13 +5,11 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, Field
-
+from app.workers.cascade import run_cascade_simulation, run_monte_carlo_simulation
 from essl_common.auth import get_current_user
 from essl_common.logging import get_logger
-
-from app.workers.cascade import run_cascade_simulation, run_monte_carlo_simulation
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, Field
 
 logger = get_logger("simulation-router")
 router = APIRouter()
@@ -77,7 +75,9 @@ async def execute_cascade(
     body: CascadeRequest,
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> CascadeResult:
-    logger.info("Starting cascade simulation", run_id=body.run_id, project_id=body.project_id)
+    logger.info(
+        "Starting cascade simulation", run_id=body.run_id, project_id=body.project_id
+    )
     result = await run_cascade_simulation(
         project_id=body.project_id,
         initial_shocks=body.initial_shocks,

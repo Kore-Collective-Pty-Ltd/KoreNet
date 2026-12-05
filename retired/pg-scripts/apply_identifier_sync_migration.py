@@ -10,13 +10,17 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from korenet_infrastructure.persistence.identifier_schema import IDENTIFIER_SYNC_MIGRATION_ID  # noqa: E402
+from korenet_infrastructure.persistence.identifier_schema import (  # noqa: E402
+    IDENTIFIER_SYNC_MIGRATION_ID,
+)
 from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
     psycopg2_connect,
     sync_ledger_database_name,
 )
 
-MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260527_identifier_sync_searchable.sql"
+MIGRATION_SQL = (
+    REPO_ROOT / "db" / "migrations" / "20260527_identifier_sync_searchable.sql"
+)
 
 
 def apply() -> dict:

@@ -5,13 +5,12 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.models import Scenario, ScenarioCreate, ScenarioSchema
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -23,7 +22,9 @@ async def list_scenarios(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> list[ScenarioSchema]:
     result = await db.execute(
-        select(Scenario).where(Scenario.project_id == project_id).order_by(Scenario.created_at.desc())
+        select(Scenario)
+        .where(Scenario.project_id == project_id)
+        .order_by(Scenario.created_at.desc())
     )
     scenarios = result.scalars().all()
     return [ScenarioSchema.model_validate(s) for s in scenarios]
@@ -59,11 +60,15 @@ async def get_scenario(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> ScenarioSchema:
     result = await db.execute(
-        select(Scenario).where(Scenario.id == scenario_id, Scenario.project_id == project_id)
+        select(Scenario).where(
+            Scenario.id == scenario_id, Scenario.project_id == project_id
+        )
     )
     scenario = result.scalar_one_or_none()
     if scenario is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found"
+        )
     return ScenarioSchema.model_validate(scenario)
 
 
@@ -76,11 +81,15 @@ async def update_scenario(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> ScenarioSchema:
     result = await db.execute(
-        select(Scenario).where(Scenario.id == scenario_id, Scenario.project_id == project_id)
+        select(Scenario).where(
+            Scenario.id == scenario_id, Scenario.project_id == project_id
+        )
     )
     scenario = result.scalar_one_or_none()
     if scenario is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found"
+        )
     scenario.name = body.name
     scenario.description = body.description
     scenario.params = body.params
@@ -97,9 +106,13 @@ async def delete_scenario(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> None:
     result = await db.execute(
-        select(Scenario).where(Scenario.id == scenario_id, Scenario.project_id == project_id)
+        select(Scenario).where(
+            Scenario.id == scenario_id, Scenario.project_id == project_id
+        )
     )
     scenario = result.scalar_one_or_none()
     if scenario is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found"
+        )
     await db.delete(scenario)

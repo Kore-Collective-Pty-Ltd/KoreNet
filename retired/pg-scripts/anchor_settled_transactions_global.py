@@ -149,7 +149,11 @@ def _bootstrap_runtime_secrets() -> None:
         import subprocess
 
         ns = os.environ.get("KORENET_SECRET_NAMESPACE", "default")
-        for key in ("REDIS_CONNECTION_STRING", "redis-connection-string", "KORENET_REDIS_URL"):
+        for key in (
+            "REDIS_CONNECTION_STRING",
+            "redis-connection-string",
+            "KORENET_REDIS_URL",
+        ):
             out = subprocess.check_output(
                 [
                     "kubectl",
@@ -174,7 +178,9 @@ def _bootstrap_runtime_secrets() -> None:
 
 
 def _fetch_settled_transactions(conn) -> List[Dict[str, Any]]:
-    from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        sync_ledger_database_name,
+    )
 
     db_name = sync_ledger_database_name()
     cur = conn.cursor()
@@ -332,8 +338,12 @@ def _anchor_row(row: Dict[str, Any], *, dry_run: bool) -> Dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Anchor settled transactions globally")
-    parser.add_argument("--dry-run", action="store_true", help="Log only; no registry writes")
-    parser.add_argument("--limit", type=int, default=0, help="Max rows to process (0=all)")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Log only; no registry writes"
+    )
+    parser.add_argument(
+        "--limit", type=int, default=0, help="Max rows to process (0=all)"
+    )
     args = parser.parse_args()
 
     conn_str = _resolve_pg_connection()

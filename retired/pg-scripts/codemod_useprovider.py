@@ -17,8 +17,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(r"C:\Code\KoreNetFinal\KoreNet")
-EXCLUDE_DIRS = {"bin", "obj", ".git", ".tmp-buildctx", ".buildctx-executor",
-                ".buildctx", "korenet-fresh", ".acr", "node_modules", ".vs"}
+EXCLUDE_DIRS = {
+    "bin",
+    "obj",
+    ".git",
+    ".tmp-buildctx",
+    ".buildctx-executor",
+    ".buildctx",
+    "korenet-fresh",
+    ".acr",
+    "node_modules",
+    ".vs",
+}
 SKIP_FILES = {"KoreDb.cs"}
 
 LAMBDA_RE = re.compile(r"^\s*([A-Za-z_]\w*)\s*=>")
@@ -114,9 +124,9 @@ def rewrite(text):
         if close_idx < 0:
             out.append(text[i:])
             break
-        args = split_top_args(text[open_idx + 1:close_idx])
+        args = split_top_args(text[open_idx + 1 : close_idx])
         if not args:
-            out.append(text[i:close_idx + 1])
+            out.append(text[i : close_idx + 1])
             i = close_idx + 1
             continue
         pg_expr = args[0].strip()
@@ -136,7 +146,7 @@ def rewrite(text):
                 pieces.append(f"sqlserver: {lam}")
             else:
                 # complex second arg — leave untouched, flag
-                out.append(text[i:close_idx + 1])
+                out.append(text[i : close_idx + 1])
                 i = close_idx + 1
                 continue
         out.append(text[i:j])
@@ -176,11 +186,15 @@ def main():
         p.write_text(new, encoding="utf-8")
         report.append((str(p.relative_to(ROOT)), n, "rewritten"))
         print(f"{n:2d}  {p.relative_to(ROOT)}")
-    with open(ROOT / "Scripts" / "_useprovider_report.csv", "w", newline="", encoding="utf-8") as f:
+    with open(
+        ROOT / "Scripts" / "_useprovider_report.csv", "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(["file", "sites", "status"])
         w.writerows(report)
-    print(f"\nTotal rewritten sites: {sum(r[1] for r in report)} in {sum(1 for r in report if r[1])} files")
+    print(
+        f"\nTotal rewritten sites: {sum(r[1] for r in report)} in {sum(1 for r in report if r[1])} files"
+    )
 
 
 if __name__ == "__main__":

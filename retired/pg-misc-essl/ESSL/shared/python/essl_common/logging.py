@@ -7,7 +7,6 @@ import sys
 from typing import Any
 
 import structlog
-
 from essl_common.config import get_settings
 
 

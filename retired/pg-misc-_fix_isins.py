@@ -13,13 +13,16 @@ Run: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/fix
 """
 
 import asyncio
-import asyncpg
 import os
 
+import asyncpg
+
 # W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
-PG = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-    "KORENET_PG_DSN"
-) or os.environ.get("KORENET_FABRIC_PG_DSN")
+PG = (
+    os.environ.get("KORENET_PG_CONNECTION_STRING")
+    or os.environ.get("KORENET_PG_DSN")
+    or os.environ.get("KORENET_FABRIC_PG_DSN")
+)
 if not PG:
     raise RuntimeError(
         "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
@@ -93,11 +96,13 @@ async def fix_all():
     total = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances")
     print(f"Total NCD issuances: {total}")
 
-    rows = await conn.fetch("""
+    rows = await conn.fetch(
+        """
         SELECT id, country_iso2, isin, cusip, cins
         FROM ncd_issuances
         ORDER BY country_iso2, id
-    """)
+    """
+    )
 
     country_seq: dict = {}
     fixed = 0
@@ -128,7 +133,8 @@ async def fix_all():
 
             isin_url = f"https://www.isin.org/isin/{new_isin}/"
 
-            await conn.execute("""
+            await conn.execute(
+                """
                 UPDATE ncd_issuances
                 SET isin = $1, cusip = $2, cins = $3,
                     isin_valid = true, cusip_valid = true, cins_valid = true,
@@ -136,13 +142,21 @@ async def fix_all():
                     isin_org_url = $4,
                     updated_at = NOW()
                 WHERE id = $5
-            """, new_isin, new_cusip, new_cins, isin_url, row["id"])
+            """,
+                new_isin,
+                new_cusip,
+                new_cins,
+                isin_url,
+                row["id"],
+            )
             fixed += 1
         except Exception as e:
             errors.append(f"{cc}-{seq}: {e}")
 
     # Summary
-    validated = await conn.fetchval("SELECT COUNT(*) FROM ncd_issuances WHERE isin_validated = true")
+    validated = await conn.fetchval(
+        "SELECT COUNT(*) FROM ncd_issuances WHERE isin_validated = true"
+    )
     invalid = await conn.fetchval(
         "SELECT COUNT(*) FROM ncd_issuances WHERE isin_validated = false OR isin_validated IS NULL"
     )
@@ -159,10 +173,14 @@ async def fix_all():
             print(f"    {e}")
 
     # Samples
-    samples = await conn.fetch("SELECT country_iso2, isin, cusip, cins FROM ncd_issuances ORDER BY country_iso2 LIMIT 6")
+    samples = await conn.fetch(
+        "SELECT country_iso2, isin, cusip, cins FROM ncd_issuances ORDER BY country_iso2 LIMIT 6"
+    )
     print(f"\n  Samples (ISO 6166 compliant):")
     for s in samples:
-        print(f"    {s['country_iso2'].strip()} | ISIN: {s['isin'].strip()} | CUSIP: {s['cusip'].strip()} | CINS: {s['cins'].strip()}")
+        print(
+            f"    {s['country_iso2'].strip()} | ISIN: {s['isin'].strip()} | CUSIP: {s['cusip'].strip()} | CINS: {s['cins'].strip()}"
+        )
 
     # Full Luhn verification pass
     all_rows = await conn.fetch("SELECT isin, cusip, cins FROM ncd_issuances")

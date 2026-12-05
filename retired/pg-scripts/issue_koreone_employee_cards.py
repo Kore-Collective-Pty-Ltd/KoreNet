@@ -74,10 +74,21 @@ def connection_string(database: str) -> str:
     if explicit:
         return explicit
     raw = subprocess.run(
-        ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-         "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-         "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
-        stdout=subprocess.PIPE, check=True,
+        [
+            "kubectl",
+            "--context",
+            os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "--request-timeout=60s",
+        ],
+        stdout=subprocess.PIPE,
+        check=True,
     ).stdout.decode()
     source = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
@@ -125,8 +136,11 @@ def main() -> int:
     parser.add_argument("--base-url", default="http://localhost:18080")
     parser.add_argument("--output", required=True)
     parser.add_argument("--kyc-register", default="")
-    parser.add_argument("--activate", action="store_true",
-                        help="Activate cards only where the KYC register evaluates spendingAllowed.")
+    parser.add_argument(
+        "--activate",
+        action="store_true",
+        help="Activate cards only where the KYC register evaluates spendingAllowed.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--approved-by", required=True)
     args = parser.parse_args()
@@ -149,8 +163,14 @@ def main() -> int:
     rows = fetch_employees(args.database)
 
     run_id = str(uuid.uuid4())
-    stats = {"requested": 0, "issued": 0, "activated": 0,
-             "skipped_existing": 0, "kyc_held": 0, "errors": 0}
+    stats = {
+        "requested": 0,
+        "issued": 0,
+        "activated": 0,
+        "skipped_existing": 0,
+        "kyc_held": 0,
+        "errors": 0,
+    }
     errors: list[dict] = []
 
     for row in rows:
@@ -166,19 +186,31 @@ def main() -> int:
                 continue
             cid = str(uuid.uuid4())
             try:
-                created = _post(args.base_url, "/api/v1/cards", {
-                    "cardholder": row["full_name"], "currency": row["currency"],
-                    "bin": KOREONE_BIN, "kore_id": row.get("kore_id") or emp_id,
-                    "card_type": "virtual", "scheme": KOREONE_SCHEME,
-                }, cid)
+                created = _post(
+                    args.base_url,
+                    "/api/v1/cards",
+                    {
+                        "cardholder": row["full_name"],
+                        "currency": row["currency"],
+                        "bin": KOREONE_BIN,
+                        "kore_id": row.get("kore_id") or emp_id,
+                        "card_type": "virtual",
+                        "scheme": KOREONE_SCHEME,
+                    },
+                    cid,
+                )
                 stats["requested"] += 1
                 card_id = created["card"]["aggregateId"]
                 issued = None
                 last_exc: Exception | None = None
                 for _attempt in range(4):
                     try:
-                        issued = _post(args.base_url, f"/api/v1/cards/{card_id}/issue",
-                                       {"validity_years": 3}, cid)
+                        issued = _post(
+                            args.base_url,
+                            f"/api/v1/cards/{card_id}/issue",
+                            {"validity_years": 3},
+                            cid,
+                        )
                         break
                     except RuntimeError as exc:
                         last_exc = exc
@@ -201,7 +233,9 @@ def main() -> int:
                     "expiry": card.get("expiry"),
                     "status": "issued",
                     "correlationId": issued.get("correlationId", cid),
-                    "issuedAtUtc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "issuedAtUtc": datetime.now(timezone.utc)
+                    .isoformat()
+                    .replace("+00:00", "Z"),
                 }
                 stats["issued"] += 1
                 print(f"ISSUED {emp_id} {row['full_name']} ****{card.get('last4')}")
@@ -214,7 +248,11 @@ def main() -> int:
         if args.activate:
             email_l = email.lower() if email else ""
             record = kyc_register.get(email_l)
-            allowed = evaluate_kyc(record, employee_email=email_l)["spendingAllowed"] if email_l else False
+            allowed = (
+                evaluate_kyc(record, employee_email=email_l)["spendingAllowed"]
+                if email_l
+                else False
+            )
             if not allowed:
                 stats["kyc_held"] += 1
                 continue
@@ -225,24 +263,31 @@ def main() -> int:
                 _post(args.base_url, f"/api/v1/cards/{card_id}/activate", {}, cid)
                 issued_cards[emp_id]["status"] = "active"
                 issued_cards[emp_id]["activatedAtUtc"] = (
-                    datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
+                    datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                )
                 issued_cards[emp_id]["activationCorrelationId"] = cid
                 stats["activated"] += 1
             except Exception as exc:  # noqa: BLE001
                 stats["errors"] += 1
-                errors.append({"employeeId": emp_id, "stage": "activate", "error": str(exc)})
+                errors.append(
+                    {"employeeId": emp_id, "stage": "activate", "error": str(exc)}
+                )
 
-    manifest.update({
-        "runId": run_id,
-        "generatedAtUtc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "generatedBy": args.approved_by,
-        "service": args.base_url,
-        "product": KOREONE_PRODUCT,
-        "bin": KOREONE_BIN,
-        "activationPolicy": "activate only where pre-spend KYC register evaluates spendingAllowed (handoff 20260919-001)",
-        "stats": stats,
-        "errors": errors,
-    })
+    manifest.update(
+        {
+            "runId": run_id,
+            "generatedAtUtc": datetime.now(timezone.utc)
+            .isoformat()
+            .replace("+00:00", "Z"),
+            "generatedBy": args.approved_by,
+            "service": args.base_url,
+            "product": KOREONE_PRODUCT,
+            "bin": KOREONE_BIN,
+            "activationPolicy": "activate only where pre-spend KYC register evaluates spendingAllowed (handoff 20260919-001)",
+            "stats": stats,
+            "errors": errors,
+        }
+    )
     out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(json.dumps({"output": str(out), **stats}, indent=2))
     return 0 if stats["errors"] == 0 else 1

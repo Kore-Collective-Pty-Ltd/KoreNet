@@ -6,7 +6,6 @@ import json
 from typing import Any
 
 import redis.asyncio as aioredis
-
 from essl_common.config import get_settings
 from essl_common.logging import get_logger
 

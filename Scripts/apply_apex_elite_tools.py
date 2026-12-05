@@ -129,7 +129,9 @@ CANONICAL_TOOLS = """tools:
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
-  - mcp: ull-mcp""".split("\n")
+  - mcp: ull-mcp""".split(
+    "\n"
+)
 
 
 def transform(text: str, name: str) -> str:
@@ -190,8 +192,10 @@ def main() -> int:
             print(f"ok     {path.name}")
             unchanged += 1
 
-    print(f"\nApex-elite wiring complete: {changed} updated, {unchanged} unchanged, "
-          f"{changed + unchanged} total agents")
+    print(
+        f"\nApex-elite wiring complete: {changed} updated, {unchanged} unchanged, "
+        f"{changed + unchanged} total agents"
+    )
     return 0
 
 

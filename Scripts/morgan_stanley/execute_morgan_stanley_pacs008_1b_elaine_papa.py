@@ -59,10 +59,7 @@ _SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 try:
-    from payment_idempotency import (  # noqa: E402
-        PaymentGuard,
-        record_script_decision,
-    )
+    from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 except ImportError:  # pragma: no cover - shared module absent
     PaymentGuard = None  # type: ignore[assignment]
     record_script_decision = None  # type: ignore[assignment]
@@ -317,7 +314,9 @@ def connect_morgan_stanley() -> MorganStanleyConnector:
         "morgan_stanley_client_id": require_env("MORGAN_STANLEY_CLIENT_ID"),
         "morgan_stanley_client_secret": require_env("MORGAN_STANLEY_CLIENT_SECRET"),
         "morgan_stanley_api_key": require_env("MORGAN_STANLEY_API_KEY"),
-        "operator_approval_secret": require_env("MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET"),
+        "operator_approval_secret": require_env(
+            "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET"
+        ),
         "channel": os.environ.get("MORGAN_STANLEY_CHANNEL", "API_GATEWAY"),
         "lick_variants": ALL_LICK_VARIANTS,
         "uv_variants": ALL_UV_VARIANTS,
@@ -330,7 +329,9 @@ def connect_morgan_stanley() -> MorganStanleyConnector:
         creds["auth_url"] = auth_url
     connected = connector.connect(creds)
     if not connected:
-        fail_gate("morgan_stanley connector failed to authenticate", connector.health_check())
+        fail_gate(
+            "morgan_stanley connector failed to authenticate", connector.health_check()
+        )
     health = connector.health_check()
     as_gate(
         "MORGAN_STANLEY_connector",
@@ -521,9 +522,11 @@ async def execute() -> ExecutionReport:
                 pacs_guard.finish(
                     pacs_payment_id,
                     pacs_instruction,
-                    "rejected"
-                    if response.status == PaymentStatus.REJECTED
-                    else "indeterminate",
+                    (
+                        "rejected"
+                        if response.status == PaymentStatus.REJECTED
+                        else "indeterminate"
+                    ),
                     detail=(
                         f"rail_status={response.rail_status} "
                         f"error_code={response.error_code}"
@@ -533,10 +536,13 @@ async def execute() -> ExecutionReport:
                 pass
         fail_gate("morgan_stanley PACS.008 dispatch rejected", response.to_dict())
     if response.rail_type != BankingRailType.SWIFT_PACS008:
-        fail_gate("non-PACS rail returned by morgan_stanley connector", response.to_dict())
+        fail_gate(
+            "non-PACS rail returned by morgan_stanley connector", response.to_dict()
+        )
     if response.raw_response.get("message_type") != "pacs.008.001.08":
         fail_gate(
-            "morgan_stanley response did not confirm pacs.008.001.08", response.to_dict()
+            "morgan_stanley response did not confirm pacs.008.001.08",
+            response.to_dict(),
         )
     if not response.rail_payment_id or not response.rail_reference:
         if pacs_guard is not None:
@@ -549,7 +555,9 @@ async def execute() -> ExecutionReport:
                 )
             except Exception:
                 pass
-        fail_gate("morgan_stanley response missing rail identifiers", response.to_dict())
+        fail_gate(
+            "morgan_stanley response missing rail identifiers", response.to_dict()
+        )
 
     # W8-PACS008: real transmit ack received — record acknowledged + a
     # transport-scoped decision. DISPATCHED is instruction-acceptance
@@ -570,8 +578,7 @@ async def execute() -> ExecutionReport:
                 decision="accept_for_purpose",
                 rule_id="PACS008_BANK_API_ACK",
                 evidence_ref=(
-                    "rail-ack:"
-                    f"{response.rail_payment_id or response.rail_reference}"
+                    "rail-ack:" f"{response.rail_payment_id or response.rail_reference}"
                 ),
                 next_authorised_action=(
                     "await bank-issued pacs.002/camt.053 settlement "

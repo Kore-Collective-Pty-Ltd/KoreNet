@@ -22,7 +22,7 @@ module "postgresql" {
   resource_group_name    = "rg-korenet-database"
   location               = "southafricanorth"
   administrator_password = var.postgresql_admin_password
-  
+
   environment = "production"
 }
 ```
@@ -36,10 +36,10 @@ module "postgresql" {
   resource_group_name    = "rg-korenet-database"
   location               = "southafricanorth"
   administrator_password = var.postgresql_admin_password
-  
+
   delegated_subnet_id = azurerm_subnet.postgresql.id
   private_dns_zone_id = azurerm_private_dns_zone.postgresql.id
-  
+
   environment = "production"
 }
 ```
@@ -53,27 +53,27 @@ module "postgresql" {
   resource_group_name    = "rg-korenet-database"
   location               = "southafricanorth"
   administrator_password = var.postgresql_admin_password
-  
+
   # Custom SKU
   sku_name   = "GP_Standard_D16ds_v5"
   storage_mb = 524288  # 512 GB
-  
+
   # Custom performance parameters
   max_connections      = "400"
   shared_buffers       = "4194304"  # 16GB
   effective_cache_size = "12582912" # 48GB
-  
+
   # Backup configuration
   backup_retention_days        = 35
   geo_redundant_backup_enabled = true
-  
+
   # High availability
   high_availability_enabled = true
   availability_zone         = "1"
   standby_availability_zone = "2"
-  
+
   environment = "production"
-  
+
   tags = {
     CostCenter = "Finance"
     Owner      = "Platform Team"

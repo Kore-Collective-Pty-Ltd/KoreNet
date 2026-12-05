@@ -2,6 +2,7 @@
 
 Read-only against CRM; writes letters + a provisioning CSV. Sends nothing.
 """
+
 import csv
 import os
 import re
@@ -66,16 +67,34 @@ COMPANY = "The 4one7 Movement"
 
 def main() -> None:
     cs = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, shell=True,
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            "koreconfigsa",
+            "--name",
+            "FabricDb-ConnectionString",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+        shell=True,
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
     pg_user = re.search(r"Username=([^;]+)", cs)
 
     conn = psycopg2.connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
+        host="korenetprog.postgres.database.azure.com",
+        dbname="korenet_crm",
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]),
+        password=pw,
+        sslmode="require",
+        connect_timeout=30,
     )
     cur = conn.cursor()
     cur.execute(
@@ -98,7 +117,20 @@ def main() -> None:
     needs_m365 = []
     written = 0
 
-    for (emp, name, pos, dept, email, uname, start, bank, acct, m365id, sent, m365row) in rows:
+    for (
+        emp,
+        name,
+        pos,
+        dept,
+        email,
+        uname,
+        start,
+        bank,
+        acct,
+        m365id,
+        sent,
+        m365row,
+    ) in rows:
         has_account = bool(m365id) or bool(m365row)
         if not has_account:
             needs_m365.append([emp, name, email, uname or "", pos or "", dept or ""])
@@ -116,17 +148,23 @@ def main() -> None:
             username=uname or email or "(to be issued)",
             m365_status="Active" if has_account else "Being provisioned",
             bank_name=bank or "(on record)",
-            acct_tail=("****" + acct[-4:]) if acct and len(acct) >= 4 else "(on record)",
+            acct_tail=(
+                ("****" + acct[-4:]) if acct and len(acct) >= 4 else "(on record)"
+            ),
         )
         safe = re.sub(r"[^A-Za-z0-9]+", "_", name or emp).strip("_")
-        with open(os.path.join(LETTERS, f"{safe}_{emp}.txt"), "w", encoding="utf-8") as fh:
+        with open(
+            os.path.join(LETTERS, f"{safe}_{emp}.txt"), "w", encoding="utf-8"
+        ) as fh:
             fh.write(letter)
         written += 1
 
     gap = os.path.join(OUT, "M365_provisioning_required.csv")
     with open(gap, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["EmployeeId", "FullName", "Email", "Username", "Position", "Department"])
+        w.writerow(
+            ["EmployeeId", "FullName", "Email", "Username", "Position", "Department"]
+        )
         w.writerows(needs_m365)
 
     print(f"welcome letters written : {written}  -> {LETTERS}")

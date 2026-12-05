@@ -137,9 +137,7 @@ def main() -> None:
                 for email, kore_id in mapping.items()
                 if counts.get(email) == 1
             }
-            ambiguous = sorted(
-                email for email in mapping if counts.get(email, 0) > 1
-            )
+            ambiguous = sorted(email for email in mapping if counts.get(email, 0) > 1)
             if ambiguous:
                 fail(
                     f"{len(ambiguous)} mapped email(s) appear on more than one "

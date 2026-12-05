@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from neo4j import AsyncGraphDatabase, AsyncDriver, AsyncSession
-
 from essl_common.config import get_settings
 from essl_common.logging import get_logger
+from neo4j import AsyncDriver, AsyncGraphDatabase, AsyncSession
 
 logger = get_logger("neo4j")
 
@@ -113,7 +112,9 @@ async def sync_dependency_to_graph(
         )
 
 
-async def get_entity_neighbors(entity_id: str, direction: str = "both") -> list[dict[str, Any]]:
+async def get_entity_neighbors(
+    entity_id: str, direction: str = "both"
+) -> list[dict[str, Any]]:
     driver = await get_neo4j_driver()
     async with driver.session() as session:
         if direction == "inbound":
@@ -137,11 +138,13 @@ async def get_entity_neighbors(entity_id: str, direction: str = "both") -> list[
         async for record in result:
             node = record["n"]
             rel = record["r"]
-            neighbors.append({
-                "entity": dict(node),
-                "relationship": dict(rel),
-                "direction": record["direction"],
-            })
+            neighbors.append(
+                {
+                    "entity": dict(node),
+                    "relationship": dict(rel),
+                    "direction": record["direction"],
+                }
+            )
         return neighbors
 
 
@@ -184,9 +187,11 @@ async def find_shortest_path(source_id: str, target_id: str) -> list[dict[str, A
         )
         paths: list[dict[str, Any]] = []
         async for record in result:
-            paths.append({
-                "nodes": record["nodes"],
-                "relationships": record["relationships"],
-                "path_length": record["path_length"],
-            })
+            paths.append(
+                {
+                    "nodes": record["nodes"],
+                    "relationships": record["relationships"],
+                    "path_length": record["path_length"],
+                }
+            )
         return paths

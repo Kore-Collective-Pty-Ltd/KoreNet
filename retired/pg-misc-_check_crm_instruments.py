@@ -1,6 +1,8 @@
 import asyncio
-import asyncpg
 import os
+
+import asyncpg
+
 
 async def run():
     dsn = os.environ["KORENET_CRM_PG_CONNECTION_STRING"]
@@ -20,5 +22,6 @@ async def run():
         for r in rows2:
             print("CONSTRAINT:", r["constraint_name"], r["constraint_type"])
     await p.close()
+
 
 asyncio.run(run())

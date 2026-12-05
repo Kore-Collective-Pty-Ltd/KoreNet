@@ -65,10 +65,7 @@ _SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
 try:
-    from payment_idempotency import (  # noqa: E402
-        PaymentGuard,
-        record_script_decision,
-    )
+    from payment_idempotency import PaymentGuard, record_script_decision  # noqa: E402
 except ImportError:  # pragma: no cover - shared module absent
     PaymentGuard = None  # type: ignore[assignment]
     record_script_decision = None  # type: ignore[assignment]
@@ -734,8 +731,7 @@ async def execute() -> None:
                 decision="accept_for_purpose",
                 rule_id="PACS008_BANK_API_ACK",
                 evidence_ref=(
-                    "rail-ack:"
-                    f"{response.rail_payment_id or response.rail_reference}"
+                    "rail-ack:" f"{response.rail_payment_id or response.rail_reference}"
                 ),
                 next_authorised_action=(
                     "await bank-issued pacs.002/camt.053 settlement "

@@ -96,7 +96,9 @@ def main() -> None:
         if parameters.get(key) != expected_value:
             fail(f"{key} must equal the fixed approved value")
     if parameters.get("routingNumber", "") != "" or parameters.get("iban", "") != "":
-        fail("routingNumber and iban must remain empty until bank-issued values are supplied")
+        fail(
+            "routingNumber and iban must remain empty until bank-issued values are supplied"
+        )
 
     raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
@@ -109,7 +111,7 @@ def main() -> None:
         with connection.cursor() as cursor:
             cursor.execute(
                 'LOCK TABLE public."BankAccountPairings", public.linked_bank_accounts '
-                'IN SHARE ROW EXCLUSIVE MODE'
+                "IN SHARE ROW EXCLUSIVE MODE"
             )
 
             cursor.execute(
@@ -123,24 +125,36 @@ def main() -> None:
 
             cursor.execute(
                 'SELECT "Id", "VaultId" FROM public."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s',
+                "WHERE regexp_replace(COALESCE(\"AccountNumber\", ''), '\\D', '', 'g') = %s",
                 (ACCOUNT_NUMBER,),
             )
             existing = cursor.fetchall()
-            stale = [row for row in existing if row[1] not in (VAULT_ID, PLACEHOLDER_VAULT_ID)]
+            stale = [
+                row
+                for row in existing
+                if row[1] not in (VAULT_ID, PLACEHOLDER_VAULT_ID)
+            ]
             if stale:
                 fail("account is paired to an unexpected vault; refusing to clobber")
 
-            placeholder_ids = [row[0] for row in existing if row[1] == PLACEHOLDER_VAULT_ID]
+            placeholder_ids = [
+                row[0] for row in existing if row[1] == PLACEHOLDER_VAULT_ID
+            ]
             if placeholder_ids:
                 cursor.execute(
                     'SELECT "Currency", "IsLocked", "Balance" FROM public."Vaults" WHERE "Id" = %s FOR SHARE',
                     (PLACEHOLDER_VAULT_ID,),
                 )
                 placeholder = cursor.fetchone()
-                if not placeholder or placeholder[0] != PLACEHOLDER_CURRENCY \
-                        or placeholder[1] is not True or float(placeholder[2]) != 0.0:
-                    fail("placeholder vault does not match the expected empty-placeholder shape")
+                if (
+                    not placeholder
+                    or placeholder[0] != PLACEHOLDER_CURRENCY
+                    or placeholder[1] is not True
+                    or float(placeholder[2]) != 0.0
+                ):
+                    fail(
+                        "placeholder vault does not match the expected empty-placeholder shape"
+                    )
                 cursor.execute(
                     'UPDATE public."BankAccountPairings" SET "IsActive" = false, "LastModified" = %s '
                     'WHERE "Id" = ANY(%s)',
@@ -157,21 +171,41 @@ def main() -> None:
                 fail("account is already linked to a different vault")
 
             cursor.execute(
-                '''INSERT INTO public."BankAccountPairings"
+                """INSERT INTO public."BankAccountPairings"
                    ("Id","VaultId","BankName","SwiftCode","RoutingNumber","IBAN","AccountNumber","AuthorizedSigners","Jurisdiction","IsActive","CreatedAt","LastModified","IsGlobalCollateralAccount","IsNostroAccount","IsInfinityAccount","CollateralAccountType","NostroAccountReference","EscrowEnabled","LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled","GoldCertificatesEnabled","IsClientFacing")
                    VALUES (%s,%s,%s,%s,'','',%s,%s,%s,true,%s,%s,false,false,false,'CHEQUE_ACCOUNT','',false,true,false,false,false,true)
-                   ON CONFLICT ("Id") DO UPDATE SET "VaultId"=EXCLUDED."VaultId","BankName"=EXCLUDED."BankName","SwiftCode"=EXCLUDED."SwiftCode","AccountNumber"=EXCLUDED."AccountNumber","AuthorizedSigners"=EXCLUDED."AuthorizedSigners","Jurisdiction"=EXCLUDED."Jurisdiction","IsActive"=true,"LastModified"=EXCLUDED."LastModified","LedgerSyncEnabled"=true,"IsClientFacing"=true''',
-                (PAIRING_ID, VAULT_ID, BANK_NAME, SWIFT_CODE, ACCOUNT_NUMBER,
-                 'bryan@korenet.cloud', JURISDICTION,
-                 now.replace(tzinfo=None), now.replace(tzinfo=None)),
+                   ON CONFLICT ("Id") DO UPDATE SET "VaultId"=EXCLUDED."VaultId","BankName"=EXCLUDED."BankName","SwiftCode"=EXCLUDED."SwiftCode","AccountNumber"=EXCLUDED."AccountNumber","AuthorizedSigners"=EXCLUDED."AuthorizedSigners","Jurisdiction"=EXCLUDED."Jurisdiction","IsActive"=true,"LastModified"=EXCLUDED."LastModified","LedgerSyncEnabled"=true,"IsClientFacing"=true""",
+                (
+                    PAIRING_ID,
+                    VAULT_ID,
+                    BANK_NAME,
+                    SWIFT_CODE,
+                    ACCOUNT_NUMBER,
+                    "bryan@korenet.cloud",
+                    JURISDICTION,
+                    now.replace(tzinfo=None),
+                    now.replace(tzinfo=None),
+                ),
             )
             cursor.execute(
-                '''INSERT INTO public.linked_bank_accounts
+                """INSERT INTO public.linked_bank_accounts
                    (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,currency,jurisdiction,available_balance,pending_balance,is_reconciled,linked_at,linked_by)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,false,%s,%s)
-                   ON CONFLICT (id) DO UPDATE SET vault_id=EXCLUDED.vault_id,kore_id=EXCLUDED.kore_id,role=EXCLUDED.role,account_name=EXCLUDED.account_name,bank_name=EXCLUDED.bank_name,swift_code=EXCLUDED.swift_code,account_number=EXCLUDED.account_number,currency=EXCLUDED.currency,jurisdiction=EXCLUDED.jurisdiction,linked_at=EXCLUDED.linked_at,linked_by=EXCLUDED.linked_by''',
-                (LINK_ID, VAULT_ID, KORE_ID, ROLE, ACCOUNT_HOLDER, BANK_NAME, SWIFT_CODE,
-                 ACCOUNT_NUMBER, CURRENCY, JURISDICTION, now, 'bryan@korenet.cloud'),
+                   ON CONFLICT (id) DO UPDATE SET vault_id=EXCLUDED.vault_id,kore_id=EXCLUDED.kore_id,role=EXCLUDED.role,account_name=EXCLUDED.account_name,bank_name=EXCLUDED.bank_name,swift_code=EXCLUDED.swift_code,account_number=EXCLUDED.account_number,currency=EXCLUDED.currency,jurisdiction=EXCLUDED.jurisdiction,linked_at=EXCLUDED.linked_at,linked_by=EXCLUDED.linked_by""",
+                (
+                    LINK_ID,
+                    VAULT_ID,
+                    KORE_ID,
+                    ROLE,
+                    ACCOUNT_HOLDER,
+                    BANK_NAME,
+                    SWIFT_CODE,
+                    ACCOUNT_NUMBER,
+                    CURRENCY,
+                    JURISDICTION,
+                    now,
+                    "bryan@korenet.cloud",
+                ),
             )
 
             cursor.execute(
@@ -181,19 +215,25 @@ def main() -> None:
             )
             pairing = cursor.fetchone()
             cursor.execute(
-                'SELECT id,vault_id,kore_id,swift_code,right(account_number,4),currency,'
-                'available_balance::text,pending_balance::text,is_reconciled '
-                'FROM public.linked_bank_accounts WHERE id=%s',
+                "SELECT id,vault_id,kore_id,swift_code,right(account_number,4),currency,"
+                "available_balance::text,pending_balance::text,is_reconciled "
+                "FROM public.linked_bank_accounts WHERE id=%s",
                 (LINK_ID,),
             )
             link = cursor.fetchone()
-            if pairing != (PAIRING_ID, VAULT_ID, SWIFT_CODE, '6273', True, True) \
-                    or not link or link[:6] != (LINK_ID, VAULT_ID, KORE_ID, SWIFT_CODE, '6273', CURRENCY):
+            if (
+                pairing != (PAIRING_ID, VAULT_ID, SWIFT_CODE, "6273", True, True)
+                or not link
+                or link[:6]
+                != (LINK_ID, VAULT_ID, KORE_ID, SWIFT_CODE, "6273", CURRENCY)
+            ):
                 fail("post-write verification failed")
-            if link[6] != '0' or link[7] != '0' or link[8] is not False:
+            if link[6] != "0" or link[7] != "0" or link[8] is not False:
                 fail("link row must carry zero balances and remain unreconciled")
 
-            cursor.execute('SELECT "Balance" FROM public."Vaults" WHERE "Id" = %s', (VAULT_ID,))
+            cursor.execute(
+                'SELECT "Balance" FROM public."Vaults" WHERE "Id" = %s', (VAULT_ID,)
+            )
             if cursor.fetchone()[0] != balance_before:
                 fail("vault balance changed; aborting")
 
@@ -206,21 +246,26 @@ def main() -> None:
                 fail("placeholder pairing is still active")
         connection.commit()
 
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "pairingId": PAIRING_ID,
-        "linkedAccountId": LINK_ID,
-        "vaultId": VAULT_ID,
-        "accountEnding": "6273",
-        "currency": CURRENCY,
-        "retiredPlaceholderPairings": len(placeholder_ids),
-        "availableBalance": "0",
-        "pendingBalance": "0",
-        "isReconciled": False,
-        "movesMoney": False,
-    }, separators=(",", ":")))
+    print(
+        json.dumps(
+            {
+                "status": "COMPLETED_LOCAL",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "pairingId": PAIRING_ID,
+                "linkedAccountId": LINK_ID,
+                "vaultId": VAULT_ID,
+                "accountEnding": "6273",
+                "currency": CURRENCY,
+                "retiredPlaceholderPairings": len(placeholder_ids),
+                "availableBalance": "0",
+                "pendingBalance": "0",
+                "isReconciled": False,
+                "movesMoney": False,
+            },
+            separators=(",", ":"),
+        )
+    )
 
 
 if __name__ == "__main__":

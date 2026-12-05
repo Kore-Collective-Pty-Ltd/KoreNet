@@ -84,7 +84,10 @@ async def _build_profile(conn, employee_id: str) -> dict | None:
 async def _run(period: str, output_dir: Path) -> dict:
     _load_dotenv()
     import asyncpg
-    from kore_collective_payslip import build_payslip_context, sync_bundled_payslip_template
+    from kore_collective_payslip import (
+        build_payslip_context,
+        sync_bundled_payslip_template,
+    )
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
     sync_bundled_payslip_template()

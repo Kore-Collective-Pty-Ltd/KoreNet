@@ -125,4 +125,3 @@ roleRef:
   name: korenet-jobs-role
 
   apiGroup: rbac.authorization.k8s.io
-

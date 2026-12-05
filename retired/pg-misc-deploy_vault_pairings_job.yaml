@@ -48,25 +48,25 @@ spec:
         - |
           echo "Connecting to PostgreSQL..."
           export PGPASSWORD="${POSTGRES_PASSWORD}"
-          
+
           psql -h postgresql -U korenet -d korenet_fabric -c "SELECT version();"
-          
+
           if [ $? -ne 0 ]; then
             echo "ERROR: Could not connect to PostgreSQL"
             exit 1
           fi
-          
+
           echo "Connected successfully!"
           echo "Creating BankAccountPairings table if not exists..."
-          
+
           psql -h postgresql -U korenet -d korenet_fabric -f /sql/vault_pairings.sql
-          
+
           echo "Executing vault pairing INSERT statements..."
           psql -h postgresql -U korenet -d korenet_fabric -f /sql/inserts.sql
-          
+
           echo "Verifying deployment..."
           psql -h postgresql -U korenet -d korenet_fabric -c "SELECT COUNT(*) as total_pairings FROM \"BankAccountPairings\";"
-          
+
           echo "Deployment complete!"
         env:
         - name: POSTGRES_PASSWORD

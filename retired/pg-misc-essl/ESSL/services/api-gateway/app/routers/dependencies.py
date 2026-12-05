@@ -5,14 +5,13 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.models import Dependency, DependencyCreate, DependencySchema
 from essl_common.neo4j_client import sync_dependency_to_graph
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -65,7 +64,9 @@ async def create_dependency(
     return DependencySchema.model_validate(dep)
 
 
-@router.post("/bulk", response_model=list[DependencySchema], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/bulk", response_model=list[DependencySchema], status_code=status.HTTP_201_CREATED
+)
 async def bulk_import_dependencies(
     project_id: uuid.UUID,
     body: list[DependencyCreate],
@@ -112,11 +113,15 @@ async def get_dependency(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> DependencySchema:
     result = await db.execute(
-        select(Dependency).where(Dependency.id == dependency_id, Dependency.project_id == project_id)
+        select(Dependency).where(
+            Dependency.id == dependency_id, Dependency.project_id == project_id
+        )
     )
     dep = result.scalar_one_or_none()
     if dep is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dependency not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dependency not found"
+        )
     return DependencySchema.model_validate(dep)
 
 
@@ -128,9 +133,13 @@ async def delete_dependency(
     current_user: dict[str, Any] = Depends(get_current_user),
 ) -> None:
     result = await db.execute(
-        select(Dependency).where(Dependency.id == dependency_id, Dependency.project_id == project_id)
+        select(Dependency).where(
+            Dependency.id == dependency_id, Dependency.project_id == project_id
+        )
     )
     dep = result.scalar_one_or_none()
     if dep is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dependency not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Dependency not found"
+        )
     await db.delete(dep)

@@ -28,10 +28,18 @@ def ado_to_psycopg2(conn_str: str) -> str:
 def get_conn_str() -> str:
     if len(sys.argv) > 1:
         return sys.argv[1]
-    out = subprocess.check_output([
-        "kubectl", "get", "secret", "eternal-gateway-secrets", "-n", "kore-gateway",
-        "-o", "jsonpath={.data.db-connection-string}",
-    ])
+    out = subprocess.check_output(
+        [
+            "kubectl",
+            "get",
+            "secret",
+            "eternal-gateway-secrets",
+            "-n",
+            "kore-gateway",
+            "-o",
+            "jsonpath={.data.db-connection-string}",
+        ]
+    )
     return base64.b64decode(out).decode()
 
 

@@ -58,15 +58,23 @@ def main() -> int:
 
     out = {
         "vaultId": VAULT_ID,
-        "vaultsRow": {"id": vault[0], "currency": vault[1], "balance": float(vault[2])} if vault else None,
-        "vaultBalancesRow": {
-            "vaultId": balance[0],
-            "currency": balance[1],
-            "available": float(balance[2]),
-        }
-        if balance
-        else None,
-        "usdtGte10000": bool(balance and balance[1] == "USDT" and float(balance[2]) >= 10000),
+        "vaultsRow": (
+            {"id": vault[0], "currency": vault[1], "balance": float(vault[2])}
+            if vault
+            else None
+        ),
+        "vaultBalancesRow": (
+            {
+                "vaultId": balance[0],
+                "currency": balance[1],
+                "available": float(balance[2]),
+            }
+            if balance
+            else None
+        ),
+        "usdtGte10000": bool(
+            balance and balance[1] == "USDT" and float(balance[2]) >= 10000
+        ),
     }
     print(json.dumps(out, indent=2))
     return 0 if out["usdtGte10000"] else 1

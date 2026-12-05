@@ -5,18 +5,16 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import generate_latest
-from starlette.responses import Response
-
+from app.routers import graph
 from essl_common.config import get_settings
 from essl_common.logging import setup_logging
 from essl_common.models import HealthResponse
 from essl_common.neo4j_client import check_neo4j_health, close_neo4j
 from essl_common.redis_client import check_redis_health, close_redis
-
-from app.routers import graph
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import generate_latest
+from starlette.responses import Response
 
 logger = setup_logging("graph-service")
 

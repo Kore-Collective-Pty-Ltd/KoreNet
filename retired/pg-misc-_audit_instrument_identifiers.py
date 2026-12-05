@@ -82,14 +82,16 @@ async def run() -> None:
 
     conn = await asyncpg.connect(dsn)
     try:
-        rows = await conn.fetch("""
+        rows = await conn.fetch(
+            """
             SELECT instrument_id, name, instrument_type, currency,
                    isin, cusip, cins, euroclear_isin, clearstream_isin,
                    status, is_globally_searchable
             FROM crm_instruments
             WHERE COALESCE(is_archived, false) = false
             ORDER BY instrument_type, created_at DESC
-            """)
+            """
+        )
     finally:
         await conn.close()
 

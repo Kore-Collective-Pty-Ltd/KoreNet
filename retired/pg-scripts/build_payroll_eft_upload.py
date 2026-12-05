@@ -3,6 +3,7 @@
 Read-only against CRM. Produces CSVs for manual upload/authorisation at the bank.
 Branch codes absent in CRM are filled from the SA universal branch code table.
 """
+
 import csv
 import os
 import re
@@ -42,16 +43,34 @@ def resolve_branch(bank_name: str, existing: str) -> str:
 
 def main() -> None:
     cs = subprocess.run(
-        ["az", "keyvault", "secret", "show", "--vault-name", "koreconfigsa",
-         "--name", "FabricDb-ConnectionString", "--query", "value", "-o", "tsv"],
-        capture_output=True, text=True, shell=True,
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "show",
+            "--vault-name",
+            "koreconfigsa",
+            "--name",
+            "FabricDb-ConnectionString",
+            "--query",
+            "value",
+            "-o",
+            "tsv",
+        ],
+        capture_output=True,
+        text=True,
+        shell=True,
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
     pg_user = re.search(r"Username=([^;]+)", cs)
 
     conn = psycopg2.connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]), password=pw, sslmode="require", connect_timeout=30,
+        host="korenetprog.postgres.database.azure.com",
+        dbname="korenet_crm",
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]),
+        password=pw,
+        sslmode="require",
+        connect_timeout=30,
     )
     cur = conn.cursor()
     cur.execute(
@@ -78,14 +97,35 @@ def main() -> None:
         with open(path, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             if local:
-                w.writerow(["BeneficiaryName", "AccountNumber", "BranchCode",
-                            "BankName", "Amount", "Currency", "Reference", "EmployeeId"])
+                w.writerow(
+                    [
+                        "BeneficiaryName",
+                        "AccountNumber",
+                        "BranchCode",
+                        "BankName",
+                        "Amount",
+                        "Currency",
+                        "Reference",
+                        "EmployeeId",
+                    ]
+                )
             else:
-                w.writerow(["BeneficiaryName", "AccountNumber", "IBAN", "SWIFT_BIC",
-                            "BankName", "Amount", "Currency", "Reference", "EmployeeId"])
+                w.writerow(
+                    [
+                        "BeneficiaryName",
+                        "AccountNumber",
+                        "IBAN",
+                        "SWIFT_BIC",
+                        "BankName",
+                        "Amount",
+                        "Currency",
+                        "Reference",
+                        "EmployeeId",
+                    ]
+                )
             total = Decimal(0)
             missing_branch = 0
-            for (emp, nm, acct, br, bank, bic, iban, c, amt, _e, _d, _s) in recs:
+            for emp, nm, acct, br, bank, bic, iban, c, amt, _e, _d, _s in recs:
                 amount = Decimal(str(amt or 0)).quantize(Decimal("0.01"))
                 total += amount
                 ref = f"SALARY {emp}"[:20]
@@ -95,13 +135,17 @@ def main() -> None:
                         missing_branch += 1
                     w.writerow([nm, acct, branch, bank, amount, c, ref, emp])
                 else:
-                    w.writerow([nm, acct, iban or "", bic or "", bank, amount, c, ref, emp])
+                    w.writerow(
+                        [nm, acct, iban or "", bic or "", bank, amount, c, ref, emp]
+                    )
         written.append((ccy, path, len(recs), total, missing_branch if local else 0))
 
     print(f"output dir: {OUT_DIR}\n")
     for ccy, path, n, total, miss in written:
-        print(f"  {ccy}  n={n:<5} total={total:>18,.2f}  -> {os.path.basename(path)}"
-              + (f"   [{miss} still missing branch code]" if miss else ""))
+        print(
+            f"  {ccy}  n={n:<5} total={total:>18,.2f}  -> {os.path.basename(path)}"
+            + (f"   [{miss} still missing branch code]" if miss else "")
+        )
 
 
 if __name__ == "__main__":

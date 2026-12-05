@@ -68,7 +68,20 @@ def _load_sql_conn() -> str:
         "ADO-SQL-CONNECTION-STRING",
     ):
         proc = subprocess.run(
-            [AZ, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", name, "--query", "value", "-o", "tsv"],
+            [
+                AZ,
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                VAULT,
+                "--name",
+                name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
             capture_output=True,
             text=True,
             timeout=60,

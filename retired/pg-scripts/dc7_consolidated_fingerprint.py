@@ -17,6 +17,7 @@ attesting:
 Digest: md5(string_agg(md5(t::text) ORDER BY md5(t::text))) — content digest,
 order-independent in the row stream, deterministic for identical content.
 """
+
 import hashlib
 import json
 import os
@@ -47,16 +48,21 @@ CORE_SOURCES = [
 def dsn(db):
     raw = os.environ["KORENET_PG_CONNECTION_STRING"]
     u = urllib.parse.urlparse(raw)
-    return dict(host=u.hostname, port=u.port or 5432,
-                user=urllib.parse.unquote(u.username),
-                password=urllib.parse.unquote(u.password),
-                dbname=db, sslmode="require")
+    return dict(
+        host=u.hostname,
+        port=u.port or 5432,
+        user=urllib.parse.unquote(u.username),
+        password=urllib.parse.unquote(u.password),
+        dbname=db,
+        sslmode="require",
+    )
 
 
 def fingerprint_table(cur, schema, table):
     cur.execute(
-        f'SELECT count(*), md5(coalesce(string_agg(h, \'\' ORDER BY h), \'\')) '
-        f'FROM (SELECT md5(t::text) AS h FROM "{schema}"."{table}" t) q')
+        f"SELECT count(*), md5(coalesce(string_agg(h, '' ORDER BY h), '')) "
+        f'FROM (SELECT md5(t::text) AS h FROM "{schema}"."{table}" t) q'
+    )
     rows, digest = cur.fetchone()
     return rows, digest
 
@@ -86,13 +92,27 @@ def main():
     posture = {}
     try:
         out = subprocess.run(
-            ["az", "postgres", "flexible-server", "show",
-             "-n", "korenetprog", "-g", "korenet-prod-rg",
-             "--query", "{retention:backup.backupRetentionDays,"
-                        "geo:backup.geoRedundantBackup,"
-                        "ha:highAvailability.mode}",
-             "-o", "json"],
-            capture_output=True, shell=True, text=True, timeout=60)
+            [
+                "az",
+                "postgres",
+                "flexible-server",
+                "show",
+                "-n",
+                "korenetprog",
+                "-g",
+                "korenet-prod-rg",
+                "--query",
+                "{retention:backup.backupRetentionDays,"
+                "geo:backup.geoRedundantBackup,"
+                "ha:highAvailability.mode}",
+                "-o",
+                "json",
+            ],
+            capture_output=True,
+            shell=True,
+            text=True,
+            timeout=60,
+        )
         if out.returncode == 0:
             posture = json.loads(out.stdout)
     except Exception as e:
@@ -122,22 +142,38 @@ def main():
     ev = {
         "artifact": "DC7-source-backup-and-fingerprint-consolidated",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "source": {"host": "korenetprog.postgres.database.azure.com",
-                   "databases": sorted(conns), "access": "READ_ONLY"},
+        "source": {
+            "host": "korenetprog.postgres.database.azure.com",
+            "databases": sorted(conns),
+            "access": "READ_ONLY",
+        },
         "azureBackupPosture": posture,
-        "tableCount": len(fp), "totalRows": total,
+        "tableCount": len(fp),
+        "totalRows": total,
         "sourceFingerprint": fp,
     }
     canon = json.dumps(fp, sort_keys=True).encode()
     ev["fingerprintSha256"] = hashlib.sha256(canon).hexdigest()
-    out = os.path.join(REPO, "deployments", "sovereign_evidence",
-                       "dc7-pg-backup-evidence-consolidated.json")
+    out = os.path.join(
+        REPO,
+        "deployments",
+        "sovereign_evidence",
+        "dc7-pg-backup-evidence-consolidated.json",
+    )
     json.dump(ev, open(out, "w"), indent=1)
     file_sha = hashlib.sha256(open(out, "rb").read()).hexdigest()
-    print(json.dumps({"file": out, "fileSha256": file_sha,
-                      "fingerprintSha256": ev["fingerprintSha256"],
-                      "tables": len(fp), "totalRows": total,
-                      "errors": sum(1 for v in fp.values() if "error" in v)}))
+    print(
+        json.dumps(
+            {
+                "file": out,
+                "fileSha256": file_sha,
+                "fingerprintSha256": ev["fingerprintSha256"],
+                "tables": len(fp),
+                "totalRows": total,
+                "errors": sum(1 for v in fp.values() if "error" in v),
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -14,7 +14,6 @@ from collections import defaultdict
 from typing import Any
 
 import numpy as np
-
 from essl_common.logging import get_logger
 from essl_common.neo4j_client import get_neo4j_driver
 
@@ -60,14 +59,16 @@ async def _load_graph_data() -> tuple[dict[str, dict[str, Any]], list[dict[str, 
             """
         )
         async for record in edge_result:
-            edges.append({
-                "source": record["source"],
-                "target": record["target"],
-                "dependency_type": record["dependency_type"],
-                "strength": record["strength"] or 0.5,
-                "lag_time": record["lag_time"] or 1,
-                "substitutability": record["substitutability"] or 0.5,
-            })
+            edges.append(
+                {
+                    "source": record["source"],
+                    "target": record["target"],
+                    "dependency_type": record["dependency_type"],
+                    "strength": record["strength"] or 0.5,
+                    "lag_time": record["lag_time"] or 1,
+                    "substitutability": record["substitutability"] or 0.5,
+                }
+            )
 
     return nodes, edges
 
@@ -105,15 +106,17 @@ def _run_single_cascade(
             node["failed"] = True
             node["failed_at_step"] = 0
             failed_set.add(entity_id)
-            failure_timeline.append({
-                "step": 0,
-                "entity_id": entity_id,
-                "entity_name": node["name"],
-                "entity_type": node["type"],
-                "stress": node["stress"],
-                "threshold": node["failure_threshold"],
-                "cause": "initial_shock",
-            })
+            failure_timeline.append(
+                {
+                    "step": 0,
+                    "entity_id": entity_id,
+                    "entity_name": node["name"],
+                    "entity_type": node["type"],
+                    "stress": node["stress"],
+                    "threshold": node["failure_threshold"],
+                    "cause": "initial_shock",
+                }
+            )
 
     for step in range(1, max_steps + 1):
         new_failures: list[str] = []
@@ -132,26 +135,33 @@ def _run_single_cascade(
                     if steps_since_failure < edge["lag_time"]:
                         continue
 
-                stress_transfer = edge["strength"] * (1 - edge["substitutability"] * 0.5)
+                stress_transfer = edge["strength"] * (
+                    1 - edge["substitutability"] * 0.5
+                )
                 buffer_reduction = nodes[target_id]["buffer_capacity"] * 0.1
                 net_stress = max(0, stress_transfer - buffer_reduction)
                 nodes[target_id]["stress"] += net_stress
 
-                if nodes[target_id]["stress"] >= nodes[target_id]["failure_threshold"] and not nodes[target_id]["failed"]:
+                if (
+                    nodes[target_id]["stress"] >= nodes[target_id]["failure_threshold"]
+                    and not nodes[target_id]["failed"]
+                ):
                     nodes[target_id]["failed"] = True
                     nodes[target_id]["failed_at_step"] = step
                     new_failures.append(target_id)
-                    failure_timeline.append({
-                        "step": step,
-                        "entity_id": target_id,
-                        "entity_name": nodes[target_id]["name"],
-                        "entity_type": nodes[target_id]["type"],
-                        "stress": nodes[target_id]["stress"],
-                        "threshold": nodes[target_id]["failure_threshold"],
-                        "cause": f"cascade_from_{failed_id}",
-                        "edge_strength": edge["strength"],
-                        "dependency_type": edge["dependency_type"],
-                    })
+                    failure_timeline.append(
+                        {
+                            "step": step,
+                            "entity_id": target_id,
+                            "entity_name": nodes[target_id]["name"],
+                            "entity_type": nodes[target_id]["type"],
+                            "stress": nodes[target_id]["stress"],
+                            "threshold": nodes[target_id]["failure_threshold"],
+                            "cause": f"cascade_from_{failed_id}",
+                            "edge_strength": edge["strength"],
+                            "dependency_type": edge["dependency_type"],
+                        }
+                    )
                     failure_paths.append([failed_id, target_id])
 
         failed_set.update(new_failures)
@@ -167,13 +177,15 @@ def _run_single_cascade(
     failed_entities = []
     for eid in failed_set:
         node = nodes[eid]
-        failed_entities.append({
-            "entity_id": eid,
-            "entity_name": node["name"],
-            "entity_type": node["type"],
-            "stress": node["stress"],
-            "failed_at_step": node["failed_at_step"],
-        })
+        failed_entities.append(
+            {
+                "entity_id": eid,
+                "entity_name": node["name"],
+                "entity_type": node["type"],
+                "stress": node["stress"],
+                "failed_at_step": node["failed_at_step"],
+            }
+        )
     failed_entities.sort(key=lambda x: x["failed_at_step"])
 
     top_paths = failure_paths[:20]

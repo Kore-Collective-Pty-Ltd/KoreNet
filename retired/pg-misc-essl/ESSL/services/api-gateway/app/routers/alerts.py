@@ -6,13 +6,12 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.models import Alert, AlertCreate, AlertSchema
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -72,7 +71,9 @@ async def resolve_alert(
     )
     alert = result.scalar_one_or_none()
     if alert is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Alert not found"
+        )
     alert.resolved_at = datetime.now(timezone.utc)
     await db.flush()
     await db.refresh(alert)

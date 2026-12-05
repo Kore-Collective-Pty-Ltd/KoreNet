@@ -12,10 +12,10 @@ This script creates professional documentation including:
 - API mandatory upgrade proposal
 """
 
-import os
 import json
+import os
 from datetime import datetime, timezone
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 
 class SwiftMeetingDocumentationGenerator:

@@ -96,9 +96,7 @@ def fail(message: str) -> None:
 
 
 def canonical(obj) -> bytes:
-    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode(
-        "utf-8"
-    )
+    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
 
 
 def digest_rows(rows) -> str:
@@ -148,9 +146,14 @@ def marker_columns(cursor, qualified: str) -> list[str]:
     cursor.execute(
         "SELECT column_name FROM information_schema.columns "
         "WHERE table_schema = %s AND table_name = %s",
-        (schema, table.strip('"'),),
+        (
+            schema,
+            table.strip('"'),
+        ),
     )
-    return [_col0(row) for row in cursor.fetchall() if _MARKER_COLUMN.search(_col0(row))]
+    return [
+        _col0(row) for row in cursor.fetchall() if _MARKER_COLUMN.search(_col0(row))
+    ]
 
 
 def scan_table(cursor, qualified: str):
@@ -161,9 +164,7 @@ def scan_table(cursor, qualified: str):
         f"CAST(\"{col}\" AS text) ~* '(7777|korechain|0x[0-9a-f]{{6,}})'"
         for col in markers
     )
-    cursor.execute(
-        f"SELECT row_to_json(t) FROM {qualified} t WHERE {predicates}"
-    )
+    cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t WHERE {predicates}")
     rows = [_col0(row) for row in cursor.fetchall()]
     return {
         "status": "EXPORTED",
@@ -193,7 +194,9 @@ def main() -> None:
         fail("KORENET_PG_CONNECTION_STRING is not configured")
     crm_connection = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
     if not crm_connection:
-        fail("KORENET_CRM_PG_CONNECTION_STRING is not configured - korenet_crm estate must be preserved too")
+        fail(
+            "KORENET_CRM_PG_CONNECTION_STRING is not configured - korenet_crm estate must be preserved too"
+        )
 
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     execute = parameters.get("execute") is True
@@ -270,9 +273,7 @@ def main() -> None:
             crm_tables = [_col0(row) for row in cursor.fetchall()]
             for name in crm_tables:
                 qualified = f'korenet_crm.public."{name}"'
-                cursor.execute(
-                    f'SELECT row_to_json(t) FROM public."{name}" t'
-                )
+                cursor.execute(f'SELECT row_to_json(t) FROM public."{name}" t')
                 rows = [_col0(row) for row in cursor.fetchall()]
                 document["crmExports"][qualified] = {
                     "rowCount": len(rows),
@@ -308,9 +309,7 @@ def main() -> None:
         "digestsCaptured": len(document["integrityDigests"]),
         "crmTablesExported": len(document["crmExports"]),
         "crmEmployeeRows": document["crmEmployeeSnapshot"].get("rowCount", 0),
-        "crmEmployeeColumns": document["crmEmployeeSnapshot"].get(
-            "columnCount", 0
-        ),
+        "crmEmployeeColumns": document["crmEmployeeSnapshot"].get("columnCount", 0),
         "mode": "EXECUTED" if execute else "DRY_RUN",
     }
     if not execute:

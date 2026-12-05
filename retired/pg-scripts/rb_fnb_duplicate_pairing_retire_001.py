@@ -91,16 +91,20 @@ def main() -> None:
     with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute('LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE')
+            cursor.execute(
+                'LOCK TABLE public."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE'
+            )
             cursor.execute(
                 'SELECT "Id", "VaultId", "IsActive" FROM public."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                "WHERE regexp_replace(COALESCE(\"AccountNumber\", ''), '\\D', '', 'g') = %s "
                 'ORDER BY "Id"',
                 (ACCOUNT_NUMBER,),
             )
             rows = cursor.fetchall()
             if len(rows) != 2:
-                fail(f"expected exactly 2 pairing rows for the account, found {len(rows)}")
+                fail(
+                    f"expected exactly 2 pairing rows for the account, found {len(rows)}"
+                )
             if {row[0] for row in rows} != {KEEP_PAIRING_ID, RETIRE_PAIRING_ID}:
                 fail("pairing ids do not match the pinned duplicate pair")
             # Divergent vaults would mean these are distinct pairings, not duplicates.
@@ -129,7 +133,7 @@ def main() -> None:
 
             cursor.execute(
                 'SELECT count(*) FROM public."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = %s '
+                "WHERE regexp_replace(COALESCE(\"AccountNumber\", ''), '\\D', '', 'g') = %s "
                 'AND "IsActive" = true',
                 (ACCOUNT_NUMBER,),
             )
@@ -138,17 +142,22 @@ def main() -> None:
                 fail(f"expected exactly 1 active pairing to remain, found {remaining}")
         connection.commit()
 
-    print(json.dumps({
-        "status": "COMPLETED_LOCAL",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "accountEnding": ACCOUNT_NUMBER[-4:],
-        "keptPairingId": KEEP_PAIRING_ID,
-        "retiredPairingId": RETIRE_PAIRING_ID,
-        "rowsDeleted": 0,
-        "activePairingsRemaining": 1,
-        "movesMoney": False,
-    }, separators=(",", ":")))
+    print(
+        json.dumps(
+            {
+                "status": "COMPLETED_LOCAL",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "accountEnding": ACCOUNT_NUMBER[-4:],
+                "keptPairingId": KEEP_PAIRING_ID,
+                "retiredPairingId": RETIRE_PAIRING_ID,
+                "rowsDeleted": 0,
+                "activePairingsRemaining": 1,
+                "movesMoney": False,
+            },
+            separators=(",", ":"),
+        )
+    )
 
 
 if __name__ == "__main__":

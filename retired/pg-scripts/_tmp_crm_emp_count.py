@@ -1,5 +1,8 @@
-import os, asyncio
+import asyncio
+import os
+
 import asyncpg
+
 
 async def main():
     url = os.environ.get("DATABASE_URL") or os.environ.get("CRM_DATABASE_URL")
@@ -22,5 +25,6 @@ async def main():
     for r in sample:
         print("sample", r["employee_id"], r["full_name"], r["status"])
     await conn.close()
+
 
 asyncio.run(main())

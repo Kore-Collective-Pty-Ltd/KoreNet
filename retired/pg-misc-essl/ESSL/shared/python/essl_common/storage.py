@@ -6,10 +6,9 @@ import io
 import json
 from typing import Any
 
-from minio import Minio
-
 from essl_common.config import get_settings
 from essl_common.logging import get_logger
+from minio import Minio
 
 logger = get_logger("storage")
 

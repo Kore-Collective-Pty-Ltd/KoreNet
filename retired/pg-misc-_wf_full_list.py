@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -18,10 +22,14 @@ async def run():
         "   OR LOWER(issuer) LIKE '%wells%' "
         "ORDER BY instrument_type, instrument_id"
     )
-    print(f"{'UUID':<38}  {'INSTRUMENT ID':<48}  {'TYPE':<25}  CCY   {'FACE VALUE':>22}  ISIN             STATUS")
+    print(
+        f"{'UUID':<38}  {'INSTRUMENT ID':<48}  {'TYPE':<25}  CCY   {'FACE VALUE':>22}  ISIN             STATUS"
+    )
     print("-" * 200)
     for r in instr:
-        print(f"{str(r['id']):<38}  {r['instrument_id']:<48}  {r['instrument_type']:<25}  {r['currency']:<5} {str(r['face_value']):>22}  {str(r['isin'] or ''):16}  {r['status']}")
+        print(
+            f"{str(r['id']):<38}  {r['instrument_id']:<48}  {r['instrument_type']:<25}  {r['currency']:<5} {str(r['face_value']):>22}  {str(r['isin'] or ''):16}  {r['status']}"
+        )
     print(f"\nTotal instruments: {len(instr)}")
 
     print()
@@ -35,13 +43,18 @@ async def run():
         "WHERE LOWER(bank_name) LIKE '%wells%' OR LOWER(swift_bic) LIKE '%wfbi%' "
         "ORDER BY account_type, account_number"
     )
-    print(f"{'UUID':<38}  {'ACCOUNT NUMBER':<25}  {'BANK':<30}  {'TYPE':<20}  CCY   {'BALANCE':>22}  SWIFT      STATUS")
+    print(
+        f"{'UUID':<38}  {'ACCOUNT NUMBER':<25}  {'BANK':<30}  {'TYPE':<20}  CCY   {'BALANCE':>22}  SWIFT      STATUS"
+    )
     print("-" * 200)
     for a in accts:
-        print(f"{str(a['id']):<38}  {str(a['account_number']):<25}  {str(a['bank_name']):<30}  {str(a['account_type']):<20}  {a['currency']:<5} {str(a['balance']):>22}  {str(a['swift_bic']):<10}  {a['status']}")
+        print(
+            f"{str(a['id']):<38}  {str(a['account_number']):<25}  {str(a['bank_name']):<30}  {str(a['account_type']):<20}  {a['currency']:<5} {str(a['balance']):>22}  {str(a['swift_bic']):<10}  {a['status']}"
+        )
         print(f"    Purpose: {a['purpose']}  |  BeneficiaryID: {a['beneficiary_id']}")
     print(f"\nTotal accounts: {len(accts)}")
 
     await conn.close()
+
 
 asyncio.run(run())

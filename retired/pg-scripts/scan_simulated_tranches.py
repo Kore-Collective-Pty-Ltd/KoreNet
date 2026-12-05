@@ -50,7 +50,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -61,12 +61,14 @@ from typing import Any, Dict, List, Optional, Tuple
 # Text markers that indicate simulated / placeholder / test-only provenance.
 # Applied case-insensitively against every text column of candidate tables.
 MARKER_RES: List[Tuple[str, re.Pattern]] = [
-    ("simulated_placeholder_prefix",
-     re.compile(r"SIMULATED-PLACEHOLDER-", re.I)),
+    ("simulated_placeholder_prefix", re.compile(r"SIMULATED-PLACEHOLDER-", re.I)),
     ("simulated_word", re.compile(r"simulat", re.I)),
     ("placeholder_word", re.compile(r"placeholder", re.I)),
     ("test_only", re.compile(r"test[-_ ]?only|testmode|test_mode", re.I)),
-    ("fake_hash", re.compile(r"fake[-_ ]?(tx[-_ ]?)?hash|notreal|not_real|dummy[-_ ]?hash", re.I)),
+    (
+        "fake_hash",
+        re.compile(r"fake[-_ ]?(tx[-_ ]?)?hash|notreal|not_real|dummy[-_ ]?hash", re.I),
+    ),
     ("fabricated", re.compile(r"\bfabricated\b", re.I)),
 ]
 
@@ -74,18 +76,30 @@ MARKER_RES: List[Tuple[str, re.Pattern]] = [
 # i.e. a placeholder-marked row that was PROMOTED is the worst case.
 PROMOTED_STATUS_RE = re.compile(
     r"^(settled|credited|confirmed|completed|redeemed|posted|final|"
-    r"finalized|paid|disbursed|executed|success|succeeded|closed)$", re.I)
+    r"finalized|paid|disbursed|executed|success|succeeded|closed)$",
+    re.I,
+)
 ACTIVE_STATUS_RE = re.compile(r"^(active|pending|open|initiated|minted|new)$", re.I)
 
 # Tables whose names suggest payment / tranche / settlement records.
 TABLE_NAME_RE = re.compile(
     r"tranche|payment|settle|transaction|mirror|payout|disbursement|"
-    r"instruction|credit|remittance|ledger_entry", re.I)
+    r"instruction|credit|remittance|ledger_entry",
+    re.I,
+)
 # Schemas worth scanning in the fabric DB (plus 'public').
 DEFAULT_SCHEMAS = (
-    "public", "fabric", "payments_sa", "settlement", "finality",
-    "kore_control", "genesis_remediation", "persistence", "payments",
-    "escrow", "mlg_anomaly_hunt",
+    "public",
+    "fabric",
+    "payments_sa",
+    "settlement",
+    "finality",
+    "kore_control",
+    "genesis_remediation",
+    "persistence",
+    "payments",
+    "escrow",
+    "mlg_anomaly_hunt",
 )
 MAX_ROWS_PER_TABLE = 5000
 STATEMENT_TIMEOUT_MS = 30000
@@ -135,8 +149,10 @@ def resolve_dsn(args: argparse.Namespace) -> Tuple[Optional[str], Optional[str]]
             return v.strip(), f"env {var}"
     dsn_file_env = os.environ.get("KORENET_FABRIC_PG_DSN_FILE")
     if dsn_file_env and Path(dsn_file_env).is_file():
-        return Path(dsn_file_env).read_text(encoding="utf-8").strip(), \
-            f"env KORENET_FABRIC_PG_DSN_FILE ({dsn_file_env})"
+        return (
+            Path(dsn_file_env).read_text(encoding="utf-8").strip(),
+            f"env KORENET_FABRIC_PG_DSN_FILE ({dsn_file_env})",
+        )
     return None, None
 
 
@@ -179,12 +195,21 @@ class RowHit:
 
 def is_textual(data_type: str) -> bool:
     dt = data_type.lower()
-    return dt in ("text", "character varying", "character", "json", "jsonb",
-                  "xml", "citext", "name") or dt.startswith("varchar")
+    return dt in (
+        "text",
+        "character varying",
+        "character",
+        "json",
+        "jsonb",
+        "xml",
+        "citext",
+        "name",
+    ) or dt.startswith("varchar")
 
 
-def discover_tables(cur, schemas: List[str],
-                    table_filter: Optional[List[str]]) -> List[Tuple[str, str]]:
+def discover_tables(
+    cur, schemas: List[str], table_filter: Optional[List[str]]
+) -> List[Tuple[str, str]]:
     """Return [(schema, table)] for candidate payment/tranche tables."""
     if table_filter:
         out = []
@@ -202,9 +227,10 @@ def discover_tables(cur, schemas: List[str],
         WHERE table_type = 'BASE TABLE'
           AND table_schema = ANY(%s)
         ORDER BY table_schema, table_name
-        """, (schemas,))
-    return [(r[0], r[1]) for r in cur.fetchall()
-            if TABLE_NAME_RE.search(r[1])]
+        """,
+        (schemas,),
+    )
+    return [(r[0], r[1]) for r in cur.fetchall() if TABLE_NAME_RE.search(r[1])]
 
 
 def text_columns(cur, schema: str, table: str) -> List[ColumnInfo]:
@@ -214,9 +240,14 @@ def text_columns(cur, schema: str, table: str) -> List[ColumnInfo]:
         FROM information_schema.columns
         WHERE table_schema = %s AND table_name = %s
         ORDER BY ordinal_position
-        """, (schema, table))
-    return [ColumnInfo(schema, table, r[0], r[1]) for r in cur.fetchall()
-            if is_textual(r[1])]
+        """,
+        (schema, table),
+    )
+    return [
+        ColumnInfo(schema, table, r[0], r[1])
+        for r in cur.fetchall()
+        if is_textual(r[1])
+    ]
 
 
 def pick_pk(cur, schema: str, table: str) -> Optional[str]:
@@ -230,7 +261,9 @@ def pick_pk(cur, schema: str, table: str) -> Optional[str]:
         WHERE tc.constraint_type = 'PRIMARY KEY'
           AND tc.table_schema = %s AND tc.table_name = %s
         ORDER BY kcu.ordinal_position LIMIT 1
-        """, (schema, table))
+        """,
+        (schema, table),
+    )
     row = cur.fetchone()
     return row[0] if row else None
 
@@ -238,8 +271,13 @@ def pick_pk(cur, schema: str, table: str) -> Optional[str]:
 def pick_status_column(cols: List[ColumnInfo]) -> Optional[str]:
     """Heuristic: a column literally named 'status'/'state'/'payment_status'."""
     for c in cols:
-        if c.column_name.lower() in ("status", "state", "payment_status",
-                                     "settlement_status", "tranche_status"):
+        if c.column_name.lower() in (
+            "status",
+            "state",
+            "payment_status",
+            "settlement_status",
+            "tranche_status",
+        ):
             return c.column_name
     return None
 
@@ -271,15 +309,18 @@ def scan_table(cur, schema: str, table: str, limit: int) -> Tuple[List[RowHit], 
         cur.execute(
             "SELECT data_type FROM information_schema.columns "
             "WHERE table_schema=%s AND table_name=%s AND column_name=%s",
-            (schema, table, pk))
+            (schema, table, pk),
+        )
         r = cur.fetchone()
         if r and is_textual(r[0]):
             pass
         select_cols = f'"{pk}", {select_cols}'
         col_names = [pk] + col_names
 
-    sql = (f'SELECT {select_cols} FROM "{schema}"."{table}" '
-           f'WHERE {" OR ".join(where_parts)} LIMIT %s')
+    sql = (
+        f'SELECT {select_cols} FROM "{schema}"."{table}" '
+        f'WHERE {" OR ".join(where_parts)} LIMIT %s'
+    )
     try:
         cur.execute(sql, params + [limit])
     except Exception as exc:  # noqa: BLE001 — table may be huge/locked; note & move on
@@ -301,23 +342,47 @@ def scan_table(cur, schema: str, table: str, limit: int) -> Tuple[List[RowHit], 
                     matched.setdefault(cname, s[:160])
         if not markers:
             continue  # coarse ILIKE false positive
-        status_val = str(rec.get(status_col)) if status_col and rec.get(status_col) is not None else None
+        status_val = (
+            str(rec.get(status_col))
+            if status_col and rec.get(status_col) is not None
+            else None
+        )
         promoted = bool(status_val and PROMOTED_STATUS_RE.match(status_val.strip()))
         pk_hint = str(rec.get(pk))[:80] if pk else "?"
-        sample = {k: (str(v)[:120] if v is not None else None)
-                  for k, v in rec.items() if k in matched or k == status_col or k == pk}
-        hits.append(RowHit(schema=schema, table=table, pk_hint=pk_hint,
-                           markers=sorted(markers), matched_columns=matched,
-                           status_value=status_val, status_column=status_col,
-                           promoted=promoted, sample=sample))
+        sample = {
+            k: (str(v)[:120] if v is not None else None)
+            for k, v in rec.items()
+            if k in matched or k == status_col or k == pk
+        }
+        hits.append(
+            RowHit(
+                schema=schema,
+                table=table,
+                pk_hint=pk_hint,
+                markers=sorted(markers),
+                matched_columns=matched,
+                status_value=status_val,
+                status_column=status_col,
+                promoted=promoted,
+                sample=sample,
+            )
+        )
     return hits, f"{len(rows)} candidate rows"
 
 
 def _coarse_like(regex_src: str) -> str:
     """Best-effort ILIKE needle from a marker regex (for SQL prefilter)."""
     # Take the most literal substring available.
-    for needle in ("SIMULATED-PLACEHOLDER-", "simulat", "placeholder",
-                   "test-only", "test_only", "fake", "fabricated", "dummy"):
+    for needle in (
+        "SIMULATED-PLACEHOLDER-",
+        "simulat",
+        "placeholder",
+        "test-only",
+        "test_only",
+        "fake",
+        "fabricated",
+        "dummy",
+    ):
         if needle.lower() in regex_src.lower():
             return needle
     return "simulated"
@@ -326,9 +391,14 @@ def _coarse_like(regex_src: str) -> str:
 # --------------------------------------------------------------------------- #
 # Reporting                                                                    #
 # --------------------------------------------------------------------------- #
-def build_report(dsn_source: str, schemas: List[str],
-                 table_notes: Dict[str, str], hits: List[RowHit],
-                 errors: List[str], started: str) -> Dict[str, Any]:
+def build_report(
+    dsn_source: str,
+    schemas: List[str],
+    table_notes: Dict[str, str],
+    hits: List[RowHit],
+    errors: List[str],
+    started: str,
+) -> Dict[str, Any]:
     promoted = [h for h in hits if h.promoted]
     by_table: Dict[str, int] = {}
     for h in hits:
@@ -381,11 +451,15 @@ def render_markdown(rep: Dict[str, Any]) -> str:
     if promoted_hits:
         lines.append("## Promoted flagged rows (IDs only)")
         for h in promoted_hits[:200]:
-            lines.append(f"- `{h['schema']}.{h['table']}` pk={h['pk_hint']} "
-                         f"status={h.get('status_value')} markers={','.join(h['markers'])}")
+            lines.append(
+                f"- `{h['schema']}.{h['table']}` pk={h['pk_hint']} "
+                f"status={h.get('status_value')} markers={','.join(h['markers'])}"
+            )
         lines.append("")
-    lines.append("Full row detail (truncated samples) is in the JSON report — "
-                 "no full row dumps are printed here.")
+    lines.append(
+        "Full row detail (truncated samples) is in the JSON report — "
+        "no full row dumps are printed here."
+    )
     return "\n".join(lines)
 
 
@@ -393,18 +467,31 @@ def render_markdown(rep: Dict[str, Any]) -> str:
 # Main                                                                         #
 # --------------------------------------------------------------------------- #
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dsn", help="Postgres DSN (postgres:// or key=value). "
-                    "Prefer env var; value is never printed.")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--dsn",
+        help="Postgres DSN (postgres:// or key=value). "
+        "Prefer env var; value is never printed.",
+    )
     ap.add_argument("--dsn-file", help="Path to a file containing the DSN")
-    ap.add_argument("--schemas", default=",".join(DEFAULT_SCHEMAS),
-                    help="Comma-separated schemas to scan")
-    ap.add_argument("--tables", default=None,
-                    help="Comma-separated schema.table list to scan "
-                         "(bypasses discovery)")
-    ap.add_argument("--limit", type=int, default=MAX_ROWS_PER_TABLE,
-                    help="Max candidate rows per table")
+    ap.add_argument(
+        "--schemas",
+        default=",".join(DEFAULT_SCHEMAS),
+        help="Comma-separated schemas to scan",
+    )
+    ap.add_argument(
+        "--tables",
+        default=None,
+        help="Comma-separated schema.table list to scan " "(bypasses discovery)",
+    )
+    ap.add_argument(
+        "--limit",
+        type=int,
+        default=MAX_ROWS_PER_TABLE,
+        help="Max candidate rows per table",
+    )
     ap.add_argument("--json-out", help="Write JSON report to this path")
     ap.add_argument("--md-out", help="Write markdown report to this path")
     args = ap.parse_args()
@@ -413,17 +500,26 @@ def main() -> int:
     dsn, dsn_source = resolve_dsn(args)
     if not dsn:
         print("ERROR: no Postgres DSN configured.", file=sys.stderr)
-        print("Set KORENET_FABRIC_PG_DSN (or KORENET_PG_CONNECTION_STRING / "
-              "ConnectionStrings__PostgresConnection / KORENET_MIRROR_PG_DSN), "
-              "or pass --dsn / --dsn-file.", file=sys.stderr)
-        print("DSN resolution attempted: --dsn, --dsn-file, env vars "
-              + ", ".join(DSN_ENV_VARS) + ", KORENET_FABRIC_PG_DSN_FILE",
-              file=sys.stderr)
+        print(
+            "Set KORENET_FABRIC_PG_DSN (or KORENET_PG_CONNECTION_STRING / "
+            "ConnectionStrings__PostgresConnection / KORENET_MIRROR_PG_DSN), "
+            "or pass --dsn / --dsn-file.",
+            file=sys.stderr,
+        )
+        print(
+            "DSN resolution attempted: --dsn, --dsn-file, env vars "
+            + ", ".join(DSN_ENV_VARS)
+            + ", KORENET_FABRIC_PG_DSN_FILE",
+            file=sys.stderr,
+        )
         return 2
 
     schemas = [s.strip() for s in args.schemas.split(",") if s.strip()]
-    table_filter = ([t.strip() for t in args.tables.split(",") if t.strip()]
-                    if args.tables else None)
+    table_filter = (
+        [t.strip() for t in args.tables.split(",") if t.strip()]
+        if args.tables
+        else None
+    )
 
     hits: List[RowHit] = []
     table_notes: Dict[str, str] = {}
@@ -432,8 +528,7 @@ def main() -> int:
     try:
         conn = connect(dsn)
     except Exception as exc:  # noqa: BLE001
-        print(f"ERROR: could not connect to fabric Postgres: {exc}",
-              file=sys.stderr)
+        print(f"ERROR: could not connect to fabric Postgres: {exc}", file=sys.stderr)
         return 3
 
     with conn.cursor() as cur:
@@ -443,8 +538,11 @@ def main() -> int:
             print(f"ERROR: schema discovery failed: {exc}", file=sys.stderr)
             conn.close()
             return 3
-        print(f"[scan] {len(tables)} candidate tables across schemas "
-              f"{schemas} (dsn via {dsn_source})", file=sys.stderr)
+        print(
+            f"[scan] {len(tables)} candidate tables across schemas "
+            f"{schemas} (dsn via {dsn_source})",
+            file=sys.stderr,
+        )
         for schema, table in tables:
             try:
                 t_hits, note = scan_table(cur, schema, table, args.limit)
@@ -454,16 +552,19 @@ def main() -> int:
             table_notes[f"{schema}.{table}"] = note
             hits.extend(t_hits)
             if t_hits:
-                print(f"[scan] {schema}.{table}: {len(t_hits)} flagged rows",
-                      file=sys.stderr)
+                print(
+                    f"[scan] {schema}.{table}: {len(t_hits)} flagged rows",
+                    file=sys.stderr,
+                )
     conn.close()
 
     rep = build_report(dsn_source, schemas, table_notes, hits, errors, started)
     md = render_markdown(rep)
 
     if args.json_out:
-        Path(args.json_out).write_text(json.dumps(rep, indent=2, default=str),
-                                       encoding="utf-8")
+        Path(args.json_out).write_text(
+            json.dumps(rep, indent=2, default=str), encoding="utf-8"
+        )
         print(f"[scan] JSON report → {args.json_out}", file=sys.stderr)
     else:
         print(json.dumps(rep, indent=2, default=str))

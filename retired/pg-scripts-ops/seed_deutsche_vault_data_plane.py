@@ -184,10 +184,18 @@ def seed(dry_run: bool = False) -> dict:
             (v["id"], v["currency"], v["balance"], now),
         )
 
-        cur.execute('SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s', (v["id"],))
+        cur.execute(
+            'SELECT "Id", "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s',
+            (v["id"],),
+        )
         row = cur.fetchone()
         results["vaults"].append(
-            {"id": row[0], "balance": float(row[1]), "currency": row[2], "status": "upserted"}
+            {
+                "id": row[0],
+                "balance": float(row[1]),
+                "currency": row[2],
+                "status": "upserted",
+            }
         )
         logger.info("Upserted vault %s (%s %s)", v["id"], row[1], row[2])
 

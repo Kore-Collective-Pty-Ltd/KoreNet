@@ -61,7 +61,7 @@ def connect_postgres(raw: str):
 
 
 UNTYPED_NOSTRO = (
-    'NULLIF(TRIM(COALESCE("CollateralAccountType", \'\')), \'\') IS NULL '
+    "NULLIF(TRIM(COALESCE(\"CollateralAccountType\", '')), '') IS NULL "
     'AND "IsNostroAccount"'
 )
 

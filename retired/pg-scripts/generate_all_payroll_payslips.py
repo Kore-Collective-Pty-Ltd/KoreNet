@@ -245,12 +245,16 @@ async def _run(args: argparse.Namespace) -> dict:
                         hp = output_dir / f"Payslip_{safe}.html"
                         html_out = hp
                         try:
-                            hp.write_text(render_payslip_html(ctx, funding), encoding="utf-8")
+                            hp.write_text(
+                                render_payslip_html(ctx, funding), encoding="utf-8"
+                            )
                         except OSError as ose:
                             if getattr(ose, "winerror", None) not in (32, 5):
                                 raise
                             alt = output_dir / f"Payslip_{safe}_new.html"
-                            alt.write_text(render_payslip_html(ctx, funding), encoding="utf-8")
+                            alt.write_text(
+                                render_payslip_html(ctx, funding), encoding="utf-8"
+                            )
                             try:
                                 alt.replace(hp)
                             except OSError:
@@ -392,9 +396,7 @@ async def _run(args: argparse.Namespace) -> dict:
             )
         except (json.JSONDecodeError, OSError, KeyError):
             pass
-    manifest_path.write_text(
-        json.dumps(summary, indent=2), encoding="utf-8"
-    )
+    manifest_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     return summary
 
 

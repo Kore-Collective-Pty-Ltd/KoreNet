@@ -23,8 +23,6 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
-from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import API_V1, KoreNetClient  # noqa: E402
-from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
 from gfo36_transaction_parties import (  # noqa: E402
     party_fields,
     payment_reference_row,
@@ -32,10 +30,16 @@ from gfo36_transaction_parties import (  # noqa: E402
     transaction_column_values,
     transaction_data_payload,
 )
+from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
 from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
     _bootstrap_auth,
+)
+
+from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
+    API_V1,
+    KoreNetClient,
 )
 
 EVIDENCE = (
@@ -306,7 +310,12 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
 
     cur.close()
     conn.close()
-    return {"skipped": False, "database": db, "service": service, "uetr": payment["uetr"]}
+    return {
+        "skipped": False,
+        "database": db,
+        "service": service,
+        "uetr": payment["uetr"],
+    }
 
 
 def _uv_transition_step(
@@ -334,7 +343,11 @@ def _uv_transition_step(
 
 
 def _uv_chain_to_spendable(
-    client: KoreNetClient, payment: Dict[str, str], txn_id: str, *, already_spendable: bool
+    client: KoreNetClient,
+    payment: Dict[str, str],
+    txn_id: str,
+    *,
+    already_spendable: bool,
 ) -> Dict[str, Any]:
     if already_spendable:
         return {"skipped": True, "reason": "already_spendable"}
@@ -347,7 +360,9 @@ def _uv_chain_to_spendable(
     return {"steps": steps, "ok": bool(steps) and steps[-1].get("ok")}
 
 
-def _gfo_visibility_repair(client: KoreNetClient, payment: Dict[str, str]) -> Dict[str, Any]:
+def _gfo_visibility_repair(
+    client: KoreNetClient, payment: Dict[str, str]
+) -> Dict[str, Any]:
     url = f"{API_V1}/gfo/visibility-repair"
     payload = {
         "KoreId": payment["koreId"],
@@ -432,7 +447,10 @@ def main() -> int:
     verify_env.pop("KORENET_PROD_TOKEN", None)
     verify_env.pop("JWT_BEARER", None)
     verify = subprocess.run(
-        [sys.executable, str(REPO / "Scripts" / "verify_gfo36_four_payments_production.py")],
+        [
+            sys.executable,
+            str(REPO / "Scripts" / "verify_gfo36_four_payments_production.py"),
+        ],
         cwd=str(REPO),
         env=verify_env,
         capture_output=False,

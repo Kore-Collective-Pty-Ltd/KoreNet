@@ -68,7 +68,12 @@ def _dsn(arg_dsn: str | None) -> str:
 def _row_to_entry(row: dict) -> dict:
     account = (row.get("account_number") or "").strip()
     iban = (row.get("iban") or "").strip()
-    bic = (row.get("account_bic") or row.get("bank_bic") or row.get("beneficiary_bic") or "").strip()
+    bic = (
+        row.get("account_bic")
+        or row.get("bank_bic")
+        or row.get("beneficiary_bic")
+        or ""
+    ).strip()
     holder = (row.get("beneficiary") or "").strip()
     currency = (row.get("currency") or "ZAR").strip() or "ZAR"
     country = (row.get("bank_country") or (bic[:2] if len(bic) >= 2 else "ZA")).strip()
@@ -103,11 +108,26 @@ async def _extract(dsn: str, status: str | None) -> list[dict]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Extract CRM accounts -> ledger registry JSON")
-    ap.add_argument("--dsn", default=None, help="CRM Postgres DSN (else KORENET_CRM_CONNECTION)")
-    ap.add_argument("--status", default="ACTIVE", help="filter crm_accounts.status (default ACTIVE; '' for all)")
-    ap.add_argument("--min-len", type=int, default=4, help="drop accounts whose id is shorter than this")
-    ap.add_argument("-o", "--output", default=None, help="write JSON array to file (else stdout)")
+    ap = argparse.ArgumentParser(
+        description="Extract CRM accounts -> ledger registry JSON"
+    )
+    ap.add_argument(
+        "--dsn", default=None, help="CRM Postgres DSN (else KORENET_CRM_CONNECTION)"
+    )
+    ap.add_argument(
+        "--status",
+        default="ACTIVE",
+        help="filter crm_accounts.status (default ACTIVE; '' for all)",
+    )
+    ap.add_argument(
+        "--min-len",
+        type=int,
+        default=4,
+        help="drop accounts whose id is shorter than this",
+    )
+    ap.add_argument(
+        "-o", "--output", default=None, help="write JSON array to file (else stdout)"
+    )
     args = ap.parse_args()
 
     dsn = _dsn(args.dsn)

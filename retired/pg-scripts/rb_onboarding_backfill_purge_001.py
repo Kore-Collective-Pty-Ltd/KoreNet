@@ -181,15 +181,21 @@ def _run_dryrun(expected: dict) -> dict:
             external = cur.fetchone()[0]
             exp = expected.get(table)
             report["targets"][table] = {
-                "totalRows": total, "eligibleToPurge": eligible,
-                "expected": exp, "externalDomainInEligible": external,
+                "totalRows": total,
+                "eligibleToPurge": eligible,
+                "expected": exp,
+                "externalDomainInEligible": external,
             }
             if external != 0:
                 report["abort"] = True
-                report["reasons"].append(f"{table}: {external} eligible rows have EXTERNAL email domain")
+                report["reasons"].append(
+                    f"{table}: {external} eligible rows have EXTERNAL email domain"
+                )
             if exp is not None and eligible != exp:
                 report["abort"] = True
-                report["reasons"].append(f"{table}: eligible {eligible} != expected {exp}")
+                report["reasons"].append(
+                    f"{table}: eligible {eligible} != expected {exp}"
+                )
     finally:
         conn.close()
     return report
@@ -210,12 +216,16 @@ def _run_delete(expected: dict) -> dict:
                 args + ["%@%", f"%{INTERNAL_EMAIL_DOMAIN}"],
             )
             if cur.fetchone()[0] != 0:
-                raise RuntimeError(f"{table}: eligible set contains EXTERNAL email domain — aborting")
+                raise RuntimeError(
+                    f"{table}: eligible set contains EXTERNAL email domain — aborting"
+                )
             cur.execute(f'SELECT "{IDCOL}" FROM "{table}" WHERE {pred}', args)
             ids = [r[0] for r in cur.fetchall()]
             exp = expected.get(table)
             if exp is not None and len(ids) != exp:
-                raise RuntimeError(f"{table}: eligible {len(ids)} != expected {exp} — aborting")
+                raise RuntimeError(
+                    f"{table}: eligible {len(ids)} != expected {exp} — aborting"
+                )
             purge_ids[table] = ids
 
         all_ids = [i for ids in purge_ids.values() for i in ids]
@@ -225,7 +235,9 @@ def _run_delete(expected: dict) -> dict:
             if not ids:
                 continue
             for ch_table, fk_col in _fk_children(cur, table):
-                cur.execute(f'DELETE FROM "{ch_table}" WHERE "{fk_col}" = ANY(%s)', (ids,))
+                cur.execute(
+                    f'DELETE FROM "{ch_table}" WHERE "{fk_col}" = ANY(%s)', (ids,)
+                )
                 if cur.rowcount:
                     result["deleted"][f"{ch_table}[{fk_col}]"] = cur.rowcount
 
@@ -244,14 +256,18 @@ def _run_delete(expected: dict) -> dict:
             pc = cur.rowcount
             result["deleted"][table] = pc
             if pc != len(ids):
-                raise RuntimeError(f"{table}: deleted {pc} != selected {len(ids)} — aborting")
+                raise RuntimeError(
+                    f"{table}: deleted {pc} != selected {len(ids)} — aborting"
+                )
 
         # in-transaction post-check: no eligible parents remain
         for table, scol in TARGETS.items():
             pred, args = _eligible_predicate(scol)
             cur.execute(f'SELECT COUNT(*) FROM "{table}" WHERE {pred}', args)
             if cur.fetchone()[0] != 0:
-                raise RuntimeError(f"{table}: eligible rows remain after delete — aborting")
+                raise RuntimeError(
+                    f"{table}: eligible rows remain after delete — aborting"
+                )
 
         conn.commit()
         result["committed"] = True
@@ -270,18 +286,38 @@ def main() -> int:
     try:
         params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}") or "{}")
     except json.JSONDecodeError as exc:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "FAILED",
-               "reason": f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {exc}",
-               "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "FAILED",
+                "reason": f"KORENET_RUNBOOK_PARAMETERS is not valid JSON: {exc}",
+                "timestamp": _utcnow(),
+            }
+        )
         return 2
 
     if rid != RUNBOOK_ID:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
-               "reason": f"runbook id mismatch: got '{rid}'", "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "REJECTED",
+                "reason": f"runbook id mismatch: got '{rid}'",
+                "timestamp": _utcnow(),
+            }
+        )
         return 3
     if phrase != EXPECTED_PHRASE:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
-               "reason": "confirmation phrase mismatch", "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "REJECTED",
+                "reason": "confirmation phrase mismatch",
+                "timestamp": _utcnow(),
+            }
+        )
         return 3
 
     expected = {}
@@ -295,29 +331,66 @@ def main() -> int:
     try:
         dry = _run_dryrun(expected)
     except Exception as exc:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "FAILED",
-               "reason": f"dry-run failed: {exc}", "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "FAILED",
+                "reason": f"dry-run failed: {exc}",
+                "timestamp": _utcnow(),
+            }
+        )
         return 4
 
     if dry["abort"]:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "ABORTED",
-               "dryRun": dry, "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "ABORTED",
+                "dryRun": dry,
+                "timestamp": _utcnow(),
+            }
+        )
         return 5
 
     if not execute:
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "DRY_RUN_OK",
-               "note": "no rows deleted; pass {\"execute\": true} to purge",
-               "dryRun": dry, "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "DRY_RUN_OK",
+                "note": 'no rows deleted; pass {"execute": true} to purge',
+                "dryRun": dry,
+                "timestamp": _utcnow(),
+            }
+        )
         return 0
 
     delete = _run_delete(expected)
     if not delete.get("committed"):
-        _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "FAILED",
-               "dryRun": dry, "delete": delete, "timestamp": _utcnow()})
+        _emit(
+            {
+                "runbookId": RUNBOOK_ID,
+                "correlationId": corr,
+                "status": "FAILED",
+                "dryRun": dry,
+                "delete": delete,
+                "timestamp": _utcnow(),
+            }
+        )
         return 6
 
-    _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "NOT_EVIDENCED",
-           "dryRun": dry, "delete": delete, "timestamp": _utcnow()})
+    _emit(
+        {
+            "runbookId": RUNBOOK_ID,
+            "correlationId": corr,
+            "status": "NOT_EVIDENCED",
+            "dryRun": dry,
+            "delete": delete,
+            "timestamp": _utcnow(),
+        }
+    )
     return 0
 
 

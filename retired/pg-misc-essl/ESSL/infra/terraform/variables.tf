@@ -51,4 +51,3 @@ variable "acr_name" {
   type    = string
   default = "korenetsacr"
 }
-

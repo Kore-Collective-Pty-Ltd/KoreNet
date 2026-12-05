@@ -105,6 +105,7 @@ MANIFEST_ROOTS = (
 # Directories that never count as live manifest surface.
 _EXCLUDED_DIR_NAMES = {
     "archive",
+    "retired",
     "_acr-ctx",
     ".wt-pr2",
     ".tmp",

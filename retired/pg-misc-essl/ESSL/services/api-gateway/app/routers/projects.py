@@ -5,13 +5,12 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.models import Project, ProjectCreate, ProjectSchema
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -23,7 +22,9 @@ async def list_projects(
 ) -> list[ProjectSchema]:
     tenant_id = current_user.get("tenant_id", "default")
     result = await db.execute(
-        select(Project).where(Project.tenant_id == uuid.UUID(tenant_id)).order_by(Project.created_at.desc())
+        select(Project)
+        .where(Project.tenant_id == uuid.UUID(tenant_id))
+        .order_by(Project.created_at.desc())
     )
     projects = result.scalars().all()
     return [ProjectSchema.model_validate(p) for p in projects]
@@ -59,7 +60,9 @@ async def get_project(
     result = await db.execute(select(Project).where(Project.id == project_id))
     project = result.scalar_one_or_none()
     if project is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Project not found"
+        )
     return ProjectSchema.model_validate(project)
 
 
@@ -73,7 +76,9 @@ async def update_project(
     result = await db.execute(select(Project).where(Project.id == project_id))
     project = result.scalar_one_or_none()
     if project is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Project not found"
+        )
     project.name = body.name
     project.description = body.description
     await db.flush()
@@ -90,5 +95,7 @@ async def delete_project(
     result = await db.execute(select(Project).where(Project.id == project_id))
     project = result.scalar_one_or_none()
     if project is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Project not found"
+        )
     await db.delete(project)

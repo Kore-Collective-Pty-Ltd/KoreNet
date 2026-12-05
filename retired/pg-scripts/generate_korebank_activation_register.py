@@ -52,10 +52,21 @@ def connection_string(database: str) -> str:
         source = explicit
     else:
         raw = subprocess.run(
-            ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-             "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-             "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
-            stdout=subprocess.PIPE, check=True,
+            [
+                "kubectl",
+                "--context",
+                os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+                "-n",
+                "korenet-copilot",
+                "get",
+                "secret",
+                "mcp-postgres-db",
+                "-o",
+                "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+                "--request-timeout=60s",
+            ],
+            stdout=subprocess.PIPE,
+            check=True,
         ).stdout.decode()
         source = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
@@ -79,7 +90,9 @@ def evaluate_employee(row: dict, kore_id: str | None) -> tuple[dict, dict]:
     checks: dict[str, str] = {}
     evidence: dict[str, str] = {}
 
-    identity_verified = bool(kore_id) and (row["kyc_status"] or "").upper() == "VERIFIED"
+    identity_verified = (
+        bool(kore_id) and (row["kyc_status"] or "").upper() == "VERIFIED"
+    )
     checks["identityVerification"] = "PASS" if identity_verified else NOT_EVIDENCED
     evidence["identityVerification"] = (
         f"koreid-allocation:{kore_id}; crm_payroll_employees.kyc_status={row['kyc_status']}"
@@ -120,7 +133,9 @@ def evaluate_employee(row: dict, kore_id: str | None) -> tuple[dict, dict]:
     # No payment provider or card scheme is certified for employee use, so this
     # is never evidenced from payroll data.
     checks["providerOnboarding"] = NOT_EVIDENCED
-    evidence["providerOnboarding"] = "no certified provider or card scheme for employee use"
+    evidence["providerOnboarding"] = (
+        "no certified provider or card scheme for employee use"
+    )
 
     return checks, evidence
 
@@ -181,11 +196,15 @@ def build_register(rows: list[dict], issued: dict[str, str], approved_by: str) -
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--koreid-list", default="koreid-allocation-list.csv", type=Path)
+    parser.add_argument(
+        "--koreid-list", default="koreid-allocation-list.csv", type=Path
+    )
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--approved-by", required=True)
     parser.add_argument("--database", default="korenet_crm")
-    parser.add_argument("--dry-run", action="store_true", help="Summarise without writing.")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Summarise without writing."
+    )
     args = parser.parse_args()
 
     if not args.koreid_list.is_file():
@@ -220,7 +239,9 @@ def main() -> int:
         return 0
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(register, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(register, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print(f"written: {args.output}")
     return 0
 

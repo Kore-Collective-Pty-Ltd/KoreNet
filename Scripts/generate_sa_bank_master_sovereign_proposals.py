@@ -20,7 +20,9 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ISSUE_DATE = "2026-08-27"
-OUTPUT_DIR = REPO_ROOT / "deliverables" / "sa-bank-master-sovereign-proposals" / ISSUE_DATE
+OUTPUT_DIR = (
+    REPO_ROOT / "deliverables" / "sa-bank-master-sovereign-proposals" / ISSUE_DATE
+)
 ACCOUNT_SOURCE = (
     REPO_ROOT
     / "deliverables"
@@ -28,7 +30,14 @@ ACCOUNT_SOURCE = (
     / "2026-08-26"
     / "korenet-nostro-vostro-accounts-20260826.csv"
 )
-CREST_SOURCE = REPO_ROOT / ".artifacts" / "afra-site" / "wwwroot" / "images" / "korenation-crest.png"
+CREST_SOURCE = (
+    REPO_ROOT
+    / ".artifacts"
+    / "afra-site"
+    / "wwwroot"
+    / "images"
+    / "korenation-crest.png"
+)
 
 SHARED_EGRESS = (
     "48.216.145.180",
@@ -69,100 +78,205 @@ BANKS: dict[str, BankEdition] = {
         bic="IVESZAJJ",
         branch="580105",
         account_aliases=("Investec Bank", "Investec Bank Limited"),
-        channels=("Open API", "Host-to-Host", "Managed File Transfer", "Private Bank Portal"),
+        channels=(
+            "Open API",
+            "Host-to-Host",
+            "Managed File Transfer",
+            "Private Bank Portal",
+        ),
         gateway="investec.edge.korenet.cloud",
         dedicated_ip="40.123.249.25",
         namespace="bank-iveszajj",
         connector="korenet_infrastructure/banking_rails/investec_connector.py",
         api_base="https://openapi.investec.com/za/pb/v1",
         auth_url="https://openapi.investec.com/identity/v2/oauth2/token",
-        credential_refs=("Bank-issued client ID", "Bank-issued client secret", "mTLS certificate", "Account/consent identifier"),
+        credential_refs=(
+            "Bank-issued client ID",
+            "Bank-issued client secret",
+            "mTLS certificate",
+            "Account/consent identifier",
+        ),
         specific_request="Private-banking and institutional-treasury relationship spanning individual, company, settlement, card, liquidity, managed-file and common-account vault-subledger services.",
         master_sovereign=True,
         relationship_label="Private Bank & Institutional Treasury",
     ),
     "absa": BankEdition(
-        "absa", "Absa Bank Limited", "Absa", "ABSAZAJJ", "632005",
+        "absa",
+        "Absa Bank Limited",
+        "Absa",
+        "ABSAZAJJ",
+        "632005",
         ("ABSA Bank", "Absa Bank Limited"),
         ("API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        "absa.edge.korenet.cloud", "102.133.227.11", "bank-absazajj", None, None, None,
+        "absa.edge.korenet.cloud",
+        "102.133.227.11",
+        "bank-absazajj",
+        None,
+        None,
+        None,
         ("Bank-issued OAuth/API credentials", "mTLS certificate", "SFTP/PGP keys"),
         "Corporate transaction banking, domestic and cross-border settlement, treasury liquidity, cards, payroll and statement-led reconciliation.",
     ),
     "standard-bank": BankEdition(
-        "standard-bank", "The Standard Bank of South Africa Limited", "Standard Bank", "SBZAZAJJ", "051001",
+        "standard-bank",
+        "The Standard Bank of South Africa Limited",
+        "Standard Bank",
+        "SBZAZAJJ",
+        "051001",
         ("Standard Bank", "Standard Bank of South Africa Limited"),
         ("API", "Host-to-Host", "Managed File Transfer", "Business Online"),
-        "standardbank.edge.korenet.cloud", "20.164.209.200", "bank-sbzazajj", None, None, None,
-        ("STANDARD-BANK client ID", "STANDARD-BANK client secret", "API/channel ID", "mTLS/SSH/PGP material"),
+        "standardbank.edge.korenet.cloud",
+        "20.164.209.200",
+        "bank-sbzazajj",
+        None,
+        None,
+        None,
+        (
+            "STANDARD-BANK client ID",
+            "STANDARD-BANK client secret",
+            "API/channel ID",
+            "mTLS/SSH/PGP material",
+        ),
         "Common-account and multi-currency treasury relationship, H2H/SFTP payments, SAMOS/RTGS, cards, payroll and Bank-originated evidence.",
     ),
     "fnb": BankEdition(
-        "fnb", "First National Bank Limited", "First National Bank", "FIRNZAJJ", "250655",
+        "fnb",
+        "First National Bank Limited",
+        "First National Bank",
+        "FIRNZAJJ",
+        "250655",
         ("First National Bank",),
         ("Enterprise API", "Host-to-Host", "FNB Online Banking Enterprise"),
-        "fnb.edge.korenet.cloud", "20.87.27.19", "bank-firnzajj",
+        "fnb.edge.korenet.cloud",
+        "20.87.27.19",
+        "bank-firnzajj",
         "korenet_infrastructure/banking_rails/fnb_connector.py",
-        "https://api.fnb.co.za/payments/v1", "https://api.fnb.co.za/oauth2/token",
+        "https://api.fnb.co.za/payments/v1",
+        "https://api.fnb.co.za/oauth2/token",
         ("FNB-CLIENT-ID", "FNB-CLIENT-SECRET", "mTLS certificate", "Bank channel ID"),
         "Corporate and enterprise banking, liquidity, EFT/RTGS, payroll, cards, correspondent services and exact statement reconciliation.",
     ),
     "rmb": BankEdition(
-        "rmb", "FirstRand Bank Limited", "Rand Merchant Bank", "FIRNZAJJ", "250655",
+        "rmb",
+        "FirstRand Bank Limited",
+        "Rand Merchant Bank",
+        "FIRNZAJJ",
+        "250655",
         ("Rand Merchant Bank",),
         ("Institutional API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        None, None, None, None, None, None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
         ("RMB-issued institutional credentials", "mTLS certificate", "SFTP/PGP keys"),
         "Corporate and institutional transaction banking, treasury, foreign exchange, cross-border services and a dedicated logical corridor despite the shared FIRNZAJJ BIC.",
     ),
     "nedbank": BankEdition(
-        "nedbank", "Nedbank Limited", "Nedbank", "NEDSZAJJ", "198765",
+        "nedbank",
+        "Nedbank Limited",
+        "Nedbank",
+        "NEDSZAJJ",
+        "198765",
         ("Nedbank", "Nedbank Limited"),
         ("API Marketplace", "Business Hub", "Host-to-Host"),
-        "nedbank.edge.korenet.cloud", "102.133.161.247", "bank-nedszajj",
+        "nedbank.edge.korenet.cloud",
+        "102.133.161.247",
+        "bank-nedszajj",
         "korenet_infrastructure/banking_rails/nedbank_connector.py",
-        "https://api.nedbank.co.za/apimarket/v3", "https://api.nedbank.co.za/oauth2/token",
+        "https://api.nedbank.co.za/apimarket/v3",
+        "https://api.nedbank.co.za/oauth2/token",
         ("Nedbank-issued OAuth credentials", "mTLS certificate", "API application ID"),
         "Corporate banking, API Marketplace connectivity, liquidity, payments, payroll, cards and statement-led reconciliation.",
     ),
     "capitec": BankEdition(
-        "capitec", "Capitec Bank Limited", "Capitec Bank", "CABLZAJJ", "470010",
+        "capitec",
+        "Capitec Bank Limited",
+        "Capitec Bank",
+        "CABLZAJJ",
+        "470010",
         ("Capitec Bank Limited",),
         ("API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        "capitec.edge.korenet.cloud", None, "bank-cablzajj", None, None, None,
+        "capitec.edge.korenet.cloud",
+        None,
+        "bank-cablzajj",
+        None,
+        None,
+        None,
         ("Capitec-issued credentials", "mTLS certificate", "SFTP/PGP keys"),
         "Corporate or eligible retail-linked transaction banking, payments, cards, payroll and certified statement integration.",
     ),
     "capitec-business": BankEdition(
-        "capitec-business", "Capitec Bank Limited", "Capitec Business Bank", "CABLZAJJ", "470010",
+        "capitec-business",
+        "Capitec Bank Limited",
+        "Capitec Business Bank",
+        "CABLZAJJ",
+        "470010",
         ("Capitec Bank Limited",),
         ("Business API", "Host-to-Host", "Managed File Transfer", "Business Portal"),
-        "capitec.edge.korenet.cloud", None, "bank-cablzajj", None, None, None,
-        ("Capitec Business-issued credentials", "mTLS certificate", "File-channel keys"),
+        "capitec.edge.korenet.cloud",
+        None,
+        "bank-cablzajj",
+        None,
+        None,
+        None,
+        (
+            "Capitec Business-issued credentials",
+            "mTLS certificate",
+            "File-channel keys",
+        ),
         "Business transaction banking, payroll and bulk payments, collections, cards, treasury and a separately defined logical product scope under shared CABLZAJJ.",
         relationship_label="Business Banking",
     ),
     "bidvest": BankEdition(
-        "bidvest", "Bidvest Bank Limited", "Bidvest Bank", "BIDBZAJJ", "462005",
+        "bidvest",
+        "Bidvest Bank Limited",
+        "Bidvest Bank",
+        "BIDBZAJJ",
+        "462005",
         ("Bidvest Bank Limited",),
         ("API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        "bidvest.edge.korenet.cloud", None, "bank-bidbzajj", None, None, None,
+        "bidvest.edge.korenet.cloud",
+        None,
+        "bank-bidbzajj",
+        None,
+        None,
+        None,
         ("Bidvest-issued credentials", "mTLS certificate", "SFTP/PGP keys"),
         "Corporate transaction banking, payments, foreign exchange, card and statement services under the canonical seven-bank edge topology.",
     ),
     "access-bank-sa": BankEdition(
-        "access-bank-sa", "Access Bank South Africa Limited", "Access Bank South Africa", "BATHZAJJ", "410506",
+        "access-bank-sa",
+        "Access Bank South Africa Limited",
+        "Access Bank South Africa",
+        "BATHZAJJ",
+        "410506",
         ("Access Bank South Africa Limited",),
         ("PrimusPlus", "Host-to-Host", "Managed File Transfer", "API", "Bank Portal"),
-        None, None, None, None, None, None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
         ("Access Bank-issued credentials", "mTLS certificate", "SFTP/PGP keys"),
         "Corporate banking, Alliance Banking collections and payments, remittance reporting, FX, cross-border services and non-value payroll UAT.",
     ),
     "tymebank": BankEdition(
-        "tymebank", "TymeBank Limited", "TymeBank", "CBZAZAJJ", "PENDING",
+        "tymebank",
+        "TymeBank Limited",
+        "TymeBank",
+        "CBZAZAJJ",
+        "PENDING",
         ("TymeBank Limited",),
         ("API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        None, None, None, None, None, None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
         ("TymeBank-issued credentials", "mTLS certificate", "API/channel ID"),
         "Digital-bank account, payment, card, collections and statement services with a bank-confirmed business-product and eligibility path.",
         relationship_label="Digital Banking",
@@ -190,7 +304,10 @@ def _account_rows(bank: BankEdition) -> list[dict[str, str]]:
     return [
         row
         for row in rows
-        if any(row["bank_name"].casefold() == alias.casefold() for alias in bank.account_aliases)
+        if any(
+            row["bank_name"].casefold() == alias.casefold()
+            for alias in bank.account_aliases
+        )
     ]
 
 
@@ -198,15 +315,19 @@ def _prepared_crest(destination: Path) -> None:
     with Image.open(CREST_SOURCE).convert("RGBA") as crest:
         crest = crest.crop((20, 145, 490, 715))
         pixels = [
-            (red, green, blue, 0)
-            if red > 248 and green > 248 and blue > 248
-            else (red, green, blue, alpha)
+            (
+                (red, green, blue, 0)
+                if red > 248 and green > 248 and blue > 248
+                else (red, green, blue, alpha)
+            )
             for red, green, blue, alpha in crest.get_flattened_data()
         ]
         crest.putdata(pixels)
         square = Image.new("RGBA", (640, 640), (0, 0, 0, 0))
         crest.thumbnail((580, 580), Image.Resampling.LANCZOS)
-        square.alpha_composite(crest, ((640 - crest.width) // 2, (640 - crest.height) // 2))
+        square.alpha_composite(
+            crest, ((640 - crest.width) // 2, (640 - crest.height) // 2)
+        )
         square.save(destination)
 
 
@@ -230,7 +351,9 @@ def _account_section(bank: BankEdition, rows: list[dict[str, str]]) -> str:
             f'reconciled={row["all_reconciled"]} | {row["latest_updated_at"]} |'
         )
     lines.extend(("", "Internal currency totals:"))
-    lines.extend(f"- {currency}: {_money(total)}" for currency, total in sorted(totals.items()))
+    lines.extend(
+        f"- {currency}: {_money(total)}" for currency, total in sorted(totals.items())
+    )
     lines.extend(
         (
             "",
@@ -249,8 +372,14 @@ def _network_section(bank: BankEdition) -> str:
         if bank.dedicated_ip
         else "Pending a verified dedicated public-IP resource and Bank allowlist reference."
     )
-    gateway = f"`{bank.gateway}`" if bank.gateway else "Pending a bank-specific approved host"
-    namespace = f"`{bank.namespace}`" if bank.namespace else "Not declared in the seven-bank edge rollout"
+    gateway = (
+        f"`{bank.gateway}`" if bank.gateway else "Pending a bank-specific approved host"
+    )
+    namespace = (
+        f"`{bank.namespace}`"
+        if bank.namespace
+        else "Not declared in the seven-bank edge rollout"
+    )
     return f"""
 | Coordinate | Current evidence |
 | --- | --- |
@@ -269,8 +398,16 @@ Bank-issued allowlist reference.
 
 def build_markdown(bank: BankEdition) -> str:
     rows = _account_rows(bank)
-    edition = "MASTER SOVEREIGN EDITION" if bank.master_sovereign else "MASTER INSTITUTIONAL EDITION"
-    connector = f"`{bank.connector}`" if bank.connector else "No approved connector path recorded"
+    edition = (
+        "MASTER SOVEREIGN EDITION"
+        if bank.master_sovereign
+        else "MASTER INSTITUTIONAL EDITION"
+    )
+    connector = (
+        f"`{bank.connector}`"
+        if bank.connector
+        else "No approved connector path recorded"
+    )
     api = f"`{bank.api_base}`" if bank.api_base else "Bank-confirmed endpoint required"
     auth = f"`{bank.auth_url}`" if bank.auth_url else "Bank-confirmed endpoint required"
     credentials = "\n".join(f"- {item}" for item in bank.credential_refs)
@@ -280,14 +417,14 @@ def build_markdown(bank: BankEdition) -> str:
 > credentials, ACKs, statements, operating controls, formal requests, sample vault
 > permission and KoreNet evidence-assessment certificate in one review document.
 
-**Edition:** {edition}  
-**Document reference:** KRN-{bank.slug.upper()}-MS-PROPOSAL-20260827-001  
-**Prepared:** 27 August 2026  
-**Proponent:** Kore Collective (Pty) Ltd, registration 2020/118214/07  
-**Bank:** {bank.legal_name}  
-**BIC:** `{bank.bic}`  
-**Branch/reference:** `{bank.branch}`  
-**Relationship:** {bank.relationship_label}  
+**Edition:** {edition}
+**Document reference:** KRN-{bank.slug.upper()}-MS-PROPOSAL-20260827-001
+**Prepared:** 27 August 2026
+**Proponent:** Kore Collective (Pty) Ltd, registration 2020/118214/07
+**Bank:** {bank.legal_name}
+**BIC:** `{bank.bic}`
+**Branch/reference:** `{bank.branch}`
+**Relationship:** {bank.relationship_label}
 **Status:** Confidential proposal; subject to Bank review and definitive agreements
 
 This document is issued by Kore Collective/KoreNet, not by {bank.legal_name}. It does not
@@ -519,9 +656,9 @@ This sample grants no authority until finalized and signed by required authorize
 
 ## 14. KoreNet evidence-assessment certificate
 
-**Certificate:** `KRN-{bank.slug.upper()}-INTEGRATION-ASSESSMENT-20260827-001`  
-**Issuer:** Kore Collective (Pty) Ltd / KoreNet  
-**Subject:** {bank.display_name} proposal and integration evidence surface  
+**Certificate:** `KRN-{bank.slug.upper()}-INTEGRATION-ASSESSMENT-20260827-001`
+**Issuer:** Kore Collective (Pty) Ltd / KoreNet
+**Subject:** {bank.display_name} proposal and integration evidence surface
 **Classification:** KoreNet evidence assessment; not Bank-issued
 
 KoreNet certifies only that the examined repository contains this proposal, the stated
@@ -552,7 +689,10 @@ UAT certification, mandates and approvals are supplied and independently validat
 
 def render_bank(bank: BankEdition, output_dir: Path) -> tuple[Path, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    markdown_path = output_dir / f"KORENATION_{bank.slug.upper()}_MASTER_SOVEREIGN_PROPOSAL_20260827.md"
+    markdown_path = (
+        output_dir
+        / f"KORENATION_{bank.slug.upper()}_MASTER_SOVEREIGN_PROPOSAL_20260827.md"
+    )
     pdf_path = markdown_path.with_suffix(".pdf")
     markdown_path.write_text(build_markdown(bank), encoding="utf-8")
     blocks = branding.parse_markdown(markdown_path)
@@ -581,8 +721,12 @@ def render_bank(bank: BankEdition, output_dir: Path) -> tuple[Path, Path]:
     return markdown_path, pdf_path
 
 
-def assemble_delivery_pack(rendered: list[tuple[BankEdition, Path]]) -> tuple[Path, Path]:
-    pack_dir = REPO_ROOT / "deliverables" / f"FINAL_SA_BANK_MASTER_SOVEREIGN_PACK_{ISSUE_DATE}"
+def assemble_delivery_pack(
+    rendered: list[tuple[BankEdition, Path]]
+) -> tuple[Path, Path]:
+    pack_dir = (
+        REPO_ROOT / "deliverables" / f"FINAL_SA_BANK_MASTER_SOVEREIGN_PACK_{ISSUE_DATE}"
+    )
     if pack_dir.exists():
         shutil.rmtree(pack_dir)
     pack_dir.mkdir(parents=True)
@@ -596,7 +740,9 @@ def assemble_delivery_pack(rendered: list[tuple[BankEdition, Path]]) -> tuple[Pa
         "documents": [],
     }
     for index, (bank, source_pdf) in enumerate(rendered, start=1):
-        filename = f"{index:02d}_{bank.slug.upper()}_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf"
+        filename = (
+            f"{index:02d}_{bank.slug.upper()}_ALL_IN_ONE_MASTER_SOVEREIGN_PROPOSAL.pdf"
+        )
         destination = pack_dir / filename
         shutil.copy2(source_pdf, destination)
         manifest["documents"].append(

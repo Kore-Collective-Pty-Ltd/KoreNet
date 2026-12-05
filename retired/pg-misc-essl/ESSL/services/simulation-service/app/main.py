@@ -6,21 +6,19 @@ import uuid
 from contextlib import asynccontextmanager
 from typing import Any, AsyncGenerator
 
-from fastapi import FastAPI, Depends, HTTPException, status
-from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import generate_latest
-from pydantic import BaseModel, Field
-from starlette.responses import Response
-
+from app.routers import simulation
+from essl_common.auth import get_current_user
 from essl_common.config import get_settings
 from essl_common.database import check_db_health
 from essl_common.logging import setup_logging
 from essl_common.models import HealthResponse
 from essl_common.neo4j_client import check_neo4j_health, close_neo4j
 from essl_common.redis_client import check_redis_health, close_redis
-from essl_common.auth import get_current_user
-
-from app.routers import simulation
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import generate_latest
+from pydantic import BaseModel, Field
+from starlette.responses import Response
 
 logger = setup_logging("simulation-service")
 
@@ -63,7 +61,9 @@ async def health_check() -> HealthResponse:
         "redis": "ok" if redis_ok else "degraded",
     }
     overall = "ok" if all([db_ok, neo4j_ok, redis_ok]) else "degraded"
-    return HealthResponse(status=overall, service="simulation-service", dependencies=deps)
+    return HealthResponse(
+        status=overall, service="simulation-service", dependencies=deps
+    )
 
 
 @app.get("/metrics")

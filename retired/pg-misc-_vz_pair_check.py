@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -16,22 +20,24 @@ async def run():
         "ORDER BY name"
     )
     for b in benes:
-        print(f"  ID: {b['id']}  Name: {b['name']}  Type: {b['entity_type']}  Country: {b['country']}  Status: {b['status']}")
+        print(
+            f"  ID: {b['id']}  Name: {b['name']}  Type: {b['entity_type']}  Country: {b['country']}  Status: {b['status']}"
+        )
     print(f"Total: {len(benes)}\n")
 
     # Find Bryan Maiden WF banking accounts
     print("=" * 120)
     print("BRYAN MAIDEN — Wells Fargo banking accounts")
     print("=" * 120)
-    bene_ids = [str(b['id']) for b in benes]
+    bene_ids = [str(b["id"]) for b in benes]
     if bene_ids:
-        placeholders = ','.join(f"${i+1}" for i in range(len(bene_ids)))
+        placeholders = ",".join(f"${i+1}" for i in range(len(bene_ids)))
         accts = await conn.fetch(
             f"SELECT id, account_number, iban, bank_name, account_type, currency, balance, swift_bic, status, beneficiary_id, purpose "
             f"FROM crm_banking_accounts "
             f"WHERE beneficiary_id::text IN ({placeholders}) "
             f"ORDER BY account_type, bank_name",
-            *bene_ids
+            *bene_ids,
         )
         for a in accts:
             print(f"  ID:       {a['id']}")
@@ -39,7 +45,9 @@ async def run():
             print(f"  Bank:     {a['bank_name']}")
             print(f"  Type:     {a['account_type']}")
             print(f"  Purpose:  {a['purpose']}")
-            print(f"  CCY:      {a['currency']}  Balance: {a['balance']}  SWIFT: {a['swift_bic']}  Status: {a['status']}")
+            print(
+                f"  CCY:      {a['currency']}  Balance: {a['balance']}  SWIFT: {a['swift_bic']}  Status: {a['status']}"
+            )
             print("-" * 80)
         print(f"Total accounts: {len(accts)}\n")
 
@@ -51,15 +59,16 @@ async def run():
         "SELECT column_name, data_type FROM information_schema.columns "
         "WHERE table_name = 'crm_instruments' ORDER BY ordinal_position"
     )
-    print("crm_instruments columns:", [c['column_name'] for c in cols])
+    print("crm_instruments columns:", [c["column_name"] for c in cols])
 
     print()
     acols = await conn.fetch(
         "SELECT column_name, data_type FROM information_schema.columns "
         "WHERE table_name = 'crm_banking_accounts' ORDER BY ordinal_position"
     )
-    print("crm_banking_accounts columns:", [c['column_name'] for c in acols])
+    print("crm_banking_accounts columns:", [c["column_name"] for c in acols])
 
     await conn.close()
+
 
 asyncio.run(run())

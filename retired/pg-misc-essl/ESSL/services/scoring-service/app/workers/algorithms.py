@@ -10,7 +10,6 @@ from collections import defaultdict
 from typing import Any
 
 import numpy as np
-
 from essl_common.logging import get_logger
 from essl_common.models import IMPACT_WEIGHTS
 from essl_common.neo4j_client import get_neo4j_driver
@@ -72,13 +71,15 @@ async def _load_graph_for_scoring() -> tuple[
             """
         )
         async for record in edge_result:
-            edges.append({
-                "source": record["source"],
-                "target": record["target"],
-                "strength": record["strength"] or 0.5,
-                "substitutability": record["substitutability"] or 0.5,
-                "dependency_type": record["dependency_type"] or "custom",
-            })
+            edges.append(
+                {
+                    "source": record["source"],
+                    "target": record["target"],
+                    "strength": record["strength"] or 0.5,
+                    "substitutability": record["substitutability"] or 0.5,
+                    "dependency_type": record["dependency_type"] or "custom",
+                }
+            )
 
     return nodes, edges
 
@@ -123,16 +124,18 @@ async def compute_criticality_scores() -> list[dict[str, Any]]:
 
         criticality = degree_cent * btwn * sub_factor * impact_w
 
-        results.append({
-            "entity_id": node_id,
-            "entity_name": node["name"],
-            "entity_type": node["type"],
-            "degree_centrality": round(degree_cent, 4),
-            "betweenness_proxy": round(btwn, 4),
-            "substitutability_mean": round(float(sub_mean), 4),
-            "impact_weight": impact_w,
-            "criticality_score": round(criticality, 4),
-        })
+        results.append(
+            {
+                "entity_id": node_id,
+                "entity_name": node["name"],
+                "entity_type": node["type"],
+                "degree_centrality": round(degree_cent, 4),
+                "betweenness_proxy": round(btwn, 4),
+                "substitutability_mean": round(float(sub_mean), 4),
+                "impact_weight": impact_w,
+                "criticality_score": round(criticality, 4),
+            }
+        )
 
     results.sort(key=lambda x: x["criticality_score"], reverse=True)
     return results
@@ -188,7 +191,9 @@ def _compute_betweenness_proxy(
     return dict(betweenness)
 
 
-async def compute_fragility_scores(stress_multiplier: float = 1.0) -> list[dict[str, Any]]:
+async def compute_fragility_scores(
+    stress_multiplier: float = 1.0,
+) -> list[dict[str, Any]]:
     nodes, edges = await _load_graph_for_scoring()
     if not nodes:
         return []
@@ -209,15 +214,17 @@ async def compute_fragility_scores(stress_multiplier: float = 1.0) -> list[dict[
         fragility = (exposure * sensitivity) - buffers
         fragility = max(0, fragility)
 
-        results.append({
-            "entity_id": node_id,
-            "entity_name": node["name"],
-            "entity_type": node["type"],
-            "exposure": round(exposure, 4),
-            "sensitivity": round(sensitivity, 4),
-            "buffers": round(buffers, 4),
-            "fragility_score": round(fragility, 4),
-        })
+        results.append(
+            {
+                "entity_id": node_id,
+                "entity_name": node["name"],
+                "entity_type": node["type"],
+                "exposure": round(exposure, 4),
+                "sensitivity": round(sensitivity, 4),
+                "buffers": round(buffers, 4),
+                "fragility_score": round(fragility, 4),
+            }
+        )
 
     results.sort(key=lambda x: x["fragility_score"], reverse=True)
     return results
@@ -294,37 +301,50 @@ async def generate_recommendations() -> list[dict[str, Any]]:
         criticality = crit.get("criticality_score", 0)
 
         for rule in rules:
-            if entity_type in rule["types"] and fragility >= rule["fragility_threshold"]:
-                priority = "critical" if criticality > 0.5 and fragility > 0.7 else (
-                    "high" if criticality > 0.3 or fragility > 0.5 else "medium"
+            if (
+                entity_type in rule["types"]
+                and fragility >= rule["fragility_threshold"]
+            ):
+                priority = (
+                    "critical"
+                    if criticality > 0.5 and fragility > 0.7
+                    else ("high" if criticality > 0.3 or fragility > 0.5 else "medium")
                 )
-                recommendations.append({
+                recommendations.append(
+                    {
+                        "entity_id": frag["entity_id"],
+                        "entity_name": frag["entity_name"],
+                        "entity_type": entity_type,
+                        "recommendation_type": rule["rec_type"],
+                        "description": rule["desc"],
+                        "rationale": rule["rationale"],
+                        "priority": priority,
+                        "estimated_cost": rule["cost"],
+                        "estimated_impact": rule["impact"],
+                    }
+                )
+
+        if fragility > 0 and not any(
+            r["entity_id"] == frag["entity_id"] for r in recommendations
+        ):
+            recommendations.append(
+                {
                     "entity_id": frag["entity_id"],
                     "entity_name": frag["entity_name"],
                     "entity_type": entity_type,
-                    "recommendation_type": rule["rec_type"],
-                    "description": rule["desc"],
-                    "rationale": rule["rationale"],
-                    "priority": priority,
-                    "estimated_cost": rule["cost"],
-                    "estimated_impact": rule["impact"],
-                })
-
-        if fragility > 0 and not any(r["entity_id"] == frag["entity_id"] for r in recommendations):
-            recommendations.append({
-                "entity_id": frag["entity_id"],
-                "entity_name": frag["entity_name"],
-                "entity_type": entity_type,
-                "recommendation_type": "add_buffers",
-                "description": "Increase buffer capacity to improve resilience against stress propagation",
-                "rationale": f"Entity has fragility score of {fragility:.2f}, indicating vulnerability to cascade effects",
-                "priority": "high" if fragility > 0.5 else "medium",
-                "estimated_cost": "Variable - depends on entity type",
-                "estimated_impact": "Medium - reduces fragility by increasing buffer_capacity parameter",
-            })
+                    "recommendation_type": "add_buffers",
+                    "description": "Increase buffer capacity to improve resilience against stress propagation",
+                    "rationale": f"Entity has fragility score of {fragility:.2f}, indicating vulnerability to cascade effects",
+                    "priority": "high" if fragility > 0.5 else "medium",
+                    "estimated_cost": "Variable - depends on entity type",
+                    "estimated_impact": "Medium - reduces fragility by increasing buffer_capacity parameter",
+                }
+            )
 
     recommendations.sort(
-        key=lambda x: {"critical": 0, "high": 1, "medium": 2, "low": 3}.get(x["priority"], 4)
+        key=lambda x: {"critical": 0, "high": 1, "medium": 2, "low": 3}.get(
+            x["priority"], 4
+        )
     )
     return recommendations
 
@@ -338,7 +358,9 @@ async def generate_scorecard(
     recommendations = await generate_recommendations()
 
     total_entities = len(criticality_scores)
-    critical_entities = sum(1 for c in criticality_scores if c["criticality_score"] > 0.5)
+    critical_entities = sum(
+        1 for c in criticality_scores if c["criticality_score"] > 0.5
+    )
     high_frag = sum(1 for f in fragility_scores if f["fragility_score"] > 0.5)
 
     if fragility_scores:

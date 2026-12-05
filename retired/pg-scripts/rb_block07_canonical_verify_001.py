@@ -106,9 +106,7 @@ def main() -> None:
             key_vault_ref=spec["vaultRef"],
             algorithm=spec.get("algorithm", "RS256"),
             certificate_thumbprint=spec.get("thumbprint"),
-            certificate_pem=(
-                Path(cert_path).read_bytes() if cert_path else None
-            ),
+            certificate_pem=(Path(cert_path).read_bytes() if cert_path else None),
         )
 
     target, envelope = _load_evidence(parameters)
@@ -148,7 +146,9 @@ def main() -> None:
 
     checks_passed = all(check.status.value == "PASS" for check in result.checks)
     output = result.to_dict()
-    output["status"] = "PASS" if checks_passed else "FAIL" if result.failed else "UNRESOLVED"
+    output["status"] = (
+        "PASS" if checks_passed else "FAIL" if result.failed else "UNRESOLVED"
+    )
     output["runbookId"] = RUNBOOK_ID
     output["correlationId"] = os.environ.get("KORENET_CORRELATION_ID", "")
     output["evidencePack"] = str(target)
@@ -218,13 +218,15 @@ def _write_anchor(parameters, envelope, result, target: Path):
                 "WHERE table_schema = 'ledger' AND table_name = 'genesis_anchors'"
             )
             available = {row[0] for row in cursor.fetchall()}
-            bound = {k: v for k, v in fields.items() if k in available and v is not None}
+            bound = {
+                k: v for k, v in fields.items() if k in available and v is not None
+            }
             if not bound:
                 fail("ledger.genesis_anchors exposes none of the expected columns")
             columns = ", ".join(f'"{c}"' for c in bound)
             placeholders = ", ".join(["%s"] * len(bound))
             cursor.execute(
-                f'INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})',
+                f"INSERT INTO ledger.genesis_anchors ({columns}) VALUES ({placeholders})",
                 list(bound.values()),
             )
     return {

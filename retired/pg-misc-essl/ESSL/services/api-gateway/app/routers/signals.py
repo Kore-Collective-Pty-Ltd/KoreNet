@@ -6,15 +6,14 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.bus import get_event_bus
 from essl_common.config import get_settings
 from essl_common.database import get_db
 from essl_common.models import Signal, SignalCreate, SignalSchema
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -63,7 +62,9 @@ async def ingest_signal(
     return SignalSchema.model_validate(signal)
 
 
-@router.post("/bulk", response_model=list[SignalSchema], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/bulk", response_model=list[SignalSchema], status_code=status.HTTP_201_CREATED
+)
 async def bulk_ingest_signals(
     project_id: uuid.UUID,
     body: list[SignalCreate],

@@ -23,9 +23,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import embeddings
+from runtime import durable_required, report_failure
 
 import db
-from runtime import durable_required, report_failure
 
 VALID_SCOPES = ("session", "agent", "org")
 

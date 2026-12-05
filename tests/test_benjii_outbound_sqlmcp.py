@@ -38,7 +38,10 @@ def _reader_with_responses(monkeypatch, responses):
 
     def fake_post(message, correlation_id):
         calls.append(message)
-        idx = min(len([c for c in calls if c.get("method") == "tools/call"]) - 1, len(responses) - 1)
+        idx = min(
+            len([c for c in calls if c.get("method") == "tools/call"]) - 1,
+            len(responses) - 1,
+        )
         if message.get("method") == "initialize":
             return _Resp(_sse({"result": {"protocolVersion": "2025-03-26"}}))
         if message.get("method") == "tools/call":
@@ -70,7 +73,15 @@ def test_tool_fallback_on_unknown_tool(monkeypatch):
 
 def test_explicit_tool_no_fallback_on_real_error(monkeypatch):
     reader, calls = _reader_with_responses(
-        monkeypatch, [{"result": {"isError": True, "content": [{"type": "text", "text": "syntax error"}]}}]
+        monkeypatch,
+        [
+            {
+                "result": {
+                    "isError": True,
+                    "content": [{"type": "text", "text": "syntax error"}],
+                }
+            }
+        ],
     )
     try:
         reader.query("BAD SQL", tool="sql_query")
@@ -110,7 +121,13 @@ def test_404_retries_same_session_then_succeeds(monkeypatch):
             state["tool_calls"] += 1
             if state["tool_calls"] == 1:
                 raise urllib.error.HTTPError(
-                    "http://x", 404, "Not Found", {}, io.BytesIO(b'{"error":{"code":-32001,"message":"Session not found"}}')
+                    "http://x",
+                    404,
+                    "Not Found",
+                    {},
+                    io.BytesIO(
+                        b'{"error":{"code":-32001,"message":"Session not found"}}'
+                    ),
                 )
             return _Resp(_sse(_ok_result()))
         return _Resp(b"")

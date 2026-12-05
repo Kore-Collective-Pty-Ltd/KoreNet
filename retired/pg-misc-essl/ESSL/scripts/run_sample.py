@@ -19,10 +19,13 @@ def main() -> None:
     print("=== ESSL Sample Scenario Run ===\n")
 
     print("1. Authenticating...")
-    r = httpx.post(f"{API_URL}/auth/login", json={
-        "username": "admin",
-        "password": "admin123",
-    })
+    r = httpx.post(
+        f"{API_URL}/auth/login",
+        json={
+            "username": "admin",
+            "password": "admin123",
+        },
+    )
     if r.status_code != 200:
         print("Login failed. Run 'make seed' first.")
         sys.exit(1)
@@ -82,7 +85,9 @@ def main() -> None:
         print(f"   Steps taken: {cascade['total_steps']}")
         print(f"\n   Failure Timeline:")
         for event in cascade.get("failure_timeline", []):
-            print(f"     Step {event['step']}: {event['entity_name']} ({event['entity_type']}) - stress: {event['stress']:.3f}")
+            print(
+                f"     Step {event['step']}: {event['entity_name']} ({event['entity_type']}) - stress: {event['stress']:.3f}"
+            )
 
     print("\n5. Running Monte Carlo simulation...")
     shock_ranges = params.get("shock_ranges", {})
@@ -113,10 +118,14 @@ def main() -> None:
         print(f"   P95 failures: {mc['p95_failures']}")
         print(f"   P99 failures: {mc['p99_failures']}")
         print(f"   Std deviation: {mc['std_failures']}")
-        print(f"   95% CI: [{mc['confidence_interval_95'][0]}, {mc['confidence_interval_95'][1]}]")
+        print(
+            f"   95% CI: [{mc['confidence_interval_95'][0]}, {mc['confidence_interval_95'][1]}]"
+        )
         print(f"\n   Most Vulnerable Entities:")
         for v in mc.get("most_vulnerable", [])[:5]:
-            print(f"     {v['entity_name']} ({v['entity_type']}): fails {v['failure_frequency']*100:.1f}% of runs")
+            print(
+                f"     {v['entity_name']} ({v['entity_type']}): fails {v['failure_frequency']*100:.1f}% of runs"
+            )
 
     print("\n6. Computing scorecard...")
     r = httpx.post(
@@ -145,7 +154,9 @@ def main() -> None:
             print(f"     {f['entity_name']}: fragility={f['fragility_score']:.4f}")
         print(f"\n   Top Recommendations:")
         for rec in scorecard.get("recommendations", [])[:5]:
-            print(f"     [{rec['priority']}] {rec['entity_name']}: {rec['recommendation_type']}")
+            print(
+                f"     [{rec['priority']}] {rec['entity_name']}: {rec['recommendation_type']}"
+            )
             print(f"       {rec['description']}")
 
     print("\n=== Sample Run Complete ===")

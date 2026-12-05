@@ -51,7 +51,7 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     p_uetr := generate_uetr_32();
-    
+
     INSERT INTO uetr_registry (
         uetr,
         transaction_id,

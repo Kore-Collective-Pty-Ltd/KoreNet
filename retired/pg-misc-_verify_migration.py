@@ -1,21 +1,37 @@
 """Quick database count check after migration"""
-import asyncpg, asyncio, os
+
+import asyncio
+import os
+
+import asyncpg
+
 
 async def f():
-    crm_dsn    = os.environ['KORENET_CRM_PG_CONNECTION_STRING']
-    fabric_dsn = os.environ['KORENET_PG_CONNECTION_STRING'].rsplit('/',1)[0]+'/korenet_fabric?sslmode=require'
-    crm    = await asyncpg.connect(crm_dsn)
+    crm_dsn = os.environ["KORENET_CRM_PG_CONNECTION_STRING"]
+    fabric_dsn = (
+        os.environ["KORENET_PG_CONNECTION_STRING"].rsplit("/", 1)[0]
+        + "/korenet_fabric?sslmode=require"
+    )
+    crm = await asyncpg.connect(crm_dsn)
     fabric = await asyncpg.connect(fabric_dsn)
 
-    n_bonds     = await fabric.fetchval("SELECT COUNT(*) FROM public.bond_records")
-    n_isin      = await fabric.fetchval("SELECT COUNT(*) FROM public.bond_records WHERE isin IS NOT NULL")
-    n_benf_text = await fabric.fetchval("SELECT COUNT(*) FROM public.bond_records WHERE beneficiary='Blackstone UK Investments Ltd'")
+    n_bonds = await fabric.fetchval("SELECT COUNT(*) FROM public.bond_records")
+    n_isin = await fabric.fetchval(
+        "SELECT COUNT(*) FROM public.bond_records WHERE isin IS NOT NULL"
+    )
+    n_benf_text = await fabric.fetchval(
+        "SELECT COUNT(*) FROM public.bond_records WHERE beneficiary='Blackstone UK Investments Ltd'"
+    )
 
-    n_inst   = await crm.fetchval("SELECT COUNT(*) FROM crm_instruments")
-    n_isin_c = await crm.fetchval("SELECT COUNT(*) FROM crm_instruments WHERE isin IS NOT NULL")
-    n_ben_id = await crm.fetchval("SELECT COUNT(*) FROM crm_instruments WHERE beneficiary_id IS NOT NULL")
-    n_bens   = await crm.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
-    n_pays   = await crm.fetchval("SELECT COUNT(*) FROM crm_payments")
+    n_inst = await crm.fetchval("SELECT COUNT(*) FROM crm_instruments")
+    n_isin_c = await crm.fetchval(
+        "SELECT COUNT(*) FROM crm_instruments WHERE isin IS NOT NULL"
+    )
+    n_ben_id = await crm.fetchval(
+        "SELECT COUNT(*) FROM crm_instruments WHERE beneficiary_id IS NOT NULL"
+    )
+    n_bens = await crm.fetchval("SELECT COUNT(*) FROM crm_beneficiaries")
+    n_pays = await crm.fetchval("SELECT COUNT(*) FROM crm_payments")
 
     bstone = await crm.fetchrow(
         "SELECT beneficiary_id, name, registration_number, bic, country FROM crm_beneficiaries WHERE beneficiary_id='BEN-BLACKSTONE-UK-001'"
@@ -36,7 +52,8 @@ async def f():
     print(f"crm_payments                : {n_pays}")
     print(f"\nBlackstone UK beneficiary:")
     if bstone:
-        for k,v in dict(bstone).items(): print(f"  {k:30s}: {v}")
+        for k, v in dict(bstone).items():
+            print(f"  {k:30s}: {v}")
     else:
         print("  NOT FOUND")
     print(f"\nSample instruments:")
@@ -45,5 +62,6 @@ async def f():
 
     await crm.close()
     await fabric.close()
+
 
 asyncio.run(f())

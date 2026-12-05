@@ -86,7 +86,7 @@ import json
 import os
 import re
 import sys
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -101,10 +101,16 @@ ALL_HASH_KEYS = set(HASH_FIELDS) | set(HASH_FIELDS_CAMEL)
 PLACEHOLDER_PREFIX = "SIMULATED-PLACEHOLDER-"
 LEGACY_0X_RE = re.compile(r"^0x[0-9a-fA-F]{64}$")
 BARE_64HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-PLACEHOLDER_WORD_RE = re.compile(r"placeholder|simulated|fake|dummy|notreal|not_real|test[-_]?only", re.I)
+PLACEHOLDER_WORD_RE = re.compile(
+    r"placeholder|simulated|fake|dummy|notreal|not_real|test[-_]?only", re.I
+)
 
 # Evidence-invalid classes — these poison beneficiary-credit / settlement truth.
-EVIDENCE_INVALID_CLASSES = {"placeholder_marked", "placeholder_legacy_0x", "nonstandard"}
+EVIDENCE_INVALID_CLASSES = {
+    "placeholder_marked",
+    "placeholder_legacy_0x",
+    "nonstandard",
+}
 
 RECOMMEND_QUARANTINE = "QUARANTINE_NON_AUTHORITATIVE"
 RECOMMEND_VERIFY = "VERIFY_AGAINST_CHAIN"
@@ -167,18 +173,19 @@ class HashFinding:
 
 @dataclass
 class RecordFinding:
-    store: str                      # e.g. "postgres:korenet_fabric.public.payment_mirror_tranches"
-    locator: str                    # uetr or file path
+    store: str  # e.g. "postgres:korenet_fabric.public.payment_mirror_tranches"
+    locator: str  # uetr or file path
     record: Dict[str, Any]
     hashes: List[HashFinding] = field(default_factory=list)
-    chain_lookup: Optional[bool] = None   # True/False/None
+    chain_lookup: Optional[bool] = None  # True/False/None
     recommended_action: str = RECOMMEND_LEAVE
     notes: List[str] = field(default_factory=list)
 
     @property
     def has_placeholder(self) -> bool:
         return any(h.classification != "absent" for h in self.hashes) and any(
-            hash_is_evidence_invalid(h.classification) or h.classification == "chain_hash_unverified"
+            hash_is_evidence_invalid(h.classification)
+            or h.classification == "chain_hash_unverified"
             for h in self.hashes
         )
 
@@ -194,13 +201,38 @@ FILE_EXTS = {".json", ".jsonl", ".ndjson", ".csv", ".sql"}
 # Cheap byte-level prefilter: a file can only contain tranche hash records if
 # one of these key strings (any case) or the table name appears in it.
 PREFILTER_NEEDLES = tuple(
-    n.lower().encode() for n in
-    list(ALL_HASH_KEYS) + ["txhash", "tx_hash", "payment_mirror_tranches",
-                           "transactionhash", "transaction_hash"])
-SKIP_DIRS = {".git", "node_modules", ".wt-pr2", ".wt-unified-build", "kapi-ctx2",
-             ".acr-fastapi-ctx", "_acr-ctx", "_exec-buildctx", ".tmp-ctx", ".tmp-work",
-             "__pycache__", ".venv", "venv", "bin", "obj", "target", "artifacts",
-             "artifacts_estate", "KoreNet.Blockchain\\artifacts", "korenet-fresh"}
+    n.lower().encode()
+    for n in list(ALL_HASH_KEYS)
+    + [
+        "txhash",
+        "tx_hash",
+        "payment_mirror_tranches",
+        "transactionhash",
+        "transaction_hash",
+    ]
+)
+SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".wt-pr2",
+    ".wt-unified-build",
+    "kapi-ctx2",
+    ".acr-fastapi-ctx",
+    "_acr-ctx",
+    "_exec-buildctx",
+    ".tmp-ctx",
+    ".tmp-work",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "bin",
+    "obj",
+    "target",
+    "artifacts",
+    "artifacts_estate",
+    "KoreNet.Blockchain\\artifacts",
+    "korenet-fresh",
+}
 MAX_FILE_BYTES = 50 * 1024 * 1024
 
 
@@ -211,14 +243,18 @@ def _iter_candidate_files(roots: List[Path]) -> Iterable[Path]:
                 yield root
             continue
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".acr")]
+            dirnames[:] = [
+                d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".acr")
+            ]
             for fn in filenames:
                 p = Path(dirpath) / fn
                 if p.suffix.lower() in FILE_EXTS:
                     yield p
 
 
-def _extract_hash_records(obj: Any, path: str, out: List[Tuple[str, Dict[str, Any]]]) -> None:
+def _extract_hash_records(
+    obj: Any, path: str, out: List[Tuple[str, Dict[str, Any]]]
+) -> None:
     """Recursively find dicts carrying tx-hash keys (snake or camel)."""
     if isinstance(obj, dict):
         keys = {str(k).lower() for k in obj.keys()}
@@ -267,7 +303,8 @@ def _scan_csv_text(text: str, path: Path) -> List[Tuple[str, Dict[str, Any]]]:
 
 _HASH_SQL_RE = re.compile(
     r"INSERT\s+INTO\s+(?:public\.)?payment_mirror_tranches\s*\(([^)]*)\)\s*VALUES\s*\(([^;]*?)\)\s*;?",
-    re.IGNORECASE | re.DOTALL)
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def _scan_sql_text(text: str, path: Path) -> List[Tuple[str, Dict[str, Any]]]:
@@ -282,11 +319,17 @@ def _scan_sql_text(text: str, path: Path) -> List[Tuple[str, Dict[str, Any]]]:
             ch = vals_raw[i]
             if ch == "'":
                 if in_q and i + 1 < len(vals_raw) and vals_raw[i + 1] == "'":
-                    cur += "'"; i += 2; continue
+                    cur += "'"
+                    i += 2
+                    continue
                 in_q = not in_q
             elif ch == "," and not in_q:
-                vals.append(cur.strip()); cur = ""; i += 1; continue
-            cur += ch; i += 1
+                vals.append(cur.strip())
+                cur = ""
+                i += 1
+                continue
+            cur += ch
+            i += 1
         vals.append(cur.strip())
         rec = {}
         for c, v in zip(cols, vals):
@@ -311,7 +354,9 @@ def _norm_hash_key(k: str) -> str:
     return ""
 
 
-def scan_files(roots: List[Path], exclude: Optional[Path] = None) -> Tuple[List[RecordFinding], List[str]]:
+def scan_files(
+    roots: List[Path], exclude: Optional[Path] = None
+) -> Tuple[List[RecordFinding], List[str]]:
     findings: List[RecordFinding] = []
     errors: List[str] = []
     exclude = exclude.resolve() if exclude else None
@@ -352,17 +397,30 @@ def scan_files(roots: List[Path], exclude: Optional[Path] = None) -> Tuple[List[
                 cls = classify_hash(v)
                 if v is not None and str(v).strip():
                     classes.append(cls)
-                    hashes.append(HashFinding(field=norm, value=str(v),
-                                              classification=cls,
-                                              evidence_invalid=hash_is_evidence_invalid(cls)))
+                    hashes.append(
+                        HashFinding(
+                            field=norm,
+                            value=str(v),
+                            classification=cls,
+                            evidence_invalid=hash_is_evidence_invalid(cls),
+                        )
+                    )
             action = recommended_action(classes, None)
             if not hashes and action == RECOMMEND_LEAVE:
                 continue
-            locator = str(rec.get("uetr") or rec.get("Uetr") or rec.get("uetr_id") or loc)
-            findings.append(RecordFinding(
-                store=f"file:{path}", locator=locator, record=rec,
-                hashes=hashes, recommended_action=action,
-                notes=[f"json-path/csv-row: {loc}"]))
+            locator = str(
+                rec.get("uetr") or rec.get("Uetr") or rec.get("uetr_id") or loc
+            )
+            findings.append(
+                RecordFinding(
+                    store=f"file:{path}",
+                    locator=locator,
+                    record=rec,
+                    hashes=hashes,
+                    recommended_action=action,
+                    notes=[f"json-path/csv-row: {loc}"],
+                )
+            )
     return findings, errors
 
 
@@ -376,8 +434,8 @@ def verify_chain(findings: List[RecordFinding], endpoint: str, contract: str) ->
     Mirrors KorePaymentMirrorChainClient.GetTrancheAsync.
     Returns number of lookups attempted.
     """
-    import urllib.request
     import urllib.error
+    import urllib.request
 
     attempted = 0
     cache: Dict[str, bool] = {}
@@ -387,14 +445,19 @@ def verify_chain(findings: List[RecordFinding], endpoint: str, contract: str) ->
             f.chain_lookup = cache[uetr]
             f.recommended_action = recommended_action(
                 [h.classification for h in f.hashes if h.classification != "absent"],
-                f.chain_lookup)
+                f.chain_lookup,
+            )
             continue
-        url = (f"{endpoint.rstrip('/')}/contracts/korepaymentmirror/"
-               f"{contract}/tranches/{uetr}")
+        url = (
+            f"{endpoint.rstrip('/')}/contracts/korepaymentmirror/"
+            f"{contract}/tranches/{uetr}"
+        )
         found = False
         try:
             req = urllib.request.Request(url, headers={"Accept": "application/json"})
-            with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310 - owner endpoint
+            with urllib.request.urlopen(
+                req, timeout=10
+            ) as resp:  # noqa: S310 - owner endpoint
                 if resp.status == 200:
                     body = json.loads(resp.read().decode("utf-8", "replace"))
                     found = bool(body) and body != {}
@@ -408,17 +471,25 @@ def verify_chain(findings: List[RecordFinding], endpoint: str, contract: str) ->
         classes = [h.classification for h in f.hashes if h.classification != "absent"]
         f.recommended_action = recommended_action(classes, f.chain_lookup)
         if f.chain_lookup is False:
-            f.notes.append("KoreChain has NO tranche for this UETR — hashes cannot be real")
+            f.notes.append(
+                "KoreChain has NO tranche for this UETR — hashes cannot be real"
+            )
         elif f.chain_lookup is True:
-            f.notes.append("KoreChain tranche EXISTS — 0x hashes may be genuine; confirm per-field")
+            f.notes.append(
+                "KoreChain tranche EXISTS — 0x hashes may be genuine; confirm per-field"
+            )
     return attempted
 
 
 # --------------------------------------------------------------------------- #
 # Reporting                                                                    #
 # --------------------------------------------------------------------------- #
-def build_report(findings: List[RecordFinding], file_errors: List[str],
-                 db_error: Optional[str], verify_attempted: int) -> Dict[str, Any]:
+def build_report(
+    findings: List[RecordFinding],
+    file_errors: List[str],
+    db_error: Optional[str],
+    verify_attempted: int,
+) -> Dict[str, Any]:
     by_class: Dict[str, int] = {}
     by_action: Dict[str, int] = {}
     by_store: Dict[str, int] = {}
@@ -433,15 +504,25 @@ def build_report(findings: List[RecordFinding], file_errors: List[str],
         for h in f.hashes:
             by_class[h.classification] = by_class.get(h.classification, 0) + 1
 
-    placeholder_records = [f for f in findings
-                           if any(h.classification in EVIDENCE_INVALID_CLASSES for h in f.hashes)]
-    unverified_records = [f for f in findings
-                          if any(h.classification == "chain_hash_unverified" for h in f.hashes)]
+    placeholder_records = [
+        f
+        for f in findings
+        if any(h.classification in EVIDENCE_INVALID_CLASSES for h in f.hashes)
+    ]
+    unverified_records = [
+        f
+        for f in findings
+        if any(h.classification == "chain_hash_unverified" for h in f.hashes)
+    ]
 
-    stores_needing_cleanup = sorted({
-        f.store.split(":")[0] + ":" + (f.store.split(":")[1].split(".")[0] if ":" in f.store else f.store)
-        for f in placeholder_records
-    })
+    stores_needing_cleanup = sorted(
+        {
+            f.store.split(":")[0]
+            + ":"
+            + (f.store.split(":")[1].split(".")[0] if ":" in f.store else f.store)
+            for f in placeholder_records
+        }
+    )
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -487,34 +568,62 @@ def build_report(findings: List[RecordFinding], file_errors: List[str],
 # CLI                                                                          #
 # --------------------------------------------------------------------------- #
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scan-root", action="append", default=None,
-                    help="Directory/file to scan for tranche-shaped records "
-                         "(repeatable; default: repo root minus heavy dirs)")
-    ap.add_argument("--verify-chain", action="store_true",
-                    help="Best-effort KoreChain tranche lookup per UETR")
-    ap.add_argument("--korechain-endpoint",
-                    default=os.environ.get("KORECHAIN_API_ENDPOINT",
-                                           os.environ.get("KoreChain__ApiEndpoint",
-                                                          "https://api.korenet.cloud/api/v1/korechain")))
-    ap.add_argument("--contract",
-                    default=os.environ.get("KOREPAYMENTMIRROR_CONTRACT", ""))
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--scan-root",
+        action="append",
+        default=None,
+        help="Directory/file to scan for tranche-shaped records "
+        "(repeatable; default: repo root minus heavy dirs)",
+    )
+    ap.add_argument(
+        "--verify-chain",
+        action="store_true",
+        help="Best-effort KoreChain tranche lookup per UETR",
+    )
+    ap.add_argument(
+        "--korechain-endpoint",
+        default=os.environ.get(
+            "KORECHAIN_API_ENDPOINT",
+            os.environ.get(
+                "KoreChain__ApiEndpoint", "https://api.korenet.cloud/api/v1/korechain"
+            ),
+        ),
+    )
+    ap.add_argument(
+        "--contract", default=os.environ.get("KOREPAYMENTMIRROR_CONTRACT", "")
+    )
     ap.add_argument("--out", default=None, help="Write JSON report to this path")
-    ap.add_argument("--apply", action="store_true",
-                    help="(retired) Postgres store mutation was removed in the Azure SQL migration")
-    ap.add_argument("--confirm", default="",
-                    help="Required with --apply; must be exactly 'APPLY'")
+    ap.add_argument(
+        "--apply",
+        action="store_true",
+        help="(retired) Postgres store mutation was removed in the Azure SQL migration",
+    )
+    ap.add_argument(
+        "--confirm", default="", help="Required with --apply; must be exactly 'APPLY'"
+    )
     args = ap.parse_args(argv)
 
-    out_path = Path(args.out) if args.out else (
-        REPO_ROOT / "docs" / "omega-master-directive" / "fleet" / "W5-RECONCILER.json")
+    out_path = (
+        Path(args.out)
+        if args.out
+        else (
+            REPO_ROOT
+            / "docs"
+            / "omega-master-directive"
+            / "fleet"
+            / "W5-RECONCILER.json"
+        )
+    )
 
     roots = [Path(r) for r in args.scan_root] if args.scan_root else [REPO_ROOT]
     findings: List[RecordFinding] = []
     file_errors: List[str] = []
     db_error: Optional[str] = (
-        "PostgreSQL store retired — Azure SQL migration; DB scan skipped")
+        "PostgreSQL store retired — Azure SQL migration; DB scan skipped"
+    )
 
     f_findings, f_errors = scan_files(roots, exclude=out_path)
     findings.extend(f_findings)
@@ -524,7 +633,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.verify_chain and findings:
         contract = args.contract or os.environ.get("KOREPAYMENTMIRROR_CONTRACT", "")
         if not contract:
-            print("WARN: --verify-chain needs --contract or KOREPAYMENTMIRROR_CONTRACT", file=sys.stderr)
+            print(
+                "WARN: --verify-chain needs --contract or KOREPAYMENTMIRROR_CONTRACT",
+                file=sys.stderr,
+            )
         else:
             verify_attempted = verify_chain(findings, args.korechain_endpoint, contract)
 
@@ -535,12 +647,16 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     s = report["summary"]
     print(f"[reconcile] mode={report['mode']}")
-    print(f"[reconcile] records_with_hash_fields={s['records_scanned_with_hash_fields']} "
-          f"evidence_invalid={s['records_with_evidence_invalid_hashes']} "
-          f"payments_affected={s['distinct_payments_affected']}")
-    print(f"[reconcile] placeholder_records={s['placeholder_records']} "
-          f"unverified_hash_records={s['unverified_chain_hash_records']} "
-          f"chain_lookups={s['chain_lookups_attempted']}")
+    print(
+        f"[reconcile] records_with_hash_fields={s['records_scanned_with_hash_fields']} "
+        f"evidence_invalid={s['records_with_evidence_invalid_hashes']} "
+        f"payments_affected={s['distinct_payments_affected']}"
+    )
+    print(
+        f"[reconcile] placeholder_records={s['placeholder_records']} "
+        f"unverified_hash_records={s['unverified_chain_hash_records']} "
+        f"chain_lookups={s['chain_lookups_attempted']}"
+    )
     print(f"[reconcile] hash_classes={s['hash_field_classification_counts']}")
     print(f"[reconcile] actions={s['recommended_action_counts']}")
     print(f"[reconcile] report -> {out_path}")
@@ -550,13 +666,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"[reconcile] file-error: {e}")
 
     if args.apply:
-        print("[reconcile] REFUSED: --apply retired — the Postgres store no longer "
-              "exists (Azure SQL migration). File-store findings are report-only.",
-              file=sys.stderr)
+        print(
+            "[reconcile] REFUSED: --apply retired — the Postgres store no longer "
+            "exists (Azure SQL migration). File-store findings are report-only.",
+            file=sys.stderr,
+        )
         return 2
     elif findings:
-        print("[reconcile] DRY-RUN: no mutations performed. Report-only; the "
-              "Postgres apply path was retired with the Azure SQL migration.")
+        print(
+            "[reconcile] DRY-RUN: no mutations performed. Report-only; the "
+            "Postgres apply path was retired with the Azure SQL migration."
+        )
     return 0
 
 

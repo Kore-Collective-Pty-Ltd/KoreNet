@@ -343,431 +343,820 @@ STATE = "estate_module_state"
 # expected==None -> informational (always INFO, never FAIL).
 # ---------------------------------------------------------------------------
 
-def _checks(audit: Dict[str, Any], dg: Dict[str, Any], cm: Dict[str, Any],
-            gaps: Dict[str, Any], ofn: Dict[str, Any],
-            certs: Dict[str, Any], certgraph: Dict[str, Any]) -> List[Tuple]:
+
+def _checks(
+    audit: Dict[str, Any],
+    dg: Dict[str, Any],
+    cm: Dict[str, Any],
+    gaps: Dict[str, Any],
+    ofn: Dict[str, Any],
+    certs: Dict[str, Any],
+    certgraph: Dict[str, Any],
+) -> List[Tuple]:
     r = audit["reconciliation"]
     cov = audit["coveragePct"]
     agg = cm["aggregate"]
     ofc = ofn["counts"]
-    n_associate = sum(1 for c in certs["certifications"]
-                      if c.get("level") == "associate")
-    n_architect = sum(1 for c in certs["certifications"]
-                      if c.get("level") == "architect"
-                      and not c.get("capstone"))
+    n_associate = sum(
+        1 for c in certs["certifications"] if c.get("level") == "associate"
+    )
+    n_architect = sum(
+        1
+        for c in certs["certifications"]
+        if c.get("level") == "architect" and not c.get("capstone")
+    )
 
     checks: List[Tuple] = [
         # ---- load integrity: relational row counts vs JSON list lengths
-        ("load.modules", "modules loaded",
-         f"SELECT COUNT(*) FROM estate_module", "__MODULES__", "eq"),
-        ("load.states", "state rows loaded",
-         f"SELECT COUNT(*) FROM {STATE}", "__STATES__", "eq"),
-        ("load.edges", "dependency edges loaded",
-         "SELECT COUNT(*) FROM estate_edge", "__EDGES__", "eq"),
-        ("load.matrix", "completion matrix rows loaded",
-         "SELECT COUNT(*) FROM estate_matrix", "__MATRIX__", "eq"),
-        ("load.gaps", "gap register rows loaded",
-         "SELECT COUNT(*) FROM estate_gap", "__GAPS__", "eq"),
-        ("load.courses", "academy courses loaded",
-         "SELECT COUNT(*) FROM academy_course", "__COURSES__", "eq"),
-        ("load.exams", "academy exams loaded",
-         "SELECT COUNT(*) FROM academy_exam", "__EXAMS__", "eq"),
-        ("load.certifications", "certification tracks loaded",
-         "SELECT COUNT(*) FROM academy_certification", "__CERTS__", "eq"),
-        ("load.cert_edges", "certification graph edges loaded",
-         "SELECT COUNT(*) FROM academy_cert_edge", "__CERTEDGES__", "eq"),
-        ("load.questions", "question-bank items loaded",
-         "SELECT COUNT(*) FROM academy_question", "__QUESTIONS__", "eq"),
-        ("load.mock_forms", "mock-exam form specs loaded",
-         "SELECT COUNT(*) FROM academy_mock_form", "__MOCKFORMS__", "eq"),
-        ("load.omegafull", "omega_full capabilities loaded",
-         "SELECT COUNT(*) FROM omega_full_capability", "__OMEGAFULL__", "eq"),
-        ("load.omegafinal", "omega_final convergence rows loaded",
-         "SELECT COUNT(*) FROM omega_final_convergence", "__OMEGAFINAL__", "eq"),
-
+        (
+            "load.modules",
+            "modules loaded",
+            f"SELECT COUNT(*) FROM estate_module",
+            "__MODULES__",
+            "eq",
+        ),
+        (
+            "load.states",
+            "state rows loaded",
+            f"SELECT COUNT(*) FROM {STATE}",
+            "__STATES__",
+            "eq",
+        ),
+        (
+            "load.edges",
+            "dependency edges loaded",
+            "SELECT COUNT(*) FROM estate_edge",
+            "__EDGES__",
+            "eq",
+        ),
+        (
+            "load.matrix",
+            "completion matrix rows loaded",
+            "SELECT COUNT(*) FROM estate_matrix",
+            "__MATRIX__",
+            "eq",
+        ),
+        (
+            "load.gaps",
+            "gap register rows loaded",
+            "SELECT COUNT(*) FROM estate_gap",
+            "__GAPS__",
+            "eq",
+        ),
+        (
+            "load.courses",
+            "academy courses loaded",
+            "SELECT COUNT(*) FROM academy_course",
+            "__COURSES__",
+            "eq",
+        ),
+        (
+            "load.exams",
+            "academy exams loaded",
+            "SELECT COUNT(*) FROM academy_exam",
+            "__EXAMS__",
+            "eq",
+        ),
+        (
+            "load.certifications",
+            "certification tracks loaded",
+            "SELECT COUNT(*) FROM academy_certification",
+            "__CERTS__",
+            "eq",
+        ),
+        (
+            "load.cert_edges",
+            "certification graph edges loaded",
+            "SELECT COUNT(*) FROM academy_cert_edge",
+            "__CERTEDGES__",
+            "eq",
+        ),
+        (
+            "load.questions",
+            "question-bank items loaded",
+            "SELECT COUNT(*) FROM academy_question",
+            "__QUESTIONS__",
+            "eq",
+        ),
+        (
+            "load.mock_forms",
+            "mock-exam form specs loaded",
+            "SELECT COUNT(*) FROM academy_mock_form",
+            "__MOCKFORMS__",
+            "eq",
+        ),
+        (
+            "load.omegafull",
+            "omega_full capabilities loaded",
+            "SELECT COUNT(*) FROM omega_full_capability",
+            "__OMEGAFULL__",
+            "eq",
+        ),
+        (
+            "load.omegafinal",
+            "omega_final convergence rows loaded",
+            "SELECT COUNT(*) FROM omega_final_convergence",
+            "__OMEGAFINAL__",
+            "eq",
+        ),
         # ---- reconciliation: state counts vs master audit JSON
-        ("audit.existence.verified", "AUDIT_EXISTENCE_VERIFIED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='AUDIT_EXISTENCE_VERIFIED'",
-         r["Existence"]["verified"], "eq"),
-        ("audit.source.verified", "SOURCE_VERIFIED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='SOURCE_VERIFIED'",
-         r["Source"], "eq"),
-        ("audit.deploy.config", "DEPLOY_CONFIG_PRESENT",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='DEPLOY_CONFIG_PRESENT'",
-         r["Deployment"]["deployConfigPresent"], "eq"),
-        ("audit.deploy.observed", "DEPLOYED (k8s snapshot)",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='DEPLOYED'",
-         r["Deployment"]["deployedObservedK8s"], "eq"),
-        ("audit.deploy.ready", "READY_REPLICAS_OBSERVED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='READY_REPLICAS_OBSERVED'",
-         r["Deployment"]["readyReplicasObserved"], "eq"),
-        ("audit.integration.connected", "CONNECTED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='CONNECTED'",
-         r["Integration"]["connectedSignal"], "eq"),
-        ("audit.security.secured", "SECURED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='SECURED'",
-         r["Security"]["securedSignal"], "eq"),
-        ("audit.testing.artifacts", "TEST_ARTIFACTS_PRESENT",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='TEST_ARTIFACTS_PRESENT'",
-         r["Testing"]["testArtifactsPresent"], "eq"),
-        ("audit.build.buildable", "BUILDABLE",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='BUILDABLE'",
-         r["Build"]["buildableManifests"], "eq"),
-        ("audit.build.syntax", "SYNTAX_VERIFIED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='SYNTAX_VERIFIED'",
-         r["Build"]["syntaxVerified"], "eq"),
-        ("audit.docs.documented", "DOCUMENTED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='DOCUMENTED'",
-         r["Documentation"]["documented"], "eq"),
-        ("audit.academy.covered", "ACADEMY_COVERED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='ACADEMY_COVERED'",
-         r["Academy"]["academyCovered"], "eq"),
-        ("audit.certification.covered", "CERTIFICATION_COVERED",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='CERTIFICATION_COVERED'",
-         r["Certification"]["certificationCovered"], "eq"),
-        ("audit.omegafull", "OMEGA_FULL",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='OMEGA_FULL'",
-         r["OmegaFull"], "eq"),
-        ("audit.omegafinal", "OMEGA_FINAL",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='OMEGA_FINAL'",
-         r["OmegaFinal"], "eq"),
-        ("audit.production_verified", "PRODUCTION_VERIFIED (policy: 0)",
-         f"SELECT COUNT(*) FROM {STATE} WHERE state='PRODUCTION_VERIFIED'",
-         0, "eq"),
-
+        (
+            "audit.existence.verified",
+            "AUDIT_EXISTENCE_VERIFIED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='AUDIT_EXISTENCE_VERIFIED'",
+            r["Existence"]["verified"],
+            "eq",
+        ),
+        (
+            "audit.source.verified",
+            "SOURCE_VERIFIED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='SOURCE_VERIFIED'",
+            r["Source"],
+            "eq",
+        ),
+        (
+            "audit.deploy.config",
+            "DEPLOY_CONFIG_PRESENT",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='DEPLOY_CONFIG_PRESENT'",
+            r["Deployment"]["deployConfigPresent"],
+            "eq",
+        ),
+        (
+            "audit.deploy.observed",
+            "DEPLOYED (k8s snapshot)",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='DEPLOYED'",
+            r["Deployment"]["deployedObservedK8s"],
+            "eq",
+        ),
+        (
+            "audit.deploy.ready",
+            "READY_REPLICAS_OBSERVED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='READY_REPLICAS_OBSERVED'",
+            r["Deployment"]["readyReplicasObserved"],
+            "eq",
+        ),
+        (
+            "audit.integration.connected",
+            "CONNECTED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='CONNECTED'",
+            r["Integration"]["connectedSignal"],
+            "eq",
+        ),
+        (
+            "audit.security.secured",
+            "SECURED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='SECURED'",
+            r["Security"]["securedSignal"],
+            "eq",
+        ),
+        (
+            "audit.testing.artifacts",
+            "TEST_ARTIFACTS_PRESENT",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='TEST_ARTIFACTS_PRESENT'",
+            r["Testing"]["testArtifactsPresent"],
+            "eq",
+        ),
+        (
+            "audit.build.buildable",
+            "BUILDABLE",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='BUILDABLE'",
+            r["Build"]["buildableManifests"],
+            "eq",
+        ),
+        (
+            "audit.build.syntax",
+            "SYNTAX_VERIFIED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='SYNTAX_VERIFIED'",
+            r["Build"]["syntaxVerified"],
+            "eq",
+        ),
+        (
+            "audit.docs.documented",
+            "DOCUMENTED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='DOCUMENTED'",
+            r["Documentation"]["documented"],
+            "eq",
+        ),
+        (
+            "audit.academy.covered",
+            "ACADEMY_COVERED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='ACADEMY_COVERED'",
+            r["Academy"]["academyCovered"],
+            "eq",
+        ),
+        (
+            "audit.certification.covered",
+            "CERTIFICATION_COVERED",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='CERTIFICATION_COVERED'",
+            r["Certification"]["certificationCovered"],
+            "eq",
+        ),
+        (
+            "audit.omegafull",
+            "OMEGA_FULL",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='OMEGA_FULL'",
+            r["OmegaFull"],
+            "eq",
+        ),
+        (
+            "audit.omegafinal",
+            "OMEGA_FINAL",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='OMEGA_FINAL'",
+            r["OmegaFinal"],
+            "eq",
+        ),
+        (
+            "audit.production_verified",
+            "PRODUCTION_VERIFIED (policy: 0)",
+            f"SELECT COUNT(*) FROM {STATE} WHERE state='PRODUCTION_VERIFIED'",
+            0,
+            "eq",
+        ),
         # ---- dimension distributions (via expected_count joins)
-        ("dim.kind.mismatch", "byKind distribution mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT kind b, "
-         "COUNT(*) o FROM estate_module GROUP BY kind) t ON t.b=e.bucket "
-         "WHERE e.dim='kind' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.category.mismatch", "byCategory distribution mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT category b, "
-         "COUNT(*) o FROM estate_module GROUP BY category) t ON t.b=e.bucket "
-         "WHERE e.dim='category' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.family.mismatch", "byFamily distribution mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT "
-         "COALESCE(family,'unclassified') b, "
-         "COUNT(*) o FROM estate_module GROUP BY b) t ON t.b=e.bucket "
-         "WHERE e.dim='family' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.edge_rel.mismatch", "edge-type distribution mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, "
-         "COUNT(*) o FROM estate_edge GROUP BY rel) t ON t.b=e.bucket "
-         "WHERE e.dim='edge_rel' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.mechanism.mismatch", "omegaFinal mechanism mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT mechanism b, "
-         "COUNT(*) o FROM omega_final_convergence GROUP BY mechanism) t "
-         "ON t.b=e.bucket WHERE e.dim='mechanism' "
-         "AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.gap_severity.mismatch", "gap severity mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT severity b, "
-         "COUNT(*) o FROM estate_gap GROUP BY severity) t ON t.b=e.bucket "
-         "WHERE e.dim='gap_severity' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.gap_type.mismatch", "gap type mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT gap b, "
-         "COUNT(*) o FROM estate_gap GROUP BY gap) t ON t.b=e.bucket "
-         "WHERE e.dim='gap_type' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-        ("dim.cert_rel.mismatch", "cert-edge rel distribution mismatches",
-         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, "
-         "COUNT(*) o FROM academy_cert_edge GROUP BY rel) t ON t.b=e.bucket "
-         "WHERE e.dim='cert_rel' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
-
+        (
+            "dim.kind.mismatch",
+            "byKind distribution mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT kind b, "
+            "COUNT(*) o FROM estate_module GROUP BY kind) t ON t.b=e.bucket "
+            "WHERE e.dim='kind' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.category.mismatch",
+            "byCategory distribution mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT category b, "
+            "COUNT(*) o FROM estate_module GROUP BY category) t ON t.b=e.bucket "
+            "WHERE e.dim='category' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.family.mismatch",
+            "byFamily distribution mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT "
+            "COALESCE(family,'unclassified') b, "
+            "COUNT(*) o FROM estate_module GROUP BY b) t ON t.b=e.bucket "
+            "WHERE e.dim='family' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.edge_rel.mismatch",
+            "edge-type distribution mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, "
+            "COUNT(*) o FROM estate_edge GROUP BY rel) t ON t.b=e.bucket "
+            "WHERE e.dim='edge_rel' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.mechanism.mismatch",
+            "omegaFinal mechanism mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT mechanism b, "
+            "COUNT(*) o FROM omega_final_convergence GROUP BY mechanism) t "
+            "ON t.b=e.bucket WHERE e.dim='mechanism' "
+            "AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.gap_severity.mismatch",
+            "gap severity mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT severity b, "
+            "COUNT(*) o FROM estate_gap GROUP BY severity) t ON t.b=e.bucket "
+            "WHERE e.dim='gap_severity' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.gap_type.mismatch",
+            "gap type mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT gap b, "
+            "COUNT(*) o FROM estate_gap GROUP BY gap) t ON t.b=e.bucket "
+            "WHERE e.dim='gap_type' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
+        (
+            "dim.cert_rel.mismatch",
+            "cert-edge rel distribution mismatches",
+            "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, "
+            "COUNT(*) o FROM academy_cert_edge GROUP BY rel) t ON t.b=e.bucket "
+            "WHERE e.dim='cert_rel' AND COALESCE(t.o,0)<>e.expected",
+            0,
+            "eq",
+        ),
         # ---- coverage percentages
-        ("coverage.documentation", "documentation coverage %",
-         f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
-         "WHERE state='DOCUMENTED'", cov["documentation"], "pct"),
-        ("coverage.academy", "academy coverage %",
-         f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
-         "WHERE state='ACADEMY_COVERED'", cov["academy"], "pct"),
-        ("coverage.tests", "test coverage %",
-         f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
-         "WHERE state='TEST_ARTIFACTS_PRESENT'", cov["tests"], "pct"),
-        ("coverage.deployed", "deployed-observed coverage %",
-         f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
-         "WHERE state='DEPLOYED'", cov["deployedObserved"], "pct"),
-        ("coverage.audit_indexed", "audit-indexed coverage %",
-         f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
-         "WHERE state='AUDIT_INDEXED'", cov["auditIndexed"], "pct"),
-
+        (
+            "coverage.documentation",
+            "documentation coverage %",
+            f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
+            "WHERE state='DOCUMENTED'",
+            cov["documentation"],
+            "pct",
+        ),
+        (
+            "coverage.academy",
+            "academy coverage %",
+            f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
+            "WHERE state='ACADEMY_COVERED'",
+            cov["academy"],
+            "pct",
+        ),
+        (
+            "coverage.tests",
+            "test coverage %",
+            f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
+            "WHERE state='TEST_ARTIFACTS_PRESENT'",
+            cov["tests"],
+            "pct",
+        ),
+        (
+            "coverage.deployed",
+            "deployed-observed coverage %",
+            f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
+            "WHERE state='DEPLOYED'",
+            cov["deployedObserved"],
+            "pct",
+        ),
+        (
+            "coverage.audit_indexed",
+            "audit-indexed coverage %",
+            f"SELECT ROUND(100.0*COUNT(*)/{TOTAL},1) FROM {STATE} "
+            "WHERE state='AUDIT_INDEXED'",
+            cov["auditIndexed"],
+            "pct",
+        ),
         # ---- matrix aggregates
-        ("matrix.fully_complete", "modules completion_pct >= 100",
-         "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>=100",
-         agg["fullyComplete"], "eq"),
-        ("matrix.partial", "modules 0 < completion_pct < 100",
-         "SELECT COUNT(*) FROM estate_matrix "
-         "WHERE completion_pct>0 AND completion_pct<100",
-         agg["partial"], "eq"),
-        ("matrix.avg_completion", "average completion %",
-         "SELECT ROUND(AVG(completion_pct),1) FROM estate_matrix",
-         agg["avgCompletionPct"], "pct"),
-        ("matrix.audit_equals_indexed",
-         "matrix.audit=1 minus AUDIT_INDEXED states",
-         "SELECT (SELECT COUNT(*) FROM estate_matrix WHERE audit=1) - "
-         f"(SELECT COUNT(*) FROM {STATE} WHERE state='AUDIT_INDEXED')",
-         0, "eq"),
-
+        (
+            "matrix.fully_complete",
+            "modules completion_pct >= 100",
+            "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>=100",
+            agg["fullyComplete"],
+            "eq",
+        ),
+        (
+            "matrix.partial",
+            "modules 0 < completion_pct < 100",
+            "SELECT COUNT(*) FROM estate_matrix "
+            "WHERE completion_pct>0 AND completion_pct<100",
+            agg["partial"],
+            "eq",
+        ),
+        (
+            "matrix.avg_completion",
+            "average completion %",
+            "SELECT ROUND(AVG(completion_pct),1) FROM estate_matrix",
+            agg["avgCompletionPct"],
+            "pct",
+        ),
+        (
+            "matrix.audit_equals_indexed",
+            "matrix.audit=1 minus AUDIT_INDEXED states",
+            "SELECT (SELECT COUNT(*) FROM estate_matrix WHERE audit=1) - "
+            f"(SELECT COUNT(*) FROM {STATE} WHERE state='AUDIT_INDEXED')",
+            0,
+            "eq",
+        ),
         # ---- relational integrity
-        ("integrity.edges_dangling", "edges referencing unknown modules",
-         "SELECT COUNT(*) FROM estate_edge e WHERE "
-         "NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.src) OR "
-         "NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.dst)",
-         0, "eq"),
-        ("integrity.modules_no_states", "modules with zero truth-states",
-         "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS "
-         f"(SELECT 1 FROM {STATE} s WHERE s.module_id=m.module_id)", 0, "eq"),
-        ("integrity.omegafull_orphans", "omega_full rows without a module",
-         "SELECT COUNT(*) FROM omega_full_capability c WHERE NOT EXISTS "
-         "(SELECT 1 FROM estate_module m WHERE m.module_id=c.module_id)",
-         0, "eq"),
-        ("integrity.modules_missing_omegafull",
-         "modules missing from omega_full",
-         "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS "
-         "(SELECT 1 FROM omega_full_capability c WHERE c.module_id=m.module_id)",
-         0, "eq"),
-        ("integrity.certs_missing_course",
-         "certifications whose course_id is unknown",
-         "SELECT COUNT(*) FROM academy_certification c WHERE c.course_id IS "
-         "NOT NULL AND NOT EXISTS "
-         "(SELECT 1 FROM academy_course a WHERE a.course_id=c.course_id)",
-         0, "eq"),
-        ("integrity.certs_missing_exam",
-         "certifications whose exam_id is unknown",
-         "SELECT COUNT(*) FROM academy_certification c WHERE c.exam_id IS "
-         "NOT NULL AND NOT EXISTS "
-         "(SELECT 1 FROM academy_exam x WHERE x.exam_id=c.exam_id)", 0, "eq"),
-        ("integrity.capstone_pending",
-         "capstone certifications awaiting course/exam content (info)",
-         "SELECT COUNT(*) FROM academy_certification "
-         "WHERE course_id IS NULL OR exam_id IS NULL",
-         None, "eq"),
-        ("integrity.exams_orphan_course", "exams pointing at unknown course",
-         "SELECT COUNT(*) FROM academy_exam x WHERE NOT EXISTS "
-         "(SELECT 1 FROM academy_course a WHERE a.course_id=x.course_id)",
-         0, "eq"),
-        ("integrity.courses_artifact_gaps",
-         "course packages with a missing artefact",
-         "SELECT COUNT(*) FROM academy_course WHERE syllabus=0 OR handbook=0 "
-         "OR lab_runbook=0 OR mock_exam=0 OR case_scenarios=0 "
-         "OR instructor_guide=0", 0, "eq"),
-        ("integrity.convergence_no_mechanism",
-         "convergence rows without a mechanism",
-         "SELECT COUNT(*) FROM omega_final_convergence "
-         "WHERE mechanism IS NULL OR mechanism=''", 0, "eq"),
-
+        (
+            "integrity.edges_dangling",
+            "edges referencing unknown modules",
+            "SELECT COUNT(*) FROM estate_edge e WHERE "
+            "NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.src) OR "
+            "NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.dst)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.modules_no_states",
+            "modules with zero truth-states",
+            "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS "
+            f"(SELECT 1 FROM {STATE} s WHERE s.module_id=m.module_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.omegafull_orphans",
+            "omega_full rows without a module",
+            "SELECT COUNT(*) FROM omega_full_capability c WHERE NOT EXISTS "
+            "(SELECT 1 FROM estate_module m WHERE m.module_id=c.module_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.modules_missing_omegafull",
+            "modules missing from omega_full",
+            "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS "
+            "(SELECT 1 FROM omega_full_capability c WHERE c.module_id=m.module_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.certs_missing_course",
+            "certifications whose course_id is unknown",
+            "SELECT COUNT(*) FROM academy_certification c WHERE c.course_id IS "
+            "NOT NULL AND NOT EXISTS "
+            "(SELECT 1 FROM academy_course a WHERE a.course_id=c.course_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.certs_missing_exam",
+            "certifications whose exam_id is unknown",
+            "SELECT COUNT(*) FROM academy_certification c WHERE c.exam_id IS "
+            "NOT NULL AND NOT EXISTS "
+            "(SELECT 1 FROM academy_exam x WHERE x.exam_id=c.exam_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.capstone_pending",
+            "capstone certifications awaiting course/exam content (info)",
+            "SELECT COUNT(*) FROM academy_certification "
+            "WHERE course_id IS NULL OR exam_id IS NULL",
+            None,
+            "eq",
+        ),
+        (
+            "integrity.exams_orphan_course",
+            "exams pointing at unknown course",
+            "SELECT COUNT(*) FROM academy_exam x WHERE NOT EXISTS "
+            "(SELECT 1 FROM academy_course a WHERE a.course_id=x.course_id)",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.courses_artifact_gaps",
+            "course packages with a missing artefact",
+            "SELECT COUNT(*) FROM academy_course WHERE syllabus=0 OR handbook=0 "
+            "OR lab_runbook=0 OR mock_exam=0 OR case_scenarios=0 "
+            "OR instructor_guide=0",
+            0,
+            "eq",
+        ),
+        (
+            "integrity.convergence_no_mechanism",
+            "convergence rows without a mechanism",
+            "SELECT COUNT(*) FROM omega_final_convergence "
+            "WHERE mechanism IS NULL OR mechanism=''",
+            0,
+            "eq",
+        ),
         # ---- certification pathway graph (directive §10: deps as data)
-        ("certgraph.dangling",
-         "cert edges referencing unknown certifications",
-         "SELECT COUNT(*) FROM academy_cert_edge e WHERE NOT EXISTS (SELECT 1 "
-         "FROM academy_certification c WHERE c.certification_id=e.src) OR "
-         "NOT EXISTS (SELECT 1 FROM academy_certification c WHERE "
-         "c.certification_id=e.dst)", 0, "eq"),
-        ("certgraph.isolated",
-         "certifications with no prerequisite edge at all",
-         "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
-         "(SELECT 1 FROM academy_cert_edge e WHERE e.src=c.certification_id "
-         "OR e.dst=c.certification_id)", 0, "eq"),
-        ("certgraph.roots",
-         "root certifications (no inbound edge; foundations)",
-         "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
-         "(SELECT 1 FROM academy_cert_edge e WHERE e.dst=c.certification_id)",
-         n_associate, "eq"),
-        ("certgraph.non_root_orphan",
-         "non-foundation certs lacking a prerequisite",
-         "SELECT COUNT(*) FROM academy_certification c WHERE c.level <> "
-         "'associate' AND NOT EXISTS (SELECT 1 FROM academy_cert_edge e "
-         "WHERE e.dst=c.certification_id)", 0, "eq"),
-        ("certgraph.capstone_gate",
-         "requires_any edges into KCERT-MASTER-ARCHITECT",
-         "SELECT COUNT(*) FROM academy_cert_edge WHERE rel='requires_any' "
-         "AND dst='KCERT-MASTER-ARCHITECT'", n_architect, "eq"),
-        ("certgraph.requires_any_targets",
-         "distinct requires_any targets (capstones only)",
-         "SELECT COUNT(DISTINCT dst) FROM academy_cert_edge WHERE "
-         "rel='requires_any'", 1, "eq"),
-        ("certgraph.self_loops", "cert edges from a cert to itself",
-         "SELECT COUNT(*) FROM academy_cert_edge WHERE src=dst", 0, "eq"),
-        ("certgraph.cycle",
-         "walks reaching depth cap => cycle present",
-         "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
-         "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
-         "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
-         "SELECT COUNT(*) FROM walk WHERE depth>=60", 0, "eq"),
-        ("certgraph.longest_path",
-         "longest prerequisite chain (edges, info)",
-         "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
-         "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
-         "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
-         "SELECT COALESCE(MAX(depth),0) FROM walk", None, "eq"),
-
+        (
+            "certgraph.dangling",
+            "cert edges referencing unknown certifications",
+            "SELECT COUNT(*) FROM academy_cert_edge e WHERE NOT EXISTS (SELECT 1 "
+            "FROM academy_certification c WHERE c.certification_id=e.src) OR "
+            "NOT EXISTS (SELECT 1 FROM academy_certification c WHERE "
+            "c.certification_id=e.dst)",
+            0,
+            "eq",
+        ),
+        (
+            "certgraph.isolated",
+            "certifications with no prerequisite edge at all",
+            "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
+            "(SELECT 1 FROM academy_cert_edge e WHERE e.src=c.certification_id "
+            "OR e.dst=c.certification_id)",
+            0,
+            "eq",
+        ),
+        (
+            "certgraph.roots",
+            "root certifications (no inbound edge; foundations)",
+            "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
+            "(SELECT 1 FROM academy_cert_edge e WHERE e.dst=c.certification_id)",
+            n_associate,
+            "eq",
+        ),
+        (
+            "certgraph.non_root_orphan",
+            "non-foundation certs lacking a prerequisite",
+            "SELECT COUNT(*) FROM academy_certification c WHERE c.level <> "
+            "'associate' AND NOT EXISTS (SELECT 1 FROM academy_cert_edge e "
+            "WHERE e.dst=c.certification_id)",
+            0,
+            "eq",
+        ),
+        (
+            "certgraph.capstone_gate",
+            "requires_any edges into KCERT-MASTER-ARCHITECT",
+            "SELECT COUNT(*) FROM academy_cert_edge WHERE rel='requires_any' "
+            "AND dst='KCERT-MASTER-ARCHITECT'",
+            n_architect,
+            "eq",
+        ),
+        (
+            "certgraph.requires_any_targets",
+            "distinct requires_any targets (capstones only)",
+            "SELECT COUNT(DISTINCT dst) FROM academy_cert_edge WHERE "
+            "rel='requires_any'",
+            1,
+            "eq",
+        ),
+        (
+            "certgraph.self_loops",
+            "cert edges from a cert to itself",
+            "SELECT COUNT(*) FROM academy_cert_edge WHERE src=dst",
+            0,
+            "eq",
+        ),
+        (
+            "certgraph.cycle",
+            "walks reaching depth cap => cycle present",
+            "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
+            "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
+            "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
+            "SELECT COUNT(*) FROM walk WHERE depth>=60",
+            0,
+            "eq",
+        ),
+        (
+            "certgraph.longest_path",
+            "longest prerequisite chain (edges, info)",
+            "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
+            "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
+            "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
+            "SELECT COALESCE(MAX(depth),0) FROM walk",
+            None,
+            "eq",
+        ),
         # ---- question bank (directive §12) and mock-exam forms (§13)
-        ("qbank.per_course_floor",
-         "courses below the 50-question floor",
-         "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
-         "GROUP BY course_id HAVING COUNT(*)<50)", 0, "eq"),
-        ("qbank.family_floor",
-         "certification domains below the 100-question floor",
-         "SELECT COUNT(*) FROM (SELECT family FROM academy_question "
-         "GROUP BY family HAVING COUNT(*)<100)", 0, "eq"),
-        ("qbank.duplicate_fingerprints",
-         "duplicate question fingerprints (semantic dup guard)",
-         "SELECT COUNT(*) FROM (SELECT fingerprint FROM academy_question "
-         "GROUP BY fingerprint HAVING COUNT(*)>1)", 0, "eq"),
-        ("qbank.dangling_course",
-         "questions referencing unknown courses",
-         "SELECT COUNT(*) FROM academy_question q WHERE NOT EXISTS "
-         "(SELECT 1 FROM academy_course c WHERE c.course_id=q.course_id)",
-         0, "eq"),
-        ("qbank.missing_tags",
-         "questions missing competency/objective tagging",
-         "SELECT COUNT(*) FROM academy_question WHERE competency IS NULL OR "
-         "competency='' OR objective IS NULL OR objective=''", 0, "eq"),
-        ("qbank.type_diversity",
-         "courses with fewer than 3 question types",
-         "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
-         "GROUP BY course_id HAVING COUNT(DISTINCT type)<3)", 0, "eq"),
-        ("qbank.uncurated",
-         "questions awaiting curation review (info)",
-         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
-         "'GENERATED_NEEDS_REVIEW'", None, "eq"),
-        ("qbank.exam_eligible",
-         "exam-eligible (curated-approved) questions (info)",
-         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
-         "'CURATED_APPROVED'", None, "eq"),
-        ("curation.unauthorized_eligible",
-         "exam-eligible questions lacking a matching approved ledger "
-         "fingerprint",
-         "SELECT COUNT(*) FROM academy_question q WHERE q.curation_state="
-         "'CURATED_APPROVED' AND NOT EXISTS (SELECT 1 FROM academy_curation "
-         "c WHERE c.question_id=q.question_id AND c.fingerprint="
-         "q.fingerprint AND c.action='approved')", 0, "eq"),
-        ("curation.stale",
-         "questions whose approval fingerprint no longer matches (info)",
-         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
-         "'CURATED_STALE_APPROVAL'", None, "eq"),
-        ("qbank.signature_collisions",
-         "per-course template-signature collisions (semantic dup surface, "
-         "info)",
-         "SELECT COUNT(*) FROM (SELECT course_id, signature FROM "
-         "academy_question GROUP BY course_id, signature HAVING COUNT(*)>5)",
-         None, "eq"),
-        ("forms.per_cert",
-         "certifications without exactly 5 exam forms",
-         "SELECT COUNT(*) FROM academy_certification c WHERE (SELECT "
-         "COUNT(*) FROM academy_mock_form f WHERE f.certification_id="
-         "c.certification_id)<>5", 0, "eq"),
-        ("forms.dangling_cert",
-         "forms referencing unknown certifications",
-         "SELECT COUNT(*) FROM academy_mock_form f WHERE NOT EXISTS "
-         "(SELECT 1 FROM academy_certification c WHERE c.certification_id="
-         "f.certification_id)", 0, "eq"),
-        ("forms.pool_insufficient",
-         "forms whose questionCount exceeds the tagged pool",
-         "SELECT COUNT(*) FROM academy_mock_form WHERE pool_size<"
-         "question_count", 0, "eq"),
-        ("forms.max_pool_utilization",
-         "highest pool draw ratio % (exposure protection, info)",
-         "SELECT ROUND(MAX(pool_utilization_pct),1) FROM academy_mock_form",
-         None, "eq"),
-
+        (
+            "qbank.per_course_floor",
+            "courses below the 50-question floor",
+            "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
+            "GROUP BY course_id HAVING COUNT(*)<50)",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.family_floor",
+            "certification domains below the 100-question floor",
+            "SELECT COUNT(*) FROM (SELECT family FROM academy_question "
+            "GROUP BY family HAVING COUNT(*)<100)",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.duplicate_fingerprints",
+            "duplicate question fingerprints (semantic dup guard)",
+            "SELECT COUNT(*) FROM (SELECT fingerprint FROM academy_question "
+            "GROUP BY fingerprint HAVING COUNT(*)>1)",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.dangling_course",
+            "questions referencing unknown courses",
+            "SELECT COUNT(*) FROM academy_question q WHERE NOT EXISTS "
+            "(SELECT 1 FROM academy_course c WHERE c.course_id=q.course_id)",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.missing_tags",
+            "questions missing competency/objective tagging",
+            "SELECT COUNT(*) FROM academy_question WHERE competency IS NULL OR "
+            "competency='' OR objective IS NULL OR objective=''",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.type_diversity",
+            "courses with fewer than 3 question types",
+            "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
+            "GROUP BY course_id HAVING COUNT(DISTINCT type)<3)",
+            0,
+            "eq",
+        ),
+        (
+            "qbank.uncurated",
+            "questions awaiting curation review (info)",
+            "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+            "'GENERATED_NEEDS_REVIEW'",
+            None,
+            "eq",
+        ),
+        (
+            "qbank.exam_eligible",
+            "exam-eligible (curated-approved) questions (info)",
+            "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+            "'CURATED_APPROVED'",
+            None,
+            "eq",
+        ),
+        (
+            "curation.unauthorized_eligible",
+            "exam-eligible questions lacking a matching approved ledger " "fingerprint",
+            "SELECT COUNT(*) FROM academy_question q WHERE q.curation_state="
+            "'CURATED_APPROVED' AND NOT EXISTS (SELECT 1 FROM academy_curation "
+            "c WHERE c.question_id=q.question_id AND c.fingerprint="
+            "q.fingerprint AND c.action='approved')",
+            0,
+            "eq",
+        ),
+        (
+            "curation.stale",
+            "questions whose approval fingerprint no longer matches (info)",
+            "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+            "'CURATED_STALE_APPROVAL'",
+            None,
+            "eq",
+        ),
+        (
+            "qbank.signature_collisions",
+            "per-course template-signature collisions (semantic dup surface, " "info)",
+            "SELECT COUNT(*) FROM (SELECT course_id, signature FROM "
+            "academy_question GROUP BY course_id, signature HAVING COUNT(*)>5)",
+            None,
+            "eq",
+        ),
+        (
+            "forms.per_cert",
+            "certifications without exactly 5 exam forms",
+            "SELECT COUNT(*) FROM academy_certification c WHERE (SELECT "
+            "COUNT(*) FROM academy_mock_form f WHERE f.certification_id="
+            "c.certification_id)<>5",
+            0,
+            "eq",
+        ),
+        (
+            "forms.dangling_cert",
+            "forms referencing unknown certifications",
+            "SELECT COUNT(*) FROM academy_mock_form f WHERE NOT EXISTS "
+            "(SELECT 1 FROM academy_certification c WHERE c.certification_id="
+            "f.certification_id)",
+            0,
+            "eq",
+        ),
+        (
+            "forms.pool_insufficient",
+            "forms whose questionCount exceeds the tagged pool",
+            "SELECT COUNT(*) FROM academy_mock_form WHERE pool_size<" "question_count",
+            0,
+            "eq",
+        ),
+        (
+            "forms.max_pool_utilization",
+            "highest pool draw ratio % (exposure protection, info)",
+            "SELECT ROUND(MAX(pool_utilization_pct),1) FROM academy_mock_form",
+            None,
+            "eq",
+        ),
         # ---- OmegaFinal convergence counts (disjoint classes)
-        ("convergence.deployed", "convergence deployed flag",
-         "SELECT COUNT(*) FROM omega_final_convergence WHERE deployed=1",
-         ofc["deployedObserved"], "eq"),
-        ("convergence.runtime", "runtime-orchestrated units",
-         "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT "
-         "LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism "
-         "LIKE '%workload%' OR mechanism LIKE '%runtime%')",
-         ofc["runtimeOrchestrated"], "eq"),
-        ("convergence.indexed_only", "indexed-only units",
-         "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
-         "'%indexed-only%'", ofc["indexedOnly"], "eq"),
-        ("convergence.unclassified",
-         "units neither runtime nor indexed-only",
-         "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT "
-         "LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND "
-         "mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%'",
-         ofc.get("unclassified", 0), "eq"),
-        ("convergence.total_disjoint",
-         "runtime + indexed + unclassified vs total",
-         "SELECT (SELECT COUNT(*) FROM omega_final_convergence WHERE "
-         "mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' "
-         "OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')) + "
-         "(SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
-         "'%indexed-only%') + (SELECT COUNT(*) FROM omega_final_convergence "
-         "WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE "
-         "'%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT "
-         "LIKE '%runtime%')", ofc["totalConverged"], "eq"),
-
+        (
+            "convergence.deployed",
+            "convergence deployed flag",
+            "SELECT COUNT(*) FROM omega_final_convergence WHERE deployed=1",
+            ofc["deployedObserved"],
+            "eq",
+        ),
+        (
+            "convergence.runtime",
+            "runtime-orchestrated units",
+            "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT "
+            "LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism "
+            "LIKE '%workload%' OR mechanism LIKE '%runtime%')",
+            ofc["runtimeOrchestrated"],
+            "eq",
+        ),
+        (
+            "convergence.indexed_only",
+            "indexed-only units",
+            "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
+            "'%indexed-only%'",
+            ofc["indexedOnly"],
+            "eq",
+        ),
+        (
+            "convergence.unclassified",
+            "units neither runtime nor indexed-only",
+            "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT "
+            "LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND "
+            "mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%'",
+            ofc.get("unclassified", 0),
+            "eq",
+        ),
+        (
+            "convergence.total_disjoint",
+            "runtime + indexed + unclassified vs total",
+            "SELECT (SELECT COUNT(*) FROM omega_final_convergence WHERE "
+            "mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' "
+            "OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')) + "
+            "(SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
+            "'%indexed-only%') + (SELECT COUNT(*) FROM omega_final_convergence "
+            "WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE "
+            "'%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT "
+            "LIKE '%runtime%')",
+            ofc["totalConverged"],
+            "eq",
+        ),
         # ---- wiring / fan-out / cross-integration
-        ("wiring.runtime_integrated",
-         "runtime-integrated wired units (importable via hosts)",
-         "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
-         "'%wired%'", None, "eq"),
-        ("fanout.modules_with_edges",
-         "modules incident to >=1 dependency edge (info)",
-         "SELECT COUNT(*) FROM estate_module m WHERE EXISTS (SELECT 1 FROM "
-         "estate_edge e WHERE e.src=m.module_id OR e.dst=m.module_id)",
-         None, "eq"),
-        ("fanout.cross_integrated",
-         "modules cross-integrated via >=2 edge types (info)",
-         "SELECT COUNT(*) FROM (SELECT m.module_id FROM estate_module m "
-         "JOIN estate_edge e ON e.src=m.module_id OR e.dst=m.module_id "
-         "GROUP BY m.module_id HAVING COUNT(DISTINCT e.rel)>=2)",
-         None, "eq"),
-        ("fanout.edgeless_runtime",
-         "runtime-class units with no fan-out edges (info)",
-         "SELECT COUNT(*) FROM estate_module m JOIN omega_final_convergence "
-         "c ON c.module_id=m.module_id WHERE c.mechanism NOT LIKE "
-         "'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism "
-         "LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND NOT EXISTS "
-         "(SELECT 1 FROM estate_edge e WHERE e.src=m.module_id OR "
-         "e.dst=m.module_id)", None, "eq"),
-
+        (
+            "wiring.runtime_integrated",
+            "runtime-integrated wired units (importable via hosts)",
+            "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE "
+            "'%wired%'",
+            None,
+            "eq",
+        ),
+        (
+            "fanout.modules_with_edges",
+            "modules incident to >=1 dependency edge (info)",
+            "SELECT COUNT(*) FROM estate_module m WHERE EXISTS (SELECT 1 FROM "
+            "estate_edge e WHERE e.src=m.module_id OR e.dst=m.module_id)",
+            None,
+            "eq",
+        ),
+        (
+            "fanout.cross_integrated",
+            "modules cross-integrated via >=2 edge types (info)",
+            "SELECT COUNT(*) FROM (SELECT m.module_id FROM estate_module m "
+            "JOIN estate_edge e ON e.src=m.module_id OR e.dst=m.module_id "
+            "GROUP BY m.module_id HAVING COUNT(DISTINCT e.rel)>=2)",
+            None,
+            "eq",
+        ),
+        (
+            "fanout.edgeless_runtime",
+            "runtime-class units with no fan-out edges (info)",
+            "SELECT COUNT(*) FROM estate_module m JOIN omega_final_convergence "
+            "c ON c.module_id=m.module_id WHERE c.mechanism NOT LIKE "
+            "'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism "
+            "LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND NOT EXISTS "
+            "(SELECT 1 FROM estate_edge e WHERE e.src=m.module_id OR "
+            "e.dst=m.module_id)",
+            None,
+            "eq",
+        ),
         # ---- validation of wired units
-        ("validated.wired_units",
-         "runtime-integrated units with no validation state at all",
-         "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
-         "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
-         "WHERE s.module_id=c.module_id AND s.state IN "
-         "('SOURCE_VERIFIED','SYNTAX_VERIFIED','BUILDABLE'))",
-         0, "eq"),
-        ("validated.wired_source",
-         "wired non-code file-units w/o SOURCE_VERIFIED (info)",
-         "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
-         "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
-         "WHERE s.module_id=c.module_id AND s.state='SOURCE_VERIFIED')",
-         None, "eq"),
-        ("validated.wired_syntax",
-         "runtime-integrated units missing SYNTAX_VERIFIED (info)",
-         "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
-         "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
-         "WHERE s.module_id=c.module_id AND s.state='SYNTAX_VERIFIED')",
-         None, "eq"),
-
+        (
+            "validated.wired_units",
+            "runtime-integrated units with no validation state at all",
+            "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
+            "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
+            "WHERE s.module_id=c.module_id AND s.state IN "
+            "('SOURCE_VERIFIED','SYNTAX_VERIFIED','BUILDABLE'))",
+            0,
+            "eq",
+        ),
+        (
+            "validated.wired_source",
+            "wired non-code file-units w/o SOURCE_VERIFIED (info)",
+            "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
+            "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
+            "WHERE s.module_id=c.module_id AND s.state='SOURCE_VERIFIED')",
+            None,
+            "eq",
+        ),
+        (
+            "validated.wired_syntax",
+            "runtime-integrated units missing SYNTAX_VERIFIED (info)",
+            "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
+            "LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s "
+            "WHERE s.module_id=c.module_id AND s.state='SYNTAX_VERIFIED')",
+            None,
+            "eq",
+        ),
         # ---- monitoring posture
-        ("monitored.observable_runtime",
-         "runtime-class units carrying OBSERVABLE (info)",
-         "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
-         "NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR "
-         "c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND "
-         "EXISTS (SELECT 1 FROM estate_module_state s WHERE "
-         "s.module_id=c.module_id AND s.state='OBSERVABLE')",
-         None, "eq"),
-        ("monitored.deployed_ready_gap",
-         "DEPLOYED units lacking READY_REPLICAS_OBSERVED (info)",
-         "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.deployed=1 "
-         "AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE "
-         "s.module_id=c.module_id AND s.state='READY_REPLICAS_OBSERVED')",
-         None, "eq"),
-        ("info.gaps_on_complete",
-         "gap rows on completion_pct>=100 modules (info)",
-         "SELECT COUNT(*) FROM estate_gap g JOIN estate_module m ON "
-         "m.module_id=g.module_id WHERE m.completion_pct>=100",
-         None, "eq"),
+        (
+            "monitored.observable_runtime",
+            "runtime-class units carrying OBSERVABLE (info)",
+            "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism "
+            "NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR "
+            "c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND "
+            "EXISTS (SELECT 1 FROM estate_module_state s WHERE "
+            "s.module_id=c.module_id AND s.state='OBSERVABLE')",
+            None,
+            "eq",
+        ),
+        (
+            "monitored.deployed_ready_gap",
+            "DEPLOYED units lacking READY_REPLICAS_OBSERVED (info)",
+            "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.deployed=1 "
+            "AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE "
+            "s.module_id=c.module_id AND s.state='READY_REPLICAS_OBSERVED')",
+            None,
+            "eq",
+        ),
+        (
+            "info.gaps_on_complete",
+            "gap rows on completion_pct>=100 modules (info)",
+            "SELECT COUNT(*) FROM estate_gap g JOIN estate_module m ON "
+            "m.module_id=g.module_id WHERE m.completion_pct>=100",
+            None,
+            "eq",
+        ),
     ]
     return checks
 
 
 # ---------------------------------------------------------------------------
+
 
 def _load_json(path: Path) -> Any:
     with open(path, "r", encoding="utf-8") as fh:
@@ -808,17 +1197,29 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
         modules = reg["modules"]
         cur.executemany(
             "INSERT INTO estate_module VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(
-                m["moduleId"], m["name"], m.get("slug"), m.get("kind"),
-                m.get("category"), m.get("family"), m.get("path"),
-                m.get("files"), m.get("sizeBytes"), _b(m.get("fileUnit")),
-                _b(m.get("hasEntrypoint")), m.get("realSrc"),
-                _b(m.get("contractLib")), m.get("completionPct"),
-                m.get("omegaFinalMechanism"),
-                json.dumps(m.get("sourceExtCounts") or {}, sort_keys=True),
-                json.dumps(m.get("contractFiles") or []),
-                json.dumps(m.get("extra") or {}, sort_keys=True),
-            ) for m in modules],
+            [
+                (
+                    m["moduleId"],
+                    m["name"],
+                    m.get("slug"),
+                    m.get("kind"),
+                    m.get("category"),
+                    m.get("family"),
+                    m.get("path"),
+                    m.get("files"),
+                    m.get("sizeBytes"),
+                    _b(m.get("fileUnit")),
+                    _b(m.get("hasEntrypoint")),
+                    m.get("realSrc"),
+                    _b(m.get("contractLib")),
+                    m.get("completionPct"),
+                    m.get("omegaFinalMechanism"),
+                    json.dumps(m.get("sourceExtCounts") or {}, sort_keys=True),
+                    json.dumps(m.get("contractFiles") or []),
+                    json.dumps(m.get("extra") or {}, sort_keys=True),
+                )
+                for m in modules
+            ],
         )
         cur.executemany(
             "INSERT INTO estate_module_state VALUES (?,?)",
@@ -830,64 +1231,128 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
         )
         cur.executemany(
             "INSERT INTO estate_module_evidence VALUES (?,?,?)",
-            [(m["moduleId"], st, json.dumps(ev, sort_keys=True))
-             for m in modules for st, ev in (m.get("evidence") or {}).items()],
+            [
+                (m["moduleId"], st, json.dumps(ev, sort_keys=True))
+                for m in modules
+                for st, ev in (m.get("evidence") or {}).items()
+            ],
         )
         cur.executemany(
             "INSERT INTO estate_module_academy_family VALUES (?,?)",
-            [(m["moduleId"], f) for m in modules
-             for f in m.get("academyFamilies", [])],
+            [(m["moduleId"], f) for m in modules for f in m.get("academyFamilies", [])],
         )
         cur.executemany(
             "INSERT INTO estate_edge VALUES (?,?,?,?)",
-            [(e["from"], e["to"], e["rel"],
-              json.dumps(e.get("evidence") or {}, sort_keys=True))
-             for e in dg["edges"]],
+            [
+                (
+                    e["from"],
+                    e["to"],
+                    e["rel"],
+                    json.dumps(e.get("evidence") or {}, sort_keys=True),
+                )
+                for e in dg["edges"]
+            ],
         )
         cur.executemany(
             "INSERT INTO estate_matrix VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(
-                r["moduleId"], r["name"], r.get("kind"), r.get("category"),
-                _b(r.get("source")), _b(r.get("build")), _b(r.get("deployConfig")),
-                _b(r.get("deployed")), _b(r.get("connected")), _b(r.get("tests")),
-                _b(r.get("docs")), _b(r.get("academy")), _b(r.get("exam")),
-                _b(r.get("certification")), _b(r.get("observable")),
-                _b(r.get("secured")), _b(r.get("audit")), _b(r.get("ci")),
-                _b(r.get("omegaFull")), _b(r.get("omegaFinal")),
-                r.get("completionPct"),
-            ) for r in cm["rows"]],
+            [
+                (
+                    r["moduleId"],
+                    r["name"],
+                    r.get("kind"),
+                    r.get("category"),
+                    _b(r.get("source")),
+                    _b(r.get("build")),
+                    _b(r.get("deployConfig")),
+                    _b(r.get("deployed")),
+                    _b(r.get("connected")),
+                    _b(r.get("tests")),
+                    _b(r.get("docs")),
+                    _b(r.get("academy")),
+                    _b(r.get("exam")),
+                    _b(r.get("certification")),
+                    _b(r.get("observable")),
+                    _b(r.get("secured")),
+                    _b(r.get("audit")),
+                    _b(r.get("ci")),
+                    _b(r.get("omegaFull")),
+                    _b(r.get("omegaFinal")),
+                    r.get("completionPct"),
+                )
+                for r in cm["rows"]
+            ],
         )
         cur.executemany(
             "INSERT INTO estate_gap VALUES (?,?,?,?,?,?,?)",
-            [(g.get("moduleId"), g.get("name"), g.get("kind"), g.get("gap"),
-              g.get("severity"), g.get("path"),
-              json.dumps(g.get("detail")) if g.get("detail") is not None else None)
-             for g in gaps["items"]],
+            [
+                (
+                    g.get("moduleId"),
+                    g.get("name"),
+                    g.get("kind"),
+                    g.get("gap"),
+                    g.get("severity"),
+                    g.get("path"),
+                    (
+                        json.dumps(g.get("detail"))
+                        if g.get("detail") is not None
+                        else None
+                    ),
+                )
+                for g in gaps["items"]
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_course VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(c["courseId"], c.get("family"), c.get("level"), c.get("levelNum"),
-              c.get("title"), c.get("path"), c.get("state"),
-              _b(c.get("artifactCoverage", {}).get("syllabus")),
-              _b(c.get("artifactCoverage", {}).get("handbook")),
-              _b(c.get("artifactCoverage", {}).get("labRunbook")),
-              _b(c.get("artifactCoverage", {}).get("mockExam")),
-              _b(c.get("artifactCoverage", {}).get("caseScenarios")),
-              _b(c.get("artifactCoverage", {}).get("instructorGuide")))
-             for c in courses["courses"]],
+            [
+                (
+                    c["courseId"],
+                    c.get("family"),
+                    c.get("level"),
+                    c.get("levelNum"),
+                    c.get("title"),
+                    c.get("path"),
+                    c.get("state"),
+                    _b(c.get("artifactCoverage", {}).get("syllabus")),
+                    _b(c.get("artifactCoverage", {}).get("handbook")),
+                    _b(c.get("artifactCoverage", {}).get("labRunbook")),
+                    _b(c.get("artifactCoverage", {}).get("mockExam")),
+                    _b(c.get("artifactCoverage", {}).get("caseScenarios")),
+                    _b(c.get("artifactCoverage", {}).get("instructorGuide")),
+                )
+                for c in courses["courses"]
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_exam VALUES (?,?,?,?,?,?,?)",
-            [(x["examId"], x.get("courseId"), x.get("family"), x.get("level"),
-              x.get("type"), x.get("artifact"), x.get("state"))
-             for x in exams["exams"]],
+            [
+                (
+                    x["examId"],
+                    x.get("courseId"),
+                    x.get("family"),
+                    x.get("level"),
+                    x.get("type"),
+                    x.get("artifact"),
+                    x.get("state"),
+                )
+                for x in exams["exams"]
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_certification VALUES (?,?,?,?,?,?,?,?,?)",
-            [(c["certificationId"], c.get("family"), c.get("level"),
-              c.get("levelNum"), c.get("title"), c.get("courseId"),
-              c.get("examId"), c.get("state"), c.get("credentialService"))
-             for c in certs["certifications"]],
+            [
+                (
+                    c["certificationId"],
+                    c.get("family"),
+                    c.get("level"),
+                    c.get("levelNum"),
+                    c.get("title"),
+                    c.get("courseId"),
+                    c.get("examId"),
+                    c.get("state"),
+                    c.get("credentialService"),
+                )
+                for c in certs["certifications"]
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_cert_edge VALUES (?,?,?)",
@@ -895,59 +1360,111 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
         )
         cur.executemany(
             "INSERT INTO academy_question VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(q["questionId"], q["courseId"], q.get("family"), q.get("level"),
-              q.get("levelNum"), q.get("type"), q.get("difficulty"),
-              q.get("competency"), q.get("objective"),
-              json.dumps(q.get("moduleRefs") or []), q.get("stem"),
-              json.dumps(q.get("options") or []),
-              json.dumps(q.get("answer"))
-              if isinstance(q.get("answer"), (list, dict)) else q.get("answer"),
-              q.get("explanation"), q.get("fingerprint"), q.get("signature"),
-              q.get("curationState"), q.get("version"))
-             for q in qbank["questions"]],
+            [
+                (
+                    q["questionId"],
+                    q["courseId"],
+                    q.get("family"),
+                    q.get("level"),
+                    q.get("levelNum"),
+                    q.get("type"),
+                    q.get("difficulty"),
+                    q.get("competency"),
+                    q.get("objective"),
+                    json.dumps(q.get("moduleRefs") or []),
+                    q.get("stem"),
+                    json.dumps(q.get("options") or []),
+                    (
+                        json.dumps(q.get("answer"))
+                        if isinstance(q.get("answer"), (list, dict))
+                        else q.get("answer")
+                    ),
+                    q.get("explanation"),
+                    q.get("fingerprint"),
+                    q.get("signature"),
+                    q.get("curationState"),
+                    q.get("version"),
+                )
+                for q in qbank["questions"]
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_curation VALUES (?,?,?,?,?,?)",
-            [(d["questionId"], d.get("fingerprint"), d.get("action"),
-              d.get("reviewer"), d.get("decidedAt"), d.get("note"))
-             for d in curation.get("decisions", [])],
+            [
+                (
+                    d["questionId"],
+                    d.get("fingerprint"),
+                    d.get("action"),
+                    d.get("reviewer"),
+                    d.get("decidedAt"),
+                    d.get("note"),
+                )
+                for d in curation.get("decisions", [])
+            ],
         )
         cur.executemany(
             "INSERT INTO academy_mock_form VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            [(f["formId"], f["certificationId"], f.get("family"),
-              f.get("type"), f.get("questionCount"), f.get("timeLimitMin"),
-              f.get("passMarkPct"), f.get("attemptPolicy", {}).get("maxAttempts"),
-              f.get("attemptPolicy", {}).get("cooldownHours"),
-              json.dumps(f.get("pool") or {}), f.get("pool", {}).get("maxLevelNum"),
-              f.get("poolSize"), f.get("poolUtilizationPct"), f.get("seed"),
-              f.get("curationState"))
-             for f in mockforms["forms"]],
+            [
+                (
+                    f["formId"],
+                    f["certificationId"],
+                    f.get("family"),
+                    f.get("type"),
+                    f.get("questionCount"),
+                    f.get("timeLimitMin"),
+                    f.get("passMarkPct"),
+                    f.get("attemptPolicy", {}).get("maxAttempts"),
+                    f.get("attemptPolicy", {}).get("cooldownHours"),
+                    json.dumps(f.get("pool") or {}),
+                    f.get("pool", {}).get("maxLevelNum"),
+                    f.get("poolSize"),
+                    f.get("poolUtilizationPct"),
+                    f.get("seed"),
+                    f.get("curationState"),
+                )
+                for f in mockforms["forms"]
+            ],
         )
         cur.executemany(
             "INSERT INTO omega_full_capability VALUES (?,?,?,?,?,?)",
-            [(c["moduleId"], c.get("name"), c.get("kind"), c.get("category"),
-              c.get("family"), c.get("path"))
-             for c in ofull["capabilities"]],
+            [
+                (
+                    c["moduleId"],
+                    c.get("name"),
+                    c.get("kind"),
+                    c.get("category"),
+                    c.get("family"),
+                    c.get("path"),
+                )
+                for c in ofull["capabilities"]
+            ],
         )
         cur.executemany(
             "INSERT INTO omega_final_convergence VALUES (?,?,?,?)",
-            [(c["moduleId"], c.get("name"), c.get("mechanism"),
-              _b(c.get("deployed"))) for c in ofin["convergence"]],
+            [
+                (
+                    c["moduleId"],
+                    c.get("name"),
+                    c.get("mechanism"),
+                    _b(c.get("deployed")),
+                )
+                for c in ofin["convergence"]
+            ],
         )
 
         # expected_count dimension buckets
         ec: List[Tuple[str, str, int]] = []
-        for dim, counts in (("kind", reg["counts"]["byKind"]),
-                            ("category", reg["counts"]["byCategory"]),
-                            ("family", reg["counts"]["byFamily"])):
+        for dim, counts in (
+            ("kind", reg["counts"]["byKind"]),
+            ("category", reg["counts"]["byCategory"]),
+            ("family", reg["counts"]["byFamily"]),
+        ):
             ec += [(dim, k, v) for k, v in counts.items()]
         ec += [("edge_rel", k, v) for k, v in dg["edgeTypes"].items()]
         ec += [("mechanism", k, v) for k, v in ofin["mechanisms"].items()]
-        ec += [("gap_severity", k, v)
-               for k, v in gaps["counts"]["bySeverity"].items()]
+        ec += [("gap_severity", k, v) for k, v in gaps["counts"]["bySeverity"].items()]
         ec += [("gap_type", k, v) for k, v in gaps["counts"]["byGap"].items()]
-        ec += [("cert_rel", k, v)
-               for k, v in certgraph["counts"]["relTypes"].items()]
+        ec += [("cert_rel", k, v) for k, v in certgraph["counts"]["relTypes"].items()]
         cur.executemany("INSERT INTO expected_count VALUES (?,?,?)", ec)
 
         conn.commit()
@@ -985,24 +1502,33 @@ def run_audit(db_path: Path, artifacts: Dict[str, Any]) -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
     try:
         for cid, metric, sql, expected, cmp in _checks(
-                audit, dg, cm, gaps, ofin, certs, certgraph):
+            audit, dg, cm, gaps, ofin, certs, certgraph
+        ):
             if isinstance(expected, str) and expected in subs:
                 expected = subs[expected]
             observed = conn.execute(sql).fetchone()[0]
             if expected is None:
                 status = "INFO"
             elif cmp == "pct":
-                status = "PASS" if abs(float(observed) - float(expected)) <= 0.05 else "FAIL"
+                status = (
+                    "PASS" if abs(float(observed) - float(expected)) <= 0.05 else "FAIL"
+                )
             else:
                 status = "PASS" if observed == expected else "FAIL"
-            results.append({
-                "check_id": cid, "metric": metric, "sql": sql,
-                "expected": expected, "observed": observed, "status": status,
-            })
+            results.append(
+                {
+                    "check_id": cid,
+                    "metric": metric,
+                    "sql": sql,
+                    "expected": expected,
+                    "observed": observed,
+                    "status": status,
+                }
+            )
             conn.execute(
                 "INSERT INTO audit_reconciliation VALUES (?,?,?,?,?,?)",
-                (cid, metric,
-                 json.dumps(expected), json.dumps(observed), status, sql))
+                (cid, metric, json.dumps(expected), json.dumps(observed), status, sql),
+            )
         conn.commit()
     finally:
         conn.close()
@@ -1024,10 +1550,13 @@ def run_audit(db_path: Path, artifacts: Dict[str, Any]) -> Dict[str, Any]:
             k: os.path.relpath(str(v), str(REPO_ROOT)) for k, v in ARTIFACTS.items()
         },
         "verdict": "PASS" if failed == 0 else "FAIL",
-        "totals": {"checks": len(results), "passed": passed, "failed": failed,
-                   "info": len(results) - passed - failed},
-        "integrityFindings": [r["check_id"] for r in results
-                              if r["status"] == "FAIL"],
+        "totals": {
+            "checks": len(results),
+            "passed": passed,
+            "failed": failed,
+            "info": len(results) - passed - failed,
+        },
+        "integrityFindings": [r["check_id"] for r in results if r["status"] == "FAIL"],
         "checks": results,
     }
 
@@ -1046,8 +1575,10 @@ def emit_queries_sql(checks: List[Dict[str, Any]], path: Path) -> None:
     ]
     for c in checks:
         exp = c["expected"]
-        lines.append(f"-- {c['check_id']} :: {c['metric']} "
-                     f"(expected={exp}, observed={c['observed']}, {c['status']})")
+        lines.append(
+            f"-- {c['check_id']} :: {c['metric']} "
+            f"(expected={exp}, observed={c['observed']}, {c['status']})"
+        )
         lines.append(c["sql"].rstrip(";") + ";")
         lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -1069,8 +1600,10 @@ def emit_report(result: Dict[str, Any], path: Path) -> None:
     ]
     for c in result["checks"]:
         exp = c["expected"] if c["expected"] is not None else "—"
-        lines.append(f"| `{c['check_id']}` | {c['metric']} | {exp} | "
-                     f"{c['observed']} | {c['status']} |")
+        lines.append(
+            f"| `{c['check_id']}` | {c['metric']} | {exp} | "
+            f"{c['observed']} | {c['status']} |"
+        )
     lines += [
         "",
         "## Notes",
@@ -1092,8 +1625,11 @@ def emit_report(result: Dict[str, Any], path: Path) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--db", default=str(DB_PATH),
-                    help="SQLite output path (default estate/sql/estate_audit.db)")
+    ap.add_argument(
+        "--db",
+        default=str(DB_PATH),
+        help="SQLite output path (default estate/sql/estate_audit.db)",
+    )
     args = ap.parse_args(argv)
 
     missing = [k for k, p in ARTIFACTS.items() if not p.exists()]
@@ -1113,17 +1649,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     AUDIT_JSON_OUT.write_text(json.dumps(result, indent=2), encoding="utf-8")
     emit_report(result, REPORT_MD)
 
-    result["postgres_load"] = {"status": "retired", "reason": "PostgreSQL decommissioned"}
+    result["postgres_load"] = {
+        "status": "retired",
+        "reason": "PostgreSQL decommissioned",
+    }
     AUDIT_JSON_OUT.write_text(json.dumps(result, indent=2), encoding="utf-8")
 
-    print(json.dumps({
-        "ok": result["verdict"] == "PASS",
-        "verdict": result["verdict"],
-        "checks": result["totals"],
-        "database": result["database"],
-        "failures": result["integrityFindings"],
-        "postgres_load": result["postgres_load"],
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "ok": result["verdict"] == "PASS",
+                "verdict": result["verdict"],
+                "checks": result["totals"],
+                "database": result["database"],
+                "failures": result["integrityFindings"],
+                "postgres_load": result["postgres_load"],
+            },
+            indent=2,
+        )
+    )
     return 0 if result["verdict"] == "PASS" else 1
 
 

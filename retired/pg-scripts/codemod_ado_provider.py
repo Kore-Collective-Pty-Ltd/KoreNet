@@ -19,26 +19,45 @@ conn.Open() sync opens on non-async sites are left as-is (DbConnection.Open exis
 """
 
 # RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+raise RuntimeError(
+    "RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run."
+)
 import csv
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(r"C:\Code\KoreNetFinal\KoreNet")
-EXCLUDE_DIRS = {"bin", "obj", ".git", ".tmp-buildctx", ".buildctx-executor",
-                ".buildctx", "korenet-fresh", ".acr", "node_modules", ".vs",
-                "KoreEcoSystem"}  # vendored sub-repos — separate lifecycle
+EXCLUDE_DIRS = {
+    "bin",
+    "obj",
+    ".git",
+    ".tmp-buildctx",
+    ".buildctx-executor",
+    ".buildctx",
+    "korenet-fresh",
+    ".acr",
+    "node_modules",
+    ".vs",
+    "KoreEcoSystem",
+}  # vendored sub-repos — separate lifecycle
 SKIP_FILES = {"KoreDb.cs", "KoreDb.SchemaMap.g.cs", "SovereignDb.cs"}
-MANUAL_TOKENS = ["NpgsqlDataSource", "NpgsqlParameter", "NpgsqlConnectionStringBuilder",
-                 "NpgsqlDataReader", "NpgsqlBatch", "NpgsqlCopy", "NpgsqlNotification"]
+MANUAL_TOKENS = [
+    "NpgsqlDataSource",
+    "NpgsqlParameter",
+    "NpgsqlConnectionStringBuilder",
+    "NpgsqlDataReader",
+    "NpgsqlBatch",
+    "NpgsqlCopy",
+    "NpgsqlNotification",
+]
 
-DB_RE = re.compile(r'Database=([A-Za-z_]\w*)')
-NP_CONN_RE = re.compile(r'new\s+NpgsqlConnection\s*\(')
-NP_CMD_RE = re.compile(r'new\s+NpgsqlCommand\s*\(')
-ADDVAL_RE = re.compile(r'(\w+)\.Parameters\.AddWithValue\s*\(')
-CMDTEXT_RE = re.compile(r'(CommandText\s*=\s*)')
-USING_RE = re.compile(r'^using\s+(?!var\b|\()([\w\.=]+\s+)*[\w\.]+;')
+DB_RE = re.compile(r"Database=([A-Za-z_]\w*)")
+NP_CONN_RE = re.compile(r"new\s+NpgsqlConnection\s*\(")
+NP_CMD_RE = re.compile(r"new\s+NpgsqlCommand\s*\(")
+ADDVAL_RE = re.compile(r"(\w+)\.Parameters\.AddWithValue\s*\(")
+CMDTEXT_RE = re.compile(r"(CommandText\s*=\s*)")
+USING_RE = re.compile(r"^using\s+(?!var\b|\()([\w\.=]+\s+)*[\w\.]+;")
 
 
 def iter_cs_files():
@@ -77,7 +96,7 @@ def find_matching_paren(text, open_idx):
         if c == '"' or c == "'":
             # detect verbatim @"..." by checking previous non-space char
             in_str = c
-            verb = c == '"' and i > 0 and text[i - 1] == '@'
+            verb = c == '"' and i > 0 and text[i - 1] == "@"
         elif c == "(":
             depth += 1
         elif c == ")":
@@ -111,7 +130,7 @@ def split_top_args(argstr):
                 in_str = None
         elif c in ('"', "'"):
             in_str = c
-            verb = c == '"' and i > 0 and argstr[i - 1] == '@'
+            verb = c == '"' and i > 0 and argstr[i - 1] == "@"
         elif c in "([{":
             depth += 1
         elif c in ")]}":
@@ -135,7 +154,7 @@ def src_db_for(text):
 
 def sqlexpr(expr, srcdb):
     lit = f'"{srcdb}"' if srcdb else "null"
-    return f'KoreDb.Sql({expr.strip()}, null, {lit})'
+    return f"KoreDb.Sql({expr.strip()}, null, {lit})"
 
 
 def rewrite(text, srcdb):
@@ -149,8 +168,9 @@ def rewrite(text, srcdb):
         open_idx = j + len("new NpgsqlCommand")
         close_idx = find_matching_paren(text, open_idx)
         if close_idx < 0:
-            out.append(text[i:]); break
-        args = split_top_args(text[open_idx + 1:close_idx])
+            out.append(text[i:])
+            break
+        args = split_top_args(text[open_idx + 1 : close_idx])
         out.append(text[i:j])
         if len(args) >= 2:
             conn = args[1].strip()
@@ -159,7 +179,7 @@ def rewrite(text, srcdb):
             out.append(f"{conn}.Command({sqlexpr(sql, srcdb)}{tx})")
             n += 1
         else:
-            out.append(text[j:close_idx + 1])
+            out.append(text[j : close_idx + 1])
         i = close_idx + 1
     text = "".join(out)
 
@@ -199,7 +219,7 @@ def rewrite(text, srcdb):
                     in_str = None
             elif ch in ('"', "'"):
                 in_str = ch
-                verb = ch == '"' and seg_end > 0 and text[seg_end - 1] == '@'
+                verb = ch == '"' and seg_end > 0 and text[seg_end - 1] == "@"
             elif ch == ";":
                 break
             seg_end += 1
@@ -207,12 +227,16 @@ def rewrite(text, srcdb):
         if "KoreDb.Sql" in expr or not expr:
             return m.group(0) + " " + expr if False else m.group(0) + expr
         n += 1
-        return m.group(0) + " " + sqlexpr(expr, srcdb) if m.group(0).endswith("= ") else m.group(0) + sqlexpr(expr, srcdb)
+        return (
+            m.group(0) + " " + sqlexpr(expr, srcdb)
+            if m.group(0).endswith("= ")
+            else m.group(0) + sqlexpr(expr, srcdb)
+        )
 
     # simpler: regex the assignment then wrap via function on match object offsets
     out2 = []
     pos = 0
-    for m in re.finditer(r'\.CommandText\s*=\s*', text):
+    for m in re.finditer(r"\.CommandText\s*=\s*", text):
         start = m.end()
         seg_end = start
         in_str, verb = None, False
@@ -236,12 +260,12 @@ def rewrite(text, srcdb):
                     in_str = None
             elif ch in ('"', "'"):
                 in_str = ch
-                verb = ch == '"' and seg_end > 0 and text[seg_end - 1] == '@'
+                verb = ch == '"' and seg_end > 0 and text[seg_end - 1] == "@"
             elif ch == ";":
                 break
             seg_end += 1
         expr = text[start:seg_end].rstrip()
-        out2.append(text[pos:m.end()])
+        out2.append(text[pos : m.end()])
         if "KoreDb.Sql" in expr or not expr:
             out2.append(expr)
         else:
@@ -252,8 +276,10 @@ def rewrite(text, srcdb):
     text = "".join(out2)
 
     # Phase 5: types
-    text, c = re.subn(r'\bNpgsqlTransaction\b', "DbTransaction", text); n += c
-    text, c = re.subn(r'\bNpgsqlException\b', "DbException", text); n += c
+    text, c = re.subn(r"\bNpgsqlTransaction\b", "DbTransaction", text)
+    n += c
+    text, c = re.subn(r"\bNpgsqlException\b", "DbException", text)
+    n += c
 
     return text, n
 
@@ -262,7 +288,10 @@ def ensure_usings(text):
     add = []
     if "using System.Data.Common;" not in text:
         add.append("using System.Data.Common;")
-    if "using KoreNet.Common.Persistence;" not in text and "namespace KoreNet.Common.Persistence" not in text:
+    if (
+        "using KoreNet.Common.Persistence;" not in text
+        and "namespace KoreNet.Common.Persistence" not in text
+    ):
         add.append("using KoreNet.Common.Persistence;")
     if not add:
         return text
@@ -272,7 +301,13 @@ def ensure_usings(text):
         s = l.strip()
         if USING_RE.match(s):
             insert_at = idx
-        elif s == "" or s.startswith("//") or s.startswith("/*") or s.startswith("*") or s.startswith("#"):
+        elif (
+            s == ""
+            or s.startswith("//")
+            or s.startswith("/*")
+            or s.startswith("*")
+            or s.startswith("#")
+        ):
             continue
         else:
             break
@@ -287,7 +322,7 @@ def main():
     report = []
     for p in sorted(iter_cs_files()):
         src = p.read_text(encoding="utf-8", errors="replace")
-        if not re.search(r'\bNpgsql(Connection|Command|Transaction|Exception)\b', src):
+        if not re.search(r"\bNpgsql(Connection|Command|Transaction|Exception)\b", src):
             continue
         srcdb, ambiguous = src_db_for(src)
         manual = [t for t in MANUAL_TOKENS if t in src]
@@ -304,15 +339,21 @@ def main():
         else:
             new = ensure_usings(new)
             p.write_text(new, encoding="utf-8")
-        report.append((str(p.relative_to(ROOT)), n, srcdb or "", ";".join(status) or "ok"))
+        report.append(
+            (str(p.relative_to(ROOT)), n, srcdb or "", ";".join(status) or "ok")
+        )
         flag = (" [" + ";".join(status) + "]") if status else ""
         print(f"{n:3d}  {srcdb or '-':22s} {p.relative_to(ROOT)}{flag}")
-    with open(ROOT / "Scripts" / "_ado_report.csv", "w", newline="", encoding="utf-8") as f:
+    with open(
+        ROOT / "Scripts" / "_ado_report.csv", "w", newline="", encoding="utf-8"
+    ) as f:
         w = csv.writer(f)
         w.writerow(["file", "rewrites", "srcdb", "status"])
         w.writerows(report)
-    print(f"\n{sum(r[1] for r in report)} rewrites in {sum(1 for r in report if r[1])} files; "
-          f"{sum(1 for r in report if 'MANUAL' in r[3] or 'AMBIGUOUS' in r[3])} flagged")
+    print(
+        f"\n{sum(r[1] for r in report)} rewrites in {sum(1 for r in report if r[1])} files; "
+        f"{sum(1 for r in report if 'MANUAL' in r[3] or 'AMBIGUOUS' in r[3])} flagged"
+    )
 
 
 if __name__ == "__main__":

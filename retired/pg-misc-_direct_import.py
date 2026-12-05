@@ -1,5 +1,9 @@
-import asyncio, asyncpg, os, uuid
+import asyncio
+import os
+import uuid
 from datetime import datetime, timezone
+
+import asyncpg
 
 KORENET_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
 CRM_DSN = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
@@ -13,30 +17,42 @@ print(f"Base DSN: {base_dsn[:60]}")
 vault_dsn = base_dsn + "/korenet"
 payments_dsn = base_dsn + "/korenet_payments"
 
+
 async def main():
     # Load vaults
-    vault_pool = await asyncpg.create_pool(dsn=vault_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30)
+    vault_pool = await asyncpg.create_pool(
+        dsn=vault_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30
+    )
     async with vault_pool.acquire() as c:
-        vaults = await c.fetch("SELECT id, vault_name, balance, currency, custodian, owner_id FROM vaults ORDER BY id")
+        vaults = await c.fetch(
+            "SELECT id, vault_name, balance, currency, custodian, owner_id FROM vaults ORDER BY id"
+        )
         print(f"Loaded {len(vaults)} vaults")
     await vault_pool.close()
 
     # Load cases
-    pay_pool = await asyncpg.create_pool(dsn=payments_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30)
+    pay_pool = await asyncpg.create_pool(
+        dsn=payments_dsn, ssl="require", min_size=1, max_size=1, command_timeout=30
+    )
     async with pay_pool.acquire() as c:
-        cases = await c.fetch("SELECT id, case_type, status, created_at, severity FROM cases ORDER BY created_at")
+        cases = await c.fetch(
+            "SELECT id, case_type, status, created_at, severity FROM cases ORDER BY created_at"
+        )
         print(f"Loaded {len(cases)} cases")
     await pay_pool.close()
 
     # Write to CRM
-    crm_pool = await asyncpg.create_pool(dsn=CRM_DSN, ssl="require", min_size=1, max_size=1, command_timeout=30)
+    crm_pool = await asyncpg.create_pool(
+        dsn=CRM_DSN, ssl="require", min_size=1, max_size=1, command_timeout=30
+    )
     imported_bens = 0
     imported_payments = 0
     async with crm_pool.acquire() as c:
         async with c.transaction():
             for v in vaults:
                 try:
-                    await c.execute("""
+                    await c.execute(
+                        """
                         INSERT INTO crm_beneficiaries
                         (beneficiary_id, name, account_number, bic, bank_name,
                          branch_code, beneficiary_type, status, country, currency,
@@ -58,7 +74,9 @@ async def main():
                         "ACTIVE",
                         "ZA",
                         v.get("currency") or "ZAR",
-                        None, None, None,
+                        None,
+                        None,
+                        None,
                         v.get("owner_id") or "",
                     )
                     imported_bens += 1
@@ -71,7 +89,8 @@ async def main():
                 for case in cases:
                     try:
                         payment_ref = f"CASE-{str(case['id'])[:12].upper()}"
-                        await c.execute("""
+                        await c.execute(
+                            """
                             INSERT INTO crm_payments
                             (payment_ref, beneficiary_id, amount, currency, status,
                              payment_type, value_date, narrative)
@@ -84,7 +103,11 @@ async def main():
                             "ZAR",
                             "PENDING",
                             "CASE",
-                            case.get("created_at").date() if case.get("created_at") else None,
+                            (
+                                case.get("created_at").date()
+                                if case.get("created_at")
+                                else None
+                            ),
                             f"Payment case {case.get('case_type')}/sev {case.get('severity')}",
                         )
                         imported_payments += 1
@@ -92,6 +115,9 @@ async def main():
                         print(f"  ERR case {case['id']}: {e}")
 
     await crm_pool.close()
-    print(f"\nResult: {imported_bens} beneficiaries, {imported_payments} payments imported")
+    print(
+        f"\nResult: {imported_bens} beneficiaries, {imported_payments} payments imported"
+    )
+
 
 asyncio.run(main())

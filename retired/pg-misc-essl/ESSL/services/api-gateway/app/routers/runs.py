@@ -5,17 +5,16 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.logging import get_logger
 from essl_common.models import Run, RunSchema, RunStatus, Scenario
 from essl_common.redis_client import get_run_status, set_run_status
 from essl_common.storage import get_storage
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = get_logger("runs")
 router = APIRouter()
@@ -41,7 +40,9 @@ async def start_run(
     result = await db.execute(select(Scenario).where(Scenario.id == body.scenario_id))
     scenario = result.scalar_one_or_none()
     if scenario is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Scenario not found"
+        )
 
     from datetime import datetime, timezone
 
@@ -77,7 +78,9 @@ async def start_run(
         )
         logger.info("Run dispatched", run_id=str(run.id))
     except Exception as e:
-        logger.warning("Failed to dispatch run to bus, will process inline", error=str(e))
+        logger.warning(
+            "Failed to dispatch run to bus, will process inline", error=str(e)
+        )
 
     return RunSchema.model_validate(run)
 
@@ -91,7 +94,9 @@ async def get_run(
     result = await db.execute(select(Run).where(Run.id == run_id))
     run = result.scalar_one_or_none()
     if run is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Run not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Run not found"
+        )
 
     status_detail = await get_run_status(str(run_id))
 
@@ -99,7 +104,9 @@ async def get_run(
     if run.outputs_location:
         try:
             storage = get_storage()
-            key = run.outputs_location.replace(f"s3://{storage.settings.minio_bucket}/", "")
+            key = run.outputs_location.replace(
+                f"s3://{storage.settings.minio_bucket}/", ""
+            )
             outputs = storage.download_json(key)
         except Exception:
             pass

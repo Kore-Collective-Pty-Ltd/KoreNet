@@ -62,9 +62,16 @@ def _kubectl(*args: str) -> str:
 def _conn_string() -> Optional[str]:
     raw = _run(
         [
-            "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
-            "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
         ]
     )
     if not raw:
@@ -95,12 +102,21 @@ def deployments() -> List[Dict[str, Any]]:
 
 def readiness_state() -> Dict[str, Any]:
     pod = _kubectl(
-        "get", "pods", "-l", "app=fnb-agent-node", "-o", "jsonpath={.items[0].metadata.name}"
+        "get",
+        "pods",
+        "-l",
+        "app=fnb-agent-node",
+        "-o",
+        "jsonpath={.items[0].metadata.name}",
     )
     if not pod:
         return {"error": "no fnb-agent-node pod"}
     raw = _kubectl(
-        "exec", pod, "--", "python", "-c",
+        "exec",
+        pod,
+        "--",
+        "python",
+        "-c",
         "import urllib.request;"
         "print(urllib.request.urlopen('http://127.0.0.1:8080/readiness',timeout=120).read().decode())",
     )
@@ -118,12 +134,21 @@ def readiness_state() -> Dict[str, Any]:
 
 def bank_node_state() -> Dict[str, Any]:
     pod = _kubectl(
-        "get", "pods", "-l", "app=fnb-bank-node", "-o", "jsonpath={.items[0].metadata.name}"
+        "get",
+        "pods",
+        "-l",
+        "app=fnb-bank-node",
+        "-o",
+        "jsonpath={.items[0].metadata.name}",
     )
     if not pod:
         return {"error": "no fnb-bank-node pod"}
     raw = _kubectl(
-        "exec", pod, "--", "python", "-c",
+        "exec",
+        pod,
+        "--",
+        "python",
+        "-c",
         "import urllib.request;"
         "print(urllib.request.urlopen('http://127.0.0.1:8080/readiness',timeout=60).read().decode())",
     )
@@ -185,11 +210,25 @@ def registry() -> Dict[str, Any]:
 
 
 def service_bus() -> Dict[str, Any]:
-    subs = _run([
-        "az", "servicebus", "topic", "subscription", "show",
-        "--namespace-name", SERVICE_BUS_NS, "--resource-group", SERVICE_BUS_RG,
-        "--topic-name", "ledger-events", "--name", "fnb-ledger-sync", "-o", "json",
-    ])
+    subs = _run(
+        [
+            "az",
+            "servicebus",
+            "topic",
+            "subscription",
+            "show",
+            "--namespace-name",
+            SERVICE_BUS_NS,
+            "--resource-group",
+            SERVICE_BUS_RG,
+            "--topic-name",
+            "ledger-events",
+            "--name",
+            "fnb-ledger-sync",
+            "-o",
+            "json",
+        ]
+    )
     detail: Dict[str, Any] = {"namespace": f"{SERVICE_BUS_NS}.servicebus.windows.net"}
     if subs:
         s = json.loads(subs)
@@ -204,13 +243,26 @@ def service_bus() -> Dict[str, Any]:
                 "deadLetteringOnFilterEvaluationExceptions"
             ),
             "activeMessageCount": s.get("countDetails", {}).get("activeMessageCount"),
-            "deadLetterMessageCount": s.get("countDetails", {}).get("deadLetterMessageCount"),
+            "deadLetterMessageCount": s.get("countDetails", {}).get(
+                "deadLetterMessageCount"
+            ),
         }
-    topic = _run([
-        "az", "servicebus", "topic", "show",
-        "--namespace-name", SERVICE_BUS_NS, "--resource-group", SERVICE_BUS_RG,
-        "--name", "ledger-events", "-o", "json",
-    ])
+    topic = _run(
+        [
+            "az",
+            "servicebus",
+            "topic",
+            "show",
+            "--namespace-name",
+            SERVICE_BUS_NS,
+            "--resource-group",
+            SERVICE_BUS_RG,
+            "--name",
+            "ledger-events",
+            "-o",
+            "json",
+        ]
+    )
     if topic:
         t = json.loads(topic)
         detail["brokerDuplicateDetection"] = t.get("requiresDuplicateDetection")
@@ -223,10 +275,20 @@ def service_bus() -> Dict[str, Any]:
 
 def key_vault() -> Dict[str, Any]:
     """Object-name presence only. No secret value is ever read."""
-    names = _run([
-        "az", "keyvault", "secret", "list", "--vault-name", KEY_VAULT,
-        "--query", "[].name", "-o", "tsv",
-    ])
+    names = _run(
+        [
+            "az",
+            "keyvault",
+            "secret",
+            "list",
+            "--vault-name",
+            KEY_VAULT,
+            "--query",
+            "[].name",
+            "-o",
+            "tsv",
+        ]
+    )
     present = set(names.splitlines()) if names else set()
     if not present:
         return {"error": "vault listing unavailable"}
@@ -234,8 +296,8 @@ def key_vault() -> Dict[str, Any]:
         "vault": KEY_VAULT,
         "objects": {name: (name in present) for name in FNB_KV_OBJECTS},
         "note": "presence only; values are never read. Presence is not validity — "
-                "FNB-CLIENT-ID and FNB-CLIENT-SECRET have historically been "
-                "byte-identical placeholders while reported as present.",
+        "FNB-CLIENT-ID and FNB-CLIENT-SECRET have historically been "
+        "byte-identical placeholders while reported as present.",
     }
 
 
@@ -251,7 +313,7 @@ def configmap_secret_scan() -> Dict[str, Any]:
             name = item["metadata"]["name"]
             if not name.startswith("fnb-"):
                 continue
-            for key in (item.get("data") or {}):
+            for key in item.get("data") or {}:
                 if pattern.search(key) and not key.endswith(("Reference", "Name")):
                     findings.append(f"{name}.{key}")
     return {"secretShapedKeysInFnbConfigMaps": findings, "clean": not findings}
@@ -332,7 +394,11 @@ def main() -> int:
     args = parser.parse_args()
 
     report = build()
-    text = to_markdown(report) if args.markdown else json.dumps(report, indent=2, default=str)
+    text = (
+        to_markdown(report)
+        if args.markdown
+        else json.dumps(report, indent=2, default=str)
+    )
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text if text.endswith("\n") else text + "\n")

@@ -6,7 +6,6 @@ import json
 from typing import Any, Callable
 
 from confluent_kafka import Consumer, KafkaError, KafkaException, Producer
-
 from essl_common.config import get_settings
 from essl_common.logging import get_logger
 
@@ -25,7 +24,10 @@ class EventBus:
                 "client.id": f"essl-{self.settings.otel_service_name}",
             }
             self._producer = Producer(conf)
-            logger.info("Kafka producer initialized", servers=self.settings.kafka_bootstrap_servers)
+            logger.info(
+                "Kafka producer initialized",
+                servers=self.settings.kafka_bootstrap_servers,
+            )
         return self._producer
 
     def publish(self, topic: str, key: str, data: dict[str, Any]) -> None:
@@ -43,7 +45,9 @@ class EventBus:
         if err is not None:
             logger.error("Message delivery failed", error=str(err))
         else:
-            logger.debug("Message delivered", topic=msg.topic(), partition=msg.partition())
+            logger.debug(
+                "Message delivered", topic=msg.topic(), partition=msg.partition()
+            )
 
     def create_consumer(
         self,

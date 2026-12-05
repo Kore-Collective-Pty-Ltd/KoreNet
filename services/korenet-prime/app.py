@@ -70,9 +70,7 @@ import db
 # advances workflow — each is preceded by a durable InternalOutcomeDecision.
 # This service NEVER executes payments/settlements (propose-only by doctrine);
 # proposal responses carry canonicalEvidenceClass=None.
-_shared_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "shared")
-)
+_shared_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
 if _shared_dir not in sys.path:
     sys.path.insert(0, _shared_dir)
 try:
@@ -112,8 +110,7 @@ _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
 _DECISIONS = (
     _tw.DecisionRecorder(
         SERVICE,
-        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip()
-        or None,
+        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip() or None,
         decider="korenet:korenet-prime",
     )
     if _tw is not None
@@ -654,9 +651,7 @@ def orchestrate(
         "plan": plan,
         "executed": False,  # shadow-mode: the brain never executes directly
         "canonicalEvidenceClass": None,
-        "truthNote": (
-            "shadow plan only — no settlement evidence class is asserted"
-        ),
+        "truthNote": ("shadow plan only — no settlement evidence class is asserted"),
         "correlationId": cid,
     }
     _emit(
@@ -691,7 +686,8 @@ def orchestrate_dispatch(
     cid = _cid(x_correlation_id)
     steps = req.steps or [req.objective]
     tier2_hits = [
-        s for s in [req.objective, *steps]
+        s
+        for s in [req.objective, *steps]
         if any(m in s.lower() for m in _TIER2_MARKERS)
     ]
     if tier2_hits:
@@ -726,8 +722,7 @@ def orchestrate_dispatch(
             mission_id=mission_id,
             mission_name=req.objective[:256],
             description=(
-                f"KoreNet Prime orchestration dispatch ({cid}). "
-                f"Steps: {len(steps)}"
+                f"KoreNet Prime orchestration dispatch ({cid}). " f"Steps: {len(steps)}"
             ),
             requested_by=req.requestedBy,
             accountable_owner=req.accountableOwner,
@@ -740,23 +735,34 @@ def orchestrate_dispatch(
             correlation_id=cid,
         )
         _omegaprime.transition(
-            mission_id, "VALIDATED",
-            actor="korenet-prime", reason="orchestration dispatch validated", correlation_id=cid,
+            mission_id,
+            "VALIDATED",
+            actor="korenet-prime",
+            reason="orchestration dispatch validated",
+            correlation_id=cid,
         )
         _omegaprime.transition(
-            mission_id, "AWAITING_APPROVAL",
-            actor="korenet-prime", reason="staged for authorised approval", correlation_id=cid,
+            mission_id,
+            "AWAITING_APPROVAL",
+            actor="korenet-prime",
+            reason="staged for authorised approval",
+            correlation_id=cid,
         )
     except OmegaPrimeConflict:
         _emit(
             "korenet_prime.orchestration.dispatch_conflict",
-            cid, {"missionId": mission_id}, severity="LOW",
+            cid,
+            {"missionId": mission_id},
+            severity="LOW",
         )
-        raise HTTPException(status_code=409, detail=f"mission {mission_id} already exists")
+        raise HTTPException(
+            status_code=409, detail=f"mission {mission_id} already exists"
+        )
     except OmegaPrimeBridgeError as exc:
         _emit(
             "korenet_prime.orchestration.dispatch_failed",
-            cid, {"missionId": mission_id, "reason": str(exc)},
+            cid,
+            {"missionId": mission_id, "reason": str(exc)},
             severity="HIGH",
         )
         raise HTTPException(status_code=502, detail=f"omegaprime bridge error: {exc}")

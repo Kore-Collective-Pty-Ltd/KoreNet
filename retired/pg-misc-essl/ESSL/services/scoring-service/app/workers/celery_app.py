@@ -8,7 +8,10 @@ from typing import Any
 
 from celery import Celery
 
-redis_url = os.environ.get("REDIS_URL", "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0")
+redis_url = os.environ.get(
+    "REDIS_URL",
+    "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False/0",
+)
 
 celery_app = Celery(
     "scoring-worker",
@@ -28,7 +31,9 @@ celery_app.conf.update(
 )
 
 
-@celery_app.task(bind=True, name="app.workers.celery_app.compute_scores_task", max_retries=3)
+@celery_app.task(
+    bind=True, name="app.workers.celery_app.compute_scores_task", max_retries=3
+)
 def compute_scores_task(self: Any, project_id: str, run_id: str) -> dict[str, Any]:
     from app.workers.algorithms import generate_scorecard
 
@@ -36,9 +41,7 @@ def compute_scores_task(self: Any, project_id: str, run_id: str) -> dict[str, An
     asyncio.set_event_loop(loop)
 
     try:
-        scorecard = loop.run_until_complete(
-            generate_scorecard(project_id=project_id)
-        )
+        scorecard = loop.run_until_complete(generate_scorecard(project_id=project_id))
 
         from essl_common.storage import get_storage
 

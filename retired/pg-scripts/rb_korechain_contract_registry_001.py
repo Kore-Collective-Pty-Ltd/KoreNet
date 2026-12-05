@@ -118,7 +118,12 @@ def _validate_registration(index: int, reg) -> dict:
 
     match = reg.get("match")
     updates = reg.get("set")
-    if not isinstance(match, dict) or not match or not isinstance(updates, dict) or not updates:
+    if (
+        not isinstance(match, dict)
+        or not match
+        or not isinstance(updates, dict)
+        or not updates
+    ):
         fail(f"registrations[{index}] requires nonempty match and set objects")
     for column in list(match) + list(updates):
         if not isinstance(column, str) or not _IDENTIFIER.fullmatch(column):
@@ -177,9 +182,7 @@ def main() -> None:
     try:
         with connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
             for reg in regs:
-                where = " AND ".join(
-                    f'"{col}" = %s' for col in reg["match"]
-                )
+                where = " AND ".join(f'"{col}" = %s' for col in reg["match"])
                 cursor.execute(
                     f'SELECT * FROM {reg["qualified"]} WHERE {where} FOR UPDATE',
                     list(reg["match"].values()),
@@ -198,9 +201,7 @@ def main() -> None:
                         f"found {len(before)} — re-measure before approving"
                     )
                 if execute:
-                    set_clause = ", ".join(
-                        f'"{col}" = %s' for col in reg["set"]
-                    )
+                    set_clause = ", ".join(f'"{col}" = %s' for col in reg["set"])
                     cursor.execute(
                         f'UPDATE {reg["qualified"]} SET {set_clause} WHERE {where}',
                         list(reg["set"].values()) + list(reg["match"].values()),
@@ -227,9 +228,7 @@ def main() -> None:
         connection.close()
 
     digest = hashlib.sha256(
-        json.dumps(report, sort_keys=True, default=str, allow_nan=False).encode(
-            "utf-8"
-        )
+        json.dumps(report, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
     ).hexdigest()
     summary = {
         "runbookId": RUNBOOK_ID,

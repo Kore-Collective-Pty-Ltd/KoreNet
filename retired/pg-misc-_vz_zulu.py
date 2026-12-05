@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -18,7 +22,9 @@ async def run():
     print(f"{'VAULT_ID':<42} {'NAME':<55} {'CCY':<6} {'BALANCE':>20} STATUS")
     print("-" * 140)
     for r in vaults:
-        print(f"{r['vault_id']:<42} {r['name']:<55} {r['currency']:<6} {float(r['balance'] or 0):>20,.2f} {r['status']}")
+        print(
+            f"{r['vault_id']:<42} {r['name']:<55} {r['currency']:<6} {float(r['balance'] or 0):>20,.2f} {r['status']}"
+        )
     print(f"\nTotal vaults: {len(vaults)}")
 
     print()
@@ -33,14 +39,19 @@ async def run():
         "   OR LOWER(purpose) LIKE '%vz%' OR LOWER(purpose) LIKE '%zulu%' "
         "ORDER BY account_type, account_number"
     )
-    print(f"{'ACCOUNT_ID':<38} {'ACCOUNT_NUMBER':<30} {'BANK_NAME':<35} {'TYPE':<20} {'CCY':<6} {'BALANCE':>20} SWIFT/BIC")
+    print(
+        f"{'ACCOUNT_ID':<38} {'ACCOUNT_NUMBER':<30} {'BANK_NAME':<35} {'TYPE':<20} {'CCY':<6} {'BALANCE':>20} SWIFT/BIC"
+    )
     print("-" * 180)
     for r in accounts:
-        print(f"{str(r['id']):<38} {(r['account_number'] or ''):<30} {r['bank_name']:<35} {r['account_type']:<20} {r['currency']:<6} {float(r['balance'] or 0):>20,.2f} {r['swift_bic'] or ''}")
+        print(
+            f"{str(r['id']):<38} {(r['account_number'] or ''):<30} {r['bank_name']:<35} {r['account_type']:<20} {r['currency']:<6} {float(r['balance'] or 0):>20,.2f} {r['swift_bic'] or ''}"
+        )
     if not accounts:
         print("  (no results)")
     print(f"\nTotal accounts: {len(accounts)}")
 
     await conn.close()
+
 
 asyncio.run(run())

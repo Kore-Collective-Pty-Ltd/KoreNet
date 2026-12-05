@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -10,8 +14,11 @@ async def run():
     print(f"{'TYPE':<28} {'ID':<36} NAME")
     print("-" * 110)
     for r in rows:
-        print(f"{r['instrument_type']:<28} {str(r['instrument_id'])[:34]:<36} {r['name'][:50]}")
+        print(
+            f"{r['instrument_type']:<28} {str(r['instrument_id'])[:34]:<36} {r['name'][:50]}"
+        )
     print(f"\nTotal: {len(rows)}")
     await conn.close()
+
 
 asyncio.run(run())

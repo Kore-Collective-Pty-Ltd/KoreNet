@@ -21,7 +21,9 @@ import psycopg2
 RUNBOOK_ID = "RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
 ACTION = "RUN_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR"
 API_BASE_URL = "http://korenet-api.default.svc.cluster.local"
-SIGNING_KEY_FILE = Path("/mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY")
+SIGNING_KEY_FILE = Path(
+    "/mnt/runbook-executor-kv/KORENET_TENANT_PROVISIONING_SIGNING_KEY"
+)
 
 
 def fail(message: str) -> None:
@@ -81,7 +83,9 @@ def mint_service_token(signing_key: bytes) -> str:
             b64url(json.dumps(claims, separators=(",", ":"), sort_keys=True).encode()),
         )
     )
-    signature = hmac.new(signing_key, signing_input.encode("ascii"), hashlib.sha256).digest()
+    signature = hmac.new(
+        signing_key, signing_input.encode("ascii"), hashlib.sha256
+    ).digest()
     return f"{signing_input}.{b64url(signature)}"
 
 
@@ -141,7 +145,11 @@ def main() -> None:
     if parameters.get("apiBaseUrl", API_BASE_URL) != API_BASE_URL:
         fail("apiBaseUrl must equal the fixed in-cluster KoreNet API endpoint")
     timeout_seconds = parameters.get("timeoutSeconds")
-    if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or not 300 <= timeout_seconds <= 1800:
+    if (
+        not isinstance(timeout_seconds, int)
+        or isinstance(timeout_seconds, bool)
+        or not 300 <= timeout_seconds <= 1800
+    ):
         fail("timeoutSeconds must be an integer from 300 through 1800")
     if parameters.get("execute") is not True:
         print(json.dumps({"status": "DRY_RUN", "runbookId": RUNBOOK_ID}))
@@ -151,7 +159,9 @@ def main() -> None:
     if not connection_string:
         fail("KORENET_PG_CONNECTION_STRING is not configured")
     try:
-        signing_key = SIGNING_KEY_FILE.read_text(encoding="utf-8").strip().encode("utf-8")
+        signing_key = (
+            SIGNING_KEY_FILE.read_text(encoding="utf-8").strip().encode("utf-8")
+        )
     except OSError:
         fail("KoreNet API signing key file is unavailable")
     if not signing_key:
@@ -161,7 +171,9 @@ def main() -> None:
     if onboarded_count < 1:
         fail("no onboarded linked accounts were found")
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    result = run_orchestrator(mint_service_token(signing_key), correlation_id, timeout_seconds)
+    result = run_orchestrator(
+        mint_service_token(signing_key), correlation_id, timeout_seconds
+    )
     entities_processed = int(result.get("entitiesProcessed", 0))
     accounts_synced = int(result.get("accountsSynced", 0))
     failed_entities = int(result.get("failedEntities", -1))
@@ -170,17 +182,22 @@ def main() -> None:
     if entities_processed < 1 or accounts_synced < onboarded_count:
         fail("global account unification did not cover every onboarded linked account")
 
-    print(json.dumps({
-        "status": "NOT_EVIDENCED",
-        "runbookId": RUNBOOK_ID,
-        "correlationId": correlation_id,
-        "onboardedAccounts": onboarded_count,
-        "entitiesProcessed": entities_processed,
-        "accountsSynced": accounts_synced,
-        "failedEntities": failed_entities,
-        "movesMoney": False,
-        "mutatesBalances": False,
-    }, separators=(",", ":")))
+    print(
+        json.dumps(
+            {
+                "status": "NOT_EVIDENCED",
+                "runbookId": RUNBOOK_ID,
+                "correlationId": correlation_id,
+                "onboardedAccounts": onboarded_count,
+                "entitiesProcessed": entities_processed,
+                "accountsSynced": accounts_synced,
+                "failedEntities": failed_entities,
+                "movesMoney": False,
+                "mutatesBalances": False,
+            },
+            separators=(",", ":"),
+        )
+    )
 
 
 if __name__ == "__main__":

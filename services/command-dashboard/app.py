@@ -21,12 +21,12 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -44,7 +44,10 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
+    if (
+        request.path.startswith("/api/v1/ops/")
+        and request.path != "/api/v1/ops/reconcile"
+    ):
         return reject_synthetic(request.path)
     return None
 
@@ -55,6 +58,7 @@ register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # --- Fleet Interaction + Operations feature layers ---
 from fleet_interaction import register_fleet_interaction  # noqa: E402
+
 from operations import register_operations  # noqa: E402
 
 register_fleet_interaction(app)
@@ -647,7 +651,11 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Orchestration Pipeline",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
@@ -1268,7 +1276,11 @@ def sentinel_page():
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
-    body = truth_panel.unverified_panel('Watchdog Monitor', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Watchdog Monitor",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Watchdog", "/watchdog", body)
 
 
@@ -1618,7 +1630,15 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "command-dashboard",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request

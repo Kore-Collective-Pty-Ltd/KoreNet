@@ -83,10 +83,21 @@ def connection_string(database: str) -> str:
         source = explicit
     else:
         raw = subprocess.run(
-            ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
-             "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-             "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
-            stdout=subprocess.PIPE, check=True,
+            [
+                "kubectl",
+                "--context",
+                os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
+                "-n",
+                "korenet-copilot",
+                "get",
+                "secret",
+                "mcp-postgres-db",
+                "-o",
+                "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+                "--request-timeout=60s",
+            ],
+            stdout=subprocess.PIPE,
+            check=True,
         ).stdout.decode()
         source = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", source, count=1)
@@ -111,7 +122,9 @@ def load_provider_evidence(path: Path) -> dict[str, dict]:
     document = json.loads(path.read_text(encoding="utf-8"))
     entries = document.get("employees") if isinstance(document, dict) else None
     if not isinstance(entries, dict):
-        raise SystemExit("provider evidence must be a JSON object with an 'employees' map")
+        raise SystemExit(
+            "provider evidence must be a JSON object with an 'employees' map"
+        )
     out: dict[str, dict] = {}
     for key, value in entries.items():
         if isinstance(key, str) and isinstance(value, dict):
@@ -129,12 +142,23 @@ def _screening_checks(row: dict) -> list[dict]:
     separately from provider evidence only.
     """
     checks = [
-        {"name": "sanctions_screening", "required": True,
-         "result": "PASS" if row.get("sanctions_status") == "CLEAR" else "NOT_CHECKED"},
-        {"name": "pep_screening", "required": True,
-         "result": "PASS" if row.get("pep_status") == "CLEAR" else "NOT_CHECKED"},
-        {"name": "workforce_screening", "required": True,
-         "result": "PASS" if row.get("kyc_status") == "VERIFIED" else "NOT_CHECKED"},
+        {
+            "name": "sanctions_screening",
+            "required": True,
+            "result": (
+                "PASS" if row.get("sanctions_status") == "CLEAR" else "NOT_CHECKED"
+            ),
+        },
+        {
+            "name": "pep_screening",
+            "required": True,
+            "result": "PASS" if row.get("pep_status") == "CLEAR" else "NOT_CHECKED",
+        },
+        {
+            "name": "workforce_screening",
+            "required": True,
+            "result": "PASS" if row.get("kyc_status") == "VERIFIED" else "NOT_CHECKED",
+        },
     ]
     return checks
 
@@ -151,7 +175,9 @@ def build_record(row: dict, provider: dict | None, run_id: str) -> dict:
             "sanctionsStatus": row.get("sanctions_status"),
             "pepStatus": row.get("pep_status"),
             "riskRating": row.get("risk_rating"),
-            "screenedAt": row["screened_at"].isoformat() if row.get("screened_at") else None,
+            "screenedAt": (
+                row["screened_at"].isoformat() if row.get("screened_at") else None
+            ),
             "screenedBy": row.get("screened_by"),
             "residentialAddressOnFile": bool(row.get("has_residential_address")),
             "note": "Workforce screening context only; not a KYC provider decision.",
@@ -177,8 +203,12 @@ def _merge_provider_evidence(record: dict, evidence: dict) -> None:
     state = evidence.get("state")
     if isinstance(state, str) and state in KYC_STATES:
         record["state"] = state
-    for field in ("kycVerificationId", "verificationProvider",
-                  "verificationReceipt", "verifiedAtUtc"):
+    for field in (
+        "kycVerificationId",
+        "verificationProvider",
+        "verificationReceipt",
+        "verifiedAtUtc",
+    ):
         value = evidence.get(field)
         if isinstance(value, str) and value.strip():
             record[field] = value.strip()
@@ -204,11 +234,13 @@ def _merge_provider_evidence(record: dict, evidence: dict) -> None:
     if isinstance(checks, list):
         for item in checks:
             if isinstance(item, dict) and isinstance(item.get("name"), str):
-                record["additionalChecks"].append({
-                    "name": item["name"].strip(),
-                    "required": bool(item.get("required", True)),
-                    "result": str(item.get("result", "NOT_CHECKED")),
-                })
+                record["additionalChecks"].append(
+                    {
+                        "name": item["name"].strip(),
+                        "required": bool(item.get("required", True)),
+                        "result": str(item.get("result", "NOT_CHECKED")),
+                    }
+                )
 
 
 def main() -> int:
@@ -216,13 +248,17 @@ def main() -> int:
     parser.add_argument("--database", default="korenet_crm")
     parser.add_argument("--output", required=True)
     parser.add_argument("--provider-evidence", default="")
-    parser.add_argument("--approved-by", required=True,
-                        help="Operator generating the register (audited).")
+    parser.add_argument(
+        "--approved-by",
+        required=True,
+        help="Operator generating the register (audited).",
+    )
     args = parser.parse_args()
 
     provider = (
         load_provider_evidence(Path(args.provider_evidence))
-        if args.provider_evidence else {}
+        if args.provider_evidence
+        else {}
     )
     run_id = str(uuid.uuid4())
     rows = fetch_employees(args.database)

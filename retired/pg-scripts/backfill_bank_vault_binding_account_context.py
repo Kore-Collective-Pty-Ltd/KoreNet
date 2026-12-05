@@ -63,11 +63,20 @@ def connection_string(database: str) -> str:
     """Read the connection string from the cluster secret. The value is never printed."""
     raw = subprocess.run(
         [
-            "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
-            "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            "korenet-copilot",
+            "get",
+            "secret",
+            "mcp-postgres-db",
+            "-o",
+            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
         ],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
     conn = base64.b64decode(raw).decode()
     return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", conn, count=1)
@@ -81,7 +90,10 @@ def classify(row: Dict[str, Any]) -> tuple[str, str]:
         return "SKIP", f"pairing {row['pairing_id']} is not active"
     expected = EXPECTED_SWIFT.get(row["bank_id"])
     if expected and row["swift_code"] != expected:
-        return "SKIP", f"pairing SWIFT {row['swift_code']!r} != expected {expected!r} for {row['bank_id']}"
+        return (
+            "SKIP",
+            f"pairing SWIFT {row['swift_code']!r} != expected {expected!r} for {row['bank_id']}",
+        )
     if row["account_context"] == row["account_number"]:
         return "ALREADY", "account_context already matches the pairing"
     if row["account_context"] is not None:
@@ -101,16 +113,22 @@ def load(cur) -> List[Dict[str, Any]]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true", help="write the derived values")
-    parser.add_argument("--confirm", default="", help=f"must be {CONFIRMATION!r} with --apply")
+    parser.add_argument(
+        "--confirm", default="", help=f"must be {CONFIRMATION!r} with --apply"
+    )
     args = parser.parse_args()
 
     correlation_id = str(uuid.uuid4())
     if args.apply and args.confirm != CONFIRMATION:
-        print(json.dumps({
-            "status": "REFUSED",
-            "correlationId": correlation_id,
-            "reason": f"--apply requires --confirm {CONFIRMATION!r}",
-        }))
+        print(
+            json.dumps(
+                {
+                    "status": "REFUSED",
+                    "correlationId": correlation_id,
+                    "reason": f"--apply requires --confirm {CONFIRMATION!r}",
+                }
+            )
+        )
         return 2
 
     with psycopg.connect(connection_string(DATABASE)) as conn:
@@ -119,37 +137,67 @@ def main() -> int:
             plan = [(row, *classify(row)) for row in rows]
 
             for row, action, reason in plan:
-                print(json.dumps({
-                    "correlationId": correlation_id,
-                    "bindingId": str(row["binding_id"]),
-                    "bankId": row["bank_id"],
-                    "vaultId": row["vault_id"],
-                    "action": action,
-                    "accountContextBefore": row["account_context"],
-                    "accountContextDerived": row["account_number"] if action == "BACKFILL" else None,
-                    "reason": reason,
-                }))
+                print(
+                    json.dumps(
+                        {
+                            "correlationId": correlation_id,
+                            "bindingId": str(row["binding_id"]),
+                            "bankId": row["bank_id"],
+                            "vaultId": row["vault_id"],
+                            "action": action,
+                            "accountContextBefore": row["account_context"],
+                            "accountContextDerived": (
+                                row["account_number"] if action == "BACKFILL" else None
+                            ),
+                            "reason": reason,
+                        }
+                    )
+                )
 
             if any(action == "CONFLICT" for _, action, _ in plan):
-                print(json.dumps({"status": "REFUSED", "correlationId": correlation_id,
-                                  "reason": "a binding disagrees with its pairing"}))
+                print(
+                    json.dumps(
+                        {
+                            "status": "REFUSED",
+                            "correlationId": correlation_id,
+                            "reason": "a binding disagrees with its pairing",
+                        }
+                    )
+                )
                 conn.rollback()
                 return 3
 
             targets = [row for row, action, _ in plan if action == "BACKFILL"]
             if not args.apply:
-                print(json.dumps({"status": "DRY_RUN", "correlationId": correlation_id,
-                                  "wouldUpdate": len(targets)}))
+                print(
+                    json.dumps(
+                        {
+                            "status": "DRY_RUN",
+                            "correlationId": correlation_id,
+                            "wouldUpdate": len(targets),
+                        }
+                    )
+                )
                 conn.rollback()
                 return 0
 
             updated = 0
             for row in targets:
-                cur.execute(UPDATE, {"account": row["account_number"], "binding": row["binding_id"]})
+                cur.execute(
+                    UPDATE,
+                    {"account": row["account_number"], "binding": row["binding_id"]},
+                )
                 if cur.rowcount != 1:
                     conn.rollback()
-                    print(json.dumps({"status": "FAILED", "correlationId": correlation_id,
-                                      "reason": f"binding {row['binding_id']} changed under us"}))
+                    print(
+                        json.dumps(
+                            {
+                                "status": "FAILED",
+                                "correlationId": correlation_id,
+                                "reason": f"binding {row['binding_id']} changed under us",
+                            }
+                        )
+                    )
                     return 4
                 updated += cur.rowcount
 
@@ -161,13 +209,27 @@ def main() -> int:
                 )
                 if cur.fetchone()[0] != row["account_number"]:
                     conn.rollback()
-                    print(json.dumps({"status": "FAILED", "correlationId": correlation_id,
-                                      "reason": "post-write verification failed"}))
+                    print(
+                        json.dumps(
+                            {
+                                "status": "FAILED",
+                                "correlationId": correlation_id,
+                                "reason": "post-write verification failed",
+                            }
+                        )
+                    )
                     return 5
 
             conn.commit()
-            print(json.dumps({"status": "APPLIED", "correlationId": correlation_id,
-                              "updated": updated}))
+            print(
+                json.dumps(
+                    {
+                        "status": "APPLIED",
+                        "correlationId": correlation_id,
+                        "updated": updated,
+                    }
+                )
+            )
     return 0
 
 

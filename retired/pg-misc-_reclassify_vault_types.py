@@ -2,25 +2,49 @@
 Reclassify vault instruments where VaultType=0 (FIAT) was stored
 but currency indicates CRYPTO. Updates crm_instruments in place.
 """
-import asyncio, os
+
+import asyncio
+import os
+
 import asyncpg
 
 CRYPTO_CURRENCIES = {
-    "BTC","ETH","BNB","USDT","USDC","XRP","SOL","ADA","DOT",
-    "MATIC","AVAX","LINK","LTC","XLM","ATOM","ALGO","VET","FIL","NEAR","TRX"
+    "BTC",
+    "ETH",
+    "BNB",
+    "USDT",
+    "USDC",
+    "XRP",
+    "SOL",
+    "ADA",
+    "DOT",
+    "MATIC",
+    "AVAX",
+    "LINK",
+    "LTC",
+    "XLM",
+    "ATOM",
+    "ALGO",
+    "VET",
+    "FIL",
+    "NEAR",
+    "TRX",
 }
+
 
 async def main():
     dsn = os.environ["KORENET_CRM_PG_CONNECTION_STRING"]
     conn = await asyncpg.connect(dsn)
 
     # Show before
-    before = await conn.fetch("""
+    before = await conn.fetch(
+        """
         SELECT instrument_type, COUNT(*) AS n
         FROM crm_instruments
         WHERE instrument_id LIKE 'VAULT-%'
         GROUP BY instrument_type ORDER BY n DESC
-    """)
+    """
+    )
     print("BEFORE:")
     for r in before:
         print(f"  {r['instrument_type']:<30} {r['n']}")
@@ -39,16 +63,19 @@ async def main():
     print(f"\nReclassified: {tag}")
 
     # Show after
-    after = await conn.fetch("""
+    after = await conn.fetch(
+        """
         SELECT instrument_type, COUNT(*) AS n
         FROM crm_instruments
         WHERE instrument_id LIKE 'VAULT-%'
         GROUP BY instrument_type ORDER BY n DESC
-    """)
+    """
+    )
     print("\nAFTER:")
     for r in after:
         print(f"  {r['instrument_type']:<30} {r['n']}")
 
     await conn.close()
+
 
 asyncio.run(main())

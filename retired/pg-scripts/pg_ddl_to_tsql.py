@@ -7,7 +7,9 @@ and filtered indexes. This translator is scoped to that subset — anything
 unrecognised is emitted verbatim between UNSAFE markers for review rather
 than silently mistranslated.
 """
-import re, sys, pathlib
+import pathlib
+import re
+import sys
 
 SRC = pathlib.Path("Fabric.Data/Migrations")
 DST = SRC / "SqlServer"
@@ -36,13 +38,18 @@ TYPE_MAP = [
 def translate(sql: str) -> str:
     # quoted identifiers -> brackets (before type map so 'text' inside a quoted
     # ident is never touched — it isn't, idents are quoted, but keep ordering safe)
-    sql = re.sub(r'"([^"]+)"', r'[\1]', sql)
+    sql = re.sub(r'"([^"]+)"', r"[\1]", sql)
     # PG empty-array literal -> JSON empty array, but only on array columns
     # (JSON object columns legitimately default to '{}'); must run before the
     # type map strips the [] suffix
     sql = "\n".join(
-        re.sub(r"DEFAULT\s+'\{\}'", "DEFAULT '[]'", line) if re.search(r"\w\[\]", line) else line
-        for line in sql.split("\n"))
+        (
+            re.sub(r"DEFAULT\s+'\{\}'", "DEFAULT '[]'", line)
+            if re.search(r"\w\[\]", line)
+            else line
+        )
+        for line in sql.split("\n")
+    )
     for pat, rep in TYPE_MAP:
         sql = re.sub(pat, rep, sql, flags=re.IGNORECASE)
     # boolean literals in defaults and filtered-index predicates
@@ -53,28 +60,46 @@ def translate(sql: str) -> str:
 
     # CREATE TABLE IF NOT EXISTS [T] -> guarded create (dbo schema)
     def tbl(m):
-        return (f"IF OBJECT_ID(N'dbo.{m.group(1)}', N'U') IS NULL\n"
-                f"CREATE TABLE [dbo].[{m.group(1)}]")
-    sql = re.sub(r"CREATE TABLE IF NOT EXISTS \[([^\]]+)\]", tbl, sql, flags=re.IGNORECASE)
+        return (
+            f"IF OBJECT_ID(N'dbo.{m.group(1)}', N'U') IS NULL\n"
+            f"CREATE TABLE [dbo].[{m.group(1)}]"
+        )
+
+    sql = re.sub(
+        r"CREATE TABLE IF NOT EXISTS \[([^\]]+)\]", tbl, sql, flags=re.IGNORECASE
+    )
 
     # CREATE [UNIQUE] INDEX IF NOT EXISTS [ix] ON [T] -> guarded create
     def idx(m):
         uniq = "UNIQUE " if m.group(1) else ""
-        return (f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'{m.group(2)}' "
-                f"AND object_id = OBJECT_ID(N'dbo.{m.group(3)}'))\n"
-                f"CREATE {uniq}INDEX [{m.group(2)}] ON [dbo].[{m.group(3)}]")
+        return (
+            f"IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'{m.group(2)}' "
+            f"AND object_id = OBJECT_ID(N'dbo.{m.group(3)}'))\n"
+            f"CREATE {uniq}INDEX [{m.group(2)}] ON [dbo].[{m.group(3)}]"
+        )
+
     sql = re.sub(
         r"CREATE (UNIQUE )?INDEX IF NOT EXISTS \[([^\]]+)\]\s+ON \[([^\]]+)\]",
-        idx, sql, flags=re.IGNORECASE)
+        idx,
+        sql,
+        flags=re.IGNORECASE,
+    )
 
     # CREATE SEQUENCE IF NOT EXISTS [s] START 1 -> guarded CREATE SEQUENCE
     def seq(m):
         start = m.group(2) or "1"
-        return (f"IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = N'{m.group(1)}' "
-                f"AND SCHEMA_NAME(schema_id) = N'dbo')\n"
-                f"CREATE SEQUENCE [dbo].[{m.group(1)}] START WITH {start}")
-    sql = re.sub(r"CREATE SEQUENCE IF NOT EXISTS \[([^\]]+)\](?:\s+START\s+(\d+))?",
-                 seq, sql, flags=re.IGNORECASE)
+        return (
+            f"IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = N'{m.group(1)}' "
+            f"AND SCHEMA_NAME(schema_id) = N'dbo')\n"
+            f"CREATE SEQUENCE [dbo].[{m.group(1)}] START WITH {start}"
+        )
+
+    sql = re.sub(
+        r"CREATE SEQUENCE IF NOT EXISTS \[([^\]]+)\](?:\s+START\s+(\d+))?",
+        seq,
+        sql,
+        flags=re.IGNORECASE,
+    )
 
     if re.search(r"IF NOT EXISTS|IF OBJECT_ID", sql) is None:
         pass  # nothing translated — file had no DDL of the expected shape

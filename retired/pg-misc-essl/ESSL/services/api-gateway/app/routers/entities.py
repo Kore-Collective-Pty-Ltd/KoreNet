@@ -5,14 +5,13 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from essl_common.auth import get_current_user
 from essl_common.database import get_db
 from essl_common.models import Entity, EntityCreate, EntitySchema
 from essl_common.neo4j_client import sync_entity_to_graph
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 router = APIRouter()
 
@@ -67,7 +66,9 @@ async def create_entity(
     return EntitySchema.model_validate(entity)
 
 
-@router.post("/bulk", response_model=list[EntitySchema], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/bulk", response_model=list[EntitySchema], status_code=status.HTTP_201_CREATED
+)
 async def bulk_import_entities(
     project_id: uuid.UUID,
     body: list[EntityCreate],
@@ -118,7 +119,9 @@ async def get_entity(
     )
     entity = result.scalar_one_or_none()
     if entity is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found"
+        )
     return EntitySchema.model_validate(entity)
 
 
@@ -135,7 +138,9 @@ async def update_entity(
     )
     entity = result.scalar_one_or_none()
     if entity is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found"
+        )
 
     entity.type = body.type.value
     entity.name = body.name
@@ -172,5 +177,7 @@ async def delete_entity(
     )
     entity = result.scalar_one_or_none()
     if entity is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Entity not found"
+        )
     await db.delete(entity)

@@ -1,6 +1,10 @@
-import asyncio, asyncpg, os
+import asyncio
+import os
 
-db = os.environ.get('KORENET_CRM_PG_CONNECTION_STRING', '')
+import asyncpg
+
+db = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+
 
 async def run():
     conn = await asyncpg.connect(db)
@@ -37,8 +41,11 @@ async def run():
         "ORDER BY instrument_id"
     )
     for v in vaults:
-        print(f"  {v['instrument_id']}  CCY:{v['currency']}  BeneficiaryID:{v['beneficiary_id']}")
+        print(
+            f"  {v['instrument_id']}  CCY:{v['currency']}  BeneficiaryID:{v['beneficiary_id']}"
+        )
 
     await conn.close()
+
 
 asyncio.run(run())

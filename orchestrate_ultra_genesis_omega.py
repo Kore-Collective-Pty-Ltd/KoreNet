@@ -41,19 +41,19 @@ Execution Pattern: Run 2 times initially, then 100 times in parallel with 10 con
 """
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
 import uuid
-import hashlib
-import hmac
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional, Tuple
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import aiohttp

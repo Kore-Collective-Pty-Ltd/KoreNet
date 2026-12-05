@@ -8,7 +8,7 @@ global:
   namespace: "korenet"
   imageRegistry: "korenet.azurecr.io"
   imagePullSecrets: []
-  
+
 # Escrow Smart Contract Configuration
 escrow:
   enabled: true
@@ -32,13 +32,13 @@ paymentProcessor:
     repository: korenet/payment-processor
     tag: 77.7.7
     pullPolicy: IfNotPresent
-  
+
   config:
     processingMode: "hybrid"
     maxAttempts: 3
     enableEscrow: true
     legacySupport: true
-    
+
   resources:
     limits:
       cpu: 2000m
@@ -105,12 +105,12 @@ escrowContracts:
     repository: korenet/escrow-orchestrator
     tag: 77.7.7
     pullPolicy: IfNotPresent
-    
+
   config:
     blockchainNetwork: "ethereum"
     gasLimit: 3000000
     gasPrice: "20000000000"
-    
+
   resources:
     limits:
       cpu: 1000m
@@ -127,12 +127,12 @@ apiGateway:
     repository: korenet/api-gateway
     tag: 77.7.7
     pullPolicy: IfNotPresent
-    
+
   service:
     type: LoadBalancer
     port: 443
     targetPort: 8080
-    
+
   ingress:
     enabled: true
     className: nginx
@@ -168,21 +168,21 @@ database:
     schedule: "0 2 * * *"
     retention: "30d"
 
-# Monitoring Configuration  
+# Monitoring Configuration
 monitoring:
   enabled: true
   prometheus:
     enabled: true
     retention: "30d"
     storageSize: "50Gi"
-    
+
   grafana:
     enabled: true
     adminPassword: "change-me"
     persistence:
       enabled: true
       size: "10Gi"
-      
+
   alertmanager:
     enabled: true
     retention: "120h"
@@ -192,17 +192,17 @@ security:
   enabled: true
   rbac:
     create: true
-    
+
   networkPolicies:
     enabled: true
-    
+
   podSecurityPolicy:
     enabled: true
-    
+
   secrets:
     encryptionKey: "korenet-encryption-key"
     jwtSecret: "korenet-jwt-secret"
-    
+
 # Feature Flags for v7.7.7
 featureFlags:
   escrowSmartContracts: true
