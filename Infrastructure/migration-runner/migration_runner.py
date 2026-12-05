@@ -1797,6 +1797,51 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
+            # Build explicitly before invoking dotnet-ef. Several generated protobuf
+            # targets are race-prone on a cold image: the first in-container build can
+            # fail transiently while a later plain dotnet build succeeds. dotnet-ef
+            # hides the compiler detail behind the generic "Build failed" message,
+            # so use an explicit no-restore preflight (with one retry) both to finish
+            # cold generation and to preserve actionable compiler output.
+            build_cmd = [
+                "dotnet",
+                "build",
+                proj_path,
+                "--no-restore",
+                "--nologo",
+                "-v:minimal",
+            ]
+            build = subprocess.run(
+                build_cmd,
+                capture_output=True,
+                text=True,
+                timeout=1200,
+                env=env,
+            )
+            if build.returncode != 0:
+                time.sleep(10)
+                build = subprocess.run(
+                    build_cmd,
+                    capture_output=True,
+                    text=True,
+                    timeout=1200,
+                    env=env,
+                )
+            if build.returncode != 0:
+                boutput = ((build.stdout or "") + (build.stderr or "")).strip()
+                proj_result["error"] = f"dotnet build failed (exit {build.returncode})"
+                proj_result["output"] = boutput[-3000:] if boutput else ""
+                logger.error(
+                    f"[EF] FAIL {context} (build exit {build.returncode}): {boutput[-500:]}"
+                )
+                summary_lines.append(
+                    f"  FAIL  {context}: dotnet build exit {build.returncode}"
+                )
+                failed_contexts.append(context)
+                aggregate["Success"] = False
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
