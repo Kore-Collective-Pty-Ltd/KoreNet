@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using KoreNet.Common.Security;
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -17,12 +18,14 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private readonly string _fabricApiEndpoint;
     private readonly string _koreChainEndpoint;
     private readonly GrpcChannel? _grpcChannel;
+    private readonly ServiceTokenIssuer _serviceTokenIssuer;
 
     public AtomicSettlementService(ILogger<AtomicSettlementService> logger, IAuditTrail auditTrail, IStructuredLogger structuredLogger,
         IConfiguration configuration, IHttpClientFactory httpClientFactory)
     {
         _logger = logger; _auditTrail = auditTrail; _structuredLogger = structuredLogger;
         _configuration = configuration; _httpClient = httpClientFactory.CreateClient("AtomicSettlementService");
+        _serviceTokenIssuer = new ServiceTokenIssuer(configuration, "atomic-settlement-canonical", Array.Empty<string>());
         _fabricApiEndpoint = configuration["FabricData:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"] ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/korechain";
         var grpcEndpoint = configuration["FabricData:GrpcEndpoint"] ?? Environment.GetEnvironmentVariable("FABRIC_DATA_GRPC_ENDPOINT") ?? "https://fabric.korenet.cloud:443";
@@ -275,6 +278,6 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
-    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); return Task.CompletedTask; }
+    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Remove("Authorization"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); try { c.DefaultRequestHeaders.Add("Authorization", "Bearer " + _serviceTokenIssuer.GetToken()); } catch (InvalidOperationException ex) { _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding LICK-only: {Reason}", ex.Message); } return Task.CompletedTask; }
     public void Dispose() => _grpcChannel?.Dispose();
 }
