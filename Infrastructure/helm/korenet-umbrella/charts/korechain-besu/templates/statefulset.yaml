@@ -8,6 +8,9 @@ metadata:
 spec:
   serviceName: {{ include "korechain-besu.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   podManagementPolicy: OrderedReady
   updateStrategy:
     type: RollingUpdate
