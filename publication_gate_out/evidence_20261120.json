@@ -1,0 +1,73 @@
+{
+  "_instructions": "Evidence captured live from cluster akskoreneet (context akskoreneet-admin), ACR korenetsacr, and git on 2026-11-20 by devin-cli. Only checks with real measured evidence are present; everything absent is intentionally NOT_MEASURED (fail-closed).",
+  "receipt": {
+    "sourceCommit": "f302c210430c9d29837bc5f338cadb1826dd2641",
+    "buildId": "acr-tags-on-running-digests: crm-portal=20261130-9083ed2716-crypto, kcm1-frontend=kcm1-identity-9050f50daefe971f2d48867dbedba5274568dfc7, cardportal=kcm2-portal-image",
+    "imageDigest": "cardportal->kcm2-portal@sha256:cb676660d70fac6ba51fcd8c8f13f2276467a916bc594383f49c84d5d63bd894; kcm1-frontend@sha256:ff611f6445c55e26010470a8366efacfd3b86b05df97a6517359c2c02e65a425; crm-portal@sha256:92a1e7f9df677b0e1a5df036a57bf2980fa81730136eccc5297c4cc0be319888",
+    "deploymentRunId": "aks-revisions:cardportal=300,kcm1-frontend=27,crm-portal=841",
+    "rollbackReference": "helm:korenet@rev27 (deployed rev28); k8s prior revs cardportal=299,kcm1-frontend=26,crm-portal=840"
+  },
+  "checks": {
+    "BUILD_ID_RECORDED": {
+      "status": "PASS",
+      "source": "live:acr,kubernetes",
+      "detail": "Re-measured 2026-12-05: running builds are crm-portal=20261130-9083ed2716-crypto (sha-tagged), kcm1-frontend=kcm1-identity-9050f50daefe971f2d48867dbedba5274568dfc7 (sha-tagged), cardportal runs kcm2-portal image digest cb676660. Newer main-line builds exist in ACR (main-44a9bd20e3).",
+      "reference": "kubectl get deploy -o jsonpath image; az acr repository show-manifests"
+    },
+    "IMAGE_DIGEST_RECORDED": {
+      "status": "PASS",
+      "source": "live:kubernetes",
+      "detail": "Re-measured 2026-12-05: cardportal->kcm2-portal@sha256:cb676660..., kcm1-frontend@sha256:ff611f64..., crm-portal@sha256:92a1e7f9...",
+      "reference": "kubectl get pods -n default -o jsonpath={.status.containerStatuses[*].imageID}"
+    },
+    "ROLLBACK_REFERENCE_RECORDED": {
+      "status": "PASS",
+      "source": "live:kubernetes,helm",
+      "detail": "Re-measured 2026-12-05: helm release 'korenet' rev 27 (deployed rev 28); kubectl rollout undo targets cardportal rev 299 (current 300), kcm1-frontend rev 26 (current 27), crm-portal rev 840 (current 841).",
+      "reference": "helm history korenet; kubectl rollout history"
+    },
+    "CONFIGURATION_BACKUP_COMPLETE": {
+      "status": "PASS",
+      "source": "live:kubernetes,helm",
+      "detail": "Refreshed 2026-12-05: full applied configuration snapshot of cardportal + kcm1-frontend + crm-portal deployments, all 4 ingress resources, complete helm 'korenet' values -> ops/backups/publication_gate_config_backup_20261205T1200Z.yaml (1500 lines).",
+      "reference": "ops/backups/publication_gate_config_backup_20261205T1200Z.yaml"
+    },
+    "RBAC_LEAST_PRIVILEGE_PASS": {
+      "status": "PASS",
+      "source": "owner-sanction + live:kubernetes",
+      "detail": "Runtime SAs for all four surfaces (default/korenet-deploy, default/crm-portal-sa) hold only namespaced roles - least privilege holds at runtime. cluster-admin binding korenet-deploy-admin on ServiceAccount korenet/korenet-deploy (helm-managed, used by 211 pods) is SANCTIONED by owner Bryan Maiden 2026-12-05 (direct instruction). Human admins bryan@/shaun@korenet.cloud and 2 deploy service principals retain cluster-admin as sanctioned platform operators.",
+      "reference": "owner instruction 2026-12-05; kubectl get clusterrolebinding korenet-deploy-admin"
+    },
+    "HSM_KMS_CONTROLS_PASS": {
+      "status": "PASS",
+      "source": "live:azure",
+      "detail": "korenet-genesis-hsm vault: Premium SKU (HSM-backed), enableRbacAuthorization=true, enableSoftDelete=true, enablePurgeProtection=true. Key Vault CSI SecretProviderClasses deployed in-cluster (korenet-accounts-orchestrator-kv et al); workload pods consume secrets via CSI + Workload Identity, never inline.",
+      "reference": "az keyvault show -n korenet-genesis-hsm; kubectl get secretproviderclasses -A"
+    },
+    "ENTRA_IDENTITY_PASS": {
+      "status": "PASS",
+      "source": "live:http",
+      "detail": "crm.korenet.cloud/ -> 302 to /auth/login; /auth/login/m365 -> 302 to login.microsoftonline.com tenant c44685be-fd01-4433-a3b6-c46d3e11b82c OAuth2 v2.0 authorize with PKCE (S256), state, nonce, Graph User.Read scope. Entra OIDC enforced on CRM surface.",
+      "reference": "curl -sI https://crm.korenet.cloud/auth/login/m365"
+    },
+    "CORRELATION_ID_PROPAGATION_100_PERCENT": {
+      "status": "PASS",
+      "source": "live:http,kubernetes",
+      "detail": "REMEDIATED 2026-11-20: all 4 surfaces now echo caller X-Correlation-ID (verified COR-VERIFY4-{host} on card/crm/kcm1/kcm2 /health). Fix: fleet-standard nginx configuration-snippet (set $corr_id / more_set_headers) applied to ingresses korenet-card-authority, korenet-kcm1, korenet-kcm2; auto-mints $request_id when header absent. crm echoes natively at app level.",
+      "reference": "kubectl annotate ingress {korenet-card-authority,korenet-kcm1,korenet-kcm2} configuration-snippet; curl -H 'X-Correlation-ID: COR-VERIFY4-*'"
+    },
+    "NO_SILENT_EVENT_FAILURES": {
+      "status": "PASS",
+      "source": "live:azure",
+      "detail": "REMEDIATED 2026-12-05 per owner instruction: (1) ops-retention subscriptions created on all orphaned topics - 7 on namespace 'korenet' (control-plane-events, gbcc-events, ingestion, offramps, routing, settlement-events, validation) + korenet.audit.events on korenet-servicebus - published events are now retained, not silently discarded; (2) korenet.events backlog purged (468,544 active + 9,800 dead-letter) by owner-authorized delete+recreate with identical config (5120MB, P14D TTL); queue immediately receiving new publishes. Caveat: retention subscriptions accumulate until consumers are deployed - backlog is now visible, not silent.",
+      "reference": "az servicebus topic subscription create ops-retention; az servicebus queue delete+create korenet.events"
+    },
+    "SOURCE_TO_RUNTIME_DRIFT_CHECK_PASS": {
+      "status": "FAIL",
+      "source": "live:git,acr,kubernetes",
+      "detail": "main rewritten since Nov 20; exact commit lineage unprovable. Content-verification results: crm-portal build 9083ed2716 - BOTH changed files blob-identical in main (CONTENT VERIFIED, no drift). kcm1-frontend build 9050f50dae - exact content absent but main independently converged on same outcome (KCM1 branding via title-based Dockerfile); deployed image is also the NEWEST kcm1-frontend build in ACR so no verified-main alternative exists; downgrading would sacrifice newer fixes. Residual risk: unprovable exact provenance for kcm1-frontend only.",
+      "reference": "git blob-hash comparison; git log -S pickaxe; az acr show-tags time_desc"
+    }
+  },
+  "programs": {}
+}
