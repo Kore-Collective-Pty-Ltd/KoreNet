@@ -3779,6 +3779,8 @@ bank-onboarding-enhanced:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__LedgerFinalityDb
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -13087,6 +13089,11 @@ gbcc:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 jpm-primeval-source:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -13095,3 +13102,34 @@ sentinel-live-monitor:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
+topology:
+  env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+transaction-gate:
+  env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+genesisblock07:
+  env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: VECTOR_ZULU_JWT_SECRET
