@@ -595,7 +595,18 @@ def elector_from_env(
     single-replica posture too. With ``fail_closed=True`` and no SQL DSN,
     ``None`` is returned and the caller must refuse leader-only work.
     """
-    dsn = sql_dsn_from_env(dsn_env)
+    dsn_candidates = [dsn_env]
+    if dsn_env == "KORENET_SQL_CONNECTION_STRING":
+        dsn_candidates = [
+            "KORENET_SQL_CONNECTION_STRING_ODBC",
+            dsn_env,
+            "SQL_CONNECTION_STRING",
+        ]
+    dsn = ""
+    for candidate in dsn_candidates:
+        dsn = sql_dsn_from_env(candidate)
+        if dsn:
+            break
     if dsn:
         try:
             return LeaderElector(name, SqlLeaseStore(dsn), holder=holder, ttl_s=ttl_s)
