@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/compliance-sa
-  tag: "77.7.7"
+  tag: "1abc662b31fa0844ccf325a98d722a5109b4b942cf10c44b8e5186430de31072"
   pullPolicy: Always
 serviceAccount:
   create: false

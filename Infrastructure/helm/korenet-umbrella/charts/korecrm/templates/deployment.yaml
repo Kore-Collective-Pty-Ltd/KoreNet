@@ -6,6 +6,7 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -16,6 +17,7 @@ spec:
       labels: {{ include "korecrm.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:

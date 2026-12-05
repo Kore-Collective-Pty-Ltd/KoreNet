@@ -11,6 +11,7 @@ metadata:
     app.kubernetes.io/component: onboarding
     app.kubernetes.io/part-of: korenet
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -20,6 +21,7 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         app.kubernetes.io/name: bank-onboarding
         app.kubernetes.io/version: {{ .Values.image.tag | default "latest" | splitList "@" | first | trunc 63 | quote }}
       annotations:
@@ -77,21 +79,6 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             # M365/Entra federated SSO session + domain allow-list (added so
             # korenet_auth.py Flask sessions validate across replicas).
             - name: AUTH_SESSION_SECRET

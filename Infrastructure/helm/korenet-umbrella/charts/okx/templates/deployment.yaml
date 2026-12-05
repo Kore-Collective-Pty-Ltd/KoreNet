@@ -4,6 +4,7 @@ metadata:
   name: {{ include "okx.fullname" . }}
   labels: {{ include "okx.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "okx.selectorLabels" . | nindent 6 }}

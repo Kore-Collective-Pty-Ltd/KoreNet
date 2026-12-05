@@ -8,6 +8,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -16,6 +17,7 @@ spec:
   template:
     metadata:
       labels: {{ include "approvals.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
         orchestration: military
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (include "approvals.fullname" . ) }}
@@ -78,21 +80,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:

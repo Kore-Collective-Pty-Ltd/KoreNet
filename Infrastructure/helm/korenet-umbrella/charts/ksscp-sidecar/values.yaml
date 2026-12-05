@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/ksscp-sidecar
-  tag: "77.7.7"
+  tag: "sql-latest"
   pullPolicy: Always
 service:
   type: ClusterIP

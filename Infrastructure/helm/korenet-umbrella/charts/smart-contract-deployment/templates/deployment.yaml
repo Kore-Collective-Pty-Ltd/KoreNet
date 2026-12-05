@@ -4,6 +4,7 @@ metadata:
   name: {{ include "smart-contract-deployment.fullname" . }}
   labels: {{ include "smart-contract-deployment.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "smart-contract-deployment.selectorLabels" . | nindent 6 }}

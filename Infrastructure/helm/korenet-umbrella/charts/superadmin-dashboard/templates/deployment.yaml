@@ -8,6 +8,7 @@ metadata:
     korenet.cloud/military-grade: "true"
     korenet.cloud/omniversal: "true"
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
