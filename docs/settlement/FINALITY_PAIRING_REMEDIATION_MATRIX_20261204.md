@@ -191,6 +191,21 @@ The active staging path has now been converted to Azure SQL:
 
 Static validation completed before staging deployment: active staging files have zero `postgres`/`psql` matches, all five direct-apply YAML files parse, all SQL secret references resolve to keys emitted by the provisioning/fill scripts, shell syntax passes, and focused Python regression suites pass. Raw `deploy/staging/prod-ns-*.yaml` exports are reference snapshots, not resources applied by `Invoke-StagingSetup.ps1`; any PostgreSQL content left there is non-active export residue and remains subject to honest residual reporting rather than hidden rewriting.
 
+### Production workload-identity runtime remediation update
+
+| Surface | Runtime evidence |
+|---|---|
+| Service Bus credential selection | `Common.Fabric/Messaging/ServiceBusClientFactory.cs` now selects `WorkloadIdentityCredential` whenever `AZURE_FEDERATED_TOKEN_FILE` is projected, preventing legacy `AZURE_CLIENT_SECRET` material from shadowing the federated identity. Messaging regression suite passed before commit. |
+| SQL authentication configuration | production `korenet` SQL secret values using `Authentication=Active Directory Default` were normalized to `Authentication=Active Directory Workload Identity` across the active shared SQL secret surfaces. |
+| Production image | `korenetsacr.azurecr.io/korenet-api:20261204-omega777-wli`, digest `sha256:a20f5df248d2108a2cf031c10a736c49087a3bb1679231939c020867c694f2db`, built from this branch after the Teams-outbox and workload-identity fixes. |
+| `korenet/korenet-akskoreneet-ledger-core` | rolled out to the WLI image at 20/20 ready; sampled pods connect to Service Bus with workload identity and have zero observed `ClientSecretCredential` or SQL login failures after startup. |
+| `korenet/bank-onboarding-enhanced` | rolled out to the WLI image and remains 1/1 running; Service Bus processor `ClientSecretCredential` failure loop is no longer present. |
+| `korenet/korenet-api` | deployment was realigned from the Key-Vault-only identity client to the existing fleet workload identity/service-account chain; rollout reached 2/2 and the previous SQL token-login failure loop stopped. |
+| Teams approval outbox | the configuration-placeholder `FormatException` loop is fixed; approval-outbox SQL queries execute successfully in production. |
+| PCR | `payment-confirmation-reconciler:20261204-omega777-pcr-sql5` remains 2/2 running. Completed cycles scan three real unconfirmed payments and emit `PAYMENT_CONFIRMATION_MISSING`; this remains a bank/evidence-gap signal, not a service crash. |
+
+Residual production-runtime items explicitly not certified here: direct Key Vault callers that still use `DefaultAzureCredential` can emit isolated startup warnings while legacy client-secret environment material remains present; `PnrControlPlane` sink-specific Service Bus configuration is incomplete in some deployments; the three PCR escalation UETRs require institution/evidence investigation; and the wider fleet still contains unrelated crash-looping or image-pull-failing workloads outside the verified settlement path.
+
 ## 8. Migration and rollback
 
 ### Apply
