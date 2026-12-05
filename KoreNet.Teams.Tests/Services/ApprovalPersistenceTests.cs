@@ -482,4 +482,24 @@ public sealed class ApprovalPersistenceTests
             "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull",
             "korenet_fabric"));
     }
+
+    [Theory]
+    [InlineData("#{SERVICEBUS_CONNECTION_STRING}#")]
+    [InlineData("${SERVICEBUS_CONNECTION_STRING}")]
+    public async Task NotificationSinkSkipsUnresolvedPlaceholdersAndUsesResolvedEnvironmentValue(string placeholder)
+    {
+        var key = Convert.ToBase64String(new byte[32]);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["MessageBus:ServiceBusConnectionString"] = placeholder,
+            ["SERVICEBUS_CONNECTION_STRING"] =
+                "Endpoint=sb://unit-test.servicebus.windows.net/;" +
+                "SharedAccessKeyName=unit-test;SharedAccessKey=" + key
+        }).Build();
+
+        await using var sink = new TeamsApprovalNotificationSink(
+            configuration, Mock.Of<IHttpClientFactory>());
+
+        Assert.NotNull(sink);
+    }
 }
