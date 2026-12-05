@@ -15889,6 +15889,11 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
+  - name: ConnectionStrings__MirrorDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
@@ -16134,8 +16139,8 @@ korepaymentmirror:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:cacd60a8682a041f6b60978f6be72b7ddb53628ebf56a03662e367a9069f63fd
     repository: korenetsacr.azurecr.io/korepaymentmirror
+    tag: "sql-latest"
 korevirtualcardmanager:
   enabled: true
   env:
