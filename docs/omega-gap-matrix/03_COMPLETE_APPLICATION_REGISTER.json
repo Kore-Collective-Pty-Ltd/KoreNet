@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T23:27:47Z",
+  "generated": "2026-12-05T09:29:20Z",
   "definition": "An application is a discovered component that carries a deployment artifact (Dockerfile, Helm chart or Kubernetes manifest) and is not a test project.",
   "applicationCount": 715,
   "applications": [
@@ -2052,7 +2052,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 1408,
+      "sourceFiles": 1410,
       "confidence": "HIGH"
     },
     {
@@ -2907,7 +2907,7 @@
       "hasK8sManifest": false,
       "referencedInCi": false,
       "hasReadme": false,
-      "sourceFiles": 29,
+      "sourceFiles": 30,
       "confidence": "HIGH"
     },
     {
@@ -2945,7 +2945,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": false,
-      "sourceFiles": 484,
+      "sourceFiles": 487,
       "confidence": "HIGH"
     },
     {
@@ -3534,7 +3534,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 1216,
+      "sourceFiles": 1228,
       "confidence": "HIGH"
     },
     {
@@ -3572,7 +3572,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 2375,
+      "sourceFiles": 2378,
       "confidence": "HIGH"
     },
     {
@@ -3705,7 +3705,7 @@
       "hasK8sManifest": true,
       "referencedInCi": false,
       "hasReadme": true,
-      "sourceFiles": 1161,
+      "sourceFiles": 1164,
       "confidence": "HIGH"
     },
     {
@@ -7809,7 +7809,7 @@
       "hasK8sManifest": true,
       "referencedInCi": false,
       "hasReadme": false,
-      "sourceFiles": 11,
+      "sourceFiles": 12,
       "confidence": "MEDIUM"
     },
     {
@@ -8949,7 +8949,7 @@
       "hasK8sManifest": true,
       "referencedInCi": false,
       "hasReadme": true,
-      "sourceFiles": 16,
+      "sourceFiles": 17,
       "confidence": "MEDIUM"
     },
     {
@@ -12141,7 +12141,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 507,
+      "sourceFiles": 503,
       "confidence": "HIGH"
     },
     {
@@ -12160,7 +12160,7 @@
       "hasK8sManifest": true,
       "referencedInCi": true,
       "hasReadme": true,
-      "sourceFiles": 1062,
+      "sourceFiles": 1058,
       "confidence": "HIGH"
     },
     {
@@ -13314,12 +13314,12 @@
       "statusBasis": "repository-evidence",
       "runtimeVerified": false,
       "hasTests": true,
-      "hasDockerfile": false,
+      "hasDockerfile": true,
       "hasHelmChart": false,
       "hasK8sManifest": true,
       "referencedInCi": false,
       "hasReadme": false,
-      "sourceFiles": 5,
+      "sourceFiles": 7,
       "confidence": "MEDIUM"
     },
     {
