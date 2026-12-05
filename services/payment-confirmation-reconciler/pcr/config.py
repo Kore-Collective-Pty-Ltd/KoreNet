@@ -182,6 +182,15 @@ class Settings:
         default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
         or None
     )
+    service_bus_connection_string: Optional[str] = field(
+        default_factory=lambda: (
+            os.getenv("SERVICEBUS_CONNECTION_STRING")
+            or os.getenv("SERVICE_BUS_CONNECTION_STRING")
+            or os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+            or ""
+        ).strip()
+        or None
+    )
     # The inbound Service Bus consumer only starts when explicitly enabled AND a
     # namespace is configured — so a first deploy is safe (webhook still works) until
     # the request topic/subscription is provisioned.
