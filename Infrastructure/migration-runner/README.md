@@ -146,16 +146,16 @@ endpoints:
 
 ## Migration Scripts
 
-The runner processes migration scripts from `/app/korenet` directory (baked into container):
-- `ops/scripts/*.sh`
-- `db/migrations/*.sql`
-- `symbolic/migrations/*.sql`
-- `Fabric.Data/Migrations/*.sql`
-- `deploy_ull_schema.sql`
+Raw `.sql` / `.py` bulk execution is currently **disabled by policy**: no repo
+directory is approved in `SQL_MIGRATION_SOURCES`. The former inventory mixed
+PostgreSQL DDL, Fabric-owned schema, arbitrary operations orchestrators, and
+payment/card business mutations. Unordered execution of that inventory would
+violate the production additive-only rail.
 
-Supported script types:
-- `.sql` - T-SQL scripts executed via pymssql (batches split on GO)
-- `.py` - Python scripts executed via `python3`
+Those legacy paths remain explicitly visible in `SQL_SOURCES_DEFERRED` with
+per-source reasons. A path may return to `SQL_MIGRATION_SOURCES` only after
+dialect, ownership, ordering, idempotency, and additive-only review. EF Core is
+therefore the authoritative SQL Server migration path for this runner.
 
 ## EF Core Orchestration
 

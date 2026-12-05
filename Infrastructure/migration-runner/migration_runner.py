@@ -67,11 +67,17 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
+# Prefer SQL Server-specific connection variables. DATABASE_CONNECTION_STRING is
+# the legacy PostgreSQL/fabric global in the deployed cron and is only a final
+# backwards-compatible fallback, never an override of the SQL Server secret.
 SQL_CONNECTION_STRING = (
-    os.getenv("DATABASE_CONNECTION_STRING")
-    or os.getenv("KORENET_SQL_CONNECTION_STRING")
+    os.getenv("KORENET_SQL_CONNECTION_STRING")
+    or os.getenv("KORENET_SQL_SERVER_CONNECTION_STRING")
     or os.getenv("AZURE_SQL_CONNECTION_STRING")
+    or os.getenv("FABRIC_SQL_CONNECTION_STRING")
     or os.getenv("SQL_CONNECTION_STRING")
+    or os.getenv("SQLSERVER_CONNECTION_STRING")
+    or os.getenv("DATABASE_CONNECTION_STRING")
 )
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
@@ -311,24 +317,34 @@ EF_PROJECTS_EXEMPT = {
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
-SQL_MIGRATION_SOURCES = [
-    "ops/scripts",
-    "db/migrations",
-    "symbolic/migrations",
-    "Fabric.Data/Migrations",
-    "korenet_infrastructure/scripts",
-    "ops/db",
-    "artifacts/genesis_preprep",
-    "KoreNet.Governance/Migrations",
-    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
-    "Infrastructure/k8s/migrations",
-    "Sentinel/KoreNet.Sentinel.Worker/Migrations",
-]
+#
+# No directory is currently approved for unordered bulk raw-script execution.
+# The legacy inventory below previously mixed PostgreSQL DDL, Fabric-owned schema,
+# and arbitrary Python operations orchestrators. Executing that inventory after the
+# EF phase would violate the production safety contract (additive schema only, no
+# business-data writes, no payment/card activation paths) and most of it is not
+# T-SQL at all. Keep the inventory explicitly deferred below until each source has
+# a verified owner, dialect, ordering, idempotency proof, and additive-only review.
+SQL_MIGRATION_SOURCES: List[str] = []
 
 # SQL migration directories deliberately not scanned, each with the reason. Nothing may
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
+    # Legacy bulk inventory retained for visibility but deliberately not executed.
+    # These paths are PostgreSQL-dialect, empty placeholders, Fabric-owned, or
+    # arbitrary operational Python rather than reviewed additive T-SQL migrations.
+    "ops/scripts": "Python operations/orchestration scripts, not schema migrations; executing them from an unordered DB migration job could trigger non-additive operational side effects",
+    "db/migrations": "Predominantly PostgreSQL DDL/backfill migration inventory owned by the PostgreSQL migration path; not valid or authorised for SQL Server bulk execution",
+    "symbolic/migrations": "Legacy symbolic SQL inventory with unclear SQL Server ownership/dialect; deferred pending additive-only review",
+    "Fabric.Data/Migrations": "Mixed PostgreSQL/.mssql legacy inventory for Fabric-owned schema and includes business/card activation updates; Fabric schema belongs to the dedicated drift remediation program, never unordered bulk execution",
+    "korenet_infrastructure/scripts": "Empty legacy placeholder; no reviewed additive T-SQL migration source",
+    "ops/db": "Empty legacy placeholder; no reviewed additive T-SQL migration source",
+    "artifacts/genesis_preprep": "Empty/generated artifact placeholder; not an authoritative migration source",
+    "KoreNet.Governance/Migrations": "PostgreSQL DDL (BIGSERIAL/JSONB/TIMESTAMPTZ) owned by the PostgreSQL governance store, not SQL Server bulk execution",
+    "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations": "PostgreSQL payments_sa DDL owned by the PostgreSQL migration path; SQL Server PaymentsSA schema is EF-managed",
+    "Infrastructure/k8s/migrations": "PostgreSQL DDL (uuid-ossp/JSONB/TIMESTAMPTZ), not valid for SQL Server bulk execution",
+    "Sentinel/KoreNet.Sentinel.Worker/Migrations": "Empty legacy placeholder; Sentinel SQL Server schema is EF-managed",
     # PostgreSQL flexible-server DDL is live, but it is not T-SQL and must never
     # be picked up by this SQL Server bulk runner. The Python PostgreSQL migration
     # path owns its ordering and execution.
@@ -2133,8 +2149,20 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        # Zero scripts means the baked repository is missing or the source
-        # lists are stale - that is a failed run, not a successful no-op.
+        if not SQL_MIGRATION_SOURCES:
+            # The legacy raw-script inventory is deliberately deferred. EF Core
+            # is the authoritative SQL Server migration path, so an empty raw
+            # phase is the intended safe completion state rather than a vacuum.
+            logger.info(
+                "No approved raw SQL/Python migration sources; legacy PostgreSQL, "
+                "Fabric-owned, and operational scripts remain explicitly deferred"
+            )
+            message_bus.close()
+            logger.info("Migration runner completed")
+            sys.exit(0)
+
+        # Zero scripts in an approved source means the baked repository is missing
+        # or the source list is stale - that is a failed run, not a successful no-op.
         logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
         teams.send_notification(
             "Migration Runner - No Scripts Found",

@@ -530,6 +530,22 @@ def test_auto_model_sync_scaffolding_is_opt_in():
     assert runner.MIGRATION_AUTO_ADD is False
 
 
+def test_legacy_raw_script_inventory_is_not_bulk_executed():
+    # The former raw-script inventory mixed PostgreSQL DDL, Fabric-owned schema,
+    # arbitrary operations orchestrators, and card/payment business mutations.
+    # Unordered bulk execution would violate the additive-only production rail.
+    assert runner.SQL_MIGRATION_SOURCES == []
+    for deferred in (
+        "ops/scripts",
+        "db/migrations",
+        "Fabric.Data/Migrations",
+        "KoreNet.Governance/Migrations",
+        "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+        "Infrastructure/k8s/migrations",
+    ):
+        assert deferred in runner.SQL_SOURCES_DEFERRED
+
+
 def test_aad_sqlserver_reconcile_uses_sqlclient_adapter(monkeypatch):
     marker = object()
     monkeypatch.setattr(runner, "_SqlClientReconcileConnection", lambda cs: marker)
