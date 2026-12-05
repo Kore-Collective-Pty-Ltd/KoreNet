@@ -102,6 +102,62 @@ spec:
             - /spec/volumeClaimTemplates
             - /spec/podManagementPolicy
             - /spec/updateStrategy
+        # Name-scoped API-default normalization for the two long-drifted
+        # StatefulSets (verified live 2026-12-05; generic /spec/volumeClaimTemplates
+        # entry above also applies).
+        - group: apps
+          kind: StatefulSet
+          name: korechain-besu
+          namespace: korenet
+          jsonPointers:
+            - "/spec/volumeClaimTemplates/0/status"
+            - "/spec/volumeClaimTemplates/0/spec/volumeMode"
+            - "/spec/volumeClaimTemplates/0/metadata/creationTimestamp"
+            - "/spec/template/metadata/creationTimestamp"
+            - "/spec/template/metadata/annotations"
+            - "/metadata/annotations/kubernetes.io~1change-cause"
+            - "/spec/revisionHistoryLimit"
+            - "/spec/podManagementPolicy"
+            - "/spec/updateStrategy"
+            - "/spec/template/spec/dnsPolicy"
+            - "/spec/template/spec/restartPolicy"
+            - "/spec/template/spec/schedulerName"
+            - "/spec/template/spec/serviceAccount"
+            - "/spec/template/spec/initContainers/0/terminationMessagePath"
+            - "/spec/template/spec/initContainers/0/terminationMessagePolicy"
+            - "/spec/template/spec/initContainers/0/resources"
+            - "/spec/template/spec/containers/0/terminationMessagePath"
+            - "/spec/template/spec/containers/0/terminationMessagePolicy"
+            - "/spec/template/spec/containers/0/livenessProbe/successThreshold"
+            - "/spec/template/spec/containers/0/livenessProbe/timeoutSeconds"
+            - "/spec/template/spec/containers/0/readinessProbe/successThreshold"
+            - "/spec/template/spec/containers/0/readinessProbe/timeoutSeconds"
+            - "/spec/template/spec/volumes/0/configMap/defaultMode"
+            - "/spec/template/spec/volumes/3/configMap/defaultMode"
+        - group: apps
+          kind: StatefulSet
+          name: korenet-akskoreneet-korebtc-node
+          namespace: korenet
+          jsonPointers:
+            - "/spec/volumeClaimTemplates/0/status"
+            - "/spec/volumeClaimTemplates/0/spec/volumeMode"
+            - "/spec/volumeClaimTemplates/0/metadata/creationTimestamp"
+            - "/spec/template/metadata/creationTimestamp"
+            - "/spec/template/metadata/annotations"
+            - "/metadata/annotations/kubernetes.io~1change-cause"
+            - "/spec/revisionHistoryLimit"
+            - "/spec/podManagementPolicy"
+            - "/spec/updateStrategy"
+            - "/spec/template/spec/dnsPolicy"
+            - "/spec/template/spec/restartPolicy"
+            - "/spec/template/spec/schedulerName"
+            - "/spec/template/spec/serviceAccount"
+            - "/spec/template/spec/terminationGracePeriodSeconds"
+            - "/spec/template/spec/initContainers/0/terminationMessagePath"
+            - "/spec/template/spec/initContainers/0/terminationMessagePolicy"
+            - "/spec/template/spec/initContainers/0/resources"
+            - "/spec/template/spec/containers/0/terminationMessagePath"
+            - "/spec/template/spec/containers/0/terminationMessagePolicy"
         # cert-manager normalizes durations server-side (2160h -> 2160h0m0s);
         # the drift is cosmetic.
         - group: cert-manager.io
