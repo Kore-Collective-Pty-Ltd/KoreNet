@@ -13149,6 +13149,8 @@ genesisblock07:
   serviceAccount:
     name: default
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
