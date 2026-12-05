@@ -561,7 +561,7 @@ builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreN
 builder.Services.AddSingleton<KoreNet.API.Services.SanctionsWatchlistFeed>();
 builder.Services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
     sp => sp.GetRequiredService<KoreNet.API.Services.SanctionsWatchlistFeed>());
-builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(180));
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
