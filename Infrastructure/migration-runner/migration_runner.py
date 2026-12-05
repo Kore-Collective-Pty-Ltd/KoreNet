@@ -1229,6 +1229,19 @@ def _has_object_exists_error(output: str) -> bool:
     )
 
 
+def _is_transient_ef_failure(output: str) -> bool:
+    """True for retryable network/token-acquisition failures, not schema errors."""
+    lowered = (output or "").lower()
+    return (
+        "a task was canceled" in lowered
+        or "clientsecretcredential" in lowered
+        and "timeout" in lowered
+        or "temporarily unavailable" in lowered
+        or "transport-level error" in lowered
+        or "connection timeout expired" in lowered
+    )
+
+
 def _detect_sql_dialect(conn_str: str) -> Optional[str]:
     """Classify a connection string as sqlserver for reconciliation."""
     lowered = (conn_str or "").lower()
@@ -1862,6 +1875,34 @@ def execute_ef_migrations(
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
+
+            # Cold containers occasionally lose the first Azure AD token
+            # acquisition while dependency compilation is still draining CPU or
+            # network setup is settling. Those failures are transient; retry the
+            # same EF update before treating the context as failed. This is distinct
+            # from schema-drift reconciliation below and never masks a persistent error.
+            for transient_attempt in (1, 2):
+                if proc.returncode == 0 or not _is_transient_ef_failure(output):
+                    break
+                time.sleep(5 * transient_attempt)
+                retry = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=1200, env=env
+                )
+                retry_output = ((retry.stdout or "") + (retry.stderr or "")).strip()
+                proj_result["output"] += (
+                    f"\n--- transient retry {transient_attempt} ---\n"
+                    + retry_output[-2000:]
+                )
+                proc = retry
+                output = retry_output
+                proj_result["Success"] = retry.returncode == 0
+                if retry.returncode == 0:
+                    logger.info(
+                        "[EF] %s update succeeded after transient retry %d",
+                        context,
+                        transient_attempt,
+                    )
+                    break
 
             # History drift (SQL 2714): the schema is ahead of
             # __EFMigrationsHistory, so EF replayed initial CREATE TABLE
