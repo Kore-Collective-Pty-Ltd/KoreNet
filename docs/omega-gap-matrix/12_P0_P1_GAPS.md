@@ -2,7 +2,7 @@
 
 Every gap that blocks PRODUCTION or below, in full
 
-**Generated:** 2026-12-04T23:27:47Z  
+**Generated:** 2026-12-05T09:29:20Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -752,6 +752,8 @@ A P0 is an uncontrolled financial execution path, a broken authorization boundar
 
 - Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)
 - Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05
+- 2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — verified identical routing config before/after) and surgically removed 8 shadowed rules from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, korenet-akskoreneet-accounts-orchestrator). Final state: 0 contested claims; 2 remaining collisions are SAME_BACKEND duplicates. Backups: docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.
+- 2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.
 
 **Impact.** Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.
 

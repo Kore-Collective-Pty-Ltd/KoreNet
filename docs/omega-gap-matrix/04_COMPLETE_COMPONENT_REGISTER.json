@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T23:27:47Z",
+  "generated": "2026-12-05T09:29:20Z",
   "scanScope": "first-party component directories (repo root + services/Tools/apps/portals/src/modules/charts/clients/cmd)",
   "componentCount": 872,
   "statusVocabulary": {
@@ -1312,11 +1312,11 @@
       "primaryFamilyName": "KORENET",
       "language": "sql",
       "languages": {
-        "sql": 46,
+        "sql": 47,
         "python": 3
       },
       "buildManifests": {},
-      "sourceFiles": 49,
+      "sourceFiles": 50,
       "testFiles": 1,
       "hasTests": true,
       "hasDockerfile": false,
@@ -3774,14 +3774,14 @@
       "primaryFamilyName": "KORENET",
       "language": "csharp",
       "languages": {
-        "csharp": 1405,
+        "csharp": 1407,
         "protobuf": 1,
         "javascript": 2
       },
       "buildManifests": {
         "csproj": 1
       },
-      "sourceFiles": 1408,
+      "sourceFiles": 1410,
       "testFiles": 39,
       "hasTests": true,
       "hasDockerfile": true,
@@ -6425,13 +6425,13 @@
       "primaryFamilyName": "KORENET",
       "language": "sql",
       "languages": {
-        "sql": 28,
+        "sql": 29,
         "python": 1
       },
       "buildManifests": {
         "requirements.txt": 1
       },
-      "sourceFiles": 29,
+      "sourceFiles": 30,
       "testFiles": 1,
       "hasTests": true,
       "hasDockerfile": true,
@@ -6486,14 +6486,14 @@
       "primaryFamilyName": "KORENET",
       "language": "csharp",
       "languages": {
-        "csharp": 483,
+        "csharp": 486,
         "sql": 1
       },
       "buildManifests": {
-        "csproj": 66
+        "csproj": 67
       },
-      "sourceFiles": 484,
-      "testFiles": 31,
+      "sourceFiles": 487,
+      "testFiles": 34,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": true,
@@ -7531,14 +7531,14 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 1201,
+        "python": 1213,
         "javascript": 5,
         "sql": 10
       },
       "buildManifests": {
         "requirements.txt": 1
       },
-      "sourceFiles": 1216,
+      "sourceFiles": 1228,
       "testFiles": 9,
       "hasTests": true,
       "hasDockerfile": true,
@@ -7594,19 +7594,19 @@
       "language": "python",
       "languages": {
         "csharp": 123,
-        "python": 2120,
+        "python": 2123,
         "javascript": 10,
         "typescript": 27,
         "sql": 94,
         "protobuf": 1
       },
       "buildManifests": {
-        "requirements.txt": 161,
+        "requirements.txt": 162,
         "package.json": 5,
         "csproj": 9
       },
-      "sourceFiles": 2375,
-      "testFiles": 473,
+      "sourceFiles": 2378,
+      "testFiles": 474,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": true,
@@ -7809,7 +7809,7 @@
       "languages": {
         "javascript": 8,
         "typescript": 15,
-        "csharp": 1125,
+        "csharp": 1128,
         "solidity": 2,
         "protobuf": 1,
         "sql": 4,
@@ -7817,12 +7817,12 @@
         "java": 1
       },
       "buildManifests": {
-        "csproj": 128,
+        "csproj": 129,
         "package.json": 2,
         "requirements.txt": 2
       },
-      "sourceFiles": 1161,
-      "testFiles": 72,
+      "sourceFiles": 1164,
+      "testFiles": 75,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": false,
@@ -8211,14 +8211,14 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 840,
+        "python": 842,
         "csharp": 27
       },
       "buildManifests": {
         "csproj": 7
       },
-      "sourceFiles": 867,
-      "testFiles": 850,
+      "sourceFiles": 869,
+      "testFiles": 852,
       "hasTests": true,
       "hasDockerfile": false,
       "hasHelmChart": true,
@@ -15799,13 +15799,13 @@
       "primaryFamilyName": "BANK INTEGRATION",
       "language": "python",
       "languages": {
-        "python": 11
+        "python": 12
       },
       "buildManifests": {
         "requirements.txt": 1
       },
-      "sourceFiles": 11,
-      "testFiles": 3,
+      "sourceFiles": 12,
+      "testFiles": 4,
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": false,
@@ -17983,11 +17983,11 @@
       "primaryFamilyName": "SETTLEMENT",
       "language": "python",
       "languages": {
-        "python": 16
+        "python": 17
       },
       "buildManifests": {},
-      "sourceFiles": 16,
-      "testFiles": 4,
+      "sourceFiles": 17,
+      "testFiles": 5,
       "hasTests": true,
       "hasDockerfile": false,
       "hasHelmChart": false,
@@ -23984,8 +23984,8 @@
       "primaryFamilyName": "DEVELOPER PLATFORM",
       "language": "typescript",
       "languages": {
-        "python": 31,
-        "typescript": 466,
+        "python": 30,
+        "typescript": 463,
         "javascript": 3,
         "sql": 5,
         "csharp": 2
@@ -23994,7 +23994,7 @@
         "package.json": 1,
         "csproj": 2
       },
-      "sourceFiles": 507,
+      "sourceFiles": 503,
       "testFiles": 246,
       "hasTests": true,
       "hasDockerfile": true,
@@ -24047,9 +24047,9 @@
       "primaryFamilyName": "DEVELOPER PLATFORM",
       "language": "typescript",
       "languages": {
-        "python": 123,
+        "python": 122,
         "sql": 19,
-        "typescript": 893,
+        "typescript": 890,
         "javascript": 17,
         "csharp": 10
       },
@@ -24059,7 +24059,7 @@
         "csproj": 10,
         "pyproject.toml": 2
       },
-      "sourceFiles": 1062,
+      "sourceFiles": 1058,
       "testFiles": 330,
       "hasTests": true,
       "hasDockerfile": true,
@@ -26130,13 +26130,15 @@
       "primaryFamilyName": "ADMINISTRATION",
       "language": "python",
       "languages": {
-        "python": 5
+        "python": 7
       },
-      "buildManifests": {},
-      "sourceFiles": 5,
+      "buildManifests": {
+        "requirements.txt": 1
+      },
+      "sourceFiles": 7,
       "testFiles": 1,
       "hasTests": true,
-      "hasDockerfile": false,
+      "hasDockerfile": true,
       "hasHelmChart": false,
       "hasK8sManifest": true,
       "referencedInCi": false,
