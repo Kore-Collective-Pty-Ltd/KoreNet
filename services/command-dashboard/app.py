@@ -58,7 +58,6 @@ register_ai_chat_popout(app, brand="Command", service="command-dashboard")
 
 # --- Fleet Interaction + Operations feature layers ---
 from fleet_interaction import register_fleet_interaction  # noqa: E402
-
 from operations import register_operations  # noqa: E402
 
 register_fleet_interaction(app)
