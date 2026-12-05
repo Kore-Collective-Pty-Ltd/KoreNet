@@ -13159,6 +13159,11 @@ genesisblock07:
       secretKeyRef:
         name: korenet-secrets
         key: VECTOR_ZULU_JWT_SECRET
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: VECTOR_ZULU_LICK_KEY
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
