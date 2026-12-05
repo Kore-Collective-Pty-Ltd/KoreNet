@@ -68,12 +68,19 @@ REDIS_PORT: "6380"
 REDIS_SSL: "true"
 ```
 
-### Secrets (`korenet-secrets`)
+### Secrets (`migration-runner-sql`)
 ```yaml
-DATABASE_CONNECTION_STRING: "Server=tcp:<host>,1433;Database=korenet;User Id=...;Password=...;Encrypt=True"
-RABBITMQ_PASSWORD: "..." (optional)
-TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional)
+database-connection-string: "Server=tcp:<host>,1433;Database=KoreNetProd;Authentication=Active Directory Service Principal;User Id=<sp-client-id>;Password=<sp-secret>;Encrypt=True"
+TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional, still read from korenet-secrets)
 ```
+
+The migration runner uses a dedicated, runner-scoped `migration-runner-sql`
+secret rather than the shared `korenet-secrets` database key. The shared key is
+being converged toward workload identity for applications, while the cron runner
+has no workload-identity binding. Hydrate the dedicated secret out-of-band from
+approved service-principal material; never commit its value. This keeps the
+runner fail-closed and avoids changing database authentication for unrelated
+workloads.
 
 ## Image build context contract
 
