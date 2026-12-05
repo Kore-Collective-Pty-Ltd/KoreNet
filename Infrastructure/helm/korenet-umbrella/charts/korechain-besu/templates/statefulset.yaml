@@ -144,6 +144,11 @@ spec:
               readOnly: true
             - name: keys-normalized
               mountPath: /keys-normalized
+            {{- if (.Values.p2p | default dict).staticNodes }}
+            - name: static-peers
+              mountPath: /etc/besu-peers
+              readOnly: true
+            {{- end }}
               readOnly: true
           {{- with .Values.resources }}
           resources:
@@ -171,6 +176,11 @@ spec:
           emptyDir:
             medium: Memory
             sizeLimit: 1Mi
+        {{- if (.Values.p2p | default dict).staticNodes }}
+        - name: static-peers
+          configMap:
+            name: {{ include "korechain-besu.fullname" . }}-static-nodes
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
