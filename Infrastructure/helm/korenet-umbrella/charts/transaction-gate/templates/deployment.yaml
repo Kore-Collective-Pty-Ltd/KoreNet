@@ -79,8 +79,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-postgres-conn
-                  key: ConnectionStrings__FabricDb
+                  name: korenet-secrets
+                  key: ConnectionStrings__DefaultConnection
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
@@ -90,7 +90,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: database-connection-string
+                  key: DB_CONNECTION_STRING
             - name: KORE_DB_PROVIDER
               value: sqlserver
             - name: FABRIC_DB_PROVIDER
