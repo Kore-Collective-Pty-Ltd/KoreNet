@@ -92,23 +92,40 @@ def _omegafinal_dsn() -> Optional[str]:
 
 
 def _connect(dsn: str, timeout: int):
-    """Open the mirror connection through the shared token-aware helper.
+    """Open the mirror connection.
 
-    The estate consolidated onto korenet-sql-san-prod/KoreNetProd, where the
-    pod workload identity is provisioned — the same posture as every other
-    fabric read in this service. pyodbc_connect() handles ADO-style parsing,
-    strips embedded credentials when a federated token file is projected,
-    and attaches the Entra access token via SQL_COPT_SS_ACCESS_TOKEN.
-    Hand-rolled conn-string auth was dropped 2026-12-03: ODBC Driver 18
-    rejects the ADO.NET spaced Authentication tokens, and MSI/IMDS does not
-    resolve inside workload-identity pods, so the token path is the only
-    honest one.
+    pyodbc_connect() deliberately strips User Id/Password/Authentication
+    whenever AZURE_FEDERATED_TOKEN_FILE is present — correct for the fabric
+    DB (the pod's workload identity is provisioned there) but wrong for
+    KoreNetLedgerDb, where the service principal is the granted principal
+    and the pod identity has no login. The mirror read therefore connects
+    with the SP credential explicitly, in ODBC DSN form.
     """
-    from korenet_infrastructure.persistence.sync_ledger_schema import (
-        pyodbc_connect,
-    )
+    # Token-path repair (read_failed remediation 2026-12-05): when the DSN
+    # carries no embedded SP credential, the only auth this driver build
+    # supports in-pod is the workload-identity token attached via
+    # attrs_before — "Active Directory Default" (either spelling) is
+    # rejected outright by the driver. Delegate to pyodbc_connect(), which
+    # strips the Authentication keyword and attaches the federated token.
+    # Verified: the pod identity reads omegafinal.vault_pair on KoreNetProd.
+    if not re.search(r"(?i)\b(user id|uid|password|pwd)\s*=", dsn):
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
 
-    conn = pyodbc_connect(dsn, timeout=max(1, timeout))
+        conn = pyodbc_connect(dsn, timeout=max(1, timeout))
+    else:
+        connstr = dsn
+        if "Driver=" not in connstr:
+            connstr = "Driver={ODBC Driver 18 for SQL Server};" + connstr
+        connstr = re.sub(r"(?i)\bUser Id\s*=", "UID=", connstr)
+        connstr = re.sub(r"(?i)\bPassword\s*=", "PWD=", connstr)
+        connstr = re.sub(
+            r"(?i)Authentication\s*=\s*Active Directory Service Principal",
+            "Authentication=ActiveDirectoryServicePrincipal",
+            connstr,
+        )
+        conn = pyodbc.connect(connstr, timeout=max(1, timeout), autocommit=False)
     try:
         conn.timeout = max(1, int(os.getenv("KORENET_SQL_QUERY_TIMEOUT", "60")))
     except (TypeError, ValueError):
