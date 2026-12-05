@@ -117,6 +117,7 @@ jobs:
             /KoreNet.Sentinel.Contracts/
             /RailSync.Contracts/
             /Directory.Build.props
+            /Directory.Build.targets
             /Directory.Packages.props
             /NuGet.config
             /global.json
@@ -153,7 +154,7 @@ jobs:
         run: |
           mkdir -p .docker-ctx
           cp -r JPM.Module Common.Fabric Fabric.Data KoreNet.Common KoreNet.Sentinel.Contracts RailSync.Contracts .docker-ctx/
-          for f in Directory.Build.props Directory.Packages.props NuGet.config global.json; do
+          for f in Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.config global.json; do
             [ -f "$f" ] && cp "$f" .docker-ctx/ || true
           done
 
