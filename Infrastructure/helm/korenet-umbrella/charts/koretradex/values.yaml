@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/koretradex
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "zero-ee5a14451874-dotnet-4d98a7c1-sealedfile1"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
