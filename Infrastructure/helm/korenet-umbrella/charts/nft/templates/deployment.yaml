@@ -4,6 +4,7 @@ metadata:
   name: {{ include "nft.fullname" . }}
   labels: {{ include "nft.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "nft.selectorLabels" . | nindent 6 }}

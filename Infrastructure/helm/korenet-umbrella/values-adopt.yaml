@@ -13066,7 +13066,7 @@ itt-dashboard:
   fullnameOverride: itt-dashboard
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   service:
     port: 80
@@ -14997,7 +14997,7 @@ korecrm:
     value: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261201-282d5a977e"
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -23354,7 +23354,7 @@ vale:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261201-282d5a977e"
   replicaCount: 1
   resources:
     limits:
