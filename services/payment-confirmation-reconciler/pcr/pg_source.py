@@ -187,13 +187,20 @@ def _connect_pyodbc(conn_string: str, timeout_ms: int):
     effective_conn_string = (
         _without_driver_auth(conn_string) if entra_token else conn_string
     )
+    attrs_before = None
+    if entra_token:
+        try:
+            attrs_before = {
+                _SQL_COPT_SS_ACCESS_TOKEN: _token_provider().token_struct()
+            }
+        except Exception as exc:
+            logger.warning(
+                "Entra SQL token acquisition failed; trying driver-native authentication: %s",
+                type(exc).__name__,
+            )
+            effective_conn_string = conn_string
     for attempt in range(attempts):
         try:
-            attrs_before = (
-                {_SQL_COPT_SS_ACCESS_TOKEN: _token_provider().token_struct()}
-                if entra_token
-                else None
-            )
             connect_kwargs = {"autocommit": False, "timeout": timeout_s}
             if attrs_before is not None:
                 connect_kwargs["attrs_before"] = attrs_before
