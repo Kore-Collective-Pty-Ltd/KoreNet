@@ -49,6 +49,7 @@ import logging
 import os
 import re
 import socket
+import struct
 import tempfile
 import threading
 import time
@@ -122,6 +123,97 @@ def _normalize_ado_to_odbc(dsn: str) -> str:
     if not re.search(r"(?i)(?:^|;)\s*Driver\s*=", out):
         out = "Driver={ODBC Driver 18 for SQL Server};" + out.lstrip(";")
     return out
+
+
+_SQL_TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+_SQL_TOKEN_PROVIDER = None
+
+
+class _SqlTokenProvider:
+    def __init__(self) -> None:
+        self._credential = None
+        self._token_struct = b""
+        self._expires_on = 0.0
+        self._lock = threading.Lock()
+
+    def token_struct(self) -> bytes:
+        now = time.time()
+        with self._lock:
+            if self._token_struct and now < self._expires_on - 300:
+                return self._token_struct
+            if self._credential is None:
+                from azure.identity import DefaultAzureCredential
+
+                kwargs = (
+                    {"exclude_environment_credential": True}
+                    if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+                    else {}
+                )
+                self._credential = DefaultAzureCredential(**kwargs)
+            token = self._credential.get_token(_SQL_TOKEN_SCOPE)
+            raw = token.token.encode("utf-16-le")
+            self._token_struct = struct.pack(f"<I{len(raw)}s", len(raw), raw)
+            self._expires_on = float(token.expires_on)
+            return self._token_struct
+
+
+def _sql_token_provider() -> _SqlTokenProvider:
+    global _SQL_TOKEN_PROVIDER
+    if _SQL_TOKEN_PROVIDER is None:
+        _SQL_TOKEN_PROVIDER = _SqlTokenProvider()
+    return _SQL_TOKEN_PROVIDER
+
+
+def _connection_parts(conn_string: str) -> Dict[str, str]:
+    parts: Dict[str, str] = {}
+    for item in conn_string.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        parts[key.strip().lower()] = value.strip()
+    return parts
+
+
+def _uses_entra_token(conn_string: str) -> bool:
+    parts = _connection_parts(conn_string)
+    auth = re.sub(r"[\s_-]+", "", parts.get("authentication", "").lower())
+    trusted = parts.get("trusted_connection", "").strip().lower()
+    if auth in {"activedirectorypassword", "sqlpassword"} or trusted in {"yes", "true", "1"}:
+        return False
+    return bool(auth) or not parts.get("uid")
+
+
+def _without_driver_auth(conn_string: str) -> str:
+    excluded = {"authentication", "uid", "user id", "pwd", "password"}
+    return ";".join(
+        item
+        for item in conn_string.split(";")
+        if item.strip()
+        and item.split("=", 1)[0].strip().lower() not in excluded
+    )
+
+
+def _pyodbc_connect(conn_string: str, *, timeout: int, autocommit: bool):
+    import pyodbc
+
+    effective = conn_string
+    attrs_before = None
+    if _uses_entra_token(conn_string):
+        try:
+            attrs_before = {
+                _SQL_COPT_SS_ACCESS_TOKEN: _sql_token_provider().token_struct()
+            }
+            effective = _without_driver_auth(conn_string)
+        except Exception as exc:
+            log.warning(
+                "Entra SQL token acquisition failed; trying driver-native authentication: %s",
+                type(exc).__name__,
+            )
+    kwargs = {"timeout": timeout, "autocommit": autocommit}
+    if attrs_before is not None:
+        kwargs["attrs_before"] = attrs_before
+    return pyodbc.connect(effective, **kwargs)
 
 
 def sql_dsn_from_env(env_var: str = "KORENET_SQL_CONNECTION_STRING") -> str:
@@ -369,12 +461,19 @@ class SqlLeaseStore(LeaseStore):
         if not self._dsn:
             raise LeaseStoreUnavailable("SQL lease store requires a DSN")
         self._table = table
-        self._ensure_table()
+        self._table_ready = False
+        self._table_lock = threading.Lock()
 
     def _connect(self):
-        import pyodbc
+        return _pyodbc_connect(self._dsn, timeout=10, autocommit=True)
 
-        return pyodbc.connect(self._dsn, timeout=10, autocommit=True)
+    def _ensure_table_once(self) -> None:
+        if self._table_ready:
+            return
+        with self._table_lock:
+            if not self._table_ready:
+                self._ensure_table()
+                self._table_ready = True
 
     def _ensure_table(self) -> None:
         ddl = f"""
@@ -414,6 +513,7 @@ class SqlLeaseStore(LeaseStore):
     def try_acquire(
         self, name: str, holder: str, ttl_s: float
     ) -> Optional[LeaseRecord]:
+        self._ensure_table_once()
         with closing(self._connect()) as connection:
             # Take over an absent/expired lease, or refresh our own — atomically.
             cursor = connection.execute(
@@ -452,6 +552,7 @@ class SqlLeaseStore(LeaseStore):
             )
 
     def renew(self, record: LeaseRecord, ttl_s: float) -> Optional[LeaseRecord]:
+        self._ensure_table_once()
         with closing(self._connect()) as connection:
             cursor = connection.execute(
                 f"UPDATE {self._table} SET expires_at="
@@ -470,6 +571,7 @@ class SqlLeaseStore(LeaseStore):
             )
 
     def release(self, record: LeaseRecord) -> None:
+        self._ensure_table_once()
         with closing(self._connect()) as connection:
             connection.execute(
                 f"DELETE FROM {self._table} WHERE name=? AND holder=? AND epoch=?",
@@ -477,6 +579,7 @@ class SqlLeaseStore(LeaseStore):
             )
 
     def current(self, name: str) -> Optional[LeaseRecord]:
+        self._ensure_table_once()
         with closing(self._connect()) as connection:
             row = connection.execute(
                 f"SELECT name, holder, epoch, acquired_at, expires_at "
@@ -859,9 +962,7 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
-        import pyodbc
-
-        return pyodbc.connect(self._dsn, timeout=10, autocommit=True)
+        return _pyodbc_connect(self._dsn, timeout=10, autocommit=True)
 
     def _ensure_table(self) -> None:
         ddl = f"""
