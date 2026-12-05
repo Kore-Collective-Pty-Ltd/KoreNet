@@ -108,6 +108,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: ksscp-functions-data
 spec:
+  storageClassName: default
   accessModes: [ "ReadWriteOnce" ]
   resources:
     requests:
