@@ -13121,6 +13121,11 @@ topology:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 transaction-gate:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -13133,7 +13138,16 @@ transaction-gate:
       secretKeyRef:
         name: korenet-secrets
         key: sql-connection-string
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 genesisblock07:
+  workloadIdentity:
+    enabled: true
+  serviceAccount:
+    name: default
   env:
   - name: ConnectionStrings__GenesisDb
     valueFrom:
@@ -13145,3 +13159,8 @@ genesisblock07:
       secretKeyRef:
         name: korenet-secrets
         key: VECTOR_ZULU_JWT_SECRET
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
