@@ -31,7 +31,6 @@ image:
   # predated the startup guard rework and crash-looped on a required env var
   # that current source no longer asks for.
   tag: "sql-latest"
-  digest: "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
