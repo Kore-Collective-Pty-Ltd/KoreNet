@@ -4,6 +4,7 @@ metadata:
   name: {{ include "reconciliation-cron.fullname" . }}
   labels: {{ include "reconciliation-cron.labels" . | nindent 4 }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
