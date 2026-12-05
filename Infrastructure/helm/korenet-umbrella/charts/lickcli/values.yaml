@@ -1,5 +1,5 @@
 image:
-  repository: korenetsacr.azurecr.io/lickcli
+  repository: korenetsacr.azurecr.io/korenet-lick
   # 20260429-live1 not published to ACR for this repo; pin known-good tag.
   # (SOV-FIX-IMGTAG-20260624)
   tag: "20260429-live1"
