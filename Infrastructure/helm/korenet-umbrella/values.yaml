@@ -2992,7 +2992,7 @@ migrationRunnerCron:
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261205-961cb03f43-sqlserver"
+    tag: "20261205-dbbc76bc67-sqlserver"
 
 workflow-job:
   enabled: true
