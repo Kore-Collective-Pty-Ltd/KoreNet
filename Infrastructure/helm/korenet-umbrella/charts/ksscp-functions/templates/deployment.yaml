@@ -111,6 +111,7 @@ metadata:
 spec:
   storageClassName: default
   accessModes: [ "ReadWriteOnce" ]
+  storageClassName: {{ .Values.storage.storageClassName | default "default" }}
   resources:
     requests:
       storage: {{ .Values.storage.size }}
