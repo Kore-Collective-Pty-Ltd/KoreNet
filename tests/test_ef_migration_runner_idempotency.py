@@ -512,6 +512,18 @@ def test_common_fabric_genesis_bootstrapper_owned_schema_is_exempt():
     assert "Common.Fabric" in runner.EF_PROJECTS_EXEMPT
 
 
+def test_fabric_drift_contexts_are_explicitly_exempt():
+    # Fabric drift is real production schema/history divergence, not a warning
+    # to suppress. PaymentFinality is a legacy shim over the same fabric/finality
+    # store, so neither may be bulk-migrated outside the dedicated remediation
+    # program documented in docs/architecture/fabric-dbcontext-drift-remediation.md.
+    active_projects = {project["rel_path"] for project in runner.EF_PROJECTS}
+    assert "Fabric.Data/Fabric.Data.csproj" not in active_projects
+    assert "PaymentFinality.Module/PaymentFinality.Module.csproj" not in active_projects
+    assert "Fabric.Data" in runner.EF_PROJECTS_EXEMPT
+    assert "PaymentFinality.Module" in runner.EF_PROJECTS_EXEMPT
+
+
 def test_auto_model_sync_scaffolding_is_opt_in():
     # Model-drift scaffolding can generate large destructive migrations. It must
     # require an explicit MIGRATION_AUTO_ADD=true rather than firing by default.
