@@ -116,8 +116,10 @@ spec:
           ports:
             - name: rpc-http
               containerPort: {{ .Values.rpc.http.port }}
+              protocol: TCP
             - name: rpc-ws
               containerPort: {{ .Values.rpc.ws.port }}
+              protocol: TCP
             - name: p2p-tcp
               containerPort: {{ .Values.p2p.port }}
               protocol: TCP
@@ -126,6 +128,7 @@ spec:
               protocol: UDP
             - name: metrics
               containerPort: {{ .Values.rpc.metrics.port }}
+              protocol: TCP
           {{- with .Values.env }}
           env:
             {{- toYaml . | nindent 12 }}
