@@ -520,7 +520,7 @@ class SqlLeaseStore(LeaseStore):
                 f"UPDATE {self._table} SET holder=?, epoch=epoch+1, "
                 "acquired_at=SYSUTCDATETIME(), "
                 "expires_at=DATEADD(second, ?, SYSUTCDATETIME()) "
-                "OUTPUT inserted.epoch, inserted.acquired_at, inserted.expires_at "
+                "OUTPUT inserted.epoch, CONVERT(datetime2, inserted.acquired_at), CONVERT(datetime2, inserted.expires_at) "
                 "WHERE name=? AND (expires_at <= SYSUTCDATETIME() OR holder=?)",
                 (holder, int(ttl_s), name, holder),
             )
@@ -582,7 +582,7 @@ class SqlLeaseStore(LeaseStore):
         self._ensure_table_once()
         with closing(self._connect()) as connection:
             row = connection.execute(
-                f"SELECT name, holder, epoch, acquired_at, expires_at "
+                f"SELECT name, holder, epoch, CONVERT(datetime2, acquired_at), CONVERT(datetime2, expires_at) "
                 f"FROM {self._table} WHERE name=?",
                 (name,),
             ).fetchone()
@@ -1010,7 +1010,7 @@ class SqlSubmissionJournal(SubmissionJournal):
 
     _COLS = (
         "journal_key, payload_hash, status, submission_ref, result, error, "
-        "holder, epoch, attempts, created_at, updated_at"
+        "holder, epoch, attempts, CONVERT(datetime2, created_at), CONVERT(datetime2, updated_at)"
     )
 
     def begin(
