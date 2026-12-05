@@ -20,6 +20,7 @@ data:
   PCR_ESCALATE_AFTER_MINUTES: "30"
   PCR_MAX_BATCH: "500"
   PCR_WEBHOOK_AUTH_ENFORCE: "true"
+  PCR_CONSUMER_ENABLED: "true"
   PCR_REQUEST_TOPIC: "korenet-confirmation-requests"
   PCR_REQUEST_SUBSCRIPTION: "pcr-confirmation-consumer"
   PCR_RESPONSE_TOPIC: "korenet-confirmation-responses"
