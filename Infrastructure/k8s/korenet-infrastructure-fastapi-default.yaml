@@ -132,7 +132,7 @@ spec:
           readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet-infrastructure-fastapi@sha256:67a11e24b3da72119223966da8b89e0af3d819470bdbae1c414bf5f6b9923da8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:baf310a478975699c6fba96d85790043bb33736808bd12f5ac8bd4a542168ba8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -722,12 +722,6 @@ spec:
           name: fleet-manifests-work
         - mountPath: /app/infra/agent-registry
           name: korenet-agent-registry
-        # BRIDGE (2026-12-05 read_failed remediation): fixed omegafinal read
-        # router mounted over the image copy. REMOVE after an image rebuild
-        # ships commit d8fcee7e6b - the mount shadows future image versions.
-        - mountPath: /app/korenet_infrastructure/api/omegafinal_read_router.py
-          name: omegafinal-router-fix
-          subPath: omegafinal_read_router.py
         resources:
           limits:
             cpu: '1'
@@ -775,10 +769,6 @@ spec:
           runAsNonRoot: true
           runAsUser: 1001
       volumes:
-      - configMap:
-          defaultMode: 420
-          name: omegafinal-read-router-fix
-        name: omegafinal-router-fix
       - emptyDir: {}
         name: fleet-manifests-work
       - configMap:
