@@ -14340,6 +14340,8 @@ kore-jpm-simulator-multiverse:
   # pinned to the live string to avoid a cosmetic OutOfSync restart).
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:

@@ -599,27 +599,10 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
-            - name: AZURE_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-tenant-id
             {{- if (.Values.workloadIdentity | default dict).enabled }}
-            - name: AZURE_CLIENT_ID
-              value: {{ .Values.workloadIdentity.clientId | quote }}
             - name: StandardBankCredentials__ManagedIdentityClientId
               value: {{ .Values.workloadIdentity.clientId | quote }}
             {{- else }}
-            - name: AZURE_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: azure-client-id
-            - name: AZURE_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
             {{- end }}
             - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
               valueFrom:
