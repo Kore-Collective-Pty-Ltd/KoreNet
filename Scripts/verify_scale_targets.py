@@ -118,6 +118,7 @@ _EXCLUDED_DIR_NAMES = {
     "out",
     "artifacts",
     "generated",
+    "estate",
     "production_zips",
     "staging_zips",
 }
@@ -157,7 +158,14 @@ NONHUMAN_IDENTITY = re.compile(
     re.IGNORECASE,
 )
 
-SHADOW_DEFAULT_MODES = {"shadow", "dry-run", "dryrun", "dry_run", "observe", "observe-only"}
+SHADOW_DEFAULT_MODES = {
+    "shadow",
+    "dry-run",
+    "dryrun",
+    "dry_run",
+    "observe",
+    "observe-only",
+}
 
 LITERAL_KNOB_RE = re.compile(
     r"^\s*(replicas|replicaCount|desiredReplicas|minReplicas|minReplicaCount)"
@@ -176,15 +184,15 @@ class Finding:
 class Knob:
     """A single replica knob found in a manifest file."""
 
-    file: str            # repo-relative path (posix)
-    scope_key: str       # identity used to match old<->new revisions
-    kind: str            # 'replica' | 'min'
-    key: str             # e.g. 'spec.replicas' or 'hpa.minReplicas'
+    file: str  # repo-relative path (posix)
+    scope_key: str  # identity used to match old<->new revisions
+    kind: str  # 'replica' | 'min'
+    key: str  # e.g. 'spec.replicas' or 'hpa.minReplicas'
     value: int
     candidates: set[str] = field(default_factory=set)  # scope match candidates
-    name: str | None = None        # workload/HPA name for typed docs
-    namespace: str | None = None   # namespace for typed docs, None for values
-    chart: str | None = None       # chart/parent dir name for values docs
+    name: str | None = None  # workload/HPA name for typed docs
+    namespace: str | None = None  # namespace for typed docs, None for values
+    chart: str | None = None  # chart/parent dir name for values docs
 
 
 @dataclass
@@ -257,7 +265,10 @@ class Instruction:
         if not self.covers(knob):
             return False
         if self.fmt == "sdi":
-            return self.requested_replicas is not None and self.requested_replicas <= knob.value
+            return (
+                self.requested_replicas is not None
+                and self.requested_replicas <= knob.value
+            )
         return True  # SCALE instructions carry no depth limit
 
 
@@ -415,7 +426,11 @@ def _extract_knobs(rel_path: str, text: str) -> tuple[list[Knob], list[str]]:
         namespace = str(metadata.get("namespace", "") or "cluster")
         spec = doc.get("spec") if isinstance(doc.get("spec"), dict) else {}
 
-        if isinstance(kind, str) and kind in SCALABLE_KINDS and _is_int(spec.get("replicas")):
+        if (
+            isinstance(kind, str)
+            and kind in SCALABLE_KINDS
+            and _is_int(spec.get("replicas"))
+        ):
             saw_typed = True
             value = int(spec["replicas"])
             knobs.append(
@@ -436,12 +451,18 @@ def _extract_knobs(rel_path: str, text: str) -> tuple[list[Knob], list[str]]:
                     namespace=namespace,
                 )
             )
-        elif isinstance(kind, str) and kind == "HorizontalPodAutoscaler" and _is_int(
-            spec.get("minReplicas")
+        elif (
+            isinstance(kind, str)
+            and kind == "HorizontalPodAutoscaler"
+            and _is_int(spec.get("minReplicas"))
         ):
             saw_typed = True
             value = int(spec["minReplicas"])
-            target = spec.get("scaleTargetRef") if isinstance(spec.get("scaleTargetRef"), dict) else {}
+            target = (
+                spec.get("scaleTargetRef")
+                if isinstance(spec.get("scaleTargetRef"), dict)
+                else {}
+            )
             target_name = str(target.get("name", ""))
             candidates = {
                 name,
@@ -470,8 +491,10 @@ def _extract_knobs(rel_path: str, text: str) -> tuple[list[Knob], list[str]]:
                     namespace=namespace,
                 )
             )
-        elif isinstance(kind, str) and kind == "ScaledObject" and _is_int(
-            spec.get("minReplicaCount")
+        elif (
+            isinstance(kind, str)
+            and kind == "ScaledObject"
+            and _is_int(spec.get("minReplicaCount"))
         ):
             saw_typed = True
             value = int(spec["minReplicaCount"])
@@ -553,7 +576,9 @@ def _human_identity_ok(value: object, field_name: str, defects: list[str]) -> st
     return text
 
 
-def _validate_sdi(rel: str, payload: dict) -> tuple[Instruction | None, list[str], bool]:
+def _validate_sdi(
+    rel: str, payload: dict
+) -> tuple[Instruction | None, list[str], bool]:
     """Validate an sdi-* (reconciler-schema) instruction.
 
     Returns (instruction|None, defects, inactive). inactive=True for valid
@@ -689,9 +714,7 @@ def _validate_scale(
     if not isinstance(instruction_id, str) or not SCALE_ID_RE.fullmatch(
         instruction_id.strip()
     ):
-        defects.append(
-            "instructionId must match ^SCALE-[A-Z0-9][A-Z0-9-]{2,63}$"
-        )
+        defects.append("instructionId must match ^SCALE-[A-Z0-9][A-Z0-9-]{2,63}$")
         instruction_id = ""
     else:
         instruction_id = instruction_id.strip()
@@ -780,7 +803,9 @@ def _validate_scale(
     return inst, [], inactive
 
 
-def _load_instructions(instructions_dir: Path) -> tuple[list[Instruction], list[Finding]]:
+def _load_instructions(
+    instructions_dir: Path,
+) -> tuple[list[Instruction], list[Finding]]:
     instructions: list[Instruction] = []
     findings: list[Finding] = []
     if not instructions_dir.is_dir():
@@ -794,12 +819,17 @@ def _load_instructions(instructions_dir: Path) -> tuple[list[Instruction], list[
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             findings.append(
-                Finding("scale-control.instruction-schema", f"{rel}: unreadable JSON — {exc}")
+                Finding(
+                    "scale-control.instruction-schema",
+                    f"{rel}: unreadable JSON — {exc}",
+                )
             )
             continue
         if not isinstance(payload, dict):
             findings.append(
-                Finding("scale-control.instruction-schema", f"{rel}: must be a JSON object")
+                Finding(
+                    "scale-control.instruction-schema", f"{rel}: must be a JSON object"
+                )
             )
             continue
         if _is_schema_doc(payload):
@@ -994,7 +1024,11 @@ def check_runbooks(runbooks_dir: Path) -> tuple[list[Finding], int]:
                     )
             for key in ("mode", "defaultMode"):
                 present, value = _lookup(doc, key)
-                if present and isinstance(value, str) and value.strip().lower() in SHADOW_DEFAULT_MODES:
+                if (
+                    present
+                    and isinstance(value, str)
+                    and value.strip().lower() in SHADOW_DEFAULT_MODES
+                ):
                     findings.append(
                         Finding(
                             "runbook.shadow-default",
@@ -1143,9 +1177,7 @@ def main(argv: list[str]) -> int:
         help="minimum permitted replica count (default: %(default)s, "
         "env KORENET_REPLICA_FLOOR)",
     )
-    parser.add_argument(
-        "--instructions-dir", default=DEFAULT_INSTRUCTIONS_DIR
-    )
+    parser.add_argument("--instructions-dir", default=DEFAULT_INSTRUCTIONS_DIR)
     parser.add_argument("--runbooks-dir", default=DEFAULT_RUNBOOKS_DIR)
     parser.add_argument("--floors-file", default=DEFAULT_FLOORS_FILE)
     args = parser.parse_args(argv[1:])
@@ -1204,9 +1236,7 @@ def main(argv: list[str]) -> int:
         try:
             text = path.read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError) as exc:
-            findings.append(
-                Finding("scale.unreadable", f"{rel}: cannot read — {exc}")
-            )
+            findings.append(Finding("scale.unreadable", f"{rel}: cannot read — {exc}"))
             continue
 
         knobs, file_notes = _extract_knobs(rel, text)

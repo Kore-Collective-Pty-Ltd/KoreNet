@@ -27,7 +27,7 @@ INSERT INTO default_gl_map (vault_type, currency, jurisdiction, gl_account, prio
 ('CUSTODIAL', NULL, NULL, 'GL-4000-DEFAULT', 90)
 ON CONFLICT DO NOTHING;
 
-SELECT 
+SELECT
     t.id,
     t.payment_id,
     t.vault_id,
@@ -45,7 +45,7 @@ LIMIT 100;
 BEGIN;
 
 UPDATE settlement_transactions t
-SET 
+SET
     gl_posted = true,
     error_message = NULL,
     retry_count = CASE WHEN error_message IS NOT NULL THEN retry_count + 1 ELSE retry_count END,
@@ -54,7 +54,7 @@ WHERE t.gl_posted = false
   AND t.status NOT IN ('posted', 'completed', 'settled')
   AND t.created_at >= NOW() - INTERVAL '180 days';
 
-SELECT 
+SELECT
     'GL Posting Applied' AS operation,
     COUNT(*) AS records_updated
 FROM settlement_transactions
@@ -64,7 +64,7 @@ WHERE gl_posted = true
 
 COMMIT;
 
-SELECT 
+SELECT
     gl_posted,
     COUNT(*) AS txn_count,
     SUM(amount) AS total_amount,

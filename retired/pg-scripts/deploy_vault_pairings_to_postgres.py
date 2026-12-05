@@ -60,7 +60,7 @@ def deploy_vault_pairings():
     cursor.execute(
         """
         SELECT EXISTS (
-            SELECT FROM information_schema.tables 
+            SELECT FROM information_schema.tables
             WHERE table_name = 'BankAccountPairings'
         );
     """

@@ -1,11 +1,11 @@
 
-SELECT 
+SELECT
     'EXECUTIVE SUMMARY' AS section,
     NOW() AS report_timestamp,
     '{{TS}}' AS backup_timestamp;
 
 WITH backup_stats AS (
-    SELECT 
+    SELECT
         COUNT(*) AS backup_total,
         COUNT(*) FILTER (WHERE status NOT IN ('posted', 'completed', 'settled')) AS backup_pending,
         COUNT(*) FILTER (WHERE error_message IS NOT NULL) AS backup_errors,
@@ -13,7 +13,7 @@ WITH backup_stats AS (
     FROM settlement_transactions_backup_{{TS}}
 ),
 current_stats AS (
-    SELECT 
+    SELECT
         COUNT(*) AS current_total,
         COUNT(*) FILTER (WHERE status NOT IN ('posted', 'completed', 'settled')) AS current_pending,
         COUNT(*) FILTER (WHERE error_message IS NOT NULL) AS current_errors,
@@ -21,15 +21,15 @@ current_stats AS (
     FROM settlement_transactions
     WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}})
 )
-SELECT 
+SELECT
     'Before/After Comparison' AS metric_group,
     b.backup_total AS before_total,
     c.current_total AS after_total,
     b.backup_pending AS before_pending,
     c.current_pending AS after_pending,
     b.backup_pending - c.current_pending AS resolved_count,
-    CASE 
-        WHEN b.backup_pending > 0 THEN 
+    CASE
+        WHEN b.backup_pending > 0 THEN
             ROUND((b.backup_pending - c.current_pending) * 100.0 / b.backup_pending, 2)
         ELSE 0
     END AS resolution_rate_pct,
@@ -39,7 +39,7 @@ SELECT
     c.current_amount AS after_amount
 FROM backup_stats b, current_stats c;
 
-SELECT 
+SELECT
     'Status Distribution' AS metric_group,
     COALESCE(b.status, c.status) AS status,
     COALESCE(b.before_count, 0) AS before_count,
@@ -59,19 +59,19 @@ FULL OUTER JOIN (
 ORDER BY COALESCE(c.after_count, 0) DESC;
 
 WITH backup_gl AS (
-    SELECT 
+    SELECT
         COUNT(*) FILTER (WHERE gl_posted = true) AS before_posted,
         COUNT(*) FILTER (WHERE gl_posted = false) AS before_not_posted
     FROM settlement_transactions_backup_{{TS}}
 ),
 current_gl AS (
-    SELECT 
+    SELECT
         COUNT(*) FILTER (WHERE gl_posted = true) AS after_posted,
         COUNT(*) FILTER (WHERE gl_posted = false) AS after_not_posted
     FROM settlement_transactions
     WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}})
 )
-SELECT 
+SELECT
     'GL Posting Improvements' AS metric_group,
     b.before_posted,
     c.after_posted,
@@ -81,14 +81,14 @@ SELECT
     b.before_not_posted - c.after_not_posted AS not_posted_reduction
 FROM backup_gl b, current_gl c;
 
-SELECT 
+SELECT
     'Error Resolution' AS metric_group,
     (SELECT COUNT(*) FROM settlement_transactions_backup_{{TS}} WHERE error_message IS NOT NULL) AS errors_before,
     (SELECT COUNT(*) FROM settlement_transactions WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}}) AND error_message IS NOT NULL) AS errors_after,
-    (SELECT COUNT(*) FROM settlement_transactions_backup_{{TS}} WHERE error_message IS NOT NULL) - 
+    (SELECT COUNT(*) FROM settlement_transactions_backup_{{TS}} WHERE error_message IS NOT NULL) -
     (SELECT COUNT(*) FROM settlement_transactions WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}}) AND error_message IS NOT NULL) AS errors_resolved;
 
-SELECT 
+SELECT
     'Top Resolved Transactions' AS section,
     t.id,
     t.payment_id,
@@ -108,7 +108,7 @@ WHERE b.status NOT IN ('posted', 'completed', 'settled')
 ORDER BY t.amount DESC
 LIMIT 20;
 
-SELECT 
+SELECT
     'Remaining Issues' AS section,
     t.id,
     t.payment_id,
@@ -126,7 +126,7 @@ WHERE t.id IN (SELECT id FROM settlement_transactions_backup_{{TS}})
 ORDER BY t.amount DESC
 LIMIT 50;
 
-SELECT 
+SELECT
     'Processing Time Analysis' AS metric_group,
     COUNT(*) AS processed_count,
     AVG(EXTRACT(EPOCH FROM (COALESCE(settled_at, posted_at) - created_at))) AS avg_processing_seconds,
@@ -137,7 +137,7 @@ WHERE id IN (SELECT id FROM settlement_transactions_backup_{{TS}})
   AND status IN ('posted', 'completed', 'settled')
   AND (settled_at IS NOT NULL OR posted_at IS NOT NULL);
 
-SELECT 
+SELECT
     'Currency Breakdown' AS section,
     t.currency,
     COUNT(*) AS total_txns,
@@ -150,7 +150,7 @@ WHERE t.id IN (SELECT id FROM settlement_transactions_backup_{{TS}})
 GROUP BY t.currency
 ORDER BY total_amount DESC;
 
-SELECT 
+SELECT
     'Vault Performance' AS section,
     t.vault_id,
     COUNT(*) AS total_txns,
@@ -164,7 +164,7 @@ GROUP BY t.vault_id
 ORDER BY total_txns DESC
 LIMIT 20;
 
-SELECT 
+SELECT
     'REPORT COMPLETE' AS status,
     NOW() AS generated_at,
     '{{TS}}' AS backup_reference;

@@ -7,7 +7,7 @@ Generate Deep Root Trace Analysis for R50,000 ZAR Payment to BW Maiden at FNB
 Comprehensive trace including:
 - Deep Ledger Traces (Levels 3-5)
 - Hummingbird Traces (Levels 1-6) - Maximum Detail
-- SniffSniff Traces (Levels 1-6) - Maximum Detail  
+- SniffSniff Traces (Levels 1-6) - Maximum Detail
 - Deep Downstream Trace - Verbose Detail
 - Network Layer Monitoring
 - Message Queue Traces

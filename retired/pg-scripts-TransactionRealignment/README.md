@@ -192,9 +192,9 @@ export TS=$(date +%Y%m%d%H%M)
 # Create backup
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
 CREATE TABLE IF NOT EXISTS settlement_transactions_backup_$TS (LIKE settlement_transactions INCLUDING ALL);
-INSERT INTO settlement_transactions_backup_$TS 
-SELECT * FROM settlement_transactions 
-WHERE (status NOT IN ('posted','completed','settled') OR gl_posted = false) 
+INSERT INTO settlement_transactions_backup_$TS
+SELECT * FROM settlement_transactions
+WHERE (status NOT IN ('posted','completed','settled') OR gl_posted = false)
   AND created_at >= NOW() - INTERVAL '180 days';
 "
 ```
@@ -211,7 +211,7 @@ psql -h $DB_HOST -U $DB_USER -d $DB_NAME -f /tmp/backup_${TS}.sql
 
 ```bash
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-SELECT 
+SELECT
     'settlement_transactions_backup_${TS}' AS backup_table,
     COUNT(*) AS backed_up_records,
     MIN(created_at) AS earliest_record,
@@ -454,15 +454,15 @@ After rollback, manually verify:
 ```bash
 # Check transaction counts
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-SELECT 
+SELECT
     (SELECT COUNT(*) FROM settlement_transactions_backup_${TS}) AS backup_count,
     (SELECT COUNT(*) FROM settlement_transactions WHERE id IN (SELECT id FROM settlement_transactions_backup_${TS})) AS current_count;
 "
 
 # Check critical transactions
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-SELECT id, payment_id, status, amount, currency 
-FROM settlement_transactions 
+SELECT id, payment_id, status, amount, currency
+FROM settlement_transactions
 WHERE id IN (SELECT id FROM settlement_transactions_backup_${TS} LIMIT 10);
 "
 ```
@@ -506,7 +506,7 @@ SELECT * FROM job_cursor WHERE job_name = 'realignment';
 
 # Reset cursor (CAREFUL - only if you're sure)
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-UPDATE job_cursor 
+UPDATE job_cursor
 SET last_processed_id = 0, last_processed_timestamp = NOW() - INTERVAL '7 days'
 WHERE job_name = 'realignment';
 "
@@ -529,7 +529,7 @@ psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
 SELECT \"Id\", \"VaultName\", \"VaultType\", \"Currency\", \"Jurisdiction\"
 FROM \"Vaults\"
 WHERE \"Id\" IN (
-    SELECT DISTINCT vault_id FROM settlement_transactions 
+    SELECT DISTINCT vault_id FROM settlement_transactions
     WHERE gl_account IS NULL AND status NOT IN ('posted','completed','settled')
 );
 "
@@ -550,15 +550,15 @@ kubectl get pods -n korenet | grep mapping
 ```bash
 # Check for locks
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-SELECT * FROM system_locks 
-WHERE lock_name LIKE 'reconciliation%' 
+SELECT * FROM system_locks
+WHERE lock_name LIKE 'reconciliation%'
   AND expires_at > NOW();
 "
 
 # Clear lock (only if no active reconciliation is running)
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-DELETE FROM system_locks 
-WHERE lock_name = 'reconciliation' 
+DELETE FROM system_locks
+WHERE lock_name = 'reconciliation'
   AND owner = 'your_host_identifier';
 "
 ```
@@ -572,9 +572,9 @@ WHERE lock_name = 'reconciliation'
 ```bash
 # Check inbound queue
 psql -h $DB_HOST -U $DB_USER -d $DB_NAME -c "
-SELECT * FROM inbound_queue 
-WHERE status = 'pending' 
-ORDER BY created_at DESC 
+SELECT * FROM inbound_queue
+WHERE status = 'pending'
+ORDER BY created_at DESC
 LIMIT 50;
 "
 

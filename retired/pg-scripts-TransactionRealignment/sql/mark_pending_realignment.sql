@@ -2,8 +2,8 @@
 BEGIN;
 
 UPDATE settlement_transactions
-SET 
-    status = CASE 
+SET
+    status = CASE
         WHEN status IN ('failed', 'error', 'pending') THEN 'pending'
         ELSE status
     END,
@@ -15,7 +15,7 @@ WHERE (
 )
   AND created_at >= NOW() - INTERVAL '180 days';
 
-SELECT 
+SELECT
     'Settlement Transactions Marked' AS operation,
     COUNT(*) AS records_marked,
     SUM(amount) AS total_amount,
@@ -24,7 +24,7 @@ FROM settlement_transactions
 WHERE status = 'pending'
   AND created_at >= NOW() - INTERVAL '180 days';
 
-SELECT 
+SELECT
     'Summary' AS report_type,
     (SELECT COUNT(*) FROM settlement_transactions WHERE status = 'pending' AND created_at >= NOW() - INTERVAL '180 days') AS pending_settlements,
     (SELECT SUM(amount) FROM settlement_transactions WHERE status = 'pending' AND created_at >= NOW() - INTERVAL '180 days') AS total_settlement_amount;

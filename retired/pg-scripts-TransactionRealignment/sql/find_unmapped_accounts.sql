@@ -1,5 +1,5 @@
 
-SELECT 
+SELECT
     t.id,
     t.payment_id AS external_id,
     t.vault_id AS account_id,
@@ -16,7 +16,7 @@ WHERE t.gl_posted = false
   AND t.created_at >= NOW() - INTERVAL '180 days'
 ORDER BY t.created_at DESC;
 
-SELECT 
+SELECT
     vault_id,
     currency,
     COUNT(*) AS unmapped_count,
@@ -30,7 +30,7 @@ WHERE gl_posted = false
 GROUP BY vault_id, currency, bank_name, bank_bic
 ORDER BY unmapped_count DESC;
 
-SELECT 
+SELECT
     vault_id,
     currency,
     COUNT(*) AS not_posted_count,

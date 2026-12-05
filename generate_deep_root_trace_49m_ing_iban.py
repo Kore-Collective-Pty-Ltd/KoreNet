@@ -9,7 +9,7 @@ From CoreLedger with UV (Universal Visibility) and LICK Authentication
 Comprehensive trace including:
 - Deep Ledger Traces (Levels 3-5)
 - Hummingbird Traces (Levels 1-6) - Maximum Detail
-- SniffSniff Traces (Levels 1-6) - Maximum Detail  
+- SniffSniff Traces (Levels 1-6) - Maximum Detail
 - Deep Downstream Trace - Verbose Detail
 - UV (Universal Visibility) Authentication
 - LICK (Liquidity Infrastructure Cryptographic Keystore) Signatures

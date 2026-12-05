@@ -31,7 +31,7 @@ check_secret() {
     local key=$1
     local description=$2
     local required=${3:-true}
-    
+
     if grep -q "^${key}=" .env; then
         local value=$(grep "^${key}=" .env | cut -d'=' -f2-)
         if [[ -z "$value" || "$value" == "your-"* || "$value" == "sk_test_"* ]]; then

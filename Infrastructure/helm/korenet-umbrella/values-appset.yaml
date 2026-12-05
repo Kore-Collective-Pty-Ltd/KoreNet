@@ -7015,6 +7015,9 @@ payment-diagnostics:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
 paymentreconciliation:
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -13006,13 +13009,6 @@ korevault-credit-reconciliation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
-paymentreconciliation:
-  serviceAccountName: korenet-akskoreneet-korenet-api
-  workloadIdentity:
-    enabled: true
-  image:
-    repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261122-853bffc4f7"
 payments-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api

@@ -2,10 +2,10 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
   storageClass: ""
-  
+
   certManager:
     enabled: true
-  
+
   domains:
     api: "api.korenet.cloud"
     command: "command.korenet.cloud"

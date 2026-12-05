@@ -76,7 +76,9 @@ def test_fabric_registry_accounts_for_sql_without_enabling_reviewed_deferrals():
     plan = module.migration_plan()
     assert "20260918000002_ShadowLedgerAmountNumeric" in plan["deferredMigrations"]
     assert "20260918000001_AddBankRailSequenceOrdering" in plan["deferredMigrations"]
-    assert "20260910000100_KoreIdDurableEntanglements.mssql" in plan["deferredMigrations"]
+    assert (
+        "20260910000100_KoreIdDurableEntanglements.mssql" in plan["deferredMigrations"]
+    )
     assert "20260910000200_KoreIdEntanglementOutbox.mssql" in plan["deferredMigrations"]
     assert set(plan["migrations"]).isdisjoint(plan["deferredMigrations"])
 

@@ -10,7 +10,7 @@ WHERE (
 )
   AND created_at >= NOW() - INTERVAL '180 days';
 
-SELECT 
+SELECT
     'settlement_transactions_backup_{{TS}}' AS backup_table,
     COUNT(*) AS backed_up_records,
     MIN(created_at) AS earliest_record,

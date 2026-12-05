@@ -1,5 +1,5 @@
 
-SELECT 
+SELECT
     status,
     COUNT(*) AS cnt,
     ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 2) AS percentage
@@ -8,7 +8,7 @@ WHERE created_at >= NOW() - INTERVAL '180 days'
 GROUP BY status
 ORDER BY cnt DESC;
 
-SELECT 
+SELECT
     id,
     payment_id AS external_id,
     status,
@@ -25,7 +25,7 @@ WHERE status NOT IN ('posted', 'completed', 'settled')
 ORDER BY created_at DESC
 LIMIT 200;
 
-SELECT 
+SELECT
     t.id,
     t.payment_id AS external_id,
     t.status,
@@ -38,7 +38,7 @@ SELECT
     t.gl_posted
 FROM settlement_transactions t
 WHERE (
-    t.error_message IS NOT NULL 
+    t.error_message IS NOT NULL
     OR t.gl_posted = false
 )
   AND t.status NOT IN ('posted', 'completed', 'settled')
@@ -47,7 +47,7 @@ ORDER BY t.created_at DESC
 LIMIT 200;
 
 
-SELECT 
+SELECT
     'Settlement Transactions' AS table_name,
     COUNT(*) AS total_records,
     COUNT(*) FILTER (WHERE status IN ('posted', 'completed', 'settled')) AS successful,
@@ -57,7 +57,7 @@ SELECT
 FROM settlement_transactions
 WHERE created_at >= NOW() - INTERVAL '180 days';
 
-SELECT 
+SELECT
     vault_id,
     COUNT(*) AS total_txns,
     COUNT(*) FILTER (WHERE status NOT IN ('posted', 'completed', 'settled')) AS pending_or_failed,
@@ -70,7 +70,7 @@ GROUP BY vault_id, currency
 ORDER BY pending_or_failed DESC
 LIMIT 20;
 
-SELECT 
+SELECT
     id,
     payment_id,
     status,
