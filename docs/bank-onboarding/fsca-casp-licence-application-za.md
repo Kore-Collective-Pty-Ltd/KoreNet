@@ -49,7 +49,7 @@ the licence application must describe this control posture (see Annexure B).
 | FSP number (if already licensed for other products) | None |
 | Registered address | 169 Trichardts Street, Parkrand, Boksburg, 1459 |
 | Compliance officer | Thabiso Morrison Mokoena — `[REQUIRED — OWNER: FAIS compliance officer appointment/mandate letter]` |
-| Key individuals (executive) | Bryan Wayne Maiden (ID 7506255091083, CEO); Millicent Abigail Boseman (Director) — `[REQUIRED — OWNER: experience/qualifications per person]` |
+| Key individuals (executive) | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 — `[REQUIRED — OWNER: experience/qualifications per person]` |
 | External auditor | `[REQUIRED — OWNER]` |
 | Bank account (business) | `[REQUIRED — OWNER]` |
 
