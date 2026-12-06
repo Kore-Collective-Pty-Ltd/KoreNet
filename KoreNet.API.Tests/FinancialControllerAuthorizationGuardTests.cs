@@ -93,7 +93,7 @@ public sealed class FinancialControllerAuthorizationGuardTests
     }
 
     private static readonly Regex QuotedFileName =
-        new(@"""file"""\s*:\s*""([^""]+)""", RegexOptions.Compiled);
+        new("\"file\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
 
     private static HashSet<string> AnonymousAllowList()
     {
