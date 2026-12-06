@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T09:29:20Z",
+  "generated": "2026-12-06T05:36:30Z",
   "familyCount": 100,
   "note": "ownershipStatus OWNED means at least one component directory maps to the family. UNOWNED_EMBEDDED means no component owns it but source code references it \u2014 the capability exists without a home. No family in this estate is fully absent.",
   "families": [
