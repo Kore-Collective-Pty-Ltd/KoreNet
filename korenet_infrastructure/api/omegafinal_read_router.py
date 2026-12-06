@@ -51,44 +51,59 @@ class ReadRequest(BaseModel):
     agentId: Optional[str] = None
 
 
-def _omegafinal_dsn() -> Optional[str]:
-    """Connection string for the OmegaFinal mirror store.
+def _candidate_dsns() -> list:
+    """Ordered (label, dsn) candidates for the OmegaFinal mirror store.
 
-    omegafinal.vault_pair lives in KoreNetLedgerDb on koresql0001 — a
-    different server+database than the canonical fabric DSN, but the same
-    service-principal credential reaches both. Precedence:
+    Since the Stage-A consolidation, omegafinal.vault_pair lives in
+    KoreNetProd — the SAME database as the canonical fabric DSN. The
+    OMEGAFINAL_SQL_SERVER / OMEGAFINAL_SQL_DATABASE overrides therefore
+    exist only for pre-consolidation compatibility: they are redundant in
+    the correct configuration and dangerous when stale (the Dec 3/6
+    read_failed outages were caused entirely by stale override values
+    re-applied from out-of-repo manifests). Candidates:
 
-    1. OMEGAFINAL_SQL_CONNECTION_STRING — full dedicated DSN (verbatim).
-    2. Canonical DSN with Server/Database rewritten to the mirror target
-       (env-overridable: OMEGAFINAL_SQL_SERVER / OMEGAFINAL_SQL_DATABASE).
-    3. Canonical DSN verbatim when no mirror override is set.
+    1. OMEGAFINAL_SQL_CONNECTION_STRING — full dedicated DSN (verbatim,
+       sole candidate when set).
+    2. Canonical DSN rewritten to the override target, when the overrides
+       are set AND differ from the canonical target.
+    3. Canonical DSN verbatim — the consolidated-truth fallback. When the
+       override target is stale or unreachable the read still succeeds
+       here, and the response annotates which target served.
     """
     dedicated = os.getenv("OMEGAFINAL_SQL_CONNECTION_STRING")
     if dedicated:
-        return dedicated
+        return [("dedicated", dedicated)]
     base = resolve_sql_connection_string()
     if not base:
-        return None
+        return []
+    candidates = []
     server = os.getenv("OMEGAFINAL_SQL_SERVER")
     database = os.getenv("OMEGAFINAL_SQL_DATABASE")
-    if not server and not database:
-        return base
-    out = base
-    if server:
-        out = re.sub(
-            r"(?i)(server\s*=\s*(?:tcp:)?)[^;,]+(,\d+)?",
-            lambda m: m.group(1) + server + (m.group(2) or ""),
-            out,
-            count=1,
-        )
-    if database:
-        if re.search(r"(?i)database\s*=", out):
+    if server or database:
+        out = base
+        if server:
             out = re.sub(
-                r"(?i)database\s*=\s*[^;]+", "Database=" + database, out, count=1
+                r"(?i)(server\s*=\s*(?:tcp:)?)[^;,]+(,\d+)?",
+                lambda m: m.group(1) + server + (m.group(2) or ""),
+                out,
+                count=1,
             )
-        else:
-            out = out.rstrip(";") + ";Database=" + database
-    return out
+        if database:
+            if re.search(r"(?i)database\s*=", out):
+                out = re.sub(
+                    r"(?i)database\s*=\s*[^;]+", "Database=" + database, out, count=1
+                )
+            else:
+                out = out.rstrip(";") + ";Database=" + database
+        if out != base:
+            candidates.append(("override", out))
+    candidates.append(("canonical", base))
+    return candidates
+
+
+def _omegafinal_dsn() -> Optional[str]:
+    candidates = _candidate_dsns()
+    return candidates[0][1] if candidates else None
 
 
 def _connect(dsn: str, timeout: int):
@@ -172,8 +187,8 @@ def omegafinal_read(
             "correlationId": request.correlationId,
         }
 
-    conn_str = _omegafinal_dsn()
-    if not conn_str:
+    candidates = _candidate_dsns()
+    if not candidates:
         logger.error(
             "omegafinal read refused: no SQL connection configured "
             "(agent=%s correlation=%s)",
@@ -186,21 +201,37 @@ def omegafinal_read(
             "correlationId": request.correlationId,
         }
 
-    try:
-        db = _connect(conn_str, timeout=int(os.getenv("OMEGAFINAL_READ_TIMEOUT", "30")))
+    result_sets = None
+    served_by = None
+    last_exc = None
+    for label, conn_str in candidates:
         try:
-            cur = db.cursor()
-            cur.execute(sql, params)
-            result_sets = _rows(cur)
-        finally:
-            db.close()
-    except Exception as exc:  # noqa: BLE001 — error paths must not leak internals
+            db = _connect(conn_str, timeout=int(os.getenv("OMEGAFINAL_READ_TIMEOUT", "30")))
+            try:
+                cur = db.cursor()
+                cur.execute(sql, params)
+                result_sets = _rows(cur)
+            finally:
+                db.close()
+            served_by = label
+            break
+        except Exception as exc:  # noqa: BLE001 — error paths must not leak internals
+            last_exc = exc
+            logger.error(
+                "omegafinal read target=%s failed query=%s agent=%s correlation=%s: %s",
+                label,
+                request.query,
+                request.agentId,
+                request.correlationId,
+                exc,
+            )
+    if result_sets is None:
         logger.error(
-            "omegafinal read failed query=%s agent=%s correlation=%s: %s",
+            "omegafinal read failed all targets query=%s agent=%s correlation=%s: %s",
             request.query,
             request.agentId,
             request.correlationId,
-            exc,
+            last_exc,
         )
         return {
             "success": False,
@@ -218,5 +249,6 @@ def omegafinal_read(
     return {
         "success": True,
         "resultSets": result_sets,
+        "mirrorTarget": served_by,
         "correlationId": request.correlationId,
     }

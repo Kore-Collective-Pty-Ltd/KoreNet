@@ -94,8 +94,8 @@ evidenceProduced:
   stage: DEPLOY_TREASURY_WORKFLOW
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_with_k777_handlers
-- apply_rbac_k777_release_rollout_yaml
+- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
+- apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
 - 'TREASURY: map_treasury_deploy_target_in_release_korenet_777_deploy_targets_json (fails closed TARGET_NOT_MAPPED)'
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts

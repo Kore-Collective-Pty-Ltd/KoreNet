@@ -70,11 +70,27 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore EdgeNode.Service/EdgeNode.Service.csproj
 
+      # MSB4166 on the shared runner: constrain compiler workers without
+      # skipping compilation, tests, or image validation.
       - name: Build
-        run: dotnet build EdgeNode.Service/EdgeNode.Service.csproj -c Release --no-restore
+        env:
+          MSBUILDDEBUGPATH: ${{ runner.temp }}/edge-msbuild
+        run: |
+          mkdir -p "$MSBUILDDEBUGPATH"
+          free -h
+          dotnet build EdgeNode.Service/EdgeNode.Service.csproj -c Release --no-restore -m:1 -nr:false -p:UseSharedCompilation=false
 
       - name: Test shadow-mode policy
-        run: dotnet test EdgeNode.Service.Tests/EdgeNode.Service.Tests.csproj -c Release --nologo
+        env:
+          MSBUILDDEBUGPATH: ${{ runner.temp }}/edge-msbuild
+        run: dotnet test EdgeNode.Service.Tests/EdgeNode.Service.Tests.csproj -c Release --nologo -m:1 -nr:false -p:UseSharedCompilation=false
+
+      - name: Report compiler failure diagnostics
+        if: failure()
+        run: |
+          echo "MSBuild diagnostics (file names only; no environment or credentials)"
+          find "$RUNNER_TEMP/edge-msbuild" -maxdepth 2 -type f -name 'MSBuild_*.failure.txt' -printf '%f\n' 2>/dev/null || true
+          free -h || true
 
       - uses: actions/setup-node@v4
         with:

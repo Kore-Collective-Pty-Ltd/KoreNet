@@ -242,11 +242,21 @@ describe('K777 blue/green deploy', () => {
     expect(cluster.services.get('crm-portal')!.spec.selector).toEqual({ app: 'crm-portal' });
   });
 
+  it('fails closed when a target has no confirmed readiness path', async () => {
+    const root = repoWithTargets((t) => { t.CRM.readinessPath = null; });
+    const cluster = new FakeCluster();
+    cluster.addSite('crm-portal', 8080);
+    const result = await run('RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: CRM_IMAGE },
+      deps({ repoRoot: root, kube: cluster.kube, http: fakeHttp(() => undefined).http }));
+    expect(result.outputs).toEqual({ errorCode: 'READINESS_PATH_NOT_MAPPED' });
+    expect(cluster.calls).toHaveLength(0);
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
   it.each([
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: 'korenetsacr.azurecr.io/crm-portal:latest' }, 'INVALID_PARAMETER'],
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: `evil.io/crm-portal@${DIGEST}` }, 'INVALID_PARAMETER'],
     ['RB-K777-DEPLOY-NCD', { image: `korenetsacr.azurecr.io/korenet/ncd-portal@${DIGEST}` }, 'STRATEGY_UNSUPPORTED'],
-    ['RB-K777-DEPLOY-CARD-CONTROL', { image: `korenetsacr.azurecr.io/korenet/cardportal@${DIGEST}` }, 'READINESS_PATH_NOT_MAPPED'],
     ['RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS', { image: CRM_IMAGE }, 'TARGET_NOT_MAPPED'],
   ])('fails closed for %s with %p', async (runbookId, parameters, code) => {
     const cluster = new FakeCluster();

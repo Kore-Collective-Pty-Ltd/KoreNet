@@ -38,10 +38,10 @@
       "container": "cardportal",
       "service": "cardportal",
       "servicePort": 8080,
-      "readinessPath": null,
+      "readinessPath": "/health/live",
       "imageRepository": "korenetsacr.azurecr.io/korenet/cardportal",
       "sharedWith": ["KCM2"],
-      "note": "The cardportal container declares no readinessProbe; a readiness path must be confirmed before this target can deploy."
+      "note": "Readiness confirmed 2026-12-06: GET https://card.korenet.cloud/health/live -> 200 {\"status\":\"live\",\"module\":\"CardManagementPortal\"}."
     },
     "KCM2": {
       "host": "kcm2.korenet.cloud",
@@ -51,10 +51,10 @@
       "container": "cardportal",
       "service": "cardportal",
       "servicePort": 8080,
-      "readinessPath": null,
+      "readinessPath": "/health/live",
       "imageRepository": "korenetsacr.azurecr.io/korenet/cardportal",
       "sharedWith": ["CARD"],
-      "note": "kcm2.korenet.cloud is served by the same cardportal Service as card.korenet.cloud; the two sites deploy and switch traffic together."
+      "note": "kcm2.korenet.cloud is served by the same cardportal Service as card.korenet.cloud; the two sites deploy and switch traffic together. Readiness /health/live confirmed 2026-12-06."
     },
     "NCD": {
       "host": "ncd.korenet.cloud",

@@ -707,6 +707,58 @@ def build_central_bank_letter(slug, out_dir, issue_date, st):
     return path
 
 
+def build_rate_sheet(cur, out_dir, issue_date, st):
+    """Standalone published rate sheet for one currency, from the approved price list."""
+    p = load_pricing()
+    c, cb = st["cell"], st["cellb"]
+    path = out_dir / f"USETTL_Rate_Sheet_{cur}_{issue_date:%Y%m%d}.pdf"
+    ref = f"USETTL-RATES-{cur}-v{p['version']}"
+    doc, footer = _doc(path, f"USETTL Rate Sheet - {cur}", ref, st)
+    s = [Paragraph("USETTL NOSTRO PAIRING - RATE SHEET", st["title"]),
+         Paragraph(f"Prices in {cur}, exclusive of VAT  |  Price list v{p['version']} approved {p['approvedOn']}",
+                   st["sub"]),
+         Paragraph(f"Issued {issue_date:%d %B %Y}", st["sub"]), Spacer(1, 5 * mm),
+         Paragraph("Core nostro pairing (mandatory)", st["h"]),
+         Paragraph("Includes: " + "; ".join(p["core"]["includes"]) + ".", st["body"])]
+    core = p["core"]["fees"]
+    rows = [[Paragraph(h, cb) for h in ("Tier", "Onboarding (one-off)", "Annual membership")]]
+    for t, meta in p["tiers"].items():
+        rows.append([Paragraph(f"{t} - {meta['label']}", c), Paragraph(_money(cur, core["onboarding"][t][cur]), c),
+                     Paragraph(_money(cur, core["annualMembership"][t][cur]), c)])
+    s.append(_grid(rows, (60 * mm, 55 * mm, 55 * mm), st))
+    s.append(Spacer(1, 2 * mm))
+    s.append(Paragraph("Tier is assigned at onboarding from the bank's published total assets. The annual membership "
+                       "fee is waived for the first 12 months unless the bank's order form states otherwise.",
+                       st["small"]))
+
+    s.append(Paragraph("Optional modules", st["h"]))
+    rows = [[Paragraph("Module", cb), Paragraph("Price", cb)]]
+    rows += [[Paragraph(m["name"], c), Paragraph(_module_price(m, cur).replace(" See B4.", " Agreed on the bank's order form."), c)]
+             for m in p["modules"]]
+    s.append(_grid(rows, (55 * mm, 115 * mm), st))
+
+    s.append(Paragraph("Bundles", st["h"]))
+    names = {m["id"]: m["name"] for m in p["modules"]}
+    rows = [[Paragraph(h, cb) for h in ("Bundle", "Includes", "Discount")]]
+    rows += [[Paragraph(b["name"], c), Paragraph(", ".join(names[x] for x in b["modules"]), c),
+              Paragraph(f"{b['discountPct']}%", c)] for b in p["bundles"]]
+    s.append(_grid(rows, (50 * mm, 98 * mm, 22 * mm), st))
+
+    t = p["terms"]
+    s.append(KeepTogether([Paragraph("Commercial terms", st["h"]), _kv_table([
+        ("Invoicing", t["invoicing"]), ("Payment terms", f"{t['paymentTermsDays']} days from invoice"),
+        ("Tax", t["tax"]), ("Price review", t["priceReview"]),
+        ("Credit lines and guarantees", "Priced per deal; effective only when the provider signs the bank's order "
+                                        "form.")], st)]))
+    if cur not in ("USD", "ZAR"):
+        fx = p["fxReference"]
+        s.append(Spacer(1, 3 * mm))
+        s.append(Paragraph(f"{cur} prices are derived from the USD list price at the {fx['source']} of "
+                           f"{fx['date']}, rounded to two significant figures.", st["small"]))
+    doc.build(s, onFirstPage=footer, onLaterPages=footer)
+    return path
+
+
 def check_no_overlap(pdf_path):
     import pdfplumber
 
@@ -805,9 +857,21 @@ def main():
     ap.add_argument("--name", help="Zip name suffix; defaults to the jurisdictions joined by '-'")
     ap.add_argument("--out", default=str(REPO / "artifacts" / "usettl" / "agreements"))
     ap.add_argument("--date", default=date.today().isoformat())
+    ap.add_argument("--rate-sheets", action="store_true", help="Only build one rate sheet PDF per currency")
     args = ap.parse_args()
 
     issue_date = date.fromisoformat(args.date)
+    if args.rate_sheets:
+        out_dir = REPO / "artifacts" / "usettl" / "rate-sheets" / f"{issue_date:%Y%m%d}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        st = _styles()
+        currencies = ["ZAR", "USD", "EUR", "GBP", "JPY"]
+        paths = [build_rate_sheet(cur, out_dir, issue_date, st) for cur in currencies]
+        failures = [(p.name, probs[:5]) for p in paths if (probs := check_no_overlap(p))]
+        if failures:
+            raise SystemExit(f"LAYOUT FAIL {failures}")
+        print(json.dumps({"dir": str(out_dir), "files": [p.name for p in paths]}, indent=2))
+        return
     jurisdictions = [j.strip().upper() for j in args.jurisdiction.split(",") if j.strip()]
     unknown = [j for j in jurisdictions if j not in JURISDICTION_LAW and j != "EU"]
     if unknown:

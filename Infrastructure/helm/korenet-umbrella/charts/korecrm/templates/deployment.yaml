@@ -16,6 +16,7 @@ spec:
       labels: {{ include "korecrm.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
