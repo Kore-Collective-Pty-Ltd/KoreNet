@@ -1218,8 +1218,18 @@ GAPS: list[dict] = [
             "claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner "
             "decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).",
             "2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into "
-            "cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI "
-            "(currently red: 65 contested, matching live state).",
+            "cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.",
+            "2026-12-06 durable remediation COMPLETE: contested claims fixed at GitOps source and "
+            "deployed via ArgoCD app korenet-akskoreneet (ApplicationSet "
+            "korenet-umbrella-multicluster targetRevision -> main 86fbb6a8341). Merged: #8996 "
+            "api.korenet.cloud consolidated into charts/korenet-api edgeFanout (156 paths, one "
+            "default-ns ingress preserving every live-winning backend; 18 route-split ingresses + "
+            "korenet-ns standalone copies deleted live); #8962 chart-level dedupe of 9 subcharts; "
+            "#9003 values-adopt globalmesh ingress re-enable fix; #9008 final 4 host dedupe "
+            "(korecard/korecard-grpc/cardportal/eternal-gateway — standalone winners kept); #9009 "
+            "toggle-management committed conflict-marker fix that was wedging all syncs. Live audit "
+            "post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 — --fail-on-contested "
+            "now exits 0. Remaining done-when: readiness tooling refusing unowned hosts.",
         ],
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
                   "return false greens.",
