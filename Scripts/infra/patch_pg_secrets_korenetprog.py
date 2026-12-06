@@ -26,8 +26,8 @@ sys.path.insert(0, str(REPO))
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
     KORENET_PROG_HOST,
-    format_ado_sql_connection_string,
-    parse_sql_connect_kwargs,
+    format_ado_pg_connection_string,
+    parse_pg_connect_kwargs,
 )
 
 KUBECTL = ["kubectl"]
@@ -83,9 +83,9 @@ def _is_pg_value(key: str, value: str) -> bool:
 
 
 def _patch_value(raw: str) -> str:
-    kwargs = parse_sql_connect_kwargs(raw)
+    kwargs = parse_pg_connect_kwargs(raw)
     db = kwargs.get("dbname")
-    return format_ado_sql_connection_string(raw, database=db)
+    return format_ado_pg_connection_string(raw, database=db)
 
 
 def _get_secret(ns: str, name: str) -> dict[str, str] | None:
@@ -120,8 +120,8 @@ def _patch_secret(ns: str, name: str, apply: bool) -> tuple[int, int]:
 
     print(f"PATCH {ns}/{name}: {len(changes)} key(s)")
     for key in sorted(changes):
-        before = parse_sql_connect_kwargs(decoded[key])
-        after = parse_sql_connect_kwargs(changes[key])
+        before = parse_pg_connect_kwargs(decoded[key])
+        after = parse_pg_connect_kwargs(changes[key])
         print(
             f"  {key}: host {before.get('host')!r} -> {after.get('host')!r} "
             f"db {before.get('dbname')!r}"

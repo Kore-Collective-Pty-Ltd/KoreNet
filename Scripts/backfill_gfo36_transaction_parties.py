@@ -79,7 +79,7 @@ def _resolve_pg() -> str:
 
 def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        pyodbc_connect,
+        psycopg2_connect,
         sync_ledger_database_name,
     )
 
@@ -88,7 +88,7 @@ def backfill(*, dry_run: bool = False) -> Dict[str, Any]:
         raise RuntimeError("PostgreSQL connection string not available")
 
     db = sync_ledger_database_name()
-    conn = pyodbc_connect(conn_str, database=db)
+    conn = psycopg2_connect(conn_str, database=db)
     updated = 0
     try:
         cur = conn.cursor()

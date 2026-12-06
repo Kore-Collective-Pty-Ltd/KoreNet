@@ -13,7 +13,7 @@ Design notes / invariants:
     payments, so the ledger always balances.
   * The store is thread-safe (a single re-entrant lock guards all mutations).
   * Default persistence is an in-memory store (volatile). When
-    ``MORRISONBANK_SQL_CONNECTION_STRING`` is provided a Azure SQL-backed store is
+    ``MORRISONBANK_PG_CONNECTION_STRING`` is provided a Postgres-backed store is
     used instead — the interface is identical. The in-memory mode mirrors the
     repo convention used by the KoreNet FastAPI dev service.
   * No real external money movement is performed. Outbound payments to payees

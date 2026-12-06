@@ -396,6 +396,10 @@ spec:
           objectName: SERVICE-BUS-CONNECTION-STRING
           objectAlias: SERVICE_BUS_CONNECTION_STRING
           objectType: secret
+        - |
+          objectName: pg-connection-string
+          objectAlias: KORENET_PG_CONNECTION_STRING
+          objectType: secret
         # Azure SQL connstring for rail_sync_ledger freshness persist.
         # Aliased to the canonical env name resolve_sql_connection_string()
         # reads (un-aliased mounts hydrate a hyphenated name that never

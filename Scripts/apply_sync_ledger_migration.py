@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Apply db/migrations/20260525_sync_ledger_gates.sql to the sync-ledger DB.
 
-W21-MICRO truthNote: PostgreSQL is retired. pyodbc_connect /
-the canonical pyodbc/Azure-SQL path in
-korenet_infrastructure.persistence.sync_ledger_schema (KORENET_SQL_CONNECTION_STRING or the SQL secrets).
+W21-MICRO truthNote: PostgreSQL is retired. psycopg2_connect /
+normalize_pg_* names are back-compat aliases in
+korenet_infrastructure.persistence.sync_ledger_schema resolving to the
+pyodbc/Azure-SQL path (KORENET_SQL_CONNECTION_STRING or the SQL secrets).
 Placeholders are ODBC `?`, not psycopg2 `%s`.","""
 from __future__ import annotations
 
@@ -23,7 +24,7 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_UPGRADE,
     SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    format_pyodbc_connstr,
+    normalize_pg_dsn,
     seed_service_sync_gates_sql,
 )
 
@@ -73,14 +74,14 @@ def _load_pg_connection_string() -> str:
 
 
 def apply(use_file: bool = False, seed_citibank: bool = True) -> dict:
-    # pyodbc_connect is the schema module's pyodbc/Azure-SQL alias (PG retired).
+    # psycopg2_connect is the schema module's pyodbc/Azure-SQL alias (PG retired).
     conn_str = _load_pg_connection_string()
     os.environ["KORENET_SQL_CONNECTION_STRING"] = conn_str
     os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str  # legacy alias
-    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
 
     db = os.environ.get("KORENET_DB_PERSISTENCE") or None
-    conn = pyodbc_connect(conn_str, database=db)
+    conn = psycopg2_connect(conn_str, database=db)
 
     conn.autocommit = False
     cur = conn.cursor()

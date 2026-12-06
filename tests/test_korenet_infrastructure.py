@@ -8104,23 +8104,23 @@ class TestRedisRateBackend:
         assert d.get("allowed") is True
 
 
-class TestSqlRound4Persistence:
-    """Tests for Round 5 Feature 2: SQL Server persistence for Round 4 services."""
+class TestPGRound4Persistence:
+    """Tests for Round 5 Feature 2: PostgreSQL persistence for Round 4 services."""
 
     def test_instantiation(self):
-        from korenet_infrastructure.services.sql_round4_persistence import (
-            SqlRound4Persistence,
+        from korenet_infrastructure.services.pg_round4_persistence import (
+            PGRound4Persistence,
         )
 
-        pg = SqlRound4Persistence()
+        pg = PGRound4Persistence()
         assert pg is not None
 
     def test_save_and_get_vault_operation(self):
-        from korenet_infrastructure.services.sql_round4_persistence import (
-            SqlRound4Persistence,
+        from korenet_infrastructure.services.pg_round4_persistence import (
+            PGRound4Persistence,
         )
 
-        pg = SqlRound4Persistence()
+        pg = PGRound4Persistence()
         pg.save_vault_operation(
             {
                 "operation_id": "test-op-1",
@@ -8133,11 +8133,11 @@ class TestSqlRound4Persistence:
         assert isinstance(ops, list)
 
     def test_save_and_get_pipeline_execution(self):
-        from korenet_infrastructure.services.sql_round4_persistence import (
-            SqlRound4Persistence,
+        from korenet_infrastructure.services.pg_round4_persistence import (
+            PGRound4Persistence,
         )
 
-        pg = SqlRound4Persistence()
+        pg = PGRound4Persistence()
         pg.save_pipeline_execution(
             {
                 "execution_id": "test-exec-1",
@@ -8149,11 +8149,11 @@ class TestSqlRound4Persistence:
         assert isinstance(execs, list)
 
     def test_save_and_get_compliance_result(self):
-        from korenet_infrastructure.services.sql_round4_persistence import (
-            SqlRound4Persistence,
+        from korenet_infrastructure.services.pg_round4_persistence import (
+            PGRound4Persistence,
         )
 
-        pg = SqlRound4Persistence()
+        pg = PGRound4Persistence()
         pg.save_compliance_result(
             {
                 "result_id": "test-cr-1",
@@ -8165,11 +8165,11 @@ class TestSqlRound4Persistence:
         assert isinstance(results, list)
 
     def test_get_dashboard(self):
-        from korenet_infrastructure.services.sql_round4_persistence import (
-            SqlRound4Persistence,
+        from korenet_infrastructure.services.pg_round4_persistence import (
+            PGRound4Persistence,
         )
 
-        pg = SqlRound4Persistence()
+        pg = PGRound4Persistence()
         dashboard = pg.get_dashboard()
         assert isinstance(dashboard, dict)
 
@@ -8603,14 +8603,14 @@ class TestRound5DashboardPanels:
         assert "Redis Rate Backend" in html
         assert "redis-backend-panel" in html
 
-    def test_dashboard_has_sql_round4_panel(self):
+    def test_dashboard_has_pg_round4_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
             generate_dashboard_html,
         )
 
         html = generate_dashboard_html()
         assert "PG Round 4 Persistence" in html
-        assert "sql-round4-panel" in html
+        assert "pg-round4-panel" in html
 
     def test_dashboard_has_webhook_retry_worker_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
@@ -8673,7 +8673,7 @@ class TestRound5DashboardPanels:
 
         html = generate_dashboard_html()
         assert "updateRedisBackendPanel" in html
-        assert "updateSqlRound4Panel" in html
+        assert "updatePGRound4Panel" in html
         assert "updateWebhookRetryWorkerPanel" in html
         assert "updateGrpcRuntimePanel" in html
         assert "updateTenantMWPanel" in html
@@ -8691,14 +8691,14 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            SqlRound4Persistence,
+            PGRound4Persistence,
             RedisRateBackend,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )
 
         assert RedisRateBackend is not None
-        assert SqlRound4Persistence is not None
+        assert PGRound4Persistence is not None
         assert WebhookRetryWorker is not None
         assert GrpcRuntime is not None
         assert TenantApiMiddleware is not None
