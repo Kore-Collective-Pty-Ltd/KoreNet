@@ -33,8 +33,8 @@ class _Http:
         self.resp = resp or _Resp()
         self.exc = exc
 
-    def request(self, method, url, headers=None, timeout=None):
-        self.calls.append({"method": method, "url": url, "headers": headers})
+    def request(self, method, url, headers=None, timeout=None, data=None):
+        self.calls.append({"method": method, "url": url, "headers": headers, "data": data})
         if self.exc:
             raise self.exc
         return self.resp
@@ -62,7 +62,7 @@ def test_nav_and_page_have_no_state_changing_calls():
     assert desk.NAV == [("Command", "K-ALEF", "/kalef-desk")]
     html = _client(_Http()).get("/kalef-desk").get_data(as_text=True)
     assert "/api/kalef-desk/" in html
-    assert "method:" not in desk._BODY.replace("method:'GET'", "")
+    assert "credentials:'same-origin'" in desk._BODY
 
 
 def test_requires_session():
@@ -88,8 +88,72 @@ def test_rejects_unlisted_paths_queries_and_methods():
     assert c.get("/api/kalef-desk/kalef/api/v1/outcomes").status_code == 404
     assert c.get("/api/kalef-desk/nope/api/v1/agents").status_code == 404
     assert c.get("/api/kalef-desk/kalef/api/v1/agents?x=1").status_code == 400
-    assert c.post("/api/kalef-desk/kalef/api/v1/agents").status_code == 405
+    assert c.post("/api/kalef-desk/kalef/api/v1/agents").status_code == 404
+    assert (
+        c.post("/api/kalef-desk/kalef/api/v1/registry/participation").status_code
+        == 404
+    )
     assert http.calls == []
+
+
+def test_post_writes_are_allowlisted_signed_and_forwarded():
+    http = _Http(_Resp(status=200, body=b'{"experimentId":"exp-1"}'))
+    c = _client(http)
+    _login(c)
+    r = c.post(
+        "/api/kalef-desk/kalef/api/v1/experiments",
+        json={"name": "t", "championRef": "c", "challengerRef": "x", "actor": "a"},
+    )
+    assert r.status_code == 200
+    call = http.calls[0]
+    assert call["method"] == "POST"
+    assert call["url"] == "http://kalef:8080/api/v1/experiments"
+    h = call["headers"]
+    for k in (
+        "X-Kore-LICK-Signature",
+        "X-Kore-LICK-Timestamp",
+        "X-Kore-LICK-Nonce",
+        "X-Kore-Actor",
+        "X-Correlation-Id",
+    ):
+        assert h[k]
+    # dynamic write paths
+    http.calls.clear()
+    for p in (
+        "api/v1/agents/benjii-prime/suspend",
+        "api/v1/experiments/exp-1/transition",
+        "api/v1/improvements/imp-1/rollback",
+        "api/v1/knowledge/kn-1/classify",
+        "api/v1/knowledge/kn-1/index",
+        "api/v1/knowledge/kn-1/validate",
+        "api/v1/models/m-1/evaluate",
+        "api/v1/releases/r-1/advance",
+        "api/v1/releases/r-1/rollback",
+        "api/v1/experiments/exp-1/metrics",
+    ):
+        assert c.post("/api/kalef-desk/kalef/" + p, json={}).status_code == 200, p
+    assert len(http.calls) == 10
+    # writes outside the allowlist stay refused
+    assert (
+        c.post("/api/kalef-desk/kalef/api/v1/agents", json={}).status_code == 404
+    )
+    assert (
+        c.post("/api/kalef-desk/kalef/mcp", json={}).status_code == 404
+    )
+
+
+def test_post_requires_session_and_json_body():
+    c = _client(_Http())
+    assert (
+        c.post("/api/kalef-desk/kalef/api/v1/experiments", json={}).status_code == 401
+    )
+    _login(c)
+    r = c.post(
+        "/api/kalef-desk/kalef/api/v1/experiments",
+        data="{bad",
+        content_type="application/json",
+    )
+    assert r.status_code == 400 and r.get_json()["error"] == "bad_body"
 
 
 def test_signed_get_with_actor_and_correlation():
