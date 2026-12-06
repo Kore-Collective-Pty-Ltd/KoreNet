@@ -241,22 +241,44 @@ def connect(dsn: Optional[str] = None, timeout_s: int = 15):
             "pyodbc driver not installed — MSSQL provider requires pyodbc "
             "plus the OS-level msodbcsql18/unixodbc packages (fail closed)"
         ) from exc
+    # Retry policy lives in source_factory.connect so provider callers do not
+    # multiply attempts by nesting two retry loops.
     conn = pyodbc_connect(raw, timeout_s=timeout_s)
     conn.timeout = int(timeout_s)  # per-query timeout (statement_timeout parity)
     return conn
 
 
-# bank_statement_entries projected onto the statement-entry shape the
+# inward_statement_entries projected onto the statement-entry shape the
 # engines read (credit_debit / narrative / account_*_reference / account).
-_ENTRY_COLUMNS = """e.entry_pk AS id, e.statement_pk, e.entry_ref,
-       CASE e.side WHEN 'CREDIT' THEN 'C' WHEN 'DEBIT' THEN 'D' END AS credit_debit,
-       e.amount, e.currency, e.value_date, e.booking_date AS entry_date,
-       e.remittance AS narrative, e.uetr, e.end_to_end_id,
-       e.bank_reference AS account_servicer_reference,
-       e.end_to_end_id AS account_owner_reference,
-       e.counterparty, e.counterparty_account,
-       s.account_identifier AS account, s.statement_id AS statement_reference,
-       s.bank_bic, s.source_channel, s.source_format, s.ingested_at AS created_at"""
+#
+# Estate truth (verified 2026-12-03): settlement.bank_statements /
+# bank_statement_entries are dead tables — every row is OWNER_UPLOAD or
+# PG_MIGRATION, both excluded from bank evidence by split_statement_entries.
+# The live bank-evidence path (bank-agent -> inward-confirmation-ingestor)
+# writes settlement.inward_statements + inward_statement_entries with source
+# 'bank.api'. PCF therefore reads the inward tables; without this it can
+# never see bank statement evidence at all.
+_ENTRY_COLUMNS = """e.statement_id AS id, e.statement_id AS statement_pk,
+       CONVERT(nvarchar(32), e.statement_id) + ':' + CONVERT(nvarchar(16), e.line_number) AS entry_ref,
+       CASE e.credit_debit COLLATE DATABASE_DEFAULT
+                           WHEN 'CRDT' THEN 'C' WHEN 'CREDIT' THEN 'C'
+                           WHEN 'DBIT' THEN 'D' WHEN 'DEBIT' THEN 'D' END AS credit_debit,
+       e.amount, e.currency, e.value_date, e.entry_date,
+       e.narrative, e.uetr,
+       e.account_owner_reference AS end_to_end_id,
+       e.account_servicer_reference,
+       e.account_owner_reference,
+       NULL AS counterparty, NULL AS counterparty_account,
+       COALESCE(e.account COLLATE DATABASE_DEFAULT, s.account COLLATE DATABASE_DEFAULT) AS account,
+       s.statement_reference,
+       s.swift AS bank_bic,
+       UPPER(REPLACE(s.source COLLATE DATABASE_DEFAULT, '.', '_')) AS source_channel,
+       'BANK_API_JSON' AS source_format,
+       TRY_CONVERT(datetime2, s.captured_at) AS created_at"""
+
+_ENTRIES_FROM = """
+FROM settlement.inward_statement_entries e
+JOIN settlement.inward_statements s ON s.id = e.statement_id"""
 
 # Statement origins that are never bank evidence: rows copied in by the
 # PostgreSQL migration, and documents uploaded by the owner. Owner uploads
@@ -295,8 +317,8 @@ READINESS_SQL = (
     "SELECT TOP (0) payment_id, created_at FROM settlement.bank_ack",
     "SELECT TOP (0) uetr, captured_at FROM settlement.inward_confirmations",
     "SELECT TOP (0) payment_id, created_at FROM settlement.settlement_confirmation",
-    "SELECT TOP (0) entry_pk, statement_pk, side, amount, currency, value_date, booking_date, remittance, uetr, end_to_end_id, bank_reference FROM settlement.bank_statement_entries",
-    "SELECT TOP (0) statement_pk, statement_id, account_identifier, period_from, period_to, source_channel, source_format, ingested_at FROM settlement.bank_statements",
+    "SELECT TOP (0) statement_id, line_number, credit_debit, amount, currency, value_date, entry_date, narrative, uetr, account, account_owner_reference, account_servicer_reference FROM settlement.inward_statement_entries",
+    "SELECT TOP (0) id, statement_reference, account, source, swift, bank_name, captured_at FROM settlement.inward_statements",
     "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
     "SELECT TOP (0) original_payment_id, metadata_json FROM railsync.reversal",
     READ_SCHEMA_SQL,
@@ -329,16 +351,15 @@ EVIDENCE_SQL = {
     "statement_entries": """
         SELECT TOP 50 """
     + _ENTRY_COLUMNS
+    + _ENTRIES_FROM
     + """
-        FROM settlement.bank_statement_entries e
-        JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
-        WHERE CONVERT(nvarchar(64), e.uetr) = ?
-           OR LOWER(e.remittance) LIKE ?
-           OR LOWER(e.bank_reference) LIKE ?
-           OR LOWER(e.end_to_end_id) LIKE ?
-           OR (? <> '' AND s.account_identifier = ?
-               AND s.ingested_at > DATEADD(day, -14, SYSUTCDATETIME()))
-        ORDER BY s.ingested_at DESC""",
+        WHERE CONVERT(nvarchar(64), e.uetr COLLATE DATABASE_DEFAULT) = ?
+           OR LOWER(e.narrative COLLATE DATABASE_DEFAULT) LIKE ?
+           OR LOWER(e.account_servicer_reference COLLATE DATABASE_DEFAULT) LIKE ?
+           OR LOWER(e.account_owner_reference COLLATE DATABASE_DEFAULT) LIKE ?
+           OR (? <> '' AND COALESCE(e.account COLLATE DATABASE_DEFAULT, s.account COLLATE DATABASE_DEFAULT) = ?
+               AND TRY_CONVERT(datetime2, s.captured_at) > DATEADD(day, -14, SYSUTCDATETIME()))
+        ORDER BY TRY_CONVERT(datetime2, s.captured_at) DESC""",
     "owner_statements": """
         SELECT TOP 10 s.statement_pk AS id, s.statement_id,
                s.account_identifier AS account, s.currency, s.period_from,
@@ -389,11 +410,10 @@ RECENT_ENTRIES_SQL = (
     """
 SELECT TOP 5000 """
     + _ENTRY_COLUMNS
+    + _ENTRIES_FROM
     + """
-FROM settlement.bank_statement_entries e
-JOIN settlement.bank_statements s ON s.statement_pk = e.statement_pk
-WHERE s.ingested_at > DATEADD(day, -1 * ?, SYSUTCDATETIME())
-ORDER BY s.ingested_at DESC
+WHERE TRY_CONVERT(datetime2, s.captured_at) > DATEADD(day, -1 * ?, SYSUTCDATETIME())
+ORDER BY TRY_CONVERT(datetime2, s.captured_at) DESC
 """
 )
 
