@@ -66,7 +66,9 @@
       "servicePort": 8080,
       "readinessPath": "/ready",
       "imageRepository": "korenetsacr.azurecr.io/korenet/ncd-portal",
-      "note": "StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes, so deploys need a separately approved stateful strategy. Readiness /ready:8080 is the StatefulSet's own readinessProbe (2026-12-06); used for owner health checks."
+      "note": "StatefulSet (2 replicas, OrderedReady, one RWO volume per pod). Released in place by its own governed runbook RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001 (volumes stay attached, health/readiness verified, automatic rollback); RB-K777-DEPLOY-NCD adopts a COMPLETED run of it and re-verifies live. Readiness /ready:8080 from the StatefulSet's own probe.",
+      "strategy": "ADOPT_GOVERNED_ROLLOUT",
+      "rolloutRunbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001"
     },
     "SHARED": {
       "kind": "WorkflowBinding",

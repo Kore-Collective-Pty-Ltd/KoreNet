@@ -152,6 +152,19 @@ function registrationSpec(runbookId: string): Omit<K777Registration,
     };
   }
   const unit = K777_DEPLOY_UNITS[runbookId];
+  if (unit && K777_ADOPTION_UNITS.has(unit)) {
+    return {
+      title: `7.7.7 stateful release adoption - ${unit}`,
+      executionPath: 'k777-stateful-rollout-adoption',
+      requiredParams: ['tenantId', 'image', 'rolloutCorrelationId', 'executionIntentObject'],
+      optionalParams: [],
+      movesMoney: false,
+      setsCustomerVisible: false,
+      autoRollbackOnFailure: false,
+      risk: 'MEDIUM',
+      note: 'Adopts a COMPLETED, non-dry-run run of the StatefulSet\'s own governed rollout runbook (in-place, volumes stay attached, automatic rollback) and re-verifies the live template, every owned pod and readiness. Read-only; never mutates the StatefulSet.',
+    };
+  }
   if (unit && K777_BINDING_UNITS.has(unit)) {
     return {
       title: `7.7.7 workflow binding - ${unit}`,
@@ -397,7 +410,12 @@ export type K777Target = {
   readinessPath: string | null;
   imageRepository: string;
   sharedWith?: string[];
+  /** StatefulSets are released only by adopting their own governed rollout runbook. */
+  strategy?: 'ADOPT_GOVERNED_ROLLOUT';
+  rolloutRunbookId?: string;
 };
+
+export const K777_ADOPTION_UNITS: ReadonlySet<string> = new Set(['NCD']);
 
 /**
  * SHARED, TREASURY and PAYROLL are not standalone services: the manifest's architecture
@@ -758,9 +776,120 @@ function stageFor(unit: string): string {
     .replace('RB-K777-', '').replace(/-/g, '_') ?? '';
 }
 
+/**
+ * The executor persists a completed dispatch as `{ result, approvalAcceptanceReceipt, ... }`
+ * and a failed one as the bare outcome; return the dispatch outcome either way.
+ */
+function storedOutcome(run: Record<string, unknown>): Record<string, unknown> {
+  const stored = obj(run['result']);
+  const inner = stored['result'];
+  return inner && typeof inner === 'object' && !Array.isArray(inner) ? obj(inner) : stored;
+}
+
+function adoptionTarget(unit: string, targets: Record<string, K777Entry>): K777Target | null {
+  const site = siteTarget(unit, targets);
+  return site && site.kind === 'StatefulSet' && site.strategy === 'ADOPT_GOVERNED_ROLLOUT' && site.rolloutRunbookId ? site : null;
+}
+
+type LiveStatefulSet = { revision: string; replicas: number; imageIds: string[] };
+
+/** Every owned pod ready, not terminating, on the update revision and running ``image``. */
+async function verifyLiveStatefulSet(ctx: Ctx, site: K777Target, image: string | null): Promise<LiveStatefulSet> {
+  const sts = await kubeJson(ctx.deps, ['get', 'statefulset', site.workload, '-n', site.namespace]);
+  if (!sts) throw new K777Failure('TARGET_INVALID', `statefulset ${site.workload} not found`);
+  const spec = obj(sts['spec']);
+  const status = obj(sts['status']);
+  const container = ((obj(obj(spec['template'])['spec'])['containers'] as Record<string, unknown>[] | undefined) ?? [])
+    .find((c) => c['name'] === site.container);
+  const templateImage = String(container?.['image'] ?? '');
+  const replicas = Number(spec['replicas'] ?? 0);
+  const revision = String(status['updateRevision'] ?? '');
+  if (image !== null && templateImage !== image) {
+    throw new K777Failure('LIVE_IMAGE_MISMATCH', `${site.workload} template runs ${templateImage}, not ${image}`);
+  }
+  if (replicas < 1 || Number(obj(sts['metadata'])['generation']) !== Number(status['observedGeneration'])
+    || Number(status['readyReplicas'] ?? 0) !== replicas || !revision || status['currentRevision'] !== revision) {
+    throw new K777Failure('ROLLOUT_NOT_SETTLED', `${site.workload} has not settled on one ready revision`);
+  }
+  const matchLabels = obj(obj(spec['selector'])['matchLabels']) as Record<string, string>;
+  const pods = await kubeJson(ctx.deps, ['get', 'pods', '-n', site.namespace, '-l',
+    Object.entries(matchLabels).map(([k, v]) => `${k}=${v}`).join(',')]);
+  const owned = ((pods?.['items'] as Record<string, unknown>[] | undefined) ?? []);
+  const imageIds: string[] = [];
+  for (const pod of owned) {
+    const meta = obj(pod['metadata']);
+    const podContainer = ((obj(pod['spec'])['containers'] as Record<string, unknown>[] | undefined) ?? [])
+      .find((c) => c['name'] === site.container);
+    const podStatus = ((obj(pod['status'])['containerStatuses'] as Record<string, unknown>[] | undefined) ?? [])
+      .find((c) => c['name'] === site.container);
+    const labels = obj(meta['labels']);
+    if (meta['deletionTimestamp'] || labels['controller-revision-hash'] !== revision || podStatus?.['ready'] !== true
+      || (image !== null && podContainer?.['image'] !== image)) {
+      throw new K777Failure('ROLLOUT_NOT_SETTLED', `pod ${String(meta['name'])} is not a ready pod of revision ${revision}`);
+    }
+    imageIds.push(String(podStatus['imageID'] ?? ''));
+  }
+  if (owned.length !== replicas) throw new K777Failure('ROLLOUT_NOT_SETTLED', `${owned.length}/${replicas} pods observed`);
+  return { revision, replicas, imageIds };
+}
+
+async function runStatefulAdoption(ctx: Ctx, unit: string, site: K777Target): Promise<Partial<K777RunbookResult>> {
+  const tenantId = str(ctx.parameters, 'tenantId', UUID);
+  const rolloutCorrelationId = str(ctx.parameters, 'rolloutCorrelationId', UUID);
+  const repo = site.imageRepository.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const image = str(ctx.parameters, 'image', new RegExp(`^${repo}:[0-9a-f]{40}$`));
+  const rolloutRunbookId = String(site.rolloutRunbookId);
+  if (!ctx.deps.getRun) throw new K777Failure('STORE_UNAVAILABLE', 'executor run store is unavailable');
+
+  const run = await ctx.deps.getRun(tenantId, rolloutCorrelationId);
+  if (!run) throw new K777Failure('ROLLOUT_RUN_NOT_FOUND', `no executor run ${rolloutCorrelationId}`);
+  if (run['runbook_id'] !== rolloutRunbookId) throw new K777Failure('ROLLOUT_RUN_MISMATCH', `run is not ${rolloutRunbookId}`);
+  const outcome = storedOutcome(run);
+  if (run['phase'] !== 'COMPLETED' || outcome['status'] !== 'COMPLETED') {
+    throw new K777Failure('ROLLOUT_NOT_COMPLETED', `${rolloutRunbookId} run ${rolloutCorrelationId} is ${String(run['phase'])}`);
+  }
+  let report: Record<string, unknown>;
+  try {
+    report = obj(JSON.parse(String(obj(outcome['script'])['stdoutTail'] ?? '')));
+  } catch {
+    throw new K777Failure('ROLLOUT_RUN_MISMATCH', 'rollout run carries no readable outcome report');
+  }
+  if (report['mode'] === 'DRY_RUN') throw new K777Failure('ROLLOUT_WAS_DRY_RUN', `${rolloutCorrelationId} was a dry run`);
+  if (!['APPLIED', 'IDEMPOTENT'].includes(String(report['mode'])) || report['image'] !== image
+    || report['correlationId'] !== rolloutCorrelationId) {
+    throw new K777Failure('ROLLOUT_RUN_MISMATCH', `${rolloutCorrelationId} did not release ${image}`);
+  }
+  ok(ctx, 'verify_governed_rollout', `${rolloutRunbookId} ${rolloutCorrelationId} ${String(report['mode'])}`);
+
+  const live = await verifyLiveStatefulSet(ctx, site, image);
+  ok(ctx, 'verify_live_statefulset', `${live.replicas} ready pod(s) on ${live.revision}`);
+  const health = await probe(ctx.deps, serviceUrl(site.service, site));
+  if (!health.ok) throw new K777Failure('DEPLOY_HEALTH_GATE_FAILED', `${site.service} readiness ${health.detail}`);
+  ok(ctx, 'verify_readiness', health.detail);
+
+  const evidence = {
+    unit, namespace: site.namespace, workload: site.workload, strategy: 'ADOPT_GOVERNED_ROLLOUT', image,
+    rolloutRunbookId, rolloutCorrelationId, revision: live.revision,
+  };
+  return {
+    status: 'COMPLETED',
+    message: `${unit} release adopted from ${rolloutRunbookId} ${rolloutCorrelationId}`,
+    receipts: [
+      { kind: 'deployment-receipts', scope: unit, stage: stageFor(unit), status: 'PASS', evidence },
+      { kind: 'rollout-receipts', scope: unit, stage: stageFor(unit), status: 'PASS', evidence: { ...evidence, imageIds: live.imageIds } },
+    ],
+    outputs: evidence,
+  };
+}
+
 async function runDeploy(ctx: Ctx, unit: string): Promise<Partial<K777RunbookResult>> {
   const targets = loadK777Targets(ctx.deps.repoRoot);
   if (K777_BINDING_UNITS.has(unit)) return runBinding(ctx, unit, targets);
+  if (K777_ADOPTION_UNITS.has(unit)) {
+    const site = adoptionTarget(unit, targets);
+    if (!site) throw new K777Failure('STRATEGY_UNSUPPORTED', `${unit} has no governed rollout to adopt in ${K777_DEPLOY_TARGETS_PATH}`);
+    return runStatefulAdoption(ctx, unit, site);
+  }
   const target = deployableTarget(unit, targets);
   const repo = target.imageRepository.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const image = str(ctx.parameters, 'image', new RegExp(`^${repo}@sha256:[a-f0-9]{64}$`));
@@ -870,9 +999,24 @@ async function runTraffic(ctx: Ctx): Promise<Partial<K777RunbookResult>> {
       throw new K777Failure('SITE_NOT_VERIFIED', `${site} decision must be CONDITIONAL_GO, got ${String(decisions[site])}`);
     }
   }
-  const groups = trafficGroups(sites, loadK777Targets(ctx.deps.repoRoot));
+  const targets = loadK777Targets(ctx.deps.repoRoot);
+  const adopted = sites.filter((site) => adoptionTarget(site, targets));
+  const groups = trafficGroups(sites.filter((site) => !adopted.includes(site)), targets);
   const receipts: K777ReceiptRequest[] = [];
   const switched: Record<string, unknown> = {};
+  // An adopted stateful rollout serves in place once verified; there is no selector to switch.
+  for (const site of adopted) {
+    const target = adoptionTarget(site, targets) as K777Target;
+    const live = await verifyLiveStatefulSet(ctx, target, null);
+    const health = await probe(ctx.deps, serviceUrl(target.service, target));
+    if (!health.ok) throw new K777Failure('TRAFFIC_HEALTH_GATE_FAILED', `${site} ${target.service} readiness ${health.detail}`);
+    ok(ctx, 'verify_in_place_serving', `${site}: ${live.replicas} ready pod(s) on ${live.revision}`);
+    switched[`${target.namespace}/${target.service}`] = { mode: 'IN_PLACE_STATEFUL', switched: false, revision: live.revision };
+    receipts.push({
+      kind: 'traffic-enable-receipts', scope: site, stage: 'ENABLE_ONLY_VERIFIED_TRAFFIC', status: 'PASS',
+      evidence: { site, host: target.host, service: `${target.namespace}/${target.service}`, mode: 'IN_PLACE_STATEFUL', revision: live.revision },
+    });
+  }
   for (const [key, { target, sites: groupSites }] of groups) {
     const service = await kubeJson(ctx.deps, ['get', 'service', target.service, '-n', target.namespace]);
     if (!service) throw new K777Failure('TARGET_INVALID', `service ${key} not found`);
@@ -919,6 +1063,11 @@ async function runRollback(ctx: Ctx): Promise<Partial<K777RunbookResult>> {
   const restored: Record<string, unknown> = {};
   const seen = new Set<string>();
   for (const unit of units) {
+    const adopted = adoptionTarget(unit, targets);
+    if (adopted) {
+      throw new K777Failure('USE_GOVERNED_STATEFUL_ROLLBACK',
+        `${unit} rolls back through ${String(adopted.rolloutRunbookId)} with its verified rollbackImage`);
+    }
     const target = deployableTarget(unit, targets);
     const key = `${target.namespace}/${target.service}`;
     if (!seen.has(key)) {
@@ -1146,7 +1295,7 @@ async function runInstruct(ctx: Ctx, step: MoneyStep, isRegisteredRail: (id: str
   if (!run) throw new K777Failure('RAIL_RUN_NOT_FOUND', `no executor run ${railCorrelationId}`);
   if (run['runbook_id'] !== railRunbookId) throw new K777Failure('RAIL_RUN_MISMATCH', 'run belongs to a different runbook');
   const phase = String(run['phase']);
-  const railResult = obj(run['result']);
+  const railResult = storedOutcome(run);
   if (phase === 'UNKNOWN' || phase === 'ACCEPTED') {
     throw new K777Failure('RAIL_OUTCOME_UNKNOWN', `rail run ${railCorrelationId} is ${phase}; reconcile before commit`, 'RECONCILING');
   }
