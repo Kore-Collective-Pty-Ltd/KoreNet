@@ -71,6 +71,21 @@
     "vaultId": "BARCGB22-TENANT-ACC-KORENET-NOSTRO-GBP",
     "accountName": "KoreNet nostro account - GBP nostro opened by KoreNet for barclays",
     "accountType": "OPERATING"
+   },
+   "SOV-BARCGB22-GBP-VOSTRO": {
+    "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-GBP-VOSTRO",
+    "accountName": "Barclays GBP vostro settlement account (KoreNet-held)",
+    "accountType": "VOSTRO"
+   },
+   "SOV-BARCGB22-USD-VOSTRO": {
+    "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-USD-VOSTRO",
+    "accountName": "Barclays USD vostro settlement account (KoreNet-held)",
+    "accountType": "VOSTRO"
+   },
+   "SOV-BARCGB22-EUR-VOSTRO": {
+    "vaultId": "BARCGB22-TENANT-ACC-SOV-BARCGB22-EUR-VOSTRO",
+    "accountName": "Barclays EUR vostro settlement account (KoreNet-held)",
+    "accountType": "VOSTRO"
    }
   }
  },
@@ -778,6 +793,16 @@
    "MERCANTILE-VOSTRO-GBP": {
     "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-GBP",
     "accountName": "Mercantile Vostro GBP (KoreNet-held) - mirrored to global nostro coverage",
+    "accountType": "VOSTRO"
+   },
+   "MERCANTILE-VOSTRO-CHF": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-CHF",
+    "accountName": "Mercantile Vostro CHF (KoreNet-held) - mirrored to global nostro coverage",
+    "accountType": "VOSTRO"
+   },
+   "MERCANTILE-VOSTRO-PHP": {
+    "vaultId": "LISAZAJJ-TENANT-ACC-MERCANTILE-VOSTRO-PHP",
+    "accountName": "Mercantile Vostro PHP (KoreNet-held) - mirrored to global nostro coverage",
     "accountType": "VOSTRO"
    }
   }
