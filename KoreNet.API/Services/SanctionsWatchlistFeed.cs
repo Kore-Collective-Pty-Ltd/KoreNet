@@ -30,8 +30,15 @@ namespace KoreNet.API.Services
             string[] Aliases);
 
         private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(6);
-        private const string OfacSdnCsvUrl =
-            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV";
+        // The SLS export host (sanctionslistservice.ofac.treas.gov) is served by
+        // an edge that resets .NET ClientHellos on some cluster egress paths
+        // (curl from the same pod succeeds). www.treasury.gov hosts the same
+        // SDN.CSV on different edge infra; try it first, SLS as fallback.
+        private static readonly string[] OfacSdnCsvUrls =
+        {
+            "https://www.treasury.gov/ofac/downloads/sdn.csv",
+            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV",
+        };
         private const string UnConsolidatedXmlUrl =
             "https://scsanctions.un.org/resources/xml/en/consolidated.xml";
         // The FSF download URL requires the public token the Commission publishes
@@ -163,7 +170,22 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var csv = await client.GetStringAsync(OfacSdnCsvUrl, ct);
+                string? csv = null;
+                Exception? lastFetchError = null;
+                foreach (var url in OfacSdnCsvUrls)
+                {
+                    try
+                    {
+                        csv = await client.GetStringAsync(url, ct);
+                        break;
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        lastFetchError = ex;
+                    }
+                }
+                if (csv is null)
+                    throw lastFetchError ?? new InvalidOperationException("No OFAC source configured");
                 var entries = new List<WatchlistEntryDto>();
                 foreach (var line in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1))
                 {
