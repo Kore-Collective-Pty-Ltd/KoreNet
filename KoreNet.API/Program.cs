@@ -561,7 +561,12 @@ builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreN
 builder.Services.AddSingleton<KoreNet.API.Services.SanctionsWatchlistFeed>();
 builder.Services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
     sp => sp.GetRequiredService<KoreNet.API.Services.SanctionsWatchlistFeed>());
-builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(180));
+builder.Services.AddHttpClient("SanctionsWatchlistFeed", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(180);
+    // OFAC SLS 403s requests with no User-Agent from cloud egress ranges.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("KoreNet-SanctionsFeed/1.0");
+});
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
