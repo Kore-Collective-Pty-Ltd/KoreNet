@@ -58,7 +58,8 @@ namespace KoreNet.API.Services
                 }
 
                 var gpiApiUrl = _configuration["SwiftGpi:ApiUrl"] ?? "https://gpi-tracker.swift.com/api/v1";
-                var apiKey = _configuration["SwiftGpi:ApiKey"];
+                var apiKey = _configuration["SwiftGpi:ApiKey"]
+                    ?? Environment.GetEnvironmentVariable("SWIFT_GPI_API_KEY");
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
@@ -145,7 +146,8 @@ namespace KoreNet.API.Services
             try
             {
                 var gpiApiUrl = _configuration["SwiftGpi:ApiUrl"] ?? "https://gpi-tracker.swift.com/api/v1";
-                var apiKey = _configuration["SwiftGpi:ApiKey"];
+                var apiKey = _configuration["SwiftGpi:ApiKey"]
+                    ?? Environment.GetEnvironmentVariable("SWIFT_GPI_API_KEY");
 
                 if (string.IsNullOrWhiteSpace(apiKey))
                 {
