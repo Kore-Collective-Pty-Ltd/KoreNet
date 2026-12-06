@@ -35,6 +35,8 @@ SOURCES: Dict[str, dict] = {
             "omega/endstate",
             "omega/endstate/meta",
             "omega/evidence",
+            "omega/graph",
+            "omega/blockers",
             "omega/lights",
             "omega/remediation",
             "omega/mqsga/audits",
@@ -46,6 +48,7 @@ SOURCES: Dict[str, dict] = {
             "omega/mqsga/audit/[A-Za-z0-9_.:-]{1,128}/verify",
             "omega/mqsga/subject/[A-Za-z0-9_.:-]{1,128}",
             "omega/remediation/history/[A-Za-z0-9_.:-]{1,128}",
+            "omega/endstate/[A-Za-z0-9_.:-]{1,128}",
         ),
     }
 }
@@ -184,6 +187,12 @@ pre.oc-pre{white-space:pre-wrap;font-size:12px;margin:0}
     <span class="oc-muted" id="oc-updated"></span>
   </div>
 </div>
+<div class="oc-sec">Capability dossier</div>
+<div class="oc-card" style="margin-bottom:14px">
+  <input id="oc-dossier-id" placeholder="catalogue id — e.g. OMEGA-A17" style="padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;width:260px">
+  <button class="oc-btn" id="oc-dossier-go">Fetch dossier</button>
+  <div id="oc-dossier-out" style="margin-top:10px"></div>
+</div>
 <div class="oc-sec">Sources</div>
 <div class="oc-grid" id="oc-sources"></div>
 <div id="oc-panels"></div>
@@ -195,6 +204,8 @@ const PANELS=[
  ['Capability Registry','omega/catalogue'],
  ['End-State Evaluation','omega/endstate'],
  ['End-State Meta','omega/endstate/meta'],
+ ['Integration Graph','omega/graph'],
+ ['External Blockers','omega/blockers'],
  ['MQSGA Audits','omega/mqsga/audits'],
  ['Evidence Store','omega/evidence'],
  ['Remediation Queue','omega/remediation'],
@@ -208,10 +219,7 @@ async function call(path){
   return {ok:r.ok,status:r.status,body:j,cid:r.headers.get('X-Correlation-Id')};
 }
 function render(res){
-  const b=res.body;
-  if(!res.ok&&b&&b.error==='activation_required')return '<div class="oc-err">activation_required: '+esc((b.missing||[]).join(', '))+'</div>';
-  const head=res.ok?'':'<div class="oc-err">HTTP '+esc(res.status)+(b&&b.error?' '+esc(b.error):'')+'</div>';
-  return head+'<pre class="oc-pre">'+esc(JSON.stringify(b,null,2))+'</pre><div class="oc-muted">correlation '+esc(res.cid)+'</div>';
+  return korePanel(res);
 }
 async function refresh(){
   const sr=await fetch(API+'sources',{credentials:'same-origin'});
@@ -227,6 +235,13 @@ async function refresh(){
   }));
   document.getElementById('oc-updated').textContent='Fetched '+new Date().toISOString();
 }
+document.getElementById('oc-dossier-go').addEventListener('click',async()=>{
+  const id=document.getElementById('oc-dossier-id').value.trim();
+  const out=document.getElementById('oc-dossier-out');
+  if(!/^[A-Za-z0-9_.:\-]{1,128}$/.test(id)){out.innerHTML='<div class="oc-err">Enter a valid catalogue id.</div>';return;}
+  out.innerHTML='Loading…';
+  try{out.innerHTML=korePanel(await call('omega/endstate/'+encodeURIComponent(id)));}catch(e){out.innerHTML='<div class="oc-err">'+esc(e.message)+'</div>';}
+});
 document.getElementById('oc-refresh').addEventListener('click',refresh);
 refresh();
 setInterval(refresh,30000);

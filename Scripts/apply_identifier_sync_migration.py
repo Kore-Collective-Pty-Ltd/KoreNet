@@ -12,7 +12,7 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from korenet_infrastructure.persistence.identifier_schema import IDENTIFIER_SYNC_MIGRATION_ID  # noqa: E402
 from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
-    psycopg2_connect,
+    pyodbc_connect,
     sync_ledger_database_name,
 )
 
@@ -21,17 +21,17 @@ MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260527_identifier_sync_sear
 
 def apply() -> dict:
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        normalize_pg_connection_string,
+        normalize_sql_connection_string,
     )
 
-    conn_str = normalize_pg_connection_string(
+    conn_str = normalize_sql_connection_string(
         os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     )
     if not conn_str:
         raise RuntimeError("Set KORENET_PG_CONNECTION_STRING")
     os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str
 
-    conn = psycopg2_connect(conn_str, database=sync_ledger_database_name())
+    conn = pyodbc_connect(conn_str, database=sync_ledger_database_name())
     conn.autocommit = False
     cur = conn.cursor()
     try:
