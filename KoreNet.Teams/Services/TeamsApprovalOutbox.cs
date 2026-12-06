@@ -43,7 +43,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         if (!string.IsNullOrWhiteSpace(connectionString))
             _bus = new ServiceBusClient(connectionString, options);
         else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
-            _bus = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), options);
+            _bus = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create(), options);
         else
             throw new InvalidOperationException(
                 "Approval notification Service Bus is not configured: set MessageBus:ServiceBusConnectionString or a namespace FQDN");
