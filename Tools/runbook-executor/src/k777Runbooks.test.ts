@@ -155,6 +155,13 @@ function repoWithTargets(edit: (targets: Json) => void): string {
 describe('K777 executor wiring', () => {
   const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
+  it('packages every release file the handlers read at runtime', () => {
+    const payload = fs.readFileSync(path.join(__dirname, '..', 'runtime-payload-manifest.txt'), 'utf8');
+    const files = ['manifest.json', 'approval-policy.json', 'deploy-targets.json',
+      'artifacts/treasury-777-workflow.json', 'artifacts/payroll-777-workflow.json'];
+    for (const file of files) expect(payload).toContain(`release/korenet-777/${file}|release/korenet-777/${file}`);
+  });
+
   it('registers the runbooks and gates them before dispatch', () => {
     expect(source).toContain('...k777RunbookRegistrations((name) => parseBooleanEnv(name, false))');
     const band = source.indexOf('approvalDecision = await verifyK777Approval({');
@@ -257,7 +264,6 @@ describe('K777 blue/green deploy', () => {
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: 'korenetsacr.azurecr.io/crm-portal:latest' }, 'INVALID_PARAMETER'],
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: `evil.io/crm-portal@${DIGEST}` }, 'INVALID_PARAMETER'],
     ['RB-K777-DEPLOY-NCD', { image: `korenetsacr.azurecr.io/korenet/ncd-portal@${DIGEST}` }, 'STRATEGY_UNSUPPORTED'],
-    ['RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS', { image: CRM_IMAGE }, 'TARGET_NOT_MAPPED'],
   ])('fails closed for %s with %p', async (runbookId, parameters, code) => {
     const cluster = new FakeCluster();
     cluster.addSite('crm-portal', 8080);
@@ -277,6 +283,76 @@ describe('K777 blue/green deploy', () => {
       deps({ repoRoot: root, kube: cluster.kube, http: fakeHttp(() => undefined).http }));
     expect(result.outputs).toEqual({ errorCode: 'SHARED_TARGET_CONFLICT' });
     fs.rmSync(root, { recursive: true, force: true });
+  });
+});
+
+describe('K777 workflow bindings', () => {
+  const NOT_FOUND = '{"reasonCode":"RESERVATION_NOT_FOUND","message":"not found"}';
+  const api = (status = 404, body = NOT_FOUND) => (method: string, url: string) =>
+    (method === 'GET' && url.includes('/api/v1/treasury/reservations/k777-binding-probe-') ? { status, body } : undefined);
+
+  it('registers SHARED, TREASURY and PAYROLL as bindings, not blue/green deploys', () => {
+    const byId = new Map(k777RunbookRegistrations(() => false).map((r) => [r.runbookId, r]));
+    for (const id of ['RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS', 'RB-K777-DEPLOY-TREASURY-WORKFLOW', 'RB-K777-DEPLOY-PAYROLL-WORKFLOW']) {
+      expect(byId.get(id)).toMatchObject({ executionPath: 'k777-workflow-binding', requiredParams: ['tenantId', 'executionIntentObject'] });
+    }
+  });
+
+  it.each([
+    ['RB-K777-DEPLOY-TREASURY-WORKFLOW', 'TREASURY', ['crm-portal', 'cardportal']],
+    ['RB-K777-DEPLOY-PAYROLL-WORKFLOW', 'PAYROLL', ['kcm1-frontend', 'cardportal', 'ncd-portal']],
+    ['RB-K777-DEPLOY-FOUNDATION-SHARED-CONTRACTS', 'SHARED', ['crm-portal', 'kcm1-frontend', 'cardportal', 'ncd-portal']],
+  ])('binds %s to its owner sites without touching the cluster', async (runbookId, unit, services) => {
+    const cluster = new FakeCluster();
+    const { http, calls } = fakeHttp(api());
+    const putArtifact = jest.fn(async () => `artifact://k777-binding-${unit.toLowerCase()}.json`);
+    const result = await run(runbookId, { tenantId: TENANT_ID }, deps({ kube: cluster.kube, http, putArtifact }));
+    expect(result).toMatchObject({ status: 'COMPLETED', movesMoney: false });
+    expect(cluster.calls).toHaveLength(0);
+    expect(calls.filter((c) => !c.url.includes('korenet-korenet-api')).map((c) => c.url.split('//')[1].split('.')[0]).sort())
+      .toEqual([...new Set(services)].sort());
+    expect(calls.filter((c) => c.url.includes('korenet-korenet-api')).every((c) => c.method === 'GET')).toBe(true);
+    expect(putArtifact).toHaveBeenCalledWith(TENANT_ID, CORRELATION_ID, `k777-binding-${unit.toLowerCase()}.json`, expect.any(Buffer));
+    expect(result.receipts.map((r) => [r.kind, r.scope, r.status])).toEqual([
+      ['deployment-receipts', unit, 'PASS'], ['rollout-receipts', unit, 'PASS'],
+    ]);
+    if (unit !== 'SHARED') expect(result.outputs['activation']).toMatchObject({ artifact: { artifactSha256: expect.stringMatching(/^sha256:[a-f0-9]{64}$/) } });
+  });
+
+  it.each([
+    [api(401, '{}'), () => true, 'DATA_PATH_UNAUTHORIZED'],
+    [api(404, '<html>no route</html>'), () => true, 'DATA_PATH_UNAVAILABLE'],
+    [() => undefined, () => true, 'DATA_PATH_UNAVAILABLE'],
+    [api(), (url: string) => !url.includes('ncd-portal'), 'OWNER_UNHEALTHY'],
+  ])('fails closed and records nothing (%#)', async (routes, healthy, code) => {
+    const { http } = fakeHttp(routes, healthy);
+    const putArtifact = jest.fn();
+    const result = await run('RB-K777-DEPLOY-PAYROLL-WORKFLOW', { tenantId: TENANT_ID },
+      deps({ kube: new FakeCluster().kube, http, putArtifact }));
+    expect(result).toMatchObject({ status: 'FAILED', outputs: { errorCode: code } });
+    expect(putArtifact).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [(t: Json) => { t.TREASURY = null; }, 'TARGET_NOT_MAPPED'],
+    [(t: Json) => { t.TREASURY.owners = ['CRM']; }, 'ARTIFACT_MISMATCH'],
+    [(t: Json) => { t.TREASURY.artifact.file = '../../manifest.json'; }, 'ARTIFACT_NOT_IN_MANIFEST'],
+    [(t: Json) => { t.KCM2 = null; }, 'OWNER_NOT_MAPPED'],
+  ])('rejects an invalid binding (%#)', async (edit, code) => {
+    const root = repoWithTargets(edit);
+    fs.mkdirSync(path.join(root, 'release', 'korenet-777', 'artifacts'), { recursive: true });
+    fs.copyFileSync(path.join(REPO_ROOT, 'release', 'korenet-777', 'artifacts', 'treasury-777-workflow.json'),
+      path.join(root, 'release', 'korenet-777', 'artifacts', 'treasury-777-workflow.json'));
+    const result = await run('RB-K777-DEPLOY-TREASURY-WORKFLOW', { tenantId: TENANT_ID },
+      deps({ repoRoot: root, kube: new FakeCluster().kube, http: fakeHttp(api()).http, putArtifact: jest.fn() }));
+    expect(result.outputs).toEqual({ errorCode: code });
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('refuses a binding unit in the traffic switch', async () => {
+    const result = await run('RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC', { sites: ['TREASURY'], siteDecisions: { TREASURY: 'CONDITIONAL_GO' } },
+      deps({ kube: new FakeCluster().kube, http: fakeHttp(api()).http }));
+    expect(result.outputs).toEqual({ errorCode: 'NOT_A_SITE' });
   });
 });
 
