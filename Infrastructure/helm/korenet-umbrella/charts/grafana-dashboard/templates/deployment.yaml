@@ -4,7 +4,6 @@ metadata:
   name: {{ include "grafana-dashboard.fullname" . }}
   labels: {{ include "grafana-dashboard.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
