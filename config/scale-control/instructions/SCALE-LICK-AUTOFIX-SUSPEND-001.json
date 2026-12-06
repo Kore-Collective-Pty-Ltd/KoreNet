@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "instructionId": "SCALE-LICK-AUTOFIX-SUSPEND-001",
+  "issuedBy": {
+    "name": "Bryan Maiden",
+    "objectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038"
+  },
+  "issuedAtUtc": "2026-12-06T10:18:22Z",
+  "expiresAtUtc": "2026-12-20T10:18:22Z",
+  "action": "suspend",
+  "targets": [
+    { "kind": "cronjob", "namespace": "korenet", "name": "lick-autofix" },
+    { "kind": "cronjob", "namespace": "korenet", "name": "korenet-akskoreneet-lick-autofix" }
+  ],
+  "approval": {
+    "method": "owner-direct-instruction: VS Code Copilot chat, transcribed by Copilot; authority takes effect only when the owner merges this file",
+    "reference": "Owner directives 2026-12-06 'draft runbook' (08:07Z), 'remediate' (08:46Z), 'proceed' (10:18Z) for RB-CRONJOB-SUSPEND-UNGATED-WRITER-001"
+  }
+}
