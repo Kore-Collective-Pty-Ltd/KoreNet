@@ -68,7 +68,10 @@ jobs:
         shell: bash
         env:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
-        run: az acr build -r "${ACR_NAME}" -t "ledger-dashboard:${SOURCE_SHA}" -f Dockerfile services/ledger-dashboard
+        # For a local source directory `az acr build --file` resolves against the
+        # current working directory, not the context, so a bare `-f Dockerfile`
+        # here would pick up the repository-root Dockerfile.
+        run: az acr build -r "${ACR_NAME}" -t "ledger-dashboard:${SOURCE_SHA}" -f services/ledger-dashboard/Dockerfile services/ledger-dashboard
       - name: Emit immutable build receipt
         shell: bash
         env:

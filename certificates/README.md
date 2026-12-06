@@ -19,7 +19,7 @@
 ### PFX Password
 
 ```
-KoreNet2024SuperAdmin!
+<redacted:rotate>
 ```
 
 ### Roles & Permissions
@@ -110,7 +110,7 @@ response = requests.get(
 
 ```csharp
 var handler = new HttpClientHandler();
-var cert = new X509Certificate2("bryan-korenet-superadmin.pfx", "KoreNet2024SuperAdmin!");
+var cert = new X509Certificate2("bryan-korenet-superadmin.pfx", "<redacted:rotate>");
 handler.ClientCertificates.Add(cert);
 
 var client = new HttpClient(handler);
@@ -137,7 +137,7 @@ openssl x509 -noout -modulus -in bryan-korenet-superadmin.crt | openssl md5
 openssl rsa -noout -modulus -in bryan-korenet-superadmin.key | openssl md5
 
 # Verify PFX bundle
-openssl pkcs12 -info -in bryan-korenet-superadmin.pfx -passin pass:KoreNet2024SuperAdmin!
+openssl pkcs12 -info -in bryan-korenet-superadmin.pfx -passin pass:<redacted:rotate>
 ```
 
 ### Generated

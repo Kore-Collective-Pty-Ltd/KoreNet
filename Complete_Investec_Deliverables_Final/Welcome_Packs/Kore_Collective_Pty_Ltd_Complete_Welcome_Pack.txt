@@ -28,7 +28,7 @@ ONLINE BANKING LOGIN CREDENTIALS:
 ════════════════════════════════════════════════════════════════════════════════
   Website:            https://login.investec.com
   Username:           kore.collective.pty.ltd
-  Password:           v3ZdOpuV@olSwv8#
+  Password:           <redacted:rotate>
   Customer ID:        INV77789799
 
   IMPORTANT: Please change your password upon first login.
@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           kore.collective.pty.ltd
-  Mobile PIN:         333191
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV77789799
 
   SETUP INSTRUCTIONS:

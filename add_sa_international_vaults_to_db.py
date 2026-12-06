@@ -6,6 +6,8 @@ Ensures all SA banks and specified international banks are in the vault inventor
 Uses kubectl to execute SQL directly against the PostgreSQL database.
 NO MOCKS OR SIMULATIONS - Production mode only
 """
+# RETIRED (fail-closed): ungated vault write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated vault write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import json
 import os

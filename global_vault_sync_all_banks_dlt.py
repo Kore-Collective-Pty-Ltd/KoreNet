@@ -21,6 +21,8 @@ Production mode only - all data must be real and operational
 Owner: Kore Collective Pty Ltd (Registration: 2020/118214/07)
 Authorized Signatory: Bryan Wayne Maiden A10475783 (Governor)
 """
+# RETIRED (fail-closed): ungated vault/nostro/ledger write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated vault/nostro/ledger write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import os
 import sys

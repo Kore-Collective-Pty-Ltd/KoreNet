@@ -44,7 +44,7 @@ controlcenter:
 postgresql:
   enabled: false
   auth:
-    postgresPassword: "korenet123"
+    postgresPassword: "<redacted:rotate>"
     database: "korenet"
   primary:
     persistence:
@@ -88,7 +88,7 @@ rabbitmq:
   enabled: false
   auth:
     username: "korenet"
-    password: "korenet-prod-rabbitmq"
+    password: "<redacted:rotate>"
   resources:
     requests:
       memory: "512Mi"

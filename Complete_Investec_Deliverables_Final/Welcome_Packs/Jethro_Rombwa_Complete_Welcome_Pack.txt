@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           jethro.rombwa
-  Mobile PIN:         874520
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV10316271
 
   SETUP INSTRUCTIONS:

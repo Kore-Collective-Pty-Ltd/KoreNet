@@ -42,7 +42,7 @@ data:
     rpcallowip=0.0.0.0/0
     rpcbind=0.0.0.0
     rpcuser=korenet
-    rpcpassword=korenet_supersonic_2025
+    rpcpassword=__BITCOIN_RPC_PASSWORD__
 
     # ZMQ for Real-time Updates
     zmqpubrawblock=tcp://0.0.0.0:28332
@@ -61,6 +61,8 @@ data:
     checklevel=0
     blocksonly=0
 '@
+if (-not $env:BITCOIN_RPC_PASSWORD) { throw "BITCOIN_RPC_PASSWORD must be set from Key Vault before running this script" }
+$cm = $cm.Replace('__BITCOIN_RPC_PASSWORD__', $env:BITCOIN_RPC_PASSWORD)
 
 $cm | & $kubectl apply -f - -n $ns
 Write-Host "ConfigMap applied. Verifying maxsigcachesize..."

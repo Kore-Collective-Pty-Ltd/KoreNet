@@ -6,6 +6,8 @@ PascalCase: instrument_id = 'VAULT-{vault_id}'     <-> beneficiary_id = '{vault_
 snake_case:  instrument_id = 'VAULT-LC-{vault_id}' <-> beneficiary_id = '{vault_id}'
 KoreNet:     instrument_id = 'VAULT-KN-{vault_id}' <-> beneficiary_id = '{vault_id}'
 """
+# RETIRED (fail-closed): ungated vault-instrument-pairing write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated vault-instrument-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, os
 import asyncpg
 

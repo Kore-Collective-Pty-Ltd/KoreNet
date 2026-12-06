@@ -5,7 +5,7 @@ Creates a 100B USD PACS.008 message with Ethereum blockchain tokenization
 """
 
 import hashlib
-import json
+import json, os
 from datetime import datetime
 from pathlib import Path
 
@@ -65,7 +65,7 @@ def sign_with_ethereum_key(message_hash):
 
     w3 = Web3()
 
-    private_key = "0x8f1f9a3f094eb1960c15cc3c981f3764b17661ec8472972cf0ab389349ff46ef"
+    private_key = os.environ["ETHEREUM_PRIVATE_KEY"]
 
     account = Account.from_key(private_key)
 
