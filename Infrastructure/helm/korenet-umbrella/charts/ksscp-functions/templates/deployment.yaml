@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/component: sovereign-control-plane
     app.kubernetes.io/part-of: korenet
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
