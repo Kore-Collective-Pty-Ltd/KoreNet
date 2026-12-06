@@ -6,7 +6,6 @@ metadata:
     app: validation-gate
     version: {{ .Chart.AppVersion }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}

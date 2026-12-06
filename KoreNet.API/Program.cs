@@ -3106,7 +3106,8 @@ var yarpRoutes = new[]
     {
         RouteId = "fastapi-api-catchall",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" },
+        Order = 100
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
