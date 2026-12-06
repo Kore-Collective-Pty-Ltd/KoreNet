@@ -81,7 +81,7 @@ def assess(root: Path) -> dict:
            ["Fabric.Data/Data/FabricDbContext.cs",
             "Fabric.Data/Data/FabricDbContext.Escrow.cs"])
 
-    treasury_path = "execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py"
+    treasury_path = "execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py"
     treasury = src(treasury_path)
     try:
         ast.parse(treasury, filename=treasury_path)

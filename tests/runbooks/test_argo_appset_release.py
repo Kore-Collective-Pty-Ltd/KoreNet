@@ -732,7 +732,7 @@ def application_state(revision, phase, health="Progressing", degraded=0):
             "health": {"status": health},
             "operationState": {"phase": phase},
             "resources": [{"health": {"status": "Degraded"}} for _ in range(degraded)],
-        }
+        },
     }
 
 
@@ -866,7 +866,9 @@ def test_release_tolerates_transient_new_unavailable_deployment(monkeypatch):
     monkeypatch.setattr(runbook, "namespace_health", lambda: next(health_states))
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
 
-    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0, MUTATION_STARTED)
+    result = runbook.wait_for_release(
+        TARGET_REVISION, 300, ["existing-a"], 0, MUTATION_STARTED
+    )
 
     assert result["unavailableDeploymentNames"] == ["existing-a"]
 
@@ -884,7 +886,9 @@ def test_release_rejects_persistent_new_unavailable_deployment(monkeypatch):
     )
     monkeypatch.setattr(runbook.time, "sleep", lambda _seconds: None)
     with pytest.raises(RuntimeError, match="persistent unavailable deployments"):
-        runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 0, MUTATION_STARTED)
+        runbook.wait_for_release(
+            TARGET_REVISION, 300, ["existing-a"], 0, MUTATION_STARTED
+        )
 
 
 def test_release_ignores_namespace_wide_non_running_pod_regression(monkeypatch):
@@ -898,7 +902,9 @@ def test_release_ignores_namespace_wide_non_running_pod_regression(monkeypatch):
         "namespace_health",
         lambda: health(["existing-a"], 2),
     )
-    result = runbook.wait_for_release(TARGET_REVISION, 300, ["existing-a"], 1, MUTATION_STARTED)
+    result = runbook.wait_for_release(
+        TARGET_REVISION, 300, ["existing-a"], 1, MUTATION_STARTED
+    )
 
     assert result["nonRunningPods"] == 2
 
