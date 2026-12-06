@@ -27,6 +27,7 @@
 
   <ItemGroup>
     <Compile Include="..\Common.Fabric\Messaging\ServiceBusClientFactory.cs" Link="ServiceBusClientFactory.cs" />
+    <Compile Include="..\Common.Fabric\Security\AzureCredentialFactory.cs" Link="AzureCredentialFactory.cs" />
     <Compile Include="..\Common.Fabric\Configuration\AzureServiceBusManagedPolicy.cs" Link="AzureServiceBusManagedPolicy.cs" />
     <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusAuthenticationConfiguration.cs" Link="ServiceBusAuthenticationConfiguration.cs" />
     <Compile Include="..\src\KoreNet.Messaging\ServiceBus\ServiceBusEventBus.cs" Link="ServiceBusEventBus.cs" />
