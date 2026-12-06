@@ -4,7 +4,6 @@ metadata:
   name: {{ include "jpm-genesis.fullname" . }}
   labels: {{ include "jpm-genesis.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}

@@ -1,4 +1,6 @@
 {
+  "manifestVersion": "1.0",
+  "revocationState": "Active",
   "allowedCommunicationScopes": [
     "treasury",
     "ops"

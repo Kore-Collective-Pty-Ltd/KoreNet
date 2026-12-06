@@ -30,6 +30,7 @@ class NodeConfig:
     sb_subscription: str
     universal_settlement_url: str
     rtn_evidence_path: str = "/api/settlement/callback/rtn"
+    rtn_registration_path: str = "/api/settlement/callback/rtn/transfers"
     rtn_callback_enabled: bool = True
     rtn_early_ack_enabled: bool = True
 
@@ -86,6 +87,10 @@ def load_config() -> NodeConfig:
             "http://universal-settlement.korenet.svc.cluster.local",
         ).rstrip("/"),
         rtn_evidence_path=rtn_evidence_path,
+        rtn_registration_path=_env(
+            "RTN_REGISTRATION_PATH",
+            rtn_evidence_path.rstrip("/") + "/transfers",
+        ),
         rtn_callback_enabled=(
             _env("RTN_CALLBACK_ENABLED", "true").lower() in ("1", "true", "yes")
             and rtn_path_valid

@@ -2973,7 +2973,7 @@ morrison:
 # Jobs
 migration-runner:
   enabled: true
-  replicaCount: 0
+  replicaCount: 1
   autoscaling:
     enabled: false
   command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
@@ -2988,11 +2988,11 @@ migration-runner:
 # Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
-  suspend: true
+  suspend: false
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
-    tag: "20261203-e42e202af7-sqlserver"
+    tag: "20261205-eb87091b2b-sqlserver"
 
 workflow-job:
   enabled: true

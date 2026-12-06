@@ -6,8 +6,8 @@ read via SUM so they can never drift from the movement log. Every KoreNet pod
 reads/writes the same Azure SQL database, so there is no per-pod divergence for
 the ledger.
 
-(PostgreSQL has been retired repo-wide; the ``store_pg`` module name is kept
-because existing callers import ``from .store_pg import build_ledger_store``.)
+PostgreSQL has been retired repo-wide; this module is the canonical SQL Server
+implementation.
 
 Selection: :func:`build_ledger_store` returns the SQL store when a SQL
 connection string is configured AND ``pyodbc`` is importable; otherwise it
@@ -284,8 +284,6 @@ class SqlLedgerStore:
             pass  # per-operation connections; nothing pooled to close
 
 
-# Backwards-compatible alias (PostgreSQL-era public name).
-PostgresLedgerStore = SqlLedgerStore
 
 
 def build_ledger_store():
@@ -302,7 +300,9 @@ def build_ledger_store():
 
     if override == "memory":
         return LedgerStore()
-    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
+    if override in ("postgres", "postgresql"):
+        raise LedgerBackendUnavailable("PostgreSQL treasury ledger backends are retired; use sqlserver")
+    if override in ("mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
             return SqlLedgerStore(conn)
         except Exception as exc:  # fail closed in production
