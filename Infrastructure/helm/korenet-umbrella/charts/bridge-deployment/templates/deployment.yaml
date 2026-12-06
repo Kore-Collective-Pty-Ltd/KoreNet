@@ -4,7 +4,6 @@ metadata:
   name: {{ include "bridge-deployment.fullname" . }}
   labels: {{ include "bridge-deployment.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "bridge-deployment.selectorLabels" . | nindent 6 }}

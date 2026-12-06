@@ -3658,6 +3658,7 @@ Scripts/rb_crm_benjii_search_rollout_001.py|Scripts/rb_crm_benjii_search_rollout
 Scripts/rb_crm_payroll_koreid_backfill_001.py|Scripts/rb_crm_payroll_koreid_backfill_001.py
 Scripts/rb_crm_sql_schema_align_001.py|Scripts/rb_crm_sql_schema_align_001.py
 Scripts/rb_cronjob_suspend_duplicate_001.py|Scripts/rb_cronjob_suspend_duplicate_001.py
+Scripts/rb_cronjob_suspend_ungated_writer_001.py|Scripts/rb_cronjob_suspend_ungated_writer_001.py
 Scripts/rb_crypto_browser_rollout_001.py|Scripts/rb_crypto_browser_rollout_001.py
 Scripts/rb_csrb_disbursement_001.py|Scripts/rb_csrb_disbursement_001.py
 Scripts/rb_csrb_instruction_posting_001.py|Scripts/rb_csrb_instruction_posting_001.py
@@ -4009,6 +4010,7 @@ Scripts/sanitize_fleet_manifest_rai.py|Scripts/sanitize_fleet_manifest_rai.py
 Scripts/sb_drain_evidence.py|Scripts/sb_drain_evidence.py
 Scripts/scaffold_bank_audience.py|Scripts/scaffold_bank_audience.py
 Scripts/scaffold_readonly_mcp_servers.py|Scripts/scaffold_readonly_mcp_servers.py
+Scripts/scale_instruction_gate.py|Scripts/scale_instruction_gate.py
 Scripts/scan_inmemory_modules.py|Scripts/scan_inmemory_modules.py
 Scripts/secret_last_applied_sweep.py|Scripts/secret_last_applied_sweep.py
 Scripts/seed-sovereign-fleet-treaties.ps1|Scripts/seed-sovereign-fleet-treaties.ps1
@@ -4486,6 +4488,7 @@ config/runbooks/rb-cluster-workload-repair-resync-v1.yaml|config/runbooks/rb-clu
 config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml|config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml
 config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml|config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml
 config/runbooks/rb-crm-portal-rollout-001.yaml|config/runbooks/rb-crm-portal-rollout-001.yaml
+config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml|config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml
 config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml|config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
 config/runbooks/rb-deutsche-approved-pack-001.yaml|config/runbooks/rb-deutsche-approved-pack-001.yaml
 config/runbooks/rb-disaster-recovery-restore-001.yaml|config/runbooks/rb-disaster-recovery-restore-001.yaml
@@ -4910,6 +4913,9 @@ config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml|config/runbooks/
 config/runbooks/RB-K777-ROLLBACK.yaml|config/runbooks/RB-K777-ROLLBACK.yaml
 config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml|config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml
 config/runbooks/RB-K777-TREASURY-RESERVE.yaml|config/runbooks/RB-K777-TREASURY-RESERVE.yaml
+config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json|config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
 release/korenet-777/approval-policy.json|release/korenet-777/approval-policy.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
+release/korenet-777/artifacts/treasury-777-workflow.json|release/korenet-777/artifacts/treasury-777-workflow.json
+release/korenet-777/artifacts/payroll-777-workflow.json|release/korenet-777/artifacts/payroll-777-workflow.json

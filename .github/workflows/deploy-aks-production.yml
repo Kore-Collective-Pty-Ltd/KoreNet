@@ -131,26 +131,26 @@ jobs:
       matrix:
         service:
           - name: korenet-api
-            dockerfile: src/KoreNet.API/Dockerfile
+            dockerfile: KoreNet.API/Dockerfile
             context: .
           - name: treasury
-            dockerfile: src/Treasury/Dockerfile
+            dockerfile: Treasury.Module/Dockerfile
             context: .
           - name: governance
-            dockerfile: src/Governance/Dockerfile
+            dockerfile: KoreNet.GovernanceDashboard/Dockerfile
             context: .
           - name: compliance
-            dockerfile: src/Compliance/Dockerfile
+            dockerfile: KoreCompliance.Module/Dockerfile
             context: .
           - name: bitcoin-service
-            dockerfile: src/BitcoinService/Dockerfile
+            dockerfile: BitcoinService.Module/Dockerfile
             context: .
           - name: cryptohost-service
             dockerfile: CryptoHostService.Module/Dockerfile
             context: .
           - name: controlcenter
-            dockerfile: frontend/controlcenter/Dockerfile
-            context: frontend/controlcenter
+            dockerfile: frontend/Dockerfile
+            context: frontend
     steps:
       - name: Checkout
         uses: actions/checkout@v4
