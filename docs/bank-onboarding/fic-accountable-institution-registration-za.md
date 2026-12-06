@@ -67,7 +67,7 @@ FIC's goAML portal by an authorised signatory. Fields marked
 | Compliance officer (MLCO) | Thabiso Morrison Mokoena — `[REQUIRED — OWNER: ID, contact]` |
 | Alternate compliance officer | `[REQUIRED — OWNER]` |
 | Senior management approver (RMCP) | Bryan Wayne Maiden, CEO |
-| Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO); Millicent Abigail Boseman (Director) |
+| Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 |
 
 ## 5. Documents to upload with registration
 
