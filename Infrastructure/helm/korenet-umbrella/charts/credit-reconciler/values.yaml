@@ -52,6 +52,8 @@ cronJob:
       cpu: 1000m
       memory: 2Gi
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
