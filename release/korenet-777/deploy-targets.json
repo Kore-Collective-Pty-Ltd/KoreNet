@@ -64,12 +64,38 @@
       "container": "ncd-portal",
       "service": "ncd-portal",
       "servicePort": 8080,
-      "readinessPath": null,
+      "readinessPath": "/ready",
       "imageRepository": "korenetsacr.azurecr.io/korenet/ncd-portal",
-      "note": "StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes. Requires a separately approved stateful strategy."
+      "note": "StatefulSet (2 replicas, OrderedReady, one RWO volume per pod). Released in place by its own governed runbook RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001 (volumes stay attached, health/readiness verified, automatic rollback); RB-K777-DEPLOY-NCD adopts a COMPLETED run of it and re-verifies live. Readiness /ready:8080 from the StatefulSet's own probe.",
+      "strategy": "ADOPT_GOVERNED_ROLLOUT",
+      "rolloutRunbookId": "RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001"
     },
-    "SHARED": null,
-    "TREASURY": null,
-    "PAYROLL": null
-  }
+    "SHARED": {
+      "kind": "WorkflowBinding",
+      "contract": "SHARED_CONTRACTS",
+      "owners": ["CRM", "KCM1", "CARD", "KCM2", "NCD"],
+      "note": "Foundation shared contracts (join keys, data access, DECIMAL_STRING) are carried by the sealed manifest and served by every site; no standalone workload (architecture: never create duplicate sources of truth)."
+    },
+    "TREASURY": {
+      "kind": "WorkflowBinding",
+      "contract": "WORKFLOW",
+      "artifact": {
+        "file": "artifacts/treasury-777-workflow.json",
+        "artifactId": "KORENET-TREASURY-777-WORKFLOW"
+      },
+      "owners": ["CRM", "KCM2"],
+      "note": "Owners per the workflow artifact; writes only through the governed reservation API (RB-K777-TREASURY-RESERVE / -INSTRUCT)."
+    },
+    "PAYROLL": {
+      "kind": "WorkflowBinding",
+      "contract": "WORKFLOW",
+      "artifact": {
+        "file": "artifacts/payroll-777-workflow.json",
+        "artifactId": "KORENET-PAYROLL-777-WORKFLOW"
+      },
+      "owners": ["KCM1", "KCM2", "NCD"],
+      "note": "Owners per the workflow artifact; writes only through the governed reservation API (RB-K777-PAYROLL-RESERVE / -RELEASE)."
+    }
+  },
+  "bindingStrategy": "WORKFLOW_BINDING_TO_OWNER_SITES"
 }
