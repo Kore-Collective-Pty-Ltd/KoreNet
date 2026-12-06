@@ -2138,9 +2138,12 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    standalone_files = [
-        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
-    ]
+    # Legacy root-level scripts are intentionally not whitelisted here. In
+    # particular deploy_ull_schema.sql is PostgreSQL DDL (CREATE EXTENSION,
+    # JSONB, TIMESTAMPTZ), not a reviewed additive SQL Server migration; the
+    # coverage gate above documents that no raw source is currently approved.
+    # Keeping it out is what makes the empty raw phase a safe no-op.
+    standalone_files: List[str] = []
 
     for directory in search_dirs:
         if os.path.isdir(directory):

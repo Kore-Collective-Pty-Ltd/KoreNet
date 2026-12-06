@@ -553,6 +553,14 @@ def test_legacy_raw_script_inventory_is_not_bulk_executed():
         assert deferred in runner.SQL_SOURCES_DEFERRED
 
 
+def test_legacy_standalone_ull_postgres_script_is_not_bulk_executed(monkeypatch):
+    # deploy_ull_schema.sql is PostgreSQL DDL. Even when the file is present in
+    # the baked repository, the SQL Server runner must not execute it simply
+    # because it sits at the repository root.
+    monkeypatch.setattr(runner.os.path, "isfile", lambda path: True)
+    assert runner.find_migration_scripts() == []
+
+
 def test_aad_sqlserver_reconcile_uses_sqlclient_adapter(monkeypatch):
     marker = object()
     monkeypatch.setattr(runner, "_SqlClientReconcileConnection", lambda cs: marker)
