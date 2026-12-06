@@ -200,12 +200,113 @@ def test_normalize_odbc() -> None:
 def test_sql_config_ignores_legacy_environment(monkeypatch) -> None:
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING_ODBC", raising=False)
     monkeypatch.setenv("POSTGRES_CONNECTION_STRING", "postgresql://offline/fixture")
     assert Settings().pg_connection_string == ""
     monkeypatch.setenv(
         "KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture"
     )
     assert Settings().pg_connection_string == "Server=offline;Database=fixture"
+
+
+def test_sql_config_prefers_odbc_connection_string(monkeypatch) -> None:
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING",
+        "Server=offline;Database=fixture;Authentication=Active Directory Default",
+    )
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING_ODBC",
+        "Driver={ODBC Driver 18 for SQL Server};Server=offline;Database=fixture",
+    )
+    assert Settings().pg_connection_string.startswith("Driver={ODBC Driver 18")
+
+
+def test_pyodbc_connect_retries_transient_login_timeout(monkeypatch) -> None:
+    import sys
+    from types import SimpleNamespace
+
+    class OperationalError(Exception):
+        pass
+
+    calls = []
+
+    class Connection:
+        pass
+
+    def connect(*args, **kwargs):
+        calls.append((args, kwargs))
+        if len(calls) == 1:
+            raise OperationalError("HYT00")
+        return Connection()
+
+    monkeypatch.setitem(
+        sys.modules,
+        "pyodbc",
+        SimpleNamespace(connect=connect, OperationalError=OperationalError),
+    )
+    monkeypatch.setattr(pg_source.time, "sleep", lambda _: None)
+    conn = pg_source._connect_pyodbc("Server=offline;Database=fixture;UID=u;PWD=p", 1501)
+    assert isinstance(conn, Connection)
+    assert len(calls) == 2
+    assert calls[0][1] == {"autocommit": False, "timeout": 2}
+
+
+def test_pyodbc_connect_does_not_retry_permanent_login_failure(monkeypatch) -> None:
+    import sys
+    from types import SimpleNamespace
+
+    import pytest
+
+    class OperationalError(Exception):
+        pass
+
+    calls = []
+
+    def connect(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise OperationalError("28000")
+
+    monkeypatch.setitem(
+        sys.modules,
+        "pyodbc",
+        SimpleNamespace(connect=connect, OperationalError=OperationalError),
+    )
+    with pytest.raises(OperationalError):
+        pg_source._connect_pyodbc("Server=offline;Database=fixture;UID=u;PWD=p", 1501)
+    assert len(calls) == 1
+
+
+def test_pyodbc_entra_token_strips_driver_spn_credentials(monkeypatch) -> None:
+    import sys
+    from types import SimpleNamespace
+
+    calls = []
+
+    class Connection:
+        pass
+
+    def connect(*args, **kwargs):
+        calls.append((args, kwargs))
+        return Connection()
+
+    class Provider:
+        def token_struct(self):
+            return b"token-struct"
+
+    monkeypatch.setitem(sys.modules, "pyodbc", SimpleNamespace(connect=connect))
+    monkeypatch.setattr(pg_source, "_token_provider", lambda: Provider())
+    conn = pg_source._connect_pyodbc(
+        "Driver={ODBC Driver 18 for SQL Server};Server=offline;Database=fixture;"
+        "Authentication=ActiveDirectoryServicePrincipal;UID=client-id;PWD=secret",
+        1501,
+    )
+    assert isinstance(conn, Connection)
+    conn_string = calls[0][0][0]
+    assert "UID=" not in conn_string
+    assert "PWD=" not in conn_string
+    assert "Authentication=" not in conn_string
+    assert "secret" not in conn_string
+    assert calls[0][1]["attrs_before"] == {1256: b"token-struct"}
 
 
 def test_odbc_rejects_unsafe_and_ambiguous_options():
