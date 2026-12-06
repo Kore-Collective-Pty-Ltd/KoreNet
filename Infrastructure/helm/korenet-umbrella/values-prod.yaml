@@ -530,7 +530,7 @@ flashloan-service:
 flashmint:
   enabled: false
 fleet-persona-modules:
-  enabled: false
+  enabled: true
 form-43-101:
   enabled: false
 frontliners:
