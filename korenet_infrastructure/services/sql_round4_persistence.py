@@ -4,15 +4,15 @@
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
 """
-KoreNet PostgreSQL Persistence for Round 4 Services
+KoreNet SQL Server Persistence for Round 4 Services
 
 Persists vault operations, pipeline executions, compliance results,
-webhook deliveries, tenant data, and CI/CD deployments to PostgreSQL.
+webhook deliveries, tenant data, and CI/CD deployments to SQL Server.
 
 Features:
 - Schema creation for all Round 4 service tables
 - CRUD operations for each service's data
-- In-memory fallback when PostgreSQL is unavailable
+- In-memory fallback when SQL Server is unavailable
 - Batch insert support for high-throughput services
 - Connection pooling with health monitoring
 """
@@ -23,104 +23,110 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-logger = logging.getLogger("KoreNet.PGRound4Persistence")
+logger = logging.getLogger("KoreNet.SqlRound4Persistence")
 
 # SQL schema for Round 4 service tables
 ROUND4_SCHEMA_SQL = """
--- Vault operations
-CREATE TABLE IF NOT EXISTS vault_operations (
-    id TEXT PRIMARY KEY,
-    vault_id TEXT NOT NULL,
-    operation_type TEXT NOT NULL,
-    kore_id TEXT,
-    amount REAL DEFAULT 0,
-    currency TEXT DEFAULT 'ZAR',
-    status TEXT DEFAULT 'COMPLETED',
-    details JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT NOW()
+IF OBJECT_ID('vault_operations', 'U') IS NULL
+CREATE TABLE vault_operations (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    vault_id NVARCHAR(128) NOT NULL,
+    operation_type NVARCHAR(64) NOT NULL,
+    kore_id NVARCHAR(128) NULL,
+    amount FLOAT NOT NULL DEFAULT 0,
+    currency NVARCHAR(8) NOT NULL DEFAULT 'ZAR',
+    status NVARCHAR(32) NOT NULL DEFAULT 'COMPLETED',
+    details NVARCHAR(MAX) NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_vault_ops_vault ON vault_operations(vault_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_vault_ops_vault' AND object_id=OBJECT_ID('vault_operations'))
+CREATE INDEX idx_vault_ops_vault ON vault_operations(vault_id);
 
--- Pipeline executions
-CREATE TABLE IF NOT EXISTS pipeline_executions (
-    id TEXT PRIMARY KEY,
-    kore_id TEXT,
-    status TEXT DEFAULT 'RUNNING',
-    payment_data JSONB DEFAULT '{}',
-    steps JSONB DEFAULT '[]',
-    started_at TIMESTAMPTZ DEFAULT NOW(),
-    completed_at TIMESTAMPTZ,
-    total_duration_ms REAL DEFAULT 0,
-    error TEXT DEFAULT '',
-    retry_count INTEGER DEFAULT 0
+IF OBJECT_ID('pipeline_executions', 'U') IS NULL
+CREATE TABLE pipeline_executions (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    kore_id NVARCHAR(128) NULL,
+    status NVARCHAR(32) NOT NULL DEFAULT 'RUNNING',
+    payment_data NVARCHAR(MAX) NULL,
+    steps NVARCHAR(MAX) NULL,
+    started_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    completed_at DATETIMEOFFSET NULL,
+    total_duration_ms FLOAT NOT NULL DEFAULT 0,
+    error NVARCHAR(MAX) NULL,
+    retry_count INT NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS idx_pipeline_status ON pipeline_executions(status);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_pipeline_status' AND object_id=OBJECT_ID('pipeline_executions'))
+CREATE INDEX idx_pipeline_status ON pipeline_executions(status);
 
--- Compliance screening results
-CREATE TABLE IF NOT EXISTS compliance_results (
-    id TEXT PRIMARY KEY,
-    kore_id TEXT,
-    decision TEXT DEFAULT 'APPROVED',
-    risk_score REAL DEFAULT 0,
-    sender_name TEXT,
-    beneficiary_name TEXT,
-    amount REAL DEFAULT 0,
-    currency TEXT DEFAULT 'ZAR',
-    findings JSONB DEFAULT '[]',
-    rules_checked INTEGER DEFAULT 0,
-    screened_at TIMESTAMPTZ DEFAULT NOW()
+IF OBJECT_ID('compliance_results', 'U') IS NULL
+CREATE TABLE compliance_results (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    kore_id NVARCHAR(128) NULL,
+    decision NVARCHAR(32) NOT NULL DEFAULT 'APPROVED',
+    risk_score FLOAT NOT NULL DEFAULT 0,
+    sender_name NVARCHAR(256) NULL,
+    beneficiary_name NVARCHAR(256) NULL,
+    amount FLOAT NOT NULL DEFAULT 0,
+    currency NVARCHAR(8) NOT NULL DEFAULT 'ZAR',
+    findings NVARCHAR(MAX) NULL,
+    rules_checked INT NOT NULL DEFAULT 0,
+    screened_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_compliance_decision ON compliance_results(decision);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_compliance_decision' AND object_id=OBJECT_ID('compliance_results'))
+CREATE INDEX idx_compliance_decision ON compliance_results(decision);
 
--- Webhook deliveries
-CREATE TABLE IF NOT EXISTS webhook_deliveries (
-    id TEXT PRIMARY KEY,
-    subscription_id TEXT NOT NULL,
-    event_type TEXT NOT NULL,
-    url TEXT NOT NULL,
-    status TEXT DEFAULT 'QUEUED',
-    payload JSONB DEFAULT '{}',
-    attempts INTEGER DEFAULT 0,
-    last_http_status INTEGER,
-    last_error TEXT,
-    created_at TIMESTAMPTZ DEFAULT NOW(),
-    delivered_at TIMESTAMPTZ
+IF OBJECT_ID('webhook_deliveries', 'U') IS NULL
+CREATE TABLE webhook_deliveries (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    subscription_id NVARCHAR(128) NOT NULL,
+    event_type NVARCHAR(128) NOT NULL,
+    url NVARCHAR(1024) NOT NULL,
+    status NVARCHAR(32) NOT NULL DEFAULT 'QUEUED',
+    payload NVARCHAR(MAX) NULL,
+    attempts INT NOT NULL DEFAULT 0,
+    last_http_status INT NULL,
+    last_error NVARCHAR(MAX) NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    delivered_at DATETIMEOFFSET NULL
 );
-CREATE INDEX IF NOT EXISTS idx_webhook_status ON webhook_deliveries(status);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_webhook_status' AND object_id=OBJECT_ID('webhook_deliveries'))
+CREATE INDEX idx_webhook_status ON webhook_deliveries(status);
 
--- Tenant workspaces
-CREATE TABLE IF NOT EXISTS tenant_workspaces (
-    id TEXT PRIMARY KEY,
-    tenant_id TEXT NOT NULL UNIQUE,
-    name TEXT NOT NULL,
-    tier TEXT DEFAULT 'STANDARD',
-    status TEXT DEFAULT 'ACTIVE',
-    config JSONB DEFAULT '{}',
-    created_at TIMESTAMPTZ DEFAULT NOW()
+IF OBJECT_ID('tenant_workspaces', 'U') IS NULL
+CREATE TABLE tenant_workspaces (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    tenant_id NVARCHAR(128) NOT NULL UNIQUE,
+    name NVARCHAR(256) NOT NULL,
+    tier NVARCHAR(32) NOT NULL DEFAULT 'STANDARD',
+    status NVARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+    config NVARCHAR(MAX) NULL,
+    created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_tenant_id ON tenant_workspaces(tenant_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_tenant_id' AND object_id=OBJECT_ID('tenant_workspaces'))
+CREATE INDEX idx_tenant_id ON tenant_workspaces(tenant_id);
 
--- CI/CD deployments
-CREATE TABLE IF NOT EXISTS cicd_deployments (
-    id TEXT PRIMARY KEY,
-    environment TEXT NOT NULL,
-    strategy TEXT DEFAULT 'BLUE_GREEN',
-    version TEXT NOT NULL,
-    git_sha TEXT,
-    git_branch TEXT,
-    status TEXT DEFAULT 'PENDING',
-    slot TEXT DEFAULT 'blue',
-    started_at TIMESTAMPTZ DEFAULT NOW(),
-    completed_at TIMESTAMPTZ,
-    metadata JSONB DEFAULT '{}'
+IF OBJECT_ID('cicd_deployments', 'U') IS NULL
+CREATE TABLE cicd_deployments (
+    id NVARCHAR(128) NOT NULL PRIMARY KEY,
+    environment NVARCHAR(64) NOT NULL,
+    strategy NVARCHAR(32) NOT NULL DEFAULT 'BLUE_GREEN',
+    version NVARCHAR(128) NOT NULL,
+    git_sha NVARCHAR(128) NULL,
+    git_branch NVARCHAR(256) NULL,
+    status NVARCHAR(32) NOT NULL DEFAULT 'PENDING',
+    slot NVARCHAR(32) NOT NULL DEFAULT 'blue',
+    started_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
+    completed_at DATETIMEOFFSET NULL,
+    metadata NVARCHAR(MAX) NULL
 );
-CREATE INDEX IF NOT EXISTS idx_cicd_env ON cicd_deployments(environment);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='idx_cicd_env' AND object_id=OBJECT_ID('cicd_deployments'))
+CREATE INDEX idx_cicd_env ON cicd_deployments(environment);
 """
 
 
-class PGRound4Persistence:
+class SqlRound4Persistence:
     """
-    PostgreSQL persistence layer for all Round 4 services.
+    SQL Server persistence layer for all Round 4 services.
 
     Provides CRUD operations and schema management for vault ops,
     pipeline executions, compliance results, webhook deliveries,
@@ -146,7 +152,7 @@ class PGRound4Persistence:
         if self._connected:
             self._init_schema()
 
-        logger.info("PGRound4Persistence initialized (db=%s)",
+        logger.info("SqlRound4Persistence initialized (db=%s)",
                      "connected" if self._connected else "in-memory")
 
     def _init_schema(self) -> None:
