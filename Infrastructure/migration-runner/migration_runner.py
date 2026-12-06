@@ -2138,9 +2138,11 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    standalone_files = [
-        os.path.join(SCRIPTS_DIR, "deploy_ull_schema.sql"),
-    ]
+    # deploy_ull_schema.sql is intentionally NOT listed here: it is PostgreSQL
+    # dialect (uuid-ossp, JSONB, TIMESTAMPTZ) owned by the Python Postgres
+    # migration path, and this runner only executes T-SQL via pymssql. Running
+    # it here fails deterministically (SQL 18456 / syntax errors).
+    standalone_files: List[str] = []
 
     for directory in search_dirs:
         if os.path.isdir(directory):
