@@ -47,54 +47,64 @@ These are **inferences**, not findings of fraud. Other explanations are possible
 
 ## 5. Unknowns and data still required
 
-1. Legal entity name, jurisdiction, registration number, and any payments, VASP or EMI licence, with the regulator register entry.
-2. The blockchain network and the token contract for the "deploy a contract / TXID" step.
-3. The SSH host-key fingerprint (SHA-256), delivered out-of-band and signed.
-4. The TLS certificate, or the CA chain, for the status endpoint.
-5. A confirmed JSON schema and acknowledgement vocabulary (PENDING/COMPLETED/FAILED codes).
-6. Evidence of settlement finality other than the provider's self-reported status, such as a bank statement credit or a confirmation from an independent node or explorer.
-7. KYC and UBO for the signatories. This must go through the KYC process, not the repo.
+1. The legal entity name, jurisdiction and registration number, together with all applicable payment, VASP or EMI licences and corresponding regulator register entries.
+2. The blockchain network and token contract address used by the "deploy a contract / TXID" step.
+3. A signed SHA-256 SSH host-key fingerprint supplied independently of the in-band status channel.
+4. The TLS certificate, or full certificate chain, used by the status endpoint.
+5. A confirmed JSON response schema and acknowledgement vocabulary, including at least `PENDING`, `COMPLETED` and `FAILED`.
+6. Independent evidence of settlement finality, rather than the provider's self-reported status, such as a bank statement credit or confirmation from an independent node or block explorer.
+7. KYC and beneficial-ownership evidence for the signatories. These checks must be completed through the approved KYC process, not through this repository.
 
 ### Rail-readiness scope
 
-The SAS rail remains **HOLD** pending evidence specific to the provider, rail,
-scheme, currency, corridor, production environment and release. Evaluate:
+The SAS rail remains **HOLD** until the provider and the proposed environment
+for the specific rail, scheme, currency and corridor are supported by sufficient
+evidence.
 
-- Provider entitlement and the authenticated channel, including independently
-  supplied host-key and TLS trust material.
-- Provider acceptance and a rail-provisioning desk event with traceable
-  provenance and validation receipts. Configuration alone is not readiness.
-- Independently readable external finality, ledger posting and zero unexplained
-  reconciliation variance before claiming settlement; a provider status or
-  acknowledgement alone is not finality.
-- Signed runtime receipts, authoritative readback and retest. Missing,
-  conflicting, revoked or invalid evidence keeps the affected rail on hold.
+Readiness requires:
 
-An unknown submission outcome must be queried and reconciled before any retry;
-blind retries are prohibited. These are readiness requirements, not evidence
-that SAS has met them. The bank-rail provisioning process is described in the
-[rails provisioning runbook](../../site/usettl/resources/21_RUNBOOK_RAILS_PROVISIONING.md).
+- Confirmation of provider entitlement and an authenticated channel, including
+  independently supplied SSH host-key and TLS trust material.
+- Provider acceptance and a rail-provisioning desk record with traceable
+  provenance and validation receipts. Configuration alone does not establish
+  readiness.
+- External finality evidence, ledger posting and zero unexplained reconciliation
+  variance before any settlement claim. A provider status or acknowledgement
+  is not settlement finality.
+- Signed runtime receipts, authoritative readback and a successful retest.
+  Missing, conflicting, revoked or invalid evidence keeps the affected rail on
+  hold.
+
+An unknown submission outcome must be reconciled and resolved before any retry;
+blind retries are prohibited. These criteria are readiness requirements and do
+not represent a determination that SAS has satisfied them. The bank-rail
+provisioning process is documented in the
+[rail provisioning runbook](../../site/usettl/resources/21_RUNBOOK_RAILS_PROVISIONING.md).
 
 ## 6. Controls already enforced in KoreNet tooling
 
 | Control | Where |
 |---|---|
-| RAW and JSON files are produced deterministically. Live output is refused until the layout is provider-confirmed. | `RB-SAS-RAW-FILE-PRODUCE-001` |
-| SFTP submission needs the exact confirmation phrase, an Armed PNR, a clear kill switch, a signed approval envelope, a statement-evidenced funds hash, beneficiary verification, a pinned host key, idempotency, exclusive-create without overwrite, and no automatic retry. | `RB-SAS-SFTP-SUBMIT-001` |
-| JSON submissions also need independent on-chain verification, bound by SHA-256 into the approval (`ONCHAIN_EVIDENCE_VERIFIED`). | `RB-SAS-SFTP-SUBMIT-001` |
-| Status reads use pinned or CA-verified TLS (never `-k`). They are recorded as `PROVIDER_SELF_REPORTED` and `settlementEvidence: false`. | `RB-SAS-STATUS-CHECK-001` |
-| The submit runbook stays `status: BLOCKED` until items 1–5 in section 5 are closed. | `config/runbooks/RB-SAS-SFTP-SUBMIT-001.yaml` |
+| RAW and JSON files are produced deterministically. Live output is refused until the layout has been confirmed by the provider. | `RB-SAS-RAW-FILE-PRODUCE-001` |
+| SFTP submission requires the exact confirmation phrase, an armed PNR, a clear kill switch, a signed approval envelope, a statement-evidenced funds hash, beneficiary verification, a pinned host key, idempotency, exclusive-create semantics without overwrite, and no automatic retry. | `RB-SAS-SFTP-SUBMIT-001` |
+| JSON submissions require independent on-chain evidence that is bound to the approval by SHA-256 (`ONCHAIN_EVIDENCE_VERIFIED`). | `RB-SAS-SFTP-SUBMIT-001` |
+| Status reads use pinned or CA-verified TLS (`-k` is prohibited) and are recorded as `PROVIDER_SELF_REPORTED` with `settlementEvidence: false`. | `RB-SAS-STATUS-CHECK-001` |
+| The submit runbook remains `status: BLOCKED` until items 1–5 in section 5 are resolved. | `config/runbooks/RB-SAS-SFTP-SUBMIT-001.yaml` |
 
 ## 7. Recommendation
 
 **HOLD. Do not transfer funds or create on-chain value for SAS API** until:
 
-- Lex / The Dominatrix have confirmed the entity, licence and sanctions screening;
-- the provider has supplied the host-key fingerprint, the TLS certificate, the network/token, and a confirmed schema through an authenticated channel;
-- the owner has approved this counterparty in writing.
+- Lex and The Dominatrix confirm the legal entity, licence status and sanctions-screening result.
+- The provider supplies, through an authenticated channel, the SSH host-key fingerprint, TLS certificate or CA chain, blockchain network and token contract, and confirmed response schema.
+- The owner provides written approval of the counterparty.
 
-Any trial should be the smallest amount that passes the full gated runbook path, and must not be treated as authority for larger amounts.
+Any trial must use the smallest amount capable of exercising the complete gated
+runbook path and must not establish authority for larger transactions.
 
 ## 8. Methodology
 
-Chain data was read from public Blockscout explorer pages; domain and IP data from RDAP; provider claims from the supplied documents. No funds were moved, no file was uploaded, and no connection was made to the SAS SFTP or HTTPS endpoints in preparing this record.
+This review used public Blockscout explorer pages for chain data, RDAP for
+domain and IP data, and the supplied documents for provider claims. No funds
+were moved, no file was uploaded and no connection was made to the SAS SFTP or
+HTTPS endpoints during preparation of this record.

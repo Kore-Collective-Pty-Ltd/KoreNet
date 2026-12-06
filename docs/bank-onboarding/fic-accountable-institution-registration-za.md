@@ -58,14 +58,14 @@ FIC's goAML portal by an authorised signatory. Fields marked
 | Telephone / email | +27738555959 / bryan@korecollective.co.za |
 | Website | korenet.cloud |
 | Number of branches | 12 |
-| SARS tax status | `[REQUIRED — OWNER]` |
+| SARS tax status | Tax clearance submitted (per owner declaration 2026-12-06) |
 
 ## 4. Governance (mandatory for goAML registration)
 
 | Role | Name / Reference |
 |---|---|
-| Compliance officer (MLCO) | Thabiso Morrison Mokoena — `[REQUIRED — OWNER: ID, contact]` |
-| Alternate compliance officer | `[REQUIRED — OWNER]` |
+| Compliance officer (MLCO) | Thabiso Morrison Mokoena — ID/passport as per attached certified copy; thabso@korenet.cloud; phone per application documents |
+| Alternate compliance officer | Francis van Heerden (ID 8202060151085) — francis@korecollective.co.za, +27 607430003 |
 | Senior management approver (RMCP) | Bryan Wayne Maiden, CEO |
 | Director(s) — certified ID copies required | Bryan Wayne Maiden (ID 7506255091083, CEO) — sole director per CIPC COR14.3 |
 

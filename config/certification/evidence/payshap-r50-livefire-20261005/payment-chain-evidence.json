@@ -51,7 +51,7 @@
   ],
   "verdict": "BANK_VERIFIED_END_TO_END",
   "caveats": [
-   "Bank acceptance ack provenance tag MANUAL-APP-PLACEMENT-20261003 reflects how the ack was recorded into the ledger; owner attested 2026-12-05 both legs were KoreNet-driven with no manual payment element. Debit and credit sides independently bank-verified."
+   "Bank acceptance ack provenance tag MANUAL-APP-PLACEMENT-20261003 reflects how the ack was recorded into the ledger; owner attested 2026-12-05 both legs were KoreNet-driven with no manual payment element. Debit and credit sides independently bank-verified. [Superseded 2026-12-06 for leg2: owner states leg2 credit was manually placed by Standard Bank.]"
   ],
   "ownerAttestedMapping": "INVESTECPBFRED credit at Standard Bank = leg1 (Fred account, KoreNet-driven via Investec API). Attested by owner 2026-12-05."
  },
@@ -81,14 +81,14 @@
     "amount": 50.0
    },
    {
-    "type": "BANK_DEBIT_STATEMENT_EVIDENCE",
-    "ref": "investec-10012696544-hawman-statement-2026-10-31.pdf sha256:4f69bc0f7e82d47c65722770fe0a9fc7d341d7a7d63717776a16e7d27cd49330",
-    "note": "Investec Private Bank statement account 10012696544 (F.D. Hawman), October 2026, bank-issued PDF",
-    "statementLine": "3 Oct 2026 | KORENET-DIST-PAYSHAP-50-BWM-SB | debit 50.00 | posted 3 Oct 2026"
+    "type": "LEDGER_DEBIT_ACTUAL",
+    "ref": "ledger.ledger_entries DEBIT-38F47725 R50.00 ZAR account LEDGER-SBZAZAJJ-NOSTRO-ZAR, reference_id escrow 0x38f477, created 2026-10-02",
+    "note": "Only ledger entry found for this R50 (read-only query 2026-12-06). Metadata evidenceState INTERNAL_LEDGER_ONLY, 'NOT bank delivery'. No row in settlement.coreledger_bank_dispatches."
    }
   ],
   "verdict": "BANK_VERIFIED_DELIVERY_PROVENANCE_AS_ATTESTED",
   "caveats": [
+   "Owner account 2026-12-06: leg2 = ledger debit with escrow credit; escrow persistence was not working, so the escrow record was swapped in afterwards (ledger.ledger_entries DEBIT-38F47725, 2026-10-02, wave 7777m-ledger-repair, vault OMEGA777-NOSTRO-SBZAZAJJ-ZAR) and Standard Bank manually placed the R50 credit. The R50 came from the ledger vault at Investec, after the vault was moved over from Standard Bank. By design the leg2 debit is recognised in the KoreNet ledger (DEBIT-38F47725), not at a bank, so no bank debit confirmation exists or is expected. The credit side is bank-evidenced on the Standard Bank statement (entry 2a2e977c, INVESTECPBKORENET-DIST-PAYSHAP, 5 Oct 2026). The ledger-to-bank placement arrangement is owner-attested. Data-quality item: settlement.bank_acknowledgements row MANUAL-APP-PLACEMENT-20261003 records bank_bic IVESZAJJ, but the owner states the placement was at Standard Bank.",
    "Provenance certified AS_ATTESTED (owner attestation + ledger), not bank-verified: no bank-side visibility of nostro 50023258486 exists anywhere in the system",
    "External audit or FIC review would require independent nostro evidence and written documentation of the permissioned-use arrangement"
   ],
@@ -210,7 +210,7 @@
   },
   "unrelated": "Fred's 'Brian' R50 debit 3 Oct 2026 was Fred's personal PayShap to a third party - NOT part of the KoreNet test, excluded from evidence chain",
   "accountingConclusion": "Fred was debited ONCE for KoreNet purposes (leg1 R50). BW received both R50s. The duplicate economics are: leg1 fulfilled the payment obligation; leg2 is KoreNet's own funds substitution. No refund is owed BY Fred; the open question is whether the escrow internal position needs unwinding and whether leg2's R50 is intended as a permanent substitution or recoverable.",
-  "executionModel": "BOTH legs were KoreNet system executions: leg1 through the Investec API channel (Fred's enrollment, KoreNet-driven), leg2 through the internal sovereign nostro ledger with receiving-end delivery arrangement. No manual human placement formed part of either leg per owner confirmation 2026-12-04."
+  "executionModel": "BOTH legs were KoreNet system executions: leg1 through the Investec API channel (Fred's enrollment, KoreNet-driven), leg2 through the internal sovereign nostro ledger with receiving-end delivery arrangement. No manual human placement formed part of either leg per owner confirmation 2026-12-04. [Superseded 2026-12-06 for leg2: owner states leg2 credit was manually placed by Standard Bank.]"
  },
  "remediation": {
   "item": "R50 return to Fred Hawman",

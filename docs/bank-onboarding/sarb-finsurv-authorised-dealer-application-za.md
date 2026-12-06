@@ -48,7 +48,7 @@ an authorised signatory before dispatch.
 > **Estimated volumes / values:** R5bn EFT + R2.5bn RTC/SAMOS + R1bn PayShap indicative domestic; cross-border volumes `[REQUIRED — OWNER]`
 > **Requested effective window:** ASAP
 > **Primary business contact:** Bryan Wayne Maiden, CEO — bryan@korecollective.co.za, +27738555959
-> **Compliance officer contact:** Thabiso Morrison Mokoena — `[REQUIRED — OWNER: contact details]`
+> **Compliance officer contact:** Thabiso Morrison Mokoena — thabso@korenet.cloud
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
