@@ -1299,11 +1299,14 @@ class UnifiedSettlementEngine:
                         payment_id=ins.payment_id,
                     )
                 resp = self.dlt_gateway.broadcast(route, ins)
-                ins.dlt_transaction_hash = resp.get(
-                    "transaction_hash", ins.dlt_transaction_hash
-                )
-                ins.dlt_network_id = resp.get("network_id", ins.dlt_network_id)
                 accepted = bool(resp.get("accepted"))
+                if accepted:
+                    tx_hash = resp.get("transaction_hash")
+                    network_id = resp.get("network_id")
+                    if tx_hash:
+                        ins.dlt_transaction_hash = tx_hash
+                    if network_id:
+                        ins.dlt_network_id = network_id
             else:
                 if self.bank_gateway is None:
                     raise SettlementBlocked(
