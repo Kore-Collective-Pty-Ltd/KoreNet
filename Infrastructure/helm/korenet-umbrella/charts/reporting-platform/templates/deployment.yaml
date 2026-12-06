@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/component: core-platform
     app.kubernetes.io/part-of: korenet
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
