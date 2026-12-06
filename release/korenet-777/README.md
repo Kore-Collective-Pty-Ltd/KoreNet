@@ -104,7 +104,8 @@ and recorded `UNKNOWN` with no automatic retry.
 | Runbook | Handler behaviour |
 |---|---|
 | `LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL` | Read-only: checks every mapped workload/Service and the executor's RBAC. |
-| `DEPLOY-*` | Blue/green: deploys the digest-pinned image to the slot the Service does not select (`<workload>` or `<workload>-k777`) with a `<service>-k777-candidate` Service; rollout, digest and readiness gates with automatic rollback. Receives no traffic. |
+| `DEPLOY-*` (sites: CRM, KCM1, CARD, KCM2, NCD) | Blue/green: deploys the digest-pinned image to the slot the Service does not select (`<workload>` or `<workload>-k777`) with a `<service>-k777-candidate` Service; rollout, digest and readiness gates with automatic rollback. Receives no traffic. |
+| `DEPLOY-FOUNDATION-SHARED-CONTRACTS` / `DEPLOY-TREASURY-WORKFLOW` / `DEPLOY-PAYROLL-WORKFLOW` | Workflow binding (needs `tenantId`): checks the manifest digest, and for TREASURY/PAYROLL that the workflow artifact is declared by the manifest with matching unit and owners. Then probes every owner site through its live Service and confirms the governed reservation API answers an authenticated read with `404 RESERVATION_NOT_FOUND`. Stores the activation record as a run artifact. Creates no workload. |
 | `ENABLE-ONLY-VERIFIED-TRAFFIC` | Switches each `CONDITIONAL_GO` site's Service to its ready candidate, recording the previous selector; restores it if the live probe fails. Sites sharing a Service switch together. |
 | `ROLLBACK` | Restores the recorded selector, or removes a non-serving candidate. |
 | `PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT` | Recomputes the manifest digest, requires `GO` everywhere, stores the canonical receipt as a run artifact. |
@@ -112,10 +113,16 @@ and recorded `UNKNOWN` with no automatic retry.
 | `TREASURY-INSTRUCT` / `PAYROLL-RELEASE` | Verifies the `RESERVED` hold and the selected rail runbook's `COMPLETED` run record, then commits and registers the already-dispatched instruction. A failed rail releases the hold; an unknown one goes to `RECONCILING`. Settlement stays `PENDING`. |
 
 Deploy targets come from [`deploy-targets.json`](deploy-targets.json) (read-only discovery).
-These targets fail closed until resolved:
 
-- NCD: StatefulSet (`STRATEGY_UNSUPPORTED`).
-- SHARED/TREASURY/PAYROLL: no workload (`TARGET_NOT_MAPPED`).
+SHARED, TREASURY and PAYROLL are bound to their owner sites rather than run as standalone workloads. The manifest's architecture principle forbids duplicate sources of truth, and the workflow artifacts name the owners:
+
+| Unit | Owners |
+|---|---|
+| SHARED | all sites |
+| TREASURY | CRM, KCM2 |
+| PAYROLL | KCM1, KCM2, NCD |
+
+NCD's blue/green deploy fails closed (`STRATEGY_UNSUPPORTED`): it is a StatefulSet, so it needs a separately approved stateful strategy. Its own readiness probe (`/ready`) is used for owner health checks.
 
 CARD/KCM2 share the `cardportal` Service and use `/health/live`, confirmed on 2026-12-06.
 
