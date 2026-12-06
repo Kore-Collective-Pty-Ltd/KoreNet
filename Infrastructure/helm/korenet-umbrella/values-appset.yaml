@@ -3110,6 +3110,8 @@ universal-settlement:
     value: /var/lib/korenet/pnr-state/golive-state.json
   - name: KoreChain__Endpoint
     value: http://universal-settlement.korenet.svc:8080/api/korechain
+  - name: KoreChain__LedgerEndpoint
+    value: http://korechain-api.korenet.svc:8080/api
   - name: KoreChain__EvmRpcEndpoint
     value: http://korechain-rpc.korechain-mainnet.svc:8545
   - name: KoreChain__ChainId
