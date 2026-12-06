@@ -207,11 +207,6 @@ EF_PROJECTS = [
         "context": "KoreNetLedgerDbContext",
     },
     {
-        "id": "efcore-approvalsdbcontext",
-        "rel_path": "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure/KoreNet.Approvals.Infrastructure.csproj",
-        "context": "ApprovalsDbContext",
-    },
-    {
         "id": "efcore-bankservdbcontext",
         "rel_path": "src/modules/KoreNet.Bankserv.SA/KoreNet.Bankserv.SA.Infrastructure/KoreNet.Bankserv.SA.Infrastructure.csproj",
         "context": "BankservDbContext",
@@ -292,6 +287,13 @@ EF_PROJECTS_EXEMPT = {
     # service deployment pipelines, not the bulk runner.
     "KoreWorkflow.Fabric.Module",
     "src/KoreNet.AzureSql",
+    # Approvals reads and writes the fabric-owned approval tables through the
+    # dbo synonyms created by migrations-sql/dc16-dbo-fabric-synonyms.sql.
+    # The physical tables are created/owned by the fabric-schema SQL authority
+    # (db/azure-sql/010_consolidated.sql); EF must not try to CREATE TABLE
+    # over the synonyms or seed ownership history for them. Keep the legacy
+    # migration inventory visible here but outside bulk-runner management.
+    "src/modules/KoreNet.Approvals/KoreNet.Approvals.Infrastructure",
     # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
     # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
     # bootstrapper already performs the same out-of-band drift reconciliation
@@ -1691,7 +1693,10 @@ def execute_ef_migrations(
         return aggregate
 
     conn = _resolve_ef_connection_string(conn_parts)
-    sql_conn = SQL_CONNECTION_STRING or conn
+    # DATABASE_CONNECTION_STRING is the legacy Postgres/fabric connection in the
+    # deployed cron environment. Never let that global fallback override the
+    # SQL Server-specific resolution above when wiring design-time factories.
+    sql_conn = conn or SQL_CONNECTION_STRING
     env = os.environ.copy()
     env["KORENET_SQL_CONNECTION_STRING"] = sql_conn
     env["AZURE_SQL_CONNECTION_STRING"] = sql_conn

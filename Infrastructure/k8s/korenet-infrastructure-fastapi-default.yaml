@@ -657,10 +657,6 @@ spec:
               name: omegafinal-read-token
               key: token
               optional: true
-        - name: OMEGAFINAL_SQL_SERVER
-          value: korenet-sql-san-prod.database.windows.net
-        - name: OMEGAFINAL_SQL_DATABASE
-          value: KoreNetProd
         - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:
