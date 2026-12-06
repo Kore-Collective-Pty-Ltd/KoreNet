@@ -116,10 +116,11 @@ implementation:
     container: ncd-portal
     service: ncd-portal
     servicePort: 8080
-    readinessPath: null
+    readinessPath: /ready
     imageRepository: korenetsacr.azurecr.io/korenet/ncd-portal
-    note: 'StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes. Requires
-      a separately approved stateful strategy.'
+    note: 'StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes, so
+      deploys need a separately approved stateful strategy. Readiness /ready:8080 is the StatefulSet''s
+      own readinessProbe (2026-12-06); used for owner health checks.'
   killSwitchEnv:
   - RUNBOOK_DISABLE_K777
   - RUNBOOK_DISABLE_K777_DEPLOY_NCD
