@@ -321,9 +321,7 @@ def _get_transfer_dedupe() -> "Optional[Any]":
         return None
     try:
         path = (os.environ.get("LIFE_DEDUPE_PATH") or "").strip()
-        store = (
-            _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
-        )
+        store = _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
         _transfer_dedupe = _pt.PaymentDedupe(store)
     except Exception:  # noqa: BLE001 - degrade to no canonical dedupe
         _transfer_dedupe = None
@@ -417,9 +415,7 @@ def _record_transfer_leg(entry: Any, corr: str, kind: str) -> "Optional[str]":
             kind,
             details={"correlationId": corr, "unit": UNIT},
         )
-        ledger.transition(
-            leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id
-        )
+        ledger.transition(leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id)
         return leg.leg_id
     except Exception:  # noqa: BLE001 - leg bookkeeping never masks the transfer
         return None
