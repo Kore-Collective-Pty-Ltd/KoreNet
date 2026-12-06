@@ -30,6 +30,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    Image,
     KeepTogether,
     PageBreak,
     Paragraph,
@@ -39,13 +40,26 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from usettl_global_profiles import CENTRAL, COUNTRY, LAW, central_bank_entry  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "config" / "usettl" / "member-bank-roots.json"
+PROSPECTS = REPO / "config" / "usettl" / "prospects" / "global-prospect-institutions.json"
 MANIFESTS = REPO / "config" / "usettl" / "pairing-manifests"
 ENVELOPES = REPO / "config" / "usettl" / "envelopes"
 PRICING = REPO / "config" / "usettl" / "pricing" / "usettl-nostro-pricing-model.yaml"
+SIGNATURE = REPO / "assets" / "signatures" / "bw_maiden_signature.png"
+LOGO = REPO / "assets" / "branding" / "derivatives" / "korecollective-gold-logo-512.png"
 
 OPERATOR = "Kore Collective (Pty) Ltd"
+OPERATOR_REG = "2020/118214/07"
+SIGNATORY = "Bryan Wayne Maiden"
+SIGNATORY_TITLE = "Owner and Authorised Signatory, Kore Collective (Pty) Ltd"
+NAVY = colors.HexColor("#1B3358")
+GOLD = colors.HexColor("#C9A227")
 
 # Central banks get a regulatory engagement letter (plus their pairing manifest),
 # never a commercial pairing agreement or order form.
@@ -142,6 +156,8 @@ CENTRAL_BANKS = {
         "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
     },
 }
+for _slug in CENTRAL:
+    CENTRAL_BANKS.setdefault(_slug, central_bank_entry(_slug))
 CENTRAL_BANK_NODES = set(CENTRAL_BANKS)
 
 # Legal entity names. Entries marked confirm=True must be verified with the bank
@@ -246,6 +262,7 @@ JURISDICTION_LAW = {
         "esign": "the Act on Electronic Signatures and Certification Business",
     },
 }
+JURISDICTION_LAW.update(LAW)
 
 DEFAULT_SCOPES = {
     "allowedOperations": ["PAYMENT_INSTRUCTION", "DELIVERY_STATUS", "GPI_TRACK", "LEDGER_SYNC",
@@ -322,9 +339,27 @@ def _signature_block(party, st):
     return KeepTogether([t, Spacer(1, 8 * mm)])
 
 
+def all_members():
+    """Registry members plus verified prospects. Prospects are not members: they carry status PROSPECT,
+    a proposed (not issued) pairing ID, and no manifest or node record."""
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))["members"]
+    known = {m["bankNodeId"] for m in registry}
+    out = [dict(m, status="MEMBER") for m in registry]
+    if PROSPECTS.exists():
+        for p in json.loads(PROSPECTS.read_text(encoding="utf-8"))["institutions"]:
+            if p["bankNodeId"] in known:
+                continue
+            out.append({"bankNodeId": p["bankNodeId"], "bic": p["bic"], "bankName": p["legalName"],
+                        "jurisdiction": p["jurisdiction"], "routes": p.get("routes", ["SWIFT"]),
+                        "pairingId": f"BAP-{p['bic']}-KORE-{p['jurisdiction']}-001", "status": "PROSPECT",
+                        "membership": "PROSPECT", "legalName": p["legalName"]})
+    return out
+
+
 def load_member(slug):
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    member = next(m for m in registry["members"] if m["bankNodeId"] == slug)
+    member = next(m for m in all_members() if m["bankNodeId"] == slug)
+    if member["status"] == "PROSPECT":
+        return member, None, None
     manifest_path = MANIFESTS / f"{slug}.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else None
     env_path = ENVELOPES / f"{slug}.json"
@@ -440,34 +475,37 @@ def build_order_form(slug, juris, legal_name, ref, st):
     return out
 
 
+def legal_name_for(slug, member):
+    if slug in CENTRAL_BANKS:
+        return CENTRAL_BANKS[slug]["name"], False
+    if member.get("status") == "PROSPECT":
+        return member["legalName"], False
+    return LEGAL_NAMES.get(slug, (member["bankName"], True))
+
+
+def status_lines_for(member, envelope):
+    if member.get("status") == "PROSPECT":
+        return ["Prospective member: not yet admitted to USETTL. The pairing ID shown is proposed and has not "
+                "been issued.", "No channel has been established between the Bank and KoreNet."]
+    blocked = (envelope or {}).get("memberNode", {}).get("blockedReasons", [])
+    return [STATUS_TEXT.get(b, b) for b in blocked] or [
+        "Bank countersignature not yet received.", "Channel connectivity not yet verified."]
+
+
 def build_agreement(slug, out_dir, issue_date, st):
     member, manifest, envelope = load_member(slug)
     juris = member["jurisdiction"]
     law = JURISDICTION_LAW[juris]
-    legal_name, confirm = LEGAL_NAMES.get(slug, (member["bankName"], True))
+    legal_name, confirm = legal_name_for(slug, member)
     pairing_id = member["pairingId"]
     ref = f"USETTL-PA-{member['bic']}-{issue_date:%Y%m%d}"
     scopes = {k: (manifest or {}).get(k) or v for k, v in DEFAULT_SCOPES.items()}
     scope_source = "pairing manifest on record" if manifest else "proposed by the Operator for the Bank's review"
-    blocked = (envelope or {}).get("memberNode", {}).get("blockedReasons", [])
-    status_lines = [STATUS_TEXT.get(b, b) for b in blocked] or [
-        "Bank countersignature not yet received.", "Channel connectivity not yet verified."]
+    status_lines = status_lines_for(member, envelope)
     credential = (manifest or {}).get("credentialStatus", "OUTSTANDING")
 
-    path = out_dir / f"USETTL_Pairing_Agreement_{slug}_{member['bic']}.pdf"
-
-    def footer(canvas, doc):
-        canvas.saveState()
-        canvas.setFont("Helvetica", 7.5)
-        canvas.setFillColor(colors.HexColor("#666666"))
-        canvas.drawString(20 * mm, 10 * mm, f"{ref}  |  {OPERATOR}  |  DRAFT - not binding until signed by both parties")
-        canvas.drawRightString(190 * mm, 10 * mm, f"Page {doc.page}")
-        canvas.restoreState()
-
-    doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
-                            topMargin=18 * mm, bottomMargin=20 * mm,
-                            title=f"USETTL Pairing Agreement - {legal_name}", author=OPERATOR,
-                            subject=f"{pairing_id} draft for countersignature")
+    path = out_dir / "01_Pairing_Agreement.pdf"
+    doc, footer = _doc(path, f"USETTL Pairing Agreement - {legal_name}", ref, st, draft=True)
     s = []
     s += [Paragraph("USETTL MEMBER PAIRING AGREEMENT", st["title"]),
           Paragraph(f"{legal_name}  |  BIC {member['bic']}  |  {pairing_id}", st["sub"]),
@@ -579,42 +617,76 @@ def build_agreement(slug, out_dir, issue_date, st):
     s.append(_signature_block(OPERATOR, st))
 
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
-    return path, {"slug": slug, "bic": member["bic"], "legalName": legal_name,
+    return path, {"slug": slug, "bic": member["bic"], "legalName": legal_name, "status": member["status"],
                   "legalNameToConfirm": confirm, "pairingId": pairing_id, "reference": ref,
                   "scopeSource": scope_source, "recordedStatus": status_lines,
                   "firstYearWaiver": (load_pricing().get("exceptions") or {}).get(slug, {}).get("waiver", True)}
 
 
-def _doc(path, title, ref, st):
+def _letterhead(canvas, doc, ref, draft):
+    """USETTL letterhead: navy band with the USETTL mark and the Kore Collective logo; footer with
+    company registration, document reference and page number."""
+    w, h = A4
+    canvas.saveState()
+    canvas.setFillColor(NAVY)
+    canvas.rect(0, h - 24 * mm, w, 24 * mm, stroke=0, fill=1)
+    canvas.setFillColor(GOLD)
+    canvas.rect(0, h - 25 * mm, w, 1 * mm, stroke=0, fill=1)
+    canvas.setFillColor(colors.white)
+    canvas.setFont("Helvetica-Bold", 22)
+    canvas.drawString(20 * mm, h - 14 * mm, "USETTL")
+    canvas.setFont("Helvetica", 8)
+    canvas.drawString(20 * mm, h - 19.5 * mm, "Universal Settlement Network  |  usettl.korenet.cloud")
+    if LOGO.exists():
+        canvas.drawImage(str(LOGO), w - 20 * mm - 46 * mm, h - 22 * mm, width=46 * mm, height=18 * mm,
+                         mask="auto", preserveAspectRatio=True, anchor="e")
+    canvas.setStrokeColor(GOLD)
+    canvas.setLineWidth(0.6)
+    canvas.line(20 * mm, 15 * mm, w - 20 * mm, 15 * mm)
+    canvas.setFont("Helvetica", 7.2)
+    canvas.setFillColor(colors.HexColor("#555555"))
+    left = f"{OPERATOR}  |  Registration {OPERATOR_REG}  |  {ref}"
+    if draft:
+        left += "  |  DRAFT - not binding until signed by both parties"
+    canvas.drawString(20 * mm, 10.5 * mm, left)
+    canvas.drawRightString(w - 20 * mm, 10.5 * mm, f"Page {doc.page}")
+    canvas.restoreState()
+
+
+def _doc(path, title, ref, st, draft=False):
     def footer(canvas, doc):
-        canvas.saveState()
-        canvas.setFont("Helvetica", 7.5)
-        canvas.setFillColor(colors.HexColor("#666666"))
-        canvas.drawString(20 * mm, 10 * mm, f"{ref}  |  {OPERATOR}")
-        canvas.drawRightString(190 * mm, 10 * mm, f"Page {doc.page}")
-        canvas.restoreState()
+        _letterhead(canvas, doc, ref, draft)
 
     doc = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
-                            topMargin=18 * mm, bottomMargin=20 * mm, title=title, author=OPERATOR)
+                            topMargin=32 * mm, bottomMargin=22 * mm, title=title, author=OPERATOR)
     return doc, footer
+
+
+def _signed_close(issue_date, st):
+    """Closing block signed by the owner. Used only on Kore Collective's own outbound letters."""
+    parts = [Paragraph("Yours faithfully", st["body"]), Spacer(1, 1 * mm)]
+    if SIGNATURE.exists():
+        parts.append(Image(str(SIGNATURE), width=42 * mm, height=42 * mm * 74 / 224, hAlign="LEFT"))
+    parts += [Paragraph(f"<b>{SIGNATORY}</b>", st["body"]),
+              Paragraph(SIGNATORY_TITLE, st["small"]),
+              Paragraph(f"Signed {issue_date:%d %B %Y}", st["small"])]
+    return KeepTogether(parts)
 
 
 def build_manifest(slug, out_dir, issue_date, st):
     """Pairing manifest: the technical pairing record, issued for bank countersignature."""
     member, manifest, envelope = load_member(slug)
-    legal_name, confirm = LEGAL_NAMES.get(slug, (member["bankName"], True))
-    if slug in CENTRAL_BANKS:
-        legal_name, confirm = CENTRAL_BANKS[slug]["name"], False
+    legal_name, confirm = legal_name_for(slug, member)
     pairing_id = member["pairingId"]
     ref = f"USETTL-PM-{member['bic']}-{issue_date:%Y%m%d}"
     m = manifest or {}
     scopes = {k: m.get(k) or v for k, v in DEFAULT_SCOPES.items()}
-    blocked = (envelope or {}).get("memberNode", {}).get("blockedReasons", [])
-    status_lines = [STATUS_TEXT.get(b, b) for b in blocked] or ["Bank countersignature not yet received."]
+    status_lines = status_lines_for(member, envelope)
+    prospect = member.get("status") == "PROSPECT"
 
-    path = out_dir / f"USETTL_Pairing_Manifest_{slug}_{member['bic']}.pdf"
-    doc, footer = _doc(path, f"USETTL Pairing Manifest - {legal_name}", ref, st)
-    s = [Paragraph("USETTL PAIRING MANIFEST", st["title"]),
+    path = out_dir / "02_Pairing_Manifest.pdf"
+    doc, footer = _doc(path, f"USETTL Pairing Manifest - {legal_name}", ref, st, draft=True)
+    s = [Paragraph("USETTL PAIRING MANIFEST" + (" (PROPOSED)" if prospect else ""), st["title"]),
          Paragraph(f"{legal_name}  |  BIC {member['bic']}", st["sub"]),
          Paragraph(f"Reference {ref}  |  Issued {issue_date:%d %B %Y}", st["sub"]),
          Spacer(1, 3 * mm),
@@ -674,7 +746,7 @@ def build_central_bank_letter(slug, out_dir, issue_date, st):
     cb = CENTRAL_BANKS[slug]
     member, manifest, _ = load_member(slug)
     ref = f"USETTL-REG-{member['bic']}-{issue_date:%Y%m%d}"
-    path = out_dir / f"Engagement_Letter_{slug}_{member['bic']}.pdf"
+    path = out_dir / "00_Engagement_Letter.pdf"
     doc, footer = _doc(path, f"Request for regulatory engagement - {cb['name']}", ref, st)
     s = [Paragraph("REQUEST FOR REGULATORY ENGAGEMENT", st["title"]),
          Paragraph(f"{cb['name']}  |  BIC {member['bic']}", st["sub"]),
@@ -693,16 +765,94 @@ def build_central_bank_letter(slug, out_dir, issue_date, st):
         ("Supervisory contact", "A named contact for ongoing engagement and the information the Bank requires.")]
     s.append(_kv_table(items, st))
     s.append(Paragraph("Current position", st["h"]))
+    record = ("No KoreNet-side record exists for the Bank." if member.get("status") == "PROSPECT" else
+              f"The KoreNet-side record {member['pairingId']} is an internal technical identifier only and does not "
+              "reflect any agreement with, or approval by, the Bank.")
     s.append(Paragraph(
         f"{OPERATOR} does not hold any authorisation, designation, licence or exemption from the Bank, and does not "
-        "represent that it does. The KoreNet-side record "
-        f"{member['pairingId']} is an internal technical identifier only and does not reflect any agreement with, "
-        f"or approval by, the Bank. {cb['packs']}", st["body"]))
+        f"represent that it does. {record} {cb['packs']}", st["body"]))
     s.append(Paragraph("Enclosures available on request", st["h"]))
     s.append(Paragraph(cb["enclosures"], st["body"]))
     s.append(Spacer(1, 4 * mm))
-    s.append(KeepTogether([Paragraph("Yours faithfully", st["body"]), Spacer(1, 2 * mm),
-                           _signature_block(OPERATOR, st)]))
+    s.append(_signed_close(issue_date, st))
+    doc.build(s, onFirstPage=footer, onLaterPages=footer)
+    return path
+
+
+def build_proposal(slug, out_dir, issue_date, st, enclosures):
+    """Signed proposal letter inviting the bank to take up a USETTL nostro pairing."""
+    member, manifest, _ = load_member(slug)
+    juris = member["jurisdiction"]
+    legal_name, _ = legal_name_for(slug, member)
+    p = load_pricing()
+    cur = p["currencyPolicy"].get(juris, p["currencyPolicy"]["default"])
+    waiver = (p.get("exceptions") or {}).get(slug, {}).get("waiver", True)
+    ref = f"USETTL-PROP-{member['bic']}-{issue_date:%Y%m%d}"
+    c, cb = st["cell"], st["cellb"]
+    path = out_dir / "00_Proposal.pdf"
+    doc, footer = _doc(path, f"USETTL Nostro Pairing Proposal - {legal_name}", ref, st)
+    s = [Paragraph("PROPOSAL - USETTL NOSTRO PAIRING", st["title"]),
+         Paragraph(f"Reference {ref}  |  {issue_date:%d %B %Y}  |  Valid for 60 days", st["sub"]),
+         Spacer(1, 6 * mm),
+         Paragraph(f"To: Head of Correspondent Banking and Financial Institutions, {legal_name} "
+                   f"(BIC {member['bic']}), {COUNTRY.get(juris, juris)}", st["body"]),
+         Paragraph(f"From: {OPERATOR} (registration {OPERATOR_REG}), operator of the KoreNet USETTL network",
+                   st["body"]),
+         Spacer(1, 3 * mm),
+         Paragraph("Dear Sir or Madam", st["body"]),
+         Paragraph(
+             f"We invite {legal_name} to establish a nostro pairing with the KoreNet USETTL network. The Bank takes "
+             "the core pairing and chooses only the modules it needs. The pairing exchanges payment instructions, "
+             "status and gpi-tracking messages, and reconciliation data over channels both parties agree.",
+             st["body"])]
+    if member.get("status") == "PROSPECT":
+        s.append(Paragraph("No pairing or record exists for the Bank today; the pairing ID in the enclosed documents "
+                           "is proposed and becomes effective only on countersignature.", st["body"]))
+    else:
+        s.append(Paragraph(f"KoreNet holds an inactive node record for the Bank ({member['pairingId']}). It remains "
+                           "inactive until the enclosed documents are countersigned and the channel is verified.",
+                           st["body"]))
+
+    s.append(Paragraph("What the core pairing includes", st["h"]))
+    s.append(Paragraph("; ".join(p["core"]["includes"]) + ".", st["body"]))
+    core = p["core"]["fees"]
+    rows = [[Paragraph(h, cb) for h in ("Tier", "Onboarding (one-off)", "Annual membership")]]
+    rows += [[Paragraph(f"{t} - {meta['label']}", c), Paragraph(_money(cur, core["onboarding"][t][cur]), c),
+              Paragraph(_money(cur, core["annualMembership"][t][cur]), c)] for t, meta in p["tiers"].items()]
+    s.append(_grid(rows, (60 * mm, 55 * mm, 55 * mm), st))
+    s.append(Spacer(1, 2 * mm))
+    s.append(Paragraph(("First-year membership waiver: the annual membership fee is waived for the first 12 months."
+                        if waiver else "The annual membership fee is payable from the start of the term.")
+                       + f" Prices in {cur}, exclusive of VAT.", st["small"]))
+
+    s.append(Paragraph("Modules the Bank may choose", st["h"]))
+    rows = [[Paragraph("Module", cb), Paragraph("Price", cb)]]
+    rows += [[Paragraph(m["name"], c),
+              Paragraph(_module_price(m, cur).replace(" See B4.", " Agreed on the order form."), c)]
+             for m in p["modules"]]
+    s.append(_grid(rows, (55 * mm, 115 * mm), st))
+    s.append(Spacer(1, 2 * mm))
+    s.append(Paragraph("Bundles: " + "; ".join(f"{b['name']} ({b['discountPct']}% off)" for b in p["bundles"]) + ".",
+                       st["small"]))
+
+    s.append(KeepTogether([Paragraph("How activation works", st["h"]), _grid(
+        [[Paragraph("Step", cb), Paragraph("Action", cb)]] + [[Paragraph(str(i), c), Paragraph(a, c)] for i, a in enumerate([
+            "The Bank countersigns the Pairing Agreement (with its Schedule B order form) and the Pairing Manifest.",
+            "Both parties complete customer due diligence, AML and sanctions checks on each other.",
+            "Channel credentials and certificate fingerprints are exchanged out of band and verified.",
+            "KoreNet provisions the Bank's node desk with only the scopes in the signed manifest.",
+            "Mirrors, crossings and USETTL membership go live once the channel is verified end to end.",
+        ], 1)], (16 * mm, 154 * mm), st)]))
+
+    s.append(Paragraph("Basis of this proposal", st["h"]))
+    s.append(Paragraph(
+        "This proposal is an invitation to agree terms. It does not acknowledge any balance, and creates no obligation "
+        "on either party to pay or release funds. Credit lines, liquidity commitments and guarantees exist only when "
+        "their provider signs the relevant line of the order form. Nothing becomes binding until both parties sign "
+        "the Pairing Agreement.", st["body"]))
+    s.append(Paragraph("Enclosures: " + "; ".join(enclosures) + ".", st["body"]))
+    s.append(Spacer(1, 3 * mm))
+    s.append(_signed_close(issue_date, st))
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     return path
 
@@ -777,78 +927,87 @@ def check_no_overlap(pdf_path):
     return problems
 
 
-def build_jurisdiction(juris, root, issue_date, st, registry):
-    members = [m for m in registry["members"] if m["jurisdiction"] == juris]
-    slugs = [m["bankNodeId"] for m in members if m["bankNodeId"] not in CENTRAL_BANK_NODES]
-    cb_slugs = [m["bankNodeId"] for m in members if m["bankNodeId"] in CENTRAL_BANK_NODES]
+def build_jurisdiction(juris, root, issue_date, st):
+    members = [m for m in all_members() if m["jurisdiction"] == juris]
     out_dir = root / juris
     out_dir.mkdir(parents=True, exist_ok=True)
+    pricing = load_pricing()
+    cur = pricing["currencyPolicy"].get(juris, pricing["currencyPolicy"]["default"])
+    rate_sheet = build_rate_sheet(cur, out_dir, issue_date, st)
+    generated = [rate_sheet]
 
-    index, generated = [], []
-    for slug in slugs:
-        path, meta = build_agreement(slug, out_dir, issue_date, st)
-        manifest_path = build_manifest(slug, out_dir, issue_date, st)
-        generated += [path, manifest_path]
-        meta["file"] = path.name
-        meta["manifestFile"] = manifest_path.name
-        meta["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-        meta["manifestSha256"] = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    index, central = [], []
+    for m in members:
+        slug = m["bankNodeId"]
+        bank_dir = out_dir / slug
+        bank_dir.mkdir(exist_ok=True)
+        if slug in CENTRAL_BANK_NODES:
+            letter = build_central_bank_letter(slug, bank_dir, issue_date, st)
+            files = [letter]
+            if m["status"] == "MEMBER":
+                files.append(build_manifest(slug, bank_dir, issue_date, st))
+            generated += files
+            central.append({"slug": slug, "name": CENTRAL_BANKS[slug]["name"], "bic": m["bic"],
+                            "status": m["status"], "files": {f"{slug}/{f.name}": hashlib.sha256(f.read_bytes()).hexdigest()
+                                                             for f in files}})
+            continue
+        agreement, meta = build_agreement(slug, bank_dir, issue_date, st)
+        manifest = build_manifest(slug, bank_dir, issue_date, st)
+        proposal = build_proposal(slug, bank_dir, issue_date, st, [
+            "Pairing Agreement with Schedule B order form (01)", "Pairing Manifest (02)",
+            f"USETTL rate sheet ({cur})"])
+        files = [proposal, agreement, manifest]
+        generated += files
+        meta["files"] = {f"{slug}/{f.name}": hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
         index.append(meta)
 
-    central = []
-    for slug in cb_slugs:
-        letter = build_central_bank_letter(slug, out_dir, issue_date, st)
-        cb_manifest = build_manifest(slug, out_dir, issue_date, st)
-        generated += [letter, cb_manifest]
-        central.append({"slug": slug, "name": CENTRAL_BANKS[slug]["name"], "file": letter.name,
-                        "manifestFile": cb_manifest.name,
-                        "sha256": hashlib.sha256(letter.read_bytes()).hexdigest(),
-                        "manifestSha256": hashlib.sha256(cb_manifest.read_bytes()).hexdigest()})
-
-    failures = [(p.name, probs[:5]) for p in generated if (probs := check_no_overlap(p))]
+    failures = [(f"{p.parent.name}/{p.name}", probs[:5]) for p in generated if (probs := check_no_overlap(p))]
     if failures:
         for name, probs in failures:
             print(f"LAYOUT FAIL {name}: {probs}")
         raise SystemExit(1)
 
-    pricing = load_pricing()
-    cur = pricing["currencyPolicy"].get(juris, pricing["currencyPolicy"]["default"])
-    (out_dir / "index.json").write_text(json.dumps({"jurisdiction": juris, "currency": cur, "banks": index,
-                                                    "centralBanks": central}, indent=2), encoding="utf-8")
+    (out_dir / "index.json").write_text(json.dumps({"jurisdiction": juris, "country": COUNTRY.get(juris, juris),
+                                                    "currency": cur, "rateSheet": rate_sheet.name, "banks": index,
+                                                    "centralBanks": central}, indent=2, ensure_ascii=False),
+                                        encoding="utf-8")
     notes = {
         "ZA": ["  * FirstRand: fnb and rmb share BIC FIRNZAJJ - confirm one agreement per division is wanted."],
         "DE": ["  * Deutsche Bank AG appears twice (DEUTDEDB and DEUTDEFF) - confirm both BICs are wanted."],
         "GB": ["  * HSBC appears twice (HSBC Bank plc and HSBC UK Bank plc) - separate legal entities."],
     }.get(juris, [])
+    fx = pricing["fxReference"]
+    basis = ("approved list price" if cur in ("USD", "ZAR") else
+             f"derived from USD via {'the official USD peg' if cur in fx.get('usdPegs', {}) else 'ECB reference rates'} "
+             f"of {fx['date']}")
     readme = [
-        f"USETTL Member Pairing Agreements - {juris} - issued {issue_date:%d %B %Y}",
+        f"USETTL - {COUNTRY.get(juris, juris)} ({juris}) - issued {issue_date:%d %B %Y}",
         "",
-        "Drafts for each bank's review and countersignature. Not binding until signed by both parties.",
-        "Per bank: a Pairing Agreement (with Schedule B order form) and a Pairing Manifest, each with an",
-        "empty signature page for the Bank and for Kore Collective (Pty) Ltd.",
-    ] + ([f"Central bank: {', '.join(c['name'] for c in central)} - a request for regulatory engagement plus",
-          "the pairing manifest. The engagement letter is signed by Kore Collective only."] if central else []) + [
+        "Per bank folder:",
+        "  00_Proposal.pdf          - signed by Bryan Wayne Maiden for Kore Collective (Pty) Ltd",
+        "  01_Pairing_Agreement.pdf - with Schedule B order form; empty signature blocks for both parties",
+        "  02_Pairing_Manifest.pdf  - empty countersignature blocks for both parties",
+        "Per central bank folder:",
+        "  00_Engagement_Letter.pdf - signed by Bryan Wayne Maiden; plus the pairing manifest where a",
+        "                             KoreNet record already exists",
         "",
-        "These documents do not acknowledge balances or oblige any bank to pay or release funds.",
+        "Status: MEMBER = KoreNet holds an inactive node record; PROSPECT = no record, proposed pairing ID only.",
+        "Nothing here acknowledges balances or obliges any bank to pay or release funds. Nothing has been sent.",
         "",
-        f"Schedule B prices are in {cur}, from config/usettl/pricing/usettl-nostro-pricing-model.yaml"
-        + (f" (derived from USD at ECB reference rates of {pricing['fxReference']['date']})."
-           if cur not in ("USD", "ZAR") else "."),
+        f"Prices in {cur} ({basis}); rate sheet: {rate_sheet.name}.",
         "First-year membership waiver applies to every bank except: "
         + (", ".join(f"{m['legalName']} ({m['slug']})" for m in index if not m["firstYearWaiver"]) or "none") + ".",
         "",
         "Before dispatch:",
         "  * Confirm the legal entity name where the PDF says 'to be confirmed':",
     ] + ([f"      - {m['legalName']} ({m['bic']})" for m in index if m["legalNameToConfirm"]] or ["      - none"]) + [
-        "  * Counsel review of the terms (sections 6-14) and the governing-law clause.",
-    ] + notes + [
-        "",
-        "Files (sha256 in index.json):",
-    ] + [f"  {m['file']}\n  {m['manifestFile']}" for m in index] + [
-        f"  {c['file']}\n  {c['manifestFile']}" for c in central]
+        "  * Local counsel review of the terms and the governing-law clause.",
+    ] + notes + ["", "Institutions:"] + [
+        f"  {m['status']:8} {m['bic']}  {m['legalName']}" for m in index] + [
+        f"  {c['status']:8} {c['bic']}  {c['name']} (central bank)" for c in central]
     (out_dir / "README.txt").write_text("\n".join(readme) + "\n", encoding="utf-8")
     return {"jurisdiction": juris, "currency": cur, "banks": len(index), "centralBanks": len(central),
-            "pdfs": len(generated)}
+            "prospects": sum(m["status"] == "PROSPECT" for m in index), "pdfs": len(generated)}
 
 
 def main():
@@ -865,7 +1024,7 @@ def main():
         out_dir = REPO / "artifacts" / "usettl" / "rate-sheets" / f"{issue_date:%Y%m%d}"
         out_dir.mkdir(parents=True, exist_ok=True)
         st = _styles()
-        currencies = ["ZAR", "USD", "EUR", "GBP", "JPY"]
+        currencies = sorted(set(load_pricing()["currencyPolicy"].values()))
         paths = [build_rate_sheet(cur, out_dir, issue_date, st) for cur in currencies]
         failures = [(p.name, probs[:5]) for p in paths if (probs := check_no_overlap(p))]
         if failures:
@@ -873,21 +1032,35 @@ def main():
         print(json.dumps({"dir": str(out_dir), "files": [p.name for p in paths]}, indent=2))
         return
     jurisdictions = [j.strip().upper() for j in args.jurisdiction.split(",") if j.strip()]
+    if jurisdictions == ["ALL"]:
+        present = {m["jurisdiction"] for m in all_members()}
+        order = ["ZA", "US", "CA", "GB", "EU", "DE", "NL", "FR", "ES", "IT", "BE", "LU", "IE", "AT", "PT", "FI", "GR",
+                 "CH", "LI", "SE", "DK", "NO", "PL", "CN", "HK", "JP", "UG", "BW", "SZ", "AE", "SA", "QA", "KW", "BH",
+                 "OM", "JO", "EG"]
+        jurisdictions = [j for j in order if j in present] + sorted(present - set(order))
     unknown = [j for j in jurisdictions if j not in JURISDICTION_LAW and j != "EU"]
     if unknown:
         raise SystemExit(f"No governing-law profile for: {', '.join(unknown)}")
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     root = Path(args.out) / f"{issue_date:%Y%m%d}"
     st = _styles()
-    summary = [build_jurisdiction(j, root, issue_date, st, registry) for j in jurisdictions]
+    summary = []
+    for j in jurisdictions:
+        summary.append(build_jurisdiction(j, root, issue_date, st))
+        print(json.dumps(summary[-1]), flush=True)
 
     name = args.name or "-".join(jurisdictions)
     zip_path = Path(args.out) / f"USETTL_Pairing_Agreements_{name}_{issue_date:%Y%m%d}.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for j in jurisdictions:
-            for f in sorted((root / j).iterdir()):
-                z.write(f, f"{j}/{f.name}")
-    print(json.dumps({"zip": str(zip_path), "jurisdictions": summary,
+            jdir = root / j
+            top = [f for f in jdir.iterdir() if f.is_file() and
+                   (f.name in ("README.txt", "index.json") or f.name.startswith("USETTL_Rate_Sheet_"))]
+            banks = [f for d in jdir.iterdir() if d.is_dir() for f in d.rglob("*") if f.is_file()]
+            for f in sorted(top + banks):
+                z.write(f, f"{j}/{f.relative_to(jdir).as_posix()}")
+    print(json.dumps({"zip": str(zip_path), "jurisdictions": len(summary),
+                      "banks": sum(s["banks"] for s in summary), "centralBanks": sum(s["centralBanks"] for s in summary),
+                      "prospects": sum(s["prospects"] for s in summary),
                       "pdfs": sum(s["pdfs"] for s in summary)}, indent=2))
 
 
