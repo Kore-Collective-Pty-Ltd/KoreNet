@@ -286,10 +286,16 @@ async def _ledger_state_impl(connector_id: str, account_id: str, currency: str =
                     rejectReason="ACCOUNT_NOT_PROVISIONED")
     entries = await _posting_history(vault)
     balance = entries[0]["balanceAfter"] if entries else 0
+    effective_currency = (
+        currency
+        or (str(entries[0].get("currency") or "") if entries else "")
+        or str((inst.get("accounts") or {}).get(account_id, {}).get("currency") or "")
+        or "USD"
+    )
     return {
         "success": True, "accountId": account_id, "vaultId": vault,
         "availableBalance": balance, "ledgerBalance": balance,
-        "currency": currency or "USD",
+        "currency": effective_currency,
         "settlementClass": "CONNECTOR_LEDGER_ONLY",
         "bankConfirmed": False,
         "asOfUtc": datetime.now(timezone.utc).isoformat(),
