@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T09:29:20Z",
+  "generated": "2026-12-06T05:36:30Z",
   "definition": "An application is a discovered component that carries a deployment artifact (Dockerfile, Helm chart or Kubernetes manifest) and is not a test project.",
   "applicationCount": 715,
   "applications": [
