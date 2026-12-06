@@ -68,7 +68,7 @@ modules:
     name: eternal-gateway
     image: eternal-gateway
     port: 8080
-    ingressHost: gateway.korenet.cloud
+    ingressHost: ""
     replicas: 2
   banking-module:
     enabled: true
