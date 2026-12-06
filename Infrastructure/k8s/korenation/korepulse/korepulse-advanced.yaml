@@ -251,6 +251,10 @@ spec:
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
         volumeMounts:
+        - name: korenet-secrets-kv
+          # CSI mount syncs korenet-secrets/sql-connection-string (SPC korenet-secrets-kv).
+          mountPath: /mnt/korenet-secrets
+          readOnly: true
         - name: config
           mountPath: /app/config
           readOnly: true
@@ -315,6 +319,12 @@ spec:
             memory: "4Gi"
             cpu: "2000m"
       volumes:
+      - name: korenet-secrets-kv
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets-kv
       - name: config
         configMap:
           name: korepulse-config

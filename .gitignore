@@ -215,3 +215,9 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /deploys_fresh.json
 /deploys*.json
 /*-dump.json
+
+# Stale MSTeamsNotification publish output and VS language-service caches.
+# (Line 1 of this file is a single collapsed line, so its copies of these
+# patterns never took effect.)
+/_publish_msteams_tmp/
+*.lscache

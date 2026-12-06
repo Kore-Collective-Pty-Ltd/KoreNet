@@ -198,6 +198,20 @@ jobs:
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
 
+      # The API SQL connection string is a Key Vault reference resolved by the
+      # container app's user-assigned identity (koreconfigsa /
+      # korenet-sql-connection-string); no SQL secret flows through this job.
+      # Fail closed rather than deploy an API with no SQL access.
+      - name: Require SQL Key Vault identity
+        shell: bash
+        env:
+          SQL_KV_IDENTITY: ${{ vars.KORENET_API_SQL_KV_IDENTITY_RESOURCE_ID }}
+        run: |
+          if [ -z "${SQL_KV_IDENTITY}" ]; then
+            echo "::error::Repository/environment variable KORENET_API_SQL_KV_IDENTITY_RESOURCE_ID is not set (UAMI resource ID with Key Vault Secrets User on koreconfigsa)."
+            exit 1
+          fi
+
       - name: Deploy ARM template
         uses: azure/arm-deploy@v1
         with:
@@ -207,6 +221,7 @@ jobs:
           parameters: >-
             containerImage=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
             pgAdminPassword=${{ secrets.PG_ADMIN_PASSWORD }}
+            sqlKeyVaultIdentityResourceId=${{ vars.KORENET_API_SQL_KV_IDENTITY_RESOURCE_ID }}
             jwtSecret=${{ secrets.KORENET_JWT_SECRET }}
             adminPassword=${{ secrets.KORENET_ADMIN_PASSWORD }}
             fxApiKey=${{ secrets.KORENET_FX_API_KEY }}

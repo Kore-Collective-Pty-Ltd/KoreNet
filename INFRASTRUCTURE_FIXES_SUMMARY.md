@@ -33,7 +33,7 @@ redis-cli -a <password> -h korenet-redis-master ping
 **Problem:**
 - Multiple connection strings with wrong credentials:
   - `amqp://guest:guest@...` (wrong user/password)
-  - `amqp://korenet:korenet-prod-rabbitmq@...` (wrong password)
+  - `amqp://korenet:<redacted:rotate>@...` (wrong password)
   - `amqp://user:R4rol8FnqD2LSlYQ@...` (user account didn't exist)
 - Caused `ACCESS_REFUSED - Login was refused` errors
 
@@ -70,7 +70,7 @@ info: KoreNet.API.Services.TransactionEventListenerService[0]
 
 **Connection String:**
 ```
-Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password;Ssl Mode=Prefer;Trust Server Certificate=true;
+Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>;Ssl Mode=Prefer;Trust Server Certificate=true;
 ```
 
 **Verification:**

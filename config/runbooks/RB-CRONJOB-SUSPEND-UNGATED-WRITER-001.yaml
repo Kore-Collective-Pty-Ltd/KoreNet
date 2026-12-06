@@ -1,0 +1,99 @@
+runbookId: RB-CRONJOB-SUSPEND-UNGATED-WRITER-001
+version: "0.1.0"
+status: DRAFT
+title: Suspend the live lick-autofix CronJobs that requeue settlements without a runbook gate
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRONJOB-SUSPEND-UNGATED-WRITER-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  scaleInstructionRequired: true
+  autoRollbackOnFailure: false
+  dryRunByDefault: true
+  requestedAction: SUSPEND_UNGATED_WRITER_CRONJOBS
+  broadSelectorAllowed: false
+
+# Observed live state at authoring time (2026-12-06, read-only kubectl):
+#   korenet/lick-autofix                      suspend=false  */15  last 08:00Z
+#   korenet/korenet-akskoreneet-lick-autofix  suspend=false  */15  last 08:00Z
+#   Both run korenetsacr.azurecr.io/lick-autofix:7.7.7 with
+#   ["/bin/bash", "/scripts/run_all.sh"], label component=auto-recovery.
+#   run_all.sh issues `UPDATE settlements SET status = 'requeued'` with no
+#   confirmation phrase, PNR preflight or approval envelope.
+#   Sources: standalone Helm release `lick` (lick-autofix) and the Argo umbrella
+#   app korenet-akskoreneet (pinned 2dd4a4536e, selfHeal=true). Neither source
+#   sets spec.suspend at the deployed revision; PR #8898 makes the chart default
+#   to suspend:true, which reaches the cluster only when the pin moves / the
+#   `lick` release is upgraded. This runbook is the interim gated stop.
+currentState:
+  namespace: korenet
+  targets:
+    - { name: lick-autofix, suspend: false, schedule: "*/15 * * * *", source: helm-release/lick }
+    - { name: korenet-akskoreneet-lick-autofix, suspend: false, schedule: "*/15 * * * *", source: argocd/korenet-akskoreneet }
+
+safety:
+  # Targets are pinned in the handler; nothing outside this list can be touched.
+  pinnedTargets:
+    - korenet/lick-autofix
+    - korenet/korenet-akskoreneet-lick-autofix
+  # Each target must still match the reviewed workload before it is patched; any
+  # drift refuses the whole run (no partial mutation).
+  fingerprint:
+    imageRepository: korenetsacr.azurecr.io/lick-autofix
+    command: ["/bin/bash", "/scripts/run_all.sh"]
+    componentLabel: auto-recovery
+  # Suspending stops new schedules only. In-flight Jobs are reported, never deleted.
+  deletesJobs: false
+  # Execute requires a human SCALE-* instruction (action: suspend) covering every
+  # target: config/scale-control/instructions/<instructionId>.json.
+  scaleInstruction:
+    action: suspend
+    kind: cronjob
+  reversal: 'kubectl -n korenet patch cronjob <name> --type merge -p ''{"spec":{"suspend":false}}'''
+
+parameters:
+  cronJobs:
+    type: array
+    required: false
+    description: Subset of pinnedTargets as "namespace/name". Defaults to all pinned targets.
+  execute:
+    type: boolean
+    required: false
+    default: false
+    description: Must be exactly true to mutate; otherwise DRY_RUN.
+  instructionId:
+    type: string
+    required: false
+    description: SCALE-* instruction id. Required when execute is true.
+  settleSeconds:
+    type: integer
+    required: false
+    default: 30
+    description: Seconds (0-300) to wait before a second read-back that detects an Argo/Helm revert.
+
+implementation:
+  scriptPath: Scripts/rb_cronjob_suspend_ungated_writer_001.py
+  runtime: python3
+
+prerequisites:
+  # Repository side done (PR #8898): least-privilege RBAC in
+  # deploy/k8s/mcp-runbook-executor/rbac-cronjob-suspend-ungated-writer.yaml
+  # (get/patch on exactly the two CronJobs), registry entry, payload manifest
+  # (this script, this spec, Scripts/scale_instruction_gate.py) and stager.
+  # Still required before execution (each is an owner action):
+  - apply the RBAC manifest (live `kubectl auth can-i patch cronjobs -n korenet` = no at authoring time).
+  - roll out an executor image built from a commit containing this registration.
+  - commit the human-issued SCALE-* instruction (action suspend, both targets) under
+    config/scale-control/instructions/ AND add it to runtime-payload-manifest.txt; the
+    executor reads instructions from its own image, so the image must be rebuilt after.
+
+verification:
+  - Every target is re-read immediately after patching; spec.suspend must be true.
+  - After settleSeconds every target is re-read again; a reverted suspend fails the run.
+  - Failure emits the exact rollback command and the list suspended so far.

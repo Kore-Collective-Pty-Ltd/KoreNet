@@ -67,7 +67,7 @@ for idx, item in enumerate(batch_results['results'], 1):
         "portal_access": {
             "portal_url": "https://cards.korenet.cloud",
             "username": card_data['metadata']['holderEmail'],
-            "initial_password": "KoreOne2024!",
+            "initial_password": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
             "password_change_required": True
         }
     }
@@ -108,7 +108,7 @@ Vault Integration:
 Portal Access:
 - Portal URL: https://cards.korenet.cloud
 - Username: {card_data['metadata']['holderEmail']}
-- Initial Password: KoreOne2024!
+- Initial Password: (issued separately via Key Vault)
 - Password Change Required: Yes (on first login)
 
 Card Management:

@@ -727,7 +727,7 @@ def main():
         logger.info("💡 NEXT STEPS:")
         logger.info("   1. Execute via gRPC Fabric with LICK signing")
         logger.info("   2. Execute server-side using kubectl/AKS access")
-        logger.info("   3. Use Azure credentials: bryan@korenet.cloud / H@ppy123")
+        logger.info("   3. Use Azure credentials: bryan@korenet.cloud / <redacted:rotate>")
 
     logger.info("=" * 80)
 
