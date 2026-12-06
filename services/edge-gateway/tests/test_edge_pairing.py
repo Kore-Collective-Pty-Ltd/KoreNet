@@ -95,6 +95,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from edge_gateway import app as app_module  # noqa: E402
 from edge_gateway import config, pairing  # noqa: E402
 
+# The temporary FastAPI stubs above are only needed while importing the
+# service modules. Remove them from sys.modules immediately afterwards so
+# other tests in a combined pytest process resolve the real fastapi package.
+sys.modules.pop("fastapi", None)
+sys.modules.pop("fastapi.responses", None)
+
 FUTURE = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
 
 MANIFEST = {
@@ -186,3 +192,16 @@ def test_proxy_denies_treasury_without_pairing():
 def test_status_reports_pairing_state():
     body = app_module.status()
     assert "pairing" in body and "state" in body["pairing"]
+
+
+def test_revoked_pairing_denies_trusted_claims(tmp_path, monkeypatch):
+    monkeypatch.setenv(
+        "KORENET_PAIRING_MANIFEST", _manifest(tmp_path, revocationState="Revoked")
+    )
+    g = pairing.PairingGuard.from_environment()
+    assert g.state == "revoked"
+    d = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", operation="PAYMENT_INSTRUCTION")
+    assert d.allowed is True and d.trusted is False
+    assert g.provenance()["issuance"] == "INTERNAL_OBSERVATION"
+    t = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", message_class="PAYMENT")
+    assert t.allowed is False

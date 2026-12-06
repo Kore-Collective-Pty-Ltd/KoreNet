@@ -1496,6 +1496,23 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+
+// The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
+// service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
+// in-process facade for facade consumers; the dedicated KoreChain:LedgerEndpoint key wins when set.
+builder.Services.AddSingleton(sp =>
+{
+    var cfgLedger = sp.GetRequiredService<IConfiguration>();
+    var ledgerOpts = new KoreChainOptions();
+    cfgLedger.GetSection("KoreChain").Bind(ledgerOpts);
+    var ledgerEndpoint = cfgLedger["KoreChain:LedgerEndpoint"];
+    if (!string.IsNullOrWhiteSpace(ledgerEndpoint))
+    {
+        ledgerOpts.Endpoint = ledgerEndpoint;
+    }
+    return ledgerOpts;
+});
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -3089,7 +3106,8 @@ var yarpRoutes = new[]
     {
         RouteId = "fastapi-api-catchall",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" },
+        Order = 100
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {

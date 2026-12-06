@@ -13,7 +13,6 @@ metadata:
     app.kubernetes.io/part-of: korenet
     helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
