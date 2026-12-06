@@ -165,8 +165,27 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
-                // 2) Durable, bounded retry state in row metadata.
+                // 2) Durable, bounded retry state in row metadata. Exhaustion is
+                // only meaningful when the rail was genuinely asked and did not
+                // answer. In the defective era attempts were burned without the
+                // tracker ever being reached, so an exhausted row with no recorded
+                // rail status was never genuinely investigated: void the state
+                // exactly once and re-open retrieval with a fresh budget.
                 var retrieval = ReadRetrievalState(txn.Metadata);
+                if (retrieval.Exhausted &&
+                    retrieval.LastGpiStatus is null &&
+                    retrieval.ReopenedCount == 0)
+                {
+                    retrieval.Exhausted = false;
+                    retrieval.Attempts = 0;
+                    retrieval.LastError = null;
+                    retrieval.ReopenedCount++;
+                    WriteRetrievalState(txn, retrieval);
+                    await db.SaveChangesAsync(ct);
+                    _logger.LogWarning(
+                        "Re-opening ack retrieval for uetr={Uetr}: prior exhaustion recorded no rail status, so the payment was never genuinely investigated",
+                        txn.Uetr);
+                }
                 if (retrieval.Exhausted || retrieval.Attempts >= maxAttempts)
                 {
                     if (!retrieval.Exhausted)
@@ -337,6 +356,8 @@ public sealed class AckRetrievalWorker : BackgroundService
                         ? e.GetString() : null,
                     Exhausted = el.TryGetProperty("exhausted", out var x)
                         && x.ValueKind is JsonValueKind.True,
+                    ReopenedCount = el.TryGetProperty("reopenedCount", out var r)
+                        ? r.GetInt32() : 0,
                 };
             }
         }
@@ -368,6 +389,7 @@ public sealed class AckRetrievalWorker : BackgroundService
             lastPcfAccepted = state.LastPcfAccepted,
             lastError = state.LastError,
             exhausted = state.Exhausted,
+            reopenedCount = state.ReopenedCount,
         });
 
         txn.Metadata = JsonSerializer.Serialize(merged);
@@ -401,5 +423,6 @@ public sealed class AckRetrievalWorker : BackgroundService
         public bool LastPcfAccepted { get; set; }
         public string? LastError { get; set; }
         public bool Exhausted { get; set; }
+        public int ReopenedCount { get; set; }
     }
 }
