@@ -89,8 +89,6 @@ ingress:
         pathType: Prefix
       - path: /api/v1/payment-mirror/mint
         pathType: Exact
-      - path: /api/v1/payment-mirror/
-        pathType: Prefix
       - path: /api/v1/oracle
         pathType: Prefix
       - path: /api/v1/oracle/sanctions-screen
