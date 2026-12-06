@@ -3658,12 +3658,11 @@ Scripts/rb_crm_benjii_search_rollout_001.py|Scripts/rb_crm_benjii_search_rollout
 Scripts/rb_crm_payroll_koreid_backfill_001.py|Scripts/rb_crm_payroll_koreid_backfill_001.py
 Scripts/rb_crm_sql_schema_align_001.py|Scripts/rb_crm_sql_schema_align_001.py
 Scripts/rb_cronjob_suspend_duplicate_001.py|Scripts/rb_cronjob_suspend_duplicate_001.py
+Scripts/rb_cronjob_suspend_ungated_writer_001.py|Scripts/rb_cronjob_suspend_ungated_writer_001.py
 Scripts/rb_crypto_browser_rollout_001.py|Scripts/rb_crypto_browser_rollout_001.py
-Scripts/rb_csob_sk_multicash_submit_001.py|Scripts/rb_csob_sk_multicash_submit_001.py
 Scripts/rb_csrb_disbursement_001.py|Scripts/rb_csrb_disbursement_001.py
 Scripts/rb_csrb_instruction_posting_001.py|Scripts/rb_csrb_instruction_posting_001.py
 Scripts/rb_csrb_paired_wallet_funding_001.py|Scripts/rb_csrb_paired_wallet_funding_001.py
-Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py|Scripts/rb_csrb_smbc_joint_escrow_delivery_001.py
 Scripts/rb_deploy_001.py|Scripts/rb_deploy_001.py
 Scripts/rb_dex_deep_001.py|Scripts/rb_dex_deep_001.py
 Scripts/rb_emirates_tenant_ingress_rollout_001.py|Scripts/rb_emirates_tenant_ingress_rollout_001.py
@@ -3687,8 +3686,6 @@ Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py|Scripts/rb_fnb_nostro_land
 Scripts/rb_fnb_r1_binding_rbac_apply_001.py|Scripts/rb_fnb_r1_binding_rbac_apply_001.py
 Scripts/rb_force_settlement_m365_deploy_001.py|Scripts/rb_force_settlement_m365_deploy_001.py
 Scripts/rb_fx_image_build_001.py|Scripts/rb_fx_image_build_001.py
-Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py|Scripts/rb_gab_cyrus_usd_9500000_settlement_001.py
-Scripts/rb_gab_cyrus_zar_4000000_001.py|Scripts/rb_gab_cyrus_zar_4000000_001.py
 Scripts/rb_gadget_audit_backends_repair_001.py|Scripts/rb_gadget_audit_backends_repair_001.py
 Scripts/rb_gadget_audit_read_prerequisites_001.py|Scripts/rb_gadget_audit_read_prerequisites_001.py
 Scripts/rb_gadget_portal_rollout_001.py|Scripts/rb_gadget_portal_rollout_001.py
@@ -3847,7 +3844,6 @@ Scripts/rb_ttouch_tenant_onboard_001.py|Scripts/rb_ttouch_tenant_onboard_001.py
 Scripts/rb_tyganpay_tenant_onboard_001.py|Scripts/rb_tyganpay_tenant_onboard_001.py
 Scripts/rb_tygenpay_tenant_onboard_001.py|Scripts/rb_tygenpay_tenant_onboard_001.py
 Scripts/rb_unified_memory_brain_convergence_001.py|Scripts/rb_unified_memory_brain_convergence_001.py
-Scripts/rb_unified_orch_live_enable_001.py|Scripts/rb_unified_orch_live_enable_001.py
 Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_confirmed_credit_001.py
 Scripts/rb_vault_attribute_confirmed_credit_001.py|Scripts/rb_vault_attribute_confirmed_credit_001.py
 Scripts/rb_vault_canonical_import_001.py|Scripts/rb_vault_canonical_import_001.py
@@ -4014,6 +4010,7 @@ Scripts/sanitize_fleet_manifest_rai.py|Scripts/sanitize_fleet_manifest_rai.py
 Scripts/sb_drain_evidence.py|Scripts/sb_drain_evidence.py
 Scripts/scaffold_bank_audience.py|Scripts/scaffold_bank_audience.py
 Scripts/scaffold_readonly_mcp_servers.py|Scripts/scaffold_readonly_mcp_servers.py
+Scripts/scale_instruction_gate.py|Scripts/scale_instruction_gate.py
 Scripts/scan_inmemory_modules.py|Scripts/scan_inmemory_modules.py
 Scripts/secret_last_applied_sweep.py|Scripts/secret_last_applied_sweep.py
 Scripts/seed-sovereign-fleet-treaties.ps1|Scripts/seed-sovereign-fleet-treaties.ps1
@@ -4158,8 +4155,6 @@ Tools/runbook-executor/runtime/python-package/services-init.py|korenet_infrastru
 _all_employees_extracted.json|_all_employees_extracted.json
 clients/kcm1-trading/ingress.yaml|clients/kcm1-trading/ingress.yaml
 config/blockchain/csrb-allocation-register.v1.7-amendments.json|config/blockchain/csrb-allocation-register.v1.7-amendments.json
-config/blockchain/csrb-allocation-register.v1.27-amendments.json|config/blockchain/csrb-allocation-register.v1.27-amendments.json
-config/blockchain/csrb-allocation-register.v1.28-amendments.json|config/blockchain/csrb-allocation-register.v1.28-amendments.json
 config/blockchain/csrb-allocation-register.v1.json|config/blockchain/csrb-allocation-register.v1.json
 config/blockchain/genesis-monetary-layers.v1.json|config/blockchain/genesis-monetary-layers.v1.json
 config/blockchain/genesis-monetary-layers.v2.json|config/blockchain/genesis-monetary-layers.v2.json
@@ -4240,7 +4235,6 @@ config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml|config/runbooks/RB-CRONJOB
 config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml|config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
 config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml|config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml
 config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml|config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
-config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml|config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml
 config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml|config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
 config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml|config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
 config/runbooks/RB-DEPLOY-001.yaml|config/runbooks/RB-DEPLOY-001.yaml
@@ -4494,6 +4488,7 @@ config/runbooks/rb-cluster-workload-repair-resync-v1.yaml|config/runbooks/rb-clu
 config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml|config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml
 config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml|config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml
 config/runbooks/rb-crm-portal-rollout-001.yaml|config/runbooks/rb-crm-portal-rollout-001.yaml
+config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml|config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml
 config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml|config/runbooks/rb-customer-visible-full-stack-go-live-v1.yaml
 config/runbooks/rb-deutsche-approved-pack-001.yaml|config/runbooks/rb-deutsche-approved-pack-001.yaml
 config/runbooks/rb-disaster-recovery-restore-001.yaml|config/runbooks/rb-disaster-recovery-restore-001.yaml
@@ -4918,10 +4913,9 @@ config/runbooks/RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT.yaml|config/runbooks/
 config/runbooks/RB-K777-ROLLBACK.yaml|config/runbooks/RB-K777-ROLLBACK.yaml
 config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml|config/runbooks/RB-K777-TREASURY-INSTRUCT.yaml
 config/runbooks/RB-K777-TREASURY-RESERVE.yaml|config/runbooks/RB-K777-TREASURY-RESERVE.yaml
+config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json|config/scale-control/instructions/SCALE-LICK-AUTOFIX-SUSPEND-001.json
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
 release/korenet-777/approval-policy.json|release/korenet-777/approval-policy.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
-config/usettl/pairing-manifests/smbc.json|config/usettl/pairing-manifests/smbc.json
-config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml|config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml
-config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml|config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml
-config/beneficiaries/koichi-tsuda-smbc.yaml|config/beneficiaries/koichi-tsuda-smbc.yaml
+release/korenet-777/artifacts/treasury-777-workflow.json|release/korenet-777/artifacts/treasury-777-workflow.json
+release/korenet-777/artifacts/payroll-777-workflow.json|release/korenet-777/artifacts/payroll-777-workflow.json
