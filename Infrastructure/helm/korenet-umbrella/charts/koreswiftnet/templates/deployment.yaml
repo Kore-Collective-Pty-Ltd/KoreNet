@@ -6,7 +6,6 @@ metadata:
     app: koreswiftnet
     version: "7.7.7"
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
