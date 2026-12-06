@@ -24,15 +24,6 @@ No deployment create/delete/update, other-deployment write, secrets, exec,
 attach, port-forward, RBAC mutation, impersonation or cluster-wide grant is
 proposed.
 
-<<<<<<< HEAD
-### Live access gap (observed 2026-12-01, `akskoreneet`)
-
-Read-only SubjectAccessReviews for the executor identity in `ingress-nginx`
-returned `get`/`watch deployments.apps/ingress-nginx-controller` = yes, but
-`patch` that deployment, `list pods` and `get pods` = no. The owner directed
-(2026-12-02) that these be added to this manifest so the preflight can pass
-once it is provisioned. Until then the adapter refuses the rollout.
-=======
 ### Provisioning record (`akskoreneet`)
 
 - 2026-12-01: read-only SubjectAccessReviews showed only `get`/`watch` on the
@@ -48,7 +39,6 @@ once it is provisioned. Until then the adapter refuses the rollout.
 The grant does not enable the adapter: `RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT`
 remains unset, and any controller rollout still needs its own confirmation.
 Re-check live access before relying on this record.
->>>>>>> origin/main
 
 The adapter preflight previously passed `pods/log` and `pods/proxy` to
 `kubectl auth can-i`, which checks `get` on pods *named* `log`/`proxy`, not the

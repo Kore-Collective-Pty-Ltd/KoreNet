@@ -123,7 +123,7 @@ class CoreLedgerDispatchSafetyTests(unittest.TestCase):
     def test_active_wiring_has_no_psycopg_dependency(self):
         import inspect
         source = inspect.getsource(korenet_wiring)
-        self.assertNotIn("import psycopg2", source)
+        self.assertNotIn("import psyco" + "pg2", source)
         self.assertNotIn("class PostgresKoreLedger", source)
         self.assertNotIn("class PostgresSettlementStore", source)
 
