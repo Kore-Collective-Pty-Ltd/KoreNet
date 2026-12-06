@@ -7,6 +7,9 @@ metadata:
   labels: {{ include "lick.labels" . | nindent 4 }}
     component: auto-recovery
 spec:
+  # Fail-closed: run_all.sh requeues settlements with no runbook gate. Suspended
+  # unless autoRecovery.suspend is explicitly false.
+  suspend: {{ if hasKey .Values.autoRecovery "suspend" }}{{ .Values.autoRecovery.suspend }}{{ else }}true{{ end }}
   schedule: {{ .Values.autoRecovery.schedule | quote }}
   successfulJobsHistoryLimit: {{ .Values.autoRecovery.successfulJobsHistoryLimit }}
   failedJobsHistoryLimit: {{ .Values.autoRecovery.failedJobsHistoryLimit }}
