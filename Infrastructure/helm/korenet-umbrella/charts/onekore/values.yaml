@@ -29,7 +29,7 @@ service:
     port: 80
     targetPort: 8080
 ingress:
-  enabled: true
+  enabled: false
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -37,10 +37,6 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: one.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
@@ -59,7 +55,7 @@ resources:
     memory: 256Mi
 autoscaling:
   enabled: true
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 100
   targetCPUUtilizationPercentage: 80
 nodeSelector: {}
@@ -68,28 +64,23 @@ affinity: {}
 env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
-  # Live-patched aliases: all resolve to the Npgsql SentinelDb key in the
-  # externally-managed korenet-postgres-conn Secret (ns korenet).
+  # Live-patched aliases: all resolve to the SentinelDb key in the
+  # externally-managed korenet-secrets Secret (ns korenet).
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: database-connection-string
   - name: ConnectionStrings__ReadinessDb
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: database-connection-string
   - name: Data__PostgresConnectionString
     valueFrom:
       secretKeyRef:
-        name: korenet-postgres-conn
-        key: ConnectionStrings__SentinelDb_Npgsql
+        name: korenet-secrets
+        key: database-connection-string
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:

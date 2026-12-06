@@ -1519,13 +1519,13 @@ banking-module:
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        name: korenet-secrets
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -9803,7 +9803,7 @@ gfv-tokens:
 globalmesh:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
 globalmesh-dashboard:
   enabled: true
   env:
@@ -14994,16 +14994,6 @@ korecrm:
         name: korenet-secrets
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        key: postgres-connection-string
-        name: korenet-secrets
-  - name: PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        key: postgres-connection-string
-        name: korenet-secrets
   - name: Sentinel__ConfigBasePath
     value: /korenet-cfg
   - name: SweepWorkers__Enabled
