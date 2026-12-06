@@ -87,6 +87,8 @@ namespace PaymentFinality.Module.Workers
                     InstructionId = evt.TransactionId,
                     ProviderReference = evt.SettlementRef,
                     BankCode = evt.CreditorBank,
+                    Amount = evt.Amount,
+                    Currency = evt.Currency,
                     NodeId = "universal-settlement-oracle",
                     RtnClass = "CORE_LEDGER_POSTED",
                     CorrelationId = evt.CorrelationId ?? evt.TransactionId,
