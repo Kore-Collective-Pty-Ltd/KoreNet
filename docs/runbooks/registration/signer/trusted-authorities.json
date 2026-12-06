@@ -11,6 +11,7 @@
     "algorithms": [
       "RS256"
     ],
-    "enabled": true
+    "enabled": true,
+    "automated": false
   }
 ]
