@@ -9803,7 +9803,7 @@ gfv-tokens:
 globalmesh:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
 globalmesh-dashboard:
   enabled: true
   env:
