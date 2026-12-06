@@ -1614,11 +1614,34 @@ def reconcile_ef_migration_history(
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
         if not plan:
+            first_unapplied = next(
+                (mig for mig in migrations if mig["id"] not in applied), None
+            )
+            if first_unapplied is not None:
+                missing = [
+                    table
+                    for table in first_unapplied["tables"]
+                    if table not in existing
+                ]
+                result["firstUnverifiedMigration"] = first_unapplied["id"]
+                result["missingTables"] = missing
+                if not first_unapplied["tables"]:
+                    result["firstUnverifiedReason"] = (
+                        "migration creates no verifiable tables"
+                    )
+                elif missing:
+                    result["firstUnverifiedReason"] = (
+                        "created tables missing from live schema"
+                    )
+                else:
+                    result["firstUnverifiedReason"] = "contiguous prefix interrupted"
             result["reason"] = "no verifiable drifted migration prefix found"
             log.warning(
                 "[EF] history reconciliation found no verifiable drifted prefix "
-                "(%s); leaving failure unchanged",
+                "(%s); first unverified=%s missingTables=%s; leaving failure unchanged",
                 result["reason"],
+                result.get("firstUnverifiedMigration"),
+                result.get("missingTables"),
             )
             return result
         _ensure_history_table(conn, dialect, history_schema, history_table)
@@ -1641,6 +1664,7 @@ def reconcile_ef_migration_history(
         )
     except Exception as exc:
         result["reason"] = f"reconciliation failed: {exc}"
+        log.warning("[EF] history reconciliation failed: %s", exc)
         try:
             conn.rollback()
         except Exception:
@@ -1682,9 +1706,21 @@ def _generate_ef_idempotent_script(
         proc = subprocess.run(
             cmd, capture_output=True, text=True, timeout=1200, env=env
         )
-    except Exception:
+    except Exception as exc:
+        logging.getLogger("MigrationRunner.EF").warning(
+            "[EF] %s idempotent script generation could not execute: %s",
+            context,
+            exc,
+        )
         return None
     if proc.returncode != 0 or not os.path.isfile(out_file):
+        output = ((proc.stdout or "") + (proc.stderr or "")).strip()
+        logging.getLogger("MigrationRunner.EF").warning(
+            "[EF] %s idempotent script generation failed (exit %s): %s",
+            context,
+            proc.returncode,
+            output[-1000:] if output else "no output",
+        )
         return None
     try:
         with open(out_file, encoding="utf-8-sig", errors="replace") as fh:
