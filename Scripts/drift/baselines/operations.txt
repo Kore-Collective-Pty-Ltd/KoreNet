@@ -1342,11 +1342,6 @@ UNCONDITIONAL_200_HEALTH|api/fastapi/gbcc_sentinel_endpoints.py|gbcc_ops_readine
 UNCONDITIONAL_200_HEALTH|api/fastapi/gbcc_sentinel_endpoints.py|gbcc_readiness#0
 UNCONDITIONAL_200_HEALTH|api/fastapi/gbcc_sentinel_endpoints.py|gbcc_v1_readiness#0
 UNCONDITIONAL_200_HEALTH|api/fastapi/gbcc_sentinel_endpoints.py|sentinel_readiness#0
-# api_v1_health_check accepted 2026-12-06: shallow Kubernetes liveness by design —
-# the endpoint docstring records that upstream-proxy cascading previously caused
-# readiness failure, so liveness must not consult upstreams; deep dependency
-# validation lives in /readyz. Same acceptance as the sibling health_check below.
-UNCONDITIONAL_200_HEALTH|api/fastapi/main.py|api_v1_health_check#0
 UNCONDITIONAL_200_HEALTH|api/fastapi/main.py|health_check#0
 UNCONDITIONAL_200_HEALTH|api/korenow/main.py|health_check#0
 UNCONDITIONAL_200_HEALTH|apps/korehq-dashboard/main.py|health#0
