@@ -43,6 +43,7 @@ REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "config" / "usettl" / "member-bank-roots.json"
 MANIFESTS = REPO / "config" / "usettl" / "pairing-manifests"
 ENVELOPES = REPO / "config" / "usettl" / "envelopes"
+PRICING = REPO / "config" / "usettl" / "pricing" / "usettl-nostro-pricing-model.yaml"
 
 OPERATOR = "Kore Collective (Pty) Ltd"
 CENTRAL_BANK_NODES = {"sarb"}
@@ -164,6 +165,114 @@ def load_member(slug):
     env_path = ENVELOPES / f"{slug}.json"
     envelope = json.loads(env_path.read_text(encoding="utf-8")) if env_path.exists() else None
     return member, manifest, envelope
+
+
+def _money(cur, v):
+    return f"{cur} {v:,.2f}" if isinstance(v, float) and not v.is_integer() else f"{cur} {int(v):,}"
+
+
+def load_pricing():
+    import yaml
+
+    return yaml.safe_load(PRICING.read_text(encoding="utf-8"))
+
+
+def _module_price(mod, cur, tier_label=None):
+    f = mod.get("fees", {})
+    mid = mod["id"]
+    if mid == "MOD-SETTLEMENT-CROSSINGS":
+        vd = "; ".join(f"{d['discountPct']}% off from {d['monthlyTransactionsFrom']:,} txns/month"
+                       for d in mod.get("volumeDiscounts", []))
+        return (f"{f['valueBps']:g} bps of value, min {_money(cur, f['minPerTransaction'][cur])}, "
+                f"cap {_money(cur, f['capPerTransaction'][cur])} per transaction. {vd}.")
+    if mid == "MOD-MIRRORS-RECON":
+        return (f"{_money(cur, f['perMirroredAccountMonthly'][cur])} per mirrored account per month; "
+                f"first {f['includedAccounts']} accounts included.")
+    if mid == "MOD-LIQUIDITY-POOL":
+        return f"{f['committedAmountBpsPerAnnum']} bps per annum on the amount the Bank commits."
+    if mid == "MOD-CREDIT-LINE":
+        return "Per deal: arrangement fee, commitment fee on undrawn amount, margin over reference rate. See B4."
+    if mid == "MOD-GUARANTEE":
+        return (f"Issuance {_money(cur, mod['structure']['issuanceFee'][cur])} plus per-deal "
+                "bps per annum on face value. See B4.")
+    if mid == "MOD-OMEGA777-VAULT":
+        return (f"{f['custodyBpsPerAnnum']} bps per annum on assets held; minimum "
+                f"{_money(cur, f['minimumMonthly'][cur])} per month.")
+    if mid == "MOD-FX":
+        return "Spread: " + ", ".join(f"{t} {b} bps" for t, b in f["spreadBps"].items()) + "."
+    if mid == "MOD-COMPLIANCE-SCREENING":
+        return (f"{_money(cur, f['perScreening'][cur])} per screening; first "
+                f"{f['includedMonthly']:,} per month included.")
+    return mod.get("basis", "")
+
+
+def _grid(data, widths, st, header=True):
+    t = Table(data, colWidths=widths, hAlign="LEFT", repeatRows=1 if header else 0)
+    style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+             ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#BBBBBB")),
+             ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]
+    if header:
+        style.append(("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F2F4F7")))
+    t.setStyle(TableStyle(style))
+    return t
+
+
+def build_order_form(slug, juris, legal_name, ref, st):
+    p = load_pricing()
+    cur = p["currencyPolicy"].get(juris, p["currencyPolicy"]["default"])
+    exc = (p.get("exceptions") or {}).get(slug, {})
+    waiver = exc.get("waiver", True)
+    box = "[&nbsp;&nbsp;&nbsp;]"
+    c, cb = st["cell"], st["cellb"]
+    out = [PageBreak(),
+           Paragraph("SCHEDULE B - ORDER FORM", st["h"]),
+           Paragraph(f"{legal_name}  |  {ref}  |  Prices in {cur}, exclusive of VAT. Price list "
+                     f"v{p['version']} approved {p['approvedOn']}.", st["small"]),
+           Spacer(1, 2 * mm),
+           Paragraph("B1. Tier and core nostro pairing (mandatory)", st["h"]),
+           Paragraph("Tier is assigned at onboarding from the Bank's published total assets. Tick the assigned tier.",
+                     st["body"])]
+    core = p["core"]["fees"]
+    rows = [[Paragraph("Tier", cb), Paragraph("Assigned", cb), Paragraph("Onboarding (one-off)", cb),
+             Paragraph("Annual membership", cb)]]
+    for t, meta in p["tiers"].items():
+        rows.append([Paragraph(f"{t} - {meta['label']}", c), Paragraph(box, c),
+                     Paragraph(_money(cur, core["onboarding"][t][cur]), c),
+                     Paragraph(_money(cur, core["annualMembership"][t][cur]), c)])
+    out.append(_grid(rows, (50 * mm, 22 * mm, 49 * mm, 49 * mm), st))
+    waiver_text = ("APPLIES - the annual membership fee is waived for the first 12 months. Onboarding and usage "
+                   "fees still apply." if waiver else
+                   "NOT APPLICABLE - the annual membership fee is payable from the start of the term.")
+    out += [Spacer(1, 2 * mm), _kv_table([("First-year membership waiver", waiver_text)], st)]
+
+    out.append(Paragraph("B2. Optional modules", st["h"]))
+    out.append(Paragraph("Tick each module the Bank selects. Unticked modules are not provided.", st["body"]))
+    rows = [[Paragraph("Select", cb), Paragraph("Module", cb), Paragraph("Price", cb)]]
+    for m in p["modules"]:
+        rows.append([Paragraph(box, c), Paragraph(m["name"], c), Paragraph(_module_price(m, cur), c)])
+    out.append(_grid(rows, (16 * mm, 50 * mm, 104 * mm), st))
+
+    out.append(Paragraph("B3. Bundles (optional, replaces the individual module discount)", st["h"]))
+    names = {m["id"]: m["name"] for m in p["modules"]}
+    rows = [[Paragraph("Select", cb), Paragraph("Bundle", cb), Paragraph("Includes", cb), Paragraph("Discount", cb)]]
+    for b in p["bundles"]:
+        rows.append([Paragraph(box, c), Paragraph(b["name"], c),
+                     Paragraph(", ".join(names[x] for x in b["modules"]), c), Paragraph(f"{b['discountPct']}%", c)])
+    out.append(_grid(rows, (16 * mm, 48 * mm, 84 * mm, 22 * mm), st))
+
+    out.append(KeepTogether([
+        Paragraph("B4. Credit lines, liquidity commitments and guarantees", st["h"]),
+        Paragraph("Each line is effective only when its provider signs it. Leave blank if not taken.", st["body"]),
+        _grid([[Paragraph(h, cb) for h in ("Facility", "Provider", "Amount / currency", "Expiry", "Provider signature")]]
+              + [[Paragraph(f, c), "", "", "", Spacer(1, 9 * mm)] for f in ("Credit line", "Liquidity commitment", "Guarantee / SBLC")],
+              (34 * mm, 34 * mm, 34 * mm, 22 * mm, 46 * mm), st)]))
+
+    t = p["terms"]
+    out.append(KeepTogether([
+        Paragraph("B5. Commercial terms", st["h"]),
+        _kv_table([("Invoicing", t["invoicing"]), ("Payment terms", f"{t['paymentTermsDays']} days from invoice"),
+                   ("Tax", t["tax"]), ("Price review", t["priceReview"])], st)]))
+    return out
 
 
 def build_agreement(slug, out_dir, issue_date, st):
@@ -290,6 +399,13 @@ def build_agreement(slug, out_dir, issue_date, st):
                        "writing signed by both parties. It may be signed in counterparts and by electronic signature "
                        f"in accordance with {law['esign']}.", st["body"]))
 
+    s.append(Paragraph("14. Fees", st["h"]))
+    s.append(Paragraph("The Bank takes the core nostro pairing and selects optional modules in Schedule B. Fees are "
+                       "payable as set out in Schedule B. Credit lines, liquidity commitments and guarantees exist only "
+                       "when their provider signs the relevant line of Schedule B, section B4.", st["body"]))
+
+    s += build_order_form(slug, juris, legal_name, ref, st)
+
     s.append(PageBreak())
     s.append(Paragraph("SIGNATURES", st["h"]))
     s.append(Paragraph(f"Signed by the duly authorised representatives of the parties. Reference {ref}.", st["body"]))
@@ -300,7 +416,8 @@ def build_agreement(slug, out_dir, issue_date, st):
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     return path, {"slug": slug, "bic": member["bic"], "legalName": legal_name,
                   "legalNameToConfirm": confirm, "pairingId": pairing_id, "reference": ref,
-                  "scopeSource": scope_source, "recordedStatus": status_lines}
+                  "scopeSource": scope_source, "recordedStatus": status_lines,
+                  "firstYearWaiver": (load_pricing().get("exceptions") or {}).get(slug, {}).get("waiver", True)}
 
 
 def _doc(path, title, ref, st):
@@ -512,6 +629,11 @@ def main():
         "The engagement letter is signed by Kore Collective only.",
         "",
         "These documents do not acknowledge balances or oblige any bank to pay or release funds.",
+        "",
+        "Schedule B (order form): core nostro pairing plus optional modules, priced from",
+        "config/usettl/pricing/usettl-nostro-pricing-model.yaml. First-year membership waiver applies",
+        "to every bank except: " + (", ".join(f"{m['legalName']} ({m['slug']})" for m in index
+                                             if not m["firstYearWaiver"]) or "none") + ".",
         "",
         "Before dispatch:",
         "  * Confirm the legal entity name where the PDF says 'to be confirmed':",
