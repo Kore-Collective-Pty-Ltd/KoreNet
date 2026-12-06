@@ -1777,11 +1777,38 @@ def execute_ef_migrations(
                 aggregate["Projects"].append(proj_result)
                 continue
 
+            # 'dotnet ef' builds the project itself, but that in-process MSBuild
+            # invocation intermittently fails on projects with custom build
+            # targets (protobuf generation) where a plain 'dotnet build'
+            # succeeds. Build explicitly and hand EF the compiled assembly.
+            build = subprocess.run(
+                ["dotnet", "build", proj_path, "--nologo", "-v", "q"],
+                capture_output=True,
+                text=True,
+                timeout=900,
+                env=env,
+            )
+            if build.returncode != 0:
+                boutput = ((build.stdout or "") + (build.stderr or "")).strip()
+                proj_result["error"] = f"dotnet build failed (exit {build.returncode})"
+                proj_result["output"] = boutput[-3000:] if boutput else ""
+                logger.error(
+                    f"[EF] FAIL {context} (build exit {build.returncode}): {boutput[-500:]}"
+                )
+                summary_lines.append(
+                    f"  FAIL  {context}: dotnet build exit {build.returncode}"
+                )
+                failed_contexts.append(context)
+                aggregate["Success"] = False
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
                 "database",
                 "update",
+                "--no-build",
                 "--project",
                 proj_path,
                 "--startup-project",
