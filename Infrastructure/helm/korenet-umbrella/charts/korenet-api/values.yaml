@@ -41,10 +41,10 @@ trueLayerCredentials:
   signingPrivateKeyKey: ''
   signingKeyIdKey: ''
 image:
-  repository: korenetsacr.azurecr.io/korenet/api
+  repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.61-endpoints"
-  digest: sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4
+  tag: "20261205-de60d1b42d-full"
+  digest: ''
   type: ClusterIP
 imagePullSecrets: []
 nameOverride: ''

@@ -1397,6 +1397,10 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure SQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
+builder.Services.Configure<KoreNet.API.Services.Rtn.RtnCorridorTrustOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Services.Rtn.RtnCorridorTrustOptions.SectionName));
+builder.Services.AddSingleton<KoreNet.API.Services.Rtn.IRtnCorridorSignatureVerifier,
+    KoreNet.API.Services.Rtn.RtnCorridorSignatureVerifier>();
 // QGM bank-truth layer — the virtual truth root runs in-process so live RTN
 // evidence feeds assertions into the same settlement boundary. Singleton:
 // the assertion store is in-memory by design (spec §24 virtual layer).
@@ -1524,6 +1528,23 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+
+// The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
+// service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
+// in-process facade for facade consumers; the dedicated KoreChain:LedgerEndpoint key wins when set.
+builder.Services.AddSingleton(sp =>
+{
+    var cfgLedger = sp.GetRequiredService<IConfiguration>();
+    var ledgerOpts = new KoreChainOptions();
+    cfgLedger.GetSection("KoreChain").Bind(ledgerOpts);
+    var ledgerEndpoint = cfgLedger["KoreChain:LedgerEndpoint"];
+    if (!string.IsNullOrWhiteSpace(ledgerEndpoint))
+    {
+        ledgerOpts.Endpoint = ledgerEndpoint;
+    }
+    return ledgerOpts;
+});
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -1888,6 +1909,21 @@ builder.Services.AddAuthorization(options =>
     });
     // Sentinel Admin policy for Shadow Mode management and live-fire transition
     options.AddPolicy("SentinelAdmin", p => p.RequireClaim("permission", "sentinel.admin"));
+    // Direct payment-finality state transitions (nostro-confirmed … economically-final,
+    // terminate, legal ownership, booking, reconciliation). Superadmin or an explicit
+    // permission only; agent hub keys and unscoped services can never satisfy it.
+    options.AddPolicy(PaymentFinality.Module.Controllers.PaymentFinalityController.TransitionPolicy, p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            Microsoft.AspNetCore.Authentication.Certificate.CertificateAuthenticationDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+        p.RequireAssertion(ctx =>
+            ctx.User.HasClaim("permission", "payment-finality.transition") ||
+            ctx.User.IsInRole("superadmin") ||
+            ctx.User.HasClaim("role", "superadmin"));
+    });
     // Machine-caller policy (service-auth contract, docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md):
     // accepts user JWT, agent API key, per-service key (ServiceAuth) or LICK HMAC.
     // Any one valid scheme authenticates; each scheme issues only its own claims,
@@ -2987,14 +3023,16 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 string matchedRole = null;
                 string matchedSubject = null;
                 string matchedName = null;
-                // Convert cert thumbprint (hex without separators) to colon-separated format for comparison
-                var thumbprint = cert.Thumbprint?.ToUpper() ?? "";
-                var colonThumbprint = string.Join(":", Enumerable.Range(0, thumbprint.Length / 2).Select(i => thumbprint.Substring(i * 2, 2)));
+                // Registered fingerprints may be SHA-1 or SHA-256 (colon-separated hex).
+                static string Colonize(byte[] hash) => string.Join(":", hash.Select(b => b.ToString("X2")));
+                var colonThumbprint = Colonize(cert.GetCertHash());
+                var colonSha256 = Colonize(cert.GetCertHash(System.Security.Cryptography.HashAlgorithmName.SHA256));
                 foreach (var trustedCert in trustedCerts)
                 {
                     var fingerprint = trustedCert["fingerprint"];
                     if (!string.IsNullOrEmpty(fingerprint) &&
-                        string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase))
+                        (string.Equals(colonThumbprint, fingerprint, StringComparison.OrdinalIgnoreCase) ||
+                         string.Equals(colonSha256, fingerprint, StringComparison.OrdinalIgnoreCase)))
                     {
                         matchedRole = trustedCert["role"];
                         matchedSubject = trustedCert["subject"];
@@ -3002,17 +3040,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                         break;
                     }
                 }
-                // Also match by subject CN for backward compatibility
-                if (matchedRole == null &&
-                    (cert.Subject.Contains("bryan@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("bryan@korenet.cloud") ||
-                     cert.Subject.Contains("superadmin@korenet.cloud") ||
-                     cert.SubjectName.Name.Contains("superadmin@korenet.cloud")))
-                {
-                    matchedRole = "superadmin";
-                    matchedSubject = "bryan@korenet.cloud";
-                    matchedName = "bryan-korenet-superadmin-mtls";
-                }
+                // Exact fingerprint match only. Subject/CN matching is never used:
+                // anyone can mint a self-signed certificate with any subject.
                 if (matchedRole != null)
                 {
                     var certSubject = matchedSubject ?? cert.Subject;
@@ -3363,6 +3392,19 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "",
     ServeUnknownFileTypes = true,
     DefaultContentType = "application/octet-stream"
+});
+// A forwarded client certificate is honoured only when ingress-nginx verified it
+// in the same hop (it sets ssl-client-verify alongside ssl-client-cert on mTLS
+// routes). Any other ssl-client-cert header is dropped before forwarding runs.
+app.Use(async (context, next) =>
+{
+    var headers = context.Request.Headers;
+    if (headers.ContainsKey("ssl-client-cert") &&
+        !string.Equals(headers["ssl-client-verify"].ToString(), "SUCCESS", StringComparison.Ordinal))
+    {
+        headers.Remove("ssl-client-cert");
+    }
+    await next();
 });
 app.UseCertificateForwarding();
 // SIMULATION GUARD - PRODUCTION ENFORCEMENT (MUST BE EARLY IN PIPELINE)
