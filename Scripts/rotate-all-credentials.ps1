@@ -1,8 +1,11 @@
 <#
 .SYNOPSIS
-    Rotate the three KoreNet production credentials that were previously hardcoded
-    in git (Postgres admin password, Service Bus root SAS key, Azure AD app client
-    secret) and re-source them from Azure Key Vault (koreconfigsa).
+    Rotate the KoreNet production credentials that were previously hardcoded
+    in git (Service Bus root SAS key, Azure AD app client secret) and
+    re-source them from Azure Key Vault (koreconfigsa). The PostgreSQL admin
+    rotation step was retired with the PostgreSQL -> Azure SQL migration;
+    FabricDb (Azure SQL) credentials rotate via Azure SQL / Key Vault, not
+    this script.
 
 .DESCRIPTION
     DRY-RUN BY DEFAULT. Nothing irreversible happens unless you pass -Execute.
@@ -19,25 +22,24 @@
     source (PRs #5207/#5209/#5211/#5217/#5218) only stops future re-emission.
 
 .PARAMETER Credential
-    Which credential to rotate: All (default), Postgres, ServiceBus, or AadApp.
+    Which credential to rotate: All (default), ServiceBus, or AadApp.
 
 .PARAMETER Execute
     Perform the irreversible Azure calls. Without this switch the script only prints
     what it WOULD do.
 
 .EXAMPLE
-    ./Scripts/rotate-all-credentials.ps1                 # dry run, all three
-    ./Scripts/rotate-all-credentials.ps1 -Credential Postgres -Execute
+    ./Scripts/rotate-all-credentials.ps1                 # dry run, all
+    ./Scripts/rotate-all-credentials.ps1 -Credential ServiceBus -Execute
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('All', 'Postgres', 'ServiceBus', 'AadApp')]
+    [ValidateSet('All', 'ServiceBus', 'AadApp')]
     [string]$Credential = 'All',
     [switch]$Execute,
     [string]$Subscription = '5ebb02ce-71f3-409b-91d3-e33bd7352b03',
     [string]$ResourceGroup = 'korenetprod',
     [string]$Vault = 'koreconfigsa',
-    [string]$PostgresServer = 'korenetprog',
     [string]$ServiceBusNamespace = '',
     [string]$AadAppId = ''
 )
@@ -72,25 +74,6 @@ Require ($LASTEXITCODE -eq 0) "cannot set subscription $Subscription (run 'az lo
 az keyvault secret list --vault-name $Vault --query "[0].name" -o tsv 2>$null | Out-Null
 Require ($LASTEXITCODE -eq 0) "cannot access Key Vault $Vault (RBAC / access policy)"
 Log 'INFO' "preflight OK: sub=$Subscription vault=$Vault rg=$ResourceGroup"
-
-function Rotate-Postgres {
-    Log 'STEP' 'Postgres admin password rotation'
-    $srv = az postgres flexible-server show -g $ResourceGroup -n $PostgresServer --query name -o tsv 2>$null
-    Require ($srv) "Postgres flexible-server '$PostgresServer' not found in rg $ResourceGroup"
-    $new = New-RotatedSecret 28
-    Act "az postgres flexible-server update admin-password (len=$($new.Length))" {
-        az postgres flexible-server update -g $ResourceGroup -n $PostgresServer --admin-password $new | Out-Null
-    }
-    foreach ($s in 'azure-postgresql-admin-password', 'postgresql-password') {
-        Act "kv set $s" { az keyvault secret set --vault-name $Vault --name $s --value $new | Out-Null }
-    }
-    Act 'propagate new password into cluster secrets via rotate_k8s_secrets.ps1' {
-        $rot = Join-Path $PSScriptRoot '..\rotate_k8s_secrets.ps1'
-        if (Test-Path $rot) { & $rot }
-        else { Log 'WARN' "rotate_k8s_secrets.ps1 not found at $rot - patch cluster secrets manually" }
-    }
-    Log 'INFO' 'Postgres: after propagation, roll DB-consuming pods (kubectl rollout restart) so they re-read.'
-}
 
 function Rotate-ServiceBus {
     Log 'STEP' 'Service Bus RootManageSharedAccessKey rotation (zero-downtime order)'
@@ -133,14 +116,13 @@ function Rotate-AadApp {
 }
 
 switch ($Credential) {
-    'All' { Rotate-Postgres; Rotate-ServiceBus; Rotate-AadApp }
-    'Postgres' { Rotate-Postgres }
+    'All' { Rotate-ServiceBus; Rotate-AadApp }
     'ServiceBus' { Rotate-ServiceBus }
     'AadApp' { Rotate-AadApp }
 }
 
 Log 'INFO' 'Post-rotation verification:'
-Log 'INFO' '  kubectl get secrets -A -o json | Select-String $env:OLD_PG_PASSWORD_MARKER   # expect: no matches (set OLD_PG_PASSWORD_MARKER to the retired password before running)'
+Log 'INFO' '  kubectl get secrets -A -o json | Select-String $env:OLD_SECRET_MARKER   # expect: no matches (set OLD_SECRET_MARKER to the retired value before running)'
 Log 'INFO' '  kubectl get pods -A | Select-String "CrashLoop|Error|0/"        # expect: nothing broke'
 if (-not $Execute) { Log 'WARN' 'DRY-RUN complete. No changes were made.' }
 Log 'INFO' 'Done.'
