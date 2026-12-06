@@ -37,10 +37,12 @@ function liveDeployment(name: string, container: string, image: string): Json {
   };
 }
 
-/** Stateful stand-in for kubectl over services, deployments and pods. */
+/** Stateful stand-in for kubectl over services, deployments, statefulsets and pods. */
 class FakeCluster {
   services = new Map<string, Json>();
   deployments = new Map<string, Json>();
+  statefulsets = new Map<string, Json>();
+  statefulPods: Json[] = [];
   calls: string[][] = [];
   rolloutStatus: AsyncProcessResult['status'] = 'COMPLETED';
   podsReady = true;
@@ -50,12 +52,31 @@ class FakeCluster {
     this.services.set(name, { metadata: { name, annotations: {} }, spec: { selector: { app: name }, ports: [{ port }] } });
   }
 
+  /** ncd-portal as observed live: 2 replicas, one settled revision. */
+  addNcd(image: string): void {
+    const revision = 'ncd-portal-7cb64b9449';
+    this.statefulsets.set('ncd-portal', {
+      metadata: { name: 'ncd-portal', generation: 4 },
+      spec: {
+        replicas: 2, selector: { matchLabels: { app: 'ncd-portal' } },
+        template: { spec: { containers: [{ name: 'african-ai-sidecar', image: 'sidecar' }, { name: 'ncd-portal', image }] } },
+      },
+      status: { observedGeneration: 4, readyReplicas: 2, currentRevision: revision, updateRevision: revision },
+    });
+    this.statefulPods = [0, 1].map((i) => ({
+      metadata: { name: `ncd-portal-${i}`, labels: { app: 'ncd-portal', 'controller-revision-hash': revision } },
+      spec: { containers: [{ name: 'ncd-portal', image }] },
+      status: { containerStatuses: [{ name: 'ncd-portal', ready: true, imageID: `korenetsacr.azurecr.io/korenet/ncd-portal@sha256:${'c'.repeat(64)}` }] },
+    }));
+  }
+
   kube = async (args: string[]): Promise<AsyncProcessResult> => {
     this.calls.push(args);
     const [verb, kind, name] = args;
     if (verb === 'get' && kind === 'pods') return done(JSON.stringify({ items: this.pods(args[args.indexOf('-l') + 1]) }));
     if (verb === 'get') {
-      const store = kind === 'service' ? this.services : kind === 'deployment' ? this.deployments : null;
+      const store = kind === 'service' ? this.services : kind === 'deployment' ? this.deployments
+        : kind === 'statefulset' ? this.statefulsets : null;
       const found = store?.get(name);
       return found ? done(JSON.stringify(found)) : done('', 'FAILED', `Error from server (NotFound): ${kind} "${name}" not found`);
     }
@@ -90,7 +111,8 @@ class FakeCluster {
 
   private pods(selector: string): Json[] {
     const wanted = Object.fromEntries(selector.split(',').map((pair) => pair.split('=')));
-    return [...this.deployments.values()]
+    const stateful = this.statefulPods.filter((p) => Object.entries(wanted).every(([k, v]) => p.metadata.labels[k] === v));
+    return [...stateful, ...[...this.deployments.values()]
       .filter((d) => Object.entries(wanted).every(([k, v]) => d.spec.template.metadata.labels[k] === v))
       .map((d) => {
         const container = d.spec.template.spec.containers[0];
@@ -102,7 +124,7 @@ class FakeCluster {
             }],
           },
         };
-      });
+      })];
   }
 }
 
@@ -263,7 +285,6 @@ describe('K777 blue/green deploy', () => {
   it.each([
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: 'korenetsacr.azurecr.io/crm-portal:latest' }, 'INVALID_PARAMETER'],
     ['RB-K777-DEPLOY-CRM-CONTROL-CENTRE', { image: `evil.io/crm-portal@${DIGEST}` }, 'INVALID_PARAMETER'],
-    ['RB-K777-DEPLOY-NCD', { image: `korenetsacr.azurecr.io/korenet/ncd-portal@${DIGEST}` }, 'STRATEGY_UNSUPPORTED'],
   ])('fails closed for %s with %p', async (runbookId, parameters, code) => {
     const cluster = new FakeCluster();
     cluster.addSite('crm-portal', 8080);
@@ -409,6 +430,86 @@ describe('K777 traffic and rollback', () => {
   });
 });
 
+describe('K777 NCD stateful release adoption', () => {
+  const NCD_IMAGE = `korenetsacr.azurecr.io/korenet/ncd-portal:${'d'.repeat(40)}`;
+  const ROLLOUT_ID = '7d6c5b4a-3928-4f17-8e6d-5c4b3a291807';
+  const report = (overrides: Json = {}) => JSON.stringify({ correlationId: ROLLOUT_ID, mode: 'APPLIED', image: NCD_IMAGE, detail: 'ok', ...overrides });
+  const rolloutRun = (overrides: Json = {}, phase = 'COMPLETED', runbookId = 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001') =>
+    jest.fn(async () => ({
+      runbook_id: runbookId, phase,
+      result: { result: { status: 'COMPLETED', runbookId, script: { status: 'COMPLETED', exitCode: 0, stdoutTail: report(overrides) } } },
+    }));
+  const params = { tenantId: TENANT_ID, image: NCD_IMAGE, rolloutCorrelationId: ROLLOUT_ID };
+
+  function ncdCluster(image = NCD_IMAGE): FakeCluster {
+    const cluster = new FakeCluster();
+    cluster.addNcd(image);
+    return cluster;
+  }
+
+  it('registers DEPLOY-NCD as a read-only adoption of the governed rollout', () => {
+    const ncd = k777RunbookRegistrations(() => false).find((r) => r.runbookId === 'RB-K777-DEPLOY-NCD');
+    expect(ncd).toMatchObject({
+      executionPath: 'k777-stateful-rollout-adoption',
+      requiredParams: ['tenantId', 'image', 'rolloutCorrelationId', 'executionIntentObject'],
+    });
+  });
+
+  it('adopts a completed governed rollout after re-verifying the live StatefulSet', async () => {
+    const cluster = ncdCluster();
+    const { http, calls } = fakeHttp(() => undefined);
+    const getRun = rolloutRun();
+    const result = await run('RB-K777-DEPLOY-NCD', params, deps({ kube: cluster.kube, http, getRun }));
+    expect(result).toMatchObject({ status: 'COMPLETED', outputs: { rolloutCorrelationId: ROLLOUT_ID, revision: 'ncd-portal-7cb64b9449' } });
+    expect(getRun).toHaveBeenCalledWith(TENANT_ID, ROLLOUT_ID);
+    expect(cluster.calls.every(([verb]) => verb === 'get')).toBe(true);
+    expect(calls.map((c) => c.url)).toEqual(['http://ncd-portal.default.svc.cluster.local:8080/ready']);
+    expect(result.receipts.map((r) => [r.kind, r.scope, r.stage])).toEqual([
+      ['deployment-receipts', 'NCD', 'DEPLOY_NCD'], ['rollout-receipts', 'NCD', 'DEPLOY_NCD'],
+    ]);
+  });
+
+  it.each([
+    ['dry run', rolloutRun({ mode: 'DRY_RUN' }), () => ncdCluster(), 'ROLLOUT_WAS_DRY_RUN'],
+    ['other image', rolloutRun({ image: `korenetsacr.azurecr.io/korenet/ncd-portal:${'e'.repeat(40)}` }), () => ncdCluster(), 'ROLLOUT_RUN_MISMATCH'],
+    ['failed run', rolloutRun({}, 'FAILED'), () => ncdCluster(), 'ROLLOUT_NOT_COMPLETED'],
+    ['other runbook', rolloutRun({}, 'COMPLETED', 'RB-OTHER-001'), () => ncdCluster(), 'ROLLOUT_RUN_MISMATCH'],
+    ['live drift', rolloutRun(), () => ncdCluster(`korenetsacr.azurecr.io/korenet/ncd-portal:${'f'.repeat(40)}`), 'LIVE_IMAGE_MISMATCH'],
+    ['unready pod', rolloutRun(), () => { const c = ncdCluster(); c.statefulPods[1].status.containerStatuses[0].ready = false; return c; }, 'ROLLOUT_NOT_SETTLED'],
+    ['revision split', rolloutRun(), () => { const c = ncdCluster(); c.statefulsets.get('ncd-portal')!.status.currentRevision = 'old'; return c; }, 'ROLLOUT_NOT_SETTLED'],
+  ])('fails closed on %s', async (_name, getRun, cluster, code) => {
+    const result = await run('RB-K777-DEPLOY-NCD', params, deps({ kube: cluster().kube, http: fakeHttp(() => undefined).http, getRun }));
+    expect(result).toMatchObject({ status: 'FAILED', outputs: { errorCode: code } });
+  });
+
+  it('fails the health gate when readiness is down', async () => {
+    const { http } = fakeHttp(() => undefined, () => false);
+    const result = await run('RB-K777-DEPLOY-NCD', params, deps({ kube: ncdCluster().kube, http, getRun: rolloutRun() }));
+    expect(result.outputs).toEqual({ errorCode: 'DEPLOY_HEALTH_GATE_FAILED' });
+  });
+
+  it('accepts only a commit-addressed image', async () => {
+    const result = await run('RB-K777-DEPLOY-NCD', { ...params, image: `korenetsacr.azurecr.io/korenet/ncd-portal@${DIGEST}` },
+      deps({ kube: ncdCluster().kube, http: fakeHttp(() => undefined).http, getRun: rolloutRun() }));
+    expect(result.outputs).toEqual({ errorCode: 'INVALID_PARAMETER' });
+  });
+
+  it('records in-place traffic for NCD without switching any selector', async () => {
+    const cluster = ncdCluster();
+    const result = await run('RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC', { sites: ['NCD'], siteDecisions: { NCD: 'CONDITIONAL_GO' } },
+      deps({ kube: cluster.kube, http: fakeHttp(() => undefined).http }));
+    expect(result.status).toBe('COMPLETED');
+    expect(cluster.calls.some(([verb]) => verb === 'patch')).toBe(false);
+    expect(result.receipts[0]).toMatchObject({ kind: 'traffic-enable-receipts', scope: 'NCD', evidence: { mode: 'IN_PLACE_STATEFUL' } });
+  });
+
+  it('sends NCD rollback to its governed rollout runbook', async () => {
+    const result = await run('RB-K777-ROLLBACK', { units: ['NCD'] }, deps({ kube: ncdCluster().kube, http: fakeHttp(() => undefined).http }));
+    expect(result.outputs).toEqual({ errorCode: 'USE_GOVERNED_STATEFUL_ROLLBACK' });
+    expect(result.message).toContain('RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001');
+  });
+});
+
 describe('K777 go-live receipt publication', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'release', 'korenet-777', 'manifest.json'), 'utf8')) as Json;
   const allGo = { CRM: 'GO', KCM1: 'GO', CARD: 'GO', KCM2: 'GO', NCD: 'GO' };
@@ -502,8 +603,13 @@ describe('K777 payroll release', () => {
     });
   }
 
+  // Mirrors the executor store: a completed dispatch is persisted wrapped as
+  // { result, approvalAcceptanceReceipt, ... }; a failed one as the bare outcome.
   const railRun = (phase: string, result: Json = { status: 'SUBMITTED', amount: '1250.00', currency: 'USD' }) =>
-    jest.fn(async () => ({ runbook_id: 'RB-RAIL-USD-001', phase, result }));
+    jest.fn(async () => ({
+      runbook_id: 'RB-RAIL-USD-001', phase,
+      result: phase === 'COMPLETED' ? { result, approvalAcceptanceReceipt: { receiptId: 'r-1' } } : result,
+    }));
 
   it('commits the hold and registers the instruction after the rail dispatched', async () => {
     const { http, calls } = api();
