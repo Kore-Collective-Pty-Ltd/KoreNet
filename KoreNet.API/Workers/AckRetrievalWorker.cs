@@ -188,10 +188,13 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
-                // 3) Active retrieval: ask the rail what it knows.
+                // 3) Active retrieval: ask the rail what it knows. The attempt
+                // budget is consumed only when the tracker was genuinely asked —
+                // a configuration outage (missing key, unreachable tracker) must
+                // not burn retries, because exhaustion caused by our own wiring
+                // defect would permanently abandon payments the rail may have
+                // already answered.
                 attempted++;
-                retrieval.Attempts++;
-                retrieval.LastAttemptAtUtc = DateTime.UtcNow;
 
                 GpiStatusProbe? probe = null;
                 if (!gpiUnavailable)
@@ -199,6 +202,8 @@ public sealed class AckRetrievalWorker : BackgroundService
                     try
                     {
                         var info = await gpi.TrackPaymentAsync(txn.Uetr!);
+                        retrieval.Attempts++;
+                        retrieval.LastAttemptAtUtc = DateTime.UtcNow;
                         if (info is not null && !string.IsNullOrWhiteSpace(info.Status))
                         {
                             probe = new GpiStatusProbe(
