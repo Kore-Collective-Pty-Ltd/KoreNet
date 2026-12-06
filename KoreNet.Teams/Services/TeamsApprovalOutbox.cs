@@ -27,12 +27,14 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
-        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
-            ?? configuration["MessageBus:ServiceBusConnectionString"]
-            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"]
-            ?? configuration["MessageBus:Namespace"];
+        var connectionString = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ConnectionString"],
+            configuration["MessageBus:ServiceBusConnectionString"],
+            configuration["SERVICEBUS_CONNECTION_STRING"]);
+        var namespaceFqdn = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ServiceBusNamespace"],
+            configuration["SERVICE_BUS_NAMESPACE_FQDN"],
+            configuration["MessageBus:Namespace"]);
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
         var options = new ServiceBusClientOptions
         {
@@ -41,7 +43,7 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         if (!string.IsNullOrWhiteSpace(connectionString))
             _bus = new ServiceBusClient(connectionString, options);
         else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
-            _bus = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), options);
+            _bus = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create(), options);
         else
             throw new InvalidOperationException(
                 "Approval notification Service Bus is not configured: set MessageBus:ServiceBusConnectionString or a namespace FQDN");
@@ -51,6 +53,21 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
         _http = http;
         _sender = _bus.CreateSender("korenet-infrastructure-events");
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
+    }
+
+    private static string? FirstResolvedConfigurationValue(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                continue;
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("${", StringComparison.Ordinal)
+                || trimmed.StartsWith("#{", StringComparison.Ordinal))
+                continue;
+            return value;
+        }
+        return null;
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
