@@ -165,6 +165,18 @@ public sealed class AckRetrievalWorker : BackgroundService
                     continue;
                 }
 
+                // Same-bank book transfers never appear on SWIFT gpi: both legs
+                // book inside one institution, so no network message exists to
+                // retrieve. Per the owner-approved rule (2026-12-06) their
+                // confirmation is the internal ledger posting, evaluated by the
+                // reconciler — burn no external retrieval budget here.
+                var senderBic = txn.SenderBic?.Trim().ToUpperInvariant();
+                var beneficiaryBic = txn.BeneficiaryBic?.Trim().ToUpperInvariant();
+                if (!string.IsNullOrEmpty(senderBic) && senderBic == beneficiaryBic)
+                {
+                    continue;
+                }
+
                 // 2) Durable, bounded retry state in row metadata. Exhaustion is
                 // only meaningful when the rail was genuinely asked and did not
                 // answer. In the defective era attempts were burned without the
