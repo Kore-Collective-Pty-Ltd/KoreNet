@@ -4913,3 +4913,5 @@ config/runbooks/RB-K777-TREASURY-RESERVE.yaml|config/runbooks/RB-K777-TREASURY-R
 release/korenet-777/manifest.json|release/korenet-777/manifest.json
 release/korenet-777/approval-policy.json|release/korenet-777/approval-policy.json
 release/korenet-777/deploy-targets.json|release/korenet-777/deploy-targets.json
+release/korenet-777/artifacts/treasury-777-workflow.json|release/korenet-777/artifacts/treasury-777-workflow.json
+release/korenet-777/artifacts/payroll-777-workflow.json|release/korenet-777/artifacts/payroll-777-workflow.json
