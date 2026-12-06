@@ -114,14 +114,14 @@ and recorded `UNKNOWN` with no automatic retry.
 Deploy targets come from [`deploy-targets.json`](deploy-targets.json) (read-only discovery).
 These targets fail closed until resolved:
 
-- CARD/KCM2: `cardportal` has no readiness probe (`READINESS_PATH_NOT_MAPPED`).
 - NCD: StatefulSet (`STRATEGY_UNSUPPORTED`).
 - SHARED/TREASURY/PAYROLL: no workload (`TARGET_NOT_MAPPED`).
 
+CARD/KCM2 share the `cardportal` Service and use `/health/live`, confirmed on 2026-12-06.
+
 Before live use:
 
-- Apply [`rbac-k777-release-rollout.yaml`](../../deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml).
-- Redeploy the executor.
-- Mark `bryan-maiden` `automated: false` in the trusted authority registry. Bands above 5,000,000.00 and the publication runbook fail closed until then.
+- Run the executor bootstrap rollout (`runbook-executor-bootstrap-rollout.yml`) with an image built from main. It applies [`rbac-k777-release-rollout.yaml`](../../deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml) and verifies it.
+- `bryan-maiden` must carry `automated: false` in the live trusted authority registry (`korenet-trusted-authorities` secret; source of record [`trusted-authorities.json`](../../docs/runbooks/registration/signer/trusted-authorities.json)). Bands above 5,000,000.00 and the publication runbook fail closed until then. The executor reads the registry at pod start.
 
 Set `RUNBOOK_DISABLE_K777` (or the per-runbook flag) to disable these runbooks.
