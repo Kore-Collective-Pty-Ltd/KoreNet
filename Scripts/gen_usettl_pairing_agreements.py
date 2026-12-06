@@ -46,7 +46,103 @@ ENVELOPES = REPO / "config" / "usettl" / "envelopes"
 PRICING = REPO / "config" / "usettl" / "pricing" / "usettl-nostro-pricing-model.yaml"
 
 OPERATOR = "Kore Collective (Pty) Ltd"
-CENTRAL_BANK_NODES = {"sarb"}
+
+# Central banks get a regulatory engagement letter (plus their pairing manifest),
+# never a commercial pairing agreement or order form.
+CENTRAL_BANKS = {
+    "sarb": {
+        "name": "South African Reserve Bank",
+        "to": "National Payment System Department and Financial Surveillance Department, South African "
+              "Reserve Bank, 370 Helen Joseph Street, Pretoria",
+        "market": "South African banks",
+        "matters": [
+            ("SAMOS participation", "Eligibility and process for settlement through, or sponsored access to, "
+                                    "SAMOS under the National Payment System Act."),
+            ("Payment system activity", "Designation, authorisation or exemption requirements for KoreNet's role, "
+                                        "including PASA and payment clearing house participation."),
+            ("Exchange control", "Requirements under the Currency and Exchanges Manual for cross-border flows "
+                                 "routed through participating authorised dealers."),
+        ],
+        "packs": "Draft application packs have been prepared for SAMOS participation and FinSurv authorised-dealer "
+                 "matters and will be submitted through the channels the Bank specifies.",
+        "enclosures": "SAMOS participation application (draft); FinSurv authorised-dealer application (draft); "
+                      "PASA and payment clearing house membership applications (draft); company and ownership "
+                      "documents.",
+    },
+    "federal-reserve": {
+        "name": "Federal Reserve Bank of New York",
+        "to": "Federal Reserve Bank of New York, 33 Liberty Street, New York, NY 10045, United States",
+        "market": "United States banks",
+        "matters": [
+            ("Account and service access", "Eligibility and process for a master account or Fedwire access "
+                                           "under the Federal Reserve's account access guidelines, or the "
+                                           "correspondent arrangements that apply instead."),
+            ("Oversight", "Any payment-system oversight or reporting expectations relevant to KoreNet's role."),
+            ("Sanctions and AML", "The Bank's expectations for OFAC screening and Bank Secrecy Act controls "
+                                  "applied by participating banks to KoreNet-originated messages."),
+        ],
+        "packs": "No US application has been submitted; we will follow the process the Bank specifies.",
+        "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
+    },
+    "de-nederlandse-bank": {
+        "name": "De Nederlandsche Bank N.V.",
+        "to": "De Nederlandsche Bank N.V., Spaklerweg 4, 1096 BA Amsterdam, the Netherlands",
+        "market": "Dutch banks",
+        "matters": [
+            ("Licensing", "Whether KoreNet's activity requires a licence or registration under the Financial "
+                          "Supervision Act (Wft), including as a payment or electronic money institution."),
+            ("Settlement access", "Eligibility and process for TARGET services participation or indirect "
+                                  "access through a participating bank."),
+            ("AML supervision", "Registration and supervisory expectations under the Wwft."),
+        ],
+        "packs": "No Dutch application has been submitted; we will follow the process DNB specifies.",
+        "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
+    },
+    "deutsche-bundesbank": {
+        "name": "Deutsche Bundesbank",
+        "to": "Deutsche Bundesbank, Wilhelm-Epstein-Straße 14, 60431 Frankfurt am Main, Germany",
+        "market": "German banks",
+        "matters": [
+            ("Licensing", "Whether KoreNet's activity requires authorisation under the KWG or ZAG, and the "
+                          "respective roles of the Bundesbank and BaFin."),
+            ("Settlement access", "Eligibility and process for TARGET services participation or indirect "
+                                  "access through a participating bank."),
+            ("Oversight", "Any payment-system oversight or reporting expectations relevant to KoreNet's role."),
+        ],
+        "packs": "No German application has been submitted; we will follow the process the Bank specifies.",
+        "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
+    },
+    "ecb": {
+        "name": "European Central Bank",
+        "to": "Market Infrastructure and Payments, European Central Bank, Sonnemannstraße 20, 60314 Frankfurt "
+              "am Main, Germany",
+        "market": "euro area banks",
+        "matters": [
+            ("Oversight framework", "Whether KoreNet falls within the Eurosystem oversight framework for "
+                                    "electronic payment instruments, schemes and arrangements (PISA)."),
+            ("TARGET access", "Confirmation that TARGET services access is handled through the relevant national "
+                              "central bank, and which one applies."),
+        ],
+        "packs": "No euro area application has been submitted; we will follow the process the ECB specifies.",
+        "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
+    },
+    "boj": {
+        "name": "Bank of Japan",
+        "to": "Payment and Settlement Systems Department, Bank of Japan, 2-1-1 Nihonbashi-Hongokucho, Chuo-ku, "
+              "Tokyo 103-0021, Japan",
+        "market": "Japanese banks",
+        "matters": [
+            ("Settlement access", "Eligibility for a current account with the Bank and BOJ-NET access, or the "
+                                  "correspondent arrangements that apply instead."),
+            ("Registration", "Whether KoreNet's activity requires registration with the Financial Services "
+                             "Agency, for example as a funds transfer service provider."),
+            ("Oversight", "Any payment-system oversight or reporting expectations relevant to KoreNet's role."),
+        ],
+        "packs": "No Japanese application has been submitted; we will follow the process the Bank specifies.",
+        "enclosures": "Company and ownership documents; description of the KoreNet message and settlement flows.",
+    },
+}
+CENTRAL_BANK_NODES = set(CENTRAL_BANKS)
 
 # Legal entity names. Entries marked confirm=True must be verified with the bank
 # before dispatch; the PDF prints a visible "to be confirmed" note for them.
@@ -69,6 +165,38 @@ LEGAL_NAMES = {
     "tymebank": ("TymeBank Limited", False),
     "ubank": ("Ubank Limited", True),
     "zerobank": ("Zero Bank", True),
+    # United States
+    "bank-of-america": ("Bank of America, N.A.", False),
+    "bny-mellon": ("The Bank of New York Mellon", False),
+    "capital-one": ("Capital One, N.A.", True),
+    "charles-schwab": ("Charles Schwab Bank, SSB", True),
+    "citibank": ("Citibank, N.A.", False),
+    "goldman-sachs": ("Goldman Sachs Bank USA", False),
+    "jpmorgan": ("JPMorgan Chase Bank, N.A.", False),
+    "morgan-stanley": ("Morgan Stanley Bank, N.A.", True),
+    "pnc": ("PNC Bank, National Association", False),
+    "state-street": ("State Street Bank and Trust Company", False),
+    "td-bank": ("TD Bank, N.A.", True),
+    "truist": ("Truist Bank", False),
+    "us-bancorp": ("U.S. Bank National Association", False),
+    "wells-fargo": ("Wells Fargo Bank, N.A.", False),
+    # Netherlands
+    "abn-amro": ("ABN AMRO Bank N.V.", False),
+    "clearbank-europe": ("ClearBank Europe N.V.", True),
+    "ing": ("ING Bank N.V.", False),
+    "rabobank": ("Coöperatieve Rabobank U.A.", False),
+    "revolut": ("Revolut Bank UAB", True),
+    # United Kingdom
+    "bank-of-ceylon-london": ("Bank of Ceylon (UK) Limited", True),
+    "barclays": ("Barclays Bank PLC", False),
+    "hsbc": ("HSBC Bank plc", False),
+    "hsbc-uk": ("HSBC UK Bank plc", False),
+    "lloyds-uk": ("Lloyds Bank plc", False),
+    # Japan
+    "smbc": ("Sumitomo Mitsui Banking Corporation", False),
+    # Germany
+    "deutsche-bank": ("Deutsche Bank AG", False),
+    "deutsche-bank-deutdeff": ("Deutsche Bank AG", False),
 }
 
 JURISDICTION_LAW = {
@@ -79,6 +207,43 @@ JURISDICTION_LAW = {
         "Information Act 4 of 2013, the National Payment System Act 78 of 1998, the Exchange Control "
         "Regulations and Currency and Exchanges Manual (FinSurv), and applicable sanctions regimes",
         "esign": "the Electronic Communications and Transactions Act 25 of 2002",
+    },
+    "US": {
+        "law": "the laws of the State of New York",
+        "forum": "the state and federal courts located in the Borough of Manhattan, New York",
+        "regimes": "the Bank Secrecy Act, the USA PATRIOT Act, the sanctions regulations administered by OFAC, "
+        "and the Gramm-Leach-Bliley Act",
+        "esign": "the Electronic Signatures in Global and National Commerce Act and the New York Electronic "
+        "Signatures and Records Act",
+    },
+    "NL": {
+        "law": "the laws of the Netherlands",
+        "forum": "the competent court in Amsterdam",
+        "regimes": "the Anti-Money Laundering and Anti-Terrorist Financing Act (Wwft), the Sanctions Act 1977, "
+        "the Financial Supervision Act (Wft) and the General Data Protection Regulation",
+        "esign": "Regulation (EU) No 910/2014 (eIDAS)",
+    },
+    "DE": {
+        "law": "the laws of the Federal Republic of Germany",
+        "forum": "the courts of Frankfurt am Main",
+        "regimes": "the Money Laundering Act (GwG), the Banking Act (KWG), the Payment Services Supervision Act "
+        "(ZAG), EU sanctions regulations and the General Data Protection Regulation",
+        "esign": "Regulation (EU) No 910/2014 (eIDAS)",
+    },
+    "GB": {
+        "law": "the laws of England and Wales",
+        "forum": "the courts of England and Wales",
+        "regimes": "the Money Laundering, Terrorist Financing and Transfer of Funds (Information on the Payer) "
+        "Regulations 2017, the Proceeds of Crime Act 2002, UK sanctions regulations, the UK GDPR and the Data "
+        "Protection Act 2018",
+        "esign": "the Electronic Communications Act 2000",
+    },
+    "JP": {
+        "law": "the laws of Japan",
+        "forum": "the Tokyo District Court",
+        "regimes": "the Act on Prevention of Transfer of Criminal Proceeds, the Foreign Exchange and Foreign "
+        "Trade Act, the Banking Act and the Act on the Protection of Personal Information",
+        "esign": "the Act on Electronic Signatures and Certification Business",
     },
 }
 
@@ -438,8 +603,8 @@ def build_manifest(slug, out_dir, issue_date, st):
     """Pairing manifest: the technical pairing record, issued for bank countersignature."""
     member, manifest, envelope = load_member(slug)
     legal_name, confirm = LEGAL_NAMES.get(slug, (member["bankName"], True))
-    if slug == "sarb":
-        legal_name, confirm = "South African Reserve Bank", False
+    if slug in CENTRAL_BANKS:
+        legal_name, confirm = CENTRAL_BANKS[slug]["name"], False
     pairing_id = member["pairingId"]
     ref = f"USETTL-PM-{member['bic']}-{issue_date:%Y%m%d}"
     m = manifest or {}
@@ -503,48 +668,38 @@ def build_manifest(slug, out_dir, issue_date, st):
     return path
 
 
-def build_sarb_letter(out_dir, issue_date, st):
-    """SARB engagement letter. A central bank is a regulator, not a counterparty to a
+def build_central_bank_letter(slug, out_dir, issue_date, st):
+    """Engagement letter. A central bank is a regulator, not a counterparty to a
     commercial pairing agreement; this requests engagement on the formal routes."""
-    member, manifest, _ = load_member("sarb")
+    cb = CENTRAL_BANKS[slug]
+    member, manifest, _ = load_member(slug)
     ref = f"USETTL-REG-{member['bic']}-{issue_date:%Y%m%d}"
-    path = out_dir / f"SARB_Engagement_Letter_{member['bic']}.pdf"
-    doc, footer = _doc(path, "Request for regulatory engagement - South African Reserve Bank", ref, st)
+    path = out_dir / f"Engagement_Letter_{slug}_{member['bic']}.pdf"
+    doc, footer = _doc(path, f"Request for regulatory engagement - {cb['name']}", ref, st)
     s = [Paragraph("REQUEST FOR REGULATORY ENGAGEMENT", st["title"]),
-         Paragraph("South African Reserve Bank  |  BIC SARBZAJP", st["sub"]),
+         Paragraph(f"{cb['name']}  |  BIC {member['bic']}", st["sub"]),
          Paragraph(f"Reference {ref}  |  {issue_date:%d %B %Y}", st["sub"]),
          Spacer(1, 6 * mm),
-         Paragraph("To: National Payment System Department and Financial Surveillance Department, "
-                   "South African Reserve Bank, 370 Helen Joseph Street, Pretoria", st["body"]),
+         Paragraph(f"To: {cb['to']}", st["body"]),
          Paragraph("From: " + OPERATOR, st["body"]),
          Spacer(1, 3 * mm),
          Paragraph("Dear Sir or Madam", st["body"]),
          Paragraph(
              f"{OPERATOR} operates KoreNet, a payment messaging and settlement network (USETTL) that connects to "
-             "South African banks over agreed channels. We request engagement with the Bank on the regulatory "
+             f"{cb['market']} over agreed channels. We request engagement with the Bank on the regulatory "
              "routes that apply to this activity, and guidance on the correct sequence of applications.", st["body"]),
          Paragraph("Matters on which we seek engagement", st["h"])]
-    items = [
-        ("SAMOS participation", "Eligibility and process for settlement through, or sponsored access to, SAMOS "
-                                "under the National Payment System Act."),
-        ("Payment system activity", "Designation, authorisation or exemption requirements for KoreNet's role, "
-                                    "including PASA and payment clearing house participation."),
-        ("Exchange control", "Requirements under the Currency and Exchanges Manual for cross-border flows "
-                             "routed through participating authorised dealers."),
-        ("Supervisory contact", "A named contact for ongoing engagement and the information the Bank requires."),
-    ]
+    items = cb["matters"] + [
+        ("Supervisory contact", "A named contact for ongoing engagement and the information the Bank requires.")]
     s.append(_kv_table(items, st))
     s.append(Paragraph("Current position", st["h"]))
     s.append(Paragraph(
         f"{OPERATOR} does not hold any authorisation, designation, licence or exemption from the Bank, and does not "
         "represent that it does. The KoreNet-side record "
         f"{member['pairingId']} is an internal technical identifier only and does not reflect any agreement with, "
-        "or approval by, the Bank. Draft application packs have been prepared for SAMOS participation and FinSurv "
-        "authorised-dealer matters and will be submitted through the channels the Bank specifies.", st["body"]))
+        f"or approval by, the Bank. {cb['packs']}", st["body"]))
     s.append(Paragraph("Enclosures available on request", st["h"]))
-    s.append(Paragraph("SAMOS participation application (draft); FinSurv authorised-dealer application (draft); "
-                       "PASA and payment clearing house membership applications (draft); company and ownership "
-                       "documents.", st["body"]))
+    s.append(Paragraph(cb["enclosures"], st["body"]))
     s.append(Spacer(1, 4 * mm))
     s.append(KeepTogether([Paragraph("Yours faithfully", st["body"]), Spacer(1, 2 * mm),
                            _signature_block(OPERATOR, st)]))
@@ -570,23 +725,14 @@ def check_no_overlap(pdf_path):
     return problems
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--jurisdiction", default="ZA")
-    ap.add_argument("--out", default=str(REPO / "artifacts" / "usettl" / "agreements"))
-    ap.add_argument("--date", default=date.today().isoformat())
-    args = ap.parse_args()
-
-    issue_date = date.fromisoformat(args.date)
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    slugs = [m["bankNodeId"] for m in registry["members"]
-             if m["jurisdiction"] == args.jurisdiction and m["bankNodeId"] not in CENTRAL_BANK_NODES]
-    out_dir = Path(args.out) / f"{issue_date:%Y%m%d}" / args.jurisdiction
+def build_jurisdiction(juris, root, issue_date, st, registry):
+    members = [m for m in registry["members"] if m["jurisdiction"] == juris]
+    slugs = [m["bankNodeId"] for m in members if m["bankNodeId"] not in CENTRAL_BANK_NODES]
+    cb_slugs = [m["bankNodeId"] for m in members if m["bankNodeId"] in CENTRAL_BANK_NODES]
+    out_dir = root / juris
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    st = _styles()
-    index, failures = [], []
-    generated = []
+    index, generated = [], []
     for slug in slugs:
         path, meta = build_agreement(slug, out_dir, issue_date, st)
         manifest_path = build_manifest(slug, out_dir, issue_date, st)
@@ -598,60 +744,87 @@ def main():
         index.append(meta)
 
     central = []
-    if args.jurisdiction == "ZA":
-        sarb_letter = build_sarb_letter(out_dir, issue_date, st)
-        sarb_manifest = build_manifest("sarb", out_dir, issue_date, st)
-        generated += [sarb_letter, sarb_manifest]
-        central.append({"slug": "sarb", "bic": "SARBZAJP", "file": sarb_letter.name,
-                        "manifestFile": sarb_manifest.name,
-                        "sha256": hashlib.sha256(sarb_letter.read_bytes()).hexdigest(),
-                        "manifestSha256": hashlib.sha256(sarb_manifest.read_bytes()).hexdigest()})
+    for slug in cb_slugs:
+        letter = build_central_bank_letter(slug, out_dir, issue_date, st)
+        cb_manifest = build_manifest(slug, out_dir, issue_date, st)
+        generated += [letter, cb_manifest]
+        central.append({"slug": slug, "name": CENTRAL_BANKS[slug]["name"], "file": letter.name,
+                        "manifestFile": cb_manifest.name,
+                        "sha256": hashlib.sha256(letter.read_bytes()).hexdigest(),
+                        "manifestSha256": hashlib.sha256(cb_manifest.read_bytes()).hexdigest()})
 
-    for p in generated:
-        problems = check_no_overlap(p)
-        if problems:
-            failures.append((p.name, problems[:5]))
-
+    failures = [(p.name, probs[:5]) for p in generated if (probs := check_no_overlap(p))]
     if failures:
         for name, probs in failures:
             print(f"LAYOUT FAIL {name}: {probs}")
         raise SystemExit(1)
 
-    (out_dir / "index.json").write_text(json.dumps({"banks": index, "centralBanks": central}, indent=2),
-                                        encoding="utf-8")
+    pricing = load_pricing()
+    cur = pricing["currencyPolicy"].get(juris, pricing["currencyPolicy"]["default"])
+    (out_dir / "index.json").write_text(json.dumps({"jurisdiction": juris, "currency": cur, "banks": index,
+                                                    "centralBanks": central}, indent=2), encoding="utf-8")
+    notes = {
+        "ZA": ["  * FirstRand: fnb and rmb share BIC FIRNZAJJ - confirm one agreement per division is wanted."],
+        "DE": ["  * Deutsche Bank AG appears twice (DEUTDEDB and DEUTDEFF) - confirm both BICs are wanted."],
+        "GB": ["  * HSBC appears twice (HSBC Bank plc and HSBC UK Bank plc) - separate legal entities."],
+    }.get(juris, [])
     readme = [
-        f"USETTL Member Pairing Agreements - {args.jurisdiction} - issued {issue_date:%d %B %Y}",
+        f"USETTL Member Pairing Agreements - {juris} - issued {issue_date:%d %B %Y}",
         "",
         "Drafts for each bank's review and countersignature. Not binding until signed by both parties.",
-        "Per bank: a Pairing Agreement and a Pairing Manifest, each with an empty signature page for",
-        "the Bank and for Kore Collective (Pty) Ltd.",
-        "SARB: a request for regulatory engagement (SAMOS / NPS / FinSurv) plus its pairing manifest.",
-        "The engagement letter is signed by Kore Collective only.",
+        "Per bank: a Pairing Agreement (with Schedule B order form) and a Pairing Manifest, each with an",
+        "empty signature page for the Bank and for Kore Collective (Pty) Ltd.",
+    ] + ([f"Central bank: {', '.join(c['name'] for c in central)} - a request for regulatory engagement plus",
+          "the pairing manifest. The engagement letter is signed by Kore Collective only."] if central else []) + [
         "",
         "These documents do not acknowledge balances or oblige any bank to pay or release funds.",
         "",
-        "Schedule B (order form): core nostro pairing plus optional modules, priced from",
-        "config/usettl/pricing/usettl-nostro-pricing-model.yaml. First-year membership waiver applies",
-        "to every bank except: " + (", ".join(f"{m['legalName']} ({m['slug']})" for m in index
-                                             if not m["firstYearWaiver"]) or "none") + ".",
+        f"Schedule B prices are in {cur}, from config/usettl/pricing/usettl-nostro-pricing-model.yaml"
+        + (f" (derived from USD at ECB reference rates of {pricing['fxReference']['date']})."
+           if cur not in ("USD", "ZAR") else "."),
+        "First-year membership waiver applies to every bank except: "
+        + (", ".join(f"{m['legalName']} ({m['slug']})" for m in index if not m["firstYearWaiver"]) or "none") + ".",
         "",
         "Before dispatch:",
         "  * Confirm the legal entity name where the PDF says 'to be confirmed':",
-    ] + [f"      - {m['legalName']} ({m['bic']})" for m in index if m["legalNameToConfirm"]] + [
-        "  * Counsel review of the terms (sections 6-13).",
-        "  * FirstRand: fnb and rmb share BIC FIRNZAJJ - confirm one agreement per division is wanted.",
+    ] + ([f"      - {m['legalName']} ({m['bic']})" for m in index if m["legalNameToConfirm"]] or ["      - none"]) + [
+        "  * Counsel review of the terms (sections 6-14) and the governing-law clause.",
+    ] + notes + [
         "",
         "Files (sha256 in index.json):",
     ] + [f"  {m['file']}\n  {m['manifestFile']}" for m in index] + [
         f"  {c['file']}\n  {c['manifestFile']}" for c in central]
     (out_dir / "README.txt").write_text("\n".join(readme) + "\n", encoding="utf-8")
+    return {"jurisdiction": juris, "currency": cur, "banks": len(index), "centralBanks": len(central),
+            "pdfs": len(generated)}
 
-    zip_path = Path(args.out) / f"USETTL_Pairing_Agreements_{args.jurisdiction}_{issue_date:%Y%m%d}.zip"
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--jurisdiction", default="ZA", help="Comma-separated, e.g. US,NL,GB,JP,DE,EU")
+    ap.add_argument("--name", help="Zip name suffix; defaults to the jurisdictions joined by '-'")
+    ap.add_argument("--out", default=str(REPO / "artifacts" / "usettl" / "agreements"))
+    ap.add_argument("--date", default=date.today().isoformat())
+    args = ap.parse_args()
+
+    issue_date = date.fromisoformat(args.date)
+    jurisdictions = [j.strip().upper() for j in args.jurisdiction.split(",") if j.strip()]
+    unknown = [j for j in jurisdictions if j not in JURISDICTION_LAW and j != "EU"]
+    if unknown:
+        raise SystemExit(f"No governing-law profile for: {', '.join(unknown)}")
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    root = Path(args.out) / f"{issue_date:%Y%m%d}"
+    st = _styles()
+    summary = [build_jurisdiction(j, root, issue_date, st, registry) for j in jurisdictions]
+
+    name = args.name or "-".join(jurisdictions)
+    zip_path = Path(args.out) / f"USETTL_Pairing_Agreements_{name}_{issue_date:%Y%m%d}.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(out_dir.iterdir()):
-            z.write(f, f"{args.jurisdiction}/{f.name}")
-    print(json.dumps({"zip": str(zip_path), "banks": len(index), "centralBanks": len(central),
-                      "pdfs": len(generated), "dir": str(out_dir)}, indent=2))
+        for j in jurisdictions:
+            for f in sorted((root / j).iterdir()):
+                z.write(f, f"{j}/{f.name}")
+    print(json.dumps({"zip": str(zip_path), "jurisdictions": summary,
+                      "pdfs": sum(s["pdfs"] for s in summary)}, indent=2))
 
 
 if __name__ == "__main__":

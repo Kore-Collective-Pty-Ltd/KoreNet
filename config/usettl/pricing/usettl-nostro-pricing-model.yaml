@@ -12,7 +12,18 @@ status: APPROVED
 approvedOn: "2026-12-06"
 currencyPolicy:
   ZA: ZAR
+  US: USD
+  NL: EUR
+  DE: EUR
+  EU: EUR
+  GB: GBP
+  JP: JPY
   default: USD
+fxReference:
+  source: European Central Bank euro foreign exchange reference rates
+  date: "2026-12-04"
+  eurPer: { USD: 1.0801, GBP: 0.83413, JPY: 173.95 }
+  method: EUR, GBP and JPY prices derived from the USD list price at these rates, rounded to two significant figures.
   note: Fees are invoiced in the jurisdiction currency; usage fees in the transaction currency.
 
 tiers:
@@ -31,13 +42,13 @@ core:
     - Status, delivery and gpi-tracking messages
   fees:
     onboarding:
-      T1: { USD: 25000, ZAR: 450000 }
-      T2: { USD: 15000, ZAR: 270000 }
-      T3: { USD: 7500, ZAR: 135000 }
+      T1: { USD: 25000, ZAR: 450000, EUR: 23000, GBP: 19000, JPY: 4000000 }
+      T2: { USD: 15000, ZAR: 270000, EUR: 14000, GBP: 12000, JPY: 2400000 }
+      T3: { USD: 7500, ZAR: 135000, EUR: 6900, GBP: 5800, JPY: 1200000 }
     annualMembership:
-      T1: { USD: 60000, ZAR: 1080000 }
-      T2: { USD: 30000, ZAR: 540000 }
-      T3: { USD: 12000, ZAR: 216000 }
+      T1: { USD: 60000, ZAR: 1080000, EUR: 56000, GBP: 46000, JPY: 9700000 }
+      T2: { USD: 30000, ZAR: 540000, EUR: 28000, GBP: 23000, JPY: 4800000 }
+      T3: { USD: 12000, ZAR: 216000, EUR: 11000, GBP: 9300, JPY: 1900000 }
 
 modules:
   - id: MOD-SETTLEMENT-CROSSINGS
@@ -45,8 +56,8 @@ modules:
     basis: per-transaction
     fees:
       valueBps: 2.0
-      minPerTransaction: { USD: 5, ZAR: 90 }
-      capPerTransaction: { USD: 250, ZAR: 4500 }
+      minPerTransaction: { USD: 5, ZAR: 90, EUR: 4.6, GBP: 3.9, JPY: 810 }
+      capPerTransaction: { USD: 250, ZAR: 4500, EUR: 230, GBP: 190, JPY: 40000 }
     volumeDiscounts:
       - { monthlyTransactionsFrom: 10000, discountPct: 15 }
       - { monthlyTransactionsFrom: 100000, discountPct: 30 }
@@ -55,7 +66,7 @@ modules:
     name: Ledger mirrors and reconciliation
     basis: per-account-per-month
     fees:
-      perMirroredAccountMonthly: { USD: 750, ZAR: 13500 }
+      perMirroredAccountMonthly: { USD: 750, ZAR: 13500, EUR: 690, GBP: 580, JPY: 120000 }
       includedAccounts: 2
 
   - id: MOD-LIQUIDITY-POOL
@@ -82,7 +93,7 @@ modules:
     basis: per-deal
     requiresCreditApproval: true
     structure:
-      issuanceFee: { USD: 1500, ZAR: 27000 }
+      issuanceFee: { USD: 1500, ZAR: 27000, EUR: 1400, GBP: 1200, JPY: 240000 }
       faceValueBpsPerAnnum: per-deal
     preconditions:
       - Issuer is named in the schedule and signs it
@@ -93,7 +104,7 @@ modules:
     basis: annual-bps-on-assets-under-custody
     fees:
       custodyBpsPerAnnum: 8
-      minimumMonthly: { USD: 2000, ZAR: 36000 }
+      minimumMonthly: { USD: 2000, ZAR: 36000, EUR: 1900, GBP: 1500, JPY: 320000 }
     note: Custody fees apply only to assets evidenced on deposit.
 
   - id: MOD-FX
@@ -106,7 +117,7 @@ modules:
     name: Sanctions and AML screening
     basis: per-screening
     fees:
-      perScreening: { USD: 0.50, ZAR: 9 }
+      perScreening: { USD: 0.50, ZAR: 9, EUR: 0.46, GBP: 0.39, JPY: 81 }
       includedMonthly: 1000
 
 bundles:
