@@ -897,6 +897,146 @@ nostroAccounts:
       - "BW Maiden Governor"
       - "settlement.executor@korenet.vip"
 
+
+  # ============================================================
+  # SMBC CROSS-NOSTRO PAIRING ESTATE (owner instruction 2026-12-05)
+  # Bank-involved entries are bank-side; node/member entries are KoreNet-side.
+  # Full pairing declaration: config/vaults/smbc-cross-nostro-pairings.v1.yaml
+  # ============================================================
+  - nostroId: "NOSTRO-ABN-USD-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "USD"
+    country: "NL"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "FEDWIRE"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNANL2A-USD-001"
+    smbcPairingId: "BAP-ABNUSD-SMBC-001"
+    corridorVaultId: "ABNANL2A_USD_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 500000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-MEB-AED-001"
+    bankCode: "EIB"
+    bankName: "Emirates Islamic Bank PJSC"
+    swiftCode: "MEBLAEAD"
+    currency: "AED"
+    country: "AE"
+    region: "MEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "UAEFTS"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-MEBLAEAD-AE-001"
+    smbcPairingId: "BAP-MEBAED-SMBC-001"
+    corridorVaultId: "MEBLAEAD_AED_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-CHF-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "CHF"
+    country: "NL"
+    region: "EMEA"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "SIC"
+    correspondentBank: "UBS AG"
+    correspondentSwiftCode: "UBSWCHZH"
+    nostroAccountNumber: "UBS-SETTLE-SIC-001"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNUBS-CHF-001"
+    smbcPairingId: "BAP-ABNCHF-SMBC-001"
+    corridorVaultId: "ABNANL2A_CHF_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-PHP-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "PHP"
+    country: "NL"
+    region: "APAC"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "PCHC"
+    correspondentBank: "Metropolitan Bank & Trust Company"
+    correspondentSwiftCode: "MBTCPHMM"
+    nostroAccountNumber: "METRO-SETTLE-PCHC-001"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNMBTC-PHP-001"
+    smbcPairingId: "BAP-ABNPHP-SMBC-001"
+    corridorVaultId: "ABNANL2A_PHP_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
+  - nostroId: "NOSTRO-ABN-CAD-001"
+    bankCode: "ABN"
+    bankName: "ABN AMRO Bank N.V."
+    swiftCode: "ABNANL2A"
+    currency: "CAD"
+    country: "NL"
+    region: "AMERICAS"
+    accountType: "NOSTRO"
+    status: "ACTIVE"
+    reconciliationMode: "REAL_TIME"
+    settlementWindow: "LYNX"
+    correspondentBank: "Royal Bank of Canada"
+    correspondentSwiftCode: "ROYCCAT2"
+    nostroAccountNumber: "RBC-NOSTRO-CAD"
+    pairedBankCode: "SMBC"
+    pairedBankSwiftCode: "SMBCJPJT"
+    pairedVaultId: "SMBCJPJT_USD_CORRIDOR"
+    canonicalPairingId: "BAP-ABNRBC-CAD-001"
+    smbcPairingId: "BAP-ABNCAD-SMBC-001"
+    corridorVaultId: "ABNANL2A_CAD_CORRIDOR"
+    limits:
+      minimumBalance: 1000000
+      maximumBalance: 999999999999999
+      dailyTransactionLimit: 250000000000
+    authorizedSigners:
+      - "BW Maiden Governor"
+      - "settlement.executor@korenet.vip"
+
 # ============================================================
 # RECONCILIATION SETTINGS
 # ============================================================
