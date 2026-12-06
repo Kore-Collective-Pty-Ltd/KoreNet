@@ -158,13 +158,6 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
-        lookup_path = values_path
-        if separator and not values_file.is_file():
-            # Umbrella-level values (for example migrationRunnerCron.image.tag)
-            # are valid Helm parameters too; they live in the umbrella chart's
-            # values.yaml rather than in a same-named subchart.
-            values_file = chart_path / "values.yaml"
-            lookup_path = name
         if not separator or not values_file.is_file():
             findings.append(
                 Finding(
@@ -175,7 +168,7 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
             )
             continue
         try:
-            _get_path(_load_yaml(values_file), lookup_path)
+            _get_path(_load_yaml(values_file), values_path)
             findings.append(Finding("gitops.override-resolves", "PASS", name))
         except KeyError:
             findings.append(

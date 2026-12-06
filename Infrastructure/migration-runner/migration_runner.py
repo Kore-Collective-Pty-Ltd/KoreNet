@@ -2138,11 +2138,10 @@ def find_migration_scripts() -> List[str]:
         os.path.join(SCRIPTS_DIR, d.replace("/", os.sep)) for d in SQL_MIGRATION_SOURCES
     ]
 
-    # Legacy root-level scripts are intentionally not whitelisted here. In
-    # particular deploy_ull_schema.sql is PostgreSQL DDL (CREATE EXTENSION,
-    # JSONB, TIMESTAMPTZ), not a reviewed additive SQL Server migration; the
-    # coverage gate above documents that no raw source is currently approved.
-    # Keeping it out is what makes the empty raw phase a safe no-op.
+    # deploy_ull_schema.sql is intentionally NOT listed here: it is PostgreSQL
+    # dialect (uuid-ossp, JSONB, TIMESTAMPTZ) owned by the Python Postgres
+    # migration path, and this runner only executes T-SQL via pymssql. Running
+    # it here fails deterministically (SQL 18456 / syntax errors).
     standalone_files: List[str] = []
 
     for directory in search_dirs:

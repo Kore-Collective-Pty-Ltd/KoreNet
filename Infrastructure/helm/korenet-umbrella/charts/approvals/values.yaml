@@ -22,6 +22,8 @@ autoscaling:
   maxReplicas: 10
   targetCPUUtilizationPercentage: 75
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

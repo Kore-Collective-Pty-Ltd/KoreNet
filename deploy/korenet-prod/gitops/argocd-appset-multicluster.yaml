@@ -54,7 +54,7 @@ spec:
             - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
               value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
             - name: migrationRunnerCron.image.tag
-              value: "20261206-9323e4d2d3-sqlserver"
+              value: "20261203-b2f6c7d321-sqlserver"
       ignoreDifferences:
         # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
         # the chart renders empty placeholders; never let a sync overwrite them.
