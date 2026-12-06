@@ -1,0 +1,145 @@
+# USETTL nostro pairing - menu and pricing model.
+#
+# The bank takes the core nostro pairing and picks optional modules from the menu.
+# The selected modules become Schedule B (order form) of the bank's agreement.
+#
+# STATUS: APPROVED by the owner on 2026-12-06 as the standard price list.
+# Prices are not benchmarked against market data. Credit and guarantee pricing is set
+# per deal by credit approval; only the structure is fixed here.
+
+version: "1.0.0"
+status: APPROVED
+approvedOn: "2026-12-06"
+currencyPolicy:
+  ZA: ZAR
+  default: USD
+  note: Fees are invoiced in the jurisdiction currency; usage fees in the transaction currency.
+
+tiers:
+  # Assigned at onboarding from the bank's published total assets.
+  T1: { label: "Systemic / large", totalAssetsUsdMin: 50000000000 }
+  T2: { label: "Mid-size", totalAssetsUsdMin: 5000000000 }
+  T3: { label: "Small / specialist", totalAssetsUsdMin: 0 }
+
+core:
+  id: CORE-NOSTRO-PAIRING
+  mandatory: true
+  includes:
+    - Nostro pairing under a pairing ID
+    - USETTL membership
+    - Node desk with the scopes in the signed schedule
+    - Status, delivery and gpi-tracking messages
+  fees:
+    onboarding:
+      T1: { USD: 25000, ZAR: 450000 }
+      T2: { USD: 15000, ZAR: 270000 }
+      T3: { USD: 7500, ZAR: 135000 }
+    annualMembership:
+      T1: { USD: 60000, ZAR: 1080000 }
+      T2: { USD: 30000, ZAR: 540000 }
+      T3: { USD: 12000, ZAR: 216000 }
+
+modules:
+  - id: MOD-SETTLEMENT-CROSSINGS
+    name: Settlement and crossings
+    basis: per-transaction
+    fees:
+      valueBps: 2.0
+      minPerTransaction: { USD: 5, ZAR: 90 }
+      capPerTransaction: { USD: 250, ZAR: 4500 }
+    volumeDiscounts:
+      - { monthlyTransactionsFrom: 10000, discountPct: 15 }
+      - { monthlyTransactionsFrom: 100000, discountPct: 30 }
+
+  - id: MOD-MIRRORS-RECON
+    name: Ledger mirrors and reconciliation
+    basis: per-account-per-month
+    fees:
+      perMirroredAccountMonthly: { USD: 750, ZAR: 13500 }
+      includedAccounts: 2
+
+  - id: MOD-LIQUIDITY-POOL
+    name: Liquidity pool participation
+    basis: annual-bps-on-committed-amount
+    fees:
+      committedAmountBpsPerAnnum: 10
+    note: Charged only on amounts the bank itself commits; KoreNet does not fund the pool.
+
+  - id: MOD-CREDIT-LINE
+    name: Credit line
+    basis: per-deal
+    requiresCreditApproval: true
+    structure:
+      arrangementFeeBps: per-deal
+      commitmentFeeBpsOnUndrawn: per-deal
+      drawnMargin: reference rate plus per-deal margin (ZARONIA for ZAR, SOFR for USD)
+    preconditions:
+      - Lender is named in the schedule and signs it
+      - If the lender is Kore Collective, counsel confirms the activity is permitted and the funding is evidenced
+
+  - id: MOD-GUARANTEE
+    name: Guarantees / standby letters of credit
+    basis: per-deal
+    requiresCreditApproval: true
+    structure:
+      issuanceFee: { USD: 1500, ZAR: 27000 }
+      faceValueBpsPerAnnum: per-deal
+    preconditions:
+      - Issuer is named in the schedule and signs it
+      - If the issuer is Kore Collective, counsel confirms the activity is permitted and collateral is evidenced
+
+  - id: MOD-OMEGA777-VAULT
+    name: Omega777 institutional vault
+    basis: annual-bps-on-assets-under-custody
+    fees:
+      custodyBpsPerAnnum: 8
+      minimumMonthly: { USD: 2000, ZAR: 36000 }
+    note: Custody fees apply only to assets evidenced on deposit.
+
+  - id: MOD-FX
+    name: FX conversion
+    basis: spread
+    fees:
+      spreadBps: { T1: 15, T2: 25, T3: 35 }
+
+  - id: MOD-COMPLIANCE-SCREENING
+    name: Sanctions and AML screening
+    basis: per-screening
+    fees:
+      perScreening: { USD: 0.50, ZAR: 9 }
+      includedMonthly: 1000
+
+bundles:
+  - id: BUNDLE-SETTLEMENT
+    name: Settlement bundle
+    modules: [MOD-SETTLEMENT-CROSSINGS, MOD-MIRRORS-RECON, MOD-COMPLIANCE-SCREENING]
+    discountPct: 10
+  - id: BUNDLE-FULL
+    name: Full bundle (excludes per-deal credit and guarantee pricing)
+    modules: [MOD-SETTLEMENT-CROSSINGS, MOD-MIRRORS-RECON, MOD-LIQUIDITY-POOL, MOD-OMEGA777-VAULT, MOD-FX, MOD-COMPLIANCE-SCREENING]
+    discountPct: 20
+
+terms:
+  invoicing: Monthly in arrears for usage; annually in advance for membership.
+  paymentTermsDays: 30
+  tax: Exclusive of VAT and other taxes.
+  priceReview: Annually, on 60 days' written notice.
+  firstYearMembershipWaiver:
+    appliesTo: all-except-listed
+    detail: The annual membership fee is waived for the first 12 months for every bank except those listed under exceptions. Onboarding and usage fees still apply.
+
+# Per-bank exceptions to the standard price list (owner instruction 2026-12-06: "with
+# exceptions"). Keyed by bankNodeId. Each entry may withhold the waiver and/or
+# override any fee. Empty until the owner names the exceptions.
+exceptions:
+  fnb:
+    waiver: false
+    reason: Owner instruction 2026-12-06 - no first-year membership waiver.
+  investec:
+    waiver: false
+    reason: Owner instruction 2026-12-06 - no first-year membership waiver.
+#  example-bank:
+#    waiver: false
+#    overrides:
+#      core.fees.onboarding: { ZAR: 0 }
+#    reason: "..."
