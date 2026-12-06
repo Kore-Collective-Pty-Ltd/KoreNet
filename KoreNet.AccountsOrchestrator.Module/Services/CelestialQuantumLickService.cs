@@ -59,7 +59,7 @@ public class CelestialQuantumLickService : ILickSigningService
             var keyVaultUri = _configuration["Azure:VaultUri"] ?? "https://koreconfigsa.vault.azure.net";
             _logger.LogInformation("Fetching Celestial Quantum LICK keys from Azure Key Vault: {KeyVaultUri}", keyVaultUri);
 
-            var credential = new DefaultAzureCredential();
+            var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
             var client = new SecretClient(new Uri(keyVaultUri), credential);
 
             // Fetch all tier keys from Key Vault

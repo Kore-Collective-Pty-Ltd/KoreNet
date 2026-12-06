@@ -63,13 +63,13 @@ namespace KoreNet.API.Services
                     var managedIdentityClientId = Environment.GetEnvironmentVariable("AZURE_CLIENT_ID");
                     var credential = !string.IsNullOrEmpty(managedIdentityClientId)
                         ? new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = managedIdentityClientId })
-                        : new DefaultAzureCredential();
+                        : global::Common.Fabric.Security.AzureCredentialFactory.Create();
                     _client = new ServiceBusClient(namespaceFqdn, credential);
                     _logger?.LogInformation("ServiceBusPdfJobQueue initialized with workload identity for {Namespace}", namespaceFqdn);
                 }
                 else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
                 {
-                    _client = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential());
+                    _client = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create());
                     _logger?.LogInformation("ServiceBusPdfJobQueue initialized with DefaultAzureCredential for {Namespace}", namespaceFqdn);
                 }
                 else
