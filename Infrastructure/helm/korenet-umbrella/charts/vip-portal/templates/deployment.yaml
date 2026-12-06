@@ -67,21 +67,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           # Microsoft 365 (Entra ID) SSO app for the korenet.vip login. Distinct from the
           # AZURE_* service principal above; EntraSecretResolver prefers these AZURE_AD_*
           # values for interactive user sign-in. Leave unset to disable M365 (password
