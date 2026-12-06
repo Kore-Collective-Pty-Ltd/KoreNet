@@ -1,4 +1,8 @@
 acquisition-bond:
+  ingress:
+    enabled: true
+  grpcIngress:
+    enabled: true
   enabled: true
   fullnameOverride: acquisition-bond
   image:
@@ -1858,6 +1862,8 @@ benjii-commandcenter:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
 benjii-dashboard:
+  ingress:
+    enabled: true
   enabled: true
   env:
   - name: ALPHAOMEGA_ENABLED
@@ -6466,6 +6472,8 @@ deploy-job:
       cpu: 100m
       memory: 256Mi
 dex-dashboard:
+  ingress:
+    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__SqlServerConnection
@@ -9517,6 +9525,8 @@ fux-token:
       cpu: 100m
       memory: 256Mi
 genesis-reconcile:
+  ingress:
+    enabled: true
   enabled: true
   staticPV:
     enabled: true
@@ -11016,6 +11026,10 @@ grafana-dashboard:
       cpu: 100m
       memory: 256Mi
 grandmaster:
+  ingress:
+    enabled: true
+  grpcIngress:
+    enabled: true
   enabled: true
   fullnameOverride: grandmaster
   image:
@@ -11938,6 +11952,8 @@ ifich:
     digest: sha256:f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0
     repository: korenetsacr.azurecr.io/ifich
 inspectorgadget:
+  ingress:
+    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__SqlServerConnection
@@ -12795,6 +12811,8 @@ itt:
       cpu: 250m
       memory: 256Mi
 itt-dashboard:
+  ingress:
+    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -14189,6 +14207,8 @@ kip:
       cpu: 250m
       memory: 256Mi
 kma:
+  grpcIngress:
+    enabled: true
   enabled: true
   fullnameOverride: kma
   image:
@@ -14333,6 +14353,8 @@ kore-diplomat:
     successThreshold: 1
     timeoutSeconds: 1
 kore-jpm-simulator-multiverse:
+  ingress:
+    enabled: true
   # Adopt live objects verbatim - chart enabled only to claim the
   # deploy/svc/hpa flagged requiresPruning. Spec pins match live: 4
   # secretKeyRef env vars (rest of live env comes from template literals +
@@ -23737,3 +23759,101 @@ quest-dashboard:
   serviceAccount:
     create: false
     name: default
+
+
+# Re-adopt orphaned live ingresses: per-chart ingress flags were disabled in
+# values.yaml while the workloads stayed enabled; these overrides restore the
+# routes the live ingresses actually serve.
+auth:
+  ingress:
+    enabled: true
+bank-onboarding:
+  ingress:
+    enabled: true
+compliance-dashboard:
+  ingress:
+    enabled: true
+frontend-server:
+  ingress:
+    enabled: true
+gbcc:
+  ingress:
+    enabled: true
+international-receptors:
+  ingress:
+    enabled: true
+jpm:
+  ingress:
+    enabled: true
+  grpcIngress:
+    enabled: true
+jpm-primeval-source:
+  ingress:
+    enabled: true
+  grpcIngress:
+    enabled: true
+kore-jpm-callback-unifier:
+  ingress:
+    enabled: true
+kore-jpm-gateway-v2:
+  ingress:
+    enabled: true
+kore-jpm-ledger-oracle:
+  ingress:
+    enabled: true
+kore-jpm-liquidity-turbine:
+  ingress:
+    enabled: true
+kore-jpm-regulator-hologram:
+  ingress:
+    enabled: true
+kore-jpm-visibility-godmode:
+  ingress:
+    enabled: true
+korechain-validators:
+  ingress:
+    enabled: true
+koreiso20022-module:
+  ingress:
+    enabled: true
+korenet-data:
+  ingress:
+    enabled: true
+koreorchestrator:
+  ingress:
+    enabled: true
+kors-golive:
+  ingress:
+    enabled: true
+ledger-dashboard:
+  ingress:
+    enabled: true
+licksovereign:
+  ingress:
+    enabled: true
+omegaomega-korenet-portal:
+  ingress:
+    enabled: true
+omniview:
+  ingress:
+    enabled: true
+onboarding-portal:
+  ingress:
+    enabled: true
+orchestration:
+  ingress:
+    enabled: true
+payment-reconciliation:
+  ingress:
+    enabled: true
+sentinelcli:
+  ingress:
+    enabled: true
+paylockx-monitor:
+  enabled: true
+  ingress:
+    enabled: true
+fleet-persona-modules:
+  modules:
+    banking-module:
+      ingressHost: banking-api.korenet.cloud
