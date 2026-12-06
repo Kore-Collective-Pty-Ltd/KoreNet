@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Apply db/migrations/20260525_sync_ledger_gates.sql to the sync-ledger DB.
 
-W21-MICRO truthNote: PostgreSQL is retired. psycopg2_connect /
-normalize_pg_* names are back-compat aliases in
-korenet_infrastructure.persistence.sync_ledger_schema resolving to the
-pyodbc/Azure-SQL path (KORENET_SQL_CONNECTION_STRING or the SQL secrets).
+W21-MICRO truthNote: PostgreSQL is retired. pyodbc_connect /
+the canonical pyodbc/Azure-SQL path in
+korenet_infrastructure.persistence.sync_ledger_schema (KORENET_SQL_CONNECTION_STRING or the SQL secrets).
 Placeholders are ODBC `?`, not psycopg2 `%s`.","""
 from __future__ import annotations
 
@@ -21,10 +20,10 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     CITIBANK_PACS008_SERVICE,
     SYNC_LEDGER_DDL,
     SYNC_LEDGER_FULL_DDL,
-    SYNC_LEDGER_MIGRATION_ID,
     SYNC_LEDGER_UPGRADE,
+    SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    normalize_pg_dsn,
+    format_pyodbc_connstr,
     seed_service_sync_gates_sql,
 )
 
@@ -32,10 +31,10 @@ MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260525_sync_ledger_gates.sq
 VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
 
 
-def _load_sql_connection_string() -> str:
-    # Fleet standard is KORENET_SQL_CONNECTION_STRING (Azure SQL); Postgres
-    # variables are not honoured.
-    for env_name in ("KORENET_SQL_CONNECTION_STRING", "SQL_CONNECTION_STRING"):
+def _load_pg_connection_string() -> str:
+    # Fleet standard is KORENET_SQL_CONNECTION_STRING (Azure SQL); the PG name
+    # is kept as a fallback for legacy environments only.
+    for env_name in ("KORENET_SQL_CONNECTION_STRING", "KORENET_PG_CONNECTION_STRING"):
         existing = os.environ.get(env_name, "").strip()
         if existing:
             return existing
@@ -43,6 +42,9 @@ def _load_sql_connection_string() -> str:
         "sql-connection-string",
         "KORENET-SQL-CONNECTION-STRING",
         "ADO-SQL-CONNECTION-STRING",
+        "pg-connection-string",
+        "KORENET-PG-CONNECTION-STRING",
+        "ADO-PG-CONNECTION-STRING",
     ):
         proc = subprocess.run(
             [
@@ -66,18 +68,19 @@ def _load_sql_connection_string() -> str:
         if proc.returncode == 0 and proc.stdout.strip():
             return proc.stdout.strip()
     raise RuntimeError(
-        "Set KORENET_SQL_CONNECTION_STRING or ensure az keyvault access to koreconfigsa"
+        "Set KORENET_PG_CONNECTION_STRING or ensure az keyvault access to koreconfigsa"
     )
 
 
 def apply(use_file: bool = False, seed_citibank: bool = True) -> dict:
-    # psycopg2_connect is the schema module's pyodbc/Azure-SQL alias (PG retired).
-    conn_str = _load_sql_connection_string()
+    # pyodbc_connect is the schema module's pyodbc/Azure-SQL alias (PG retired).
+    conn_str = _load_pg_connection_string()
     os.environ["KORENET_SQL_CONNECTION_STRING"] = conn_str
-    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+    os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str  # legacy alias
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
     db = os.environ.get("KORENET_DB_PERSISTENCE") or None
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
 
     conn.autocommit = False
     cur = conn.cursor()

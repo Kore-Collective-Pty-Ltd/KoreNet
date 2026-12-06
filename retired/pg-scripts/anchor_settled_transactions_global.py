@@ -104,10 +104,10 @@ def _normalize_pg(raw: str) -> str:
     # Set env before any korenet.persistence import (package __init__ loads pg_database).
     os.environ["KORENET_PG_CONNECTION_STRING"] = raw
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        normalize_pg_connection_string,
+        normalize_sql_connection_string,
     )
 
-    normalized = normalize_pg_connection_string(raw)
+    normalized = normalize_sql_connection_string(raw)
     os.environ["KORENET_PG_CONNECTION_STRING"] = normalized
     _refresh_pg_module_cache(normalized)
     return normalized
@@ -121,13 +121,13 @@ def _refresh_pg_module_cache(normalized: str) -> None:
 
 def _ensure_scaffold_schema() -> None:
     from korenet_infrastructure.persistence.pg_database import DB_CRM, KoreNetPGDatabase
-    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
     from korenet_infrastructure.services.scaffold_persistence import _SCHEMA
 
     conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not conn_str:
         return
-    conn = psycopg2_connect(conn_str, database=DB_CRM)
+    conn = pyodbc_connect(conn_str, database=DB_CRM)
     try:
         cur = conn.cursor()
         cur.execute(_SCHEMA)
@@ -360,12 +360,12 @@ def main() -> int:
     _ensure_scaffold_schema()
 
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        psycopg2_connect,
+        pyodbc_connect,
         sync_ledger_database_name,
     )
 
     db_name = sync_ledger_database_name()
-    conn = psycopg2_connect(conn_str, database=db_name)
+    conn = pyodbc_connect(conn_str, database=db_name)
     try:
         rows = _fetch_settled_transactions(conn)
     finally:

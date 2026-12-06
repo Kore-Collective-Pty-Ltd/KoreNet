@@ -17,13 +17,13 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_FULL_DDL,
     SYNC_LEDGER_UPGRADE,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    psycopg2_connect,
+    pyodbc_connect,
     seed_service_sync_gates_sql,
     seed_service_uetr_sql,
 )
 
 
-def _sql_database() -> str:
+def _pg_database() -> str:
     return os.environ.get("KORENET_DB_PERSISTENCE", "").strip() or None  # type: ignore[return-value]
 
 
@@ -33,12 +33,12 @@ def seed_sync(
     uetr: str | None = None,
     correlation_id: str | None = None,
 ) -> dict:
-    conn_str = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not conn_str:
-        raise RuntimeError("KORENET_SQL_CONNECTION_STRING is required")
+        raise RuntimeError("KORENET_PG_CONNECTION_STRING is required")
 
-    db = _sql_database()
-    conn = psycopg2_connect(conn_str, database=db)
+    db = _pg_database()
+    conn = pyodbc_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)
@@ -58,16 +58,16 @@ def seed_sync(
         cur.execute(sql, args)
 
     cur.execute(
-        """SELECT ISNULL(SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END), 0),
-                  ISNULL(SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END), 0),
-                  ISNULL(SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END), 0)
-           FROM uetr_sync_ledger WHERE service_name = ?""",
+        """SELECT COUNT(*) FILTER (WHERE sync_status = 'SYNCED'),
+                  COUNT(*) FILTER (WHERE sync_status = 'PENDING'),
+                  COUNT(*) FILTER (WHERE sync_status = 'FAILED')
+           FROM uetr_sync_ledger WHERE service_name = %s""",
         (service_name,),
     )
     row = cur.fetchone()
     cur.close()
     conn.close()
-    synced, pending, failed = row or (0, 0, 0)
+    synced, pending, failed = (row or (0, 0, 0))
     return {
         "serviceName": service_name,
         "database": db or "(from connection string)",
@@ -80,12 +80,8 @@ def seed_sync(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Seed Citibank PACS.008 sync gates")
-    parser.add_argument(
-        "--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger"
-    )
-    parser.add_argument(
-        "--correlation-id", default=os.environ.get("CORRELATION_ID", "")
-    )
+    parser.add_argument("--uetr", help="Payment UETR to mark SYNCED in uetr_sync_ledger")
+    parser.add_argument("--correlation-id", default=os.environ.get("CORRELATION_ID", ""))
     args = parser.parse_args()
     result = seed_sync(
         uetr=(args.uetr or "").strip() or None,

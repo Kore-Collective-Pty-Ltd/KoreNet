@@ -48,9 +48,7 @@ echo "=== Bootstrapping korenet-secrets in each namespace ==="
 for ns in "${NAMESPACES[@]}"; do
   kubectl --context "${STAGE_CTX}" create secret generic korenet-secrets \
     --namespace="${ns}" \
-    --from-literal="database-connection-string=${STAGING_SQL_CONNECTION_STRING}" \
-    --from-literal="KORENET_SQL_CONNECTION_STRING=${STAGING_SQL_CONNECTION_STRING}" \
-    --from-literal="ConnectionStrings__FabricDb=${STAGING_SQL_CONNECTION_STRING}" \
+    --from-literal="ConnectionStrings__SqlConnection=${STAGING_SQL_CONNECTION_STRING}" \
     --from-literal="ConnectionStrings__Redis=${STAGING_REDIS_CONNECTION_STRING}" \
     --from-literal="ConnectionStrings__ServiceBus=${STAGING_SERVICEBUS_CONNECTION_STRING}" \
     --from-literal="Azure__Storage__ConnectionString=${STAGING_STORAGE_CONNECTION_STRING}" \

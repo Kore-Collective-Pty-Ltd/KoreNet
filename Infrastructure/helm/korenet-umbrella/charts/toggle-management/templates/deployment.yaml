@@ -15,6 +15,7 @@ spec:
   template:
     metadata:
       labels: {{ include "toggle-management.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -113,6 +114,7 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+<<<<<<< HEAD
             - name: AZURE_TENANT_ID
               valueFrom:
                 secretKeyRef:
@@ -128,6 +130,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+=======
+            - name: POSTGRES_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+>>>>>>> origin/main
             - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:

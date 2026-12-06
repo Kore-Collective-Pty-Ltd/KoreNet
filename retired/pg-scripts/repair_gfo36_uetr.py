@@ -97,7 +97,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
         SYNC_LEDGER_UPGRADE,
         TRANSACTIONS_PARTY_REFERENCE_ALTER,
         TRANSACTIONS_UETR_SEARCH_ALTER,
-        psycopg2_connect,
+        pyodbc_connect,
         seed_service_uetr_sql,
         sync_ledger_database_name,
     )
@@ -106,7 +106,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     cols = transaction_column_values(key, payment)
     service = SERVICE_BY_KEY.get(key, "gfo36-sovereign-stack")
     db = sync_ledger_database_name()
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)

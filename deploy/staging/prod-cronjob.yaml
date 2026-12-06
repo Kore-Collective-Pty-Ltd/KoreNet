@@ -6,8 +6,6 @@ items:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -19,10 +17,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '5'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-blockchain-bridges
     namespace: default
-    resourceVersion: '919478690'
-    uid: 6b0e5ea4-e0ef-4b7c-be9d-ac30dbe5a287
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -78,18 +76,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:11Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -101,10 +94,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '5'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-compliance-orchestration
     namespace: default
-    resourceVersion: '919478208'
-    uid: 1ec4b37d-7735-4439-9857-257f383422f4
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -156,18 +149,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -178,10 +166,10 @@ items:
       korenet.cloud/cronjob: cross-integration-sync
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-cross-integration-sync
     namespace: default
-    resourceVersion: '919478357'
-    uid: 90f813dc-798f-4dee-9a81-d9b433e892b5
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -228,19 +216,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:06Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
-      kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:32Z","generation":3,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"celestial-quantum-orchestrator","app.kubernetes.io/version":"7.7.7","helm.sh/chart":"celestial-quantum-orchestrator-7.7.7","korenet.cloud/component":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"dashboard-sync","korenet.cloud/edition":"genesis-celestial-quantum","korenet.cloud/tier":"orchestration"},"name":"cqo-dashboard-sync","namespace":"default","resourceVersion":"829284061","uid":"8502fcfa-35c0-4e04-a0ae-a6948b334f35"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"metadata":{"creationTimestamp":null},"spec":{"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"dashboard-sync"}},"spec":{"containers":[{"command":["/bin/sh","-c","curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/portal/dashboard/sync -H \"Content-Type: application/json\" -H \"X-KoreID: CRON-DASHBOARD-SYNC-$(date +%Y%m%d%H%M%S)\" -d ''{\"parallelConcurrency\": 20, \"syncAllDashboards\": true}''\n"],"env":[{"name":"PARALLEL_CONCURRENCY","value":"20"}],"image":"curlimages/curl:8.11.0","imagePullPolicy":"Always","name":"dashboard-sync","resources":{"limits":{"cpu":"200m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"OnFailure","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}}},"schedule":"*/5 * * * *","successfulJobsHistoryLimit":3,"suspend":false}}'
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 4
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -251,10 +233,10 @@ items:
       korenet.cloud/cronjob: dashboard-sync
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-dashboard-sync
     namespace: default
-    resourceVersion: '919492757'
-    uid: 8502fcfa-35c0-4e04-a0ae-a6948b334f35
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -303,18 +285,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:35:09Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -325,10 +302,10 @@ items:
       korenet.cloud/cronjob: genesis-monitor
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-genesis-monitor
     namespace: default
-    resourceVersion: '919492549'
-    uid: 3bc5af75-95f0-49d8-ba55-bbe6ddc247ff
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -377,18 +354,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:35:06Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -400,10 +372,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '4'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-genesis-phase4
     namespace: default
-    resourceVersion: '919122779'
-    uid: 4cfe83bd-6a0e-4b27-be45-cbb4e1a68ba0
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -455,18 +427,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
-    lastSuccessfulTime: '2026-07-05T00:00:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -478,10 +445,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '5'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-genesis-phase5
     namespace: default
-    resourceVersion: '919122834'
-    uid: 5807fead-3bf9-4137-b324-faf49bc1dfd4
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -537,18 +504,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
-    lastSuccessfulTime: '2026-07-05T00:00:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -559,10 +521,10 @@ items:
       korenet.cloud/cronjob: health-aggregation
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-health-aggregation
     namespace: default
-    resourceVersion: '919495340'
-    uid: 2da47931-d2bd-48a0-a2d9-aa899fc418bd
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -609,18 +571,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/2 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:36:00Z'
-    lastSuccessfulTime: '2026-07-05T03:36:04Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -631,10 +588,10 @@ items:
       korenet.cloud/cronjob: krpt-retention
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-krpt-retention
     namespace: default
-    resourceVersion: '919122989'
-    uid: d8d9c022-27b7-4247-840a-705c527f0395
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -683,18 +640,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
-    lastSuccessfulTime: '2026-07-05T00:00:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -706,10 +658,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '5'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-military-commands
     namespace: default
-    resourceVersion: '919123057'
-    uid: b4843528-65d2-44d9-be85-ae3f470f44ba
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -761,18 +713,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */4 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
-    lastSuccessfulTime: '2026-07-05T00:00:07Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -784,10 +731,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '5'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-military-health
     namespace: default
-    resourceVersion: '919492494'
-    uid: 4d03900c-dc48-4a5b-be58-5f8a3fc7d729
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -839,18 +786,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:35:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -861,10 +803,10 @@ items:
       korenet.cloud/cronjob: module-integration
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-module-integration
     namespace: default
-    resourceVersion: '919478181'
-    uid: 6baae8ec-6b0f-4bb4-b690-25d3ebd4b35e
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -911,18 +853,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:04Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -933,10 +870,10 @@ items:
       korenet.cloud/cronjob: portal-correlation
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-portal-correlation
     namespace: default
-    resourceVersion: '919495346'
-    uid: da6e698f-7519-4ea3-885d-b908c923504f
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -983,18 +920,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/3 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:36:00Z'
-    lastSuccessfulTime: '2026-07-05T03:36:04Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1005,10 +937,10 @@ items:
       korenet.cloud/cronjob: portal-health-check
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-portal-health-check
     namespace: default
-    resourceVersion: '919495510'
-    uid: bf9f77ef-7081-483c-bc4e-fd90ad546a0c
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1055,18 +987,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/2 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:36:00Z'
-    lastSuccessfulTime: '2026-07-05T03:36:06Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1078,10 +1005,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '4'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-priority-health
     namespace: default
-    resourceVersion: '919492766'
-    uid: 2b60c53e-e6c1-448c-94ac-117c1e5b4d86
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1131,18 +1058,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:35:09Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1154,10 +1076,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '4'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-priority-integrate
     namespace: default
-    resourceVersion: '919478128'
-    uid: f8b92d05-9def-408f-9784-623cd32a4753
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1207,18 +1129,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:04Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1230,10 +1147,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '4'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-priority-status
     namespace: default
-    resourceVersion: '919495501'
-    uid: a15c7335-c5de-4b5b-967d-fa38d8872ed2
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1283,19 +1200,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/1 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:36:00Z'
-    lastSuccessfulTime: '2026-07-05T03:36:06Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
-      kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{"meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default"},"creationTimestamp":"2026-04-22T02:43:32Z","generation":1,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"celestial-quantum-orchestrator","app.kubernetes.io/version":"7.7.7","helm.sh/chart":"celestial-quantum-orchestrator-7.7.7","korenet.cloud/component":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"priority-sync","korenet.cloud/edition":"genesis-celestial-quantum","korenet.cloud/phase":"4","korenet.cloud/tier":"orchestration"},"name":"cqo-priority-sync","namespace":"default","resourceVersion":"829243825","uid":"9ecdd355-7a32-4e5a-811a-015458063bb6"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":3,"jobTemplate":{"metadata":{"creationTimestamp":null},"spec":{"template":{"metadata":{"creationTimestamp":null,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/name":"celestial-quantum-orchestrator","korenet.cloud/cronjob":"priority-sync","korenet.cloud/phase":"4"}},"spec":{"containers":[{"command":["/bin/sh","-c","curl --connect-timeout 10 --max-time 30 -f -s -X POST http://cqo.korenet.svc.cluster.local:8080/api/priority/sync -H \"Content-Type: application/json\" -H \"X-KoreID: CRON-PRIORITY-SYNC-$(date +%Y%m%d%H%M%S)\"\n"],"env":[{"name":"PARALLEL_CONCURRENCY","value":"20"},{"name":"ORCHESTRATION_LEVEL","value":"Military"}],"image":"curlimages/curl:8.11.0","imagePullPolicy":"Always","name":"priority-sync","resources":{"limits":{"cpu":"300m","memory":"384Mi"},"requests":{"cpu":"100m","memory":"128Mi"}},"terminationMessagePath":"/dev/termination-log","terminationMessagePolicy":"File"}],"dnsPolicy":"ClusterFirst","imagePullSecrets":[{"name":"acr-secret"}],"restartPolicy":"OnFailure","schedulerName":"default-scheduler","securityContext":{},"serviceAccount":"korenet-deploy","serviceAccountName":"korenet-deploy","terminationGracePeriodSeconds":30}}}},"schedule":"*/15 * * * *","successfulJobsHistoryLimit":3,"suspend":false}}'
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 3
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1307,10 +1218,10 @@ items:
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/phase: '4'
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-priority-sync
     namespace: default
-    resourceVersion: '919478217'
-    uid: 9ecdd355-7a32-4e5a-811a-015458063bb6
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1362,18 +1273,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1384,10 +1290,10 @@ items:
       korenet.cloud/cronjob: proof-pack-emission
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-proof-pack-emission
     namespace: default
-    resourceVersion: '919123620'
-    uid: a0361ca7-c25a-47a9-bc04-c1d1562e2da3
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1434,18 +1340,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: 0 */4 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
-    lastSuccessfulTime: '2026-07-05T00:00:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:32Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -1456,10 +1357,10 @@ items:
       korenet.cloud/cronjob: unified-status
       korenet.cloud/edition: genesis-celestial-quantum
       korenet.cloud/tier: orchestration
+      environment: staging
+      cluster: akskoreneetstage
     name: cqo-unified-status
     namespace: default
-    resourceVersion: '919495433'
-    uid: f26936e1-f1e4-4ffc-91d3-fc8817474dc7
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1506,18 +1407,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/1 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:36:00Z'
-    lastSuccessfulTime: '2026-07-05T03:36:05Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 5
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1525,10 +1421,10 @@ items:
       app.kubernetes.io/name: credit-reconciler
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: credit-reconciler-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: korenet-credit-reconciler
     namespace: default
-    resourceVersion: '919478136'
-    uid: c828a1cf-6409-4a4b-bf78-c10d4c24dfd2
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1814,18 +1710,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/10 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:04Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 6
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1833,10 +1724,10 @@ items:
       app.kubernetes.io/name: credit-settlement
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: credit-settlement-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: korenet-credit-settlement
     namespace: default
-    resourceVersion: '919478613'
-    uid: c41d6d07-dde2-4adb-8a94-d7fdb96827eb
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -1879,18 +1770,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:09Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 2
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -1898,10 +1784,10 @@ items:
       app.kubernetes.io/name: ledger-monitor
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: ledger-monitor-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: korenet-ledger-monitor
     namespace: default
-    resourceVersion: '919492065'
-    uid: fc0fbde9-d23a-4a10-b0d0-f14f07301c94
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2210,24 +2096,10 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    active:
-    - apiVersion: batch/v1
-      kind: Job
-      name: korenet-ledger-monitor-29720375
-      namespace: default
-      resourceVersion: '919492054'
-      uid: 5137a105-d13e-47f9-bd1b-cf40778365b9
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:31:30Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
-    annotations:
-      kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"lick","app.kubernetes.io/version":"7.7.7","component":"auto-recovery","helm.sh/chart":"lick-7.7.7"},"name":"korenet-lick-autofix","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":5,"jobTemplate":{"spec":{"backoffLimit":3,"template":{"metadata":{"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"lick","app.kubernetes.io/version":"7.7.7","component":"auto-recovery","helm.sh/chart":"lick-7.7.7","job":"autofix"}},"spec":{"containers":[{"command":["/bin/bash","/scripts/run_all.sh"],"env":[{"name":"KORENET_SQL_CONNECTION_STRING","valueFrom":{"secretKeyRef":{"key":"database-connection-string","name":"korenet-secrets"}}},{"name":"Redis__ConnectionString","valueFrom":{"secretKeyRef":{"key":"redis-connection-string","name":"korenet-secrets"}}},{"name":"CI_WEBHOOK_URL","value":""},{"name":"CI_AUTH_TOKEN","valueFrom":{"secretKeyRef":{"key":"token","name":"ci-webhook-credentials","optional":true}}},{"name":"AUDIT_DB_CONN","valueFrom":{"secretKeyRef":{"key":"connection-string","name":"audit-db-credentials","optional":true}}},{"name":"UNIVERSAL_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"KORE_LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"KORE_LICK_HMAC_KEY","name":"korenet-secrets","optional":true}}},{"name":"LICK_HMAC_KEY","valueFrom":{"secretKeyRef":{"key":"UNIVERSAL_LICK_HMAC_KEY","name":"korenet-secrets"}}},{"name":"LICK_TIMESTAMP_SKEW_SECS","value":"120"},{"name":"LICK_API_URL","value":"http://lick.korenet.svc.cluster.local:8080"},{"name":"KORENET_API_URL","value":"https://api.korenet.cloud"},{"name":"AZURE_KEY_VAULT_URI","value":"https://koreconfigsa.vault.azure.net"},{"name":"LICK_HMAC_SECRET_NAME","value":"KORE-LICK-HMAC-KEY"}],"image":"korenetsacr.azurecr.io/lick-autofix:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e","imagePullPolicy":"Always","name":"autofix","resources":{"limits":{"cpu":"500m","memory":"4Gi"},"requests":{"cpu":"100m","memory":"128Mi"}},"volumeMounts":[{"mountPath":"/scripts","name":"scripts","readOnly":true}]}],"restartPolicy":"OnFailure","serviceAccountName":"korenet-lick-autofix","volumes":[{"configMap":{"defaultMode":493,"name":"korenet-lick-autofix"},"name":"scripts"}]}}}},"schedule":"*/15 * * * *","successfulJobsHistoryLimit":3}}'
-    creationTimestamp: '2026-05-21T01:37:37Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
@@ -2235,10 +2107,10 @@ items:
       app.kubernetes.io/version: 7.7.7
       component: auto-recovery
       helm.sh/chart: lick-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: korenet-lick-autofix
     namespace: default
-    resourceVersion: '919478626'
-    uid: 76f11697-ff2a-4b6c-8a76-1f38feced941
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2267,7 +2139,7 @@ items:
               - name: KORENET_SQL_CONNECTION_STRING
                 valueFrom:
                   secretKeyRef:
-                    key: database-connection-string
+                    key: korenet-sql-connection-string
                     name: korenet-secrets
               - name: Redis__ConnectionString
                 valueFrom:
@@ -2343,28 +2215,23 @@ items:
               name: scripts
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:10Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 2
     labels:
       app.kubernetes.io/instance: korenet
       app.kubernetes.io/managed-by: Helm
       app.kubernetes.io/name: stripe-webhook-injector
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: stripe-webhook-injector-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: korenet-stripe-webhook-injector
     namespace: default
-    resourceVersion: '919123996'
-    uid: 13023cbd-de40-480a-8f02-34197474f1cd
   spec:
     concurrencyPolicy: Allow
     failedJobsHistoryLimit: 1
@@ -2645,23 +2512,17 @@ items:
               name: reports
     schedule: 0 */6 * * *
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T00:00:00Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
-    annotations:
-      kubectl.kubernetes.io/last-applied-configuration: '{"apiVersion":"batch/v1","kind":"CronJob","metadata":{"annotations":{},"labels":{"app":"lick-key-sync","component":"security"},"name":"lick-key-sync","namespace":"default"},"spec":{"concurrencyPolicy":"Forbid","failedJobsHistoryLimit":5,"jobTemplate":{"spec":{"activeDeadlineSeconds":240,"template":{"metadata":{"labels":{"app":"lick-key-sync"}},"spec":{"containers":[{"args":["set -euo pipefail\n\necho \"[lick-key-sync] $(date -u) ΓÇö start\"\n\n# ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKUBECTL_VERSION=$(curl -fsSL https://dl.k8s.io/release/stable.txt)\ncurl -fsSLo /usr/local/bin/kubectl \\\n  \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl\"\nchmod +x /usr/local/bin/kubectl\necho \"[lick-key-sync] kubectl ${KUBECTL_VERSION} ready\"\n\n# ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\naz login \\\n  --service-principal \\\n  --tenant  \"${AZURE_TENANT_ID}\" \\\n  --username \"${AZURE_CLIENT_ID}\" \\\n  --password \"${AZURE_CLIENT_SECRET}\" \\\n  --output none\necho \"[lick-key-sync] Azure login OK\"\n\n# ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKV_VALUE=$(az keyvault secret show \\\n  --vault-name koreconfigsa \\\n  --name KORE-LICK-HMAC-KEY \\\n  --query value \\\n  --output tsv)\n\nif [ -z \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting\"\n  exit 1\nfi\necho \"[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})\"\n\n# ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nCURRENT_B64=$(kubectl get secret korenet-secrets \\\n  -n default \\\n  -o jsonpath=''{.data.UNIVERSAL_LICK_HMAC_KEY}'')\nCURRENT_VALUE=$(echo \"${CURRENT_B64}\" | base64 -d 2>/dev/null || true)\n\n# ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nif [ \"${CURRENT_VALUE}\" = \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] Key unchanged ΓÇö no action needed\"\n  exit 0\nfi\n\necho \"[lick-key-sync] Key has changed ΓÇö patching korenet-secrets\"\nNEW_B64=$(printf ''%s'' \"${KV_VALUE}\" | base64 -w 0)\nkubectl patch secret korenet-secrets \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"data\\\":{\\\"UNIVERSAL_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\",\\\"KORE_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\"}}\"\necho \"[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)\"\n\n# ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\necho \"[lick-key-sync] Triggering korenet-api rollout restart\"\nkubectl patch deployment korenet-api \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"spec\\\":{\\\"template\\\":{\\\"metadata\\\":{\\\"annotations\\\":{\\\"lick-key-sync/restartedAt\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\"}}}}}\"\necho \"[lick-key-sync] Rollout triggered ΓÇö done\"\n"],"command":["/bin/bash","-c"],"env":[{"name":"AZURE_TENANT_ID","valueFrom":{"secretKeyRef":{"key":"tenantId","name":"azure-credentials"}}},{"name":"AZURE_CLIENT_ID","valueFrom":{"secretKeyRef":{"key":"clientId","name":"azure-credentials"}}},{"name":"AZURE_CLIENT_SECRET","valueFrom":{"secretKeyRef":{"key":"clientSecret","name":"azure-credentials"}}}],"image":"mcr.microsoft.com/azure-cli:2.61.0","name":"lick-key-sync","resources":{"limits":{"cpu":"200m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}}],"restartPolicy":"OnFailure","serviceAccountName":"lick-key-sync-sa"}}}},"schedule":"*/5 * * * *","successfulJobsHistoryLimit":3}}'
-    creationTimestamp: '2026-04-29T09:37:22Z'
-    generation: 6
     labels:
       app: lick-key-sync
       component: security
+      environment: staging
+      cluster: akskoreneetstage
     name: lick-key-sync
     namespace: default
-    resourceVersion: '919494446'
-    uid: 0c139da1-705a-41c2-9038-b1536b14f7d0
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2678,7 +2539,9 @@ items:
           spec:
             containers:
             - args:
-              - "set -euo pipefail\n\necho \"[lick-key-sync] $(date -u) ΓÇö start\"\n\n# ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKUBECTL_VERSION=$(wget -qO- https://dl.k8s.io/release/stable.txt)\nwget -qO /usr/local/bin/kubectl \\\n  \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl\"\nchmod +x /usr/local/bin/kubectl\necho \"[lick-key-sync] kubectl ${KUBECTL_VERSION} ready\"\n\n# ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\naz login \\\n  --service-principal \\\n  --tenant  \"${AZURE_TENANT_ID}\" \\\n  --username \"${AZURE_CLIENT_ID}\" \\\n  --password \"${AZURE_CLIENT_SECRET}\" \\\n  --output none\necho \"[lick-key-sync] Azure login OK\"\n\n# ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKV_VALUE=$(az keyvault secret show \\\n  --vault-name koreconfigsa \\\n  --name KORE-LICK-HMAC-KEY \\\n  --query value \\\n  --output tsv)\n\nif [ -z \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting\"\n  exit 1\nfi\necho \"[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})\"\n\n# ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nCURRENT_B64=$(kubectl get secret korenet-secrets \\\n  -n default \\\n  -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')\nCURRENT_VALUE=$(echo \"${CURRENT_B64}\" | base64 -d 2>/dev/null || true)\n\n# ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nif [ \"${CURRENT_VALUE}\" = \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] Key unchanged ΓÇö no action needed\"\n  exit 0\nfi\n\necho \"[lick-key-sync] Key has changed ΓÇö patching korenet-secrets\"\nNEW_B64=$(printf '%s' \"${KV_VALUE}\" | base64 -w 0)\nkubectl patch secret korenet-secrets \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"data\\\":{\\\"UNIVERSAL_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\",\\\"KORE_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\"}}\"\necho \"[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)\"\n\n# ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\necho \"[lick-key-sync] Triggering korenet-api rollout restart\"\nkubectl patch deployment korenet-api \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"spec\\\":{\\\"template\\\":{\\\"metadata\\\":{\\\"annotations\\\":{\\\"lick-key-sync/restartedAt\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\"}}}}}\"\necho \"[lick-key-sync] Rollout triggered ΓÇö done\"\n"
+              - "set -euo pipefail\n\necho \"[lick-key-sync] $(date -u) ΓÇö start\"\n\n# ΓöÇΓöÇ 1. Install kubectl ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKUBECTL_VERSION=$(wget -qO- https://dl.k8s.io/release/stable.txt)\nwget -qO /usr/local/bin/kubectl \\\n  \"https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl\"\nchmod +x /usr/local/bin/kubectl\necho \"[lick-key-sync] kubectl ${KUBECTL_VERSION} ready\"\n\n# ΓöÇΓöÇ 2. Azure login ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\naz login \\\n  --service-principal \\\n  --tenant  \"${AZURE_TENANT_ID}\" \\\n  --username \"${AZURE_CLIENT_ID}\" \\\n  --password \"${AZURE_CLIENT_SECRET}\" \\\n  --output none\necho \"[lick-key-sync] Azure login OK\"\n\n# ΓöÇΓöÇ 3. Fetch LICK key from Key Vault ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nKV_VALUE=$(az\
+                \ keyvault secret show \\\n  --vault-name koreconfigsa \\\n  --name KORE-LICK-HMAC-KEY \\\n  --query value \\\n  --output tsv)\n\nif [ -z \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] ERROR: Key Vault returned empty value ΓÇö aborting\"\n  exit 1\nfi\necho \"[lick-key-sync] Key Vault value retrieved (length=${#KV_VALUE})\"\n\n# ΓöÇΓöÇ 4. Read current K8s secret value ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nCURRENT_B64=$(kubectl get secret korenet-secrets \\\n  -n default \\\n  -o jsonpath='{.data.UNIVERSAL_LICK_HMAC_KEY}')\nCURRENT_VALUE=$(echo \"${CURRENT_B64}\" | base64 -d 2>/dev/null || true)\n\n# ΓöÇΓöÇ 5. Compare and patch if changed ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\nif [ \"${CURRENT_VALUE}\" = \"${KV_VALUE}\" ]; then\n  echo \"[lick-key-sync] Key unchanged ΓÇö no action needed\"\n  exit 0\nfi\n\necho \"[lick-key-sync] Key has changed ΓÇö patching korenet-secrets\"\nNEW_B64=$(printf '%s' \"${KV_VALUE}\"\
+                \ | base64 -w 0)\nkubectl patch secret korenet-secrets \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"data\\\":{\\\"UNIVERSAL_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\",\\\"KORE_LICK_HMAC_KEY\\\":\\\"${NEW_B64}\\\"}}\"\necho \"[lick-key-sync] korenet-secrets patched (UNIVERSAL_LICK_HMAC_KEY + KORE_LICK_HMAC_KEY)\"\n\n# ΓöÇΓöÇ 6. Roll korenet-api to pick up new key ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ\necho \"[lick-key-sync] Triggering korenet-api rollout restart\"\nkubectl patch deployment korenet-api \\\n  -n default \\\n  --type merge \\\n  --patch \"{\\\"spec\\\":{\\\"template\\\":{\\\"metadata\\\":{\\\"annotations\\\":{\\\"lick-key-sync/restartedAt\\\":\\\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\\\"}}}}}\"\necho \"[lick-key-sync] Rollout triggered ΓÇö done\"\n"
               command:
               - /bin/bash
               - -c
@@ -2719,18 +2582,13 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/5 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:35:00Z'
-    lastSuccessfulTime: '2026-07-05T03:35:47Z'
+    suspend: true
 - apiVersion: batch/v1
   kind: CronJob
   metadata:
     annotations:
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
-    creationTimestamp: '2026-04-22T02:43:33Z'
-    generation: 3
     labels:
       app.kubernetes.io/component: cronjob
       app.kubernetes.io/instance: korenet
@@ -2738,10 +2596,10 @@ items:
       app.kubernetes.io/name: payment-reconciliation
       app.kubernetes.io/version: 7.7.7
       helm.sh/chart: payment-reconciliation-7.7.7
+      environment: staging
+      cluster: akskoreneetstage
     name: pay-recon-reconciliation
     namespace: default
-    resourceVersion: '919478160'
-    uid: 91dcd30b-220c-424e-934f-6f7bcace4334
   spec:
     concurrencyPolicy: Forbid
     failedJobsHistoryLimit: 1
@@ -2768,7 +2626,7 @@ items:
                   secretKeyRef:
                     key: UNIVERSAL_LICK_HMAC_KEY
                     name: korenet-secrets
-              - name: KORENET_SQL_CONNECTION_STRING
+              - name: DATABASE_URL
                 valueFrom:
                   secretKeyRef:
                     key: database-connection-string
@@ -2992,10 +2850,7 @@ items:
             terminationGracePeriodSeconds: 30
     schedule: '*/15 * * * *'
     successfulJobsHistoryLimit: 1
-    suspend: false
-  status:
-    lastScheduleTime: '2026-07-05T03:30:00Z'
-    lastSuccessfulTime: '2026-07-05T03:30:04Z'
+    suspend: true
 kind: List
 metadata:
   resourceVersion: ''

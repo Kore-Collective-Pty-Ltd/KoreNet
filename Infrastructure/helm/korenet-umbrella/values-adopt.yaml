@@ -1524,7 +1524,7 @@ banking-module:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: ConnectionStrings__FabricDb
         name: korenet-secrets
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
@@ -13066,7 +13066,7 @@ itt-dashboard:
   fullnameOverride: itt-dashboard
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   service:
     port: 80
@@ -14790,12 +14790,12 @@ korecrm:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__FabricSqlDb
+        key: aad-sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: aad-sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14837,9 +14837,8 @@ korecrm:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__SentinelDb
+        key: aad-sql-connection-string
         name: korenet-secrets
-        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -14930,12 +14929,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: fabric-pg-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: aad-sql-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -14969,9 +14968,8 @@ korecrm:
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
+        key: aad-sql-connection-string
+        name: korenet-secrets
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -14992,14 +14990,19 @@ korecrm:
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
+        key: sql-connection-string
+        name: korenet-secrets
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
+  - name: Sentinel__ConfigBasePath
+    value: /korenet-cfg
+  - name: SweepWorkers__Enabled
+    value: 'false'
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    tag: pattern-hotfix-7.9.35
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -23366,7 +23369,7 @@ vale:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
