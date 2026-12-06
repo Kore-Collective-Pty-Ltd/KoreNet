@@ -46,7 +46,7 @@ must be completed by an authorised signatory before dispatch.
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory (if required): Millicent Abigail Boseman, Director
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ---
 
@@ -82,7 +82,7 @@ must be completed by an authorised signatory before dispatch.
 |---|---|
 | Prepared | 2026-11-20 |
 | Prepared by | KoreNet engineering (config-level) |
-| Submitted to | `[PENDING — provider name and channel]` |
+| Submitted to | `[PENDING — Standard Bank onboarding, via H2H relationship channel (Phemelo) — owner action]` |
 | Submitted at | `[PENDING]` |
 | Provider reference | `[PENDING]` |
 | Executed contract reference | `[PENDING — closes AUTHORIZED_PROVIDER_OR_BANK_PATH]` |

@@ -25,7 +25,8 @@ dispatch.
 >
 > - **(a) a direct SAMOS participant**, or
 > - **(b) a sponsored participant** under an agreement with a licensed settlement
->   bank `[REQUIRED — OWNER: sponsoring bank name]`.
+>   bank — **Standard Bank of South Africa Ltd** (sponsored path selected per
+>   owner decision 2026-12-05).
 >
 > We are applying for:
 >
@@ -44,7 +45,7 @@ dispatch.
 > key and our `correlationId`; we operate a strict no-blind-retry policy and
 > reconcile unknown settlement outcomes before any resubmission.
 >
-> **Settlement account (if direct participation):** `[REQUIRED — OWNER]`
+> **Settlement account (if direct participation):** not applicable — sponsored path; settlement through the sponsor bank's SAMOS participation
 > **Sponsoring bank (if sponsored path):** Standard Bank — or direct participation where eligible
 > **Estimated daily volumes / values:** R2.5bn (indicative, per owner declaration 2026-12-02)
 > **Requested admission window:** ASAP
@@ -53,7 +54,7 @@ dispatch.
 >
 > Signed,
 > Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory (if required): Millicent Abigail Boseman, Director
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ---
 
@@ -96,7 +97,7 @@ dispatch.
 |---|---|
 | Prepared | 2026-11-20 |
 | Prepared by | KoreNet engineering (config-level) |
-| Submitted to | `[PENDING — SARB NPSD or sponsoring bank]` |
+| Submitted to | `[PENDING — Standard Bank onboarding (sponsored path), via H2H relationship channel (Phemelo) — owner action]` |
 | Submitted at | `[PENDING]` |
 | Authority reference | `[PENDING]` |
 | Participation/sponsor agreement reference | `[PENDING — closes AUTHORIZED_PARTICIPANT_OR_SPONSORED_PATH]` |

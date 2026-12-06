@@ -58,7 +58,7 @@
     "DUPLICATE_PROTECTION": {
       "status": "PENDING_EVIDENCE",
       "evidence": [],
-      "detail": "NOT SATISFIED in live-fire: two R50 deliveries for a single R50 obligation (substitution intent). Exception EXC-DUPLICATE-DELIVERY-R50 open; tolerance is 0. Blocks certification."
+      "detail": "NOT EVIDENCED. Live-fire exception EXC-DUPLICATE-DELIVERY-R50 was CLOSED on owner reclassification (2026-12-04/05: two intended legs, not a duplicate; see payment-chain-evidence.json). Closure does not demonstrate a duplicate-protection control: idempotency/duplicate-rejection test evidence is still required; tolerance is 0. Blocks certification."
     }
   },
   "iso20022Certification": {
@@ -121,7 +121,7 @@
       "evidence": [
         "config/certification/evidence/payshap-r50-livefire-20261005/payment-chain-evidence.json"
       ],
-      "detail": "Payment record, ledger events, nostro-pair ledger entries and beneficiary statement cross-matched for both R50 legs. NOTE: duplicate-delivery exception EXC-DUPLICATE-DELIVERY-R50 open - unexplained variance not yet zero."
+      "detail": "Payment record, ledger events, nostro-pair ledger entries and beneficiary statement cross-matched for both R50 legs. NOTE: EXC-DUPLICATE-DELIVERY-R50 closed (owner reclassification 2026-12-04/05); EXC-ESCROW-UNWIND-CHECK remains open - unexplained variance not yet confirmed zero."
     },
     "FAILURE": {
       "status": "NOT_RUN",

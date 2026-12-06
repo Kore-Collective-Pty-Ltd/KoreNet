@@ -68,7 +68,7 @@ completed by an authorised signatory before dispatch.
 > Technical contact: `[REQUIRED — OWNER]`
 >
 > Signed, Bryan Wayne Maiden (ID 7506255091083), CEO — `[date]`
-> Counter-signatory (if required): Millicent Abigail Boseman, Director
+> Counter-signatory: not applicable — sole-director company (CIPC COR14.3)
 
 ## Annexure A — Entity details (shared across PCHs)
 
