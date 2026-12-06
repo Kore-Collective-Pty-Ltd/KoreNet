@@ -32,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import uuid
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -731,20 +732,52 @@ def test_vault_create_requires_sql_connection(monkeypatch, no_sql_env, tmp_path,
 
 def test_block07_anchor_binds_only_existing_columns(monkeypatch, sql_configured, tmp_path):
     conn = _install(monkeypatch, block07, [
-        ("INFORMATION_SCHEMA.COLUMNS", [R("anchor_id"), R("anchor_hash"), R("created_at"), R("id")], -1),
+        ("INFORMATION_SCHEMA.COLUMNS", [
+            R("anchor_id", "NO", 0), R("anchor_hash", "NO", 0),
+            R("created_at", "NO", 0), R("id", "NO", 0),
+            R("signature", "NO", 0), R("signature_algorithm", "NO", 0),
+        ], -1),
         ("INSERT INTO ledger.genesis_anchors", [], 1),
     ])
-    envelope = {"canonical_sha256": "ab" * 32, "evidence": {}}
+    envelope = {"canonical_sha256": "ab" * 32, "evidence": {}, "lick_signature_hex": "ef" * 32}
     result = SimpleNamespace(commitment="0x" + "cd" * 32)
     anchor = block07._write_anchor({}, envelope, result, tmp_path / "pack.json")
     conn.assert_consumed()
     _assert_tsql(conn)
     sql, params = conn.writes()[0]
-    assert conn.cursor_obj.executed[0][0].startswith("SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS")
-    assert "([anchor_id], [anchor_hash], [created_at])" in sql
-    assert params[1] == "0x" + "cd" * 32
-    assert isinstance(params[2], datetime) and params[2].tzinfo is None
+    assert conn.cursor_obj.executed[0][0].startswith("SELECT COLUMN_NAME, IS_NULLABLE, ")
+    assert "FROM INFORMATION_SCHEMA.COLUMNS" in conn.cursor_obj.executed[0][0]
+    assert (
+        "([id], [anchor_id], [anchor_hash], [signature], [signature_algorithm], [created_at])"
+        in sql
+    )
+    assert str(uuid.UUID(params[0])) == params[0] and params[0] != params[1]
+    assert params[2] == "0x" + "cd" * 32
+    assert params[3] == "ef" * 32 and params[4] == "LICK-HMAC-SHA256"
+    assert isinstance(params[5], datetime) and params[5].tzinfo is None
     assert conn.commits == 1 and anchor["status"] == "ANCHORED"
+
+
+def test_block07_anchor_refuses_unevidenced_required_columns(
+    monkeypatch, sql_configured, tmp_path, capsys
+):
+    # genesis_block / payload_type are NOT NULL without a default and the
+    # runbook has no evidenced source for them: refuse before any INSERT.
+    conn = _install(monkeypatch, block07, [
+        ("INFORMATION_SCHEMA.COLUMNS", [
+            R("id", "NO", 0), R("anchor_id", "NO", 0), R("anchor_hash", "NO", 0),
+            R("genesis_block", "NO", 0), R("payload_type", "NO", 0),
+            R("payload_json", "YES", 0), R("row_version", "NO", 1),
+        ], -1),
+    ])
+    envelope = {"canonical_sha256": "ab" * 32, "evidence": {}}
+    result = SimpleNamespace(commitment="0x" + "cd" * 32)
+    with pytest.raises(SystemExit):
+        block07._write_anchor({}, envelope, result, tmp_path / "pack.json")
+    conn.assert_consumed()
+    assert conn.writes() == [] and conn.commits == 0
+    err = capsys.readouterr().err
+    assert "no evidenced source for: genesis_block, payload_type" in err
 
 
 def test_block07_anchor_requires_sql_connection(monkeypatch, no_sql_env, tmp_path, capsys):

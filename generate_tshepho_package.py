@@ -58,7 +58,7 @@ card_details = {
     "portalAccess": {
         "portalUrl": "https://cards.korenet.cloud",
         "username": holder_email,
-        "initialPassword": "KoreOne2024!",
+        "initialPassword": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
         "passwordChangeRequired": True,
         "apiBaseUrl": "https://korecard.korenet.cloud/v1",
         "rateLimit": "1000 requests/hour",
@@ -88,7 +88,7 @@ readme_content = f"""# KoreOne Global Black Card - {holder_name}
 ## Portal Access
 - **Portal URL:** https://cards.korenet.cloud
 - **Username:** {holder_email}
-- **Initial Password:** KoreOne2024!
+- **Initial Password:** (issued separately via Key Vault)
 - **Password Change Required:** Yes (on first login)
 
 ## API Access

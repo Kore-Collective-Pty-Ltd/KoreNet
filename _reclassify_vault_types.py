@@ -2,6 +2,8 @@
 Reclassify vault instruments where VaultType=0 (FIAT) was stored
 but currency indicates CRYPTO. Updates crm_instruments in place.
 """
+# RETIRED (fail-closed): ungated vault write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated vault write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, os
 import asyncpg
 

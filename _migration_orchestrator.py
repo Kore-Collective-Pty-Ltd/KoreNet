@@ -12,6 +12,8 @@ Steps:
   7.  bond_records.beneficiary text update
   8.  Trigger CRM import via HTTP
 """
+# RETIRED (fail-closed): ungated instrument/bond write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated instrument/bond write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, asyncpg, os, hashlib, datetime, urllib.request, json, sys, uuid
 
 # ── DSNs ──────────────────────────────────────────────────────────────────────

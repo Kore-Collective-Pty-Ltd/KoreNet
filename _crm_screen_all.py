@@ -1,3 +1,5 @@
+# RETIRED (fail-closed): ungated payroll-beneficiary write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated payroll-beneficiary write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, os, json, datetime
 import asyncpg
 

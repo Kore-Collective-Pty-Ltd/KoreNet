@@ -55,7 +55,7 @@ function New-KoreNetCertificate {
         
         # Export certificate with private key (PFX)
         $pfxPath = Join-Path $OutputPath "$CertName.pfx"
-        $pfxPassword = ConvertTo-SecureString -String "KoreNet-SuperAdmin-2025!" -Force -AsPlainText
+        $pfxPassword = ConvertTo-SecureString -String $env:KORENET_SUPERADMIN_PFX_PASSWORD -Force -AsPlainText
         Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pfxPassword
         
         # Export public certificate (CER)
@@ -69,14 +69,14 @@ function New-KoreNetCertificate {
         Write-Host "✅ Certificate created successfully: $CertName" -ForegroundColor Green
         Write-Host "   📁 PFX: $pfxPath" -ForegroundColor Cyan
         Write-Host "   📁 CER: $cerPath" -ForegroundColor Cyan
-        Write-Host "   🔑 Password: KoreNet-SuperAdmin-2025!" -ForegroundColor Yellow
+        Write-Host "   🔑 Password: (from KORENET_SUPERADMIN_PFX_PASSWORD)" -ForegroundColor Yellow
         
         return @{
             Certificate = $cert
             PfxPath = $pfxPath
             CerPath = $cerPath
             KeyPath = $keyPath
-            Password = "KoreNet-SuperAdmin-2025!"
+            Password = $env:KORENET_SUPERADMIN_PFX_PASSWORD
         }
         
     } catch {
@@ -232,12 +232,12 @@ if ($UploadToKeyVault) {
         
         # Upload certificates
         if ($clientCert) {
-            az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-client-auth" --file $clientCert.PfxPath --password "KoreNet-SuperAdmin-2025!"
+            az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-client-auth" --file $clientCert.PfxPath --password $env:KORENET_SUPERADMIN_PFX_PASSWORD
             Write-Host "✅ Uploaded client auth certificate" -ForegroundColor Green
         }
         
         if ($bankingCert) {
-            az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-banking-api" --file $bankingCert.PfxPath --password "KoreNet-SuperAdmin-2025!"
+            az keyvault certificate import --vault-name $KeyVaultName --name "superadmin-banking-api" --file $bankingCert.PfxPath --password $env:KORENET_SUPERADMIN_PFX_PASSWORD
             Write-Host "✅ Uploaded banking API certificate" -ForegroundColor Green
         }
         
@@ -250,7 +250,7 @@ if ($UploadToKeyVault) {
 Write-Host "`n🎉 SuperAdmin Authentication Setup Complete!" -ForegroundColor Green
 Write-Host "📧 SuperAdmin Email: $SuperAdminEmail" -ForegroundColor Cyan
 Write-Host "📁 All files saved to: $OutputPath" -ForegroundColor Cyan
-Write-Host "🔐 Certificate Password: KoreNet-SuperAdmin-2025!" -ForegroundColor Yellow
+Write-Host "🔐 Certificate Password: (from KORENET_SUPERADMIN_PFX_PASSWORD)" -ForegroundColor Yellow
 Write-Host "`n📋 Next Steps:" -ForegroundColor Magenta
 Write-Host "1. Import certificates to your local machine certificate store" -ForegroundColor White
 Write-Host "2. Configure your applications to use the generated certificates" -ForegroundColor White
