@@ -1,3 +1,5 @@
+# RETIRED (fail-closed): ungated beneficiary-pairing write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated beneficiary-pairing write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 import asyncio, asyncpg, os
 from datetime import datetime, timezone
 

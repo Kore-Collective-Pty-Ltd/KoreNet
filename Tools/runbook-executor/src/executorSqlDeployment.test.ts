@@ -6,11 +6,17 @@ const directory = resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor')
 const providers = parseAllDocuments(readFileSync(resolve(directory, 'secretproviderclass.yaml'), 'utf8'));
 
 test.each(['deployment.yaml', 'deployment.deferred.yaml'])('%s requires durable Azure SQL with an independent CSI mount', file => {
-  const deployment = parse(readFileSync(resolve(directory, file), 'utf8'));
+  // Both manifests are multi-document (Deployment + trailing objects); select the Deployment.
+  const deployment = parseAllDocuments(readFileSync(resolve(directory, file), 'utf8'))
+    .map(document => document.toJS())
+    .find(document => document?.kind === 'Deployment' && document?.metadata?.name === 'mcp-runbook-executor');
   const spec = deployment.spec.template.spec;
   const container = spec.containers.find((item: { name: string }) => item.name === 'mcp-runbook-executor');
   const connection = container.env.find((item: { name: string }) => item.name === 'EXECUTOR_SQL_CONNECTION_STRING');
   expect(connection.valueFrom.secretKeyRef).toEqual({ name: 'runbook-executor-sql', key: 'EXECUTOR_SQL_CONNECTION_STRING' });
+  // Ported Python runbook handlers (Scripts/_sql_env.py) read KORENET_SQL_CONNECTION_STRING from inherited env.
+  const scriptConnection = container.env.find((item: { name: string }) => item.name === 'KORENET_SQL_CONNECTION_STRING');
+  expect(scriptConnection.valueFrom.secretKeyRef).toEqual({ name: 'runbook-executor-sql', key: 'EXECUTOR_SQL_CONNECTION_STRING' });
   expect(container.env.find((item: { name: string }) => item.name === 'EXECUTOR_SQL_DATABASE').value).toBe('KoreNetProd');
   expect(container.env.filter((item: { name: string }) =>
     ['KORENET_PG_CONNECTION_STRING', 'EXECUTOR_PG_CONNECTION_STRING'].includes(item.name)))

@@ -122,8 +122,8 @@ def generate_welcome_pack(account, vault_info, region_info):
         "online_banking": {
             "url": region_info["online_banking_url"],
             "username": f"{entity.lower().replace(' ', '.')}@korenet.cloud",
-            "initial_password": "MUST_BE_SET_VIA_SECURE_PROVISIONING",
-            "pin": "MUST_BE_SET_VIA_SECURE_PROVISIONING",
+            "initial_password": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
+            "pin": os.environ["KORENET_PORTAL_INITIAL_PASSWORD"],
         },
         "support": {
             "email": region_info["support_email"],

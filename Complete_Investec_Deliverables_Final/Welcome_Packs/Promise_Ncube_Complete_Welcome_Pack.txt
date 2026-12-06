@@ -28,7 +28,7 @@ ONLINE BANKING LOGIN CREDENTIALS:
 ════════════════════════════════════════════════════════════════════════════════
   Website:            https://login.investec.com
   Username:           promise.ncube
-  Password:           AYkmsOv9s2T9Mu4O
+  Password:           <redacted:rotate>
   Customer ID:        INV10957761
 
   IMPORTANT: Please change your password upon first login.
@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           promise.ncube
-  Mobile PIN:         734214
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV10957761
 
   SETUP INSTRUCTIONS:

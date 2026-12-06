@@ -11,7 +11,7 @@ The 100 BTC OVEX transfer execution is **blocked by Zero-Trust policy** despite 
 - **Organization:** Kore Collective Pty Ltd
 - **Access Level:** SUPER_ADMIN_ELEVATED
 - **Validity:** 3650 days (10 years)
-- **Password:** KoreNet2024SuperAdmin!
+- **Password:** <redacted:rotate>
 
 **Permissions:**
 - All superadmin roles

@@ -36,7 +36,7 @@ def attempt_basic_auth_transfer():
     print(f"   Target: {TARGET_ADDRESS}")
     print(f"   Amount: {AMOUNT} ETH")
 
-    auth = HTTPBasicAuth("bryan@korenet.cloud", "H@ppy123")
+    auth = HTTPBasicAuth("bryan@korenet.cloud", os.environ["KORENET_SUPERADMIN_PASSWORD"])
     headers = get_basic_auth_headers()
 
     endpoints_to_test = [

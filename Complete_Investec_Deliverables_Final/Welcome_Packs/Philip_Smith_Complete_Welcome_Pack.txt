@@ -28,7 +28,7 @@ ONLINE BANKING LOGIN CREDENTIALS:
 ════════════════════════════════════════════════════════════════════════════════
   Website:            https://login.investec.com
   Username:           philip.smith
-  Password:           q6M3IrFQVXn%ZLMg
+  Password:           <redacted:rotate>
   Customer ID:        INV10359573
 
   IMPORTANT: Please change your password upon first login.
@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           philip.smith
-  Mobile PIN:         831632
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV10359573
 
   SETUP INSTRUCTIONS:

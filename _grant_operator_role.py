@@ -13,23 +13,24 @@ NOTE: Admin wallet holds DEFAULT_ADMIN_ROLE but starts with 0 ETH.
       Step 2: Admin calls grantRole(OPERATOR_ROLE, service_wallet).
 """
 
+import os
 from web3 import Web3
 from eth_account import Account
 
 # ── Config ──────────────────────────────────────────────────────────────────
 
 RPC_URL             = "http://127.0.0.1:18545"
-ADMIN_PRIVATE_KEY   = "0x69c7c7de58844b757a1176a78211f2e7db0e9f292fe5a08449884cda19c6eaf9"
+ADMIN_PRIVATE_KEY   = os.environ["KORECHAIN_ADMIN_PRIVATE_KEY"]
 ADMIN_ADDRESS       = "0x794968DF4c9a9C13088D24A39F3b7050E62000f7"
 MONETARY_V2_ADDRESS = "0x95401dc811bb5740090279Ba06cfA8fcF6113778"
 GAS_PRICE_WEI       = 7          # KoreChain min-gas-price = 7 wei
 CHAIN_ID            = 7777
 
 # Deployer wallet — has 100M ETH on KoreChain (deployer.key from korechain-besu-keys secret)
-DEPLOYER_PRIVATE_KEY = "0x88838e233612f0f84aa35d210f25c4691ce09d92d622931e0a13d1d6461edd05"
+DEPLOYER_PRIVATE_KEY = os.environ["KORECHAIN_DEPLOYER_PRIVATE_KEY"]
 
 # korechain-api service wallet private key (from ETHEREUM-PRIVATE-KEY in AKV)
-SERVICE_PRIVATE_KEY = "0x8f1f9a3f094eb1960c15cc3c981f3764b17661ec8472972cf0ab389349ff46ef"
+SERVICE_PRIVATE_KEY = os.environ["KORECHAIN_SERVICE_PRIVATE_KEY"]
 
 # ── Derive service wallet address ────────────────────────────────────────────
 
