@@ -1,8 +1,4 @@
 acquisition-bond:
-  ingress:
-    enabled: true
-  grpcIngress:
-    enabled: true
   enabled: true
   fullnameOverride: acquisition-bond
   image:
@@ -1862,8 +1858,6 @@ benjii-commandcenter:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261201-282d5a977e"
 benjii-dashboard:
-  ingress:
-    enabled: true
   enabled: true
   env:
   - name: ALPHAOMEGA_ENABLED
@@ -6472,8 +6466,6 @@ deploy-job:
       cpu: 100m
       memory: 256Mi
 dex-dashboard:
-  ingress:
-    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__SqlServerConnection
@@ -9525,8 +9517,6 @@ fux-token:
       cpu: 100m
       memory: 256Mi
 genesis-reconcile:
-  ingress:
-    enabled: true
   enabled: true
   staticPV:
     enabled: true
@@ -11026,10 +11016,6 @@ grafana-dashboard:
       cpu: 100m
       memory: 256Mi
 grandmaster:
-  ingress:
-    enabled: true
-  grpcIngress:
-    enabled: true
   enabled: true
   fullnameOverride: grandmaster
   image:
@@ -11952,8 +11938,6 @@ ifich:
     digest: sha256:f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0
     repository: korenetsacr.azurecr.io/ifich
 inspectorgadget:
-  ingress:
-    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__SqlServerConnection
@@ -12811,8 +12795,6 @@ itt:
       cpu: 250m
       memory: 256Mi
 itt-dashboard:
-  ingress:
-    enabled: true
   enabled: true
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -14207,8 +14189,6 @@ kip:
       cpu: 250m
       memory: 256Mi
 kma:
-  grpcIngress:
-    enabled: true
   enabled: true
   fullnameOverride: kma
   image:
@@ -14353,8 +14333,6 @@ kore-diplomat:
     successThreshold: 1
     timeoutSeconds: 1
 kore-jpm-simulator-multiverse:
-  ingress:
-    enabled: true
   # Adopt live objects verbatim - chart enabled only to claim the
   # deploy/svc/hpa flagged requiresPruning. Spec pins match live: 4
   # secretKeyRef env vars (rest of live env comes from template literals +
@@ -14812,12 +14790,12 @@ korecrm:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__FabricSqlDb
+        key: aad-sql-connection-string
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: sql-connection-string
+        key: aad-sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14859,9 +14837,8 @@ korecrm:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__SentinelDb
+        key: aad-sql-connection-string
         name: korenet-secrets
-        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -14952,12 +14929,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
-        name: korenet-postgres-conn
+        key: fabric-pg-connection-string
+        name: korenet-secrets
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: aad-sql-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -14991,9 +14968,8 @@ korecrm:
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
+        key: aad-sql-connection-string
+        name: korenet-secrets
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -15014,11 +14990,26 @@ korecrm:
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
+        key: sql-connection-string
+        name: korenet-secrets
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        key: postgres-connection-string
+        name: korenet-secrets
+  - name: PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        key: postgres-connection-string
+        name: korenet-secrets
+  - name: Sentinel__ConfigBasePath
+    value: /korenet-cfg
+  - name: SweepWorkers__Enabled
+    value: 'false'
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -23759,101 +23750,3 @@ quest-dashboard:
   serviceAccount:
     create: false
     name: default
-
-
-# Re-adopt orphaned live ingresses: per-chart ingress flags were disabled in
-# values.yaml while the workloads stayed enabled; these overrides restore the
-# routes the live ingresses actually serve.
-auth:
-  ingress:
-    enabled: true
-bank-onboarding:
-  ingress:
-    enabled: true
-compliance-dashboard:
-  ingress:
-    enabled: true
-frontend-server:
-  ingress:
-    enabled: true
-gbcc:
-  ingress:
-    enabled: true
-international-receptors:
-  ingress:
-    enabled: true
-jpm:
-  ingress:
-    enabled: true
-  grpcIngress:
-    enabled: true
-jpm-primeval-source:
-  ingress:
-    enabled: true
-  grpcIngress:
-    enabled: true
-kore-jpm-callback-unifier:
-  ingress:
-    enabled: true
-kore-jpm-gateway-v2:
-  ingress:
-    enabled: true
-kore-jpm-ledger-oracle:
-  ingress:
-    enabled: true
-kore-jpm-liquidity-turbine:
-  ingress:
-    enabled: true
-kore-jpm-regulator-hologram:
-  ingress:
-    enabled: true
-kore-jpm-visibility-godmode:
-  ingress:
-    enabled: true
-korechain-validators:
-  ingress:
-    enabled: true
-koreiso20022-module:
-  ingress:
-    enabled: true
-korenet-data:
-  ingress:
-    enabled: true
-koreorchestrator:
-  ingress:
-    enabled: true
-kors-golive:
-  ingress:
-    enabled: true
-ledger-dashboard:
-  ingress:
-    enabled: true
-licksovereign:
-  ingress:
-    enabled: true
-omegaomega-korenet-portal:
-  ingress:
-    enabled: true
-omniview:
-  ingress:
-    enabled: true
-onboarding-portal:
-  ingress:
-    enabled: true
-orchestration:
-  ingress:
-    enabled: true
-payment-reconciliation:
-  ingress:
-    enabled: true
-sentinelcli:
-  ingress:
-    enabled: true
-paylockx-monitor:
-  enabled: true
-  ingress:
-    enabled: true
-fleet-persona-modules:
-  modules:
-    banking-module:
-      ingressHost: banking-api.korenet.cloud
