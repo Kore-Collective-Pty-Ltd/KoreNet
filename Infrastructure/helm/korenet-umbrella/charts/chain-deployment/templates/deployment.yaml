@@ -4,7 +4,6 @@ metadata:
   name: {{ include "chain-deployment.fullname" . }}
   labels: {{ include "chain-deployment.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "chain-deployment.selectorLabels" . | nindent 6 }}
