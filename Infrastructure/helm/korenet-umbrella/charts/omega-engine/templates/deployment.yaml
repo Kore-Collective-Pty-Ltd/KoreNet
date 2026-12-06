@@ -4,7 +4,6 @@ metadata:
   name: {{ include "omega-engine.fullname" . }}
   labels: {{ include "omega-engine.labels" . | nindent 4 }}
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
