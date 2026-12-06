@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-12-05T09:29:20Z  
+**Generated:** 2026-12-06T05:36:30Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -211,8 +211,10 @@ source with nothing detecting it.
 
 - Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)
 - Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05
-- 2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — verified identical routing config before/after) and surgically removed 8 shadowed rules from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, korenet-akskoreneet-accounts-orchestrator). Final state: 0 contested claims; 2 remaining collisions are SAME_BACKEND duplicates. Backups: docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.
-- 2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI.
+- 2026-12-05 cluster remediation: Scripts/audit_ingress_host_ownership.py (path-level, nginx.conf-verified) found 202 host+path collisions / 183 contested backends across 829 ingresses. Deleted 128 fully-shadowed ingresses (zero nginx.conf locations owned — verified identical routing config before/after) and surgically removed 8 shadowed rules from 2 multi-host ingresses (korenet-akskoreneet-controlcenter, korenet-akskoreneet-accounts-orchestrator). Backups: docs/omega-gap-matrix/evidence/G-P1-006-ingress-deleted-backup-20261205.yaml + G-P1-006-ingress-modified-backup-20261205.yaml; audits: G-P1-006-ingress-ownership-*.json/md.
+- 2026-12-05 GitOps reversion finding: ~20 deleted ingresses were recreated by ArgoCD apps korenet-akskoreneet and kip-platform (OutOfSync/Degraded, auto-heal). Live kubectl deletions are NOT durable — desired state in GitOps sources still carries the duplicate claims. Non-GitOps deletions (104 ingresses incl. korenet-cloud-wildcard) stayed deleted; wildcard *.korenet.cloud false-health surface is gone. Steady-state contested count after recreation: 65 path collisions. See docs/omega-gap-matrix/evidence/G-P1-006-gitops-reversion-20261205.md for the contested cluster breakdown (api.korenet.cloud three-way route-split vs umbrella monolith; umbrella-vs-standalone duplicates on ~13 hosts; intra-umbrella accounts/quest).
+- 2026-12-05 chart audit: Infrastructure/helm/korenet-umbrella is internally clean — 0 duplicate hosts across 388 subchart values.yaml + templates. All remaining contested claims are umbrella-vs-external-source conflicts; durable fix requires canonical-owner decision per cluster then manifest/chart edits on the ArgoCD-tracked branch (main).
+- 2026-12-05 CI gate: audit_ingress_host_ownership.py --fail-on-contested wired into cluster-drift-check.yml (scheduled + dispatch) — uniqueness regressions now fail CI (currently red: 65 contested, matching live state).
 
 **Impact.** Chart-level ingress changes silently do nothing, and health probes against undefined hosts return false greens.
 
