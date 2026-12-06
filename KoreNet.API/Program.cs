@@ -72,7 +72,9 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
+using System.Net.Security;
 using System.Net.Sockets;
+using System.Security.Authentication;
 using CanonicalAtomicSettlementImplementation = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementService;
 using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
 using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
@@ -571,7 +573,13 @@ builder.Services.AddHttpClient("SanctionsWatchlistFeed", client =>
 {
     // Some cluster DNS resolvers hand back IPv6-only answers for
     // sanctionslistservice.ofac.treas.gov; the cluster has no v6 egress, so
-    // pin outbound connects to IPv4.
+    // pin outbound connects to IPv4. TLS 1.3 handshakes are RST-filtered on
+    // the SAN egress path (verified curl --tlsv1.3 -> reset, --tlsv1.2 -> 200),
+    // so pin TLS 1.2 for the upstream list fetches.
+    SslOptions = new SslClientAuthenticationOptions
+    {
+        EnabledSslProtocols = SslProtocols.Tls12
+    },
     ConnectCallback = async (context, ct) =>
     {
         var addresses = await Dns.GetHostAddressesAsync(
