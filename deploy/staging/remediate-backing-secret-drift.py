@@ -236,7 +236,7 @@ def main():
     shared_db = {k: sql_ado for k in db_keys}
     shared_db.update({
         "korenet-sql-odbc": sql_odbc,
-        "POSTGRES_PASSWORD": sql_pw, "postgres-password": sql_pw, "PGPASSWORD": sql_pw,
+        "sql-password": sql_pw, "SQL_PASSWORD": sql_pw,
     })
     shared_sb = {k: sb_cs for k in sb_keys}
     shared_redis = {k: redis_cs for k in redis_keys}
