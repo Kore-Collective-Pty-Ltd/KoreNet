@@ -158,14 +158,13 @@ def validate_contract(application_set: Path, chart_root: Path) -> list[Finding]:
         value = str(parameter.get("value", ""))
         chart_name, separator, values_path = name.partition(".")
         values_file = chart_path / "charts" / chart_name / "values.yaml"
-        if separator and values_file.is_file():
-            lookup_path = values_path
-        else:
-            # Helm parameters may target the umbrella chart's own values
-            # (e.g. migrationRunnerCron.image.tag), not only subchart values.
+        lookup_path = values_path
+        if not values_file.is_file():
+            # Top-level umbrella values keys (e.g. migrationRunnerCron.image.tag)
+            # are set against the chart's own values.yaml, not a subchart.
             values_file = chart_path / "values.yaml"
             lookup_path = name
-        if not values_file.is_file():
+        if not separator or not values_file.is_file():
             findings.append(
                 Finding(
                     "gitops.override-resolves",
