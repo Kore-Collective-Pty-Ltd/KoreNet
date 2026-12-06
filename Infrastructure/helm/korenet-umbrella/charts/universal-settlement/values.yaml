@@ -2,7 +2,7 @@ replicaCount: 3
 serviceAccountName: ""
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "20261205-ddc5807a3e"
+  tag: "20261201-282d5a977e"
   digest: ""
   pullPolicy: Always
 service:
