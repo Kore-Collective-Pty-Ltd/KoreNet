@@ -152,11 +152,12 @@ function Create-EnvironmentFile {
         Write-Log "Created Infrastructure directory" "SUCCESS"
     }
     
+    if (-not $env:BITCOIN_RPC_PASSWORD -or -not $env:KORENET_JWT_SECRET) { throw "BITCOIN_RPC_PASSWORD and KORENET_JWT_SECRET must be set from Key Vault" }
     $envContent = @"
 # KoreNet Settlement Infrastructure Environment
 BITCOIN_RPC_USER=korenet
-BITCOIN_RPC_PASSWORD=korenet_bitcoin_2025
-JWT_SECRET=korenet-settlement-infrastructure-secret-2025
+BITCOIN_RPC_PASSWORD=$env:BITCOIN_RPC_PASSWORD
+JWT_SECRET=$env:KORENET_JWT_SECRET
 ASPNETCORE_ENVIRONMENT=Production
 BLOCKCHAIN_MODE=PRODUCTION
 KORENET_API_URL=http://localhost:8081/api

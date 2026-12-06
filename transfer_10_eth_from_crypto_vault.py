@@ -8,6 +8,7 @@ Includes dual signature approval from Bryan Maiden and General Benjii
 ======================================================================
 """
 
+import os
 import requests
 import json
 import time
@@ -21,7 +22,7 @@ class EthereumTransferSystem:
     def __init__(self):
         """Initialize Ethereum transfer system with Infura RPC endpoint"""
         # Infura RPC endpoint as specified
-        self.rpc_url = "https://mainnet.infura.io/v3/207a63ba328247f28dc1183d2ee8f927"
+        self.rpc_url = "https://mainnet.infura.io/v3/" + os.environ["INFURA_PROJECT_ID"]
 
         # Transfer parameters
         self.from_vault = "crypto-vault"

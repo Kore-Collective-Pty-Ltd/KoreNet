@@ -56,6 +56,7 @@ import logging
 import os
 import sys
 from datetime import datetime, timezone
+from decimal import Decimal, Inexact, InvalidOperation, Rounded, localcontext
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -141,6 +142,59 @@ def purpose(account_type: str) -> str:
     if len(mapped) > 16:
         raise ValueError(f"purpose '{mapped}' exceeds ledger.accounts.purpose nvarchar(16)")
     return mapped
+
+
+def to_decimal(value) -> Decimal:
+    """Exact Decimal from a DB/pack amount — never via IEEE float arithmetic.
+
+    Decimal inputs (pyodbc decimal/numeric columns) are used as-is; ints and
+    strings convert exactly; a float (JSON pack value) converts through its
+    shortest round-trip repr. Booleans, non-numeric and non-finite values
+    raise ValueError (fail closed)."""
+    if isinstance(value, bool):
+        raise ValueError(f"amount {value!r} is a boolean, not a monetary value")
+    try:
+        d = value if isinstance(value, Decimal) else Decimal(str(value).strip())
+    except (InvalidOperation, ValueError) as exc:
+        raise ValueError(f"amount {value!r} is not a decimal number") from exc
+    if not d.is_finite():
+        raise ValueError(f"amount {value!r} is not finite")
+    return d
+
+
+def to_cents(value) -> int:
+    """Exact integer cents for a 2-decimal-place amount.
+
+    Journal repair must never round: an amount carrying non-zero digits
+    beyond 2 decimal places raises ValueError instead of being rounded.
+    Trailing zeros from a DB column scale (e.g. decimal(18,4) '12.3400')
+    are not extra precision and are accepted. For every 2-dp value the
+    result equals the legacy ``int(round(float(amount) * 100))`` within
+    float's exact-integer range (tests/test_rb_journal_repair_exact_cents.py)."""
+    d = to_decimal(value)
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(d.as_tuple().digits) + 4)
+        ctx.traps[Inexact] = True
+        ctx.traps[Rounded] = True
+        scaled = d.scaleb(2)
+        if scaled != scaled.to_integral_value():
+            raise ValueError(
+                f"amount {value!r} has more than 2 decimal places — "
+                "journal repair does not round (fail closed)"
+            )
+        return int(scaled)
+
+
+def cents_to_amount(value) -> Decimal:
+    """Exact major-unit amount from an integer-cents column (no float /100)."""
+    d = to_decimal(value)
+    if d != d.to_integral_value():
+        raise ValueError(f"cents value {value!r} is not an integer number of cents")
+    with localcontext() as ctx:
+        ctx.prec = max(28, len(d.as_tuple().digits) + 4)
+        ctx.traps[Inexact] = True
+        ctx.traps[Rounded] = True
+        return d.scaleb(-2)
 
 
 def canonical(obj) -> bytes:
@@ -258,9 +312,10 @@ def _row_amount(found, spec):
     amount = None
     for ac in spec["amount_cols"]:
         if found.get(ac) is not None:
-            amount = float(found[ac])
             if spec["amount_is_cents"]:
-                amount = amount / 100.0
+                amount = cents_to_amount(found[ac])
+            else:
+                amount = to_decimal(found[ac])
             break
     return amount, found.get(spec["ccy_col"])
 
@@ -279,7 +334,7 @@ def _resolve_from_balances(cur, spec, found):
     row = cur.fetchone()
     if not row or row[0] is None:
         return None
-    return float(row[0]) / 100.0
+    return cents_to_amount(row[0])
 
 
 def resolve_unrepairable(entries, conns):
@@ -477,7 +532,7 @@ def main() -> int:
         vault_pairs_posted = 0
         if execute:
             for vault_id, ccy, balance in gaps:
-                cents = int(round(float(balance) * 100))
+                cents = to_cents(balance)
                 acct = f"VAULT-{vault_id}"
                 src = f"SEED-PROVENANCE-{ccy}"
                 meta = json.dumps(
@@ -547,7 +602,7 @@ def main() -> int:
                     }
                 )
                 continue
-            cents = int(round(float(amount) * 100))
+            cents = to_cents(amount)
             if cents == 0:
                 unrepairable.append(
                     {
@@ -615,7 +670,7 @@ def main() -> int:
             for sha, (amount, ccy, rid) in resolved_map.items():
                 e = unrepairable_by_sha[sha]
                 jid = e.get("journalId") or (rid or sha[:24])
-                cents = int(round(amount * 100))
+                cents = to_cents(amount)
                 if cents == 0:
                     # source row genuinely carries zero value — nothing to
                     # balance, so no leg is posted, but the entry is resolved
@@ -642,7 +697,8 @@ def main() -> int:
                             "sourceRowSha256": sha,
                             "journalId": e.get("journalId"),
                             "resolvedFromSource": True,
-                            "resolvedAmount": amount,
+                            # exact decimal string (was a JSON float)
+                            "resolvedAmount": str(amount),
                             "resolvedCurrency": ccy,
                         }
                     )

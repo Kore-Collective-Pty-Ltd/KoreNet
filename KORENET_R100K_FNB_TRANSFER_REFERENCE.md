@@ -81,7 +81,7 @@ kubectl -n korenet-prod get pods
    - Port: 5432
    - Database: `korenet`
    - Username: `korenet`
-   - Password: `korenet_prod_password`
+   - Password: `<redacted:rotate>`
 
 2. **korenet-postgresql-0** (WRONG - empty database)
    - Host: `korenet-postgresql.korenet-prod.svc.cluster.local`
@@ -139,8 +139,8 @@ kubectl -n korenet-prod get secret korenet-secrets -o yaml
 
 # Update secrets to point to correct postgres database
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 
 # Restart Fabric.Data to pick up new connection string
@@ -516,8 +516,8 @@ kubectl -n korenet-prod exec -it korenet-postgresql-0 -- psql -U korenet -d kore
 3. **Update Kubernetes secrets to point to correct database:**
 ```bash
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 ```
 
@@ -714,8 +714,8 @@ kubectl -n korenet-prod set image deployment/fabric-data fabric-data=korenetsacr
 **Commands:**
 ```bash
 kubectl -n korenet-prod patch secret korenet-secrets --type='json' -p='[
-  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"},
-  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=korenet_prod_password" | base64 -w 0)'"}
+  {"op": "replace", "path": "/data/database-url", "value": "'$(echo -n "Host=postgres.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"},
+  {"op": "replace", "path": "/data/database-connection-string", "value": "'$(echo -n "Host=postgres;Port=5432;Database=korenet;Username=korenet;Password=<redacted:rotate>" | base64 -w 0)'"}
 ]'
 ```
 
