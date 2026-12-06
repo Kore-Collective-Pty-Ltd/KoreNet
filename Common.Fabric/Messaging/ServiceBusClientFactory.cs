@@ -208,11 +208,7 @@ namespace Common.Fabric.Messaging
 
         private static TokenCredential CreateTokenCredential()
         {
-            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AZURE_FEDERATED_TOKEN_FILE")))
-            {
-                return new WorkloadIdentityCredential();
-            }
-            return new DefaultAzureCredential();
+            return global::Common.Fabric.Security.AzureCredentialFactory.Create();
         }
 
         private static ServiceBusClient? TryConstruct(
