@@ -351,6 +351,9 @@ def test_reconcile_noop_without_verifiable_drift(monkeypatch):
     result = runner.reconcile_ef_migration_history("Server=tcp:x", SQLSERVER_SCRIPT)
     assert result["reconciled"] == []
     assert result["reason"]
+    assert result["firstUnverifiedMigration"] == "20260101000000_InitialLedger"
+    assert result["missingTables"] == ["dbo.ledgerentries", "dbo.ledgeraudit"]
+    assert result["firstUnverifiedReason"] == "created tables missing from live schema"
     assert conn.inserted == []
 
 
@@ -405,6 +408,7 @@ def _dotnet_dispatch(state, script_text):
     """Fake subprocess.run dispatching on the dotnet CLI invocation."""
 
     def fake_run(cmd, **kwargs):
+        state.setdefault("commands", []).append(cmd)
         if "restore" in cmd:
             return _Proc(0, "restored")
         if cmd[:4] == ["dotnet", "ef", "migrations", "script"]:
@@ -446,6 +450,9 @@ def test_drifted_update_is_reconciled_and_retried(ef_project_tree, monkeypatch):
     project = result["Projects"][0]
     assert project["Success"] is True
     assert state["update_calls"] == 2
+    ef_commands = [cmd for cmd in state["commands"] if cmd[:2] == ["dotnet", "ef"]]
+    assert ef_commands
+    assert all("--no-build" in cmd for cmd in ef_commands)
     assert conn.committed is True
     assert "history reconciliation" in project["output"]
     assert "InitialLedger" in project["output"]
