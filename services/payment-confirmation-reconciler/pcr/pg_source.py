@@ -56,7 +56,8 @@ ORDER BY settled_at DESC
 # within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
 SELECT TOP (?) uetr, status, settlement_status, settlement_reference, bank_swift,
-    amount, currency, bank_swift AS beneficiary_bic,
+    amount, currency, beneficiary_bic, sender_bic, gl_posted,
+    CONVERT(nvarchar(48), posted_at, 127) AS posted_at,
     CONVERT(nvarchar(48), created_at, 127) AS created_at,
     FLOOR(DATEDIFF_BIG(SECOND, created_at, SYSUTCDATETIME()) / 60.0) AS age_minutes
 FROM dbo.settlement_transactions
@@ -363,6 +364,12 @@ class PgSources:
                         else None
                     ),
                     source="pg.settlement_transactions",
+                    sender_bic=(r.get("sender_bic") or None),
+                    gl_posted=(
+                        bool(r["gl_posted"]) if r.get("gl_posted") is not None else None
+                    ),
+                    posted_at=r.get("posted_at"),
+                    settlement_reference=r.get("settlement_reference"),
                 )
             )
         return out
