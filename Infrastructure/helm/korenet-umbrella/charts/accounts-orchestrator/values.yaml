@@ -39,10 +39,6 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: accounts.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: accounts-orchestrator.korenet.cloud
     paths:
     - path: /
@@ -993,6 +989,6 @@ enhancedCrossIntegration:
     endpoint: http://koreoracle.korenet.svc:80
 autoscaling:
   enabled: false
-  minReplicas: 1
+  minReplicas: 2
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
