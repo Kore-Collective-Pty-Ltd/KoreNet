@@ -82,13 +82,16 @@ implementation:
   runtime: python3
 
 prerequisites:
-  # Not satisfied at authoring time; each is an owner decision.
-  - executor ServiceAccount korenet-copilot/mcp-runbook-executor-sa needs `patch` on
-    batch/cronjobs in namespace korenet (live `kubectl auth can-i` = no). RBAC change.
-  - registration in Tools/runbook-executor/src/scriptRunbookRegistry.ts plus payload
-    manifest lines for this script, Scripts/scale_instruction_gate.py and the
-    instruction artifact, followed by an executor image rollout.
-  - a human-issued SCALE-* instruction artifact (action suspend, both targets).
+  # Repository side done (PR #8898): least-privilege RBAC in
+  # deploy/k8s/mcp-runbook-executor/rbac-cronjob-suspend-ungated-writer.yaml
+  # (get/patch on exactly the two CronJobs), registry entry, payload manifest
+  # (this script, this spec, Scripts/scale_instruction_gate.py) and stager.
+  # Still required before execution (each is an owner action):
+  - apply the RBAC manifest (live `kubectl auth can-i patch cronjobs -n korenet` = no at authoring time).
+  - roll out an executor image built from a commit containing this registration.
+  - commit the human-issued SCALE-* instruction (action suspend, both targets) under
+    config/scale-control/instructions/ AND add it to runtime-payload-manifest.txt; the
+    executor reads instructions from its own image, so the image must be rebuilt after.
 
 verification:
   - Every target is re-read immediately after patching; spec.suspend must be true.
