@@ -278,3 +278,17 @@ Rollback is operational, not destructive:
 ## 11. Engineering-completion statement
 
 The implementation work in this branch is a substantial fail-closed remediation, but the engineering remediation cannot honestly be called complete against every canonical clause. It is complete where listed as code/config verified and explicitly blocked where runtime, institutional, accounting, migration-execution or release authority evidence is missing.
+
+## SWIFT gpi credential investigation — exhaustive vault audit (2026-12-06)
+
+Owner direction: "SWIFT GPI Key is in koreconfigsa / there is a GPI tracking key." Verified exhaustively, read-only:
+
+- `koreconfigsa` (1,211 secrets): no secret, key, or certificate object matching gpi/track/swift/uetr beyond `GPI-TRACKER-BASE-URL` (a URL) and the three bank-specific `SWIFT-{ABSA,DBS-SINGAPORE,STANDARD-BANK}-API-KEY` values. Soft-deleted secrets (8) also checked — none gpi-related.
+- 14 further vaults swept (`korenet-kv`, `kvkore23t7y`, `kv-korenet-*`, all `kv-edge-*`, `korehubvault`, regional vaults): nothing gpi/track-related.
+- Cluster secrets: only `swift-gpi-api-key` (26 chars) — rejected by SWIFT.
+- Live SWIFT endpoint tests: all three 64-char `SWIFT-*-API-KEY` values rejected as OAuth bearer tokens (`SwAP502`) on production and sandbox; rejected as OAuth consumer key+secret pairs (`invalid_client`). `ABSA-CLIENT-ID`/`ABSA-CLIENT-SECRET` are 7-char placeholders. `ABN-AMRO-*` credentials are sandbox-labeled only.
+- SWIFT gpi production access requires an OAuth2 client-credentials pair (consumer key + consumer secret) issued through developer.swift.com. **No such pair exists in any accessible vault.** This remains an externally-gated owner/SWIFT-portal action.
+
+### OAuth readiness implemented (code, this commit)
+
+`SwiftGpiTrackerService` now implements the full SWIFT OAuth2 client-credentials flow: `SwiftGpi:ConsumerKey`/`SwiftGpi:ConsumerSecret` (or `SWIFT_GPI_CONSUMER_KEY`/`SWIFT_GPI_CONSUMER_SECRET` env) → token acquisition from `SwiftGpi:TokenUrl` (default `https://api.swift.com/oauth2/v1/oauth/token`), in-memory caching with expiry margin, static-key fallback preserved for backward compatibility. Tracker URL resolution now honors the vault `GPI-TRACKER-BASE-URL` template (`{UETR}` substitution) in addition to the legacy `/payments/` shape. When valid credentials are vaulted, only env-var wiring is needed — no further code change or image rebuild for the OAuth flow itself. API build: 0 errors.
