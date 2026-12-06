@@ -6,9 +6,9 @@ receives them in peek-lock mode, dispatches each via the shared service layer, p
 the result to the response topic, and settles the message (complete on success,
 dead-letter on permanent/malformed failure, abandon on transient error).
 
-Fully implemented — no stubs. Uses Workload Identity (DefaultAzureCredential). The
-consumer only starts when SERVICE_BUS_NAMESPACE_FQDN and PCR_CONSUMER_ENABLED are set;
-otherwise it is a no-op so the webhook path still works standalone.
+Fully implemented — no stubs. Uses the mounted Service Bus connection string when present, otherwise Workload Identity
+(DefaultAzureCredential). The consumer only starts when PCR_CONSUMER_ENABLED is set and
+Service Bus is configured; otherwise it is a no-op so the webhook path still works standalone.
 """
 
 from __future__ import annotations
@@ -43,16 +43,27 @@ class ConfirmationRequestConsumer:
 
     @property
     def enabled(self) -> bool:
-        return bool(self._settings.consumer_enabled and self._settings.service_bus_fqdn)
+        return bool(
+            self._settings.consumer_enabled
+            and (
+                self._settings.service_bus_connection_string
+                or self._settings.service_bus_fqdn
+            )
+        )
 
     def start(self) -> None:
         if not self.enabled:
+            reason = (
+                "PCR_CONSUMER_ENABLED=false"
+                if not self._settings.consumer_enabled
+                else "Service Bus not configured"
+            )
             logger.info(
                 json.dumps(
                     {
                         "severity": "LOW",
                         "source": "pcr.consumer",
-                        "message": "Service Bus not configured; consumer disabled.",
+                        "message": f"consumer disabled: {reason}",
                     }
                 )
             )
@@ -89,15 +100,23 @@ class ConfirmationRequestConsumer:
                 self._task = None
 
     async def _run(self) -> None:
-        from azure.identity.aio import DefaultAzureCredential
         from azure.servicebus.aio import ServiceBusClient
 
-        credential = DefaultAzureCredential()
-        try:
-            async with ServiceBusClient(
+        credential = None
+        if self._settings.service_bus_connection_string:
+            client = ServiceBusClient.from_connection_string(
+                self._settings.service_bus_connection_string
+            )
+        else:
+            from azure.identity.aio import DefaultAzureCredential
+
+            credential = DefaultAzureCredential()
+            client = ServiceBusClient(
                 fully_qualified_namespace=self._settings.service_bus_fqdn,
                 credential=credential,
-            ) as client:
+            )
+        try:
+            async with client:
                 receiver = client.get_subscription_receiver(
                     topic_name=self._settings.request_topic,
                     subscription_name=self._settings.request_subscription,
@@ -122,7 +141,8 @@ class ConfirmationRequestConsumer:
                 topic="korenet-infrastructure-errors",
             )
         finally:
-            await credential.close()
+            if credential is not None:
+                await credential.close()
 
     async def _process(self, receiver, msg) -> None:
         correlation_id = (msg.correlation_id or str(uuid4())) if msg else str(uuid4())
