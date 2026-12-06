@@ -63,28 +63,28 @@ preconditions:
 - DEPLOY_FOUNDATION_SHARED_CONTRACTS is COMPLETE
 steps:
 - id: 1
-  name: resolve_slots
+  name: verify_shared_contract
   tier: tier1_read
-  action: Read the Service selector; the slot it does not select becomes the candidate (<workload> or
-    <workload>-k777).
+  action: Recompute the canonical manifest digest; refuse on mismatch.
 - id: 2
-  name: apply_candidate
-  tier: tier2_human_gated
-  action: kubectl apply the candidate Deployment cloned from live with only the container image replaced
-    by the digest-pinned image; a tag-only or foreign-repository image is refused.
+  name: verify_workflow_artifact
+  tier: tier1_read
+  action: KORENET-TREASURY-777-WORKFLOW must be declared by the manifest, carry deployUnit TREASURY and
+    name exactly the owners CRM, KCM2.
 - id: 3
-  name: candidate_service
-  tier: tier2_human_gated
-  action: Apply <service>-k777-candidate selecting the candidate slot only; the live Service is untouched.
+  name: verify_owner_sites
+  tier: tier1_read
+  action: Probe each owner site's readiness path through its live Service (CRM, KCM2).
 - id: 4
-  name: health_gate
-  tier: tier2_human_gated
-  action: rollout status, then at least one ready pod running the exact digest, then the readiness path
-    via the candidate Service; any failure deletes or undoes the candidate (auto-rollback).
+  name: verify_data_path
+  tier: tier1_read
+  action: Authenticated GET of an unknown reservation id on /api/v1/treasury/reservations must return
+    404 RESERVATION_NOT_FOUND; creates nothing.
 - id: 5
-  name: record_receipts
+  name: record_binding
   tier: tier1_write_evidence
-  action: Return deployment-receipts and rollout-receipts for TREASURY.
+  action: Store the activation record as an executor run artifact; return deployment-receipts and rollout-receipts
+    for TREASURY.
 evidenceProduced:
 - receiptKind: deployment-receipts
   scope: TREASURY
@@ -95,19 +95,26 @@ evidenceProduced:
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
 - redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
-- apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
-- 'TREASURY: map_treasury_deploy_target_in_release_korenet_777_deploy_targets_json (fails closed TARGET_NOT_MAPPED)'
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
   registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
-  executionPath: k777-blue-green-candidate
+  executionPath: k777-workflow-binding
   requiredParams:
-  - image
+  - tenantId
   - executionIntentObject
-  optionalParams:
-  - replaceSharedCandidate
-  target: null
+  optionalParams: []
+  binding:
+    kind: WorkflowBinding
+    contract: WORKFLOW
+    artifact:
+      file: artifacts/treasury-777-workflow.json
+      artifactId: KORENET-TREASURY-777-WORKFLOW
+    owners:
+    - CRM
+    - KCM2
+    note: Owners per the workflow artifact; writes only through the governed reservation API (RB-K777-TREASURY-RESERVE
+      / -INSTRUCT).
   killSwitchEnv:
   - RUNBOOK_DISABLE_K777
   - RUNBOOK_DISABLE_K777_DEPLOY_TREASURY_WORKFLOW
