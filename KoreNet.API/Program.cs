@@ -72,6 +72,7 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
+using System.Net.Sockets;
 using CanonicalAtomicSettlementImplementation = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementService;
 using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
 using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
@@ -566,6 +567,19 @@ builder.Services.AddHttpClient("SanctionsWatchlistFeed", client =>
     client.Timeout = TimeSpan.FromSeconds(180);
     // OFAC SLS 403s requests with no User-Agent from cloud egress ranges.
     client.DefaultRequestHeaders.UserAgent.ParseAdd("KoreNet-SanctionsFeed/1.0");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    // Some cluster DNS resolvers hand back IPv6-only answers for
+    // sanctionslistservice.ofac.treas.gov; the cluster has no v6 egress, so
+    // pin outbound connects to IPv4.
+    ConnectCallback = async (context, ct) =>
+    {
+        var addresses = await Dns.GetHostAddressesAsync(
+            context.DnsEndPoint.Host, AddressFamily.InterNetwork, ct);
+        var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        await socket.ConnectAsync(addresses, context.DnsEndPoint.Port, ct);
+        return new NetworkStream(socket, ownsSocket: true);
+    }
 });
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
