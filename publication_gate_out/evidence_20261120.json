@@ -67,6 +67,54 @@
       "source": "live:git,acr,kubernetes",
       "detail": "main rewritten since Nov 20; exact commit lineage unprovable. Content-verification results: crm-portal build 9083ed2716 - BOTH changed files blob-identical in main (CONTENT VERIFIED, no drift). kcm1-frontend build 9050f50dae - exact content absent but main independently converged on same outcome (KCM1 branding via title-based Dockerfile); deployed image is also the NEWEST kcm1-frontend build in ACR so no verified-main alternative exists; downgrading would sacrifice newer fixes. Residual risk: unprovable exact provenance for kcm1-frontend only.",
       "reference": "git blob-hash comparison; git log -S pickaxe; az acr show-tags time_desc"
+    },
+    "EVENTBUS_PUBLISH_RECEIVE_ACK_PASS": {
+      "status": "PASS",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "End-to-end probe 2026-12-05: published GATEPROBE message to control-plane-events, received via ops-retention subscription, completed (ack) - full round trip verified. NOTE: probe exposed that ops-retention subscriptions created earlier were on idle 'korenet' namespace; control-plane-events fixed on active 'korenet-servicebus' namespace during this measurement.",
+      "reference": "probe receipt 2026-12-05T14:2xZ"
+    },
+    "TIMESTAMP_PRESENT": {
+      "status": "PASS",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "20/20 real events sampled from korenet.events queue carry occurredAt timestamp field.",
+      "reference": "payload inspection sample n=20"
+    },
+    "RECEIPT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "Field absent in all 20 real events sampled from korenet.events queue (only occurredAt present). Sample-based; event schema lacks this audit field.",
+      "reference": "payload inspection sample n=20"
+    },
+    "AUDIT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "Field absent in all 20 real events sampled from korenet.events queue (only occurredAt present). Sample-based; event schema lacks this audit field.",
+      "reference": "payload inspection sample n=20"
+    },
+    "CORRELATION_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "Field absent in all 20 real events sampled from korenet.events queue (only occurredAt present). Sample-based; event schema lacks this audit field.",
+      "reference": "payload inspection sample n=20"
+    },
+    "ACTOR_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:azure-servicebus-sdk",
+      "detail": "Field absent in all 20 real events sampled from korenet.events queue (only occurredAt present). Sample-based; event schema lacks this audit field.",
+      "reference": "payload inspection sample n=20"
+    },
+    "NO_PAN_CVV_PIN_KEYS_OR_TOKENS_IN_CRM_LOGS_EVENTS_OR_GENERAL_UI": {
+      "status": "PASS",
+      "source": "live:kubectl-logs,edge-scan",
+      "detail": "CRM-scoped: 481 crm-portal log lines scanned - 0 CVV keywords, 0 Luhn-valid PANs; CRM public UI surfaces clean (earlier edge scan). SEPARATE CONCERN out of this check's scope: 2 Luhn-positive digit sequences found in cardportal logs (2363 lines) - plausibly false positives but reported for investigation.",
+      "reference": "log scan 2026-12-05"
+    },
+    "PRIVILEGED_MFA_PASS": {
+      "status": "FAIL",
+      "source": "live:msgraph",
+      "detail": "Conditional Access inventory: only one CA policy exists tenant-wide (Microsoft-managed risk remediation) and it is DISABLED - no CA-level MFA enforcement for privileged roles. Security-defaults state unreadable (scope denied). No evidence of enforced MFA for the 2 cluster-admin users.",
+      "reference": "graph /identity/conditionalAccess/policies"
     }
   },
   "programs": {}
