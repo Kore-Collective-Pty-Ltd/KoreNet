@@ -34,11 +34,11 @@ type: Opaque
 stringData:
   KORENET_API_KEY: "${KORENET_API_KEY}"
   BRYAN_SIGNATURE_KEY: "${KORE_LICK_HMAC_KEY}"
-  BENJII_SIGNATURE_KEY: "ckYoEGKKoXMKKdztNdk_d0YoKp8R3p9d-uz38W36OhU"
-  TRON_PRIVATE_KEY: "ae91f1d773f9e3cb7825b482d7a52e7880f5b848f04208d37f3c8c92a6ce32e6"
-  OKX_API_KEY: "849b1457-e1ae-49e8-a087-65480900dde1"
-  OKX_SECRET_KEY: "BD593A38E026246FBE4316B2C51CFE68"
-  OKX_PASSPHRASE: "B!tch123"
+  BENJII_SIGNATURE_KEY: "<redacted:rotate>"
+  TRON_PRIVATE_KEY: "<redacted:rotate>"
+  OKX_API_KEY: "<redacted:rotate>"
+  OKX_SECRET_KEY: "<redacted:rotate>"
+  OKX_PASSPHRASE: "<redacted:rotate>"
 ---
 # ConfigMap for non-sensitive configuration
 apiVersion: v1

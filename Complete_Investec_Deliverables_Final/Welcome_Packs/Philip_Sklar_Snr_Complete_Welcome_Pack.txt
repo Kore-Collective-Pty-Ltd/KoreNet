@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           philip.sklar.snr
-  Mobile PIN:         597365
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV10934545
 
   SETUP INSTRUCTIONS:

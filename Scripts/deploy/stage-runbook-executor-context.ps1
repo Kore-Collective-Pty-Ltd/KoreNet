@@ -243,6 +243,7 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_mcp_postgres_ingress_repoint_001.py",
+    "Scripts/rb_cronjob_suspend_ungated_writer_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_crm_sql_schema_align_001.py",
@@ -513,6 +514,7 @@ Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MCP-POSTGRES-INGRESS-REPOINT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml"

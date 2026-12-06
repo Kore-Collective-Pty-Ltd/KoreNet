@@ -269,6 +269,10 @@ spec:
         - name: TLS_CERT_SECRET_NAME
           value: "wildcardcloudcert"
         volumeMounts:
+        - name: korenet-secrets-kv
+          # CSI mount syncs korenet-secrets/sql-connection-string (SPC korenet-secrets-kv).
+          mountPath: /mnt/korenet-secrets
+          readOnly: true
         - name: config
           mountPath: /app/config
           readOnly: true
@@ -303,6 +307,12 @@ spec:
           timeoutSeconds: 3
           failureThreshold: 3
       volumes:
+      - name: korenet-secrets-kv
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: korenet-secrets-kv
       - name: config
         configMap:
           name: security-config

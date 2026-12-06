@@ -84,7 +84,7 @@ portal_credentials = []
 
 for idx, holder in enumerate(all_cardholders, 1):
     # Generate initial password
-    initial_password = "KoreOne2024!"
+    initial_password = os.environ["KORENET_PORTAL_INITIAL_PASSWORD"]
     
     # Generate password hash (SHA256 for demonstration)
     password_hash = hashlib.sha256(initial_password.encode()).hexdigest()
@@ -153,7 +153,7 @@ print("=" * 80)
 print()
 print("Portal Access Instructions:")
 print("1. Visit https://cards.korenet.cloud")
-print("2. Login with email and initial password: KoreOne2024!")
+print("2. Login with email and initial password: (from KORENET_PORTAL_INITIAL_PASSWORD)")
 print("3. Change password on first login")
 print("4. Set up MFA (Multi-Factor Authentication)")
 print("5. Set card PIN")

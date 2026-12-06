@@ -28,7 +28,7 @@ ONLINE BANKING LOGIN CREDENTIALS:
 ════════════════════════════════════════════════════════════════════════════════
   Website:            https://login.investec.com
   Username:           nomfc
-  Password:           MKbSUOtkFkuYrBy#
+  Password:           <redacted:rotate>
   Customer ID:        INV77954878
 
   IMPORTANT: Please change your password upon first login.
@@ -40,7 +40,7 @@ MOBILE BANKING APP LOGIN:
   iOS Download:       https://apps.apple.com/app/investec-mobile
   Android Download:   https://play.google.com/store/apps/details?id=com.investec.mobile
   Username:           nomfc
-  Mobile PIN:         783933
+  Mobile PIN:         <redacted:rotate>
   Customer ID:        INV77954878
 
   SETUP INSTRUCTIONS:

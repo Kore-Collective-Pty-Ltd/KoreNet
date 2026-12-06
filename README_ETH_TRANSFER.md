@@ -6,7 +6,7 @@ This script facilitates the transfer of 10 ETH from the crypto vault to a specif
 
 ## Features
 
-- ✅ Uses Infura RPC endpoint: `https://mainnet.infura.io/v3/207a63ba328247f28dc1183d2ee8f927`
+- ✅ Uses Infura RPC endpoint: `https://mainnet.infura.io/v3/<redacted:rotate>`
 - ✅ Retrieves current gas price from the Ethereum network
 - ✅ Gets the current nonce for the vault address
 - ✅ Retrieves chain ID from the network (Ethereum mainnet = 1)
