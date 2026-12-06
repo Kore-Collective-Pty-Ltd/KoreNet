@@ -274,21 +274,29 @@ namespace KoreNet.API.Services
                 var doc = XDocument.Parse(xml);
                 var entries = new List<WatchlistEntryDto>();
                 var index = 0;
-                foreach (var nameEl in doc.Descendants().Where(e => e.Name.LocalName == "wholeName"))
+                // FSF v1.1: <sanctionEntity euReferenceNumber="EU.27.28"> wraps
+                // <nameAlias wholeName="..."> rows — names live in attributes.
+                foreach (var entity in doc.Descendants().Where(e => e.Name.LocalName == "sanctionEntity"))
                 {
-                    var name = nameEl.Value?.Trim();
-                    if (string.IsNullOrWhiteSpace(name))
-                        continue;
-                    index++;
-                    var entity = nameEl.Ancestors().FirstOrDefault(a => a.Name.LocalName == "sanctionEntity");
-                    var euRef = entity?.Element("euReferenceNumber")?.Value?.Trim() ?? string.Empty;
-                    entries.Add(new WatchlistEntryDto(
-                        Id: euRef.Length > 0 ? euRef : $"eu-{index}",
-                        Name: name,
-                        Source: "eu",
-                        Program: string.Empty,
-                        Country: string.Empty,
-                        Aliases: Array.Empty<string>()));
+                    var euRef = entity.Attribute("euReferenceNumber")?.Value?.Trim() ?? string.Empty;
+                    var program = entity.Elements().FirstOrDefault(e => e.Name.LocalName == "regulation")
+                        ?.Attribute("programme")?.Value?.Trim() ?? string.Empty;
+                    var country = entity.Elements().FirstOrDefault(e => e.Name.LocalName == "citizenship")
+                        ?.Attribute("countryDescription")?.Value?.Trim() ?? string.Empty;
+                    foreach (var alias in entity.Elements().Where(e => e.Name.LocalName == "nameAlias"))
+                    {
+                        var name = alias.Attribute("wholeName")?.Value?.Trim();
+                        if (string.IsNullOrWhiteSpace(name))
+                            continue;
+                        index++;
+                        entries.Add(new WatchlistEntryDto(
+                            Id: euRef.Length > 0 ? $"{euRef}-{alias.Attribute("logicalId")?.Value ?? index.ToString()}" : $"eu-{index}",
+                            Name: name,
+                            Source: "eu",
+                            Program: program,
+                            Country: country,
+                            Aliases: Array.Empty<string>()));
+                    }
                 }
                 return entries;
             }
