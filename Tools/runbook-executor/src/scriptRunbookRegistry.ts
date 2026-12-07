@@ -66,6 +66,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-CRM-SQL-SCHEMA-ALIGN-001': 'Scripts/rb_crm_sql_schema_align_001.py',
   'RB-PCF-STATE-SCHEMA-PREPARE-001': 'Scripts/rb_pcf_state_schema_prepare_001.py',
   'RB-CRONJOB-SUSPEND-DUPLICATE-001': 'Scripts/rb_cronjob_suspend_duplicate_001.py',
+  'RB-CRONJOB-SUSPEND-UNGATED-WRITER-001': 'Scripts/rb_cronjob_suspend_ungated_writer_001.py',
   'RB-CRYPTO-BROWSER-ROLLOUT-001': 'Scripts/rb_crypto_browser_rollout_001.py',
   'RB-CRYPTO-TRANSFER-001': 'runbooks/RB-CRYPTO-TRANSFER-001.py',
   'RB-CSRB-DISBURSEMENT-001': 'Scripts/rb_csrb_disbursement_001.py',

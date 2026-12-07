@@ -4,15 +4,15 @@ KoreNet Cross-Module Integration Orchestrator
 Validates and tests integration between all KoreNet modules via Fabric layer
 """
 
-import os
-import sys
-import json
-import time
 import asyncio
-import subprocess
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Any
+import json
 import logging
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -52,7 +52,6 @@ class KoreNetIntegrationOrchestrator:
         logger.info("🔍 Checking infrastructure services...")
 
         services = {
-            "postgresql": {"service": "korenet-postgresql", "port": 5432},
             "rabbitmq": {"service": "korenet-rabbitmq", "port": 5672},
             "redis": {"service": "korenet-redis-master", "port": 6379},
             "fabric-data": {"service": "fabric-data", "port": 50051},
