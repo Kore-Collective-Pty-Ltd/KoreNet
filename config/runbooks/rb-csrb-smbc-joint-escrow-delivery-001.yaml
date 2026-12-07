@@ -22,7 +22,7 @@ contract:
 registration:
   registered: true
   executable: true
-  disabledForExecution: false
+  disabledForExecution: true
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
