@@ -60,6 +60,7 @@ def folder_for(juris):
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "config" / "usettl" / "member-bank-roots.json"
 PROSPECTS = REPO / "config" / "usettl" / "prospects" / "global-prospect-institutions.json"
+BIC_CORRECTIONS = REPO / "config" / "usettl" / "bic-corrections.json"
 MANIFESTS = REPO / "config" / "usettl" / "pairing-manifests"
 ENVELOPES = REPO / "config" / "usettl" / "envelopes"
 PRICING = REPO / "config" / "usettl" / "pricing" / "usettl-nostro-pricing-model.yaml"
@@ -238,19 +239,24 @@ LEGAL_NAMES = {
     "standard-bank-eswatini": ("Standard Bank Eswatini Limited", False),
     "absa-uganda": ("Absa Bank Uganda Limited", False),
     "stanbic-uganda": ("Stanbic Bank Uganda Limited", False),
-    # The BIC on record belongs to a different legal entity than the bank intended; named here as
-    # the BIC owner and kept flagged until the correct counterparty and BIC are confirmed.
+    # BIC corrected via config/usettl/bic-corrections.json (ISO 9362 directory evidence).
+    "morgan-stanley": ("Morgan Stanley Bank, N.A.", False),
+    "td-bank": ("TD Bank, N.A.", False),
+    "first-abu-dhabi": ("First Abu Dhabi Bank PJSC", False),
+    "hamilton-reserve": ("Hamilton Reserve Bank Ltd.", False),
+    "lgt": ("LGT Bank AG", False),
+    "sohar-international": ("Sohar International Bank SAOG", False),
+    # No matching bank entity in the directory; named as the BIC owner and kept flagged.
     "charles-schwab": ("Charles Schwab & Co., Inc.", True),
-    "morgan-stanley": ("Morgan Stanley & Co. LLC", True),
-    "td-bank": ("The Toronto-Dominion Bank", True),
 }
 
 # Reasons shown in the README for names still flagged after the ISO 9362 check.
 NAME_FLAG_REASON = {
-    "charles-schwab": "BIC CSCHUS6S belongs to Charles Schwab & Co., Inc. (broker-dealer), not Charles Schwab Bank, SSB",
-    "morgan-stanley": "BIC MSNYUS33 belongs to Morgan Stanley & Co. LLC (broker-dealer), not Morgan Stanley Bank, N.A.",
-    "td-bank": "BIC TDOMUS33 belongs to The Toronto-Dominion Bank, not TD Bank, N.A.",
-    "first-abu-dhabi": "BIC NBADOMAS not in the ISO directory; the OM country code suggests an Oman branch, not the UAE",
+    "charles-schwab": "BIC CSCHUS6S belongs to Charles Schwab & Co., Inc. (broker-dealer); no Charles Schwab Bank "
+                      "entity is in the ISO directory - confirm the counterparty with Schwab",
+    "mercantile": "BIC LISAZAJJ not in the ISO directory; confirm Mercantile's current entity and BIC with Capitec",
+    "ubank": "BIC UBANZAJJ not in the ISO directory; confirm the bank's current status and BIC",
+    "dev-bank-maldives": "BIC DMADMVMV not in the ISO directory; confirm the BIC with the bank",
 }
 
 JURISDICTION_LAW = {
@@ -405,10 +411,20 @@ def _signature_block(party, st, signed_on=None):
 
 def all_members():
     """Registry members plus verified prospects. Prospects are not members: they carry status PROSPECT,
-    a proposed (not issued) pairing ID, and no manifest or node record."""
+    a proposed (not issued) pairing ID, and no manifest or node record. Registry BICs are corrected
+    from config/usettl/bic-corrections.json where the ISO 9362 directory shows the registry is wrong."""
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))["members"]
+    fixes = {c["bankNodeId"]: c for c in json.loads(BIC_CORRECTIONS.read_text(encoding="utf-8"))["corrections"]} \
+        if BIC_CORRECTIONS.exists() else {}
     known = {m["bankNodeId"] for m in registry}
-    out = [dict(m, status="MEMBER") for m in registry]
+    out = []
+    for m in registry:
+        m = dict(m, status="MEMBER")
+        fix = fixes.get(m["bankNodeId"])
+        if fix and m["bic"] == fix["oldBic"]:
+            m.update(bic=fix["newBic"], pairingId=m["pairingId"].replace(fix["oldBic"], fix["newBic"]),
+                     bicCorrectedFrom=fix["oldBic"])
+        out.append(m)
     if PROSPECTS.exists():
         for p in json.loads(PROSPECTS.read_text(encoding="utf-8"))["institutions"]:
             if p["bankNodeId"] in known:
@@ -684,6 +700,7 @@ def build_agreement(slug, out_dir, issue_date, st):
 
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     return path, {"slug": slug, "bic": member["bic"], "legalName": legal_name, "status": member["status"],
+                  "bicCorrectedFrom": member.get("bicCorrectedFrom"),
                   "legalNameToConfirm": confirm, "pairingId": pairing_id, "reference": ref,
                   "scopeSource": scope_source, "recordedStatus": status_lines,
                   "firstYearWaiver": (load_pricing().get("exceptions") or {}).get(slug, {}).get("waiver", True)}
@@ -1068,7 +1085,8 @@ def build_jurisdiction(juris, root, issue_date, st):
                                                        ": not found in the ISO 9362 directory")
           for m in index if m["legalNameToConfirm"]] or ["      - none"]) + [
         "  * Local counsel review of the terms and the governing-law clause.",
-    ] + notes + ["", "Institutions:"] + [
+    ] + [f"  * BIC corrected for {m['legalName']}: {m['bicCorrectedFrom']} -> {m['bic']} (ISO 9362 directory; "
+         "member registry still holds the old BIC)" for m in index if m.get("bicCorrectedFrom")] + notes + ["", "Institutions:"] + [
         f"  {m['status']:8} {m['bic']}  {m['legalName']}" for m in index] + [
         f"  {c['status']:8} {c['bic']}  {c['name']} (central bank)" for c in central]
     (out_dir / "README.txt").write_text("\n".join(readme) + "\n", encoding="utf-8")
