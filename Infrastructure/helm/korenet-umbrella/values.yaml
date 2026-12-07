@@ -2924,6 +2924,9 @@ ethereum-node:
 
 balkc-ledger:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
@@ -3119,6 +3122,9 @@ iot-rfid-tracking:
 # Environmental
 carbon-credits:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
@@ -3140,6 +3146,9 @@ green-bonds:
 
 bullion-backed-carbon:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
