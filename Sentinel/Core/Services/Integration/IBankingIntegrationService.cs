@@ -41,127 +41,39 @@ public class BankingIntegrationService : IBankingIntegrationService
         _configuration = configuration;
     }
 
-    public async Task<BankTransferResult> ExecuteQuantumBarclaysTransferAsync(QuantumBankingRequest request)
-    {
-        _logger.LogInformation("Executing Quantum Barclays transfer for {Amount} {Currency}", 
-            request.Amount, request.Currency);
-        
-        var encryptionResult = await ApplyNTRUEncryptionAsync(request);
-        
-        if (!encryptionResult.Success)
-        {
-            return new BankTransferResult
-            {
-                Success = false,
-                Reason = "Quantum encryption failed",
-                Bank = "Barclays Quantum"
-            };
-        }
-        
-        var transferId = $"QBAR-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
-        return new BankTransferResult
-        {
-            Success = true,
-            TransferId = transferId,
-            Bank = "Barclays Quantum",
-            Amount = request.Amount,
-            Currency = request.Currency,
-            EncryptionProtocol = "NTRU-HRSS-701",
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(2),
-            QuantumSecured = true
-        };
-    }
+    // FAIL-CLOSED: none of the per-bank transfer paths below has a live
+    // connector wired in Sentinel.Core. They previously minted a GUID transfer
+    // reference and returned Success=true with no bank acknowledgement, which is
+    // fabricated payment evidence. They now refuse and issue no reference.
+    public Task<BankTransferResult> ExecuteQuantumBarclaysTransferAsync(QuantumBankingRequest request)
+        => Task.FromResult(Refuse("Barclays Quantum", request));
 
-    public async Task<BankTransferResult> ExecuteInvestecTransferAsync(BankingRequest request)
-    {
-        _logger.LogInformation("Executing Investec transfer for {Amount} {Currency}", 
-            request.Amount, request.Currency);
-        
-        
-        var supportedCurrencies = new[] { "EUR", "USD", "ZAR", "GBP" };
-        if (!supportedCurrencies.Contains(request.Currency))
-        {
-            return new BankTransferResult
-            {
-                Success = false,
-                Reason = $"Currency {request.Currency} not supported by Investec",
-                Bank = "Investec"
-            };
-        }
-        
-        var transferId = $"INV-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
-        return new BankTransferResult
-        {
-            Success = true,
-            TransferId = transferId,
-            Bank = "Investec",
-            Amount = request.Amount,
-            Currency = request.Currency,
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(1)
-        };
-    }
+    public Task<BankTransferResult> ExecuteInvestecTransferAsync(BankingRequest request)
+        => Task.FromResult(Refuse("Investec", request));
 
-    public async Task<BankTransferResult> ExecuteStandardBankTransferAsync(BankingRequest request)
-    {
-        _logger.LogInformation("Executing Standard Bank transfer for {Amount} {Currency}", 
-            request.Amount, request.Currency);
-        
-        
-        var transferId = $"SBSA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
-        return new BankTransferResult
-        {
-            Success = true,
-            TransferId = transferId,
-            Bank = "Standard Bank",
-            Amount = request.Amount,
-            Currency = request.Currency,
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddMinutes(30)
-        };
-    }
+    public Task<BankTransferResult> ExecuteStandardBankTransferAsync(BankingRequest request)
+        => Task.FromResult(Refuse("Standard Bank", request));
 
-    public async Task<BankTransferResult> ExecuteFNBTransferAsync(BankingRequest request)
-    {
-        _logger.LogInformation("Executing FNB transfer for {Amount} {Currency}", 
-            request.Amount, request.Currency);
-        
-        
-        var transferId = $"FNB-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
-        return new BankTransferResult
-        {
-            Success = true,
-            TransferId = transferId,
-            Bank = "FNB",
-            Amount = request.Amount,
-            Currency = request.Currency,
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddMinutes(45)
-        };
-    }
+    public Task<BankTransferResult> ExecuteFNBTransferAsync(BankingRequest request)
+        => Task.FromResult(Refuse("FNB", request));
 
-    public async Task<BankTransferResult> ExecuteNedbankTransferAsync(BankingRequest request)
+    public Task<BankTransferResult> ExecuteNedbankTransferAsync(BankingRequest request)
+        => Task.FromResult(Refuse("Nedbank", request));
+
+    private BankTransferResult Refuse(string bank, BankingRequest request)
     {
-        _logger.LogInformation("Executing Nedbank transfer for {Amount} {Currency}", 
-            request.Amount, request.Currency);
-        
-        
-        var transferId = $"NED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
+        var reason = $"{bank} transfer refused: no live {bank} connector is wired in Sentinel.Core; " +
+                     "no transfer reference is issued without a bank acknowledgement.";
+        _logger.LogError("FAIL-CLOSED {Bank} transfer {Amount} {Currency}: {Reason}",
+            bank, request.Amount, request.Currency, reason);
         return new BankTransferResult
         {
-            Success = true,
-            TransferId = transferId,
-            Bank = "Nedbank",
+            Success = false,
+            Bank = bank,
             Amount = request.Amount,
             Currency = request.Currency,
             ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(1)
+            Reason = reason
         };
     }
 
@@ -209,28 +121,21 @@ public class BankingIntegrationService : IBankingIntegrationService
             Amount = request.Amount,
             Currency = request.Currency,
             ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(24),
-            IntermediaryBanks = new List<string> { "SWIFT_HUB_1", "CORRESPONDENT_BANK" }
+            EstimatedSettlement = DateTime.UtcNow.AddHours(24)
         };
     }
 
-    public async Task<SEPATransferResult> ExecuteSEPATransferAsync(SEPARequest request)
+    // FAIL-CLOSED: no SEPA/SCT Inst connector is wired; never mint a reference.
+    public Task<SEPATransferResult> ExecuteSEPATransferAsync(SEPARequest request)
     {
-        _logger.LogInformation("Executing SEPA transfer for {Amount} EUR", request.Amount);
-        
-        
-        var sepaReference = $"SEPA-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString()[..8].ToUpper()}";
-        
-        return new SEPATransferResult
+        _logger.LogError("FAIL-CLOSED SEPA transfer {Amount} EUR: no SEPA connector is wired in Sentinel.Core", request.Amount);
+        return Task.FromResult(new SEPATransferResult
         {
-            Success = true,
-            SEPAReference = sepaReference,
+            Success = false,
             IBAN = request.DestinationIBAN,
             Amount = request.Amount,
-            ProcessedTimestamp = DateTime.UtcNow,
-            EstimatedSettlement = DateTime.UtcNow.AddHours(1),
-            InstantSEPA = request.Amount < 15000
-        };
+            ProcessedTimestamp = DateTime.UtcNow
+        });
     }
 
     public async Task<BalanceCheckResult> CheckBankBalanceAsync(string accountNumber, string bankCode)
@@ -253,22 +158,14 @@ public class BankingIntegrationService : IBankingIntegrationService
         var result = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
         return new BalanceCheckResult
         {
+            Success = true,
             AccountNumber = accountNumber,
             BankCode = bankCode,
             AvailableBalance = result.GetProperty("availableBalance").GetDecimal(),
-            Currency = result.GetProperty("currency").GetString() ?? "ZAR",
+            Currency = result.GetProperty("currency").GetString()
+                ?? throw new InvalidOperationException("Bank balance response carried no currency"),
             CheckedTimestamp = DateTime.UtcNow
         };
     }
 
-    private async Task<QuantumEncryptionResult> ApplyNTRUEncryptionAsync(QuantumBankingRequest request)
-    {
-        
-        return new QuantumEncryptionResult
-        {
-            Success = true,
-            Algorithm = "NTRU-HRSS-701",
-            EncryptionLevel = "Military_Grade"
-        };
-    }
 }
