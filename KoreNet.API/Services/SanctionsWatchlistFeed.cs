@@ -14,9 +14,10 @@ namespace KoreNet.API.Services
     /// <summary>
     /// Supplies the sanctions watchlist consumed by omega30-sanctions-intelligence
     /// through GET /api/v1/sanc/snapshot. Fetches the public OFAC SDN, UN Security
-    /// Council consolidated and EU consolidated lists, caches them in memory, and
-    /// falls back to the KoreNet seed list (source=other) when live sources are
-    /// unreachable. Entries are published sanctions data, never fabricated.
+    /// Council consolidated, EU consolidated and UK FCDO lists, caches them in
+    /// memory, and falls back to the KoreNet seed list (source=other) when live
+    /// sources are unreachable. Entries are published sanctions data, never
+    /// fabricated.
     /// </summary>
     public sealed class SanctionsWatchlistFeed : IHostedService
     {
@@ -29,12 +30,25 @@ namespace KoreNet.API.Services
             string[] Aliases);
 
         private static readonly TimeSpan CacheTtl = TimeSpan.FromHours(6);
-        private const string OfacSdnCsvUrl =
-            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV";
+        // The SLS export host (sanctionslistservice.ofac.treas.gov) is served by
+        // an edge that resets .NET ClientHellos on some cluster egress paths
+        // (curl from the same pod succeeds). www.treasury.gov hosts the same
+        // SDN.CSV on different edge infra; try it first, SLS as fallback.
+        private static readonly string[] OfacSdnCsvUrls =
+        {
+            "https://www.treasury.gov/ofac/downloads/sdn.csv",
+            "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV",
+        };
         private const string UnConsolidatedXmlUrl =
             "https://scsanctions.un.org/resources/xml/en/consolidated.xml";
+        // The FSF download URL requires the public token the Commission publishes
+        // itself (base64 "token-2017"); requests without it are answered 403.
         private const string EuSanctionsXmlUrl =
-            "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content";
+            "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw";
+        // UK Sanctions List (FCDO) — sole UK source since the OFSI Consolidated
+        // List closed 28 Jan 2026. One CSV row per name; dedupe by Unique ID.
+        private const string UkSanctionsCsvUrl =
+            "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.csv";
 
         private readonly IHttpClientFactory? _httpClientFactory;
         private readonly ILogger<SanctionsWatchlistFeed> _logger;
@@ -100,7 +114,7 @@ namespace KoreNet.API.Services
                     return fresh;
 
                 var entries = await FetchAllAsync(ct);
-                var hasLiveEntries = entries.Any(e => e.Source is "ofac" or "un" or "eu");
+                var hasLiveEntries = entries.Any(e => e.Source is "ofac" or "un" or "eu" or "uk");
 
                 if (hasLiveEntries || _cache is null)
                 {
@@ -134,6 +148,7 @@ namespace KoreNet.API.Services
                 FetchOfacAsync(client, ct),
                 FetchUnAsync(client, ct),
                 FetchEuAsync(client, ct),
+                FetchUkAsync(client, ct),
             };
             await Task.WhenAll(tasks);
 
@@ -155,7 +170,22 @@ namespace KoreNet.API.Services
         {
             try
             {
-                var csv = await client.GetStringAsync(OfacSdnCsvUrl, ct);
+                string? csv = null;
+                Exception? lastFetchError = null;
+                foreach (var url in OfacSdnCsvUrls)
+                {
+                    try
+                    {
+                        csv = await client.GetStringAsync(url, ct);
+                        break;
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        lastFetchError = ex;
+                    }
+                }
+                if (csv is null)
+                    throw lastFetchError ?? new InvalidOperationException("No OFAC source configured");
                 var entries = new List<WatchlistEntryDto>();
                 foreach (var line in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1))
                 {
@@ -244,27 +274,92 @@ namespace KoreNet.API.Services
                 var doc = XDocument.Parse(xml);
                 var entries = new List<WatchlistEntryDto>();
                 var index = 0;
-                foreach (var nameEl in doc.Descendants().Where(e => e.Name.LocalName == "wholeName"))
+                // FSF v1.1: <sanctionEntity euReferenceNumber="EU.27.28"> wraps
+                // <nameAlias wholeName="..."> rows — names live in attributes.
+                foreach (var entity in doc.Descendants().Where(e => e.Name.LocalName == "sanctionEntity"))
                 {
-                    var name = nameEl.Value?.Trim();
-                    if (string.IsNullOrWhiteSpace(name))
-                        continue;
-                    index++;
-                    var entity = nameEl.Ancestors().FirstOrDefault(a => a.Name.LocalName == "sanctionEntity");
-                    var euRef = entity?.Element("euReferenceNumber")?.Value?.Trim() ?? string.Empty;
-                    entries.Add(new WatchlistEntryDto(
-                        Id: euRef.Length > 0 ? euRef : $"eu-{index}",
-                        Name: name,
-                        Source: "eu",
-                        Program: string.Empty,
-                        Country: string.Empty,
-                        Aliases: Array.Empty<string>()));
+                    var euRef = entity.Attribute("euReferenceNumber")?.Value?.Trim() ?? string.Empty;
+                    var program = entity.Elements().FirstOrDefault(e => e.Name.LocalName == "regulation")
+                        ?.Attribute("programme")?.Value?.Trim() ?? string.Empty;
+                    var country = entity.Elements().FirstOrDefault(e => e.Name.LocalName == "citizenship")
+                        ?.Attribute("countryDescription")?.Value?.Trim() ?? string.Empty;
+                    foreach (var alias in entity.Elements().Where(e => e.Name.LocalName == "nameAlias"))
+                    {
+                        var name = alias.Attribute("wholeName")?.Value?.Trim();
+                        if (string.IsNullOrWhiteSpace(name))
+                            continue;
+                        index++;
+                        entries.Add(new WatchlistEntryDto(
+                            Id: euRef.Length > 0 ? $"{euRef}-{alias.Attribute("logicalId")?.Value ?? index.ToString()}" : $"eu-{index}",
+                            Name: name,
+                            Source: "eu",
+                            Program: program,
+                            Country: country,
+                            Aliases: Array.Empty<string>()));
+                    }
                 }
                 return entries;
             }
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "EU consolidated fetch failed; continuing with remaining sources");
+                return Enumerable.Empty<WatchlistEntryDto>();
+            }
+        }
+
+        private async Task<IEnumerable<WatchlistEntryDto>> FetchUkAsync(HttpClient client, CancellationToken ct)
+        {
+            try
+            {
+                var csv = await client.GetStringAsync(UkSanctionsCsvUrl, ct);
+                // Row 1 is "Report Date:", row 2 the header; data starts row 3.
+                // One row per name: "Primary Name" rows carry the canonical name,
+                // every other name-type row for the same Unique ID is an alias.
+                var primaries = new Dictionary<string, WatchlistEntryDto>(StringComparer.Ordinal);
+                var aliases = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+                foreach (var line in csv.Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(2))
+                {
+                    var fields = ParseCsvLine(line);
+                    if (fields.Count < 17)
+                        continue;
+                    var uniqueId = fields[1].Trim().Trim('"');
+                    if (uniqueId.Length == 0)
+                        continue;
+                    var name = fields[4].Trim().Trim('"');
+                    if (name.Length == 0)
+                    {
+                        name = string.Join(' ', fields.Skip(5).Take(5)
+                            .Select(f => f.Trim().Trim('"'))
+                            .Where(s => s.Length > 0));
+                    }
+                    if (name.Length <= 2)
+                        continue;
+                    if (fields[10].Trim().Trim('"').Equals("Primary Name", StringComparison.OrdinalIgnoreCase))
+                    {
+                        primaries[uniqueId] = new WatchlistEntryDto(
+                            Id: uniqueId,
+                            Name: name,
+                            Source: "uk",
+                            Program: fields[16].Trim().Trim('"'),
+                            Country: fields.Count > 29 ? fields[29].Trim().Trim('"') : string.Empty,
+                            Aliases: Array.Empty<string>());
+                    }
+                    else
+                    {
+                        if (!aliases.TryGetValue(uniqueId, out var list))
+                            aliases[uniqueId] = list = new List<string>();
+                        if (list.Count < 10 && !list.Contains(name))
+                            list.Add(name);
+                    }
+                }
+                return primaries.Select(kv => kv.Value with
+                {
+                    Aliases = aliases.TryGetValue(kv.Key, out var a) ? a.ToArray() : kv.Value.Aliases
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "UK FCDO sanctions list fetch failed; continuing with remaining sources");
                 return Enumerable.Empty<WatchlistEntryDto>();
             }
         }

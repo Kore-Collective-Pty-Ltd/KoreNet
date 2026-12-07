@@ -22,7 +22,7 @@ import os
 from datetime import datetime, timezone
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    asyncpg_connect,
+    sql_connect,
     resolve_sql_connection_string,
 )
 
@@ -62,7 +62,7 @@ async def _resolve_base(conn, name: str) -> str:
 
 
 async def _run(conn_str: str) -> dict:
-    conn = await asyncpg_connect(conn_str)
+    conn = await sql_connect(conn_str)
     applied: list[str] = []
     skipped: list[str] = []
     try:

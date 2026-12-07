@@ -1,0 +1,25 @@
+KORENET NODE DESK - PROOF OF PAYMENT
+=================================================
+Generated      : 2026-11-30T14:18:23.530565+00:00Z
+Crossing ID    : XNG-MX3CC4A9-674A961A
+Reference      : KORE-INVE-TREASURY-NOSTRO-20M-EUR-20261130
+Status         : SETTLED
+Rail           : internal (ISO 20022) / unified settlement
+UETR           : dbb0540b-0056-439a-ba69-87db7a7be271
+Message ID     : PACS008-20261130-59C027A9
+Match leg      : KORE-INVE-TREASURY-NOSTRO-20M-EUR-20261130-LEG
+Settlement ref : SETTLE-KORE-INVE-TREASURY-NOSTRO-20M-EUR-20261130
+
+AMOUNT         : EUR 20,000,000.00
+
+DEBIT
+  Member       : investec
+  Account      : SOV-IVESZAJJ-M-TREASURY
+
+CREDIT
+  Member       : investec
+  Account      : 5002325848601
+  Name         : Investec nostro 5002325848601 (IVESZAJJ)
+
+Remittance     : Treasury-to-nostro EUR 20M hydration at Investec
+Provenance     : LOCAL_IMPLEMENTATION (fabricated: false)

@@ -52,10 +52,41 @@ app.Use(async (ctx, next) =>
 
 app.MapOpenApi();
 
-// Liveness/readiness for k8s probes (no chain dependency — fail-open for liveness,
-// chain-reachability is reported by /monetary/v2/health instead).
-app.MapGet("/health/live", () => Results.Ok(new { status = "LIVE" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "READY" }));
+// Liveness: the host is up and its critical object graph still resolves. The
+// EvidenceService parameter IS the check — minimal-API injection means this
+// handler only executes when DI can construct the service; a host whose object
+// graph is broken fails the probe instead of answering LIVE.
+static IResult LivenessProbe(EvidenceService svc)
+{
+    _ = svc;
+    return Results.Ok(new { status = "LIVE" });
+}
+
+// Readiness: the service exists to aggregate chain evidence, so ready means
+// the snapshot pipeline actually runs and at least one configured chain is
+// reachable (snapshot is TTL-cached, so the probe cost is bounded). When every
+// chain errors out the service can only serve degradation theatre — report
+// not-ready instead. Chain-by-chain detail stays on /monetary/v2/health.
+static async Task<IResult> ReadinessProbe(EvidenceService svc, CancellationToken ct)
+{
+    try
+    {
+        var snap = await svc.GetSnapshotAsync(ct: ct);
+        var reachable = snap.Count(c => c.Status != EvidenceStatus.Error);
+        if (snap.Count == 0 || reachable > 0)
+        {
+            return Results.Ok(new { status = "READY", chainsTotal = snap.Count, chainsReachable = reachable });
+        }
+        return Results.Json(new { status = "NOT_READY", chainsTotal = snap.Count, chainsReachable = 0 }, statusCode: 503);
+    }
+    catch (Exception)
+    {
+        return Results.Json(new { status = "NOT_READY" }, statusCode: 503);
+    }
+}
+
+app.MapGet("/health/live", LivenessProbe);
+app.MapGet("/health/ready", ReadinessProbe);
 app.MapGet("/health", async (EvidenceService svc, HttpContext ctx, CancellationToken ct) =>
 {
     var snap = await svc.GetSnapshotAsync(ct: ct);

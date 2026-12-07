@@ -11,7 +11,7 @@ namespace KoreNet.Data.Configuration
     {
         public void Configure(EntityTypeBuilder<LedgerEntryEntity> builder)
         {
-            builder.ToTable("LedgerEntries", "ledger");
+            builder.ToTable("AuthoritativeLedgerEntries", "ledger");
 
             builder.HasKey(e => e.Id);
 
