@@ -7000,6 +7000,8 @@ omnibridge:
         name: korenet-portal-auth
         key: KORENET_SERVICE_SECRET
         optional: true
+  - name: KipResync__LedgerServiceEndpoint
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local:8080
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261206-ledgerkey"
