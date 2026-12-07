@@ -32,8 +32,9 @@ def test_page_renders_aggregation_shell():
         assert path in html
 
 
-def test_page_has_no_state_changing_calls():
-    # read-only: no POST/PUT/DELETE in the page script
-    body = desk._BODY
-    for verb in ("POST", "PUT", "DELETE", "PATCH"):
-        assert f"method:'{verb}'" not in body
+def test_page_has_ops_surface():
+    html = _client().get("/mission-control").get_data(as_text=True)
+    # operations panel: quick ops + universal action
+    assert "mc-ops" in html and "mc-op-path" in html and "mc-op-go" in html
+    assert "omega/endstate/refresh" in html
+    assert "api/v1/knowledge/freshness-sweep" in html
