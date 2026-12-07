@@ -126,7 +126,10 @@ def sql_conn():
                 cols = [d[0] for d in cur.description] if cur.description else []
 
                 class _Row(dict):
-                    pass
+                    def __getitem__(self, key):
+                        if isinstance(key, (int, slice)):
+                            return tuple(self.values())[key]
+                        return super().__getitem__(key)
 
                 orig_fetchone = cur.fetchone
 
@@ -350,6 +353,12 @@ def phase_credit(params: dict, corr: str) -> int:
                 fail(f"canonical vault row missing for {BOUND['targetVaultId']} - "
                      "run RB-BANK-VAULT-CREATE-001 against a reviewed config/vaults "
                      "declaration first")
+
+            if execute:
+                if str(REPO) not in sys.path:
+                    sys.path.insert(0, str(REPO))
+                from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+                require_autonomy(cur, "SBUKOACRES_SBICSZMX_VAULT_CREDIT", dialect="mssql")
 
             for i, leg in enumerate(legs):
                 entry_id = leg.get("statementEntryId")

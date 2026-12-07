@@ -140,14 +140,6 @@ def test_parse_sqlserver_script_ordered_with_tables_and_versions():
     assert migrations[1]["tables"] == []
 
 
-def test_parse_postgres_script():
-    migrations = runner.parse_ef_idempotent_script(POSTGRES_SCRIPT)
-    assert len(migrations) == 1
-    assert migrations[0]["id"] == "20260101000000_InitialLedger"
-    assert migrations[0]["version"] == "10.0.0"
-    assert migrations[0]["tables"] == ["public.ledgerentries"]
-
-
 def test_history_table_create_is_not_counted_as_migration_table():
     migrations = runner.parse_ef_idempotent_script(SQLSERVER_SCRIPT)
     for mig in migrations:
@@ -244,11 +236,13 @@ def test_dialect_detection():
         )
         == "sqlserver"
     )
+    # PostgreSQL purged (2180633dc3): a postgres connection string must fail
+    # closed — never classified as a reconcilable dialect.
     assert (
         runner._detect_sql_dialect(
             "Host=pg.example;Port=5432;Database=korenet;Username=u;Password=p"
         )
-        == "postgres"
+        is None
     )
     assert runner._detect_sql_dialect("") is None
 
@@ -357,6 +351,9 @@ def test_reconcile_noop_without_verifiable_drift(monkeypatch):
     result = runner.reconcile_ef_migration_history("Server=tcp:x", SQLSERVER_SCRIPT)
     assert result["reconciled"] == []
     assert result["reason"]
+    assert result["firstUnverifiedMigration"] == "20260101000000_InitialLedger"
+    assert result["missingTables"] == ["dbo.ledgerentries", "dbo.ledgeraudit"]
+    assert result["firstUnverifiedReason"] == "created tables missing from live schema"
     assert conn.inserted == []
 
 
@@ -411,6 +408,7 @@ def _dotnet_dispatch(state, script_text):
     """Fake subprocess.run dispatching on the dotnet CLI invocation."""
 
     def fake_run(cmd, **kwargs):
+        state.setdefault("commands", []).append(cmd)
         if "restore" in cmd:
             return _Proc(0, "restored")
         if cmd[:4] == ["dotnet", "ef", "migrations", "script"]:
@@ -452,6 +450,9 @@ def test_drifted_update_is_reconciled_and_retried(ef_project_tree, monkeypatch):
     project = result["Projects"][0]
     assert project["Success"] is True
     assert state["update_calls"] == 2
+    ef_commands = [cmd for cmd in state["commands"] if cmd[:2] == ["dotnet", "ef"]]
+    assert ef_commands
+    assert all("--no-build" in cmd for cmd in ef_commands)
     assert conn.committed is True
     assert "history reconciliation" in project["output"]
     assert "InitialLedger" in project["output"]
@@ -518,10 +519,38 @@ def test_common_fabric_genesis_bootstrapper_owned_schema_is_exempt():
     assert "Common.Fabric" in runner.EF_PROJECTS_EXEMPT
 
 
+def test_fabric_drift_contexts_are_explicitly_exempt():
+    # Fabric drift is real production schema/history divergence, not a warning
+    # to suppress. PaymentFinality is a legacy shim over the same fabric/finality
+    # store, so neither may be bulk-migrated outside the dedicated remediation
+    # program documented in docs/architecture/fabric-dbcontext-drift-remediation.md.
+    active_projects = {project["rel_path"] for project in runner.EF_PROJECTS}
+    assert "Fabric.Data/Fabric.Data.csproj" not in active_projects
+    assert "PaymentFinality.Module/PaymentFinality.Module.csproj" not in active_projects
+    assert "Fabric.Data" in runner.EF_PROJECTS_EXEMPT
+    assert "PaymentFinality.Module" in runner.EF_PROJECTS_EXEMPT
+
+
 def test_auto_model_sync_scaffolding_is_opt_in():
     # Model-drift scaffolding can generate large destructive migrations. It must
     # require an explicit MIGRATION_AUTO_ADD=true rather than firing by default.
     assert runner.MIGRATION_AUTO_ADD is False
+
+
+def test_legacy_raw_script_inventory_is_not_bulk_executed():
+    # The former raw-script inventory mixed PostgreSQL DDL, Fabric-owned schema,
+    # arbitrary operations orchestrators, and card/payment business mutations.
+    # Unordered bulk execution would violate the additive-only production rail.
+    assert runner.SQL_MIGRATION_SOURCES == []
+    for deferred in (
+        "ops/scripts",
+        "db/migrations",
+        "Fabric.Data/Migrations",
+        "KoreNet.Governance/Migrations",
+        "src/modules/KoreNet.Payments.SA/KoreNet.Payments.SA.Infrastructure/Persistence/Migrations",
+        "Infrastructure/k8s/migrations",
+    ):
+        assert deferred in runner.SQL_SOURCES_DEFERRED
 
 
 def test_aad_sqlserver_reconcile_uses_sqlclient_adapter(monkeypatch):
