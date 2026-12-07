@@ -694,4 +694,10 @@ class ABSAConnector(BankingRailConnector):
             "closingBalance": str(closing),
             "transactions": entries,
         }
-        return statement_from_api(account, composed, default_currency="ZAR")
+        return statement_from_api(
+            account,
+            composed,
+            default_currency="ZAR",
+            source_channel="absa-api-marketplace",
+            source_format="open-banking-json",
+        )

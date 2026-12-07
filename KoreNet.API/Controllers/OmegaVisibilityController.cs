@@ -15,7 +15,11 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/visibility")]
-    [AllowAnonymous]
+    // Financial observability surface (escrow/settlement/payment metrics, per-record
+    // lookups, compliance) — authenticated. Same scheme pair as the other financial
+    // read surfaces (SettlementReporting, VaultBalance, NostroAccount, FnbIso20022).
+    // Only the health probes below stay anonymous.
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class OmegaVisibilityController : ControllerBase
     {
         private readonly FabricDbContext _db;
@@ -141,6 +145,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetVisibilityHealth(CancellationToken ct)
         {
             var report = await _healthChecks.CheckHealthAsync(ct);
@@ -169,6 +174,7 @@ namespace KoreNet.API.Controllers
         }
 
         [HttpGet("modules/health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetModulesHealth(CancellationToken ct)
         {
             var report = await _healthChecks.CheckHealthAsync(ct);

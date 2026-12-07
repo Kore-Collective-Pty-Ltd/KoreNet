@@ -167,17 +167,8 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     }
 
     // Key Management
-    public async Task<KeyPair> GenerateKeyPairAsync(GenerateKeyRequest request)
-    {
-        _logger.LogInformation("Generating key pair for wallet {WalletId}", request.WalletId);
-        
-        var keyId = Guid.NewGuid().ToString();
-        var publicKey = $"pk_{Guid.NewGuid():N}";
-        
-        await _auditTrail.LogAsync("KeyPairGenerated", new { keyId, walletId = request.WalletId, algorithm = request.Algorithm.ToString() });
-        
-        return new KeyPair(keyId, request.WalletId, publicKey, request.Algorithm, request.Purpose, DateTime.UtcNow, request.ExpiresAt);
-    }
+    public Task<KeyPair> GenerateKeyPairAsync(GenerateKeyRequest request)
+        => throw KeyCustodyRequired("key generation");
 
     public async Task<PublicKeyInfo> GetPublicKeyAsync(string keyId)
     {
@@ -185,7 +176,7 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         var wallet = await _dbContext.CryptoWallets.FirstOrDefaultAsync(w => w.WalletId == keyId);
         if (wallet != null)
             return new PublicKeyInfo(keyId, wallet.WalletId, wallet.Address, KeyAlgorithm.ECDSA_secp256k1, "signing", wallet.CreatedAt, null, wallet.IsActive);
-        return new PublicKeyInfo(keyId, "unknown", $"pk_{keyId}", KeyAlgorithm.ECDSA_secp256k1, "signing", DateTime.UtcNow, null, false);
+        throw new KeyNotFoundException($"Key {keyId} not found");
     }
 
     public async Task<IEnumerable<PublicKeyInfo>> ListKeysAsync(KeyQuery query)
@@ -198,56 +189,21 @@ public class CryptoHostServiceService : ICryptoHostServiceService
         return wallets.Select(w => new PublicKeyInfo(w.WalletId, w.WalletId, w.Address, KeyAlgorithm.ECDSA_secp256k1, "signing", w.CreatedAt, null, w.IsActive));
     }
 
-    public async Task<bool> RevokeKeyAsync(string keyId, string reason)
-    {
-        _logger.LogInformation("Revoking key {KeyId} for reason: {Reason}", keyId, reason);
-        await _auditTrail.LogAsync("KeyRevoked", new { keyId, reason });
-        return true;
-    }
+    public Task<bool> RevokeKeyAsync(string keyId, string reason)
+        => throw KeyCustodyRequired("key revocation");
 
-    public async Task<bool> RotateKeyAsync(string keyId)
-    {
-        _logger.LogInformation("Rotating key {KeyId}", keyId);
-        await _auditTrail.LogAsync("KeyRotated", new { keyId });
-        return true;
-    }
+    public Task<bool> RotateKeyAsync(string keyId)
+        => throw KeyCustodyRequired("key rotation");
 
     public Task<KeyBackup> BackupKeyAsync(string keyId, string encryptionPassword)
-    {
-        _logger.LogInformation("Backing up key {KeyId}", keyId);
-        return Task.FromResult(new KeyBackup(keyId, $"encrypted_{Guid.NewGuid():N}", "AES-256-GCM", DateTime.UtcNow));
-    }
+        => throw KeyCustodyRequired("key backup");
 
-    public async Task<bool> RestoreKeyAsync(KeyRestoreRequest request)
-    {
-        _logger.LogInformation("Restoring key for wallet {WalletId}", request.WalletId);
-        await _auditTrail.LogAsync("KeyRestored", new { walletId = request.WalletId });
-        return true;
-    }
+    public Task<bool> RestoreKeyAsync(KeyRestoreRequest request)
+        => throw KeyCustodyRequired("key restore");
 
     // Transaction Signing
-    public async Task<SignedTransaction> SignTransactionAsync(SignTransactionRequest request)
-    {
-        _logger.LogInformation("Signing transaction for wallet {WalletId}", request.WalletId);
-        
-        var txId = Guid.NewGuid().ToString();
-        var signature = $"sig_{Guid.NewGuid():N}";
-        
-        var txRecord = new CryptoTransactionRecord
-        {
-            Id = Guid.NewGuid(),
-            TransactionId = txId,
-            WalletId = request.WalletId,
-            TransactionType = "Sign",
-            Status = "Signed",
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _dbContext.CryptoTransactions.Add(txRecord);
-        await _dbContext.SaveChangesAsync();
-        
-        return new SignedTransaction(txId, request.UnsignedTransaction, signature, request.KeyId, DateTime.UtcNow);
-    }
+    public Task<SignedTransaction> SignTransactionAsync(SignTransactionRequest request)
+        => throw KeyCustodyRequired("transaction signing");
 
     public async Task<bool> VerifySignatureAsync(VerifySignatureRequest request)
     {
@@ -324,52 +280,17 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     }
 
     public Task<MultiSigTransaction> InitiateMultiSigTransactionAsync(InitiateMultiSigTxRequest request)
-    {
-        _logger.LogInformation("Initiating multi-sig transaction for wallet {WalletId}", request.WalletId);
-        var txId = Guid.NewGuid().ToString();
-        return Task.FromResult(new MultiSigTransaction(txId, request.WalletId, request.UnsignedTransaction, 2, 0, Array.Empty<string>(), MultiSigState.Pending, DateTime.UtcNow));
-    }
+        => throw KeyCustodyRequired("multi-sig transaction initiation");
 
-    public async Task<bool> AddMultiSigSignatureAsync(string transactionId, AddMultiSigSignatureRequest request)
-    {
-        _logger.LogInformation("Adding signature to multi-sig transaction {TransactionId}", transactionId);
-        await _auditTrail.LogAsync("MultiSigSignatureAdded", new { transactionId, signer = request.SignerId });
-        return true;
-    }
+    public Task<bool> AddMultiSigSignatureAsync(string transactionId, AddMultiSigSignatureRequest request)
+        => throw KeyCustodyRequired("multi-sig signature collection");
 
     public Task<SignedTransaction> FinalizeMultiSigTransactionAsync(string transactionId)
-    {
-        _logger.LogInformation("Finalizing multi-sig transaction {TransactionId}", transactionId);
-        return Task.FromResult(new SignedTransaction(transactionId, "signed-data", $"multisig_{Guid.NewGuid():N}", "multisig-key", DateTime.UtcNow));
-    }
+        => throw KeyCustodyRequired("multi-sig finalisation");
 
     // HD Wallet
-    public async Task<HDWallet> CreateHDWalletAsync(CreateHDWalletRequest request)
-    {
-        _logger.LogInformation("Creating HD wallet {Name}", request.Name);
-        
-        var walletId = Guid.NewGuid().ToString();
-        var masterPublicKey = $"xpub_{Guid.NewGuid():N}";
-        
-        var walletRecord = new CryptoWalletRecord
-        {
-            Id = Guid.NewGuid(),
-            WalletId = walletId,
-            UserId = "hd",
-            WalletName = request.Name,
-            WalletType = "HD",
-            ChainId = request.ChainId,
-            Address = masterPublicKey,
-            Status = "Active",
-            IsActive = true,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _dbContext.CryptoWallets.Add(walletRecord);
-        await _dbContext.SaveChangesAsync();
-        
-        return new HDWallet(walletId, request.Name, request.ChainId, masterPublicKey, DateTime.UtcNow);
-    }
+    public Task<HDWallet> CreateHDWalletAsync(CreateHDWalletRequest request)
+        => throw KeyCustodyRequired("HD wallet master-key creation");
 
     public async Task<DerivedAddress> DeriveAddressAsync(string walletId, string derivationPath)
     {
@@ -499,39 +420,25 @@ public class CryptoHostServiceService : ICryptoHostServiceService
             "ETH" => address.StartsWith("0x") && address.Length == 42,
             "BTC" => address.StartsWith("1") || address.StartsWith("3") || address.StartsWith("bc1"),
             "TRX" => address.StartsWith("T") && address.Length == 34,
-            _ => true
+            _ => false
         };
         
         return Task.FromResult(new AddressValidation(address, chainId, isValid, AddressType.External, null));
     }
 
     // Security
-    public async Task<bool> EnableTwoFactorAsync(string walletId, TwoFactorConfig config)
-    {
-        _logger.LogInformation("Enabling 2FA for wallet {WalletId}", walletId);
-        await _auditTrail.LogAsync("TwoFactorEnabled", new { walletId, method = config.Method });
-        return true;
-    }
+    public Task<bool> EnableTwoFactorAsync(string walletId, TwoFactorConfig config)
+        => throw TwoFactorProviderRequired("enable");
 
-    public async Task<bool> DisableTwoFactorAsync(string walletId, string verificationCode)
-    {
-        _logger.LogInformation("Disabling 2FA for wallet {WalletId}", walletId);
-        await _auditTrail.LogAsync("TwoFactorDisabled", new { walletId });
-        return true;
-    }
+    public Task<bool> DisableTwoFactorAsync(string walletId, string verificationCode)
+        => throw TwoFactorProviderRequired("disable");
 
-    public async Task<bool> VerifyTwoFactorAsync(string walletId, string code)
+    public Task<bool> VerifyTwoFactorAsync(string walletId, string code)
     {
-        _logger.LogInformation("PRODUCTION: Verifying 2FA for wallet {WalletId} via database", walletId);
-        var wallet = await _dbContext.CryptoWallets.FirstOrDefaultAsync(w => w.WalletId == walletId);
-        if (wallet == null)
-        {
-            _logger.LogWarning("Wallet {WalletId} not found for 2FA verification", walletId);
-            return false;
-        }
-        var isValid = !string.IsNullOrEmpty(code) && code.Length >= 6 && wallet.IsActive;
-        _logger.LogInformation("2FA verification result: {IsValid} for wallet {WalletId}", isValid, walletId);
-        return isValid;
+        // No TOTP/WebAuthn verifier is wired; accepting any 6+ character code would
+        // be a fabricated second factor, so verification always fails closed.
+        _logger.LogError("FAIL-CLOSED 2FA verification for wallet {WalletId}: no second-factor provider configured", walletId);
+        return Task.FromResult(false);
     }
 
     public async Task<IEnumerable<SecurityEvent>> GetSecurityEventsAsync(string walletId, SecurityEventQuery query)
@@ -584,6 +491,21 @@ public class CryptoHostServiceService : ICryptoHostServiceService
     // indistinguishable from a real address and would fabricate custody evidence for a
     // wallet that has no real keypair. No key-management/HD-wallet provider is wired here,
     // so this fails closed instead of minting a plausible-looking fake address.
+    private NotSupportedException KeyCustodyRequired(string operation)
+    {
+        _logger.LogError("FAIL-CLOSED CryptoHost {Operation}: no key-management/HSM custody provider is wired", operation);
+        return new NotSupportedException(
+            $"CryptoHost {operation} requires a configured key-management/HSM custody provider; " +
+            "none is wired in CryptoHostService.Module, so no key, signature or backup is fabricated.");
+    }
+
+    private NotSupportedException TwoFactorProviderRequired(string operation)
+    {
+        _logger.LogError("FAIL-CLOSED CryptoHost 2FA {Operation}: no second-factor provider is wired", operation);
+        return new NotSupportedException(
+            $"Two-factor {operation} requires a configured TOTP/WebAuthn provider; none is wired in CryptoHostService.Module.");
+    }
+
     private static string GenerateAddress(string chainId) =>
         throw new NotSupportedException(
             $"Address generation for chain '{chainId}' requires a configured key-management/HD-wallet " +

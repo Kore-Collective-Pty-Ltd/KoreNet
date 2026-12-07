@@ -590,6 +590,7 @@ def connect(
     token = _aad_access_token()
     if token and not re.search(r"(?i)(UID|PWD)=", odbc):
         odbc = re.sub(r"(?i);?Authentication=[^;]*", "", odbc)
+        odbc = re.sub(r"(?i);?Trusted_Connection=[^;]*", "", odbc)
         attrs_before = _token_attrs_before(token)
         if "Encrypt=" not in odbc:
             odbc += ";Encrypt=yes"
