@@ -50,12 +50,17 @@ if (string.IsNullOrWhiteSpace(redisCs))
     throw new InvalidOperationException(
         "Azure Cache for Redis is required for KoreNation registry persistence. Configure ConnectionStrings:Redis or REDIS_CONNECTION_STRING. In-memory distributed cache is not permitted.");
 }
+var redisConnection = new Lazy<Task<StackExchange.Redis.IConnectionMultiplexer>>(async () =>
+    await StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(redisCs));
+builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(_ => redisConnection.Value.GetAwaiter().GetResult());
 builder.Services.AddStackExchangeRedisCache(opts =>
 {
-    opts.Configuration = redisCs;
+    opts.ConnectionMultiplexerFactory = () => redisConnection.Value;
     opts.InstanceName = "korenation:";
 });
+builder.Services.AddSingleton<IRegistryLock, RedisRegistryLock>();
 builder.Services.AddSingleton<RegistryStore>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddScoped<IKoreNationService, KoreNationService>();
 builder.Services.AddSingleton<IKoreIdService, KoreIdService>();
