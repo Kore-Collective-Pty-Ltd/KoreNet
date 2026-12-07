@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: 88b2135959a0687a8fa1043b7389b24a508e9d0b
+        targetRevision: a5d1a80dc6f181f59ef59c45eed7cf966e8a1d1a
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -55,9 +55,6 @@ spec:
               value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
             - name: migrationRunnerCron.image.tag
               value: "20261206-bcc8595f1d-sqlserver"
-            - name: migrationRunnerCron.schedule
-              value: "0 0 * * *"
-
       ignoreDifferences:
         # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
         # the chart renders empty placeholders; never let a sync overwrite them.
