@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -15,11 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Draft service host (uncommitted work-in-progress) requires the ASP.NET
-         framework and lives outside this library's compile scope until promoted
-         to its own host project. -->
-    <Compile Remove="Program.cs" />
-    <Compile Remove="Host\**\*.cs" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
   </ItemGroup>
 
   <ItemGroup>
