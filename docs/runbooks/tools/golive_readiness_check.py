@@ -156,6 +156,37 @@ def probe_pnr(timeout: float) -> dict:
             "httpError": r.get("error")}
 
 
+def ingress_defined_hosts(timeout: float) -> set[str] | None:
+    """Hosts claimed by at least one Ingress rule, or None if kubectl fails.
+
+    Read-only. Used by --verify-ingress to refuse scoring a hostname that no
+    ingress defines (G-P1-006 done-when): a wildcard or stale DNS answer must
+    never produce a green for an unowned host.
+    """
+    try:
+        out = subprocess.run(
+            ["kubectl", "get", "ingress", "-A", "-o", "json"],
+            capture_output=True, text=True, timeout=timeout * 12,
+        )
+        if out.returncode != 0:
+            return None
+        data = json.loads(out.stdout)
+    except Exception:  # noqa: BLE001
+        return None
+    hosts: set[str] = set()
+    for item in data.get("items", []):
+        for rule in item.get("spec", {}).get("rules", []) or []:
+            host = rule.get("host")
+            if host:
+                hosts.add(host)
+    return hosts
+
+
+def _url_host(url: str) -> str | None:
+    from urllib.parse import urlparse
+    return urlparse(url).hostname
+
+
 def kubectl_sample(timeout: float) -> list[dict]:
     """Optional read-only in-cluster deployment readiness sample."""
     try:
@@ -183,6 +214,8 @@ def main() -> int:
                     help="skip control-plane HTTP probes")
     ap.add_argument("--kubectl", action="store_true",
                     help="include read-only in-cluster deployment sample")
+    ap.add_argument("--verify-ingress", action="store_true",
+                    help="refuse to score hosts no Ingress rule defines (G-P1-006)")
     ap.add_argument("--json", dest="json_out", default=None)
     args = ap.parse_args()
 
@@ -196,6 +229,21 @@ def main() -> int:
     }
 
     planes = [] if args.no_planes else probe_control_planes(args.registry, args.timeout)
+    owned_hosts: set[str] | None = None
+    if args.verify_ingress and planes:
+        owned_hosts = ingress_defined_hosts(args.timeout)
+        if owned_hosts is None:
+            for p in planes:
+                p["ok"] = False
+                p["classification"] = "INGRESS_UNVERIFIED"
+                p["error"] = "kubectl ingress inventory unavailable; ownership cannot be verified"
+        else:
+            for p, cp in zip(planes, json.load(open(args.registry, encoding="utf-8")).get("controlPlanes", [])):
+                host = _url_host(cp.get("url", ""))
+                if host and host not in owned_hosts:
+                    p["ok"] = False
+                    p["classification"] = "UNOWNED_HOST"
+                    p["error"] = f"no Ingress rule defines {host} (G-P1-006)"
     pnr = probe_pnr(args.timeout)
     report["controlPlanes"] = planes
     report["pnr"] = pnr
@@ -206,7 +254,7 @@ def main() -> int:
     planes_green = sum(1 for p in planes if p["ok"])
     planes_unverified = sum(
         1 for p in planes
-        if p.get("classification") in ("UNVERIFIED_MTLS", "UNVERIFIED_AUTH")
+        if p.get("classification") in ("UNVERIFIED_MTLS", "UNVERIFIED_AUTH", "INGRESS_UNVERIFIED")
     )
 
     # Checklist mapping (Section 1). Only #2 (planes) and #3 (PNR) are
@@ -251,6 +299,10 @@ def main() -> int:
                 mark = "AUTH"
             elif cls == "WRONG_BACKEND":
                 mark = "WRONG"
+            elif cls == "UNOWNED_HOST":
+                mark = "UNOWN"
+            elif cls == "INGRESS_UNVERIFIED":
+                mark = "INGRS"
             else:
                 mark = "RED"
             extra = p["error"] or f"HTTP {p['status']}"
