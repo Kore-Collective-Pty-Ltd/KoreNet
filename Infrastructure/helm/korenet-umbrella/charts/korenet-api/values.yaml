@@ -73,6 +73,7 @@ service:
     targetPort: 8080
 ingress:
   enabled: true
+  mainEnabled: true
   sovereignExternal:
     enabled: true
     annotations: {}
