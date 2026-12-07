@@ -12,7 +12,6 @@ import hashlib
 import re
 from typing import Any, Dict, List, TypedDict
 
-
 KOREONE_BLACK_PREFIX = "4916"
 KOREONE_VIRTUAL_PREFIX = "4917"
 KOREONE_BLACK_DEFAULT_CREDIT_USD = 5_000_000.00
@@ -115,7 +114,9 @@ def _card_from_row(row: dict) -> KoreOneCard | None:
     )
 
 
-def build_koreone_card_pair(employee_id: str, *, amount_usd: float = KOREONE_BLACK_DEFAULT_CREDIT_USD) -> Dict[str, KoreOneCard]:
+def build_koreone_card_pair(
+    employee_id: str, *, amount_usd: float = KOREONE_BLACK_DEFAULT_CREDIT_USD
+) -> Dict[str, KoreOneCard]:
     """Build deterministic physical + virtual KoreOne Black card pair."""
     expiry = generate_card_expiry(employee_id)
     physical_pan = generate_koreone_card_number(employee_id)
@@ -175,7 +176,9 @@ def resolve_employee_cards(profile: dict, employee_id: str) -> Dict[str, KoreOne
         physical = pair["physical"]
     if virtual is None:
         virtual = pair["virtual"]
-        virtual["parent_load_ref"] = physical.get("load_ref") or virtual["parent_load_ref"]
+        virtual["parent_load_ref"] = (
+            physical.get("load_ref") or virtual["parent_load_ref"]
+        )
     return {"physical": physical, "virtual": virtual}
 
 

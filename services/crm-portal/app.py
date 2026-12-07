@@ -4250,8 +4250,16 @@ def create_payment():
 # a bare status flip to SETTLED/CREDITED/COMPLETED etc. is not beneficiary-credit
 # evidence (payment_truth classes: BENEFICIARY_CREDIT / END_TO_END required).
 _TERMINAL_PAYMENT_STATUSES = {
-    "SETTLED", "CREDITED", "COMPLETED", "CONFIRMED", "POSTED", "FINAL",
-    "RELEASED", "PAID", "RECONCILED", "SETTLEMENT_COMPLETE",
+    "SETTLED",
+    "CREDITED",
+    "COMPLETED",
+    "CONFIRMED",
+    "POSTED",
+    "FINAL",
+    "RELEASED",
+    "PAID",
+    "RECONCILED",
+    "SETTLEMENT_COMPLETE",
 }
 
 

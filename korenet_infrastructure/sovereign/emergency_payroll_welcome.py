@@ -12,10 +12,6 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from korenet_infrastructure.sovereign.payroll_letter_fx import (
-    fmt_benefit_amount_display,
-    fx_disclosure_for_currency,
-)
 from korenet_infrastructure.sovereign.koreone_card import (
     CARD_FORM_PHYSICAL,
     CARD_FORM_VIRTUAL,
@@ -25,6 +21,10 @@ from korenet_infrastructure.sovereign.koreone_card import (
     format_pan,
     resolve_employee_cards,
 )
+from korenet_infrastructure.sovereign.payroll_letter_fx import (
+    fmt_benefit_amount_display,
+    fx_disclosure_for_currency,
+)
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollWelcome")
 
@@ -33,7 +33,13 @@ try:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import cm, mm
-    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
     REPORTLAB_AVAILABLE = True
 except ImportError:
@@ -150,7 +156,9 @@ def build_welcome_letter_text(
         lines.append("")
 
     iban = (emp.get("iban") or "").strip()
-    acct = (emp.get("account_number") or emp.get("destinationAccountNumber") or "").strip()
+    acct = (
+        emp.get("account_number") or emp.get("destinationAccountNumber") or ""
+    ).strip()
     if iban or acct:
         lines.extend(
             [
@@ -164,8 +172,12 @@ def build_welcome_letter_text(
 
     # SWIFT settlement document references (MT910 + MT950)
     if swift_refs:
-        mt910_ref = swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
-        mt950_ref = swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
+        mt910_ref = (
+            swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
+        )
+        mt950_ref = (
+            swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
+        )
         lines.extend(
             [
                 "SOVEREIGN SWIFT SETTLEMENT DOCUMENTS",
@@ -244,8 +256,12 @@ def build_welcome_letter_html(
 
     swift_html = ""
     if swift_refs:
-        mt910_ref = html.escape(swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-")
-        mt950_ref = html.escape(swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-")
+        mt910_ref = html.escape(
+            swift_refs.get("mt910Ref") or swift_refs.get("mt910DocumentId") or "-"
+        )
+        mt950_ref = html.escape(
+            swift_refs.get("mt950Ref") or swift_refs.get("mt950DocumentId") or "-"
+        )
         swift_html = f"""
   <div style='margin-top:28px;background:#0f2137;border-radius:8px;padding:20px;border:1px solid #1e3a5f'>
     <div style='font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:2px;margin-bottom:12px'>
@@ -313,7 +329,9 @@ def build_welcome_letter_html(
 </body></html>"""
 
 
-def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id: str = "") -> Optional[str]:
+def generate_welcome_letter_pdf(
+    output_path: Path, profile: dict, *, employee_id: str = ""
+) -> Optional[str]:
     if not REPORTLAB_AVAILABLE:
         return None
 
@@ -334,8 +352,12 @@ def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id
     styles = getSampleStyleSheet()
     gold = colors.HexColor("#c9a96e")
     body = ParagraphStyle("body", parent=styles["Normal"], fontSize=10, leading=14)
-    title = ParagraphStyle("title", parent=styles["Heading1"], fontSize=16, textColor=gold)
-    mono = ParagraphStyle("mono", parent=styles["Normal"], fontName="Courier", fontSize=12, textColor=gold)
+    title = ParagraphStyle(
+        "title", parent=styles["Heading1"], fontSize=16, textColor=gold
+    )
+    mono = ParagraphStyle(
+        "mono", parent=styles["Normal"], fontName="Courier", fontSize=12, textColor=gold
+    )
 
     story = [
         Paragraph("KORENET - EMPLOYEE WELCOME LETTER", title),
@@ -350,7 +372,10 @@ def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id
         Spacer(1, 12),
     ]
 
-    for label, card in (("Physical Card", cards["physical"]), ("Virtual Card", cards["virtual"])):
+    for label, card in (
+        ("Physical Card", cards["physical"]),
+        ("Virtual Card", cards["virtual"]),
+    ):
         story.extend(
             [
                 Paragraph(f"<b>{label}</b>", body),
@@ -384,7 +409,9 @@ def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id
     return str(output_path)
 
 
-def write_card_details_json(folder: Path, profile: dict, *, employee_id: str = "") -> str:
+def write_card_details_json(
+    folder: Path, profile: dict, *, employee_id: str = ""
+) -> str:
     bid = employee_id or str((profile.get("employee") or {}).get("employee_id") or "")
     cards = resolve_employee_cards(profile, bid)
     path = folder / "KoreOne_Card_Details.json"

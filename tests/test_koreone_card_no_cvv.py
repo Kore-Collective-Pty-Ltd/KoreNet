@@ -39,7 +39,9 @@ def test_welcome_renderings_and_card_details_omit_cvv(tmp_path):
     assert not any("CVV" in line for line in _card_block_lines(card, title="PHYSICAL"))
     assert "CVV" not in _card_block_html(card, title="PHYSICAL")
 
-    name = write_card_details_json(tmp_path, {"card_loads": []}, employee_id="EMP-TEST-003")
+    name = write_card_details_json(
+        tmp_path, {"card_loads": []}, employee_id="EMP-TEST-003"
+    )
     payload = json.loads((tmp_path / name).read_text(encoding="utf-8"))
     assert "cvv" not in json.dumps(payload).lower()
 
@@ -49,9 +51,14 @@ CRM_APP = Path(__file__).parents[1] / "services" / "crm-portal" / "app.py"
 
 def _crm_mask_pan():
     tree = ast.parse(CRM_APP.read_text(encoding="utf-8"))
-    node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_mask_pan")
+    node = next(
+        n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "_mask_pan"
+    )
     namespace = {"Optional": Optional}
-    exec(compile(ast.Module(body=[node], type_ignores=[]), str(CRM_APP), "exec"), namespace)
+    exec(
+        compile(ast.Module(body=[node], type_ignores=[]), str(CRM_APP), "exec"),
+        namespace,
+    )
     return namespace["_mask_pan"]
 
 
