@@ -483,11 +483,6 @@ spec:
           value: fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72,0494b66a-82dc-4ead-a876-d0701cf4e027
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: "true"
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
-              name: korenet-secrets
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -506,8 +501,6 @@ spec:
               key: REDIS_CONNECTION_STRING
               name: korenet-secrets
               optional: true
-        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
-          value: "true"
         - name: KORENET_PRODUCTION
           value: '1'
         - name: NO_STUBS

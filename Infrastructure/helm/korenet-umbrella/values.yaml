@@ -138,7 +138,6 @@ deployment-orchestrator:
     korenetApi: default
     azureServiceBus: default
     azureRedisCache: default
-    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -1253,7 +1252,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: "7.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -3248,7 +3247,7 @@ network-token-service:
     - name: ALLOW_MOCKS
       value: "false"
     - name: DATABASE_PROVIDER
-      value: "AzurePostgreSQL"
+      value: "AzureSql"
     - name: MESSAGING_PROVIDER
       value: "AzureServiceBus"
     - name: CACHE_PROVIDER

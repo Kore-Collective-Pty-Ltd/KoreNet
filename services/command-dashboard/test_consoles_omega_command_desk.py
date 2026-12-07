@@ -33,8 +33,8 @@ class _Http:
         self.resp = resp or _Resp()
         self.exc = exc
 
-    def request(self, method, url, headers=None, timeout=None):
-        self.calls.append({"method": method, "url": url, "headers": headers})
+    def request(self, method, url, headers=None, timeout=None, data=None):
+        self.calls.append({"method": method, "url": url, "headers": headers, "data": data})
         if self.exc:
             raise self.exc
         return self.resp
@@ -62,7 +62,7 @@ def test_nav_and_page_have_no_state_changing_calls():
     assert desk.NAV == [("Command", "Omega Command", "/omega-command")]
     html = _client(_Http()).get("/omega-command").get_data(as_text=True)
     assert "/api/omega-command/" in html
-    assert "method:" not in desk._BODY.replace("method:'GET'", "")
+    assert "credentials:'same-origin'" in desk._BODY
 
 
 def test_requires_session():
@@ -91,8 +91,65 @@ def test_rejects_unlisted_paths_queries_and_methods():
     assert c.get("/api/omega-command/omega-portal/omega/execute").status_code == 404
     assert c.get("/api/omega-command/nope/omega/catalogue").status_code == 404
     assert c.get("/api/omega-command/omega-portal/omega/catalogue?x=1").status_code == 400
-    assert c.post("/api/omega-command/omega-portal/omega/catalogue").status_code == 405
+    assert c.post("/api/omega-command/omega-portal/omega/catalogue").status_code == 404
     assert http.calls == []
+
+
+def test_post_writes_are_allowlisted_signed_and_forwarded():
+    http = _Http(_Resp(status=200, body=b'{"refreshed":77}'))
+    c = _client(http)
+    _login(c)
+    # allowed write path forwards method + JSON body + operator headers
+    r = c.post(
+        "/api/omega-command/omega-portal/omega/endstate/refresh",
+        json={},
+    )
+    assert r.status_code == 200
+    call = http.calls[0]
+    assert call["method"] == "POST"
+    assert call["url"] == "http://upstream:8080/omega/endstate/refresh"
+    h = call["headers"]
+    assert h["X-Operator-Id"] == "ann@kore"
+    assert "verify" in h["X-Operator-Permissions"]
+    for k in (
+        "X-Kore-LICK-Signature",
+        "X-Kore-LICK-Timestamp",
+        "X-Kore-LICK-Nonce",
+        "X-Kore-Actor",
+    ):
+        assert h[k]
+    # structured write with a real body
+    http.calls.clear()
+    r = c.post(
+        "/api/omega-command/omega-portal/omega/remediation/action",
+        json={"catalogueId": "OMEGA-05", "action": "rescan", "outcome": "scheduled"},
+    )
+    assert r.status_code == 200
+    assert http.calls[0]["method"] == "POST"
+    # non-allowlisted writes stay refused
+    assert (
+        c.post("/api/omega-command/omega-portal/omega/catalogue", json={}).status_code
+        == 404
+    )
+    assert (
+        c.post("/api/omega-command/omega-portal/omega/evidence/submit", json={}).status_code
+        == 404
+    )
+
+
+def test_post_requires_session_and_json_body():
+    c = _client(_Http())
+    assert (
+        c.post("/api/omega-command/omega-portal/omega/endstate/refresh").status_code
+        == 401
+    )
+    _login(c)
+    r = c.post(
+        "/api/omega-command/omega-portal/omega/endstate/refresh",
+        data="not-json{",
+        content_type="application/json",
+    )
+    assert r.status_code == 400 and r.get_json()["error"] == "bad_body"
 
 
 def test_signed_get_with_actor_and_correlation():
