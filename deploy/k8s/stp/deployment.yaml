@@ -46,6 +46,17 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-servicebus-connection-string
+            # Messaging encryption (production-enforced by KoreNet.Messaging)
+            - name: Messaging__EncryptionKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: MESSAGING_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
           readinessProbe:
             httpGet:
               path: /healthz
