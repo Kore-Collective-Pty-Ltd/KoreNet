@@ -9,7 +9,7 @@ import pytest
 
 module_spec = importlib.util.spec_from_file_location(
     "bank_credentials_under_test",
-    Path(__file__).resolve().parents[1] / "tools" / "load_bank_credentials.py",
+    Path(__file__).resolve().parents[1] / "Tools" / "load_bank_credentials.py",
 )
 loader = importlib.util.module_from_spec(module_spec)
 sys.modules[module_spec.name] = loader

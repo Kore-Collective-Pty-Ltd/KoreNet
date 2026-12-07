@@ -53,7 +53,7 @@ HEADER = {"senderId": "KORENET", "batchReference": "BATCH0001", "valueDate": "20
 def instruction(**overrides):
     base = {
         "txid": "TX-0001",
-        "debtorAccount": "1234567890",
+        "debtorAccount": "4050607080",
         "beneficiaryAccount": "9876543210",
         "beneficiaryBranchCode": "250655",
         "beneficiaryName": "BENEFICIARY PTY LTD",
@@ -145,8 +145,8 @@ def test_raw_file_is_deterministic_fixed_width_and_balanced(layout):
     assert lines[-1][1:7] == "000002" and lines[-1][7:25] == "000000000001000150"
     assert first.file_name == "KORENET_SAS_BATCH0001_20261120.RAW"
     assert first.manifest["synthetic"] is True
-    assert "1234567890" not in json.dumps(first.manifest)
-    assert first.manifest["transactions"][0]["debtorAccountMasked"] == "******7890"
+    assert "4050607080" not in json.dumps(first.manifest)
+    assert first.manifest["transactions"][0]["debtorAccountMasked"] == "******7080"
 
 
 def test_live_output_refused_while_layout_unconfirmed(layout, confirmed_layout):
@@ -537,7 +537,7 @@ def test_json_file_is_deterministic_with_exact_decimal_amounts(json_layout):
     assert first.file_name == "KORENET_SAS_BATCH0001_20261120.json"
     assert first.manifest["format"] == "json" and first.manifest["synthetic"] is True
     assert first.manifest["onchainIndependentlyVerified"] is False
-    assert "1234567890" not in json.dumps(first.manifest)
+    assert "4050607080" not in json.dumps(first.manifest)
 
 
 @pytest.mark.parametrize(

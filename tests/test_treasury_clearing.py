@@ -75,7 +75,7 @@ from korenet_infrastructure.treasury_clearing.routing import (
     Urgency,
 )
 from korenet_infrastructure.treasury_clearing.store import LedgerStore
-from korenet_infrastructure.treasury_clearing.store_pg import (
+from korenet_infrastructure.treasury_clearing.store_sql import (
     LedgerBackendUnavailable,
     build_ledger_store,
 )
@@ -1840,7 +1840,7 @@ def test_bank_adapter_router_endpoints():
     service_mod._singleton = None
 
 
-# ── 3b: Postgres-backed ledger store factory (selection logic) ─────────────
+# ── 3b: SQL-backed ledger store factory (selection logic) ─────────────────
 _LEDGER_ENV_KEYS = (
     "KORENET_PG_CONNECTION_STRING",
     "POSTGRES_CONNECTION_STRING",
