@@ -1,0 +1,126 @@
+@page "/graph"
+@using global::KoreNet.OmegaEngine.EndState
+@inject IEndStateService EndStateService
+
+<h1>Omega integration graph</h1>
+<p class="subtitle">Catalogue dependency edges joined with evaluated end-state — read-only, derived from evidence</p>
+
+@if (_graph is null || _blockers is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h3>Nodes</h3>
+            <p>@_graph.Nodes.Count</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Edges</h3>
+            <p>@_graph.Edges.Count</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Certified</h3>
+            <p>@_graph.Nodes.Count(n => n.State == OmegaEndState.Certified)</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Open blockers</h3>
+            <p>@_blockers.Count</p>
+        </div>
+    </div>
+
+    <h2>Capability nodes</h2>
+    <table class="matrix-table">
+        <thead>
+            <tr>
+                <th>Capability</th>
+                <th>Name</th>
+                <th>Tier</th>
+                <th>State</th>
+                <th>Internal attainment</th>
+                <th>Depends on</th>
+                <th>Unmet</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var n in _graph.Nodes)
+        {
+            <tr>
+                <td>@n.CatalogueId</td>
+                <td>@n.Name</td>
+                <td>@n.Tier</td>
+                <td>@n.State</td>
+                <td>@n.InternalAttainment</td>
+                <td>
+                    @if (_deps.TryGetValue(n.CatalogueId, out var deps) && deps.Count > 0)
+                    {
+                        <ul class="action-list">
+                        @foreach (var e in deps)
+                        {
+                            <li>@e.DependsOn (@(e.DependencyState?.ToString() ?? "unregistered"))</li>
+                        }
+                        </ul>
+                    }
+                    else
+                    {
+                        <span>—</span>
+                    }
+                </td>
+                <td>@(n.UnmetCriteria.Count > 0 ? string.Join(", ", n.UnmetCriteria) : "—")</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <h2>External dependency tracking</h2>
+    @if (_blockers.Count == 0)
+    {
+        <p>No open external blockers.</p>
+    }
+    else
+    {
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>Blocker</th>
+                    <th>Affected</th>
+                    <th>Held entries (state / internal)</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var b in _blockers)
+            {
+                <tr>
+                    <td>@b.Blocker</td>
+                    <td>@b.AffectedCount</td>
+                    <td>
+                        <ul class="action-list">
+                        @foreach (var a in b.Affected)
+                        {
+                            <li>@a.CatalogueId @a.Name — @a.State / @a.InternalAttainment</li>
+                        }
+                        </ul>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private OmegaGraph? _graph;
+    private IReadOnlyList<OmegaBlockerGroup>? _blockers;
+    private Dictionary<string, List<OmegaGraphEdge>> _deps = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var report = await EndStateService.GetConvergenceAsync();
+        _graph = OmegaGraphProjection.Build(EndStateService.GetCatalogue(), report);
+        _blockers = OmegaGraphProjection.BuildBlockers(report);
+        _deps = _graph.Edges
+            .GroupBy(e => e.Entry)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+}

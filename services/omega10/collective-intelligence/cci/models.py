@@ -142,3 +142,86 @@ class CollectiveReport(_Base):
     lick_signature: Optional[Dict[str, str]] = Field(
         default=None, alias="lickSignature"
     )
+
+
+# --------------------------------------------------------------------------
+# Collective Intelligence Fabric — digital twins + predictive ops (OMP-W011)
+# --------------------------------------------------------------------------
+class TwinState(str, Enum):
+    ACTIVE = "ACTIVE"
+    STRESSED = "STRESSED"
+    DEGRADED = "DEGRADED"
+    BLIND = "BLIND"  # no observed intelligence for this agent
+
+
+class PredictiveKind(str, Enum):
+    ESCALATION_LIKELY = "ESCALATION_LIKELY"
+    LOW_QUORUM = "LOW_QUORUM"
+    DISSENT_RISK = "DISSENT_RISK"
+    CAPACITY_DEGRADATION = "CAPACITY_DEGRADATION"
+    OBSERVABILITY_GAP = "OBSERVABILITY_GAP"
+
+
+class AgentTwin(_Base):
+    """Digital-twin posture for one fleet agent, derived ONLY from observed
+    cognition signals. Never asserts facts the evidence does not carry."""
+
+    agent_id: str = Field(alias="agentId")
+    display_name: str = Field(default="", alias="displayName")
+    tier: str = "standard"
+    capabilities: List[str] = Field(default_factory=list)
+    reputation: float = 0.5
+    active_tasks: int = Field(default=0, alias="activeTasks")
+    state: TwinState = TwinState.ACTIVE
+    evidence_grade: str = Field(default="UNOBSERVED", alias="evidenceGrade")
+    insight_count: int = Field(default=0, alias="insightCount")
+    dissent_count: int = Field(default=0, alias="dissentCount")
+    load_score: float = Field(default=0.0, alias="loadScore")  # 0..1
+    twin_confidence: float = Field(default=0.0, alias="twinConfidence")  # 0..1
+
+
+class TopicSignal(_Base):
+    """Unified per-topic intelligence signal aggregated across the fleet."""
+
+    topic: str
+    insight_count: int = Field(alias="insightCount")
+    agent_count: int = Field(alias="agentCount")
+    mean_confidence: float = Field(alias="meanConfidence")
+    dominant_stance: Stance = Field(alias="dominantStance")
+    dissent_ratio: float = Field(default=0.0, alias="dissentRatio")  # 0..1
+    risk_score: float = Field(default=0.0, alias="riskScore")  # 0..1
+    decisive: Optional[bool] = None
+    winning_option: Optional[str] = Field(default=None, alias="winningOption")
+
+
+class PredictiveSignal(_Base):
+    """A propose-only forecast/operational signal. Read-only: it recommends,
+    it never acts."""
+
+    signal_id: str = Field(alias="signalId")
+    kind: PredictiveKind
+    subject: str  # agentId, topic, or proposalId the signal is about
+    forecast: str
+    confidence: float  # 0..1
+    horizon: str = "IMMEDIATE"
+    evidence: List[str] = Field(default_factory=list)
+    recommended_action: str = Field(default="", alias="recommendedAction")
+
+
+class FabricReport(_Base):
+    """Unified collective-intelligence fabric read model."""
+
+    correlation_id: str = Field(alias="correlationId")
+    generated_at: datetime = Field(default_factory=datetime.utcnow, alias="generatedAt")
+    agent_count: int = Field(default=0, alias="agentCount")
+    insight_count: int = Field(default=0, alias="insightCount")
+    twins: List[AgentTwin] = Field(default_factory=list)
+    topic_signals: List[TopicSignal] = Field(default_factory=list, alias="topicSignals")
+    predictive_signals: List[PredictiveSignal] = Field(
+        default_factory=list, alias="predictiveSignals"
+    )
+    blind_spots: List[str] = Field(default_factory=list, alias="blindSpots")
+    overall_risk: float = Field(default=0.0, alias="overallRisk")  # 0..1
+    lick_signature: Optional[Dict[str, str]] = Field(
+        default=None, alias="lickSignature"
+    )

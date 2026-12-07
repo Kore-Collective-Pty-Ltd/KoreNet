@@ -148,3 +148,30 @@ it), or (c) bank-issued alternative H2H endpoint/credentials. Re-presenting
 MEP001 remains a single command once any of these arrives:
 run /tmp/exec_mep001.py in the bank-proxy pod, idempotency key
 MEP001:a15e605a-5d0f-4974-b6a2-7f5bb45a84df (safe — never dispatched).
+
+## 2026-12-05 update — egress IP lock; addendum drafted
+
+1. EGRESS IP CHANGE ROOT-CAUSED: the banks cluster now egresses through
+   NAT gateway natgw-korenet-san (pip-korenet-san-egress = **4.221.183.36**,
+   static, South Africa North), attached to subnet-aks + subnet-aks-edge2.
+   This was a DELIBERATE owner action ("we needed to lock the sa ip").
+   The old LB outbound IP 102.133.202.254 is SUPERSEDED for bank-bound traffic.
+   Cloudflare self-reported our source as 4.221.183.36 on 2026-12-02.
+2. CF Access still denies /as/token.oauth2 from the locked IP (403, 2026-12-02
+   and re-verified). Bank-side alignment has not landed for ANY ip as of this date.
+3. KEY DOCUMENT SURFACED: docs/correspondence/2026-11-25-standard-bank-mtls-router-ip-allowlist-request.md
+   — the actual allowlist request sent to the bank Nov 25, listing all egress
+   IPs + exact endpoints + the combined ask (allowlist, AP/ASN confirmation,
+   QWAC or trusted-topology confirmation, CF service token or exemption).
+   Its IP list is now partially stale (102.133.202.254 superseded).
+4. ADDENDUM DRAFTED: docs/correspondence/2026-12-05-standard-bank-egress-ip-addendum.md
+   — declares 4.221.183.36 the authoritative locked SA egress. Owner to send
+   through the bank channel.
+5. H2H paths from the Nov-25 letter (/host-to-host/iso20022/pain001 etc.)
+   probe-tested: Ping-backend 404 — those endpoints were aspirational in the
+   letter; the bank never confirmed or built them. Not behind CF Access
+   (no app = no policy), but they do not exist.
+
+STATE: unchanged in essence — KoreNet-side engineering complete and proven;
+the unlock is bank-side: CF Access exemption/service token or IP admission
+for 4.221.183.36 (the locked static IP). MEP001 re-present is one command.
