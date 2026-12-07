@@ -50,9 +50,14 @@ imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
-  create: true
+  # Reuse the fleet workload-identity service account managed by the ArgoCD
+  # korenet-akskoreneet release. It carries the azure.workload.identity/client-id
+  # annotation and the federated credential binding for Service Bus / Key Vault.
+  # Creating a separate SA here left pods without a usable WorkloadIdentityCredential
+  # and readiness never passed (progress deadline exceeded on upgrade).
+  create: false
   annotations: {}
-  name: ''
+  name: korenet-akskoreneet-korenet-api
 podAnnotations: {}
 podSecurityContext:
   fsGroup: 2000
