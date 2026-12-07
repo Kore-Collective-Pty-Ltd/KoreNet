@@ -95,8 +95,8 @@ evidenceProduced:
   stage: DEPLOY_CRM_CONTROL_CENTRE
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_with_k777_handlers
-- apply_rbac_k777_release_rollout_yaml
+- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
+- apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
