@@ -44,5 +44,5 @@
     <!-- Excluded: proto properties don't match service code -->
     <Compile Remove="Services/AssetTokenizationService.cs" />
   </ItemGroup>
-  
+
 </Project>
