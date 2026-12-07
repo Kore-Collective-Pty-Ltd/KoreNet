@@ -12,4 +12,5 @@ data:
   LICK_SIGNATURE_ID: LICK-ETERNAL_DRAGON_KINGDOM
   LICK_HMAC_KEYVAULT_REF: agents/kore_agent_eternal_treasury_kingdom/lick-hmac-key
   FABRIC_PROXY_MCP_URL: http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp
+  SQL_MCP_URL: "http://mcp-sql.korenet-copilot.svc.cluster.local:8080/mcp"
   DEFAULT_ERROR_TOPIC: korenet-vault-errors

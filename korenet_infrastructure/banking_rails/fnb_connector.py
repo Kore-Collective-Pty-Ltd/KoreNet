@@ -566,7 +566,13 @@ class FNBConnector(BankingRailConnector):
                 f"FNB statement fetch failed for {account}: "
                 f"HTTP {result.get('status_code')} — {result.get('body')}"
             )
-        return statement_from_api(account, result.get("body"), default_currency="ZAR")
+        return statement_from_api(
+            account,
+            result.get("body"),
+            default_currency="ZAR",
+            source_channel="fnb-open-banking-api",
+            source_format="open-banking-json",
+        )
 
     _RAIL_TO_METHOD = {
         BankingRailType.PAYSHAP: "PAYSHAP",
