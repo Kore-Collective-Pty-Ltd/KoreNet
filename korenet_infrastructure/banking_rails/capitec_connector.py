@@ -199,7 +199,13 @@ class CapitecConnector(SARailConnector):
                 f"Capitec statement fetch failed for {account}: "
                 f"HTTP {result.get('status_code')} — {result.get('body')}"
             )
-        return statement_from_api(account, result.get("body"), default_currency="ZAR")
+        return statement_from_api(
+            account,
+            result.get("body"),
+            default_currency="ZAR",
+            source_channel="capitec-business-api",
+            source_format="open-banking-json",
+        )
 
     def validate_beneficiary(
         self, account: str, branch: str, account_type: str

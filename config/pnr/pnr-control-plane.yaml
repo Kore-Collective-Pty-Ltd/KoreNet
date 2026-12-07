@@ -42,12 +42,19 @@ domains:
   - Release
 
 shadowAttestation:
-  completed: true
-  teamsVisibilityPercent: 100
-  crmAnchoringPercent: 100
-  silentApprovals: 0
-  unapprovedPayments: 0
-  unverifiedReleases: 0
+  # G-P1-005: static flags alone no longer attest. The validator requires a
+  # signed SHADOW_RUN_EVIDENCE artifact produced by the real side-effect-free
+  # rehearsal harness (tests/run_rb_master_sovereign_armed_shadow.py).
+  completed: true            # legacy static flag — not sufficient on its own
+  teamsVisibilityPercent: 100   # now the REQUIRED minimum for measured evidence
+  crmAnchoringPercent: 100      # now the REQUIRED minimum for measured evidence
+  silentApprovals: 0            # now the MAX allowed measured value
+  unapprovedPayments: 0         # now the MAX allowed measured value
+  unverifiedReleases: 0         # now the MAX allowed measured value
+  evidenceRunbookId: RB-MASTER-SOVEREIGN-ARMED-V1
+  evidenceDirectory: docs/runbooks/evidence   # or env PNR_SHADOW_EVIDENCE_DIR
+  evidenceMaxAgeDays: 30
+  # evidenceHmacKey: <Key Vault / env reference — NEVER inline>
 
 sovereignSigner:
   name: Bryan Maiden

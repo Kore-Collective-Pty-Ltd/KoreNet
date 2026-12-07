@@ -485,9 +485,10 @@ namespace KoreNet.API.Controllers
 
 
 
-                var webhookSecret = _configuration["WellsFargoApi:WebhookSecret"]
-
-                    ?? Environment.GetEnvironmentVariable("WELLSFARGO_WEBHOOK_SECRET");
+                // env -> config -> Key Vault WELLSFARGO-WEBHOOK-SECRET.
+                var webhookSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                    "WELLSFARGO_WEBHOOK_SECRET", "WellsFargoApi:WebhookSecret",
+                    "WELLSFARGO-WEBHOOK-SECRET", _configuration, _logger);
 
                 if (string.IsNullOrEmpty(webhookSecret))
 

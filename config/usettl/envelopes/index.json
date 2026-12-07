@@ -764,13 +764,13 @@
       "bic": "LISAZAJJ",
       "membership": "ADMITTED",
       "file": "mercantile.json",
-      "eventId": "7b63261a-1ef8-5177-a10c-731250c5a180",
+      "eventId": "1f1fa2ed-1840-5cb4-9b12-ea1c1381472b",
       "evidenceState": "WAITING_FOR_SOURCE",
       "memberNodeState": "BLOCKED",
       "agentNode": "mercantile-agent-node",
       "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
       "blockedReasons": [
-        "NO_PAIRING_MANIFEST_ON_DISK",
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
         "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
       ]
     },
