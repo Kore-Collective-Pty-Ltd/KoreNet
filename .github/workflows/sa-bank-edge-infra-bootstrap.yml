@@ -53,7 +53,15 @@ jobs:
 
           variables = json.loads(os.environ["TERRAFORM_VARIABLES_JSON"])
           validated, execute = validate_parameters(
-              {"terraformVariables": variables, "execute": True}
+              {
+                  "terraformVariables": variables,
+                  "execute": True,
+                  "executionIntentObject": {
+                      "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+                      "requestedAction": "PROVISION_SA_BANK_EDGE_MSSQL_INFRASTRUCTURE",
+                      "movesMoney": False,
+                  },
+              }
           )
           if not execute or validated != variables:
               raise SystemExit("Terraform variable validation did not round-trip")
