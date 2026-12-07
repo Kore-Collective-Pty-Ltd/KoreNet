@@ -879,3 +879,11 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Egress TLS filtering (learned 2026-12-07)
+
+- **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
+- **Proven workaround:** `Encrypt=Strict` (TDS 8.0, TLS-first) + SQL user auth — verified end-to-end in production on `teams-approval-integration` (`SELECT 1` ~218ms). Requires SqlClient 5.x+ (korenet-api image has it).
+- **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
+- **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
+- **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.
