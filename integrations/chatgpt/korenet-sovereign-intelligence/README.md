@@ -201,3 +201,31 @@ force tool availability in a chat. Keep the existing private app identity,
 verify the policy-filtered Entra MCP URL in its actual binding, and capture
 real ChatGPT initialize, tools/list and presence tool results before claiming
 activation. No new permission tier or production release is granted here.
+
+## MCP servers (v0.15.0)
+
+`mcp.json` declares five named servers. All point at the same governed,
+Entra-authenticated, policy-filtered edge — they are named entry points,
+not separate backends:
+
+| Server | Focus | URL |
+|---|---|---|
+| `korenet-sovereign` | Full sovereign intelligence surface | `https://mcp-sovereign-entra.korenet.cloud/mcp` |
+| `node-desk` | `nodedesk.*` / `usettl.*` crossings and membership | same |
+| `payroll` | `payroll.*` planning and evidence | same |
+| `sovereign-bridge` | `korenet.*`, `treasury.*`, `bank.*`, `fabric.*`, `benjii.*`, `global_benjii.*` | same |
+| `mcp-hub` | All-tools aggregate (every tool the policy exposes) | same |
+
+Each server carries the same Entra OAuth block in `plugin.json` →
+`extensions.com.openai.mcpServers.<name>.auth`:
+
+- Client ID: `40509499-c09d-481f-ba4b-8e514efcad0f` (provided client, `client_secret_post`)
+- Authorization URL: `https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize`
+- Token URL: `https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token`
+- Scopes: `openid profile email offline_access https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation`
+- Resource (sent by ChatGPT): `https://mcp-sovereign-entra.korenet.cloud/mcp`
+
+The client secret is entered once in the workspace connector form — never in this package.
+
+Merged from KoreNet plugin v2: `korenet-sovereign`, `node-desk-usettle`,
+`iron-sheikh` and `nodedesk-swarm` skills.
