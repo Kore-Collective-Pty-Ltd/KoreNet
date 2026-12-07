@@ -955,7 +955,7 @@ public class SovereignEscrowService : ISovereignEscrowService, IDisposable
         };
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public Task<bool> GetHealthAsync() => global::Common.Fabric.Health.FabricDataReadinessProbe.ProbeAsync(_httpClient, _fabricApiEndpoint, _logger);
 
     // Private helpers
     private SovereignEscrowEntity MapToEntity(Dictionary<string, object> d)
