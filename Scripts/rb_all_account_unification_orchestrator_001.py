@@ -16,8 +16,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-from korenet_mssql import connect as connect_mssql
-from korenet_mssql import connection_string as mssql_connection_string
+import psycopg2
 
 RUNBOOK_ID = "RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
 ACTION = "RUN_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR"
@@ -30,8 +29,31 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_readonly_mssql():
-    return connect_mssql(autocommit=True)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def b64url(value: bytes) -> str:
@@ -63,26 +85,21 @@ def mint_service_token(signing_key: bytes) -> str:
     return f"{signing_input}.{b64url(signature)}"
 
 
-def count_onboarded_accounts() -> int:
+def count_onboarded_accounts(connection_string: str) -> int:
     query = """
-        SELECT COUNT(*)
-        FROM dbo.linked_bank_accounts
+        SELECT count(*)
+        FROM public.linked_bank_accounts
         WHERE linked_at IS NOT NULL
-          AND NULLIF(LTRIM(RTRIM(id)), '') IS NOT NULL
-          AND NULLIF(LTRIM(RTRIM(vault_id)), '') IS NOT NULL
-          AND NULLIF(LTRIM(RTRIM(kore_id)), '') IS NOT NULL
-          AND NULLIF(LTRIM(RTRIM(account_number)), '') IS NOT NULL
+          AND nullif(trim(id), '') IS NOT NULL
+          AND nullif(trim(vault_id), '') IS NOT NULL
+          AND nullif(trim(kore_id), '') IS NOT NULL
+          AND nullif(trim(account_number), '') IS NOT NULL
     """
-    connection = connect_readonly_mssql()
-    try:
-        cursor = connection.cursor()
-        try:
-            row = cursor.execute(query).fetchone()
-            return int(row[0] if row else 0)
-        finally:
-            cursor.close()
-    finally:
-        connection.close()
+    with connect_postgres(connection_string) as connection:
+        connection.set_session(readonly=True, autocommit=True)
+        with connection.cursor() as cursor:
+            cursor.execute(query)
+            return int(cursor.fetchone()[0])
 
 
 def run_orchestrator(token: str, correlation_id: str, timeout_seconds: int) -> dict:
@@ -130,10 +147,9 @@ def main() -> None:
         print(json.dumps({"status": "DRY_RUN", "runbookId": RUNBOOK_ID}))
         return
 
-    try:
-        mssql_connection_string()
-    except SystemExit:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not connection_string:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
     try:
         signing_key = SIGNING_KEY_FILE.read_text(encoding="utf-8").strip().encode("utf-8")
     except OSError:
@@ -141,7 +157,7 @@ def main() -> None:
     if not signing_key:
         fail("KoreNet API signing key file is empty")
 
-    onboarded_count = count_onboarded_accounts()
+    onboarded_count = count_onboarded_accounts(connection_string)
     if onboarded_count < 1:
         fail("no onboarded linked accounts were found")
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")

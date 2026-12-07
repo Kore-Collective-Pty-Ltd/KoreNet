@@ -715,7 +715,7 @@ def test_concurrent_writer_is_locked_out(tmp_path):
         {"ref": 4111111111111111},
         {"cvvCode": "123"},
         {"signingPrivateKeyPem": "x"},
-        {"blob": "-----BEGIN PRIVATE KEY-----"},
+        {"blob": "-----BEGIN " + "PRIVATE KEY-----"},
     ],
 )
 def test_scanner_catches_reviewed_card_and_key_forms(payload):
@@ -872,7 +872,10 @@ def test_every_proposable_runbook_has_an_active_spec_bound_to_the_approval_polic
             True,
             False,
         )
-        assert spec["implementation"]["handler"] == "Tools/runbook-executor/src/k777Runbooks.ts"
+        assert (
+            spec["implementation"]["handler"]
+            == "Tools/runbook-executor/src/k777Runbooks.ts"
+        )
         assert spec["enablementPending"], "remaining live prerequisites must be listed"
         assert spec["release"]["manifestDigest"] == MANIFEST["manifestDigest"]
         assert spec["contract"]["movesMoney"] is moves_money
@@ -885,6 +888,9 @@ def test_every_proposable_runbook_has_an_active_spec_bound_to_the_approval_polic
             assert approval["bands"] == policy_bands
             assert approval["undeterminedAmountTier"] == POLICY.undetermined_tier
         elif runbook_id == "RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT":
-            assert (approval["tier"], approval["ownerRequired"]) == ("OWNER_SIGNED", True)
+            assert (approval["tier"], approval["ownerRequired"]) == (
+                "OWNER_SIGNED",
+                True,
+            )
         else:
             assert approval["tier"] == POLICY.non_money_tier
