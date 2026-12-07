@@ -182,7 +182,6 @@ LEGAL_NAMES = {
     "capitec": ("Capitec Bank Limited", False),
     "discovery": ("Discovery Bank Limited", False),
     "fnb": ("FirstRand Bank Limited, acting through its First National Bank division", False),
-    "grindrod": ("Grindrod Bank Limited", True),
     "investec": ("Investec Bank Limited", False),
     "ithala": ("Ithala SOC Limited", False),
     "mercantile": ("Mercantile Bank (Capitec Business)", True),
@@ -193,30 +192,22 @@ LEGAL_NAMES = {
     "standardbank": ("The Standard Bank of South Africa Limited", False),
     "tymebank": ("TymeBank Limited", False),
     "ubank": ("Ubank Limited", True),
-    "zerobank": ("Zero Bank", True),
     # United States
     "bank-of-america": ("Bank of America, N.A.", False),
     "bny-mellon": ("The Bank of New York Mellon", False),
-    "capital-one": ("Capital One, N.A.", True),
-    "charles-schwab": ("Charles Schwab Bank, SSB", True),
     "citibank": ("Citibank, N.A.", False),
     "goldman-sachs": ("Goldman Sachs Bank USA", False),
     "jpmorgan": ("JPMorgan Chase Bank, N.A.", False),
-    "morgan-stanley": ("Morgan Stanley Bank, N.A.", True),
     "pnc": ("PNC Bank, National Association", False),
     "state-street": ("State Street Bank and Trust Company", False),
-    "td-bank": ("TD Bank, N.A.", True),
     "truist": ("Truist Bank", False),
     "us-bancorp": ("U.S. Bank National Association", False),
     "wells-fargo": ("Wells Fargo Bank, N.A.", False),
     # Netherlands
     "abn-amro": ("ABN AMRO Bank N.V.", False),
-    "clearbank-europe": ("ClearBank Europe N.V.", True),
     "ing": ("ING Bank N.V.", False),
     "rabobank": ("Coöperatieve Rabobank U.A.", False),
-    "revolut": ("Revolut Bank UAB", True),
     # United Kingdom
-    "bank-of-ceylon-london": ("Bank of Ceylon (UK) Limited", True),
     "barclays": ("Barclays Bank PLC", False),
     "hsbc": ("HSBC Bank plc", False),
     "hsbc-uk": ("HSBC UK Bank plc", False),
@@ -226,6 +217,40 @@ LEGAL_NAMES = {
     # Germany
     "deutsche-bank": ("Deutsche Bank AG", False),
     "deutsche-bank-deutdeff": ("Deutsche Bank AG", False),
+    # Confirmed against the ISO 9362 BIC directory in the repository (2026-12-07).
+    "grindrod": ("Grindrod Bank Limited", False),
+    "zerobank": ("Bank Zero Mutual Bank", False),
+    "capital-one": ("Capital One, N.A.", False),
+    "clearbank-europe": ("ClearBank Europe N.V.", False),
+    "revolut": ("Revolut Bank UAB, Netherlands Branch", False),
+    "bank-of-ceylon-london": ("Bank of Ceylon UK Limited", False),
+    "adcb": ("Abu Dhabi Commercial Bank", False),
+    "emirates-nbd": ("Emirates NBD Bank PJSC", False),
+    "global-bank-commerce": ("Global Bank of Commerce, Ltd.", False),
+    "macquarie": ("Macquarie Bank Limited", False),
+    "modhumoti": ("Modhumoti Bank PLC", False),
+    "rbc": ("Royal Bank of Canada", False),
+    "zurich-cantonal-bank": ("Zürcher Kantonalbank", False),
+    "bochk": ("Bank of China (Hong Kong) Limited", False),
+    "bni": ("PT Bank Negara Indonesia", False),
+    "idbi": ("IDBI Bank Limited", False),
+    "metrobank": ("Metropolitan Bank and Trust Company", False),
+    "standard-bank-eswatini": ("Standard Bank Eswatini Limited", False),
+    "absa-uganda": ("Absa Bank Uganda Limited", False),
+    "stanbic-uganda": ("Stanbic Bank Uganda Limited", False),
+    # The BIC on record belongs to a different legal entity than the bank intended; named here as
+    # the BIC owner and kept flagged until the correct counterparty and BIC are confirmed.
+    "charles-schwab": ("Charles Schwab & Co., Inc.", True),
+    "morgan-stanley": ("Morgan Stanley & Co. LLC", True),
+    "td-bank": ("The Toronto-Dominion Bank", True),
+}
+
+# Reasons shown in the README for names still flagged after the ISO 9362 check.
+NAME_FLAG_REASON = {
+    "charles-schwab": "BIC CSCHUS6S belongs to Charles Schwab & Co., Inc. (broker-dealer), not Charles Schwab Bank, SSB",
+    "morgan-stanley": "BIC MSNYUS33 belongs to Morgan Stanley & Co. LLC (broker-dealer), not Morgan Stanley Bank, N.A.",
+    "td-bank": "BIC TDOMUS33 belongs to The Toronto-Dominion Bank, not TD Bank, N.A.",
+    "first-abu-dhabi": "BIC NBADOMAS not in the ISO directory; the OM country code suggests an Oman branch, not the UAE",
 }
 
 JURISDICTION_LAW = {
@@ -1039,7 +1064,9 @@ def build_jurisdiction(juris, root, issue_date, st):
         "",
         "Before dispatch:",
         "  * Confirm the legal entity name where the PDF says 'to be confirmed':",
-    ] + ([f"      - {m['legalName']} ({m['bic']})" for m in index if m["legalNameToConfirm"]] or ["      - none"]) + [
+    ] + ([f"      - {m['legalName']} ({m['bic']})" + (f": {NAME_FLAG_REASON[m['slug']]}" if m['slug'] in NAME_FLAG_REASON else
+                                                       ": not found in the ISO 9362 directory")
+          for m in index if m["legalNameToConfirm"]] or ["      - none"]) + [
         "  * Local counsel review of the terms and the governing-law clause.",
     ] + notes + ["", "Institutions:"] + [
         f"  {m['status']:8} {m['bic']}  {m['legalName']}" for m in index] + [
