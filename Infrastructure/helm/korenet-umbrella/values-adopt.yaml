@@ -3838,6 +3838,8 @@ bridge-tron-eth:
       memory: 256Mi
 bullion-backed-carbon:
   enabled: true
+  ingress:
+    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4118,6 +4120,8 @@ bullion-backed-carbon:
       memory: 256Mi
 carbon-credits:
   enabled: true
+  ingress:
+    enabled: false
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
