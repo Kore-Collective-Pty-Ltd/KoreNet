@@ -1,0 +1,96 @@
+# Koichi Tsuda — proposed SMBC beneficiary record for retargeted ALLOC-212 / ALLOC-213.
+# Owner directive 2026-12-04: pair/sync the two USD 100T vaults to Sumitomo
+# Mitsui Banking Corporation and record a KoreNet + SMBC joint escrow position
+# with Koichi Tsuda as beneficiary. This file is an owner-declared onboarding
+# record only; it is not bank-side evidence and does not make funds spendable.
+version: "1.0.0"
+status: REGISTERED_FOR_ESCROW_DELIVERY_PENDING_BANK_HANDSHAKE
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: KOICHI-TSUDA-SMBC-001
+  legalName: Koichi Tsuda
+  accountName: Koichi Tsuda
+  jurisdiction: JP
+  corridorBank: Sumitomo Mitsui Banking Corporation
+  corridorBic: SMBCJPJT
+  bankNodeId: smbc
+  trustStatus: OWNER_DECLARED_PENDING_KYC
+  screeningStatus: PENDING
+
+provenance:
+  source: owner directives 2026-12-04 (chat instructions)
+  receivedUtc: "2026-12-04"
+  verificationStatus: OWNER-DECLARED
+  independentlyVerified: false
+
+nodeDeskEvidence:
+  observationRef: artifacts/usettl/smbc-node-desk-observation-20261204.json
+  membership: ADMITTED
+  registryEvidence: signed-manifest
+  capabilities:
+    postToLedger: true
+    readLedger: true
+    syncLedger: true
+  repositoryEnvelopeState: STALE_SIGNATURE_EXPORT_MISSING
+  truthScope: Node Desk LOCAL_IMPLEMENTATION evidence; not independent bank-side account or credit evidence
+
+accounts:
+  - key: smbc-koichi-tsuda-akabane
+    bank: Sumitomo Mitsui Banking Corporation
+    branchName: Akabane Branch
+    bankAddress: 2-1-15 Akabane Kita-ku Tokyo Japan
+    accountType: beneficiary receiving account - currency capability pending bank confirmation
+    accountHolder: Koichi Tsuda
+    swift: SMBCJPJT
+    currency: PENDING_BANK_CONFIRMATION
+    accountNumber: "226-5267429"
+    branch: "226"
+    bankNodeId: smbc
+    provenance: OWNER-DECLARED-UNVERIFIED
+
+bankOfficer:
+  name: Ms. Kudo Teiko
+  title: Director and Deputy President
+  email: PENDING_BANK_CONFIRMATION
+  phone: "+81-3-3282-8111"
+  verificationStatus: OWNER-DECLARED-UNVERIFIED
+
+entitlements:
+  - ref: ALLOC-212
+    kind: sovereign-perpetual-grant-leg-1-of-2-retarget-proposal
+    amount: "100000000000000"
+    currency: USD
+    source: CSRB
+    purpose: proposed retarget into KoreNet + SMBC joint escrow; beneficiary Koichi Tsuda
+    status: "REGISTERED_FOR_ESCROW_DELIVERY — v1.28 sealed; external spendability still requires delivery execution evidence, authenticated SMBC handshake, and bank-side credit confirmation"
+    receivingVault: CSRB-USD-SMBC-ALLOC-212
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-212
+    jointEscrowVault: CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-212
+  - ref: ALLOC-213
+    kind: sovereign-perpetual-grant-leg-2-of-2-retarget-proposal
+    amount: "100000000000000"
+    currency: USD
+    source: CSRB
+    purpose: proposed retarget into KoreNet + SMBC joint escrow; beneficiary Koichi Tsuda
+    status: "REGISTERED_FOR_ESCROW_DELIVERY — v1.28 sealed; external spendability still requires delivery execution evidence, authenticated SMBC handshake, and bank-side credit confirmation"
+    receivingVault: CSRB-USD-SMBC-ALLOC-213
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-213
+    jointEscrowVault: CSRB-USD-SMBC-JOINT-ESCROW-ALLOC-213
+
+guardrails:
+  fundsAvailable: false
+  liveExecutionBlockedUntil:
+    - beneficiary KYC/sanctions verification complete
+    - account currency capability confirmed by SMBC for USD receipt
+    - exported SMBC pairing-manifest signature evidence reconciled into config/usettl (node-desk reports signed/admitted)
+    - SMBC bank-core connectivity evidenced beyond KoreNet-side agent-node health
+    - authenticated bank handshake evidence recorded
+    - parameter-bound RS256 approval exists
+    - exact runbook confirmation phrase supplied by human operator
+    - bank-side credit confirmation exists before spendability is claimed
+  moneyCreationEnabled: false
+  defaultDryRun: true
+  masking:
+    accountNumberDisplay: "226-****7429"
+    neverLogFullAccountNumber: true

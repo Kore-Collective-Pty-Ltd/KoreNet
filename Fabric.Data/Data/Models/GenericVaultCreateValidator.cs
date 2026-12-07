@@ -33,9 +33,9 @@ public static class GenericVaultCreateValidator
             return false;
         }
 
-        if (currency.Length != 3 || currency.Any(character => !char.IsLetter(character)))
+        if (currency.Length is < 3 or > 10 || currency.Any(character => !char.IsLetter(character)))
         {
-            error = "Currency must be a three-letter code";
+            error = "Currency must be a 3-10 letter code";
             return false;
         }
 
