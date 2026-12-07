@@ -4240,6 +4240,8 @@ config/runbooks/RB-CRONJOB-SUSPEND-DUPLICATE-001.yaml|config/runbooks/RB-CRONJOB
 config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml|config/runbooks/RB-CRYPTO-BROWSER-ROLLOUT-001.yaml
 config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml|config/runbooks/RB-CSOB-SK-MULTICASH-SUBMIT-001.yaml
 config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml|config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
+config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml|config/runbooks/RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03.yaml
+config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml|config/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml|config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml
 config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml|config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
 config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml|config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
