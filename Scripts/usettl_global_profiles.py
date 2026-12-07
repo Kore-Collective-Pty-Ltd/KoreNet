@@ -17,6 +17,37 @@ COUNTRY = {
 }
 
 _GENERIC_REGIMES = "applicable anti-money laundering, counter-terrorist financing, sanctions and data protection laws"
+
+# Pack folder layout: <Region>/<Country name>/<institution>.
+REGION = {
+    "Africa": ["ZA", "BW", "SZ", "UG", "EG"],
+    "North America": ["US", "CA"],
+    "Caribbean": ["AG", "KN"],
+    "Europe": ["GB", "EU", "AT", "BE", "DK", "FI", "FR", "DE", "GR", "IE", "IT", "LI", "LU", "NL", "NO", "PL", "PT",
+               "ES", "SE", "CH"],
+    "Middle East": ["AE", "BH", "JO", "KW", "OM", "QA", "SA"],
+    "Asia-Pacific": ["AU", "BD", "CN", "HK", "IN", "ID", "JP", "MV", "PH"],
+}
+REGION_OF = {code: region for region, codes in REGION.items() for code in codes}
+REGION_ORDER = list(REGION)
+
+FOLDER_NAME = {
+    "ZA": "South Africa", "BW": "Botswana", "SZ": "Eswatini", "UG": "Uganda", "EG": "Egypt",
+    "US": "United States", "CA": "Canada", "AG": "Antigua and Barbuda", "KN": "Saint Kitts and Nevis",
+    "GB": "United Kingdom", "EU": "European Union (ECB)", "AT": "Austria", "BE": "Belgium", "DK": "Denmark",
+    "FI": "Finland", "FR": "France", "DE": "Germany", "GR": "Greece", "IE": "Ireland", "IT": "Italy",
+    "LI": "Liechtenstein", "LU": "Luxembourg", "NL": "Netherlands", "NO": "Norway", "PL": "Poland",
+    "PT": "Portugal", "ES": "Spain", "SE": "Sweden", "CH": "Switzerland",
+    "AE": "United Arab Emirates", "BH": "Bahrain", "JO": "Jordan", "KW": "Kuwait", "OM": "Oman", "QA": "Qatar",
+    "SA": "Saudi Arabia", "AU": "Australia", "BD": "Bangladesh", "CN": "China", "HK": "Hong Kong",
+    "IN": "India", "ID": "Indonesia", "JP": "Japan", "MV": "Maldives", "PH": "Philippines",
+}
+
+
+def jurisdiction_order(codes):
+    """Region order, then country name alphabetically within each region."""
+    return sorted(codes, key=lambda c: (REGION_ORDER.index(REGION_OF[c]) if c in REGION_OF else len(REGION_ORDER),
+                                        FOLDER_NAME.get(c, c)))
 _GENERIC_ESIGN = "applicable law on electronic signatures and transactions"
 
 
