@@ -476,6 +476,15 @@ builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailEx
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
 builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
+// WI6: read-only CoreLedger/UETR evidence tracer. PCF is only consulted when its base URL is configured.
+if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
+    global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
+builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton(sp => global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer.FromConfiguration(
+    sp.GetRequiredService<IConfiguration>(),
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("coreledger-trace"),
+    sp.GetService<global::Common.Fabric.Finality.IPaymentFinalityVectorClient>(),
+    sp.GetRequiredService<ILogger<global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer>>()));
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISecurityEnforcementService, KoreNet.API.Services.CorePlatform.SecurityEnforcementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IComplianceGatewayService, global::Common.Fabric.Compliance.ComplianceGatewayService>();
