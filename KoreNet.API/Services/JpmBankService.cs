@@ -305,7 +305,7 @@ namespace KoreNet.API.Services
             try
             {
                 var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-                var credential = new DefaultAzureCredential();
+                var credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
                 var client = new SecretClient(new Uri(keyVaultUrl), credential);
 
                 // Fetch JPMorgan Chase Bank account details from Azure Key Vault

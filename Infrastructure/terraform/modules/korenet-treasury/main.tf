@@ -36,18 +36,6 @@ variable "aks_cluster_name" {
   default     = "akskoreneet"
 }
 
-variable "postgres_host" {
-  description = "PostgreSQL server host"
-  type        = string
-  default     = "korenetprog.postgres.database.azure.com"
-}
-
-variable "postgres_database" {
-  description = "PostgreSQL database name"
-  type        = string
-  default     = "korenet_fabric"
-}
-
 variable "cosmos_account_name" {
   description = "Cosmos DB account name for event store"
   type        = string
@@ -169,10 +157,6 @@ resource "kubernetes_config_map" "treasury_config" {
 
   data = {
     "ASPNETCORE_ENVIRONMENT"     = "Production"
-    "POSTGRES_HOST"              = var.postgres_host
-    "POSTGRES_DATABASE"          = var.postgres_database
-    "POSTGRES_PORT"              = "5432"
-    "POSTGRES_SSL_MODE"          = "Require"
     "REDIS_HOST"                 = var.redis_host
     "REDIS_PORT"                 = "6380"
     "REDIS_SSL"                  = "true"

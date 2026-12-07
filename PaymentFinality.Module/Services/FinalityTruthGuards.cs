@@ -17,10 +17,11 @@ namespace PaymentFinality.Module.Services;
 ///  - <see cref="InMemorySettlementEvidenceRegister"/>: RTN-observed
 ///    evidence is recorded as independent facts — TransportAck for
 ///    instruction acceptance, RailSettlement for posting/settlement
-///    evidence, and BeneficiaryCredit ONLY for anchored CREDIT_EVIDENCE
-///    (authenticated, authoritative bank-node observation matched on
-///    payment identity + amount + currency). A rejected credit fact
-///    blocks the credit walk — fail closed.
+///    evidence, and BeneficiaryCredit ONLY for CREDIT_EVIDENCE that
+///    <see cref="RtnEvidenceAuthority"/> found institution-authenticated
+///    (verified credential bound to the issuing bank) and matched on the
+///    instruction-of-record identity + amount + currency. A rejected credit
+///    fact blocks the credit walk — fail closed.
 ///  - <see cref="InMemoryInternalOutcomeDecisionLedger"/>: a durable
 ///    internal-outcome decision is required before ECONOMICALLY_FINAL
 ///    may be recorded through either path. Absent, conflicting or
@@ -51,22 +52,24 @@ internal static class FinalityTruthGuards
     /// </summary>
     public static Task<EvidenceAcceptanceResult> RecordRtnEvidenceAsync(
         SettlementEvidenceClass evidenceClass,
-        string paymentId,
-        decimal amount,
-        string currency,
+        PaymentIdentity expected,
+        decimal? evidenceAmount,
+        string? evidenceCurrency,
         string issuer,
         string payloadHash,
         string correlationId,
-        string? uetr,
         bool authenticated,
         CancellationToken ct)
     {
+        // The fact carries what the evidence itself asserted; the expected
+        // identity is the instruction of record. Keeping them separate is what
+        // makes the register's amount/currency match meaningful.
         var fact = new SettlementEvidenceFact(
             FactId: $"FACT-RTN-{Guid.NewGuid():N}",
             Class: evidenceClass,
-            PaymentId: paymentId,
-            Amount: amount,
-            Currency: currency,
+            PaymentId: expected.PaymentId,
+            Amount: evidenceAmount,
+            Currency: evidenceCurrency?.Trim().ToUpperInvariant(),
             Issuer: issuer,
             Authenticated: authenticated,
             Authoritative: true,
@@ -74,8 +77,7 @@ internal static class FinalityTruthGuards
             ObservedAt: DateTimeOffset.UtcNow,
             PayloadHash: payloadHash,
             CorrelationId: correlationId);
-        return EvidenceRegister.RecordAsync(
-            fact, new PaymentIdentity(paymentId, amount, currency, uetr), ct);
+        return EvidenceRegister.RecordAsync(fact, expected with { Currency = expected.Currency.Trim().ToUpperInvariant() }, ct);
     }
 
     /// <summary>

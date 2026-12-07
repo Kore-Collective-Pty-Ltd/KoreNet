@@ -1,6 +1,6 @@
 enabled: true
 registry: korenetsacr.azurecr.io
-tag: "77.7.7"
+tag: "20261201-282d5a977e"
 pullPolicy: Always
 imagePullSecrets:
   - name: acr-secret
@@ -68,7 +68,7 @@ modules:
     name: eternal-gateway
     image: eternal-gateway
     port: 8080
-    ingressHost: gateway.korenet.cloud
+    ingressHost: ""
     replicas: 2
   banking-module:
     enabled: true
