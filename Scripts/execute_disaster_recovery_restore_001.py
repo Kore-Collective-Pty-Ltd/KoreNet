@@ -14,7 +14,7 @@ safety boundary is enforced in code:
     versus payment runbooks on purpose — a restore must never run while money
     movement is armed.
   - Restore targets are matched against a fixed allowlist
-    (keyVault, postgres, evidenceStore, serviceBus, aksWorkloads). Anything
+    (keyVault, azureSql, evidenceStore, serviceBus, aksWorkloads). Anything
     outside it is refused.
   - Restores create NEW resources (PITR server, recovered vault/secrets,
     geo-DR failover, manifest re-apply); originals are left intact, so a failed
@@ -65,16 +65,22 @@ EVIDENCE_DIR = (
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 
 # The ONLY systems this runbook may touch. Anything else is refused.
-RECOVERY_ALLOWLIST = ["keyVault", "postgres", "evidenceStore", "serviceBus", "aksWorkloads"]
+RECOVERY_ALLOWLIST = [
+    "keyVault",
+    "azureSql",
+    "evidenceStore",
+    "serviceBus",
+    "aksWorkloads",
+]
 
 # Dependency order from the spec: secrets first, then ledger database, then
 # evidence store, then event bus, then workloads.
-RESTORE_ORDER = ["keyVault", "postgres", "evidenceStore", "serviceBus", "aksWorkloads"]
+RESTORE_ORDER = ["keyVault", "azureSql", "evidenceStore", "serviceBus", "aksWorkloads"]
 
 # Phase-3 verification gates from the spec. Every gate must be backed by a
 # machine-checkable artifact; an unverifiable gate is a FAIL, never a pass.
 VERIFICATION_GATES = [
-    "postgres_pitr_consistent",
+    "azuresql_pitr_consistent",
     "audit_hashchain_verifies",
     "approval_chain_verifies",
     "event_causal_integrity",
@@ -124,7 +130,9 @@ def _pnr_status() -> Dict[str, Any]:
     endpoint is unreachable or malformed — an unverifiable value-plane state
     fails CLOSED, never open."""
     headers: Dict[str, str] = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get("SENTINEL_BEARER", "")
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
     try:
@@ -168,7 +176,11 @@ def gate_value_plane_frozen() -> Dict[str, Any]:
             "PNR killSwitch is CLEAR — kill-switch must be ARMED for the recovery window"
         )
     print("  OK value plane frozen: PNR not Armed, killSwitch armed")
-    return {"pnrState": state, "killSwitchArmed": kill_switch, "snapshotSha256": _fingerprint(data)}
+    return {
+        "pnrState": state,
+        "killSwitchArmed": kill_switch,
+        "snapshotSha256": _fingerprint(data),
+    }
 
 
 def validate_recovery_plan(plan: Any) -> List[Dict[str, Any]]:
@@ -245,20 +257,57 @@ def restore_system(step: Dict[str, Any]) -> Dict[str, Any]:
     # procedures. Each is recorded with fingerprints only.
     if system == "keyVault":
         cmd = ["keyvault", "recover", "--name", target_unit]
-    elif system == "postgres":
+    elif system == "azureSql":
+        # Azure SQL Database PITR: restores a NEW database on the same logical
+        # server at the requested UTC point in time (never in place).
+        server = str(step.get("server") or "").strip() or os.environ.get(
+            "AZURE_SQL_SERVER", "korenet-sql-san-prod"
+        )
+        resource_group = str(step.get("resourceGroup") or "").strip() or os.environ.get(
+            "AZURE_RESOURCE_GROUP", "korenetprod"
+        )
+        source_db = str(step.get("database") or "").strip() or os.environ.get(
+            "AZURE_SQL_DATABASE", ""
+        )
+        if not source_db:
+            raise RunbookGateError(
+                "azureSql restore requires the source database name "
+                "(recoveryPlan step 'database' or AZURE_SQL_DATABASE)"
+            )
         cmd = [
-            "postgres", "flexible-server", "restore",
-            "--name", target_unit,
-            "--restore-time", restore_point,
+            "sql",
+            "db",
+            "restore",
+            "--resource-group",
+            resource_group,
+            "--server",
+            server,
+            "--name",
+            source_db,
+            "--dest-name",
+            target_unit,
+            "--time",
+            restore_point,
         ]
     elif system == "serviceBus":
         cmd = [
-            "servicebus", "georecovery-alias", "fail-over",
-            "--alias", target_unit,
+            "servicebus",
+            "georecovery-alias",
+            "fail-over",
+            "--alias",
+            target_unit,
         ]
     elif system == "evidenceStore":
         # Immutable WORM store: verify intactness rather than overwrite.
-        cmd = ["storage", "blob", "list", "--account-name", target_unit, "--container-name", "evidence"]
+        cmd = [
+            "storage",
+            "blob",
+            "list",
+            "--account-name",
+            target_unit,
+            "--container-name",
+            "evidence",
+        ]
     else:  # aksWorkloads — declarative re-apply from repo manifests
         cmd = ["aks", "get-credentials", "--name", target_unit]
     result = _az(cmd)
@@ -283,25 +332,54 @@ def run_verification_gate(gate: str, restored: List[Dict[str, Any]]) -> Dict[str
     """Phase 3 — each gate must produce a machine-checkable artifact. A gate we
     cannot actually verify is a FAIL, never an assumed pass."""
     if not _az_available():
-        return {"gate": gate, "result": "FAIL", "reason": "az CLI unavailable — gate unverifiable"}
+        return {
+            "gate": gate,
+            "result": "FAIL",
+            "reason": "az CLI unavailable — gate unverifiable",
+        }
     if gate == "keyvault_secrets_resolvable":
         kv = next((r for r in restored if r["system"] == "keyVault"), None)
         if not kv:
-            return {"gate": gate, "result": "FAIL", "reason": "keyVault was not restored in phase 2"}
+            return {
+                "gate": gate,
+                "result": "FAIL",
+                "reason": "keyVault was not restored in phase 2",
+            }
         probe = _az(["keyvault", "secret", "list", "--vault-name", kv["targetUnit"]])
         return {
             "gate": gate,
             "result": "PASS" if probe["exitCode"] == 0 else "FAIL",
             "artifactSha256": hashlib.sha256(probe["stdoutTail"].encode()).hexdigest(),
         }
-    if gate == "postgres_pitr_consistent":
-        pg = next((r for r in restored if r["system"] == "postgres"), None)
-        if not pg:
-            return {"gate": gate, "result": "FAIL", "reason": "postgres was not restored in phase 2"}
-        probe = _az(["postgres", "flexible-server", "show", "--name", pg["targetUnit"]])
+    if gate == "azuresql_pitr_consistent":
+        sql_db = next((r for r in restored if r["system"] == "azureSql"), None)
+        if not sql_db:
+            return {
+                "gate": gate,
+                "result": "FAIL",
+                "reason": "azureSql was not restored in phase 2",
+            }
+        server = os.environ.get("AZURE_SQL_SERVER", "korenet-sql-san-prod")
+        resource_group = os.environ.get("AZURE_RESOURCE_GROUP", "korenetprod")
+        probe = _az(
+            [
+                "sql",
+                "db",
+                "show",
+                "--resource-group",
+                resource_group,
+                "--server",
+                server,
+                "--name",
+                sql_db["targetUnit"],
+                "--query",
+                "state",
+            ]
+        )
+        online = '"Online"' in probe["stdoutTail"] or "Online" in probe["stdoutTail"]
         return {
             "gate": gate,
-            "result": "PASS" if probe["exitCode"] == 0 else "FAIL",
+            "result": "PASS" if probe["exitCode"] == 0 and online else "FAIL",
             "artifactSha256": hashlib.sha256(probe["stdoutTail"].encode()).hexdigest(),
         }
     # audit_hashchain / approval_chain / event_causal_integrity /
@@ -318,8 +396,11 @@ def run_verification_gate(gate: str, restored: List[Dict[str, Any]]) -> Dict[str
 def run() -> int:
     params = _runbook_parameters()
     correlation_id = (
-        str(params.get("correlationId") or os.environ.get("KORENET_CORRELATION_ID") or "")
-        .strip()
+        str(
+            params.get("correlationId")
+            or os.environ.get("KORENET_CORRELATION_ID")
+            or ""
+        ).strip()
         or f"DR-{uuid.uuid4().hex[:12].upper()}"
     )
     dry_run = params.get("dryRun") is not False
@@ -356,7 +437,9 @@ def run() -> int:
         print("\n[phase0] Declare incident + verify value-plane freeze")
         recovery_point = str(params.get("targetRecoveryPointUtc") or _now())
         freeze = gate_value_plane_frozen()
-        targets = [s["system"] for s in params.get("recoveryPlan", []) if isinstance(s, dict)]
+        targets = [
+            s["system"] for s in params.get("recoveryPlan", []) if isinstance(s, dict)
+        ]
         unknown = [t for t in targets if t not in RECOVERY_ALLOWLIST]
         incident = {
             "event": "dr.incident.declared",
@@ -389,8 +472,10 @@ def run() -> int:
             results["phases"]["phase2"] = {"skipped": "DRY-RUN (execute !== true)"}
             results["phases"]["phase3"] = {"skipped": "DRY-RUN"}
             write_evidence("dr_dry_run_plan", results)
-            print("\nDRY-RUN complete — nothing restored. Live restore requires "
-                  "parameters.dryRun === false AND parameters.execute === true.")
+            print(
+                "\nDRY-RUN complete — nothing restored. Live restore requires "
+                "parameters.dryRun === false AND parameters.execute === true."
+            )
             return 0
 
         # ---------------- phase2: ordered restore ----------------
@@ -426,8 +511,10 @@ def run() -> int:
 
         # ---------------- phase4: refused ----------------
         print("\n[phase4] Controlled re-enable — OUT OF SCOPE for this runbook.")
-        print("  Re-arming the value plane happens only via the governed PNR path "
-              "after a human confirms every gate passed.")
+        print(
+            "  Re-arming the value plane happens only via the governed PNR path "
+            "after a human confirms every gate passed."
+        )
         print("\nRECOVERY VERIFIED — stack read-only, awaiting governed re-arm.")
         return 0
 
@@ -436,7 +523,9 @@ def run() -> int:
         print(f"\nFAIL-GATE: {exc}", file=sys.stderr)
         return 2
     except Exception as exc:
-        write_evidence("dr_failure", {**results, "failure": f"{type(exc).__name__}: {exc}"})
+        write_evidence(
+            "dr_failure", {**results, "failure": f"{type(exc).__name__}: {exc}"}
+        )
         print(f"\nFAIL: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 1
 
