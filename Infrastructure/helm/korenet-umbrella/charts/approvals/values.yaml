@@ -239,10 +239,6 @@ secretProvider:
   objects: |
     array:
       - |
-        objectName: FabricDb-ConnectionString
-        objectType: secret
-        objectAlias: POSTGRES_CONNECTION_STRING
-      - |
         objectName: ServiceBus-ConnectionString
         objectType: secret
         objectAlias: SERVICEBUS_CONNECTION_STRING
