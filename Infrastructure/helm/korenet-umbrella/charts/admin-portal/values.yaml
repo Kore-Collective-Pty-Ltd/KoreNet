@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/admin-portal
   pullPolicy: Always
-  tag: "77.7.7"
+  tag: "20261203-97baa951c9"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -128,13 +128,22 @@ config:
   enableNVIDIAFoundry: true
   enablePersonas: true
   fallbackToMockData: false
-livenessProbe: {}
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 3
 readinessProbe:
   httpGet:
-    path: /
-    port: 8080
-  initialDelaySeconds: 5
-  periodSeconds: 5
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
 env:
   - name: LICK__HmacKey
     valueFrom:
