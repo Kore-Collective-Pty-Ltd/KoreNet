@@ -1451,7 +1451,7 @@ GAPS: list[dict] = [
         "title": "Three services have zero implementation behind live public hostnames",
         "families": ["F37", "F55", "F83"],
         "severity": "P1",
-        "state": "OPEN",
+        "state": "CLOSED",
         "claim": "acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, "
                  "bicep and stub Dockerfiles exist. Three further placeholders "
                  "(network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real "
@@ -1471,6 +1471,19 @@ GAPS: list[dict] = [
             "korenet-api image; only the default-ns 77.7.66 deployment is stale.",
             "CI hazard: ci.yml matrix-builds balkc-ledger/carbon-credits (and sibling stub charts) "
             "from source-less charts/ contexts whose fail-closed Dockerfiles cannot succeed.",
+            "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
+            "Live: deleted default/acquisition-bond{,-grpc} ingresses (standalone helm release "
+            "acquisition-bond, rev 2) and korenet/korenet-akskoreneet-{balkc-ledger,carbon-credits,"
+            "bullion-backed-carbon} ingresses (ArgoCD umbrella). Helm: all 7 standalone releases "
+            "(default+korenet ns) upgraded --reuse-values with ingress.enabled=false so stored "
+            "values cannot re-arm them. GitOps: values-adopt.yaml sets ingress.enabled=false for "
+            "carbon-credits and bullion-backed-carbon; branch values.yaml already carries "
+            "balkc-ledger.enabled=false and acquisition-bond ingress+grpcIngress disabled. "
+            "bullion-backed-carbon added — same zero-implementation facade pattern (umbrella "
+            "subchart ran korenet-api image under a product hostname). Post-fix probe: "
+            "acquisition-bond.korenet.cloud -> 404; umbrella-host probes pending ArgoCD sync of "
+            "the merged values. Internal workloads left running (ClusterIP only, no public "
+            "surface). Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
                   "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "
