@@ -902,6 +902,7 @@ payshapBankCredentials:
   fallbackApiKeyKey: PAYSHAP_API_KEY
   fallbackApiSecretKey: PAYSHAP_API_SECRET
   fallbackBankBicKey: PAYSHAP_BANK_BIC
+  bankBic: LISAZAJJ
   fallbackBaseUrlKey: PAYSHAP_API_BASE_URL
 regionalEdgeRouting:
   enabled: true
