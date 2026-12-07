@@ -35,5 +35,5 @@
   <ItemGroup>
     <Protobuf Include="Protos/*.proto" GrpcServices="Server" />
   </ItemGroup>
-  
+
 </Project>
