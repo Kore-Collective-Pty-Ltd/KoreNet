@@ -6,6 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using Common.Fabric.Logging;
+using Common.Fabric.Services;
 using KoreNation.Module.Services;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,7 +44,23 @@ builder.Services.AddCors(options =>
     });
 });
 
+var redisCs = builder.Configuration.GetConnectionString("Redis") ?? Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING");
+if (string.IsNullOrWhiteSpace(redisCs))
+{
+    throw new InvalidOperationException(
+        "Azure Cache for Redis is required for KoreNation registry persistence. Configure ConnectionStrings:Redis or REDIS_CONNECTION_STRING. In-memory distributed cache is not permitted.");
+}
+builder.Services.AddStackExchangeRedisCache(opts =>
+{
+    opts.Configuration = redisCs;
+    opts.InstanceName = "korenation:";
+});
+builder.Services.AddSingleton<RegistryStore>();
+
 builder.Services.AddScoped<IKoreNationService, KoreNationService>();
+builder.Services.AddSingleton<IKoreIdService, KoreIdService>();
+builder.Services.AddScoped<IAuditTrail, AuditTrail>();
+builder.Services.AddScoped<IStructuredLogger, StructuredLogger>();
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHealthChecks();
@@ -70,6 +88,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+app.MapGrpcService<KoreNationGrpcService>();
 
 app.MapGet("/", () => new
 {
