@@ -1,4 +1,4 @@
-{{- if and .Values.ingress.enabled (.Values.ingress.mainEnabled | default true) -}}
+{{- if and .Values.ingress.enabled (or (not (hasKey .Values.ingress "mainEnabled")) .Values.ingress.mainEnabled) -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
