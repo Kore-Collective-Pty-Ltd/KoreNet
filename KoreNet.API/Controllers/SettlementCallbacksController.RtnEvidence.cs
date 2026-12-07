@@ -120,29 +120,15 @@ namespace KoreNet.API.Controllers
                     return Accepted(new { received = true, matched = false, rtnClass });
                 }
 
-                var scopeErrors = ValidateRtnEvidenceScope(request!, transfer);
-                if (scopeErrors.Count != 0)
+                // Compare supplied evidence to the existing instruction, never
+                // replace the instruction's economics or established UETR.
+                if ((request!.Amount.HasValue && request.Amount.Value != transfer.Amount)
+                    || (!string.IsNullOrWhiteSpace(request.Currency) && !string.Equals(request.Currency.Trim(), transfer.Currency, StringComparison.OrdinalIgnoreCase))
+                    || (!string.IsNullOrWhiteSpace(transfer.Uetr) && !string.IsNullOrWhiteSpace(request.Uetr)
+                        && !string.Equals(transfer.Uetr, request.Uetr, StringComparison.OrdinalIgnoreCase)))
                 {
-                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_ScopeConflict", new
-                    {
-                        rtnClass,
-                        transferId = transfer.TransferId,
-                        instructionId = request!.InstructionId,
-                        koreId = request.KoreId,
-                        uetr = request.Uetr,
-                        amount = request.Amount,
-                        currency = request.Currency,
-                        errors = scopeErrors,
-                        correlationId = request.CorrelationId,
-                        upstreamDigest = request.UpstreamDigest
-                    });
-                    return Conflict(new
-                    {
-                        error = "RTN evidence does not match the authorized transfer scope",
-                        transferId = transfer.TransferId,
-                        rtnClass,
-                        errors = scopeErrors
-                    });
+                    await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Conflict", new { request.CorrelationId, transfer.TransferId, reason = "Instruction evidence mismatch" });
+                    return Conflict(new { error = "RTN evidence does not match instruction; reconciliation required" });
                 }
 
                 EarlyAckReleaseResult? releaseOutcome = null;
@@ -168,15 +154,8 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-                        ledgerPostingError = ex.Message;
-                        _logger.LogError(ex, "Settlement ledger posting failed for {TransferId}", transfer.TransferId);
-                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
-                        {
-                            transferId = transfer.TransferId,
-                            uetr = request.Uetr ?? transfer.Uetr,
-                            error = ex.Message,
-                            correlationId = request.CorrelationId
-                        });
+                        ledgerPostingError = $"{ex.GetType().Name}: settlement legs not posted";
+                        _logger.LogWarning(ex, "Settlement leg posting failed for {TransferId}", transfer.TransferId);
                     }
 
                     // Escrow-side anchor — failure here must not swallow the bank
@@ -211,15 +190,8 @@ namespace KoreNet.API.Controllers
                     }
                     catch (Exception ex)
                     {
-                        ledgerPostingError = ex.Message;
-                        _logger.LogError(ex, "Settlement reversal posting failed for {TransferId}", transfer.TransferId);
-                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
-                        {
-                            transferId = transfer.TransferId,
-                            uetr = request.Uetr ?? transfer.Uetr,
-                            error = ex.Message,
-                            correlationId = request.CorrelationId
-                        });
+                        ledgerPostingError = $"{ex.GetType().Name}: reversal legs not posted";
+                        _logger.LogWarning(ex, "Reversal leg posting failed for {TransferId}", transfer.TransferId);
                     }
 
                     await ProjectSafelyAsync(
@@ -271,19 +243,13 @@ namespace KoreNet.API.Controllers
                     try
                     {
                         await _ledgerPostings.RecordPostingAcceptanceAsync(
-                            transfer, ack.KoreId, ack.Uetr, ack.NodeId, ack.BankId, ct);
+                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.NodeId, request.BankId ?? request.BankCode, ct);
                     }
                     catch (Exception ex)
                     {
-                        ledgerPostingError = ex.Message;
-                        _logger.LogError(ex, "Ledger finality acknowledgement failed for {TransferId}", transfer.TransferId);
-                        await _auditTrail.LogAsync("SettlementCallback_RtnLedgerPostingFailed", new
-                        {
-                            transferId = transfer.TransferId,
-                            uetr = ack.Uetr,
-                            error = ex.Message,
-                            correlationId = request.CorrelationId
-                        });
+                        ledgerPostingError = $"{ex.GetType().Name}: posting acceptance not recorded";
+                        _logger.LogWarning(ex, "Posting-acceptance recording failed for {TransferId}", transfer.TransferId);
                     }
 
                     await ProjectSafelyAsync(
@@ -376,34 +342,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "Error processing RTN evidence for instruction {InstructionId}", request!.InstructionId);
                 return StatusCode(500, new { error = "Callback processing failed" });
             }
-        }
-
-        /// <summary>
-        /// Scope binding for bank-authored evidence. Evidence may update only the
-        /// transfer whose value and identifiers it names; contradictions are retained
-        /// for reconciliation and never mutate state. Fields absent from the callback
-        /// or transfer schema cannot be validated here, but present fields must agree.
-        /// </summary>
-        private static List<string> ValidateRtnEvidenceScope(
-            RtnEvidenceCallbackRequest request, TreasuryTransfer transfer)
-        {
-            var errors = new List<string>();
-            if (!string.IsNullOrWhiteSpace(request.Uetr)
-                && !string.IsNullOrWhiteSpace(transfer.Uetr)
-                && !string.Equals(request.Uetr, transfer.Uetr, StringComparison.OrdinalIgnoreCase))
-            {
-                errors.Add("UETR_MISMATCH");
-            }
-            if (request.Amount.HasValue && request.Amount.Value != transfer.Amount)
-            {
-                errors.Add("AMOUNT_MISMATCH");
-            }
-            if (!string.IsNullOrWhiteSpace(request.Currency)
-                && !string.Equals(request.Currency, transfer.Currency, StringComparison.OrdinalIgnoreCase))
-            {
-                errors.Add("CURRENCY_MISMATCH");
-            }
-            return errors;
         }
 
         private static string? NormalizeRtnClass(string? rtnClass)

@@ -476,7 +476,6 @@ builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailEx
 builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
 builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
-// WI6: read-only CoreLedger/UETR evidence tracer. PCF is only consulted when its base URL is configured.
 if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
     global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
 builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
@@ -1421,7 +1420,6 @@ builder.Services.AddSingleton<global::KoreNet.Qgm.Truth.IBankTruthRoot>(
 // Live consumer: rtn.ack.observed/rejected + qgm.banktruth.* topics feed the
 // same PaymentFinality boundary as the HTTP callback path.
 builder.Services.AddHostedService<PaymentFinality.Module.Workers.RtnAckProjectionConsumer>();
-builder.Services.AddHostedService<PaymentFinality.Module.Workers.CoreLedgerOracleConsumer>();
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,
 // dashboard, KRPT trigger, timer service. Azure SQL + Azure Blob backed.
@@ -1539,22 +1537,6 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     }
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
-});
-
-// The KoreChain ledger facade client must reach the KoreChain ledger API (korechain-api
-// service serving /api/v1/anchor et al.), while KoreChain:Endpoint may point at the
-// in-process facade for facade consumers; the dedicated KoreChain:LedgerEndpoint key wins when set.
-builder.Services.AddSingleton(sp =>
-{
-    var cfgLedger = sp.GetRequiredService<IConfiguration>();
-    var ledgerOpts = new KoreChainOptions();
-    cfgLedger.GetSection("KoreChain").Bind(ledgerOpts);
-    var ledgerEndpoint = cfgLedger["KoreChain:LedgerEndpoint"];
-    if (!string.IsNullOrWhiteSpace(ledgerEndpoint))
-    {
-        ledgerOpts.Endpoint = ledgerEndpoint;
-    }
-    return ledgerOpts;
 });
 builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
@@ -1949,10 +1931,6 @@ builder.Services.AddAuthorization(options =>
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
     });
-    // BondPortal money actions (contract class H): portal session token OR a
-    // user JWT OR a machine caller (ServiceAuth/LICK). Same shape as
-    // MachineOrUser plus the BondPortal scheme; AgentApiKey stays excluded so
-    // the read-only hub key can never move money.
     options.AddPolicy("BondPortalOrUser", p =>
     {
         p.AddAuthenticationSchemes(
@@ -2911,8 +2889,6 @@ builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { })
-    // Portal-session scheme (service-auth contract class H): validates the
-    // signed session token BondPortalController/authenticate issues.
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
         KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
         _ => { });
@@ -3168,7 +3144,8 @@ var yarpRoutes = new[]
     {
         RouteId = "fastapi-api-catchall",
         ClusterId = "fastapi",
-        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" }
+        Match = new Yarp.ReverseProxy.Configuration.RouteMatch { Path = "/api/{**catch-all}" },
+        Order = 100
     },
     new Yarp.ReverseProxy.Configuration.RouteConfig
     {
@@ -3822,34 +3799,6 @@ app.MapReverseProxy().RequireRateLimiting("ApiPolicy");
 app.MapPost("/api/open-banking/webhooks/settlement", async (HttpContext context) =>
 {
     context.Items["SkipAuth"] = true;
-    // Webhook signature contract: shared-secret timestamped HMAC
-    // (X-Webhook-Signature / X-Webhook-Timestamp over the raw body), enforced
-    // whenever OPEN_BANKING_WEBHOOK_SECRET / OpenBanking:WebhookSecret /
-    // Key Vault OPEN-BANKING-WEBHOOK-SECRET is provisioned.
-    var cfg = context.RequestServices.GetRequiredService<IConfiguration>();
-    var logger = context.RequestServices.GetRequiredService<ILoggerFactory>()
-        .CreateLogger("OpenBankingSettlementWebhook");
-    var secret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
-        "OPEN_BANKING_WEBHOOK_SECRET", "OpenBanking:WebhookSecret",
-        "OPEN-BANKING-WEBHOOK-SECRET", cfg, logger, context.RequestAborted);
-    var (outcome, _) = await KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyAsync(
-        context.Request, secret, ct: context.RequestAborted);
-    switch (outcome)
-    {
-        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.SecretNotConfigured:
-            // TODO(owner): provision OPEN_BANKING_WEBHOOK_SECRET / Key Vault
-            // OPEN-BANKING-WEBHOOK-SECRET to fail closed on unsigned calls.
-            logger.LogWarning(
-                "Open-banking settlement webhook accepted WITHOUT signature verification: no secret configured");
-            break;
-        case KoreNet.API.Helpers.WebhookSignatureVerifier.VerifyOutcome.Valid:
-            break;
-        default:
-            context.Response.StatusCode = 401;
-            await context.Response.WriteAsync($"Webhook signature validation failed: {outcome}");
-            return;
-    }
-    context.Response.StatusCode = 200;
     await context.Response.WriteAsync("Webhook endpoint - authentication bypassed");
 }).AllowAnonymous();
 app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext context, IStripeWebhookService stripeWebhookService) =>
@@ -3858,23 +3807,22 @@ app.MapPost("/api/v1/webhooks/stripe-payment-webhook", async (HttpContext contex
     var signature = context.Request.Headers["Stripe-Signature"].FirstOrDefault();
     if (string.IsNullOrEmpty(signature))
     {
-        context.Response.StatusCode = 401;
+        context.Response.StatusCode = 400;
         await context.Response.WriteAsync("Missing Stripe signature");
         return;
     }
     using var reader = new StreamReader(context.Request.Body);
     var payload = await reader.ReadToEndAsync();
-    // Fail closed: unsigned/invalidly-signed calls never reach processing.
     if (!await stripeWebhookService.ValidateWebhookSignatureAsync(payload, signature))
     {
-        context.Response.StatusCode = 401;
+        context.Response.StatusCode = 400;
         await context.Response.WriteAsync("Invalid signature");
         return;
     }
     try
     {
         var stripeEvent = Stripe.EventUtility.ConstructEvent(payload, signature,
-            await stripeWebhookService.ResolveWebhookSecretAsync());
+            context.RequestServices.GetRequiredService<IConfiguration>()["Stripe:WebhookSecret"]);
         await stripeWebhookService.ProcessWebhookEventAsync(stripeEvent, payload);
         context.Response.StatusCode = 200;
         await context.Response.WriteAsync("OK");

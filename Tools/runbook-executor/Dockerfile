@@ -4945,6 +4945,8 @@ RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.
 # COPY release/korenet-777/manifest.json ./release/korenet-777/manifest.json
 # COPY release/korenet-777/approval-policy.json ./release/korenet-777/approval-policy.json
 # COPY release/korenet-777/deploy-targets.json ./release/korenet-777/deploy-targets.json
+# COPY release/korenet-777/artifacts/treasury-777-workflow.json ./release/korenet-777/artifacts/treasury-777-workflow.json
+# COPY release/korenet-777/artifacts/payroll-777-workflow.json ./release/korenet-777/artifacts/payroll-777-workflow.json
 
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA

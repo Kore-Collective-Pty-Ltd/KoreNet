@@ -23,6 +23,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { createExecutorReadiness } from './executorReadiness';
+import { hasExecutionFlag, hasExecutionIntentObject } from './executionIntent';
 import { GADGET_AUDIT_READ_ID, normalizeGadgetGrantDispatch } from './gadgetAuditReadDispatch';
 import { GADGET_AUDIT_READ_SCRIPT, gadgetAuditReadRegistration } from './gadgetAuditReadRegistration';
 import { GADGET_BACKEND_REPAIR_ID, gadgetAuditBackendRepairRegistration,
@@ -407,6 +408,8 @@ import {
   executeGlobalPiOutbound,
   type GlobalPiOutboundResult,
 } from './globalPiOutboundRunbook';
+
+export { hasExecutionFlag, hasExecutionIntentObject };
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -10476,19 +10479,6 @@ function registeredRunbook(runbookId: string): RunbookRegistration | undefined {
   return undefined;
 }
 
-function hasExecutionFlag(parameters: Record<string, unknown>): boolean {
-  return parameters['executionFlag'] === true || parameters['execution_flag'] === true;
-}
-
-function hasExecutionIntentObject(parameters: Record<string, unknown>): boolean {
-  const camel = parameters['executionIntentObject'];
-  const snake = parameters['execution_intent_object'];
-  return (
-    (typeof camel === 'object' && camel !== null && !Array.isArray(camel)) ||
-    (typeof snake === 'object' && snake !== null && !Array.isArray(snake))
-  );
-}
-
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   // MUST write to stderr, NOT stdout: under StdioServerTransport, stdout is
   // reserved exclusively for the JSON-RPC protocol stream. Writing logs to
@@ -13815,7 +13805,7 @@ function createMcpServer(): McpServer {
 
     const registration = registeredRunbook(runbookId);
     if (hasExecutionFlag(parameters) && !hasExecutionIntentObject(parameters)) {
-      const rejectionMsg = `Runbook execution REJECTED: execution flag requires a separate execution intent object for "${runbookId}"`;
+      const rejectionMsg = `Runbook execution REJECTED: execution flag (execute/executionFlag) requires a separate execution intent object for "${runbookId}"`;
       log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
       await publishAuditEvent(corrId, 'CRITICAL', 'korenet-infrastructure-errors', {
         event: 'RUNBOOK_EXECUTION_REJECTED',
@@ -13825,7 +13815,7 @@ function createMcpServer(): McpServer {
       }).catch((pubErr: unknown) => {
         log(corrId, 'CRITICAL', `Failed to publish rejection audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
       });
-      throw new Error('[SECURITY] Execution flag rejected. A separate execution intent object is required.');
+      throw new Error('[SECURITY] Execution flag (execute/executionFlag) requires a separate execution intent object.');
     }
 
     if (registration?.disabledForExecution) {

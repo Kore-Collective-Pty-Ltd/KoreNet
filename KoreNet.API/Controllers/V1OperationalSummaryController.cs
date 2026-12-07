@@ -197,7 +197,6 @@ namespace KoreNet.API.Controllers
                 return Ok(new { koreId, check = "uetr-tracking", uetr = caseUetr });
             return NotFound(new { koreId, check = "uetr-tracking", error = "uetr not tracked" });
         }
-
         // ======================== SWIFT ========================
 
         /// <summary>GET /api/v1/swift/status</summary>

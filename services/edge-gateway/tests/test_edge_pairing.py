@@ -95,6 +95,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from edge_gateway import app as app_module  # noqa: E402
 from edge_gateway import config, pairing  # noqa: E402
 
+# The temporary FastAPI stubs above are only needed while importing the
+# service modules. Remove them from sys.modules immediately afterwards so
+# other tests in a combined pytest process resolve the real fastapi package.
+sys.modules.pop("fastapi", None)
+sys.modules.pop("fastapi.responses", None)
+
 FUTURE = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
 
 MANIFEST = {
