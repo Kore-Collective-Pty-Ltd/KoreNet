@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "smbc-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+      "issuedAt": "2026-11-24T00:00:00Z",
+      "expiresAt": "2027-11-24T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -68,8 +74,13 @@
       "pointer": "/members/61"
     },
     {
+      "ref": "config/usettl/pairing-manifests/smbc.json",
+      "sha256": "eb2e22f7578a791968915b2ae2fd9ea1af625e257b53d9db7979dc53129b5826",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
       "ref": "config/desired-state/cluster-japanwest.banks.json",
-      "sha256": "52ee50806368d4d5f3b5ce1f3811e6824b6de10cc818505069a934bb14f83622",
+      "sha256": "f1a3ea13f1c54760287d60bc49a10ba420db5d9508cf9855d6ab36704636f80f",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=smbc-agent-node]"
     }
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4e7c73af-14b9-5f2c-9a2b-42d54250b712",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "2d8fd122a628fe3e06f6b0777df59bcf2b688ed82710ca17c5985328cb844fa7"
+  "eventId": "51f5cb3e-e36c-5595-8fc8-9a0505fb09ac",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "5f574bbc5b75fa6eb32e9b4e2f6b53804c040dfc539238cd475464bea7e767a2"
 }

@@ -1,4 +1,4 @@
-﻿using Fabric.Data.Entities;
+using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -3719,13 +3719,6 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.EventType);
                 entity.HasIndex(e => e.OccurredAt);
             });
-
-            // Migrated module domains contribute their entity configuration via
-            // IEntityTypeConfiguration<T> classes under Data/Configuration — one
-            // file set per module, discovered automatically so the shared context
-            // file is never edited for a fold-in. Must run before the SQL Server
-            // post-pass below so those entities' store types are rewritten too.
-            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
 
             // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
             // settlement schema so revalidation reads one consistent domain.

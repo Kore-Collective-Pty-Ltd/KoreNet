@@ -30,7 +30,7 @@ if str(_REPO_ROOT) not in sys.path:
 from unified_settlement.engine import (  # noqa: E402
     SettlementInstruction, UnifiedSettlementEngine)
 from unified_settlement.korenet_wiring import (  # noqa: E402
-    PostgresSettlementStore, build_engine)
+    SqlSettlementStore, build_engine)
 from unified_settlement.orchestrator import UnifiedSettlementOrchestrator  # noqa: E402
 from unified_settlement.spec import load_spec  # noqa: E402
 
@@ -41,7 +41,7 @@ unified_settlement_router = APIRouter(
 
 _engine: Optional[UnifiedSettlementEngine] = None
 _bank_gateway: Any = None
-_store: Optional[PostgresSettlementStore] = None
+_store: Optional[SqlSettlementStore] = None
 
 
 def _spec():
@@ -60,24 +60,24 @@ def _gateway():
     return _bank_gateway
 
 
-def _state_store() -> PostgresSettlementStore:
+def _state_store() -> SqlSettlementStore:
     global _store
     if _store is None:
-        _store = PostgresSettlementStore()
+        _store = SqlSettlementStore()
     return _store
 
 
 def _load(engine: UnifiedSettlementEngine, payment_id: str) -> None:
     store = _state_store()
-    if store.configured and not store.durable:
-        raise HTTPException(503, "configured settlement state store is unavailable")
+    if not store.durable:
+        raise HTTPException(503, "canonical settlement state store is unavailable")
     store.load(engine, payment_id)
 
 
 def _save(engine: UnifiedSettlementEngine) -> None:
     store = _state_store()
-    if store.configured and not store.durable:
-        raise HTTPException(503, "configured settlement state store is unavailable")
+    if not store.durable:
+        raise HTTPException(503, "canonical settlement state store is unavailable")
     store.save(engine)
 
 
@@ -194,6 +194,7 @@ def orchestrate(req: OrchestrateRequest,
 def ingest(req: IngestRequest) -> Dict[str, Any]:
     engine = _engine_instance()
     res = engine.ingest(_instruction(req))
+    _save(engine)
     return {"payment_id": res.payment_id, "state": res.state,
             "error_code": res.error_code}
 
@@ -333,9 +334,10 @@ def coreledger_sync(req: Optional[ActorRequest] = None,
 
     Reads durable settlement state, and for each SETTLED bank-rail
     instruction attempts dispatch through the armed external gateway using the
-    persisted route. Records every attempt in
-    public.coreledger_bank_dispatches. Never falls back to the internal
-    node-desk gateway.
+    persisted route. Records one dispatch intent per payment in canonical
+    settlement.coreledger_bank_dispatches before any financial call. Never
+    falls back to the internal node-desk gateway and never automatically
+    resubmits an unknown outcome.
     """
     actor = _resolve_actor(req.actor if req else None, x_kore_actor)
     spec = _spec()
@@ -344,9 +346,16 @@ def coreledger_sync(req: Optional[ActorRequest] = None,
         raise HTTPException(
             403, "actor is not live-fire activated for external bank dispatch")
     connector = _coreledger_connector()
+    if not connector.durable:
+        raise HTTPException(
+            503, "canonical Azure SQL coreledger dispatch store is unavailable")
     return connector.sync(retry_blocked=retry_blocked)
 
 
 @unified_settlement_router.get("/coreledger-dispatches")
 def coreledger_dispatches(limit: int = 100) -> Dict[str, Any]:
-    return _coreledger_connector().dispatches(limit=min(limit, 500))
+    connector = _coreledger_connector()
+    if not connector.durable:
+        raise HTTPException(
+            503, "canonical Azure SQL coreledger dispatch store is unavailable")
+    return connector.dispatches(limit=min(limit, 500))

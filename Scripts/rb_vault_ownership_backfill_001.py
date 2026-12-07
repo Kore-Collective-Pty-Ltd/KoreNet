@@ -301,7 +301,7 @@ def connect(correlation_id: str):
     """Open a SQL Server connection via the shared _sql_env helper.
 
     KoreNetProd is Azure SQL (Postgres is retired). _sql_env resolves
-    KORENET_SQL_CONNECTION_STRING and returns a psycopg2-compat wrapper.
+    KORENET_SQL_CONNECTION_STRING.
     """
     for base in (Path("/app/Scripts"), Path(__file__).resolve().parent):
         if (base / "_sql_env.py").is_file() and str(base) not in sys.path:

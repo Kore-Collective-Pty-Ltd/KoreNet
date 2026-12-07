@@ -70,7 +70,7 @@
     },
     {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
-      "sha256": "f789ffa99d87ef9a12275b3bcfe53756bf50419da4f63177a2029096fdef5443",
+      "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=first-abu-dhabi-agent-node]"
     }
@@ -91,9 +91,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2999a2bf-7072-54f3-b2b7-ba48c1b4b194",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "463d9461f188033c52d4e843809caae03aa3aaede4c5cba74e2544a34d08fd4d"
+  "eventId": "758f0091-e46e-53d9-ae1c-0848ef0d3b4d",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "af7d5cd3e6ed9faf5b858c01ffc7c8ccc6629129b1097c84e2af2d6da8a76865"
 }

@@ -211,6 +211,11 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
         "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
         "accountType": "CUSTOMER"
+      },
+      "421058796": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
+        "accountName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -346,6 +351,16 @@
         "vaultId": "CABLZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
         "accountName": "KoreNet Settlement Funding ZAR",
         "accountType": "TREASURY"
+      },
+      "1053597150": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1053597150",
+        "accountName": "Kore Collective Pty Ltd",
+        "accountType": "CUSTOMER"
+      },
+      "1560706447": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1560706447",
+        "accountName": "CAPITECUS HOLDINGS (PTY) LTD",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -377,7 +392,7 @@
         "accountName": "Kore Chain (Pty) Ltd",
         "accountType": "PLATINUM BUSINESS ACCOUNT"
       },
-      "62890547123": {
+      "6250012345": {
         "vaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR",
         "accountName": "FNB ZAR Nostro (Omega777)",
         "accountType": "NOSTRO"
@@ -421,6 +436,27 @@
         "vaultId": "FIRNZAJJ-TENANT-ACC-KORE-FUNDING-EUR",
         "accountName": "KoreNet Settlement Funding EUR",
         "accountType": "TREASURY"
+      }
+    },
+    "vaultLinkages": {
+      "OMEGA777-NOSTRO-FIRNZAJJ-ZAR": {
+        "linkageSemantics": "EVIDENCE_UNITY_ONLY",
+        "metadataOnly": true,
+        "postingRouteAuthority": "accounts[accountRef].vaultId",
+        "linkedAccounts": [
+          {
+            "accountRef": "6250012345",
+            "linkageRole": "PRIMARY_NOSTRO",
+            "pairingId": "PAIR-OMG777-FNB-NOSTRO-001",
+            "postingRouteVaultId": "OMEGA777-NOSTRO-FIRNZAJJ-ZAR"
+          },
+          {
+            "accountRef": "62792142095",
+            "linkageRole": "TREASURY_EVIDENCE",
+            "pairingId": "PAIR-OMG777-FNB-TREASURY-001",
+            "postingRouteVaultId": "FIRNZAJJ-TENANT-ACC-62792142095"
+          }
+        ]
       }
     }
   },
@@ -1466,6 +1502,11 @@
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
         "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
+      },
+      "4108061": {
+        "vaultId": "SMBC-ACC-4108061",
+        "accountName": "Marine Foundation — SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountType": "BENEFICIARY-RECEIVING"
       }
     }
   },

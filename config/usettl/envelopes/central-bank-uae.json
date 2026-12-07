@@ -70,7 +70,7 @@
     },
     {
       "ref": "config/desired-state/cluster-uaenorth.banks.json",
-      "sha256": "f789ffa99d87ef9a12275b3bcfe53756bf50419da4f63177a2029096fdef5443",
+      "sha256": "b77f9bb298a731cf7fbb00cc3370ce9c6ed7ede11ec39122c6bb087a1b0ebc2d",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=central-bank-uae-agent-node]"
     }
@@ -91,9 +91,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ea97526e-61b0-5377-8600-b5cd4be8662b",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "43fa59dec996ad5428a2139fc52a6aba3116b70e278f6f1f9c88e1c1a8b0e387"
+  "eventId": "30a3fda4-034d-518d-b7b4-44d1593ea1a6",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "344aadf3f008d94216a932da9ad1428cadcb1dbe4a99443cca9d78e1bd75fe50"
 }

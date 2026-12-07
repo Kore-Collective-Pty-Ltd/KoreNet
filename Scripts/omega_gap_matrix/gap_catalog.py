@@ -823,13 +823,31 @@ GAPS: list[dict] = [
         "title": "27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable",
         "families": ["F77", "F65", "F100"],
         "severity": "P1",
-        "state": "OPEN",
+        "state": "PARTIAL",
         "claim": "pay-recon-reconciliation is suspend=true in default but suspend=false in korenetprod and has been "
                  "succeeding every 15 minutes for about a month, POSTing a mutating reconcile call. Its command ends "
                  "in `|| true`, so the Job reports success regardless of the result. 27 CronJobs are duplicated, "
                  "all unsuspended, firing at identical timestamps — including credit settlement, credit reconciler "
                  "and ledger monitor.",
-        "evidence": ["Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)"],
+        "evidence": [
+            "2026-12-07 live re-audit (akskoreneet, 78 CronJobs, 25 duplicate groups): pay-recon-reconciliation now "
+            "exists once (default, suspend=true). All 20 cqo-* pairs are single-active (default copy suspended). "
+            "credit-settlement/credit-reconciler duplicates are curl GET /health probes only - no mutation. "
+            "ledger-monitor: korenet copy is a no-op echo; only default/korenet-ledger-monitor executes.",
+            "2026-12-07 actual financial double-writer found: lick-autofix x3 (default/korenet-lick-autofix, "
+            "korenet/korenet-akskoreneet-lick-autofix, korenet/lick-autofix) every 15 min ran run_all.sh: live "
+            "Deployment patch, UPDATE settlements SET status='requeued' on KoreNetProd and DLQ replay with no "
+            "gate. Two copies lack sqlcmd/psql yet log 'requeue completed successfully' (fabricated success); "
+            "korenet/lick-autofix has a working SQL path (login timed out at 11:30Z, still reported success). "
+            "RB-CRONJOB-SUSPEND-UNGATED-WRITER-001 (#8988) was registered but never executed, so all 3 were live.",
+            "2026-12-07 owner-directed suspend (chat answer 'Suspend all 3'): all 3 patched suspend=true after "
+            "YAML backup; verified held through ArgoCD reconcile (umbrella copy Synced at suspend=true via chart "
+            "default from #8988). Last run 13:30Z, 13:45Z slot skipped. Evidence: "
+            "docs/omega-gap-matrix/evidence/G-P1-002-cronjob-*-backup-20261207.yaml",
+            "Residual: standalone helm release korenet/lick (rev 3) stores suspend unset - an upgrade with the "
+            "current chart is not run because it would also rewrite the live lick Deployment DB env and the "
+            "autofix script; default/korenet-lick-autofix is helm-orphaned (nothing re-creates it). Owner: "
+            "rewrite run_all.sh so no settlement mutation runs outside the runbook gate and failures fail.","Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)"],
         "impact": "A deliberate operator control was silently defeated by a duplicate namespace, and the success "
                   "signal is meaningless. Financial jobs are double-firing.",
         "tierCap": 4,
@@ -1142,7 +1160,7 @@ GAPS: list[dict] = [
         "title": "Three services have zero implementation behind live public hostnames",
         "families": ["F37", "F55", "F83"],
         "severity": "P1",
-        "state": "OPEN",
+        "state": "CLOSED",
         "claim": "acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, "
                  "bicep and stub Dockerfiles exist. Three further placeholders "
                  "(network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real "
@@ -1151,6 +1169,15 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
+            "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
+            "Live: deleted default/acquisition-bond{,-grpc} and korenet/korenet-akskoreneet-"
+            "{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses. Helm: all 7 standalone "
+            "releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so "
+            "stored values cannot re-arm them. GitOps: umbrella values.yaml sets ingress.enabled=false "
+            "for balkc-ledger, carbon-credits, bullion-backed-carbon (acquisition-bond ingress + "
+            "grpcIngress already disabled). bullion-backed-carbon added: same facade pattern "
+            "(korenet-api image under a product hostname). Workloads keep running ClusterIP-only. "
+            "Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
                   "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "

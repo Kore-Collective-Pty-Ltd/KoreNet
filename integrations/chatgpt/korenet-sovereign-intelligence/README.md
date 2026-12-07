@@ -60,17 +60,19 @@ Blocked on the items below; do these in order once they are unblocked.
    connector and approve the read-only scope above.
 2. **Entra admin:** on app registration `40509499-c09d-481f-ba4b-8e514efcad0f`
    (tenant `c44685be-fd01-4433-a3b6-c46d3e11b82c`) add the redirect URI that
-   ChatGPT shows when the connector is created (the workspace connector flow
-   uses `https://chatgpt.com/connector_platform_oauth` and per-install
-   `/connector/oauth/<id>` callbacks), and grant
-   `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation` admin consent.
-   The `mcp.json` auth block already declares this client (`mode: "provided"`),
-   the Entra authorize/token endpoints and the `user_impersonation` scope, so
+   ChatGPT shows when the connector is created (copy the exact callback from the ChatGPT MCP server management page;
+   the stable form is `https://chatgpt.com/connector_platform_oauth_redirect`
+   and a connection may instead have a callback-specific URI), and grant
+   `https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation` admin consent (the connector URL is the registered resource indicator — ChatGPT sends it as the Entra `resource` parameter; AADSTS9010010 results if scope and resource disagree).
+   The `plugin.json` `extensions.com.openai.mcpServers` block declares this
+   client (`mode: "provided"`), the Entra authorize/token endpoints and the
+   `user_impersonation` scope (`mcp.json` itself stays minimal — only
+   `type`/`url` are schema-legal per server), so
    the workspace connector prompts each member for the Entra login on first
    use. Enter the client secret in the ChatGPT connection form when prompted —
    it is never stored in the package.
 3. **Platform engineering:** build and push `mcp/entra-edge` from
-   `services/mcp-entra-edge/` (currently `0.3.3`) and roll out `k8s.yaml` in
+   `services/mcp-entra-edge/` (manifest currently references `0.3.6`; use the reviewed new immutable image for this fix) and roll out `k8s.yaml` in
    an owner-approved window. Confirm `GET /readyz` reports the policy version.
 4. **Workspace administrator:** publish the plugin to the workspace — in the
    ChatGPT desktop app the repo marketplace at `.agents/plugins/marketplace.json`
@@ -87,6 +89,30 @@ Blocked on the items below; do these in order once they are unblocked.
 ChatGPT imports the package directly versus requiring the connector to be
 entered by hand in workspace settings is **NOT VERIFIED** — the URL, OAuth
 client and scopes in `mcp.json` are the values to enter either way.
+
+## v0.7.0 — Microsoft 365 surface
+
+Adds 20 read-only `m365.*` tools to the exposed surface (gateway `77.7.26`,
+edge `0.3.4`): Teams (teams/channels/messages/members/search), OneDrive,
+SharePoint and M365 Copilot document signals — all proxied through the
+gateway to the Work IQ fleet servers (`workiq-teams`, `workiq-onedrive`,
+`workiq-sharepoint`, `workiq-copilot`), so they inherit the same Entra
+edge, fail-closed policy and provenance envelope as every other tool.
+Content-bearing reads are `READ_SENSITIVE`; structural lists are `READ`.
+These run under the fleet's app-level Graph permissions — they are NOT the
+member's delegated M365 mail/files/teams (no `Mail.*` user scope exists on
+this connector). `msgraph.postTeamsMessage` and Graph subscription writers
+remain unexposed.
+
+## v0.6.1 — schema-valid connector manifest
+
+`mcp.json` previously carried a `com.openai` auth block inside the server
+entry, which violates the Agent Plugins `mcp.schema.json` (`additionalProperties:
+false` on server objects) and caused ChatGPT to drop the whole MCP server.
+`mcp.json` is now minimal (`type` + `url` only); the Entra `provided`-client
+OAuth declaration lives in `plugin.json` under
+`extensions.com.openai.mcpServers.korenet-sovereign.auth`, where extension
+namespaces are free-form.
 
 ## v0.6.0 — Fabric read surface + messaging/notifications coverage
 
@@ -133,3 +159,45 @@ registration flow. No static access token or bearer is required by the package.
 Managed workspace update: republish this source into the existing plugin,
 retaining its audience and app binding. Verify Entra sign-in and actual tools/list
 from the workspace; source merge does not prove deployment or connection.
+
+## OAuth entrance repair and acceptance
+
+The edge now supplies a standards-based HTTP 401 Bearer challenge with a
+protected-resource metadata URL and the canonical delegated scope, including
+for unauthenticated GET requests. The path-specific metadata endpoint
+`/.well-known/oauth-protected-resource/mcp` and root endpoint return identical
+metadata. This is a code change, not proof of a live deployment or successful
+ChatGPT registration. Preserve the existing app identity and use the Entra edge,
+not the unrestricted gateway. Do not put a client secret in a plugin archive.
+
+After approved deployment, verify public TLS, /readyz, the HTTP 401 challenge
+and both metadata paths, then complete the host-provided Entra sign-in using the
+exact displayed redirect URI. In the real ChatGPT connection perform initialize,
+tools/list and korenet.discover; retain the original provenance and correlate
+with the edge policy audit. Confirm prohibited tools are absent. If the host
+has no tool catalogue or the external federation has no verified endpoint,
+report blocked; do not substitute local tools, stub responses or an invented
+Global General Benjii identity. The connection can be a one-click user entry
+point only after the administrative registration and consent prerequisites.
+
+## V2 candidate 0.8.0 — Benjii presence and explicit federation target
+
+The ChatGPT feature discovery prompts expose the existing classified
+`global_benjii.identify`, `global_benjii.status` and `global_benjii.ask` tools.
+MCP and REST now share the same signed internal presence checks. All failed
+probes report UNAVAILABLE; partial successes report DEGRADED. A configured
+credential is not proof of live presence. `global_benjii.ask` defaults to the
+internal Command Center for backward compatibility; set `target: external`
+only to request the original external identity. This returns UNVERIFIED and
+sends no prompt until independent federation enrollment and a reviewed secure
+external adapter are implemented. There is no silent fallback. Internal queries
+require the JWT signing and LICK credentials and reject redirects. A returned
+command result is not proof of downstream agent dispatch.
+
+The marketplace already declares AVAILABLE / ON_USE. That enables discovery
+and first-use authentication only after supported publication/registration,
+app binding and user/admin consent; it cannot automatically install an app or
+force tool availability in a chat. Keep the existing private app identity,
+verify the policy-filtered Entra MCP URL in its actual binding, and capture
+real ChatGPT initialize, tools/list and presence tool results before claiming
+activation. No new permission tier or production release is granted here.

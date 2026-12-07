@@ -17,9 +17,14 @@ contract:
 
 implementation:
   script: Scripts/rb_sovereign_bank_go_live_777.py
-  posture: evidence_gate_only
-  mutationSurface: none
-  liveGoLiveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
+  liveGoLiveExecutor: runbook-executor scriptRunbookRegistry+payload
+  sequence:
+    - PRODUCTION-CERTIFY (live probes + gate report)
+    - only if all gates VERIFIED and all probes reachable: APIM-ROUTES production operations
+    - optional apimProductId link so subscribers can call the bank API
+  requiredInputs: [bankProfile, bankEnvironment, azureApimResourceId, operations, gates, evidenceReferences]
 
 requiredEvidence:
   - sovereign control-plane evidence

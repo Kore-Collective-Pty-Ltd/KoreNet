@@ -69,11 +69,44 @@ else
         "and not shared across replicas. Configure a SQL connection string for production.");
 }
 
-app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
+// Liveness: the process is up AND its critical object graph still resolves.
+// The engine parameter IS the check — minimal-API injection means this handler
+// only executes when DI can construct the confirmation engine; a host whose
+// object graph is broken fails the probe instead of answering healthy.
+// Readiness goes further and round-trips the evidence store.
+static IResult Liveness(IPaymentConfirmationEngine engine)
+{
+    _ = engine;
+    return Results.Ok(new { status = "healthy" });
+}
+
+// Readiness: a real round-trip through the registered evidence store using its
+// production code path (SELECT against the durable SQL registry in sql mode).
+// The probe reference is deliberately absent — GetAsync is read-only, so the
+// probe writes nothing and never collides with a real payment. 5s bound so a
+// wedged connection reads as not-ready instead of hanging the probe.
+static async Task<IResult> Readiness(IPaymentEvidenceStore store, CancellationToken ct)
+{
+    try
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(5));
+        var probe = new PaymentReference(
+            null, "HEALTHCHECK-PROBE-NONEXISTENT", null, null, null, null, "healthcheck");
+        await store.GetAsync(probe, timeout.Token);
+        return Results.Ok(new { status = "ready" });
+    }
+    catch (Exception)
+    {
+        return Results.Json(new { status = "not-ready" }, statusCode: 503);
+    }
+}
+
+app.MapGet("/healthz", Liveness);
+app.MapGet("/readyz", Readiness);
 // Repo-standard probe paths.
-app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
+app.MapGet("/health/live", Liveness);
+app.MapGet("/health/ready", Readiness);
 
 // ---- Evidence ingest ------------------------------------------------------
 // One observation at a time. The engine decides whether it advances the
