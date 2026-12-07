@@ -47,5 +47,5 @@
     <!-- Excluded: proto not registered for code generation -->
     <Compile Remove="Services/PostPaymentReportGrpcService.cs" />
   </ItemGroup>
-  
+
 </Project>
