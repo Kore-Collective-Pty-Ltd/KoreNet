@@ -1188,7 +1188,7 @@ GAPS: list[dict] = [
         "title": "Ingress hostname ownership is contested — oldest claimant wins, silently",
         "families": ["F02", "F76", "F89"],
         "severity": "P1",
-        "state": "PARTIAL",
+        "state": "CLOSED",
         "claim": "Multiple ingresses claim the same host; nginx awards it to the oldest. ledger-truth.korenet.cloud "
                  "resolves to a stub while the ArgoCD-managed ingress reports Synced and is inert. Separately, a "
                  "wildcard *.korenet.cloud ingress answers undefined hosts with korenet-api's health document, so "
@@ -1229,7 +1229,9 @@ GAPS: list[dict] = [
             "(korecard/korecard-grpc/cardportal/eternal-gateway — standalone winners kept); #9009 "
             "toggle-management committed conflict-marker fix that was wedging all syncs. Live audit "
             "post-sync: hosts=810 ingresses=698 pathCollisions=0 contested=0 — --fail-on-contested "
-            "now exits 0. Remaining done-when: readiness tooling refusing unowned hosts.",
+            "now exits 0. Readiness tooling done-when landed same day: golive_readiness_check.py "
+            "--verify-ingress refuses UNOWNED_HOST/INGRESS_UNVERIFIED scores (PR #9020); all 26 "
+            "registry hosts verified ingress-owned live. G-P1-006 CLOSED.",
         ],
         "impact": "Chart-level ingress changes silently do nothing, and health probes against undefined hosts "
                   "return false greens.",
