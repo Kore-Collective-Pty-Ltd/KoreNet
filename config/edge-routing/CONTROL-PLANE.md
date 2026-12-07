@@ -1,4 +1,4 @@
-# Regional edge mesh ù control plane vs data plane
+# Regional edge mesh ¬ù control plane vs data plane
 
 ## Shared control plane (one per region / cluster)
 
@@ -27,7 +27,7 @@ Example: Citibank NY = `edge-citibank-ny-eastus` on port `18090`, upstream `http
 
 ## Multi-currency at one bank
 
-One LOCAL_EDGE per **bank location** (e.g. Citibank NY), multiple **corridor vaults** (USD/ZAR/EUR/GBP) in the **shared** routes table ù not four separate control planes.
+One LOCAL_EDGE per **bank location** (e.g. Citibank NY), multiple **corridor vaults** (USD/ZAR/EUR/GBP) in the **shared** routes table ¬ù not four separate control planes.
 
 ## korenet-api Helm mount (shared control-plane data in API pods)
 

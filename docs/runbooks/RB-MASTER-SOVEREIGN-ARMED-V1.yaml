@@ -91,6 +91,8 @@ wiring:
   gateClass: ArmedExecutionGate
   preflightFn: pnr_preflight
   dryRunHarness: tests/run_rb_master_sovereign_armed_preflight.py
+  shadowRehearsalHarness: tests/run_rb_master_sovereign_armed_shadow.py
+  shadowEvidenceArtifact: SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-ARMED-V1
   executorTool: runbooks.execute
   mlIngestionEntrypoint: "python -m korenet_infrastructure.ml_feedback"
   mlIngestionLoop: korenet_infrastructure/ml_feedback/loop.py

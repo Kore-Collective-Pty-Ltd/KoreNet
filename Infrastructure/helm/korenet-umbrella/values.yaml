@@ -138,6 +138,7 @@ deployment-orchestrator:
     korenetApi: default
     azureServiceBus: default
     azureRedisCache: default
+    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:

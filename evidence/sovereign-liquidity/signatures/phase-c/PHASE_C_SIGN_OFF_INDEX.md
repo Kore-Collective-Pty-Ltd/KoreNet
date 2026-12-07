@@ -1,4 +1,4 @@
-# Phase C — Sign-Off Index
+# Phase C Â— Sign-Off Index
 
 **Phase:** Liquidity authorisation  
 **Minimum quorum:** Treasurer + Commander  
