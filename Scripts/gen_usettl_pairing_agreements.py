@@ -43,7 +43,19 @@ from reportlab.platypus import (
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from usettl_global_profiles import CENTRAL, COUNTRY, LAW, central_bank_entry  # noqa: E402
+from usettl_global_profiles import (  # noqa: E402
+    CENTRAL,
+    COUNTRY,
+    FOLDER_NAME,
+    LAW,
+    REGION_OF,
+    central_bank_entry,
+    jurisdiction_order,
+)
+
+
+def folder_for(juris):
+    return Path(REGION_OF.get(juris, "Other")) / FOLDER_NAME.get(juris, juris)
 
 REPO = Path(__file__).resolve().parents[1]
 REGISTRY = REPO / "config" / "usettl" / "member-bank-roots.json"
@@ -51,7 +63,8 @@ PROSPECTS = REPO / "config" / "usettl" / "prospects" / "global-prospect-institut
 MANIFESTS = REPO / "config" / "usettl" / "pairing-manifests"
 ENVELOPES = REPO / "config" / "usettl" / "envelopes"
 PRICING = REPO / "config" / "usettl" / "pricing" / "usettl-nostro-pricing-model.yaml"
-SIGNATURE = REPO / "assets" / "signatures" / "bw_maiden_signature.png"
+SIGNATURE = REPO / "assets" / "signatures" / "bw_maiden_signature_blue.jpeg"
+SIGNATURE_FALLBACK = REPO / "assets" / "signatures" / "bw_maiden_signature.png"
 LOGO = REPO / "assets" / "branding" / "derivatives" / "korecollective-gold-logo-512.png"
 
 OPERATOR = "Kore Collective (Pty) Ltd"
@@ -314,21 +327,47 @@ def _kv_table(rows, st, widths=(52 * mm, 118 * mm)):
     return t
 
 
-def _signature_block(party, st):
+def _signature_image(width_mm=42):
+    path = SIGNATURE if SIGNATURE.exists() else SIGNATURE_FALLBACK
+    from PIL import Image as _PIL
+
+    w, h = _PIL.open(path).size
+    return Image(str(path), width=width_mm * mm, height=width_mm * mm * h / w, hAlign="LEFT")
+
+
+def _signature_block(party, st, signed_on=None):
+    """Signature box. When signed_on is given (Kore Collective's own block only), the owner's
+    signature, name, title and date are applied; the counterparty's block is always left blank."""
     line = "_" * 62
-    rows = [
-        [Paragraph(f"<b>For and on behalf of {party}</b>", st["body"])],
-        [Spacer(1, 16 * mm)],
-        [Paragraph(f"Signature: {line}", st["body"])],
-        [Spacer(1, 4 * mm)],
-        [Paragraph(f"Full name: {line}", st["body"])],
-        [Spacer(1, 4 * mm)],
-        [Paragraph(f"Title / capacity: {line[:-8]}", st["body"])],
-        [Spacer(1, 4 * mm)],
-        [Paragraph("Date: ______________________&nbsp;&nbsp;&nbsp;&nbsp;Place: ______________________", st["body"])],
-        [Spacer(1, 6 * mm)],
-        [Paragraph("Duly authorised, who warrants that they are authorised to sign on behalf of the party named above.", st["small"])],
-    ]
+    if signed_on is not None:
+        rows = [
+            [Paragraph(f"<b>For and on behalf of {party}</b>", st["body"])],
+            [_signature_image()],
+            [Paragraph(f"Signature: {line}", st["body"])],
+            [Spacer(1, 2 * mm)],
+            [Paragraph(f"Full name: <b>{SIGNATORY}</b>", st["body"])],
+            [Spacer(1, 2 * mm)],
+            [Paragraph(f"Title / capacity: <b>{SIGNATORY_TITLE}</b>", st["body"])],
+            [Spacer(1, 2 * mm)],
+            [Paragraph(f"Date: <b>{signed_on:%d %B %Y}</b>&nbsp;&nbsp;&nbsp;&nbsp;Place: ______________________",
+                       st["body"])],
+            [Spacer(1, 4 * mm)],
+            [Paragraph("Duly authorised, who warrants that they are authorised to sign on behalf of the party named above.", st["small"])],
+        ]
+    else:
+        rows = [
+            [Paragraph(f"<b>For and on behalf of {party}</b>", st["body"])],
+            [Spacer(1, 16 * mm)],
+            [Paragraph(f"Signature: {line}", st["body"])],
+            [Spacer(1, 4 * mm)],
+            [Paragraph(f"Full name: {line}", st["body"])],
+            [Spacer(1, 4 * mm)],
+            [Paragraph(f"Title / capacity: {line[:-8]}", st["body"])],
+            [Spacer(1, 4 * mm)],
+            [Paragraph("Date: ______________________&nbsp;&nbsp;&nbsp;&nbsp;Place: ______________________", st["body"])],
+            [Spacer(1, 6 * mm)],
+            [Paragraph("Duly authorised, who warrants that they are authorised to sign on behalf of the party named above.", st["small"])],
+        ]
     t = Table(rows, colWidths=[170 * mm])
     t.setStyle(TableStyle([
         ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#888888")),
@@ -511,7 +550,8 @@ def build_agreement(slug, out_dir, issue_date, st):
           Paragraph(f"{legal_name}  |  BIC {member['bic']}  |  {pairing_id}", st["sub"]),
           Paragraph(f"Reference {ref}  |  Issued {issue_date:%d %B %Y}", st["sub"]),
           Spacer(1, 3 * mm),
-          Paragraph("DRAFT FOR REVIEW AND COUNTERSIGNATURE - NOT BINDING UNTIL SIGNED BY BOTH PARTIES", st["draft"]),
+          Paragraph("SIGNED BY KORE COLLECTIVE (PTY) LTD - FOR COUNTERSIGNATURE BY THE BANK - "
+                    "NOT BINDING UNTIL COUNTERSIGNED", st["draft"]),
           Spacer(1, 4 * mm)]
 
     s.append(Paragraph("1. Parties", st["h"]))
@@ -611,10 +651,11 @@ def build_agreement(slug, out_dir, issue_date, st):
 
     s.append(PageBreak())
     s.append(Paragraph("SIGNATURES", st["h"]))
-    s.append(Paragraph(f"Signed by the duly authorised representatives of the parties. Reference {ref}.", st["body"]))
+    s.append(Paragraph(f"Signed by the duly authorised representatives of the parties. Reference {ref}. "
+                       f"{OPERATOR} has signed; the Agreement takes effect when the Bank countersigns.", st["body"]))
     s.append(Spacer(1, 4 * mm))
     s.append(_signature_block(legal_name, st))
-    s.append(_signature_block(OPERATOR, st))
+    s.append(_signature_block(OPERATOR, st, signed_on=issue_date))
 
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     return path, {"slug": slug, "bic": member["bic"], "legalName": legal_name, "status": member["status"],
@@ -647,7 +688,7 @@ def _letterhead(canvas, doc, ref, draft):
     canvas.setFillColor(colors.HexColor("#555555"))
     left = f"{OPERATOR}  |  Registration {OPERATOR_REG}  |  {ref}"
     if draft:
-        left += "  |  DRAFT - not binding until signed by both parties"
+        left += "  |  Not binding until countersigned by the Bank"
     canvas.drawString(20 * mm, 10.5 * mm, left)
     canvas.drawRightString(w - 20 * mm, 10.5 * mm, f"Page {doc.page}")
     canvas.restoreState()
@@ -664,9 +705,7 @@ def _doc(path, title, ref, st, draft=False):
 
 def _signed_close(issue_date, st):
     """Closing block signed by the owner. Used only on Kore Collective's own outbound letters."""
-    parts = [Paragraph("Yours faithfully", st["body"]), Spacer(1, 1 * mm)]
-    if SIGNATURE.exists():
-        parts.append(Image(str(SIGNATURE), width=42 * mm, height=42 * mm * 74 / 224, hAlign="LEFT"))
+    parts = [Paragraph("Yours faithfully", st["body"]), Spacer(1, 1 * mm), _signature_image()]
     parts += [Paragraph(f"<b>{SIGNATORY}</b>", st["body"]),
               Paragraph(SIGNATORY_TITLE, st["small"]),
               Paragraph(f"Signed {issue_date:%d %B %Y}", st["small"])]
@@ -690,7 +729,7 @@ def build_manifest(slug, out_dir, issue_date, st):
          Paragraph(f"{legal_name}  |  BIC {member['bic']}", st["sub"]),
          Paragraph(f"Reference {ref}  |  Issued {issue_date:%d %B %Y}", st["sub"]),
          Spacer(1, 3 * mm),
-         Paragraph("ISSUED FOR COUNTERSIGNATURE - INACTIVE UNTIL SIGNED BY BOTH PARTIES", st["draft"]),
+         Paragraph("SIGNED BY KORE COLLECTIVE (PTY) LTD - INACTIVE UNTIL COUNTERSIGNED BY THE BANK", st["draft"]),
          Spacer(1, 4 * mm)]
     if confirm:
         s.append(Paragraph("<font color='#B00020'>Legal entity name to be confirmed by the Bank.</font>", st["body"]))
@@ -735,7 +774,7 @@ def build_manifest(slug, out_dir, issue_date, st):
     s.append(Paragraph("COUNTERSIGNATURE", st["h"]))
     s.append(Spacer(1, 4 * mm))
     s.append(_signature_block(legal_name, st))
-    s.append(_signature_block(OPERATOR, st))
+    s.append(_signature_block(OPERATOR, st, signed_on=issue_date))
     doc.build(s, onFirstPage=footer, onLaterPages=footer)
     return path
 
@@ -929,7 +968,7 @@ def check_no_overlap(pdf_path):
 
 def build_jurisdiction(juris, root, issue_date, st):
     members = [m for m in all_members() if m["jurisdiction"] == juris]
-    out_dir = root / juris
+    out_dir = root / folder_for(juris)
     out_dir.mkdir(parents=True, exist_ok=True)
     pricing = load_pricing()
     cur = pricing["currencyPolicy"].get(juris, pricing["currencyPolicy"]["default"])
@@ -983,10 +1022,10 @@ def build_jurisdiction(juris, root, issue_date, st):
     readme = [
         f"USETTL - {COUNTRY.get(juris, juris)} ({juris}) - issued {issue_date:%d %B %Y}",
         "",
-        "Per bank folder:",
-        "  00_Proposal.pdf          - signed by Bryan Wayne Maiden for Kore Collective (Pty) Ltd",
-        "  01_Pairing_Agreement.pdf - with Schedule B order form; empty signature blocks for both parties",
-        "  02_Pairing_Manifest.pdf  - empty countersignature blocks for both parties",
+        "Per bank folder (Kore Collective's blocks signed by Bryan Wayne Maiden; the Bank's blocks blank):",
+        "  00_Proposal.pdf          - signed proposal letter",
+        "  01_Pairing_Agreement.pdf - with Schedule B order form; awaiting the Bank's countersignature",
+        "  02_Pairing_Manifest.pdf  - awaiting the Bank's countersignature",
         "Per central bank folder:",
         "  00_Engagement_Letter.pdf - signed by Bryan Wayne Maiden; plus the pairing manifest where a",
         "                             KoreNet record already exists",
@@ -1033,11 +1072,7 @@ def main():
         return
     jurisdictions = [j.strip().upper() for j in args.jurisdiction.split(",") if j.strip()]
     if jurisdictions == ["ALL"]:
-        present = {m["jurisdiction"] for m in all_members()}
-        order = ["ZA", "US", "CA", "GB", "EU", "DE", "NL", "FR", "ES", "IT", "BE", "LU", "IE", "AT", "PT", "FI", "GR",
-                 "CH", "LI", "SE", "DK", "NO", "PL", "CN", "HK", "JP", "UG", "BW", "SZ", "AE", "SA", "QA", "KW", "BH",
-                 "OM", "JO", "EG"]
-        jurisdictions = [j for j in order if j in present] + sorted(present - set(order))
+        jurisdictions = jurisdiction_order({m["jurisdiction"] for m in all_members()})
     unknown = [j for j in jurisdictions if j not in JURISDICTION_LAW and j != "EU"]
     if unknown:
         raise SystemExit(f"No governing-law profile for: {', '.join(unknown)}")
@@ -1052,12 +1087,12 @@ def main():
     zip_path = Path(args.out) / f"USETTL_Pairing_Agreements_{name}_{issue_date:%Y%m%d}.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for j in jurisdictions:
-            jdir = root / j
+            jdir = root / folder_for(j)
             top = [f for f in jdir.iterdir() if f.is_file() and
                    (f.name in ("README.txt", "index.json") or f.name.startswith("USETTL_Rate_Sheet_"))]
             banks = [f for d in jdir.iterdir() if d.is_dir() for f in d.rglob("*") if f.is_file()]
             for f in sorted(top + banks):
-                z.write(f, f"{j}/{f.relative_to(jdir).as_posix()}")
+                z.write(f, f"{folder_for(j).as_posix()}/{f.relative_to(jdir).as_posix()}")
     print(json.dumps({"zip": str(zip_path), "jurisdictions": len(summary),
                       "banks": sum(s["banks"] for s in summary), "centralBanks": sum(s["centralBanks"] for s in summary),
                       "prospects": sum(s["prospects"] for s in summary),
