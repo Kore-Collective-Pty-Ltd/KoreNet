@@ -109,6 +109,11 @@ PRUNE_DIR_NAMES = {
     "_manifests",
     "Quarantine",
     "archive",
+    # retired/ is the verbatim dead-archive tree the owner declared
+    # guard-allowlisted when retiring the PG-dialect migrations there
+    # (afcf0a38f1); scanning immutable historical files for live drift is
+    # meaningless, same class as archive/ above.
+    "retired",
     "kn-purge",
     "Receipts",
     "receipts",
