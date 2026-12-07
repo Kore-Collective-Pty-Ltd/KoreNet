@@ -7,12 +7,12 @@ import asyncio
 import json
 import logging
 import os
-from urllib import error as urllib_error
-from urllib import request as urllib_request
 from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Any, Dict, List, Optional, Union
+from urllib import error as urllib_error
+from urllib import request as urllib_request
 from uuid import uuid4
 
 import uvicorn
@@ -32,12 +32,12 @@ app = FastAPI(
     title="KoreNet Unified API Gateway",
     description="""
     Unified API Gateway for the complete KoreNet ecosystem including:
-    
+
     - **KoreNet Core API**: Authentication, payments, settlement, Open Banking
     - **KoreNow API**: Real-time financial messaging and instant settlement
     - **Vaults API**: Quantum-encrypted digital asset management
     - **Sentinel API**: Advanced security monitoring and threat detection
-    
+
     This gateway provides a single entry point for all KoreNet services with
     unified authentication, monitoring, and error handling.
     """,
@@ -57,9 +57,11 @@ app.add_middleware(
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     TrustedHostMiddleware,
-    allowed_hosts=["api.korenet.cloud", "gateway.korenet.cloud"]
-    if is_production_environment()
-    else ["api.korenet.cloud", "gateway.korenet.cloud", "localhost"],
+    allowed_hosts=(
+        ["api.korenet.cloud", "gateway.korenet.cloud"]
+        if is_production_environment()
+        else ["api.korenet.cloud", "gateway.korenet.cloud", "localhost"]
+    ),
 )
 
 # Service configuration
@@ -98,7 +100,11 @@ global_store = {
 
 
 def is_production_environment() -> bool:
-    environment = (os.getenv("ENVIRONMENT") or os.getenv("KORENET_ENVIRONMENT") or "").strip().lower()
+    environment = (
+        (os.getenv("ENVIRONMENT") or os.getenv("KORENET_ENVIRONMENT") or "")
+        .strip()
+        .lower()
+    )
     return environment == "production"
 
 
@@ -117,12 +123,19 @@ def require_nonlocal_managed_backends() -> None:
     candidates = [
         os.getenv("REDIS_CONNECTION_STRING", ""),
         os.getenv("REDIS_CONNECTIONSTRING", ""),
-        os.getenv("POSTGRES_CONNECTION_STRING", ""),
-        os.getenv("POSTGRES_URL", ""),
+        os.getenv("KORENET_SQL_CONNECTION_STRING", ""),
+        os.getenv("SQL_CONNECTION_STRING", ""),
         os.getenv("RABBITMQ_CONNECTIONSTRING", ""),
         os.getenv("RABBITMQ_URL", ""),
     ]
-    local_markers = ("localhost", "127.0.0.1", "::1", "host.docker.internal", "rabbitmq", "fabric-data")
+    local_markers = (
+        "localhost",
+        "127.0.0.1",
+        "::1",
+        "host.docker.internal",
+        "rabbitmq",
+        "fabric-data",
+    )
 
     for candidate in candidates:
         lowered = candidate.lower()
@@ -259,9 +272,17 @@ async def check_service_health(
         health_endpoint = service_config["health_endpoint"]
         payload = await fetch_json(f"{base_url}{health_endpoint}")
 
-        raw_status = str(payload.get("status") or payload.get("gateway_status") or "healthy").lower()
-        status = raw_status if raw_status in {"healthy", "degraded", "unhealthy"} else "healthy"
-        version = str(payload.get("version") or payload.get("service_version") or "unknown")
+        raw_status = str(
+            payload.get("status") or payload.get("gateway_status") or "healthy"
+        ).lower()
+        status = (
+            raw_status
+            if raw_status in {"healthy", "degraded", "unhealthy"}
+            else "healthy"
+        )
+        version = str(
+            payload.get("version") or payload.get("service_version") or "unknown"
+        )
 
         response_time = (time.time() - start_time) * 1000
 
@@ -273,7 +294,12 @@ async def check_service_health(
             version=version,
         )
 
-    except (urllib_error.URLError, urllib_error.HTTPError, TimeoutError, json.JSONDecodeError) as e:
+    except (
+        urllib_error.URLError,
+        urllib_error.HTTPError,
+        TimeoutError,
+        json.JSONDecodeError,
+    ) as e:
         logger.error(f"Health check failed for {service_name}: {e}")
         return ServiceHealthStatus(
             service=service_name,

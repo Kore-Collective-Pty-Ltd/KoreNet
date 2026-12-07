@@ -192,7 +192,7 @@ public static class DependencyInjectionExtensions
         services.AddScoped<Integration.IBankingIntegrationService, Integration.BankingIntegrationService>();
         services.AddHttpClient<Integration.BankingIntegrationService>();
         
-        services.AddScoped<Security.IPrivacyPreservingService, Security.PrivacyPreservingService>();
+        services.AddScoped<Sentinel.Core.Services.Security.IPrivacyPreservingService, Sentinel.Core.Services.Security.PrivacyPreservingService>();
         
         services.AddScoped<Blockchain.IBlockchainIntegrationService, Blockchain.BlockchainIntegrationService>();
         services.AddHttpClient<Blockchain.BlockchainIntegrationService>();
