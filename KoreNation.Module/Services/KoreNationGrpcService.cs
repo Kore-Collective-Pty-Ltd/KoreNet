@@ -31,6 +31,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
     private readonly IConfiguration _configuration;
     private readonly ILickSigner? _lickSigner;
     private readonly RegistryStore _registry;
+    private readonly TimeProvider _clock;
 
     private const string PassportsRegistry = "passports";
     private const string CitizensRegistry = "citizens";
@@ -47,8 +48,10 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
         IKoreIdService koreIdService,
         IConfiguration configuration,
         IServiceProvider serviceProvider,
-        RegistryStore registry)
+        RegistryStore registry,
+        TimeProvider clock)
     {
+        _clock = clock;
         _service = service;
         _logger = logger;
         _auditTrail = auditTrail;
@@ -228,13 +231,15 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
                 ClearanceLevel = request.ClearanceLevel,
                 Jurisdictions = request.Jurisdictions.ToList(),
                 AllowedRails = new List<string>(),
-                IssuedAt = DateTime.UtcNow,
-                ExpiresAt = DateTime.UtcNow.AddMinutes(GetTokenLifetimeMinutes()),
+                IssuedAt = UtcNow,
+                ExpiresAt = UtcNow.AddMinutes(GetTokenLifetimeMinutes()),
                 JwtToken = jwtToken
             };
-            var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
-            passports[passport.PassportId] = passport;
-            await _registry.SaveAsync(PassportsRegistry, passports, context.CancellationToken);
+            await _registry.UpdateAsync<PassportRecord, bool>(PassportsRegistry, passports =>
+            {
+                passports[passport.PassportId] = passport;
+                return RegistryMutation<bool>.Save(true);
+            }, context.CancellationToken);
 
             await _auditTrail.LogAsync("KoreNation.PassportCreated", new { passport.PassportId, passport.KoreId, passport.EntityName });
             return ToPassportResponse(passport);
@@ -262,7 +267,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             return PassportValidationError("Passport not found");
         if (passport.Revoked)
             return PassportValidationError($"Passport revoked at {passport.RevokedAt:O}: {passport.RevocationReason}");
-        if (passport.ExpiresAt < DateTime.UtcNow)
+        if (passport.ExpiresAt < UtcNow)
             return PassportValidationError($"Passport expired at {passport.ExpiresAt:O}");
 
         if (!string.IsNullOrWhiteSpace(request.LickSignature))
@@ -279,7 +284,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             PassportId = passport.PassportId,
             KoreId = passport.KoreId,
             ClearanceLevel = passport.ClearanceLevel,
-            ValidationTimestamp = DateTime.UtcNow.ToString("O")
+            ValidationTimestamp = UtcNow.ToString("O")
         };
         response.ActiveRoles.AddRange(passport.Roles);
         response.ActiveJurisdictions.AddRange(passport.Jurisdictions);
@@ -288,42 +293,63 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
 
     public override async Task<GlobalPassportResponse> EnrichGlobalPassport(EnrichGlobalPassportRequest request, ServerCallContext context)
     {
-        var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
-        if (!passports.TryGetValue(request.PassportId, out var passport))
-            return PassportError("Passport not found");
-        if (passport.Revoked)
-            return PassportError("Cannot enrich a revoked passport");
+        var response = await _registry.UpdateAsync<PassportRecord, GlobalPassportResponse>(PassportsRegistry, passports =>
+        {
+            if (!passports.TryGetValue(request.PassportId, out var passport))
+                return RegistryMutation<GlobalPassportResponse>.NoChange(PassportError("Passport not found"));
+            if (passport.Revoked)
+                return RegistryMutation<GlobalPassportResponse>.NoChange(PassportError("Cannot enrich a revoked passport"));
+            if (passport.ExpiresAt < UtcNow)
+                return RegistryMutation<GlobalPassportResponse>.NoChange(PassportError("Cannot enrich an expired passport"));
 
-        foreach (var (key, value) in request.AdditionalClaims)
-            passport.AdditionalClaims[key] = value;
+            foreach (var (key, value) in request.AdditionalClaims)
+                passport.AdditionalClaims[key] = value;
 
-        var jwtToken = MintPassportToken(passport);
-        if (jwtToken != null)
+            var jwtToken = MintPassportToken(passport);
+            if (jwtToken == null)
+                return RegistryMutation<GlobalPassportResponse>.NoChange(PassportError("JWT signing key is not configured; cannot re-issue passport token"));
             passport.JwtToken = jwtToken;
+            return RegistryMutation<GlobalPassportResponse>.Save(ToPassportResponse(passport));
+        }, context.CancellationToken);
 
-        await _registry.SaveAsync(PassportsRegistry, passports, context.CancellationToken);
-        return ToPassportResponse(passport);
+        if (response.Success)
+            await _auditTrail.LogAsync("KoreNation.PassportEnriched", new { request.PassportId, claims = request.AdditionalClaims.Keys.ToArray() });
+        return response;
     }
 
     public override async Task<RevokeGlobalPassportResponse> RevokeGlobalPassport(RevokeGlobalPassportRequest request, ServerCallContext context)
     {
-        var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
-        if (!passports.TryGetValue(request.PassportId, out var passport))
-            return new RevokeGlobalPassportResponse { Success = false, PassportId = request.PassportId, ErrorMessage = "Passport not found" };
+        if (string.IsNullOrWhiteSpace(request.RevokedBy))
+            return new RevokeGlobalPassportResponse { Success = false, PassportId = request.PassportId, ErrorMessage = "revoked_by is required" };
 
-        passport.Revoked = true;
-        passport.RevokedAt = DateTime.UtcNow;
-        passport.RevokedBy = request.RevokedBy;
-        passport.RevocationReason = request.Reason;
-        await _registry.SaveAsync(PassportsRegistry, passports, context.CancellationToken);
-
-        await _auditTrail.LogAsync("KoreNation.PassportRevoked", new { request.PassportId, request.RevokedBy, request.Reason });
-        return new RevokeGlobalPassportResponse
+        var (response, revoked) = await _registry.UpdateAsync<PassportRecord, (RevokeGlobalPassportResponse Response, bool Revoked)>(PassportsRegistry, passports =>
         {
-            Success = true,
-            PassportId = passport.PassportId,
-            RevokedAt = passport.RevokedAt.Value.ToString("O")
-        };
+            if (!passports.TryGetValue(request.PassportId, out var passport))
+                return RegistryMutation<(RevokeGlobalPassportResponse, bool)>.NoChange((
+                    new RevokeGlobalPassportResponse { Success = false, PassportId = request.PassportId, ErrorMessage = "Passport not found" }, false));
+            if (passport.Revoked)
+                return RegistryMutation<(RevokeGlobalPassportResponse, bool)>.NoChange((new RevokeGlobalPassportResponse
+                {
+                    Success = true,
+                    PassportId = passport.PassportId,
+                    RevokedAt = passport.RevokedAt?.ToString("O") ?? ""
+                }, false));
+
+            passport.Revoked = true;
+            passport.RevokedAt = UtcNow;
+            passport.RevokedBy = request.RevokedBy;
+            passport.RevocationReason = request.Reason;
+            return RegistryMutation<(RevokeGlobalPassportResponse, bool)>.Save((new RevokeGlobalPassportResponse
+            {
+                Success = true,
+                PassportId = passport.PassportId,
+                RevokedAt = passport.RevokedAt.Value.ToString("O")
+            }, true));
+        }, context.CancellationToken);
+
+        if (revoked)
+            await _auditTrail.LogAsync("KoreNation.PassportRevoked", new { request.PassportId, request.RevokedBy, request.Reason });
+        return response;
     }
 
     // ---------- Sovereignty ----------
@@ -331,7 +357,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
     public override async Task<SovereigntyValidationResponse> ValidateSovereignty(ValidateSovereigntyRequest request, ServerCallContext context)
     {
         var validationId = $"SOV-VAL-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
-        var validatedAt = DateTime.UtcNow.ToString("O");
+        var validatedAt = UtcNow.ToString("O");
 
         var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
         PassportRecord? passport = null;
@@ -340,7 +366,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
 
         var jurisdictions = await _registry.LoadAsync<JurisdictionRecord>(JurisdictionsRegistry, context.CancellationToken);
         var sovereignEntities = await _registry.LoadAsync<SovereignEntityRecord>(SovereignEntitiesRegistry, context.CancellationToken);
-        var passportValid = passport != null && !passport.Revoked && passport.ExpiresAt >= DateTime.UtcNow;
+        var passportValid = IsPassportActive(passport);
         var jurisdictionRecord = jurisdictions.Values.FirstOrDefault(j =>
             j.Code.Equals(request.Jurisdiction, StringComparison.OrdinalIgnoreCase)
             || j.JurisdictionId.Equals(request.Jurisdiction, StringComparison.OrdinalIgnoreCase));
@@ -383,12 +409,18 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
                 ComplianceFrameworks = request.ComplianceFrameworks.ToList(),
                 EncryptionStandards = request.EncryptionStandards.ToList(),
                 DataResidencyGuaranteed = request.DataResidencyGuaranteed,
-                EstablishedAt = DateTime.UtcNow
+                EstablishedAt = UtcNow
             };
-            var jurisdictions = await _registry.LoadAsync<JurisdictionRecord>(JurisdictionsRegistry, context.CancellationToken);
-            jurisdictions[record.JurisdictionId] = record;
-            jurisdictions[record.Code] = record;
-            await _registry.SaveAsync(JurisdictionsRegistry, jurisdictions, context.CancellationToken);
+            var existing = await _registry.UpdateAsync<JurisdictionRecord, JurisdictionRecord?>(JurisdictionsRegistry, jurisdictions =>
+            {
+                var current = jurisdictions.Values.FirstOrDefault(j => j.Code.Equals(record.Code, StringComparison.OrdinalIgnoreCase));
+                if (current != null)
+                    return RegistryMutation<JurisdictionRecord?>.NoChange(current);
+                jurisdictions[record.JurisdictionId] = record;
+                return RegistryMutation<JurisdictionRecord?>.Save(null);
+            }, context.CancellationToken);
+            if (existing != null)
+                return JurisdictionError($"Jurisdiction {existing.Code} is already established as {existing.JurisdictionId}");
 
             await _auditTrail.LogAsync("KoreNation.JurisdictionEstablished", new { record.JurisdictionId, record.Code, record.Name });
             return new JurisdictionResponse
@@ -452,7 +484,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             {
                 var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
                 passports.TryGetValue(request.PassportId, out passport);
-                if (passport == null || passport.Revoked)
+                if (!IsPassportActive(passport))
                     return SovereignEntityError("Referenced passport is not valid");
             }
 
@@ -465,11 +497,13 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
                 Jurisdiction = request.Jurisdiction,
                 SovereigntyLevel = "SOVEREIGN",
                 PassportId = request.PassportId,
-                RegisteredAt = DateTime.UtcNow
+                RegisteredAt = UtcNow
             };
-            var sovereignEntities = await _registry.LoadAsync<SovereignEntityRecord>(SovereignEntitiesRegistry, context.CancellationToken);
-            sovereignEntities[entity.EntityId] = entity;
-            await _registry.SaveAsync(SovereignEntitiesRegistry, sovereignEntities, context.CancellationToken);
+            await _registry.UpdateAsync<SovereignEntityRecord, bool>(SovereignEntitiesRegistry, sovereignEntities =>
+            {
+                sovereignEntities[entity.EntityId] = entity;
+                return RegistryMutation<bool>.Save(true);
+            }, context.CancellationToken);
 
             await _auditTrail.LogAsync("KoreNation.SovereignEntityRegistered", new { entity.EntityId, entity.KoreId, entity.Name });
             return new SovereignEntityResponse
@@ -505,26 +539,35 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             {
                 var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
                 passports.TryGetValue(request.PassportId, out passport);
-                if (passport == null || passport.Revoked)
+                if (!IsPassportActive(passport))
                     return CitizenError("Referenced passport is not valid");
             }
 
             var citizen = new CitizenRecord
             {
                 CitizenId = $"CIT-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
-                KoreId = _koreIdService.GenerateKoreId(KoreIdType.Entity),
+                KoreId = passport?.KoreId ?? _koreIdService.GenerateKoreId(KoreIdType.Entity),
                 FullName = request.FullName,
                 Email = request.Email,
                 Jurisdiction = request.Jurisdiction,
                 ClearanceLevel = request.InitialClearance,
                 Roles = request.InitialRoles.ToList(),
                 PassportId = request.PassportId,
-                RegisteredAt = DateTime.UtcNow,
+                RegisteredAt = UtcNow,
                 AllowedRails = new List<string>()
             };
-            var citizens = await _registry.LoadAsync<CitizenRecord>(CitizensRegistry, context.CancellationToken);
-            citizens[citizen.CitizenId] = citizen;
-            await _registry.SaveAsync(CitizensRegistry, citizens, context.CancellationToken);
+            var conflict = await _registry.UpdateAsync<CitizenRecord, string?>(CitizensRegistry, citizens =>
+            {
+                if (citizens.Values.Any(c => c.Email.Equals(citizen.Email, StringComparison.OrdinalIgnoreCase)))
+                    return RegistryMutation<string?>.NoChange("A citizen with this email is already registered");
+                if (citizen.PassportId is { Length: > 0 } pid
+                    && citizens.Values.Any(c => string.Equals(c.PassportId, pid, StringComparison.OrdinalIgnoreCase)))
+                    return RegistryMutation<string?>.NoChange("Passport is already bound to another citizen");
+                citizens[citizen.CitizenId] = citizen;
+                return RegistryMutation<string?>.Save(null);
+            }, context.CancellationToken);
+            if (conflict != null)
+                return CitizenError(conflict);
 
             await _auditTrail.LogAsync("KoreNation.CitizenRegistered", new { citizen.CitizenId, citizen.KoreId, citizen.FullName });
             return ToCitizenResponse(citizen);
@@ -552,7 +595,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
         if (!string.IsNullOrWhiteSpace(request.PassportId))
         {
             var passports = await _registry.LoadAsync<PassportRecord>(PassportsRegistry, context.CancellationToken);
-            if (!passports.TryGetValue(request.PassportId, out var passport) || passport.Revoked)
+            if (!passports.TryGetValue(request.PassportId, out var passport) || !IsPassportActive(passport))
                 return CitizenshipError("Referenced passport is not valid");
             if (!string.Equals(citizen.PassportId, passport.PassportId, StringComparison.OrdinalIgnoreCase))
                 return CitizenshipError("Passport does not belong to this citizen");
@@ -603,20 +646,25 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
 
     public override async Task<CitizenResponse> UpdateCitizenClearance(UpdateCitizenClearanceRequest request, ServerCallContext context)
     {
-        var citizens = await _registry.LoadAsync<CitizenRecord>(CitizensRegistry, context.CancellationToken);
-        CitizenRecord? citizen = null;
-        if (!citizens.TryGetValue(request.CitizenId, out citizen))
-            citizen = citizens.Values.FirstOrDefault(c => c.KoreId.Equals(request.CitizenId, StringComparison.OrdinalIgnoreCase));
-
-        if (citizen == null)
-            return CitizenError("Citizen not found");
         if (request.NewClearanceLevel < 0 || request.NewClearanceLevel > 5)
             return CitizenError("Clearance level must be between 0 and 5");
+        if (string.IsNullOrWhiteSpace(request.UpdatedBy))
+            return CitizenError("updated_by is required");
 
-        citizen.ClearanceLevel = request.NewClearanceLevel;
-        await _registry.SaveAsync(CitizensRegistry, citizens, context.CancellationToken);
-        await _auditTrail.LogAsync("KoreNation.CitizenClearanceUpdated", new { citizen.CitizenId, request.NewClearanceLevel, request.UpdatedBy, request.Reason });
-        return ToCitizenResponse(citizen);
+        var response = await _registry.UpdateAsync<CitizenRecord, CitizenResponse>(CitizensRegistry, citizens =>
+        {
+            if (!citizens.TryGetValue(request.CitizenId, out var citizen))
+                citizen = citizens.Values.FirstOrDefault(c => c.KoreId.Equals(request.CitizenId, StringComparison.OrdinalIgnoreCase));
+            if (citizen == null)
+                return RegistryMutation<CitizenResponse>.NoChange(CitizenError("Citizen not found"));
+
+            citizen.ClearanceLevel = request.NewClearanceLevel;
+            return RegistryMutation<CitizenResponse>.Save(ToCitizenResponse(citizen));
+        }, context.CancellationToken);
+
+        if (response.Success)
+            await _auditTrail.LogAsync("KoreNation.CitizenClearanceUpdated", new { response.CitizenId, request.NewClearanceLevel, request.UpdatedBy, request.Reason });
+        return response;
     }
 
     // ---------- Governance ----------
@@ -629,9 +677,16 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
                 return ProposalError("title and proposer_id are required");
 
             DateTime? deadline = null;
-            if (!string.IsNullOrWhiteSpace(request.VotingDeadline)
-                && DateTime.TryParse(request.VotingDeadline, out var parsed))
+            if (!string.IsNullOrWhiteSpace(request.VotingDeadline))
+            {
+                if (!DateTime.TryParse(request.VotingDeadline, System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal,
+                        out var parsed))
+                    return ProposalError("voting_deadline is not a valid ISO-8601 timestamp");
+                if (parsed <= UtcNow)
+                    return ProposalError("voting_deadline must be in the future");
                 deadline = parsed;
+            }
 
             var proposal = new ProposalRecord
             {
@@ -641,12 +696,14 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
                 Type = request.ProposalType,
                 ProposerId = request.ProposerId,
                 PassportId = request.PassportId,
-                CreatedAt = DateTime.UtcNow,
-                VotingDeadline = deadline ?? DateTime.UtcNow.AddDays(7)
+                CreatedAt = UtcNow,
+                VotingDeadline = deadline ?? UtcNow.AddDays(7)
             };
-            var proposals = await _registry.LoadAsync<ProposalRecord>(ProposalsRegistry, context.CancellationToken);
-            proposals[proposal.ProposalId] = proposal;
-            await _registry.SaveAsync(ProposalsRegistry, proposals, context.CancellationToken);
+            await _registry.UpdateAsync<ProposalRecord, bool>(ProposalsRegistry, proposals =>
+            {
+                proposals[proposal.ProposalId] = proposal;
+                return RegistryMutation<bool>.Save(true);
+            }, context.CancellationToken);
 
             await _auditTrail.LogAsync("KoreNation.ProposalCreated", new { proposal.ProposalId, proposal.Title, proposal.ProposerId });
             return ToProposalResponse(proposal);
@@ -660,66 +717,84 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
 
     public override async Task<VoteResponse> VoteOnProposal(VoteOnProposalRequest request, ServerCallContext context)
     {
-        var proposals = await _registry.LoadAsync<ProposalRecord>(ProposalsRegistry, context.CancellationToken);
-        if (!proposals.TryGetValue(request.ProposalId, out var proposal))
-            return VoteError("Proposal not found");
-        if (proposal.Status != "OPEN")
-            return VoteError($"Proposal is {proposal.Status}; voting is closed");
-        if (proposal.VotingDeadline < DateTime.UtcNow)
-        {
-            proposal.Status = "EXPIRED";
-            await _registry.SaveAsync(ProposalsRegistry, proposals, context.CancellationToken);
-            return VoteError("Voting deadline has passed");
-        }
         if (string.IsNullOrWhiteSpace(request.VoterId))
             return VoteError("voter_id is required");
-        if (!proposal.Voters.Add(request.VoterId))
-            return VoteError("Voter has already voted on this proposal");
 
-        if (request.VoteFor) proposal.VotesFor++; else proposal.VotesAgainst++;
-        await _registry.SaveAsync(ProposalsRegistry, proposals, context.CancellationToken);
-
-        var voteId = $"VOTE-{Guid.NewGuid():N}"[..16].ToUpperInvariant();
-        await _auditTrail.LogAsync("KoreNation.VoteCast", new { voteId, request.ProposalId, request.VoterId, request.VoteFor });
-        return new VoteResponse
+        var voterId = request.VoterId.Trim();
+        var votedAt = UtcNow;
+        var response = await _registry.UpdateAsync<ProposalRecord, VoteResponse>(ProposalsRegistry, proposals =>
         {
-            Success = true,
-            VoteId = voteId,
-            ProposalId = proposal.ProposalId,
-            VoterId = request.VoterId,
-            VoteFor = request.VoteFor,
-            VotedAt = DateTime.UtcNow.ToString("O")
-        };
+            if (!proposals.TryGetValue(request.ProposalId, out var proposal))
+                return RegistryMutation<VoteResponse>.NoChange(VoteError("Proposal not found"));
+            if (proposal.Status != "OPEN")
+                return RegistryMutation<VoteResponse>.NoChange(VoteError($"Proposal is {proposal.Status}; voting is closed"));
+            if (proposal.VotingDeadline < votedAt)
+                return RegistryMutation<VoteResponse>.NoChange(VoteError("Voting deadline has passed"));
+            // HashSet comparers are not serialized, so compare explicitly after a registry round-trip.
+            if (proposal.Voters.Any(v => string.Equals(v, voterId, StringComparison.OrdinalIgnoreCase)))
+                return RegistryMutation<VoteResponse>.NoChange(VoteError("Voter has already voted on this proposal"));
+
+            proposal.Voters.Add(voterId);
+            if (request.VoteFor) proposal.VotesFor++; else proposal.VotesAgainst++;
+            return RegistryMutation<VoteResponse>.Save(new VoteResponse
+            {
+                Success = true,
+                VoteId = $"VOTE-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
+                ProposalId = proposal.ProposalId,
+                VoterId = voterId,
+                VoteFor = request.VoteFor,
+                VotedAt = votedAt.ToString("O")
+            });
+        }, context.CancellationToken);
+
+        if (response.Success)
+            await _auditTrail.LogAsync("KoreNation.VoteCast", new { response.VoteId, request.ProposalId, VoterId = voterId, request.VoteFor });
+        return response;
     }
 
     public override async Task<GovernanceActionResponse> ExecuteGovernanceAction(ExecuteGovernanceActionRequest request, ServerCallContext context)
     {
-        var proposals = await _registry.LoadAsync<ProposalRecord>(ProposalsRegistry, context.CancellationToken);
-        if (!proposals.TryGetValue(request.ProposalId, out var proposal))
-            return ActionError("Proposal not found");
-        if (proposal.Status != "OPEN")
-            return ActionError($"Proposal is {proposal.Status}; cannot execute");
-        if (proposal.VotesFor <= proposal.VotesAgainst)
-            return ActionError("Proposal has not passed (votes_for must exceed votes_against)");
+        if (string.IsNullOrWhiteSpace(request.ExecutorId))
+            return ActionError("executor_id is required");
 
-        proposal.Status = "EXECUTED";
-        var action = new GovernanceActionRecord
+        var now = UtcNow;
+        GovernanceActionRecord? action = null;
+        var error = await _registry.UpdateAsync<ProposalRecord, string?>(ProposalsRegistry, proposals =>
         {
-            ActionId = $"ACT-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
-            ProposalId = proposal.ProposalId,
-            ExecutorId = request.ExecutorId,
-            ExecutedAt = DateTime.UtcNow
-        };
-        await _registry.SaveAsync(ProposalsRegistry, proposals, context.CancellationToken);
-        var actions = await _registry.LoadAsync<GovernanceActionRecord>(GovernanceActionsRegistry, context.CancellationToken);
-        actions[action.ActionId] = action;
-        await _registry.SaveAsync(GovernanceActionsRegistry, actions, context.CancellationToken);
+            if (!proposals.TryGetValue(request.ProposalId, out var proposal))
+                return RegistryMutation<string?>.NoChange("Proposal not found");
+            if (proposal.Status != "OPEN")
+                return RegistryMutation<string?>.NoChange($"Proposal is {proposal.Status}; cannot execute");
+            if (proposal.VotingDeadline > now)
+                return RegistryMutation<string?>.NoChange($"Voting is open until {proposal.VotingDeadline:O}; cannot execute before the deadline");
+            if (proposal.VotesFor <= proposal.VotesAgainst)
+                return RegistryMutation<string?>.NoChange("Proposal has not passed (votes_for must exceed votes_against)");
 
-        await _auditTrail.LogAsync("KoreNation.GovernanceActionExecuted", new { action.ActionId, proposal.ProposalId, request.ExecutorId });
+            proposal.Status = "EXECUTED";
+            action = new GovernanceActionRecord
+            {
+                ActionId = $"ACT-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
+                ProposalId = proposal.ProposalId,
+                ExecutorId = request.ExecutorId,
+                ExecutedAt = now
+            };
+            return RegistryMutation<string?>.Save(null);
+        }, context.CancellationToken);
+
+        if (error != null || action == null)
+            return ActionError(error ?? "Governance action was not recorded");
+
+        await _registry.UpdateAsync<GovernanceActionRecord, bool>(GovernanceActionsRegistry, actions =>
+        {
+            actions[action.ActionId] = action;
+            return RegistryMutation<bool>.Save(true);
+        }, context.CancellationToken);
+
+        await _auditTrail.LogAsync("KoreNation.GovernanceActionExecuted", new { action.ActionId, action.ProposalId, request.ExecutorId });
         return new GovernanceActionResponse
         {
             Success = true,
-            ProposalId = proposal.ProposalId,
+            ProposalId = action.ProposalId,
             ActionId = action.ActionId,
             ExecutionStatus = action.Status,
             ExecutedAt = action.ExecutedAt.ToString("O")
@@ -738,7 +813,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             Success = false,
             BroadcastId = $"BC-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
             ModulesNotified = 0,
-            BroadcastAt = DateTime.UtcNow.ToString("O"),
+            BroadcastAt = UtcNow.ToString("O"),
             ErrorMessage = "No module event-routing endpoints are configured; broadcast was not delivered"
         });
     }
@@ -753,7 +828,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             SourceModule = request.SourceModule,
             TargetModule = request.TargetModule,
             SyncStatus = "FAILED",
-            SyncedAt = DateTime.UtcNow.ToString("O"),
+            SyncedAt = UtcNow.ToString("O"),
             ErrorMessage = "No module sync channel is configured; sync was not performed"
         });
     }
@@ -773,11 +848,14 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             Status = "FAILED",
             ExecutionsFailed = request.ExecutionCount,
             ErrorMessage = "No omega operation executor is wired",
-            ExecutedAt = DateTime.UtcNow
+            ExecutedAt = UtcNow
         };
-        var operations = await _registry.LoadAsync<OmegaOperationRecord>(OmegaOperationsRegistry, context.CancellationToken);
-        operations[operationId] = record;
-        await _registry.SaveAsync(OmegaOperationsRegistry, operations, context.CancellationToken);
+        await _registry.UpdateAsync<OmegaOperationRecord, bool>(OmegaOperationsRegistry, operations =>
+        {
+            operations[operationId] = record;
+            return RegistryMutation<bool>.Save(true);
+        }, context.CancellationToken);
+        await _auditTrail.LogAsync("KoreNation.OmegaOperationRejected", new { operationId, request.OperationType, request.ExecutorId, record.ErrorMessage });
 
         return new OmegaOperationResponse
         {
@@ -813,6 +891,11 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
 
     // ---------- Helpers ----------
 
+    private DateTime UtcNow => _clock.GetUtcNow().UtcDateTime;
+
+    private bool IsPassportActive(PassportRecord? passport)
+        => passport != null && !passport.Revoked && passport.ExpiresAt >= UtcNow;
+
     private int GetTokenLifetimeMinutes()
         => int.TryParse(_configuration["JWT:ExpirationMinutes"], out var m) && m > 0 ? m : 1440;
 
@@ -841,7 +924,7 @@ public class KoreNationGrpcService : global::KoreNation.Module.KoreNationService
             issuer: _configuration["JWT:Issuer"] ?? "korenet.cloud",
             audience: _configuration["JWT:Audience"] ?? "api.korenet.cloud",
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(GetTokenLifetimeMinutes()),
+            expires: UtcNow.AddMinutes(GetTokenLifetimeMinutes()),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
