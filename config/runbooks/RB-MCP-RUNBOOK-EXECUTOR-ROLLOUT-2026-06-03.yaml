@@ -1,0 +1,52 @@
+runbookId: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03
+version: "1.0.0"
+status: ACTIVE
+title: MCP Runbook Executor Deployment Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03"
+
+contract:
+  movesMoney: true
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  context: akskoreneet
+  namespace: korenet-copilot
+  deployment: mcp-runbook-executor
+  container: mcp-runbook-executor
+  imageRepository: korenetsacr.azurecr.io/mcp/runbook-executor
+
+requiredParameters:
+  - image
+  - executionIntentObject
+
+optionalParameters:
+  - namespace
+  - deployment
+  - container
+  - dryRun
+
+executionIntent:
+  requestedAction: DEPLOY_RECONCILED_SQL_ONLY_EXECUTOR
+  verificationOnly: false
+  movesMoney: true
+
+verification:
+  - immutableDigestFormat
+  - previousImageAttested
+  - detachedSelfRolloutJobCreated
+  - rolloutStatus
+  - exactTargetDigest
+  - rollbackToPreviousDigestOnFailure
+
+implementation:
+  executionPath: in-process-detached-self-rollout-job
+  dispatcher: Tools/runbook-executor/src/index.ts
+  jobBuilder: Tools/runbook-executor/src/selfRolloutJob.ts
+  preparationTool: Tools/runbook-executor/src/prepareExecutorRollout.ts
