@@ -214,28 +214,8 @@ app.MapGet("/omega/endstate/meta", (IEndStateService svc) =>
     }));
 app.MapGet("/omega/remediation", async (IEndStateService svc, CancellationToken ct) =>
     Results.Ok(await svc.GetRemediationQueueAsync(ct)));
-app.MapGet("/omega/evidence", async (string? catalogueId, string? verification, IEndStateService svc, CancellationToken ct) =>
-{
-    var records = await svc.GetEvidenceRecordsAsync(ct);
-    if (!string.IsNullOrWhiteSpace(catalogueId))
-        records = records.Where(r => string.Equals(
-            r.CatalogueId, catalogueId, StringComparison.OrdinalIgnoreCase)).ToList();
-    if (!string.IsNullOrWhiteSpace(verification) &&
-        Enum.TryParse<OmegaEvidenceVerification>(verification, ignoreCase: true, out var v))
-        records = records.Where(r => r.Verification == v).ToList();
-    return Results.Ok(records);
-});
-
-// Optional spec surface: the integration/dependency graph — catalogue edges
-// joined with evaluated states. Read-only projection; feeds nothing.
-app.MapGet("/omega/graph", async (IEndStateService svc, CancellationToken ct) =>
-    Results.Ok(OmegaGraphProjection.Build(
-        svc.GetCatalogue(), await svc.GetConvergenceAsync(ct))));
-
-// Optional spec surface: external dependency tracking — deduplicated blockers
-// attributed to every entry they hold back (/omega/lights lists them flat).
-app.MapGet("/omega/blockers", async (IEndStateService svc, CancellationToken ct) =>
-    Results.Ok(OmegaGraphProjection.BuildBlockers(await svc.GetConvergenceAsync(ct))));
+app.MapGet("/omega/evidence", async (IEndStateService svc, CancellationToken ct) =>
+    Results.Ok(await svc.GetEvidenceRecordsAsync(ct)));
 
 // §7 Lights-On: a green indicator means verified readiness — every count here
 // derives from evaluated evidence, never from "the container is running".
