@@ -297,10 +297,10 @@ describe('K777 blue/green deploy', () => {
     const root = repoWithTargets((t) => { t.CARD.readinessPath = '/health'; t.KCM2.readinessPath = '/health'; });
     const cluster = new FakeCluster();
     cluster.addSite('cardportal', 8080);
-    const staged = liveDeployment('cardportal-k777', 'cardportal', `korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:${'b'.repeat(64)}`);
+    const staged = liveDeployment('cardportal-k777', 'cardportal', `korenetsacr.azurecr.io/korenet/cardportal@sha256:${'b'.repeat(64)}`);
     staged.metadata.annotations = { 'korenet.cloud/k777-image': staged.spec.template.spec.containers[0].image };
     cluster.deployments.set('cardportal-k777', staged);
-    const result = await run('RB-K777-DEPLOY-KCM2', { image: `korenetsacr.azurecr.io/korenet/kcm2-portal@${DIGEST}` },
+    const result = await run('RB-K777-DEPLOY-KCM2', { image: `korenetsacr.azurecr.io/korenet/cardportal@${DIGEST}` },
       deps({ repoRoot: root, kube: cluster.kube, http: fakeHttp(() => undefined).http }));
     expect(result.outputs).toEqual({ errorCode: 'SHARED_TARGET_CONFLICT' });
     fs.rmSync(root, { recursive: true, force: true });

@@ -80,7 +80,7 @@ evidenceProduced:
   item: signed multi-site GO LIVE receipt
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
+- redeploy_mcp_runbook_executor_with_k777_handlers
 - mark_owner_bryan_maiden_automated_false_in_trusted_authority_registry
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
