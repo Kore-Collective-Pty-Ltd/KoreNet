@@ -76,12 +76,12 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/dev-bank-maldives.json",
-      "sha256": "5056bd4d39be6c57f5b240c617def71c73cb2ee13bc08f6e4870443d1c385021",
+      "sha256": "ef39cad102037fa371f6161923c8b066ff3fed4d2e03bc59e4a03f4b31f684d7",
       "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=dev-bank-maldives-agent-node]"
     }
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "13696b51-3596-586c-a24a-f3cc2bae9700",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "e1b164a2483e40e6acf8b85d32cae9a8790d7d5e4dab932cb155ac23afe4135a"
+  "eventId": "7f9a5598-1e13-54c5-8e42-66ef5601fdd9",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "2bd3d1ce5dd52aab191e707b093fa50a2885498cdf32bc7cada22e4013f09edf"
 }

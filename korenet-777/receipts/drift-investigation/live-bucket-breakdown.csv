@@ -1,0 +1,401 @@
+state,namespace,kind,name,managed_by,days_since_reconcile,reconcile_sla_days,drifted_field_count,total_field_count,reasons
+RECONCILE_STALE,app-routing-system,DEPLOYMENT,nginx,aks-app-routing-operator,,7,0,2,no reconcile on record
+RECONCILE_STALE,arc-systems,DEPLOYMENT,arc-controller-gha-rs-controller,Helm,,7,0,2,no reconcile on record
+UNMANAGED,argocd,DEPLOYMENT,argocd-applicationset-controller,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,argocd,DEPLOYMENT,argocd-dex-server,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,argocd,DEPLOYMENT,argocd-notifications-controller,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,argocd,DEPLOYMENT,argocd-redis,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,argocd,DEPLOYMENT,argocd-repo-server,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,argocd,DEPLOYMENT,argocd-server,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,benjii-prime-staging,DEPLOYMENT,benjii-prime,Helm,,7,0,2,no reconcile on record
+UNMANAGED,bitcoin-core,DEPLOYMENT,korechain-validator,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-core,DEPLOYMENT,koreid,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-core,DEPLOYMENT,korepulse,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-core,DEPLOYMENT,korevalues,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-core,DEPLOYMENT,stripehook,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-supersonic,DEPLOYMENT,korechain-validator,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-supersonic,DEPLOYMENT,korepulse,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-supersonic,DEPLOYMENT,korevalues,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,bitcoin-supersonic,DEPLOYMENT,stripehook,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,cert-manager,DEPLOYMENT,cert-manager,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,cert-manager,DEPLOYMENT,cert-manager-cainjector,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,cert-manager,DEPLOYMENT,cert-manager-webhook,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,acquisition-bond,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,adcb-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,adcb-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,admin,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,admin-backend,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,admin-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,afri-commodity-nexus,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,afri-token,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,africa-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,african-ai-engine,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,aile-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,alchemy-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,alie,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,apex-elite-console,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,apikoremesh,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,approved-payments,master-quantum-sovereign,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,arena,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,arming-control-plane,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,artifact-writer,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,atomic-settlement,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,atomicswap,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,auth,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,auth-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,autoheal-monitoring,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,azure-eventgrid-integration,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,azureaifoundry,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,azureeventgrid-integration,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,balkc-ledger,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,bangladesh-bank-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bangladesh-bank-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bank-acceptance-fabric,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bank-acceptance-factory,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bank-core-gateway,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,bank-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,bank-of-ceylon-london-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bank-of-ceylon-london-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,bank-onboarding,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,bank-onboarding-enhanced,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,banking,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,banking-module,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,banking-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,benjii,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,benjii-controlplane,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,benjii-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,benjii-install,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,benjii-prime,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,bitcoin-node,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,bitcoin-service,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,bitcoinservice,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,blockchain-monitor-grpc,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,blockchainmonitor,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,blockchainswiftbridge,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,bni-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bni-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bochk-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,bochk-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,boj-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,boj-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,bonds,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,bridge-bsc-polygon,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,bridge-eth-btc,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,bridge-tron-eth,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,btc,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,btc-rpc,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,bullion-backed-carbon,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,business-suite-api,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,business-suite-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,capital-one-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,capital-one-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,carbon-credits,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,card-processor,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,card-token-vault,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,cardcorrespondence,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,cardorchestrator,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,cardportal,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,cardprocessor,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,cardtokenvault,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,central-bank-eswatini-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,central-bank-eswatini-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,central-bank-oman-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,central-bank-oman-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,central-bank-uae-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,central-bank-uae-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,certifications,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,charles-schwab-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,charles-schwab-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,citibank-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,citibank-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,clearbank-europe-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,clearbank-europe-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,command-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,common-fabric,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,community-projects-tax,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,compliance,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,compliance-dashboard,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,configmap-governance,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,continental-bridge,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,controlcenter,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,controlcenter-frontend,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,corridor,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,credential-lifecycle,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,crm-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,crypto,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,cryptohost-cryptohost-service,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,cryptohostservice,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,customer-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,de-nederlandse-bank-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,de-nederlandse-bank-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,deploy-job,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,deutsche-bank-deutdeff-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,deutsche-bank-deutdeff-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,deutsche-bundesbank-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,deutsche-bundesbank-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,dev-bank-maldives-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,dev-bank-maldives-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,devinai-integration,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,dex-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,diamond-certification,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,digitalbridge,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,ecb-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,ecb-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,ecostress-lab,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,elite-bank,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,email-service,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,emirates-islamic-bank-module,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,emperor-satoshi,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,energy-credits,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,enterprise-orchestration,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,escrow,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,escrow-webhook,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,eternal-dragon,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,ethereum-beacon,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,ethereum-node,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,etherscan,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,event-compliance-monitor,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,exchange-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,exchangeliquidity,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,explorer,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,extensions,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,external-integrations,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,external-integrations-diagnostics,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,fabric-data,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,fastapi,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,federal-reserve-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,federal-reserve-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,fiatbridge,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,finalisation-orchestrator,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,financialdataproviders,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,first-abu-dhabi-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,first-abu-dhabi-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,flashloan,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,flashmint,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,form-43-101,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,frontend,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,frontend-server,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,frontliners,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,fux-token,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,fx,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,gadget,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,gadget-portal,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,gbcc,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,gbcc-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,gbcc-transaction-flow,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,genesis-reconcile,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,genesisblock07,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,gfv-tokens,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,global-bank-commerce-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,global-bank-commerce-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,globalmesh,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,globalmesh-dashboard,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,globalpassport,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,gold-tourism,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,golden-age-system,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,goldman-sachs-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,goldman-sachs-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,governance,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,governance-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,grafana-dashboard,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,grandmaster,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,green-bonds,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,gssc,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,hamilton-reserve-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,hamilton-reserve-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,help-token,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,hsbc-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,hsbc-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,http-stub,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,hummingbird,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,idbi-agent-node,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,idbi-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,ifich,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,inspectorgadget,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,inspectorgadget-web,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,integrations,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,international-receptors,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,investec-pb,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,inward-collector,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,inward-confirmation-ingestor,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,iot-rfid-tracking,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,irr-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,isdo,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,itt,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,itt-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,jaeger,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,jpm,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,jpm-primeval-source,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,jpmorgan-ledger-sync-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,jurist,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,kalef,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kalef-worker,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kcm1-frontend,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kcm1-trading-frontend,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,kcsa,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,kesf,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,keymanagement,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,keymanager,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,kip,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,kip-dashboard,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,kma,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,kore-aegis,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kore-diplomat,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-callback-unifier,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-gateway-v2,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-ledger-oracle,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-liquidity-turbine,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-regulator-hologram,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,kore-jpm-visibility-godmode,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,kore-orch,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kore-praetor,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,kore-veritas,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreacademy,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koreai-integration,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,koreaudit,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korebank-ledger,manual,,7,1,2,not under IaC control (managed_by='manual'); 1 field(s) differ from any provided baseline
+UNMANAGED,default,DEPLOYMENT,korebilling,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korebridge,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korecard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korecard-issuing,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korecardgateway,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korecardorchestrator,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korecert,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korechain-api,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korechain-broadcaster,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korechain-listener,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korechain-rpc,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korechain-rpc-kore,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korechain-settlement,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korechain-validator,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korechain-validators,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korecollateral,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korecollect,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korecustody,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koredex,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,koreexchange,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korefees,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korefleet,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korefx-treasury,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koregl,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koreglobal,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,koreguard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korehq,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korehq-backend,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreid,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreid-bank-settlement-control,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreid-platform,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreinside,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreinsure,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreiso,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koreiso20022,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korekyc,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korekyc-register-sync,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koreledger,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korelend-platform,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korelimit,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreliquidity-intel,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koremesh,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenation,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-accounts-orchestrator,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-activation,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-admin-portal,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-akskoreneet-koredoctor,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-api,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-api-client,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-approvals,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-atomic-settlement-service,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-azureaifoundry,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-azuresql-host,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-banks,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-benjii-allocation,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-benjii-commandcenter,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-binance,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-bitcoinservice,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-blockchain-server,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-bridge-deployment,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-cardprocessor,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-cardtokenvault,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-chain-deployment,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-controlcenter-frontend,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-corridor-management,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-cryptohost,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-data,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-enterprise-orchestration,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-escrow,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-extensions,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-fabric-data,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-fastapi,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-fx,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-globalmesh,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-gssc,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-infrastructure-fastapi,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-integrations,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-jpm-genesis,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-kcsa,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-kore-reconcile,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korechain-listener,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korechain-orchestration,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koredoctor,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koreid,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koremesh,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korenet-api,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korenet-api-client,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korenet-msteams,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koreorchestrator,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korepulse,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koretradex,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-koretunnel,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korevalues,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-korevaultdao,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-ledger-core,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-ledgertruth,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-lick,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-liquiditycard,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-monitoring,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-onofframp,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-ops,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-paymentreconciliation,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-payments-sa,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-posting,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korenet-prime,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-quantumhandshake,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-qv13-dashboard,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-qv13-mcp-quantum-v13,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-qv13-quantum-v13-router,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-razorpay,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-rrr,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-sa-payment-visibility,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-sentinel,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-sentinel-enforce,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-sentinel-persona,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-settlement-authority,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-settlement-clearing,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-smartcontract,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-sovereign-core,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-spot-commodity-exchange,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-stablecoin,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-superadmin-dashboard,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenet-superadmin-http,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korenet-togglemanagement,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-tokenization,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-topology,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-transaction-gate,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-treasury-assert,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-ucc,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-ull,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-v13-api,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-validation,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-vip-portal,Helm,,7,0,2,no reconcile on record
+RECONCILE_STALE,default,DEPLOYMENT,korenet-workflow-job,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korenext,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korenow,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreone-chip,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,koreorch,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,koreorchestrator,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korepassport,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korepay,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korepay-orchestrator,manual,,7,0,2,not under IaC control (managed_by='manual')
+UNMANAGED,default,DEPLOYMENT,korepaymentmirror,manual,,7,0,2,not under IaC control (managed_by='manual')
+RECONCILE_STALE,default,DEPLOYMENT,korepayx,Helm,,7,0,2,no reconcile on record
+UNMANAGED,default,DEPLOYMENT,korepipeline,manual,,7,0,2,not under IaC control (managed_by='manual')
