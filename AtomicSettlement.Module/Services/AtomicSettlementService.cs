@@ -1,13 +1,9 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
-<<<<<<< HEAD
-using KoreNet.Common.Security;
-=======
 using Common.Fabric.Security;
 using KoreNet.Common.Security;
 using System.Net.Http.Headers;
 using System.Text.Json;
->>>>>>> origin/main
 using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -284,9 +280,6 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
-<<<<<<< HEAD
-    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Remove("Authorization"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); try { c.DefaultRequestHeaders.Add("Authorization", "Bearer " + _serviceTokenIssuer.GetToken()); } catch (InvalidOperationException ex) { _logger.LogWarning("Service token unavailable for canonical settlement call; proceeding LICK-only: {Reason}", ex.Message); } return Task.CompletedTask; }
-=======
 
     // LICK validation canonicalizes the received body and verifies HMAC over
     // canonical + "\n" + timestamp. Signing only the timestamp (as the previous
@@ -324,6 +317,5 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private Task<HttpResponseMessage> GetSignedAsync(string url, CancellationToken ct) =>
         _httpClient.SendAsync(CreateSignedRequest(HttpMethod.Get, url, null), ct);
 
->>>>>>> origin/main
     public void Dispose() => _grpcChannel?.Dispose();
 }
