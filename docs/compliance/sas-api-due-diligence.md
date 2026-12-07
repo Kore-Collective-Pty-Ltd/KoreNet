@@ -4,22 +4,24 @@
 |---|---|
 | Counterparty | "SAS API" — sasapi.online |
 | Prepared by | HardKore Team (engineering), for Lex / The Dominatrix review |
-| Basis | Provider-supplied documents (SAS API instructions, RAW-file sender procedure, SFTP upload procedure, WhatsApp images) and public registry / chain reads around 2026-11-30 |
+| Basis | Provider-supplied documents (SAS API instructions, RAW-file sender procedure, SFTP upload procedure and WhatsApp images), plus public registry and chain reads performed around 2026-11-30 |
 | Status | **OPEN — NOT CLEARED FOR FUNDS** |
-| PII | None in this file. One provider document has a passport image; it is not stored in the repo and must not be logged. |
+| PII | None in this file. A passport image appears in one provider document; it is not stored in the repository and must not be logged. |
 
 ## 1. Scope and data examined
 
-- The provider's instructions: a pay-first crypto requirement (deploy a contract, then supply the TXID), a JSON transaction file, upload over SFTP to `sasclient@172.237.38.157:22`, and a status lookup at `https://172.237.38.157/payment/<id>`.
-- Public chain data for the wallet `0x45C3be074118858dDd07cbe6f08C44117ba94390`, from a Blockscout explorer read.
-- WHOIS/RDAP records for `sasapi.online` and for IP `172.237.38.157`.
+- Provider instructions describing a pay-first crypto requirement: deploy a contract, then submit the TXID.
+- The provider's JSON transaction-file process and SFTP procedure for `sasclient@172.237.38.157:22`.
+- The provider's status endpoint format: `https://172.237.38.157/payment/<id>`.
+- Public chain data for wallet `0x45C3be074118858dDd07cbe6f08C44117ba94390`, obtained from Blockscout.
+- RDAP registry data for `sasapi.online` and IP address `172.237.38.157`.
 
 ## 2. Data limitations
 
-- The documents do not state the blockchain network. Only Ethereum mainnet and Optimism returned data; BSC, Base, Polygon and Arbitrum could not be read (403/404).
-- No regulator register was checked, because the provider cites no licence or registration number.
-- Chainabuse needs an API key, so it was not searched. Finding no public scam reports does **not** show the wallet or domain is safe.
-- All public readings are as observed around 2026-11-30 and may have changed.
+- The documents do not identify the blockchain network. Ethereum mainnet and Optimism returned usable data; BSC, Base, Polygon and Arbitrum could not be queried successfully (403 or 404 responses).
+- No regulator-register check was performed because the provider supplied no licence or registration number.
+- Chainabuse requires an API key and could not be queried. The absence of an identified public scam report does **not** establish that the wallet or domain is safe.
+- Public-registry and chain readings reflect observations made around 2026-11-30 and may have changed.
 
 ## 3. Verified findings
 
@@ -35,7 +37,7 @@
 | F8 | The SFTP procedure tells the sender to "verify the fingerprint", but no SSH host-key fingerprint has been supplied. | Provider document | High |
 | F9 | The procedure says the status endpoint returns the provider's own view of the transaction. No bank, SWIFT, or chain-finality evidence is described. | Provider document | High |
 
-## 4. Patterns and risk indicators (inference — labelled)
+## 4. Patterns and risk indicators
 
 These are **inferences**, not findings of fraud. Other explanations are possible, such as test tokens or an early-stage project.
 
