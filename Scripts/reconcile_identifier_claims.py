@@ -109,18 +109,14 @@ def confirm_known(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], boo
 
 
 def _connect():
-    import psycopg
+    import pyodbc
 
-    sys.path.insert(0, "/app")
-    from pcr.config import Settings
-    from pcr.pg_source import _normalize_conn
-
-    args = _normalize_conn(Settings().pg_connection_string)
-    return (
-        psycopg.connect(**args, connect_timeout=30)
-        if isinstance(args, dict)
-        else psycopg.connect(args, connect_timeout=30)
-    )
+    conn_str = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    if not conn_str:
+        raise RuntimeError(
+            "KORENET_SQL_CONNECTION_STRING is not set; refusing to guess a target"
+        )
+    return pyodbc.connect(conn_str, autocommit=False)
 
 
 def reconcile(apply: bool, confirmation: str | None) -> int:
@@ -133,7 +129,7 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
     with connection:
         for table, columns in CLAIM_COLUMNS.items():
             with connection.cursor() as cur:
-                cur.execute(f"SELECT id, isin, cusip FROM public.{table}")
+                cur.execute(f"SELECT id, isin, cusip FROM fabric.{table}")
                 rows = cur.fetchall()
 
             pairs: list[tuple[str, str]] = []
@@ -173,11 +169,11 @@ def reconcile(apply: bool, confirmation: str | None) -> int:
                 continue
 
             with connection.cursor() as cur:
-                assignments = ", ".join(f'"{c}" = %s' for c in columns)
+                assignments = ", ".join(f"[{c}] = ?" for c in columns)
                 for row_id, values in corrections:
                     cur.execute(
-                        f"UPDATE public.{table} SET {assignments} WHERE id = %s",
-                        [values[c] for c in columns] + [row_id],
+                        f"UPDATE fabric.{table} SET {assignments} WHERE id = ?",
+                        [values[c] for c in columns] + [str(row_id)],
                     )
             total_corrected += len(corrections)
 

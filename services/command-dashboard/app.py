@@ -21,12 +21,12 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -44,7 +44,10 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
+    if (
+        request.path.startswith("/api/v1/ops/")
+        and request.path != "/api/v1/ops/reconcile"
+    ):
         return reject_synthetic(request.path)
     return None
 
@@ -719,7 +722,11 @@ window.korePanel=function(res,cls){
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Orchestration Pipeline",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
@@ -1340,7 +1347,11 @@ def sentinel_page():
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
-    body = truth_panel.unverified_panel('Watchdog Monitor', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
+    body = truth_panel.unverified_panel(
+        "Watchdog Monitor",
+        service="command-dashboard",
+        dependency="module telemetry source (no upstream API wired)",
+    )
     return _page("Watchdog", "/watchdog", body)
 
 
@@ -1352,7 +1363,7 @@ def health_ui_page():
     <div class="quantum-card">
       <h3>SYSTEM HEALTH <span class="badge-military">ALL PASS</span></h3>
       <div class="q-metric"><span class="q-label">API Gateway</span><span class="q-val q-green">HEALTHY</span></div>
-      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">HEALTHY - 2ms</span></div>
+      <div class="q-metric"><span class="q-label">Azure SQL</span><span class="q-val q-green">HEALTHY</span></div>
       <div class="q-metric"><span class="q-label">Redis Cache</span><span class="q-val q-green">HEALTHY - 1ms</span></div>
       <div class="q-metric"><span class="q-label">RabbitMQ</span><span class="q-val q-green">HEALTHY - 3ms</span></div>
       <div class="q-metric"><span class="q-label">Blockchain Nodes</span><span class="q-val q-green">HEALTHY - 6 synced</span></div>
@@ -1690,7 +1701,15 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
+    return jsonify(
+        {
+            "status": "ready",
+            "service": "command-dashboard",
+            "scope": "process_only",
+            "checks": {},
+            "blocked": None,
+        }
+    )
 
 
 @app.before_request

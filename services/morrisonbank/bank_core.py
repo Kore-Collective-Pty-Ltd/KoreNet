@@ -12,9 +12,14 @@ Design notes / invariants:
     (settlement) account absorbs the contra leg for deposits and outbound
     payments, so the ledger always balances.
   * The store is thread-safe (a single re-entrant lock guards all mutations).
+<<<<<<< HEAD
+  * Default persistence is an in-memory store (volatile); the interface is
+    identical for any future durable backend. The in-memory mode mirrors the
+=======
   * Default persistence is an in-memory store (volatile). When
     ``MORRISONBANK_SQL_CONNECTION_STRING`` is provided a Azure SQL-backed store is
     used instead — the interface is identical. The in-memory mode mirrors the
+>>>>>>> origin/main
     repo convention used by the KoreNet FastAPI dev service.
   * No real external money movement is performed. Outbound payments to payees
     settle against the internal treasury and are explicitly simulated; this

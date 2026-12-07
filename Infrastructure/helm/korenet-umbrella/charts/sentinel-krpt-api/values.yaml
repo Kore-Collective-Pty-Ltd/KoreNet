@@ -88,11 +88,6 @@ env:
     value: /config/sentinel
   - name: SENTINEL_ARTIFACTS_PATH
     value: /app/artifacts
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:

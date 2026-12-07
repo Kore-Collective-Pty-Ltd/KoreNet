@@ -6989,9 +6989,20 @@ omnibridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+  - name: KORENET_SERVICE_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-portal-auth
+        key: KORENET_SERVICE_SECRET
+        optional: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261201-282d5a977e"
+    tag: "20261206-ledgerkey"
 omnifinal-mx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
