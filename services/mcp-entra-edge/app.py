@@ -244,7 +244,13 @@ def plugin_index():
                 "tokenEndpointAuthMethod": "client_secret_post",
                 "authorizationUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
                 "tokenUrl": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
-                "scopes": ["openid", "profile", "email", "offline_access", CONNECTOR_SCOPE],
+                "scopes": [
+                    "openid",
+                    "profile",
+                    "email",
+                    "offline_access",
+                    CONNECTOR_SCOPE,
+                ],
                 "resource": CONNECTOR_RESOURCE,
                 "protectedResourceMetadata": RESOURCE_METADATA,
             },
@@ -257,8 +263,12 @@ def plugin_file(path: str):
     target = (PLUGIN_DIR / path).resolve()
     if PLUGIN_DIR not in target.parents or not target.is_file():
         raise HTTPException(status_code=404)
-    media = {".json": "application/json", ".md": "text/markdown; charset=utf-8",
-             ".zip": "application/zip", ".png": "image/png"}.get(target.suffix)
+    media = {
+        ".json": "application/json",
+        ".md": "text/markdown; charset=utf-8",
+        ".zip": "application/zip",
+        ".png": "image/png",
+    }.get(target.suffix)
     return FileResponse(target, media_type=media)
 
 
