@@ -3219,6 +3219,8 @@ universal-settlement:
     value: 'true'
   - name: GRPC_ENABLED
     value: 'true'
+  - name: GRPC_EVENT_ENDPOINT
+    value: http://fabric-data.korenet.svc.cluster.local:50051
   - name: HTTP2_ENABLED
     value: 'true'
   - name: MTLS_ENABLED
