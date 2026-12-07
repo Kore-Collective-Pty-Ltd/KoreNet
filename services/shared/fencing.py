@@ -194,6 +194,29 @@ def _without_driver_auth(conn_string: str) -> str:
     )
 
 
+# SQL Server type -155 (SQL_SS_TIMESTAMPOFFSET / DATETIMEOFFSET) is not decoded
+# by pyodbc natively — without a converter every read of the lease/journal
+# tables fails with "ODBC SQL type -155 is not yet supported", which silently
+# breaks leader election (pcf-confirmation-watch outage, 2026-12-07). Decode
+# the 20-byte SS_TIMESTAMPOFFSET_STRUCT manually.
+SQL_SS_TIMESTAMPOFFSET = -155
+
+
+def _decode_datetimeoffset(value):
+    import datetime
+    import struct
+
+    if value is None:
+        return None
+    year, month, day, hour, minute, second, fraction, tz_h, tz_m = struct.unpack(
+        "<hHHHHHIhh", value
+    )
+    offset = datetime.timezone(datetime.timedelta(hours=tz_h, minutes=tz_m))
+    return datetime.datetime(
+        year, month, day, hour, minute, second, fraction // 1000, tzinfo=offset
+    )
+
+
 def _pyodbc_connect(conn_string: str, *, timeout: int, autocommit: bool):
     import pyodbc
 
@@ -213,7 +236,9 @@ def _pyodbc_connect(conn_string: str, *, timeout: int, autocommit: bool):
     kwargs = {"timeout": timeout, "autocommit": autocommit}
     if attrs_before is not None:
         kwargs["attrs_before"] = attrs_before
-    return pyodbc.connect(effective, **kwargs)
+    connection = pyodbc.connect(effective, **kwargs)
+    connection.add_output_converter(SQL_SS_TIMESTAMPOFFSET, _decode_datetimeoffset)
+    return connection
 
 
 def sql_dsn_from_env(env_var: str = "KORENET_SQL_CONNECTION_STRING") -> str:
