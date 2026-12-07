@@ -136,6 +136,10 @@ ingress:
         pathType: Prefix
       - path: /api/v1/standardbank/iso20022
         pathType: Prefix
+      - path: /api/universal
+        pathType: Prefix
+      - path: /api/escrow/ops
+        pathType: Prefix
       - path: /api/v1/universal-ledger
         pathType: Prefix
       - path: /api/v1/universal-ledger/blockchain-bridge/health
