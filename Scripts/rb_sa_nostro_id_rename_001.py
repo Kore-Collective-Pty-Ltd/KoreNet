@@ -9,7 +9,9 @@ current BIC, so new postings would no longer reach the existing accounts.
 This runbook rewrites exact values only (never substrings) in KoreNetProd columns whose names
 mark them as vault / ledger / node / bank / BIC keys. fabric.Vaults.Id is renamed by copying the
 row under the new id, repointing every referencing column, then deleting the old row, so foreign
-keys stay valid. Balances are copied unchanged; the runbook moves no money. Dry run by default;
+keys stay valid. Old vaults in MERGE_INTO_EXISTING_VAULTS already have a row under the new id; that
+row is kept unchanged, references are repointed to it and the old row is deleted, but only if the
+old row's balance is 0 and its currency and owner match. Balances are copied unchanged; the runbook moves no money. Dry run by default;
 one SERIALIZABLE transaction (after an unlocked scan that picks the tables to lock); any failed pre/postcondition rolls everything back.
 Columns left unlocked can gain an old id from a concurrent writer, so after commit every scanned
 column is swept again and any old id found fails the run (RESIDUAL_OLD_IDS); a re-run repoints it.
@@ -66,10 +68,27 @@ PRESERVED_TABLE = re.compile(
     re.I,
 )
 VAULTS_TABLE = ("fabric", "Vaults")
+# Owner decision: TymeBank already has a configured vault under its new id (custodian, multisig 3,
+# zero limits) beside the empty legacy row; keep the configured one and drop the legacy row.
+MERGE_INTO_EXISTING_VAULTS = frozenset({"OMEGA777-NOSTRO-TYMEZAJJ-ZAR"})
+# Owner decision: past payment and settlement records keep the BIC / vault id they were sent with.
+PRESERVED_COLUMNS = frozenset(
+    {
+        "fabric.settlement_transactions.bank_swift",
+        "payments.payment_instructions.creditor_bic",
+        "payments.payment_instructions.debtor_account",
+        "ledger_finality.transactions.ReceiverBankCode",
+    }
+)
 
 
 def mapping_sha256() -> str:
-    payload = {"ids": ID_RENAMES, "bics": BIC_RENAMES}
+    payload = {
+        "ids": ID_RENAMES,
+        "bics": BIC_RENAMES,
+        "mergeIntoExistingVaults": sorted(MERGE_INTO_EXISTING_VAULTS),
+        "preservedColumns": sorted(PRESERVED_COLUMNS),
+    }
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
@@ -121,7 +140,13 @@ def renames_for(column: Column) -> dict[str, str]:
 
 def candidate_columns(store: Store) -> tuple[list[Column], list[Column]]:
     keyed = [c for c in store.columns() if KEY_COLUMN.search(c.column) or c.is_vault_pk]
-    preserved = [c for c in keyed if c.append_only or PRESERVED_TABLE.search(c.table)]
+    preserved = [
+        c
+        for c in keyed
+        if c.append_only
+        or PRESERVED_TABLE.search(c.table)
+        or c.key in PRESERVED_COLUMNS
+    ]
     return [c for c in keyed if c not in preserved], preserved
 
 
@@ -151,18 +176,37 @@ def old_id_hits(
 def build_plan(
     columns: list[Column], found: dict[str, dict[str, int]]
 ) -> dict[str, Any]:
-    updates, conflicts = [], []
+    updates, conflicts, merges = [], [], []
     for col in columns:
         hits = found.get(col.key, {})
         for old, new in renames_for(col).items():
             if not hits.get(old):
                 continue
-            if (col.unique or col.is_vault_pk) and hits.get(new):
+            if col.is_vault_pk and hits.get(new) and old in MERGE_INTO_EXISTING_VAULTS:
+                merges.append({"old": old, "new": new})
+            elif (col.unique or col.is_vault_pk) and hits.get(new):
                 conflicts.append({"column": col.key, "old": old, "new": new})
             updates.append(
                 {"column": col.key, "old": old, "new": new, "rows": hits[old]}
             )
-    return {"updates": updates, "conflicts": conflicts}
+    return {"updates": updates, "conflicts": conflicts, "vaultMerges": merges}
+
+
+def merge_blockers(store: Store, merges: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Rows are (Balance, Currency, ...[, OwnerId]); merging must not drop a balance."""
+    rows = store.vault_rows([m["old"] for m in merges] + [m["new"] for m in merges])
+    blockers = []
+    for m in merges:
+        old, new = rows.get(m["old"]), rows.get(m["new"])
+        if old is None or new is None:
+            blockers.append({**m, "reason": "vault row missing"})
+        elif old[0] != 0:
+            blockers.append({**m, "reason": "old vault balance is not zero"})
+        elif old[1] != new[1]:
+            blockers.append({**m, "reason": "currency differs"})
+        elif len(old) > 4 and old[4] != new[4]:
+            blockers.append({**m, "reason": "owner differs"})
+    return blockers
 
 
 def run(store: Store, execute: bool) -> dict[str, Any]:
@@ -195,6 +239,12 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
             "new id already present beside old id; resolve manually",
             conflicts=plan["conflicts"],
         )
+    blockers = merge_blockers(store, plan["vaultMerges"])
+    if blockers:
+        store.rollback()
+        raise RunbookFailure(
+            "vault merge precondition failed; resolve manually", blockers=blockers
+        )
     if not plan["updates"]:
         store.rollback()
         return {"status": "NO_CHANGE", **result}
@@ -206,8 +256,12 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
     vault_olds = [
         u["old"] for u in plan["updates"] if u["column"] == "fabric.Vaults.Id"
     ]
+    merged = {m["old"] for m in plan["vaultMerges"]}
     rows_before = store.vault_rows(vault_olds)
+    kept_before = store.vault_rows([VAULT_IDS[o] for o in merged])
     for old in vault_olds:
+        if old in merged:
+            continue
         if store.copy_vault(old, VAULT_IDS[old]) != 1:
             raise RunbookFailure(
                 "vault copy did not insert exactly one row", vaultId=old
@@ -229,16 +283,22 @@ def run(store: Store, execute: bool) -> dict[str, Any]:
 
     rows_after = store.vault_rows([VAULT_IDS[o] for o in vault_olds])
     for old in vault_olds:
-        if rows_after.get(VAULT_IDS[old]) != rows_before.get(old):
+        expected = (
+            kept_before.get(VAULT_IDS[old]) if old in merged else rows_before.get(old)
+        )
+        if rows_after.get(VAULT_IDS[old]) != expected:
             raise RunbookFailure(
                 "renamed vault row differs from the original", vaultId=old
             )
-    if store.vault_totals() != (count_before, total_before):
+    if store.vault_totals() != (count_before - len(merged), total_before):
         raise RunbookFailure("fabric.Vaults row count or balance total changed")
     after = survey(store, columns)
     for u in plan["updates"]:
         left = after.get(u["column"], {}).get(u["old"], 0)
-        expected_new = before.get(u["column"], {}).get(u["new"], 0) + u["rows"]
+        added = (
+            0 if u["column"] == "fabric.Vaults.Id" and u["old"] in merged else u["rows"]
+        )
+        expected_new = before.get(u["column"], {}).get(u["new"], 0) + added
         if left or after.get(u["column"], {}).get(u["new"], 0) != expected_new:
             raise RunbookFailure("postcondition failed", **u, oldLeft=left)
     store.commit()
