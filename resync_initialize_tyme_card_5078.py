@@ -18,11 +18,11 @@ from datetime import datetime, timezone
 from azure.identity import DefaultAzureCredential
 from azure.keyvault.secrets import SecretClient
 
-CARD_NUMBER = "4847956084075078"
+CARD_NUMBER = os.environ["TYME_CARD_NUMBER"]
 CARD_LAST4 = "5078"
 CARD_EXPIRY_MONTH = "08"
 CARD_EXPIRY_YEAR = "28"
-CARD_CVV = "711"
+CARD_CVV = os.environ["TYME_CARD_CVV"]
 CARD_HOLDER = "KORE COLLECTIVE"
 CARD_TYPE = "VISA"
 VAULT_ID = "550e8400-e29b-41d4-a716-446655440000"

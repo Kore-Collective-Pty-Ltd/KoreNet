@@ -72,7 +72,6 @@ def _card_block_lines(card: KoreOneCard, *, title: str) -> list[str]:
     return [
         title,
         f"  Card Number:    {format_pan(card['card_number'])}",
-        f"  CVV:            {card['card_cvv']}",
         f"  Expiry:         {card['card_expiry_display']} (MM/YY)",
         f"  Scheme:         {card['card_scheme']}",
         f"  Credit Line:    {_fmt_usd(card['amount_usd'])} USD",
@@ -86,8 +85,7 @@ def _card_block_html(card: KoreOneCard, *, title: str, accent: str = "#c9a96e") 
     <div style='font-size:11px;font-weight:700;color:{accent};letter-spacing:2px;margin-bottom:10px'>{html.escape(title)}</div>
     <div style='font-family:monospace;font-size:20px;color:#f59e0b;letter-spacing:2px'>{html.escape(format_pan(card['card_number']))}</div>
     <table width='100%' style='margin-top:12px;font-size:13px'>
-      <tr><td style='color:#64748b;padding:4px 0;width:38%'>CVV</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_cvv'])}</td></tr>
-      <tr><td style='color:#64748b;padding:4px 0'>Expiry (MM/YY)</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_expiry_display'])}</td></tr>
+      <tr><td style='color:#64748b;padding:4px 0;width:38%'>Expiry (MM/YY)</td><td style='font-family:monospace;font-weight:700'>{html.escape(card['card_expiry_display'])}</td></tr>
       <tr><td style='color:#64748b;padding:4px 0'>Scheme</td><td>{html.escape(card['card_scheme'])}</td></tr>
       <tr><td style='color:#64748b;padding:4px 0'>Credit Allocation</td><td style='color:#10b981;font-weight:600'>{_fmt_usd(card['amount_usd'])} USD</td></tr>
     </table>
@@ -206,7 +204,7 @@ def build_welcome_letter_text(
             "  KoreOne Concierge: concierge@korenet.cloud | +1 800 KORENET",
             "",
             "This welcome letter is part of your sovereign payroll evidence pack.",
-            "Store card numbers, CVV, and expiry securely. Do not share by email.",
+            "Store card numbers and expiry securely. Do not share by email.",
             "",
             "- Kore Collective (Pty) Ltd | KoreNation",
         ]
@@ -293,7 +291,7 @@ def build_welcome_letter_html(
 </td></tr>
 <tr><td style='padding:28px 36px'>
   <p style='line-height:1.7;font-size:14px'>Your welcome pack includes your <strong style='color:#c9a96e'>KoreOne Black</strong>
-  physical card and linked virtual card with full PAN, CVV, and expiry.</p>
+  physical card and linked virtual card with card number and expiry.</p>
   {_card_block_html(cards['physical'], title='PHYSICAL CARD - KOREONE BLACK')}
   {_card_block_html(cards['virtual'], title='VIRTUAL CARD - linked to physical card', accent='#3b82f6')}
   <div style='font-size:13px;line-height:2'>
@@ -357,7 +355,7 @@ def generate_welcome_letter_pdf(output_path: Path, profile: dict, *, employee_id
             [
                 Paragraph(f"<b>{label}</b>", body),
                 Paragraph(format_pan(card["card_number"]), mono),
-                Paragraph(f"CVV: {card['card_cvv']} | Expiry: {card['card_expiry_display']}", body),
+                Paragraph(f"Expiry: {card['card_expiry_display']}", body),
                 Spacer(1, 8),
             ]
         )
@@ -457,7 +455,7 @@ def profile_from_roster_emp(emp: dict) -> dict:
 
 
 def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
-    """Ensure card_loads includes physical + virtual PAN, CVV, and expiry."""
+    """Ensure card_loads includes physical + virtual PAN and expiry (never CVV)."""
     pair = build_koreone_card_pair(employee_id)
     loads = list(profile.get("card_loads") or [])
 
@@ -474,7 +472,6 @@ def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
                 "card_scheme": p["card_scheme"],
                 "card_form": CARD_FORM_PHYSICAL,
                 "card_number": p["card_number"],
-                "card_cvv": p["card_cvv"],
                 "card_expiry_mmyy": p["card_expiry_mmyy"],
                 "amount_usd": p["amount_usd"],
             },
@@ -490,7 +487,6 @@ def enrich_profile_with_cards(profile: dict, employee_id: str) -> dict:
                 "card_scheme": v["card_scheme"],
                 "card_form": CARD_FORM_VIRTUAL,
                 "card_number": v["card_number"],
-                "card_cvv": v["card_cvv"],
                 "card_expiry_mmyy": v["card_expiry_mmyy"],
                 "amount_usd": v["amount_usd"],
             },

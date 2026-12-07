@@ -436,9 +436,9 @@ class KCSACardPairingExecutor:
     """Execute KCSA vault card pairing operations via Fabric gRPC"""
 
     def __init__(self):
-        self.card_number = "4016000013075456"
+        self.card_number = os.environ["KCSA_CARD_5456_NUMBER"]
         self.card_expiry = "05/30"
-        self.card_cvv = "835"
+        self.card_cvv = os.environ["KCSA_CARD_5456_CVV"]
         self.cardholder_name = "Kore Collective"
         self.card_last_four = "5456"
 
