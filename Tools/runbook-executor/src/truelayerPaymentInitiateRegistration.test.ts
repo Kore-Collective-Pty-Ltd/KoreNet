@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { parse } from 'yaml';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
@@ -145,9 +144,7 @@ describe('TrueLayer payment initiation runbook binding', () => {
           authorizationReference: 'AUTH-TEST-001',
           approvedBy: 'test.approver',
         },
-        dryRun: true,
       }),
-      KORENET_PAYMENT_IDEMPOTENCY_PATH: join(tmpdir(), `idem-${RUNBOOK_ID}-test.jsonl`),
       TRUELAYER_CLIENT_ID: 'test-client-id',
       TRUELAYER_CLIENT_SECRET: 'test-secret',
       TRUELAYER_SIGNING_KEY_ID: 'test-kid',

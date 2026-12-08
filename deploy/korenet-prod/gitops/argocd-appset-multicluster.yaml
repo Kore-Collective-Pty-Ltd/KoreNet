@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: a5d1a80dc6f181f59ef59c45eed7cf966e8a1d1a
+        targetRevision: af530ce4ef54274d242b55d667e14dd8806317fe
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -38,23 +38,20 @@ spec:
             - values-prod-tls.yaml
             - values-prod-endpoints.yaml
             - values-{{region}}.yaml
-            - values-appset.yaml
-            - values-adopt.yaml
           parameters:
+            # :77.7.7 verified present in ACR for all four repos.
             - name: kore-aegis.image.tag
-              value: "77.7.62-envelope"
+              value: "77.7.7"
             - name: kore-praetor.image.tag
-              value: "77.7.62-envelope"
+              value: "77.7.7"
             - name: kore-veritas.image.tag
-              value: "77.7.62-envelope"
+              value: "77.7.7"
             - name: kore-diplomat.image.tag
-              value: "7.7.7"
+              value: "77.7.7"
             - name: sentinel-enforce.service.http.targetPort
               value: "80"
             - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
               value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
-            - name: migrationRunnerCron.image.tag
-              value: "20261206-bcc8595f1d-sqlserver"
       ignoreDifferences:
         # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
         # the chart renders empty placeholders; never let a sync overwrite them.
@@ -105,62 +102,6 @@ spec:
             - /spec/volumeClaimTemplates
             - /spec/podManagementPolicy
             - /spec/updateStrategy
-        # Name-scoped API-default normalization for the two long-drifted
-        # StatefulSets (verified live 2026-12-05; generic /spec/volumeClaimTemplates
-        # entry above also applies).
-        - group: apps
-          kind: StatefulSet
-          name: korechain-besu
-          namespace: korenet
-          jsonPointers:
-            - "/spec/volumeClaimTemplates/0/status"
-            - "/spec/volumeClaimTemplates/0/spec/volumeMode"
-            - "/spec/volumeClaimTemplates/0/metadata/creationTimestamp"
-            - "/spec/template/metadata/creationTimestamp"
-            - "/spec/template/metadata/annotations"
-            - "/metadata/annotations/kubernetes.io~1change-cause"
-            - "/spec/revisionHistoryLimit"
-            - "/spec/podManagementPolicy"
-            - "/spec/updateStrategy"
-            - "/spec/template/spec/dnsPolicy"
-            - "/spec/template/spec/restartPolicy"
-            - "/spec/template/spec/schedulerName"
-            - "/spec/template/spec/serviceAccount"
-            - "/spec/template/spec/initContainers/0/terminationMessagePath"
-            - "/spec/template/spec/initContainers/0/terminationMessagePolicy"
-            - "/spec/template/spec/initContainers/0/resources"
-            - "/spec/template/spec/containers/0/terminationMessagePath"
-            - "/spec/template/spec/containers/0/terminationMessagePolicy"
-            - "/spec/template/spec/containers/0/livenessProbe/successThreshold"
-            - "/spec/template/spec/containers/0/livenessProbe/timeoutSeconds"
-            - "/spec/template/spec/containers/0/readinessProbe/successThreshold"
-            - "/spec/template/spec/containers/0/readinessProbe/timeoutSeconds"
-            - "/spec/template/spec/volumes/0/configMap/defaultMode"
-            - "/spec/template/spec/volumes/3/configMap/defaultMode"
-        - group: apps
-          kind: StatefulSet
-          name: korenet-akskoreneet-korebtc-node
-          namespace: korenet
-          jsonPointers:
-            - "/spec/volumeClaimTemplates/0/status"
-            - "/spec/volumeClaimTemplates/0/spec/volumeMode"
-            - "/spec/volumeClaimTemplates/0/metadata/creationTimestamp"
-            - "/spec/template/metadata/creationTimestamp"
-            - "/spec/template/metadata/annotations"
-            - "/metadata/annotations/kubernetes.io~1change-cause"
-            - "/spec/revisionHistoryLimit"
-            - "/spec/podManagementPolicy"
-            - "/spec/updateStrategy"
-            - "/spec/template/spec/dnsPolicy"
-            - "/spec/template/spec/restartPolicy"
-            - "/spec/template/spec/schedulerName"
-            - "/spec/template/spec/serviceAccount"
-            - "/spec/template/spec/terminationGracePeriodSeconds"
-            - "/spec/template/spec/initContainers/0/terminationMessagePath"
-            - "/spec/template/spec/initContainers/0/terminationMessagePolicy"
-            - "/spec/template/spec/initContainers/0/resources"
-            - "/spec/template/spec/containers/0/terminationMessagePath"
-            - "/spec/template/spec/containers/0/terminationMessagePolicy"
         # cert-manager normalizes durations server-side (2160h -> 2160h0m0s);
         # the drift is cosmetic.
         - group: cert-manager.io

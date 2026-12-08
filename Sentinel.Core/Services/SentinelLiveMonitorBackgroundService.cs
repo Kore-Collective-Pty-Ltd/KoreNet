@@ -345,7 +345,9 @@ public class SentinelLiveMonitorBackgroundService : BackgroundService
         try
         {
             var testPayload = $"health-check-{DateTime.UtcNow:O}";
-            var isValid = await monitorService.VerifyLICKServiceRoundTripAsync(testPayload, cancellationToken);
+            var testSignature = System.Text.Encoding.UTF8.GetBytes(testPayload);
+
+            var isValid = await monitorService.VerifyLICKAsync(testSignature, testPayload, cancellationToken);
 
             if (!isValid)
             {

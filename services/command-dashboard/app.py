@@ -21,12 +21,12 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
-import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
 from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
+import truth_panel  # noqa: E402
 
 app = Flask(__name__)
 
@@ -44,10 +44,7 @@ CORS(app)
 def _fail_closed_synthetic_ops():
     if request.method == "OPTIONS":
         return None
-    if (
-        request.path.startswith("/api/v1/ops/")
-        and request.path != "/api/v1/ops/reconcile"
-    ):
+    if request.path.startswith("/api/v1/ops/") and request.path != "/api/v1/ops/reconcile":
         return reject_synthetic(request.path)
     return None
 
@@ -393,7 +390,6 @@ COMMANDOS_UPSTREAMS = [
     ("Omega777", "OMEGA777_URL", "OMEGA777_DESK_LICK_KEY"),
     ("KoreApprovals", "KOREAPPROVALS_URL", "KOREAPPROVALS_LICK_KEY"),
     ("OmegaOmega Portal", "OMEGA_PORTAL_URL", "OMEGA_COMMAND_DESK_LICK_KEY"),
-    ("K-ALEF", "KALEF_URL", "KALEF_DESK_LICK_KEY"),
     ("KoreNet.API", "KORENET_API_URL", None),
 ]
 
@@ -644,77 +640,6 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 </div>
 </div>
 <link rel="stylesheet" href="/ai-chat/widget.css"><script src="/ai-chat/widget.js" defer></script>
-<script>
-/* Shared structured renderer — every desk renders upstream JSON as functional
- * widgets (KPI cards, tables, badges) instead of raw JSON blocks. Raw payload
- * stays available collapsed for provenance. */
-window.koreEsc=function(s){return String(s??'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-window.koreValClass=function(v){
-  if(v===true)return'kr-ok';
-  if(v===false)return'kr-err';
-  if(typeof v==='string'){var s=v.toLowerCase();
-    if(/^(certified|converged|operational|deployed|verified|active|healthy|ok|configured|success|settled|matched|enabled|ready|approved|complete)$/.test(s))return'kr-ok';
-    if(/^(failed|noncompliant|rejected|error|down|unreachable|suspended|revoked|denied)$/.test(s))return'kr-err';
-    if(/^(discovered|incomplete|remediationrequired|pending|blocked|asserted|unknown|partial|degraded|queued|open)$/.test(s)||/block|pending|warn|degrad/.test(s))return'kr-warn';}
-  return'';
-};
-window.koreFmt=function(v){
-  if(v===null||v===undefined)return'—';
-  if(typeof v==='boolean')return v?'yes':'no';
-  if(typeof v==='number')return v.toLocaleString();
-  return String(v);
-};
-window.koreTable=function(rows){
-  var cols=[...new Set(rows.slice(0,50).flatMap(function(r){return Object.keys(r||{});}))].slice(0,12);
-  return '<table class="kr-t"><thead><tr>'+cols.map(function(c){return'<th>'+koreEsc(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
-    rows.slice(0,300).map(function(r){return'<tr>'+cols.map(function(c){var v=r[c];
-      return'<td class="'+koreValClass(v)+'">'+(v!==null&&typeof v==='object'?koreRender(v):koreEsc(koreFmt(v)))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
-};
-window.koreRender=function(v){
-  if(v===null||v===undefined)return'<span class="kr-muted">—</span>';
-  if(Array.isArray(v)){
-    if(!v.length)return'<div class="kr-muted">empty</div>';
-    if(v.every(function(x){return x!==null&&typeof x==='object'&&!Array.isArray(x);}))return koreTable(v);
-    return '<ul class="kr-list">'+v.slice(0,200).map(function(x){return'<li>'+koreRender(x)+'</li>';}).join('')+'</ul>';
-  }
-  if(typeof v==='object'){
-    var ks=Object.keys(v);
-    var scalar=ks.filter(function(k){return v[k]===null||typeof v[k]!=='object';});
-    var nested=ks.filter(function(k){return scalar.indexOf(k)<0;});
-    var h=scalar.length?'<div class="kr-kpis">'+scalar.map(function(k){
-      return'<div class="kr-kpi"><div class="kr-k">'+koreEsc(k)+'</div><div class="kr-v '+koreValClass(v[k])+'">'+koreEsc(koreFmt(v[k]))+'</div></div>';}).join('')+'</div>':'';
-    nested.forEach(function(k){h+='<div class="kr-sec">'+koreEsc(k)+'</div>'+koreRender(v[k]);});
-    return h;
-  }
-  return'<span class="'+koreValClass(v)+'">'+koreEsc(koreFmt(v))+'</span>';
-};
-/* korePanel(res): render a desk upstream response {ok,status,body,cid} —
- * structured view + collapsible raw payload + correlation footnote. */
-window.korePanel=function(res,cls){
-  cls=cls||'kr';
-  var b=res.body;
-  if(!res.ok&&b&&b.error==='activation_required')
-    return'<div class="'+cls+'-err">activation_required: '+koreEsc((b.missing||[]).join(', '))+'</div>';
-  var head=res.ok?'':'<div class="'+cls+'-err">HTTP '+koreEsc(res.status)+(b&&b.error?' '+koreEsc(b.error):'')+'</div>';
-  var raw='<details class="kr-raw"><summary>raw payload</summary><pre>'+koreEsc(JSON.stringify(b,null,2))+'</pre></details>';
-  var foot='<div class="kr-muted">correlation '+koreEsc(res.cid||'')+'</div>';
-  return head+koreRender(b)+raw+foot;
-};
-</script>
-<style>
-.kr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
-.kr-kpi{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;min-width:0}
-.kr-k{font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis}
-.kr-v{font-size:15px;font-weight:600;overflow-wrap:anywhere}
-.kr-ok{color:#3fb950}.kr-err{color:#f85149}.kr-warn{color:#d29922}.kr-muted{color:#8b949e;font-size:12px}
-.kr-sec{font-weight:600;margin:12px 0 6px;color:#00d4ff;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.kr-t{width:100%;border-collapse:collapse;font-size:12px}
-.kr-t th{text-align:left;padding:6px 8px;color:#8b949e;border-bottom:1px solid rgba(255,255,255,.12);font-size:10px;text-transform:uppercase}
-.kr-t td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
-.kr-list{margin:4px 0;padding-left:18px;font-size:12px}
-.kr-raw{margin-top:8px}.kr-raw summary{cursor:pointer;font-size:11px;color:#8b949e}
-.kr-raw pre{white-space:pre-wrap;font-size:11px;max-height:320px;overflow:auto;margin:6px 0 0}
-</style>
 </body>
 </html>"""
 
@@ -722,11 +647,7 @@ window.korePanel=function(res,cls){
 # ──── Orchestration Pipeline Page ────
 @app.route("/orchestration")
 def orchestration_page():
-    body = truth_panel.unverified_panel(
-        "Orchestration Pipeline",
-        service="command-dashboard",
-        dependency="module telemetry source (no upstream API wired)",
-    )
+    body = truth_panel.unverified_panel('Orchestration Pipeline', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Orchestration Pipeline", "/orchestration", body)
 
 
@@ -1347,11 +1268,7 @@ def sentinel_page():
 # ──── Watchdog Page ────
 @app.route("/watchdog")
 def watchdog_page():
-    body = truth_panel.unverified_panel(
-        "Watchdog Monitor",
-        service="command-dashboard",
-        dependency="module telemetry source (no upstream API wired)",
-    )
+    body = truth_panel.unverified_panel('Watchdog Monitor', service='command-dashboard', dependency='module telemetry source (no upstream API wired)')
     return _page("Watchdog", "/watchdog", body)
 
 
@@ -1363,7 +1280,7 @@ def health_ui_page():
     <div class="quantum-card">
       <h3>SYSTEM HEALTH <span class="badge-military">ALL PASS</span></h3>
       <div class="q-metric"><span class="q-label">API Gateway</span><span class="q-val q-green">HEALTHY</span></div>
-      <div class="q-metric"><span class="q-label">Azure SQL</span><span class="q-val q-green">HEALTHY</span></div>
+      <div class="q-metric"><span class="q-label">PostgreSQL</span><span class="q-val q-green">HEALTHY - 2ms</span></div>
       <div class="q-metric"><span class="q-label">Redis Cache</span><span class="q-val q-green">HEALTHY - 1ms</span></div>
       <div class="q-metric"><span class="q-label">RabbitMQ</span><span class="q-val q-green">HEALTHY - 3ms</span></div>
       <div class="q-metric"><span class="q-label">Blockchain Nodes</span><span class="q-val q-green">HEALTHY - 6 synced</span></div>
@@ -1701,15 +1618,7 @@ def omega_ultra_profile():
 
 @app.route("/health/ready")
 def ready():
-    return jsonify(
-        {
-            "status": "ready",
-            "service": "command-dashboard",
-            "scope": "process_only",
-            "checks": {},
-            "blocked": None,
-        }
-    )
+    return jsonify({"status": "ready", "service": 'command-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

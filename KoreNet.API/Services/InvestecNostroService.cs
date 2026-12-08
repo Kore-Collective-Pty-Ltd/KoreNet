@@ -38,7 +38,7 @@ namespace KoreNet.API.Services
             _configuration = configuration;
             
             var keyVaultUrl = _configuration["Azure:KeyVault:Url"] ?? "https://korenet-kv.vault.azure.net/";
-            _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            _keyVaultClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
         }
 
         public async Task<InvestecTransferResult> ExecuteTransferAsync(InvestecTransferRequest request)

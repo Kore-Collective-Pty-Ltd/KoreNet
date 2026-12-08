@@ -35,9 +35,6 @@ CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]  # app registration (client) id
 # non-ChatGPT callers.
 CONNECTOR_RESOURCE = "https://mcp-sovereign-entra.korenet.cloud/mcp"
 CONNECTOR_SCOPE = f"{CONNECTOR_RESOURCE}/user_impersonation"
-RESOURCE_METADATA = (
-    "https://mcp-sovereign-entra.korenet.cloud/.well-known/oauth-protected-resource/mcp"
-)
 ACCEPTED_AUDIENCES = {
     CLIENT_ID,
     f"api://{CLIENT_ID}",
@@ -72,30 +69,6 @@ def _json(status: int, body: dict) -> Response:
     return Response(json.dumps(body), status_code=status, media_type="application/json")
 
 
-def oauth_challenge(corr_id: str, invalid: bool = False) -> Response:
-    # RFC 9728 discovery pointer. Never reveal token details or credentials.
-    challenge = (
-        f'Bearer resource_metadata="{RESOURCE_METADATA}", scope="{CONNECTOR_SCOPE}"'
-    )
-    if invalid:
-        challenge += ', error="invalid_token"'
-    return Response(
-        json.dumps(
-            {
-                "error": "invalid token" if invalid else "missing bearer token",
-                "correlationId": corr_id,
-            }
-        ),
-        status_code=401,
-        media_type="application/json",
-        headers={
-            "WWW-Authenticate": challenge,
-            "Cache-Control": "no-store",
-            "X-Correlation-Id": corr_id,
-        },
-    )
-
-
 def audit(event: str, corr_id: str, **fields) -> None:
     log.info(
         json.dumps(
@@ -128,7 +101,6 @@ def readyz():
 
 
 @app.get("/.well-known/oauth-protected-resource")
-@app.get("/.well-known/oauth-protected-resource/mcp")
 def protected_resource():
     return {
         "resource": CONNECTOR_RESOURCE,
@@ -195,7 +167,10 @@ def ai_plugin_manifest():
         "auth": {
             "type": "oauth",
             "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
-            "scope": ("openid profile email offline_access " f"{CONNECTOR_SCOPE}"),
+            "scope": (
+                "openid profile email offline_access "
+                f"{CONNECTOR_SCOPE}"
+            ),
             "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "authorization_content_type": "application/json",
         },
@@ -251,11 +226,14 @@ async def mcp_proxy(request: Request):
             },
         )
 
-    corr_id = chatgpt_policy.correlation_id(None, header_corr)
+    if request.method == "GET":
+        # No standalone SSE stream: the buffered proxy cannot hold one open and
+        # filter it. Streamable-HTTP clients fall back to POST responses.
+        return Response(status_code=405, headers={"allow": "POST, DELETE"})
+
     auth = request.headers.get("authorization", "")
-    if not auth.lower().startswith("bearer ") or not auth[7:].strip():
-        audit("chatgpt.auth.denied", corr_id, reason="missing bearer token")
-        return oauth_challenge(corr_id)
+    if not auth.lower().startswith("bearer "):
+        return _json(401, {"error": "missing bearer token"})
     token = auth[7:].strip()
     try:
         claims = verify_token(token)
@@ -272,12 +250,7 @@ async def mcp_proxy(request: Request):
             )
         except Exception:
             log.warning("token rejected: %s", exc)
-        audit("chatgpt.auth.denied", corr_id, reason="invalid bearer token")
-        return oauth_challenge(corr_id, invalid=True)
-
-    if request.method == "GET":
-        # Authenticated clients can fall back to POST; no unfiltered SSE stream.
-        return Response(status_code=405, headers={"allow": "POST, DELETE"})
+        return _json(401, {"error": "invalid token", "detail": str(exc)[:120]})
 
     subject = {
         "oid": claims.get("oid"),
@@ -285,6 +258,7 @@ async def mcp_proxy(request: Request):
         "azp": claims.get("azp"),
     }
     body = await request.body()
+    corr_id = chatgpt_policy.correlation_id(None, header_corr)
 
     if request.method == "POST":
         try:

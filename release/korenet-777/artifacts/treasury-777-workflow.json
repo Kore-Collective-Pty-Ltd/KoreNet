@@ -8,7 +8,7 @@
   "owners": ["CRM", "KCM2"],
   "errorTopic": "korenet-settlement-errors",
   "dataAccess": {
-    "reads": "sql-mcp",
+    "reads": "postgres-mcp",
     "writes": "fabric-proxy-mcp",
     "monetaryType": "DECIMAL_STRING"
   },
