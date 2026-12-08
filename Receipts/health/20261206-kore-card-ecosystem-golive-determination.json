@@ -76,8 +76,10 @@
           "valuesRetained": "none"
         },
         "codeFix": {
-          "status": "PR_OPEN_NOT_DEPLOYED",
-          "pullRequest": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9016 (commit 1c69e7b79cc5, base main 5d04b6ac4559)",
+          "status": "MERGED_IMAGE_BUILT_ROLLOUT_BLOCKED",
+          "pullRequest": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/9016 (merged 2026-12-07T13:35Z as 2cd8c914aa66)",
+          "image": "korenetsacr.azurecr.io/crm-portal@sha256:c479bb680daea78a3a67bafa31eaf01443f3d1549ba816a1d8c743dcc52f62e8 (deploy-crm-portal run 47836305766, IMAGE_IDENTICAL_TO_MAIN, deploymentPerformed=false)",
+          "rollout": "RB-CRM-PORTAL-ROLLOUT-001 owner-confirmed 2026-12-07 but not executed: runbook absent from config/runbooks/approval-mint-allowlist.txt (registry YAML lacks EXECUTABLE/ACTIVE status) and runbook-mcp blocked by session policy. Parameters: Receipts/crm-rollout-c479bb68.parameters.json. Pre-check: running image (crm-portal:20261207-entra-aud, sha256:0e5c18b7...) source equals main immediately before the merge; korenet_auth.py identical, so rollout preserves sign-in behaviour.",
           "changes": "Removed CVV generation/persistence/display from services/crm-portal/app.py and korenet_infrastructure/sovereign/{koreone_card,emergency_payroll_welcome}.py; card_cvv removed from CRM card PUT allow-list; _mask_pan (first6+last4) applied to every CRM card_number write/response so KoreOne provisioning keeps working; hardcoded PAN/CVV in 3 root scripts replaced with environment variables; migration 007_crm_card_no_cvv_full_pan.sql adds CHECK constraints rejecting CVV and full PANs. tests/test_koreone_card_no_cvv.py + existing CRM tests: 26 passed. Migration 007 dry-run on KoreNetProd in rolled-back transactions: 7/7 cases as expected, nothing persisted.",
           "deploymentOrder": "merge -> deploy-crm-portal build (CONFIRM BUILD ONLY: CRM-PORTAL) -> governed crm-portal rollout -> apply migration 007 (must follow rollout; current image still writes PAN/CVV)",
           "residualRisk": "Deployed crm-portal (crm-portal:20261130-9083ed2716-crypto) still runs the old code and will regenerate and store CVVs on the next card provision/activate-all call until the fix is deployed."
@@ -123,6 +125,7 @@
     }
   ],
   "historicalEvidence": {
+    "associationRegistrationSearch_20261207": "Owner states the Kore Association is its own association with the program registered across Kore (own IIN), Visa, Mastercard, American Express, UnionPay, Discover/Diners and JCB. Search of KoreNetProd and tracked repo files found no association-issued registration document (IIN assignment, membership/ICA, program approval) for any of the seven. DB: KOREONE network present in CRM; fabric.entity_credential_maps KOREONE card_bin_count=6 but fabric.card_network_bins empty; fabric.CardNetworkRegistrations MC-REG-20260108141930-KOREONE-WE is internally generated; fabric.network_members holds only KoreNet Operations Pty Ltd (SETTLEMENT_OPERATOR). Note: repo script issue_card_issuing_licenses.py generates network membership 'licenses' internally; its outputs are not admissible as association evidence. Owner to request documents; intake path RB-CARD-EXTERNAL-EVIDENCE-INTAKE-001.",
     "fabric.card_events": "308 events (156 card_requested, 152 card_issued) all between 2026-09-25T10:10 and 10:22 UTC; 4 requests without an issued event.",
     "fabric.CardTransactions": "1 internal LOAD (ZAR, T0_IMMEDIATE, SETTLED) 2026-04-12; no merchant authorization.",
     "crm.crm_card_fund_settlements": "40 rows 2026-05-11..2026-06-09, all with UETR; created_at values share only 2 distinct mm:ss values across 30 days (batch-generated pattern - inference, Moderate confidence). No linked external bank receipt verified in this session.",
