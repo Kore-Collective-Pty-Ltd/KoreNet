@@ -1,0 +1,41 @@
+# Strategic merge patch: designate korenet-api-abnamro (korenet ns) as the
+# single AckRetrieval sweeper for the fleet.
+#
+# AckRetrievalWorker is registered whenever SweepWorkers:Enabled AND
+# SweepWorkers:AckRetrieval:Enabled are both true (Program.cs SweepWorkerEnabled).
+# Every other korenet-api deployment carries SweepWorkers__AckRetrieval__Enabled=false
+# (see Infrastructure/helm/korenet-umbrella chart values + this env on live
+# undesignated deployments) so exactly one pod polls settlement_transactions.
+#
+# This pod runs ONLY AckRetrieval: master gate on, every other sweep worker
+# explicitly disabled, so it does not duplicate MovementOrchestrator /
+# MovementReconciliation / PaymentFinalitySentinel / TransferHoldSweep /
+# WiseWebhookProcessing / GlobalPaymentResync hosted by their own designated
+# deployments.
+#
+# Apply: kubectl patch deployment korenet-api-abnamro -n korenet --patch-file deploy/k8s/patches/korenet-api-abnamro-ackretrieval-sweeper.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-api-abnamro
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-api
+          env:
+            - name: SweepWorkers__Enabled
+              value: "true"
+            - name: SweepWorkers__MovementOrchestrator__Enabled
+              value: "false"
+            - name: SweepWorkers__MovementReconciliation__Enabled
+              value: "false"
+            - name: SweepWorkers__PaymentFinalitySentinel__Enabled
+              value: "false"
+            - name: SweepWorkers__TransferHoldSweep__Enabled
+              value: "false"
+            - name: SweepWorkers__WiseWebhookProcessing__Enabled
+              value: "false"
+            - name: SweepWorkers__GlobalPaymentResync__Enabled
+              value: "false"
