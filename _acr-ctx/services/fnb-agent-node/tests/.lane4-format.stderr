@@ -1,8 +1,0 @@
-reformatted services\fnb-agent-node\sqlserver.py
-reformatted services\fnb-agent-node\tests\test_fnb_sqlserver.py
-reformatted services\fnb-agent-node\shadow_ledger.py
-reformatted services\fnb-agent-node\sync_worker.py
-reformatted services\fnb-agent-node\tests\test_fnb_sync_worker.py
-
-All done! \u2728 \U0001f370 \u2728
-5 files reformatted.

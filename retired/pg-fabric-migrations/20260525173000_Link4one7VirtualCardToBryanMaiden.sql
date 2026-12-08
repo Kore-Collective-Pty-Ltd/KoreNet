@@ -11,7 +11,7 @@ VALUES (
     'FNB_ZAR_NOMFC_PRIMARY',
     'bryan@korenet.cloud',
     'virtual_card',
-    'The 4one7 Movement NPO ù FNB Virtual Treasury Card',
+    'The 4one7 Movement NPO ¬ù FNB Virtual Treasury Card',
     'FNB',
     'FIRNZAJJ',
     'CARD-202605210511357075',
