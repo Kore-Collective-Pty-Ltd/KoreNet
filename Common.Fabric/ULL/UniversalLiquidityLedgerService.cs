@@ -878,11 +878,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLKIPResetResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     WorkflowId = workflowId,
                     ResetAt = DateTime.UtcNow,
-                    Message = $"KIP state reset completed for {target}"
+                    Message = response.IsSuccessStatusCode ? $"KIP state reset completed for {target}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -909,11 +909,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLClearArtifactsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     ArtifactsCleared = 0,
                     ClearedAt = DateTime.UtcNow,
-                    Message = "All pending artifacts cleared"
+                    Message = response.IsSuccessStatusCode ? "All pending artifacts cleared" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -940,11 +940,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReconciliationResetResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     StatesReset = 0,
                     ResetAt = DateTime.UtcNow,
-                    Message = "All reconciliation states reset"
+                    Message = response.IsSuccessStatusCode ? "All reconciliation states reset" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -972,11 +972,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBroadcastResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     BroadcastId = broadcastId,
                     BroadcastedAt = DateTime.UtcNow,
-                    Message = $"KIP reset completion broadcasted to {target}"
+                    Message = response.IsSuccessStatusCode ? $"KIP reset completion broadcasted to {target}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1003,10 +1003,10 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReinitializeResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     WorkflowId = workflowId,
                     ReinitializedAt = DateTime.UtcNow,
-                    Message = "KIP system reinitialized successfully"
+                    Message = response.IsSuccessStatusCode ? "KIP system reinitialized successfully" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1033,13 +1033,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLTreasuryReserveResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     EscrowId = escrowId,
                     TreasuryHoldId = treasuryHoldId,
                     Amount = amount,
                     Currency = currency,
                     ReservedAt = DateTime.UtcNow,
-                    Message = $"Treasury funds reserved: {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"Treasury funds reserved: {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1068,11 +1068,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBankPaymentInstructionResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     InstructionId = instructionId,
                     Uetr = uetr,
                     CreatedAt = DateTime.UtcNow,
-                    Message = $"Bank payment instruction created with UETR {uetr}"
+                    Message = response.IsSuccessStatusCode ? $"Bank payment instruction created with UETR {uetr}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1099,11 +1099,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBankConfirmationResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Uetr = uetr,
                     ConfirmedAt = DateTime.UtcNow,
                     ConfirmationType = "CREDIT_CONFIRMATION",
-                    Message = $"Bank confirmation received for UETR {uetr}"
+                    Message = response.IsSuccessStatusCode ? $"Bank confirmation received for UETR {uetr}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1130,13 +1130,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLClientPortalUpdateResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     EscrowId = escrowId,
                     AccountId = accountId,
                     Status = status,
                     ClientPortalRef = clientPortalRef,
                     UpdatedAt = DateTime.UtcNow,
-                    Message = $"Client portal updated: {status}"
+                    Message = response.IsSuccessStatusCode ? $"Client portal updated: {status}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1164,13 +1164,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLT0SettlementResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     DealId = dealId,
                     SettlementId = settlementId,
                     Amount = amount,
                     Currency = currency,
                     SettledAt = DateTime.UtcNow,
-                    Message = $"T+0 settlement completed for {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"T+0 settlement completed for {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1198,13 +1198,13 @@ namespace Common.Fabric.ULL
                 
                 return new ULLVaultReleaseResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     ReleaseId = releaseId,
                     Amount = amount,
                     Currency = currency,
                     ReleasedAt = DateTime.UtcNow,
-                    Message = $"Funds released from vault: {amount} {currency}"
+                    Message = response.IsSuccessStatusCode ? $"Funds released from vault: {amount} {currency}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1231,12 +1231,12 @@ namespace Common.Fabric.ULL
                 
                 return new ULLDissolvePairingsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     PairingsDissolved = 0,
                     PairingsPreserved = preservedAccounts.Length,
                     DissolvedAt = DateTime.UtcNow,
-                    Message = $"Vault pairings dissolved, {preservedAccounts.Length} preserved"
+                    Message = response.IsSuccessStatusCode ? $"Vault pairings dissolved, {preservedAccounts.Length} preserved" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1263,11 +1263,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLMasterVaultSyncResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     TargetsSynced = broadcastTargets.Length,
                     SyncedAt = DateTime.UtcNow,
-                    Message = $"Master vault sync completed to {broadcastTargets.Length} targets"
+                    Message = response.IsSuccessStatusCode ? $"Master vault sync completed to {broadcastTargets.Length} targets" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1295,11 +1295,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLBroadcastResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     Target = target,
                     BroadcastId = broadcastId,
                     BroadcastedAt = DateTime.UtcNow,
-                    Message = $"Broadcasted to {target}: {status}"
+                    Message = response.IsSuccessStatusCode ? $"Broadcasted to {target}: {status}" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)
@@ -1326,11 +1326,11 @@ namespace Common.Fabric.ULL
                 
                 return new ULLReinstatePairingsResult
                 {
-                    Success = true,
+                    Success = response.IsSuccessStatusCode,
                     VaultId = vaultId,
                     PairingsReinstated = 0,
                     ReinstatedAt = DateTime.UtcNow,
-                    Message = "Vault pairings reinstated successfully"
+                    Message = response.IsSuccessStatusCode ? "Vault pairings reinstated successfully" : $"upstream refused: HTTP {(int)response.StatusCode} {response.ReasonPhrase} — operation NOT performed"
                 };
             }
             catch (Exception ex)

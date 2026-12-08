@@ -272,6 +272,8 @@ pnrStatePersistence:
   mountPath: /app/state/pnr
   stateFileName: golive-state.json
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
