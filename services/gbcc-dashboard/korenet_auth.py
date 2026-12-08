@@ -741,13 +741,52 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-        except ValueError as exc:
-            log.warning("OAuth callback validation failed: %s", exc)
+            result = None
+            last_exc: Optional[Exception] = None
+            # The token endpoint occasionally returns an empty/non-JSON body
+            # (observed: json.decoder.JSONDecodeError "Expecting value" from
+            # inside acquire_token_by_auth_code_flow). That is transient
+            # transport noise, not a CSRF failure — retry once before
+            # reporting it. Genuine state/nonce validation failures are
+            # ValueError raised by MSAL and are never retried.
+            for attempt in range(2):
+                try:
+                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+                    break
+                except json.JSONDecodeError as exc:
+                    last_exc = exc
+                    log.warning(
+                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
+                        attempt + 1, exc,
+                    )
+                    if attempt == 0:
+                        time.sleep(1.5)
+                    continue
+            if result is None:
+                raise last_exc if last_exc is not None else RuntimeError("token exchange produced no result")
+        except json.JSONDecodeError as exc:
+            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="State mismatch — possible CSRF",
+                    error="Sign-in provider returned an invalid response — please try again",
+                )
+            )
+        except ValueError as exc:
+            msg = str(exc).lower()
+            if "state" in msg or "nonce" in msg:
+                log.warning("OAuth callback validation failed: %s", exc)
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="State mismatch — possible CSRF",
+                    )
+                )
+            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in failed validation — please try again",
                 )
             )
         except Exception as exc:

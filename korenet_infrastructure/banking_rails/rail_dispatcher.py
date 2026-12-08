@@ -57,6 +57,7 @@ from .capitec_connector import CapitecConnector
 from .cibc_connector import CIBCConnector
 from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
+from .credential_guard import scrub_credential_env
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
 from .agent_node_connector import AgentNodeConnector, agent_node_url_for
@@ -258,6 +259,18 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
     env = os.environ
     creds = dict(base)
     prefix = SA_BANK_ENV_PREFIX.get(bic)
+    if prefix:
+        # G-P0-010 fail-closed credential-shape guard: any {PREFIX}_*
+        # credential env that is a placeholder literal, too short, pure
+        # repeated characters, or byte-identical to a sibling credential
+        # (e.g. FNB_CLIENT_ID == FNB_CLIENT_SECRET) is treated as unset —
+        # popped from the environment and never injected into creds, so the
+        # rail falls back to the generic pair / fails closed exactly like a
+        # REPLACE_ME sentinel. Logs env names + rule names only, never
+        # values, and never raises for one bank's bad credential set.
+        scrub_credential_env(
+            env, scope=f"rail-dispatch:{bic}", only_prefixes=[prefix]
+        )
     registry = SA_BANK_REGISTRY.get(bic, {})
     overrides = {
         "client_id": env.get(f"{prefix}_CLIENT_ID") if prefix else None,

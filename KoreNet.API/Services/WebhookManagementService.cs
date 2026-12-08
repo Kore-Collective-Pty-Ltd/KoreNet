@@ -164,7 +164,12 @@ namespace KoreNet.API.Services
         public async Task<bool> ValidateWebhookSignatureAsync(string payload, string signature, string secret)
         {
             var expectedSignature = GenerateSignature(payload, secret);
-            return signature == expectedSignature;
+            // Constant-time compare — a plain == leaks timing.
+            if (string.IsNullOrEmpty(signature) || string.IsNullOrEmpty(expectedSignature))
+                return false;
+            return System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Text.Encoding.ASCII.GetBytes(signature.Trim().ToLowerInvariant()),
+                System.Text.Encoding.ASCII.GetBytes(expectedSignature));
         }
 
         [SuppressMessage("Security", "CA2254:Template should be a static expression", Justification = "Using structured logging with parameterized values prevents log injection")]

@@ -135,6 +135,40 @@ namespace KoreNet.API.Controllers
                 }
             }
 
+            // Event deliveries: Event Grid cannot send custom headers, so the
+            // shared-secret contract is a ?code=/ ?access_key= query parameter
+            // on the webhook URL (the documented workaround; same shape Azure
+            // Functions uses), with an X-EventGrid-Key / aeg-sas-key header
+            // accepted for non-EG callers. Constant-time compare; enforced
+            // whenever EVENTGRID_CALLBACK_SECRET / EventGrid:CallbackSecret /
+            // Key Vault EVENTGRID-CALLBACK-SECRET is provisioned.
+            var callbackSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                "EVENTGRID_CALLBACK_SECRET", "EventGrid:CallbackSecret",
+                "EVENTGRID-CALLBACK-SECRET", _config, _logger, ct);
+            if (!string.IsNullOrWhiteSpace(callbackSecret))
+            {
+                var presented = Request.Query["code"].FirstOrDefault()
+                    ?? Request.Query["access_key"].FirstOrDefault()
+                    ?? Request.Headers["X-EventGrid-Key"].FirstOrDefault()
+                    ?? Request.Headers["aeg-sas-key"].FirstOrDefault();
+                if (!KoreNet.API.Auth.WebhookSecretResolver.FixedTimeEquals(presented, callbackSecret))
+                {
+                    _logger.LogWarning(
+                        "{CorrelationId} Event Grid callback rejected: invalid/missing delivery secret",
+                        correlationId);
+                    return Unauthorized(new { correlationId, error = "invalid_delivery_secret" });
+                }
+            }
+            else
+            {
+                // TODO(owner): provision EVENTGRID_CALLBACK_SECRET (query-param
+                // shared secret on the subscription's webhook URL) to fail
+                // closed on unsigned event deliveries.
+                _logger.LogWarning(
+                    "{CorrelationId} Event Grid callback accepted WITHOUT delivery-secret check: no EventGrid:CallbackSecret configured",
+                    correlationId);
+            }
+
             if (string.IsNullOrWhiteSpace(agentId))
                 agentId = Request.Headers["X-KoreNet-AgentId"].FirstOrDefault();
 
