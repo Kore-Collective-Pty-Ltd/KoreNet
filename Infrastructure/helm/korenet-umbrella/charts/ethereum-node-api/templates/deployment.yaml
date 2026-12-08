@@ -6,7 +6,6 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
-  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels: {{ include "ethereum-node-api.selectorLabels" . | nindent 6 }}
@@ -85,8 +84,8 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: HMAC_KEY
               valueFrom:
                 secretKeyRef:
@@ -126,8 +125,8 @@ spec:
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-postgres-conn
+                  key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

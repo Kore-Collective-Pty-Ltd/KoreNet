@@ -42,6 +42,8 @@ data:
   DR_RTO_READY_FLOOR: "0.60"
   DR_MAX_PROPOSALS_PER_CLASS: "25"
   DR_UPSTREAM_TIMEOUT_SECONDS: "15"
+  DR_PG_MIN_POOL: "1"
+  DR_PG_MAX_POOL: "5"
   DR_TELEMETRY_ENABLED: "true"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   HEALTH_PORT: "8080"
@@ -71,7 +73,7 @@ spec:
           objectName: dr-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega20-dr-secrets
@@ -83,8 +85,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: dr-lick-key
           key: DR_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

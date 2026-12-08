@@ -1,3 +1,4 @@
+---
 apiVersion: v1
 kind: Namespace
 metadata:
@@ -169,6 +170,11 @@ spec:
           value: "benjii-controlplane.korenation:8080"
         - name: AI_MODEL_ENDPOINT
           value: "http://nvidia-ai-foundry.nvidia-ai-foundry:8000"
+        - name: POSTGRESQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: symbolic-db-credentials
+              key: connection-string
         - name: NEO4J_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -352,6 +358,15 @@ spec:
 apiVersion: v1
 kind: Secret
 metadata:
+  name: symbolic-db-credentials
+  namespace: symbolic-reasoning
+type: Opaque
+stringData:
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=symbolic;Username=symbolic;Password=PLACEHOLDER_PASSWORD"
+---
+apiVersion: v1
+kind: Secret
+metadata:
   name: neo4j-credentials
   namespace: symbolic-reasoning
 type: Opaque
@@ -384,6 +399,7 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
@@ -397,6 +413,7 @@ spec:
   selector:
     matchLabels:
       app: neo4j
+
 ---
 apiVersion: policy/v1
 kind: PodDisruptionBudget

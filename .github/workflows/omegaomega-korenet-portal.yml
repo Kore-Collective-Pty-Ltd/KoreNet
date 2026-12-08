@@ -77,23 +77,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            /Directory.Build.props
-            /Directory.Build.targets
-            /Directory.Packages.props
-            /NuGet.config
-            /global.json
-            /KoreNet.Common/
-            /KoreNet.Shared/
-            /KoreNet.Config/
-            /KoreNet.Auth/
-            /KoreNet.Governance/
-            /KoreNet.OmegaEngine/
-            /KoreNet.Sentinel.Contracts/
-            /RailSync.Contracts/
-            /Fabric.Data/
-            /Common.Fabric/
-            /src/
-            /OmegaOmega.KoreNet.PortalModule/
+            /*
+            !/global_sovereign_binder_output/
           sparse-checkout-cone-mode: false
       - name: Azure Login
         uses: azure/login@v2

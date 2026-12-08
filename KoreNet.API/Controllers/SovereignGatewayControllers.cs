@@ -13,7 +13,6 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers
 {
     using KoreNet.API.Services.Gateway;
-    using PaymentFinality.Module.Services;
 
     /// <summary>
     /// Shared helpers for the sovereign gateway controllers: correlationId
@@ -304,75 +303,6 @@ namespace KoreNet.API.Controllers
     /// internal/transaction-store/query, so an M365/Teams caller gets a real
     /// answer without an extra network hop back into this same API.
     /// </summary>
-    [ApiController]
-    [Route("api/v1/finality")]
-    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
-    public sealed class FinalityGatewayController : ControllerBase
-    {
-        private readonly IPaymentFinalityService _paymentFinalityService;
-        private readonly ILogger<FinalityGatewayController> _logger;
-
-        public FinalityGatewayController(
-            IPaymentFinalityService paymentFinalityService,
-            ILogger<FinalityGatewayController> logger)
-        {
-            _paymentFinalityService = paymentFinalityService;
-            _logger = logger;
-        }
-
-        [HttpGet("uetr/{uetr}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> GetByUetr(
-            string uetr,
-            CancellationToken cancellationToken)
-        {
-            var corrId = GatewayHttp.CorrelationId(Request);
-            if (string.IsNullOrWhiteSpace(uetr) ||
-                !Guid.TryParse(uetr.Trim(), out var parsedUetr))
-            {
-                return BadRequest(new
-                {
-                    correlationId = corrId,
-                    error = "uetr must be a valid UUID"
-                });
-            }
-
-            try
-            {
-                var status = await _paymentFinalityService.GetFinalityStatusByUetrAsync(
-                    parsedUetr,
-                    cancellationToken);
-
-                _logger.LogInformation(
-                    "{CorrelationId} finality.query uetr={Uetr} state={State}",
-                    corrId,
-                    parsedUetr,
-                    status.CurrentState);
-
-                return Ok(new
-                {
-                    correlationId = corrId,
-                    timestamp = DateTime.UtcNow,
-                    uetr = parsedUetr,
-                    source = "PaymentFinality.Module",
-                    finality = status
-                });
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound(new
-                {
-                    correlationId = corrId,
-                    uetr = parsedUetr,
-                    source = "PaymentFinality.Module",
-                    found = false
-                });
-            }
-        }
-    }
-
     [ApiController]
     [Route("api/v1/fabric")]
     [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]

@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -29,7 +29,7 @@ service:
   targetPort: 5023
   name: http
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -37,6 +37,10 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: GRPC
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
+  - host: globalmesh.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:

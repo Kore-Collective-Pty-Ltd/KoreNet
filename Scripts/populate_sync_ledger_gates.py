@@ -69,20 +69,7 @@ def _load_pg() -> str:
         "KORENET-PG-CONNECTION-STRING",
     ):
         proc = subprocess.run(
-            [
-                AZ,
-                "keyvault",
-                "secret",
-                "show",
-                "--vault-name",
-                VAULT,
-                "--name",
-                name,
-                "--query",
-                "value",
-                "-o",
-                "tsv",
-            ],
+            [AZ, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", name, "--query", "value", "-o", "tsv"],
             capture_output=True,
             text=True,
             timeout=60,

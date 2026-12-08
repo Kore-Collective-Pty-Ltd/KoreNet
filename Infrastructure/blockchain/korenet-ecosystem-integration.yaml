@@ -333,7 +333,7 @@ universal_ledger:
     accountability: true
 
 integration_flows:
-
+  
   transaction_flow:
     steps:
       - koreid_generation
@@ -347,7 +347,7 @@ integration_flows:
       - korepulse_monitoring
       - saharasands_notification
       - accountability_audit
-
+    
   governance_flow:
     steps:
       - koreid_proposal
@@ -360,7 +360,7 @@ integration_flows:
       - universal_ledger_recording
       - accountability_audit
       - saharasands_announcement
-
+    
   bridge_flow:
     steps:
       - koreid_transaction
@@ -373,7 +373,7 @@ integration_flows:
       - universal_ledger_sync
       - korepulse_tracking
       - accountability_recording
-
+    
   fiat_ramp_flow:
     steps:
       - koreid_request
@@ -413,6 +413,11 @@ state:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
+  postgresql:
+    enabled: false
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: require
   messageBus:
     type: azureServiceBus
     namespace: korenet-servicebus.servicebus.windows.net
@@ -431,7 +436,7 @@ observability:
   tracing:
     jaeger: true
     distributed: true
-
+  
 high_availability:
   replicas: 3
   load_balancing: true
