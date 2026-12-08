@@ -407,10 +407,7 @@ _SUB = "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/koren
 
 def test_action_runbook_exits_nonzero_when_operation_fails(monkeypatch, capsys):
     actions = _actions_module()
-    pem = "-----BEGIN CERTIFICATE-----
-MIIB
------END CERTIFICATE-----
-"
+    pem = "-----BEGIN CERTIFICATE-----\nMIIB\n-----END CERTIFICATE-----\n"
     monkeypatch.setattr(actions, "_vault_data_plane", lambda *args, **kwargs: {"status": 403})
     monkeypatch.setenv(
         "KORENET_RUNBOOK_PARAMETERS",
