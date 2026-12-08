@@ -1,11 +1,8 @@
-name: Component image builds (BankAcceptance, ObserverNode, KoreDex, Monetary.V2.Evidence)
+name: Component image builds (BankAcceptance, ObserverNode, KoreDex)
 
-# Builds the component images that no other workflow references. Images are
+# Builds the three module images that no other workflow references. Images are
 # pushed only under the immutable commit-SHA tag — no mutable floating tag, so
-# what runs is always traceable to source. Every matrix entry must build from
-# the repository root as its Docker context (the `az acr build` context is
-# `.`); components whose Dockerfile expects a component-local context belong
-# in a workflow that passes the component directory instead.
+# what runs is always traceable to source.
 on:
   workflow_dispatch:
   push:
@@ -15,8 +12,6 @@ on:
       - 'ObserverNode.Module/**'
       - 'KoreDex.Host/**'
       - 'Common.Fabric/**'
-      - 'src/Monetary.V2.Evidence/**'
-      - 'src/Common.Eventing/**'
       - '.github/workflows/component-image-builds.yml'
 
 permissions:
@@ -36,8 +31,6 @@ jobs:
             repository: korenet/observernode-module
           - component: KoreDex.Host
             repository: korenet/koredex-host
-          - component: src/Monetary.V2.Evidence
-            repository: korenet/monetary-v2-evidence
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

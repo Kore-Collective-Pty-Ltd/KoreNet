@@ -332,6 +332,7 @@ data:
         "VerifyMessages": true
       },
       "Database": {
+        "Provider": "PostgreSQL",
         "MigrateOnStartup": true,
         "CommandTimeout": 30,
         "EnableSensitiveDataLogging": false

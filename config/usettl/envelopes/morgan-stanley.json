@@ -70,7 +70,7 @@
     },
     {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=morgan-stanley-agent-node]"
     }
@@ -91,9 +91,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2cac6e63-660c-5c7a-af8a-effa1b1b91dc",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "706fdef7c66c528d117e32548b68a48cc9b8a8debee746c34ac29278c4b592bd"
+  "eventId": "e66f3605-8ffe-515e-891e-9464a5009322",
+  "eventTimeUtc": "2026-11-30T18:47:34Z",
+  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
+  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
+  "idempotencyKey": "9ebb7af5577039e53ce84c471c05b45eec2ff376859f7faf451f02689ca9c959"
 }

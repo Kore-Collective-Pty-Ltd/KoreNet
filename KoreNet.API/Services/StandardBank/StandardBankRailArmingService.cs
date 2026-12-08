@@ -98,7 +98,7 @@ public sealed class StandardBankRailArmingService : IStandardBankRailArmingServi
 
         try
         {
-            var client = new SecretClient(new Uri(vaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
+            var client = new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential());
             await client.SetSecretAsync(secretName, armed ? "true" : "false", cancellationToken);
         }
         catch (Exception ex)

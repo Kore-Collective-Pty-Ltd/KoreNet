@@ -1142,7 +1142,7 @@ GAPS: list[dict] = [
         "title": "Three services have zero implementation behind live public hostnames",
         "families": ["F37", "F55", "F83"],
         "severity": "P1",
-        "state": "CLOSED",
+        "state": "OPEN",
         "claim": "acquisition-bond, balkc-ledger and carbon-credits have zero source files. Only Helm charts, "
                  "bicep and stub Dockerfiles exist. Three further placeholders "
                  "(network-token-service, celestial-quantum-orchestrator, bank-onboarding) DO have real "
@@ -1151,15 +1151,6 @@ GAPS: list[dict] = [
             "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
             "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
             "Recorded finding: six-placeholder-services-CORRECTED",
-            "2026-12-07 remediation: phantom public hostnames decommissioned at every layer. "
-            "Live: deleted default/acquisition-bond{,-grpc} and korenet/korenet-akskoreneet-"
-            "{balkc-ledger,carbon-credits,bullion-backed-carbon} ingresses. Helm: all 7 standalone "
-            "releases (default+korenet ns) upgraded --reuse-values with ingress.enabled=false so "
-            "stored values cannot re-arm them. GitOps: umbrella values.yaml sets ingress.enabled=false "
-            "for balkc-ledger, carbon-credits, bullion-backed-carbon (acquisition-bond ingress + "
-            "grpcIngress already disabled). bullion-backed-carbon added: same facade pattern "
-            "(korenet-api image under a product hostname). Workloads keep running ClusterIP-only. "
-            "Evidence: docs/omega-gap-matrix/evidence/G-P1-013-ingress-*-backup-20261207.yaml",
         ],
         "impact": "Three need a decommission-or-route decision, not a build. Three need requirements that do not "
                   "exist. acquisition-bond specifies a USD 450m automated payout — never agent-implementable "

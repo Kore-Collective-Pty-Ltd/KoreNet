@@ -6,7 +6,7 @@ argument-hint: describe-change-or-select-files
 ---
 # Review governance and control-plane impact
 
-Review the change described in the user's argument (or the files they select).
+Review the following change: ${input:change_under_review}
 
 Assess:
 1. Governance impact

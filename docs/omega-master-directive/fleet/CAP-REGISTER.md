@@ -211,30 +211,3 @@ rewrite-damage assessment was a stale-mirror artifact; PR #8779 + all convergenc
 content confirmed present at real tip. Residual: USDT monitored-addresses query
 timeout (performance, missing-index class); local mirror 156 commits behind —
 fetch before trusting.
-
-## CAP-ROT — Fleet credential rotation executed end-to-end (2026-11-30/12-01)
-
-Owner-directed full push-through. Evidence:
-
-- **Service Bus**: secondary key rotated -> propagated (32 secrets) -> fleet restart -> primary key rotated (old primary invalidated). Zero-downtime sequence held.
-- **Postgres (korenetprog)**: admin password rotated; discovered repo script's hardcoded old-password literal was wrong; correct old value derived from cluster state; 115 secrets / 975 keys rewritten; ledger-sync workers verified healthy post-rotation.
-- **AAD client secrets**: fresh credentials minted for apps 806affba / ce73af7e / ec240c51 / b145aae8; canonical values stored in Key Vault (`client-secret-<appid8>`); 42 secrets / 116 standalone keys + 136 secrets / 1,158 connstring-embedded password fields corrected.
-- **Credential hygiene purge**: 45 stale pre-rotation credentials deleted across the apps (806affba carried 17 creds back to 2025; ce73af7e 11; ec240c51 7; b145aae8 1+). b145aae8 fully re-minted after partial session-print exposure — all prior creds invalidated.
-- **Entanglement found**: the old postgres password and 806affba's old client secret were the same reused string embedded in ~1,168 `Active Directory Service Principal` SQL connstrings — root cause of the mid-rotation auth casualties; corrected to per-app fresh secrets.
-- **Fleet recovery**: 50 CrashLoopBackOff at incident peak -> 0 crashloops; 2,247 deployments converged; consumers self-healed on backoff retry.
-- **Residual**: app 71ab2b92* (few occurrences) could not be inventoried via Graph lookup — needs owner identification; unused-but-never-exposed minted creds on 806affba/ce73af7e documented (never persisted outside memory + deleted evidence file); migration-collision latent class in fx/escrow/cardportal-type modules surfaced by mass restart — next remediation wave.
-
-
-## CAP-ROT-2 - Rotation residuals remediated (2026-12-01)
-
-- **71ab2b92 identified**: not an app registration - clientId of the AKS KV CSI secrets-provider managed identity (azurekeyvaultsecretsprovider-akskoreneet). vault-azure-creds corrected back to the MI client id; erroneous substitute app registration deleted. **vault-2 crashloop (42 restarts, 3h+) FIXED - unsealed with stored key, standby mode.**
-- **sb-archiver HYT00 root-caused**: intermittent (~25%) AAD token-acquisition timeouts on per-connection SP auth without token caching; valid creds/network proven (manual LOGIN OK); predates rotation. Design-level fix queued: SQL-native auth or token-cached client.
-- **Migration-gating repair wave merged (PR #8868)**: 17 modules newly gated behind KORENET_STARTUP_MIGRATIONS default-skip (FX, Escrow, BlockchainMonitor, CardManagementPortal, SAPaymentVisibility, ALIE, BRYAN, GSSC, EternalGateway, Block07, Fabric.Data, Sentinel.Module, Sentinel.Inbound.Worker, Sentinel.LedgerFinality, KoreWorkflow.Fabric, UniversalOnboarding, KoreNet.Posting) - all build-verified. ALIE phantom-DbContext consolidated into FabricDbContext with additive migration SQL.
-- Residual: fx/escrow/cardportal images need rebuild+roll to close latent restart-unsafety live; untracked secrets/ dir in working tree excluded via .git/info/exclude - owner should review/remove.
-
-## CAP-ROT-2 — Rotation residuals remediated (2026-12-01)
-
-- **71ab2b92 identified**: not an app registration — clientId of the AKS KV CSI secrets-provider managed identity (azurekeyvaultsecretsprovider-akskoreneet). vault-azure-creds corrected back to the MI client id; erroneous substitute app registration deleted. **vault-2 crashloop (42 restarts, 3h+) FIXED — unsealed with stored key, standby mode.**
-- **sb-archiver HYT00 root-caused**: intermittent (~25%) AAD token-acquisition timeouts on per-connection SP auth without token caching; valid creds/network proven (manual LOGIN OK); predates rotation. Design-level fix queued: SQL-native auth or token-cached client.
-- **Migration-gating repair wave merged (PR #8868)**: 17 modules newly gated behind KORENET_STARTUP_MIGRATIONS default-skip (FX, Escrow, BlockchainMonitor, CardManagementPortal, SAPaymentVisibility, ALIE, BRYAN, GSSC, EternalGateway, Block07, Fabric.Data, Sentinel.Module, Sentinel.Inbound.Worker, Sentinel.LedgerFinality, KoreWorkflow.Fabric, UniversalOnboarding, KoreNet.Posting) — all build-verified. ALIE phantom-DbContext consolidated into FabricDbContext with additive migration SQL.
-- Residual: fx/escrow/cardportal images need rebuild+roll to close latent restart-unsafety live; untracked secrets/ dir in working tree excluded via .git/info/exclude — owner should review/remove.
