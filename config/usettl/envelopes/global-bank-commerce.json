@@ -76,7 +76,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/global-bank-commerce.json",
-      "sha256": "3b07db7bee316a162c78d78d11bea94c5fdab474bb87e9227064b3a3fd8e56e6",
+      "sha256": "49d425065d467e68d5a0cfdba75386fb3735991d79d0077f44b273237bd6d05a",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -102,9 +102,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "aef68760-aa11-523f-9695-09c522c5d232",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "c24e6ebc07201d003fae8c4fe4e5630d4e108fd4bc50b76ead1d15c98f977c13"
+  "eventId": "6d726e16-7bec-51e0-abc0-7f03f32df21e",
+  "eventTimeUtc": "2026-12-08T01:36:48Z",
+  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
+  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
+  "idempotencyKey": "f4787f1ac20011b03ac382916c423db0a0bbec48fd632db507f10392facfbc38"
 }
