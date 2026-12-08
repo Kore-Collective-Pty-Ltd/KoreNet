@@ -49,7 +49,7 @@ echo ">> 1. MCP Server Fleet (17 servers)"
 MCP_SERVERS=(
   korenet graph eventbus runbook-executor
   atomic-settlement control-plane payments settlement
-  ull koreoracle sql redis fabric-proxy
+  ull koreoracle postgres redis fabric-proxy
   github devin escrow-smart-contracts foundry-toolkit
 )
 
@@ -99,7 +99,7 @@ MCP_INGRESS_MANIFESTS=(
   "deploy/k8s/mcp-life-os.yaml"
   "deploy/k8s/mcp-skills-testing.yaml"
   "deploy/k8s/mcp-golive-ingress.yaml"
-  "deploy/k8s/mcp-sql/deployment.yaml"
+  "deploy/k8s/mcp-postgres-crm/ingress.yaml"
   "deploy/k8s/mcp-eventbus/ingress.yaml"
 )
 

@@ -143,12 +143,12 @@ class BeneficiaryManager:
         if store is None:
             try:
                 from korenet_infrastructure.services.crm_persistence import (
-                    CRMSqlStore,
+                    CRMPostgresStore,
                     get_crm_dsn,
                 )
 
                 if get_crm_dsn():
-                    store = CRMSqlStore()
+                    store = CRMPostgresStore()
             except Exception:  # pragma: no cover - dev fallback
                 logger.exception(
                     "BeneficiaryManager: DB store init failed; in-memory only"

@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Net.Http.Json;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
-using Sentinel.Core.Security;
 using System.Security.Cryptography;
 
 namespace Sentinel.Core.Services;
@@ -55,7 +54,10 @@ public class SniffSniffDetector : ISniffSniffDetector
             Threshold = 0.7
         };
 
-        var response = await PostSignedJsonAsync($"{_config.SniffSniffEndpoint}/scan-telemetry", scanRequest);
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/scan-telemetry",
+            scanRequest
+        );
 
         if (response.IsSuccessStatusCode)
         {
@@ -99,7 +101,10 @@ public class SniffSniffDetector : ISniffSniffDetector
             Timestamp = trigger.Timestamp
         };
 
-        var response = await PostSignedJsonAsync($"{_config.SniffSniffEndpoint}/analyze-behavior", behaviorAnalysis);
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/analyze-behavior",
+            behaviorAnalysis
+        );
 
         if (response.IsSuccessStatusCode)
         {
@@ -136,7 +141,10 @@ public class SniffSniffDetector : ISniffSniffDetector
             QuarantinedAt = DateTime.UtcNow
         };
 
-        var response = await PostSignedJsonAsync($"{_config.SniffSniffEndpoint}/quarantine-trigger", quarantineRequest);
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/quarantine-trigger",
+            quarantineRequest
+        );
 
         if (response.IsSuccessStatusCode)
         {
@@ -184,7 +192,10 @@ public class SniffSniffDetector : ISniffSniffDetector
             IncludeAlerts = true
         };
 
-        var response = await PostSignedJsonAsync($"{_config.SniffSniffEndpoint}/generate-report", reportRequest);
+        var response = await _httpClient.PostAsJsonAsync(
+            $"{_config.SniffSniffEndpoint}/generate-report",
+            reportRequest
+        );
 
         if (response.IsSuccessStatusCode)
         {
@@ -230,10 +241,7 @@ public class SniffSniffDetector : ISniffSniffDetector
                 "No local-only alerts allowed in production.");
         }
 
-        using var alertsRequest = LickMachineAuth.CreateSignedPost($"{_config.SniffSniffEndpoint}/active-alerts", string.Empty);
-        alertsRequest.Method = HttpMethod.Get;
-        alertsRequest.Content = null;
-        var response = await _httpClient.SendAsync(alertsRequest);
+        var response = await _httpClient.GetAsync($"{_config.SniffSniffEndpoint}/active-alerts");
         
         if (response.IsSuccessStatusCode)
         {
@@ -245,14 +253,6 @@ public class SniffSniffDetector : ISniffSniffDetector
         throw new InvalidOperationException(
             $"Active alerts retrieval failed with status {response.StatusCode}. " +
             "No local-only alerts allowed in production.");
-    }
-
-
-    private async Task<HttpResponseMessage> PostSignedJsonAsync<T>(string url, T payload)
-    {
-        var json = JsonSerializer.Serialize(payload);
-        using var request = LickMachineAuth.CreateSignedPost(url, json);
-        return await _httpClient.SendAsync(request);
     }
 
     private void ProcessDetectedAnomalies(List<Anomaly> anomalies)
