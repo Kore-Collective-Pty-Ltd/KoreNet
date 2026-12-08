@@ -23,17 +23,20 @@ namespace KoreNet.JPM.CallbackUnifier.Services
         private readonly IConnectionMultiplexer _redis;
         private readonly ICallbackRouterService _routerService;
         private readonly INotificationService _notificationService;
+        private readonly ICallbackArchive _archive;
 
         public CallbackUnifierService(
             ILogger<CallbackUnifierService> logger,
             IConnectionMultiplexer redis,
             ICallbackRouterService routerService,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            ICallbackArchive archive)
         {
             _logger = logger;
             _redis = redis;
             _routerService = routerService;
             _notificationService = notificationService;
+            _archive = archive;
         }
 
         public async Task<CallbackResult> ProcessCallbackAsync(CallbackRequest request, CancellationToken ct = default)
@@ -55,6 +58,15 @@ namespace KoreNet.JPM.CallbackUnifier.Services
                     ReceivedAt = DateTime.UtcNow,
                     Metadata = request.Metadata ?? new Dictionary<string, string>()
                 };
+
+                // HTTP-ingress callbacks are already archived verbatim (and carry the
+                // archiveCallbackId marker); everything else — gRPC or internal producers —
+                // is archived here, before any processing, so Redis stays a 30-day cache
+                // rather than the system of record. Archive failure propagates: fail closed.
+                if (!callback.Metadata.ContainsKey("archiveCallbackId"))
+                {
+                    await ArchiveReceivedAsync(request, callback, ct);
+                }
 
                 var validationResult = ValidateCallback(callback);
                 if (!validationResult.IsValid)
@@ -250,6 +262,41 @@ namespace KoreNet.JPM.CallbackUnifier.Services
             }
 
             return new ValidationResult { IsValid = true };
+        }
+
+        private async Task ArchiveReceivedAsync(CallbackRequest request, Callback callback, CancellationToken ct)
+        {
+            var rawPayload = JsonSerializer.Serialize(new
+            {
+                transactionId = request.TransactionId,
+                callbackType = request.CallbackType.ToString(),
+                source = request.Source,
+                payload = request.Payload,
+                metadata = request.Metadata
+            });
+            var sha = Convert.ToHexString(
+                System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes(rawPayload))).ToLowerInvariant();
+            var correlationId = request.Metadata is not null
+                && request.Metadata.TryGetValue("correlationId", out var corr)
+                && !string.IsNullOrWhiteSpace(corr)
+                    ? corr.Trim()
+                    : callback.CallbackId;
+
+            await _archive.AppendAsync(new ArchivedCallback
+            {
+                CallbackId = callback.CallbackId,
+                CorrelationId = correlationId,
+                PayloadSha256 = sha,
+                Source = string.IsNullOrWhiteSpace(request.Source) ? "internal" : request.Source,
+                ContentType = "application/json",
+                SignatureAlgorithm = "none",
+                SignatureHex = string.Empty,
+                RawPayload = rawPayload,
+                ReceivedAtUtc = callback.ReceivedAt,
+                Disposition = CallbackDisposition.Accepted,
+                DeadLetterReason = null
+            }, ct);
         }
 
         private async Task SaveCallbackAsync(Callback callback)

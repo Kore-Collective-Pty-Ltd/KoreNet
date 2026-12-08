@@ -215,6 +215,9 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /deploys_fresh.json
 /deploys*.json
 /*-dump.json
-
+# Locally generated mTLS/CA material (keys, PFX passwords) - never commit
+.certs/
 # Never commit PFX passphrases
 **/PFX_PASSPHRASE*
+# Runbook executor local scratch
+Tools/runbook-executor/tmp/

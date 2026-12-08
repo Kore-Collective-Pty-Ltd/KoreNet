@@ -179,6 +179,10 @@ namespace Common.Fabric.Messaging
                 MessageId = messageId
             };
 
+            // PUB-05 audit chain: stamp correlationId/actorId/auditId/receiptId from the
+            // pre-encryption payload, minting whatever the producer omitted.
+            EventEnvelopeStamping.Apply(serviceBusMessage, message, "service:messagebus");
+
             try
             {
                 await sender.SendMessageAsync(serviceBusMessage);
@@ -228,6 +232,8 @@ namespace Common.Fabric.Messaging
                 ContentType = "application/json",
                 MessageId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
+
+            EventEnvelopeStamping.Apply(serviceBusMessage, request, "service:messagebus");
 
             await sender.SendMessageAsync(serviceBusMessage);
             Console.WriteLine($"MessageBus: Request sent to Azure Service Bus queue: {topic}");

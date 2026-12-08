@@ -1,0 +1,289 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: korenet-akskoreneet:networking.k8s.io/Ingress:korenet/korenet-akskoreneet-korenet-api-sovereign-external
+    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: 'true'
+    nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-client-mtls
+    nginx.ingress.kubernetes.io/auth-tls-verify-client: optional
+    nginx.ingress.kubernetes.io/auth-tls-verify-depth: '1'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/configuration-snippet: 'set $corr_id $http_x_correlation_id;
+
+      if ($corr_id = "") { set $corr_id $request_id; }
+
+      more_set_headers "X-Correlation-Id: $corr_id";
+
+      more_set_headers "X-Sovereign-External-Ingress: korenet-nginx-optional-mtls";
+
+      '
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: '30'
+    nginx.ingress.kubernetes.io/proxy-read-timeout: '600'
+    nginx.ingress.kubernetes.io/proxy-send-timeout: '600'
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+  creationTimestamp: '2026-12-05T09:36:31Z'
+  generation: 1
+  labels:
+    app.kubernetes.io/instance: korenet-akskoreneet
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korenet-api
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: korenet-api-7.7.7
+    korenet.cloud/ingress-tier: sovereign-external
+  name: korenet-akskoreneet-korenet-api-sovereign-external
+  namespace: korenet
+  resourceVersion: '1578350765'
+  uid: 8400606d-74e2-4456-995c-8a57f62810ab
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: api.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/treasury
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/treasury/reservations/prepare
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ach
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ach/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror/mint
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/payment-mirror/
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle/sanctions-screen
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/oracle/sanctions
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-USD-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vaults/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-USD-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-USDT-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/vault/VZ-BTC-VAULT/balance
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/swift
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/swift
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs008/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs008
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/swift/pacs008
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/pacs008/submit
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/swift/pacs002/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/ull/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/ull/status
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/ull/transaction
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/insurance/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/claims/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/blockchain
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/standardbank/iso20022
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/universal-ledger
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/v1/universal-ledger/blockchain-bridge/health
+        pathType: Exact
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/rails
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-akskoreneet-korenet-api
+            port:
+              number: 8080
+        path: /api/ull
+        pathType: Prefix
+  tls:
+  - hosts:
+    - api.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135

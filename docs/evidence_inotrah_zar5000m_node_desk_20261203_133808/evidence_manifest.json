@@ -1,0 +1,137 @@
+{
+  "pack": "INOTRAH_ZAR5000M_NODE_DESK_EVIDENCE_PDFA",
+  "generatedUtc": "2026-12-03T13:39:10.648671+00:00",
+  "outputDir": "C:\\Code\\KoreNetFinal\\KoreNet\\docs\\evidence_inotrah_zar5000m_node_desk_20261203_133808",
+  "crossing": {
+    "crossing_id": "XNG-MX7L5A0B-6AE9EF96",
+    "reference": "NCD-SBZ-BOOK-INOTRAH-ZAR5000M-20261203-001",
+    "uetr": "bbdd760c-afbc-46bf-bfce-dc692d3abd06",
+    "from_bank": "standardbank",
+    "to_bank": "standardbank",
+    "sender_vault": "SBZAZAJJ-TENANT / STANDARDBANK-SETTLEMENT",
+    "amount": "ZAR 5,000,000,000.00",
+    "currency": "ZAR",
+    "amount_numeric": 5000000000.0,
+    "rail": "internal (local book)",
+    "settlement_mode": "unified",
+    "beneficiary": "INOTRAH (PTY) LTD / INNOVATORS AND TRAILBLAZERS HOLDINGS",
+    "beneficiary_bank": "Standard Bank of South Africa",
+    "beneficiary_bic": "SBZAZAJJXXX",
+    "beneficiary_account": "020739273",
+    "beneficiary_branch": "011842",
+    "remittance": "Local book transfer ZA Treasury Standard Bank to Inotrah 020739273 SBZAZAJJXXX",
+    "status": "SETTLED",
+    "created_at": "2026-12-03T13:23:28.619Z",
+    "matched_at": "2026-12-03T13:25:49.811Z",
+    "settled_at": "2026-12-03T13:26:00.788Z",
+    "match_reference": "BOOK-LEG-INOTRAH-020739273-ZAR5000M",
+    "settlement_ref": "SETTLE-SBZ-INOTRAH-ZAR5000M-001",
+    "value_date": "2026-12-03"
+  },
+  "ledgerEntries": [
+    {
+      "side": "DEBIT",
+      "at": "2026-12-03T13:26:00.801Z",
+      "bankNodeId": "standardbank",
+      "amount": "ZAR 5,000,000,000.00",
+      "rail": "internal",
+      "settlementMode": "unified",
+      "settlementRef": "SETTLE-SBZ-INOTRAH-ZAR5000M-001"
+    },
+    {
+      "side": "CREDIT",
+      "at": "2026-12-03T13:26:00.805Z",
+      "bankNodeId": "standardbank",
+      "amount": "ZAR 5,000,000,000.00",
+      "rail": "internal",
+      "settlementMode": "unified",
+      "settlementRef": "SETTLE-SBZ-INOTRAH-ZAR5000M-001"
+    }
+  ],
+  "provenance": {
+    "source": "LOCAL_IMPLEMENTATION",
+    "fabricated": false,
+    "boundary": "USETTL member-ledger settlement evidence only; no Standard Bank core-banking confirmation asserted"
+  },
+  "pdfa": {
+    "target": "PDF/A-2b",
+    "converter": "LibreOffice draw_pdf_Export SelectPdfVersion=2",
+    "conversionErrors": [],
+    "artifacts": [
+      {
+        "file": "00_Evidence_Index_and_Provenance.pdf",
+        "sha256": "4600ce00c67c54ae36b4d8c62a75808baceb218acf0022948ef731cbd6b52485",
+        "bytes": 60825,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "01_Payment_Order.pdf",
+        "sha256": "1dae5725ae4406f4c4a0122a6377387db2f8e213012417239a5713195d3249aa",
+        "bytes": 58736,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "02_Proof_of_Payment.pdf",
+        "sha256": "b693ba1b9b2ab5fb197a209d9c2e692612011b5df6ed65f486bf6d6177491f9a",
+        "bytes": 60631,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "03_Settlement_Confirmation.pdf",
+        "sha256": "6e8a2b782f565b4abf94277a38087b57f8b8b8bb373420057ed1d1d936eae38f",
+        "bytes": 55991,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "04_Bank_Posting_Instruction_Evidence.pdf",
+        "sha256": "92415b9d2638adcf8fdab974ed5da03f0107db521974a82c98d1b4403973c3d3",
+        "bytes": 55217,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "05_Nostro_Treasury_Debit_Advice.pdf",
+        "sha256": "e3266c29cba97eb3dd31d131e4424181499d6a6d1cb81f2ee1b44d43a9479e2d",
+        "bytes": 54244,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "06_Cash_Posting_Advice.pdf",
+        "sha256": "af8ead72d5901b71175973c6cdc0459e3ce653923b87e8ef0d6237c0f000f688",
+        "bytes": 56713,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "07_Execution_Summary.pdf",
+        "sha256": "e19fed3a78edc7634dc128ed774482b5c6777381d20bb161883ce8e409738700",
+        "bytes": 57756,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "08_Deposit_Slip.pdf",
+        "sha256": "d3bd7b21e457e82c07480930c8f1ea3c00e0f9a674eb7a1813fb036fcb9c0997",
+        "bytes": 57633,
+        "pages": 1,
+        "pdfa_metadata_present": true
+      },
+      {
+        "file": "09_Final_Pay_Pack_V777_ZAR5B_Inotrah_NodeDesk.pdf",
+        "sha256": "30b5b94ac529cf8a01c0d954cac3c40c1e8a86a95a9e30dc74ac6d901ddd6655",
+        "bytes": 679562,
+        "pages": 28,
+        "pdfa_metadata_present": true
+      }
+    ]
+  },
+  "paypack": {
+    "lockedTemplateGenerated": true,
+    "error": null
+  }
+}
