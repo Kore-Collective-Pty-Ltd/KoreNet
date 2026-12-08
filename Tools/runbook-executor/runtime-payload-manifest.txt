@@ -4903,3 +4903,15 @@ services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.p
 services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_product_fabric.v1.json
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
+retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py|retired/pg-scripts/rb_bank_pairing_nostro_classify_001.py
+retired/pg-scripts/rb_bank_vault_create_001.py|retired/pg-scripts/rb_bank_vault_create_001.py
+retired/pg-scripts/rb_crm_payroll_koreid_backfill_001.py|retired/pg-scripts/rb_crm_payroll_koreid_backfill_001.py
+retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py|retired/pg-scripts/rb_fnb_bw_maiden_cheque_pair_sync_001.py
+retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py|retired/pg-scripts/rb_fnb_duplicate_pairing_retire_001.py
+retired/pg-scripts/rb_koreid_registry_migrate_001.py|retired/pg-scripts/rb_koreid_registry_migrate_001.py
+retired/pg-scripts/rb_onboarding_backfill_purge_001.py|retired/pg-scripts/rb_onboarding_backfill_purge_001.py
+retired/pg-scripts/rb_pg_to_sql_migration_001.py|retired/pg-scripts/rb_pg_to_sql_migration_001.py
+retired/pg-scripts/rb_restore_vault_array_notnull.py|retired/pg-scripts/rb_restore_vault_array_notnull.py
+retired/pg-scripts/rb_settlement_dual_rail_supersession_001.py|retired/pg-scripts/rb_settlement_dual_rail_supersession_001.py
+retired/pg-scripts/rb_settlement_identity_repair_001.py|retired/pg-scripts/rb_settlement_identity_repair_001.py
+retired/pg-scripts/rb_settlement_supersession_001.py|retired/pg-scripts/rb_settlement_supersession_001.py
