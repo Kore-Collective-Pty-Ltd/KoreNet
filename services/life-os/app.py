@@ -31,6 +31,12 @@ from pydantic import BaseModel, Field
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _SHARED not in sys.path:
     sys.path.insert(0, _SHARED)
+# The service's own modules (life_fleet, life_sql) resolve when run as a
+# script because the script directory is auto-added to sys.path; mirror
+# that when the module is imported by path (tests, harnesses).
+_SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SELF_DIR not in sys.path:
+    sys.path.insert(0, _SELF_DIR)
 
 from datetime import datetime, timedelta  # noqa: E402
 
