@@ -51,6 +51,8 @@ affinity:
             - sentinel-inbound-worker
         topologyKey: kubernetes.io/hostname
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
