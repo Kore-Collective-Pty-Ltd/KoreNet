@@ -818,13 +818,45 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
-        except ValueError as exc:
-            log.warning("OAuth callback validation failed: %s", exc)
+            result = None
+            _last_exc = None
+            for _attempt in range(2):
+                try:
+                    result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
+                    break
+                except json.JSONDecodeError as exc:
+                    _last_exc = exc
+                    log.warning(
+                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
+                        _attempt + 1, exc,
+                    )
+                    if _attempt == 0:
+                        time.sleep(1.5)
+            if result is None:
+                raise _last_exc
+        except json.JSONDecodeError as exc:
+            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="State mismatch — possible CSRF",
+                    error="Sign-in provider returned an invalid response — please try again",
+                )
+            )
+        except ValueError as exc:
+            _msg = str(exc).lower()
+            if "state" in _msg or "nonce" in _msg:
+                log.warning("OAuth callback validation failed: %s", exc)
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="State mismatch — possible CSRF",
+                    )
+                )
+            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in failed validation — please try again",
                 )
             )
         except Exception as exc:
