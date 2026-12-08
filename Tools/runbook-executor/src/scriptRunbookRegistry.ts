@@ -77,7 +77,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-DEPLOY-001': 'Scripts/rb_deploy_001.py',
   'RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001': 'Scripts/rb_emirates_tenant_ingress_rollout_001.py',
   'RB-EMIRATES-TENANT-PORTAL-ROLLOUT-001': 'Scripts/rb_emirates_tenant_portal_rollout_001.py',
-  'RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001': 'Scripts/execute_emp001_january_payroll_stdbank_treasury.py',
+  // RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001 intentionally unmapped: bound script is RETIRED (spec status BLOCKED).
   'RB-EMP001-JAN-PAYROLL-VERIFY-001': 'Scripts/verify_emp001_january_payroll_runbook.py',
   'RB-KCM1-PAYROLL-READINESS-001': 'Scripts/rb_kcm1_payroll_readiness_001.py',
   'RB-ESCROW-DUAL-SIGNOFF-BATCH-001': 'Scripts/rb_escrow_dual_signoff_batch_001.py',
