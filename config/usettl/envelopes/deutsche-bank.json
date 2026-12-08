@@ -75,7 +75,7 @@
     },
     {
       "ref": "config/usettl/pairing-manifests/deutsche-bank.json",
-      "sha256": "6500ba3048cedb6dffbda22d645e781f859bfac0e2cc21448c5a8b815e70248d",
+      "sha256": "6450bb6074623aa32e17b727e06953c768a39df75c1e9e5293289b342b4d57d9",
       "kind": "ksscp-pairing-manifest"
     },
     {
@@ -101,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d5d05f66-d9cb-59bd-b347-79fdd680d571",
-  "eventTimeUtc": "2026-12-01T10:23:37Z",
-  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
-  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
-  "idempotencyKey": "efbe18366f7962d736f3128bb07e4a400abfc9e52e122306a97e512605005e09"
+  "eventId": "feea11e2-3099-5f98-bbdb-28b31a98ffa1",
+  "eventTimeUtc": "2026-12-08T01:36:48Z",
+  "correlationId": "128116e7-a6da-59c6-afb0-a5ae0bdb1b1f",
+  "runId": "a7341bcc-fb69-58aa-b475-85d96c427ef1",
+  "idempotencyKey": "bdaf201996784e810593e36ed528b7d0f6da8ffd1ea8ab27657ac4d598940b1c"
 }
