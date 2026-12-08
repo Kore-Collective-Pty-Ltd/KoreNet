@@ -46,7 +46,7 @@ COPY Tools/runbook-executor/runtime-payload-manifest.txt /payload-manifest.txt
 COPY config/blockchain/genesis-monetary-layers.v2.json /payload/config/blockchain/genesis-monetary-layers.v2.json
 COPY Scripts/rb_globalpipelines_image_build_001.py /payload/Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py /payload/Scripts/rb_globalpipelines_rollout_001.py
-RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.txt
+RUN mkdir -p /payload && tr -d '\r' < /payload-manifest.txt > /payload-manifest.lf && while IFS='|' read -r src dst; do if [ -f "/context/$src" ]; then d=$(dirname "$dst"); mkdir -p "/payload/$d" && cp "/context/$src" "/payload/$dst"; fi; done < /payload-manifest.lf
 
 # --- payload manifest mirror (assembled by payload-assembler from
 #     runtime-payload-manifest.txt; these COPYs are NOT executed directly) ---

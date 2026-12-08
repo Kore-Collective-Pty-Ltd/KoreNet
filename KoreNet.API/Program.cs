@@ -72,6 +72,9 @@ using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using KoreVault.Master.Extensions;
 using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Security.Authentication;
 using CanonicalAtomicSettlementImplementation = AtomicSettlementRef::AtomicSettlement.Module.Services.AtomicSettlementService;
 using CanonicalAtomicSettlementService = AtomicSettlementRef::AtomicSettlement.Module.Services.IAtomicSettlementService;
 using FabricDataClient = FabricDataRef::Fabric.Data.Protos.FabricData.FabricDataClient;
@@ -403,6 +406,10 @@ if (global::Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(buil
     builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditPersistence, KoreNet.API.Data.SqlServerAuditPersistence>();
 builder.Services.AddScoped<global::Common.Fabric.Audit.IAuditTrail, global::Common.Fabric.Audit.AuditTrail>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdService, global::Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ISLTLedgerLayer, global::Common.Fabric.LedgerLayers.SLT.SLTLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IDLTLedgerLayer, global::Common.Fabric.LedgerLayers.DLT.DLTLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.IBELLedgerLayer, global::Common.Fabric.LedgerLayers.BEL.BELLedgerLayer>();
+builder.Services.AddScoped<global::Common.Fabric.LedgerLayers.Interfaces.ILedgerLayerOrchestrator, global::Common.Fabric.LedgerLayers.Orchestrator.LedgerLayerOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IKoreIdDisplayGenerator, global::Common.Fabric.Services.KoreIdDisplayGenerator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IPolicyEngineService, global::Common.Fabric.Services.PolicyEngineService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IReconciliationService, global::Common.Fabric.Services.ReconciliationService>();
@@ -466,6 +473,17 @@ builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.IKoreDoctorG
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IKoreDoctorService, global::Common.Fabric.SettlementTruth.KoreDoctorService>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaBridgeService, global::Common.Fabric.SettlementTruth.PasaBridgeService>();
 builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.IPasaRailExecutionService, KoreNet.API.Infrastructure.PasaRailExecutionServiceHost>();
+builder.Services.AddSingleton<global::Common.Fabric.SettlementTruth.CrossingEscrowEvidenceStore>();
+builder.Services.AddHttpClient<global::Common.Fabric.SettlementTruth.ICrossingEscrowClient, global::Common.Fabric.SettlementTruth.AtomicSettlementEscrowClient>();
+builder.Services.AddTransient<global::Common.Fabric.SettlementTruth.CrossingEscrowGate>();
+if (!string.IsNullOrWhiteSpace(builder.Configuration[global::Common.Fabric.Finality.PaymentFinalityVectorClient.ConfigurationKey]))
+    global::Common.Fabric.Finality.PaymentFinalityServiceCollectionExtensions.AddPaymentFinalityVectorClient(builder.Services, builder.Configuration);
+builder.Services.AddHttpClient("coreledger-trace", c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton(sp => global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer.FromConfiguration(
+    sp.GetRequiredService<IConfiguration>(),
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("coreledger-trace"),
+    sp.GetService<global::Common.Fabric.Finality.IPaymentFinalityVectorClient>(),
+    sp.GetRequiredService<ILogger<global::Common.Fabric.Finality.NostroFfc.CoreLedgerEvidenceTracer>>()));
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISecurityEnforcementService, KoreNet.API.Services.CorePlatform.SecurityEnforcementService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ISreMonitoringService, KoreNet.API.Services.CorePlatform.SreMonitoringService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IComplianceGatewayService, global::Common.Fabric.Compliance.ComplianceGatewayService>();
@@ -557,7 +575,31 @@ builder.Services.AddSingleton<KoreNet.API.Services.ILiquidityPoolRegistry, KoreN
 builder.Services.AddSingleton<KoreNet.API.Services.SanctionsWatchlistFeed>();
 builder.Services.AddSingleton<Microsoft.Extensions.Hosting.IHostedService>(
     sp => sp.GetRequiredService<KoreNet.API.Services.SanctionsWatchlistFeed>());
-builder.Services.AddHttpClient("SanctionsWatchlistFeed", client => client.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddHttpClient("SanctionsWatchlistFeed", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(180);
+    // OFAC SLS 403s requests with no User-Agent from cloud egress ranges.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("KoreNet-SanctionsFeed/1.0");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
+{
+    // Some cluster DNS resolvers hand back IPv6-only answers for
+    // sanctionslistservice.ofac.treas.gov; the cluster has no v6 egress, so
+    // pin outbound connects to IPv4. TLS 1.3 handshakes are RST-filtered on
+    // the SAN egress path (verified curl --tlsv1.3 -> reset, --tlsv1.2 -> 200),
+    // so pin TLS 1.2 for the upstream list fetches.
+    SslOptions = new SslClientAuthenticationOptions
+    {
+        EnabledSslProtocols = SslProtocols.Tls12
+    },
+    ConnectCallback = async (context, ct) =>
+    {
+        var addresses = await Dns.GetHostAddressesAsync(
+            context.DnsEndPoint.Host, AddressFamily.InterNetwork, ct);
+        var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        await socket.ConnectAsync(addresses, context.DnsEndPoint.Port, ct);
+        return new NetworkStream(socket, ownsSocket: true);
+    }
+});
 builder.Services.AddSingleton<KoreNet.API.Services.ICreditAllocationService, KoreNet.API.Services.CreditAllocationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILimitProfileService, KoreNet.API.Services.LimitProfileService>();
 builder.Services.AddScoped<KoreNet.API.Services.IKipPaymentService, KoreNet.API.Services.KipPaymentService>();
@@ -1496,6 +1538,7 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
+builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();
@@ -1884,6 +1927,15 @@ builder.Services.AddAuthorization(options =>
         p.AddAuthenticationSchemes(
             JwtBearerDefaults.AuthenticationScheme,
             KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+            KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
+        p.RequireAuthenticatedUser();
+    });
+    options.AddPolicy("BondPortalOrUser", p =>
+    {
+        p.AddAuthenticationSchemes(
+            JwtBearerDefaults.AuthenticationScheme,
+            KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
             KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
             KoreNet.API.Auth.LickAuthenticationHandler.SchemeName);
         p.RequireAuthenticatedUser();
@@ -2836,6 +2888,9 @@ builder.Services.AddAuthentication()
         _ => { })
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
         KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.BondPortalSessionAuthenticationHandler>(
+        KoreNet.API.Auth.BondPortalSessionAuthenticationHandler.SchemeName,
         _ => { });
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

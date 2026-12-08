@@ -1,4 +1,4 @@
-# Phase B — Sign-Off Index
+# Phase B Â— Sign-Off Index
 
 **Phase:** Contract authorisation  
 **Minimum quorum:** Operator + Treasurer  
