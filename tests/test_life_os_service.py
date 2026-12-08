@@ -27,8 +27,8 @@ def _load_life_os_module(module_name: str) -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module
     with pytest.MonkeyPatch.context() as patch:
-        patch.syspath_prepend(_SHARED)
         patch.syspath_prepend(_APP_DIR)
+        patch.syspath_prepend(_SHARED)
         spec.loader.exec_module(module)
     return module
 
