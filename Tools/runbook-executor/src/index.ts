@@ -25,9 +25,6 @@ import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel
 import { createExecutorReadiness } from './executorReadiness';
 import { GADGET_AUDIT_READ_ID, normalizeGadgetGrantDispatch } from './gadgetAuditReadDispatch';
 import { GADGET_AUDIT_READ_SCRIPT, gadgetAuditReadRegistration } from './gadgetAuditReadRegistration';
-import { GADGET_BACKEND_REPAIR_ID, gadgetAuditBackendRepairRegistration,
-  dispatchGadgetAuditBackendRepair, PRIME_SQL_DIAGNOSTICS_ID,
-  primeSqlDiagnosticsRegistration, dispatchPrimeSqlDiagnostics } from './gadgetAuditBackendRepair';
 import { ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID, ZERO_REPLICA_PIN_SCALE_DISABLE_ENV,
   dispatchZeroReplicaPinScaleRunbook } from './zeroReplicaPinScaleRunbook';
 import { EIB_DEPLOYMENT_PROPOSAL_ID as EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID } from './eibDeploymentProposal';
@@ -8499,12 +8496,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ...gadgetAuditReadRegistration(),
   },
   {
-    ...gadgetAuditBackendRepairRegistration(),
-  },
-  {
-    ...primeSqlDiagnosticsRegistration(),
-  },
-  {
     runbookId: ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID,
     title: 'Reviewed fixed-target zero-replica pin and scale',
     registered: true,
@@ -13004,7 +12995,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_install_777.py',
-              note: 'DISCOVER/INSTALL/VERIFY orchestrator for the Sovereign Bank Connectivity Factory card. validate = read-only discovery; reconcile = reuse healthy components and run the remaining 12 action steps in dependency order, stopping at the first FAILED/AWAITING_INPUT step; reconcile-and-go-live additionally runs the go-live sequence and requires all 12 production gates with verified external evidence, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
+              note: 'DISCOVER/INSTALL/VERIFY boundary for the Sovereign Bank Connectivity Factory card. Go-live mode requires all 12 production gates, verified external evidence per gate, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-BANK-GO-LIVE-777',
@@ -13017,7 +13008,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_go_live_777.py',
-              note: 'Production go-live for bank connectivity. Requires all 12 production gates each backed by verified external evidence, bankProfile/bankEnvironment, azureApimResourceId, operations and exact phrase. Runs PRODUCTION-CERTIFY, then — only if every gate is VERIFIED and every probe reachable — configures the production APIM routes and optionally links the API to apimProductId. Requires PNR preflight + signed approval envelope.',
+              note: 'Production go-live gate for bank connectivity. Requires all 12 production gates plus authenticated evidenceReferences, bankProfile/bankEnvironment and exact phrase. Requires PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-MS-PAIR-777',
@@ -17344,42 +17335,6 @@ function createMcpServer(): McpServer {
             return store.getArtifact(tenant, evidenceCorrelationId, name);
           },
         }
-      );
-      result = {
-        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
-        });
-        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
-      }
-    } else if (runbookId === PRIME_SQL_DIAGNOSTICS_ID) {
-      const authority = getTrustedAuthorities().find(
-        (entry) => entry.authorityId === approvalEnvelope.authorityId
-      );
-      if (!authority) throw new Error('Current Prime diagnostic authority unavailable');
-      const dispatched = await dispatchPrimeSqlDiagnostics(
-        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
-      );
-      result = {
-        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
-        });
-        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
-      }
-    } else if (runbookId === GADGET_BACKEND_REPAIR_ID) {
-      const authority = getTrustedAuthorities().find(
-        (entry) => entry.authorityId === approvalEnvelope.authorityId
-      );
-      if (!authority) throw new Error('Current backend approval authority unavailable');
-      const dispatched = await dispatchGadgetAuditBackendRepair(
-        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
       );
       result = {
         status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),

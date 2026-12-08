@@ -3,13 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-_EVIDENCE_BASE = Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "")) if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / "evidence")
-EVIDENCE = _EVIDENCE_BASE / "sovereign-liquidity"
+EVIDENCE = ROOT / "evidence/sovereign-liquidity"
 SIGNATURES = EVIDENCE / "signatures"
 
 POLICY_VERSION = "1.0.0"
@@ -215,7 +213,7 @@ def reconstruct_quorum(*, wire_ceremony: bool = False) -> dict:
         "wroteRoster": wrote_roster,
         "wrotePhaseQuorum": wrote_quorum,
         "ceremonyCreated": ceremony_created,
-        "ceremonyPath": str(CEREMONY_PATH.relative_to(ROOT)) if CEREMONY_PATH.is_relative_to(ROOT) else str(CEREMONY_PATH),
+        "ceremonyPath": str(CEREMONY_PATH.relative_to(ROOT)),
         "approvalRecordsUpdated": approval_count,
     }
 

@@ -6,7 +6,7 @@ argument-hint: feature-or-module-to-implement
 ---
 # Implement a Kore ecosystem capability
 
-You are implementing the feature or module named in the user's argument.
+You are implementing: ${input:feature_or_module}
 
 Use the repository instructions and assume this request is for the KoreNet / Benjii Prime / KoreNation ecosystem.
 

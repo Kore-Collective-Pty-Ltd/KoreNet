@@ -1,4 +1,4 @@
-"""Offline tests for the DR restore drill (retired/pg-scripts-dr/restore_drill.py).
+"""Offline tests for the DR restore drill (Scripts/dr/restore_drill.py).
 
 These tests never connect to a database and never invoke pg_dump/pg_restore. They
 exercise the safety guards, the dry-run default, and the rule that no RPO/RTO value
@@ -15,15 +15,13 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = REPO_ROOT / "retired" / "pg-scripts-dr" / "restore_drill.py"
-DECLARATION = REPO_ROOT / "retired" / "pg-scripts-dr" / "rpo_rto_declaration.json"
+SCRIPT = REPO_ROOT / "Scripts" / "dr" / "restore_drill.py"
+DECLARATION = REPO_ROOT / "Scripts" / "dr" / "rpo_rto_declaration.json"
 
 PROD_SOURCE = (
     "postgresql://reader@korenetprog.postgres.database.azure.com:5432/korenet_fabric"
 )
-ISOLATED_TARGET = (
-    "postgresql://drill@drill-pg.example.internal:5432/drill_korenet_fabric"
-)
+ISOLATED_TARGET = "postgresql://drill@drill-pg.example.internal:5432/drill_korenet_fabric"
 
 
 def load_drill():
@@ -71,7 +69,9 @@ def guard_result(payload: dict, name: str) -> str:
 
 
 def test_defaults_to_dry_run_and_never_reports_pass(drill, capsys):
-    code, payload = invoke(drill, ["--store", "korenet_fabric"], base_env(), capsys)
+    code, payload = invoke(
+        drill, ["--store", "korenet_fabric"], base_env(), capsys
+    )
     assert code == 0
     assert payload["mode"] == "DRY_RUN"
     assert payload["restoreExercised"] is False
@@ -96,7 +96,7 @@ def test_dry_run_emits_correlation_id_and_event_envelope(drill, capsys):
     )
     assert payload["correlationId"] == "corr-dr-0001"
     assert payload["eventType"] == "dr.restore.drill"
-    assert payload["source"] == "retired/pg-scripts-dr/restore_drill.py"
+    assert payload["source"] == "Scripts/dr/restore_drill.py"
     assert payload["timestampUtc"].endswith("Z")
 
 
@@ -119,9 +119,7 @@ def test_objective_rejects_invalid_rto_budget(drill, budget):
     assert result["verdict"] == "INVALID_OBJECTIVE_CANNOT_ASSERT"
 
 
-@pytest.mark.parametrize(
-    "seconds", [-1, True, "30", float("nan"), float("inf"), -float("inf")]
-)
+@pytest.mark.parametrize("seconds", [-1, True, "30", float("nan"), float("inf"), -float("inf")])
 def test_objective_rejects_invalid_recovery_measurement(drill, seconds):
     context = {"status": "DECLARED", "rtoMinutes": 1, "ratifiedBy": "test-owner"}
     result = drill._objective_verdict(context, seconds)
@@ -132,9 +130,7 @@ def test_objective_rejects_invalid_recovery_measurement(drill, seconds):
     "seconds,expected",
     [(None, "NOT_MEASURED"), (0, "MET"), (60, "MET"), (60.01, "BREACHED")],
 )
-def test_objective_preserves_missing_measurement_and_exact_boundary(
-    drill, seconds, expected
-):
+def test_objective_preserves_missing_measurement_and_exact_boundary(drill, seconds, expected):
     context = {"status": "DECLARED", "rtoMinutes": 1, "ratifiedBy": "test-owner"}
     assert drill._objective_verdict(context, seconds)["verdict"] == expected
 
@@ -319,9 +315,9 @@ def test_no_rpo_rto_value_without_an_owner_decision(declaration):
         else:
             assert isinstance(store["rpoMinutes"], int), store["store"]
             assert isinstance(store["rtoMinutes"], int), store["store"]
-            assert (
-                ratified_by
-            ), f"{store['store']} is DECLARED but the document records no ratifiedBy"
+            assert ratified_by, (
+                f"{store['store']} is DECLARED but the document records no ratifiedBy"
+            )
 
 
 def test_every_critical_financial_store_is_listed(declaration):

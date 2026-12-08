@@ -1,17 +1,17 @@
 # Sentinel.Escalation.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06875 |
+| Module ID | KORE-MOD-06846 |
 | Kind | test-project |
 | Category | security |
 | Family | unclassified |
 | Path | `Sentinel.Escalation.Tests` |
-| Files / size | 5 / 58509 B |
+| Files / size | 5 / 59311 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.sentinel.contracts, sentinel.escalation.module |
 | Academy families | observability-operations |
@@ -26,5 +26,5 @@ Implementation lives at `Sentinel.Escalation.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06875` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06846` for the full
 evidence map backing every truth state above.
