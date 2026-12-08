@@ -13,7 +13,10 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/bond-portal")]
-    [AllowAnonymous] // Allow anonymous access for client portal
+    // Anonymous access is scoped to the explicitly-marked public actions
+    // (authenticate, health/readiness/metrics, read-only bond GETs).
+    // Mutating/money actions carry [Authorize(Policy = "BondPortalOrUser")];
+    // a class-level [AllowAnonymous] would silently override those (ASP0026).
     public partial class BondPortalController : ControllerBase
     {
         private readonly IBondManagementService _bondManagementService;
@@ -50,6 +53,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("authenticate")]
+        [AllowAnonymous]
         public async Task<ActionResult<ClientAuthResult>> AuthenticateClient([FromBody] ClientAuthRequest request)
         {
             try
@@ -103,6 +107,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/search")]
+        [AllowAnonymous]
         public async Task<ActionResult<BondSearchResult>> SearchBonds(
             [FromQuery] string? bondId = null,
             [FromQuery] string? beneficiary = null,
@@ -148,6 +153,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}")]
+        [AllowAnonymous]
         public async Task<ActionResult<BondDetails>> GetBondDetails(string bondId)
         {
             try
@@ -177,13 +183,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/call")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<BondCallResult>> CallBond(string bondId, [FromBody] BondPortalCallRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing bond call for {BondId}, amount: {Amount}", bondId, request.Amount);
                 // Map BondPortalCallRequest to Models.BondCallRequest
                 var bondCallRequest = new Models.BondCallRequest
@@ -224,13 +228,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/claim")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<InsuranceClaimResult>> ClaimInsurance(string bondId, [FromBody] InsuranceClaimRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing insurance claim for {BondId}, amount: {Amount}", bondId, request.ClaimAmount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.ClaimInsuranceAsync(request);
@@ -264,13 +266,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/drawdown")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<DrawdownResult>> DrawdownBond(string bondId, [FromBody] DrawdownRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing drawdown for {BondId}, amount: {Amount}", bondId, request.Amount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.DrawdownBondAsync(request);
@@ -304,13 +304,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/cede")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<CedeResult>> CedeBond(string bondId, [FromBody] CedeRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing bond cede for {BondId} to {NewBeneficiary}", bondId, request.NewBeneficiary);
                 request.BondId = bondId;
                 var result = await _bondManagementService.CedeBondAsync(request);
@@ -343,13 +341,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/verify")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<VerificationResult>> VerifyBond(string bondId)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Verifying bond {BondId}", bondId);
                 var result = await _bondManagementService.VerifyBondAsync(bondId);
                 await _auditTrail.LogAsync("bond_verification_performed", new
@@ -377,13 +373,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/tokenize")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<TokenizationResult>> TokenizeBond(string bondId, [FromBody] TokenizationRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Tokenizing bond {BondId}", bondId);
                 request.BondId = bondId;
                 var result = await _bondManagementService.TokenizeBondAsync(request);
@@ -417,13 +411,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/trade")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<TradeResult>> TradeBondTokens(string bondId, [FromBody] TradeRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing trade for bond {BondId}, type: {TradeType}", bondId, request.TradeType);
                 request.BondId = bondId;
                 var result = await _bondManagementService.TradeBondTokensAsync(request);
@@ -458,13 +450,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/return")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<ReturnResult>> ReturnBond(string bondId, [FromBody] ReturnRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing bond return for {BondId}", bondId);
                 request.BondId = bondId;
                 var result = await _bondManagementService.ReturnBondAsync(request);
@@ -497,6 +487,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}/documents")]
+        [AllowAnonymous]
         public async Task<ActionResult<DocumentListResult>> GetBondDocuments(string bondId)
         {
             try
@@ -522,6 +513,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("bonds/{bondId}/documents/{documentType}/pdf")]
+        [AllowAnonymous]
         public async Task<ActionResult> DownloadBondDocument(string bondId, string documentType)
         {
             try
@@ -559,13 +551,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("bonds/{bondId}/cash-out")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<CashOutResult>> CashOutTokens(string bondId, [FromBody] CashOutRequest request)
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Processing cash out for bond {BondId}, amount: {Amount}", bondId, request.TokenAmount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.CashOutTokensAsync(request);
@@ -598,13 +588,11 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create-korechain-acquisition-bond")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<ActionResult<BondCreationResult>> CreateKoreChainAcquisitionBond()
         {
             try
             {
-                var sessionError = ValidatePortalSession();
-                if (sessionError != null) return sessionError;
-
                 _logger.LogInformation("Creating KoreChain/KoreConX acquisition bond");
                 var bondRequest = new AcquisitionBondRequest
                 {
@@ -689,101 +677,14 @@ namespace KoreNet.API.Controllers
             return hmac.ComputeHash(payloadBytes);
         }
 
-        /// <summary>
-        /// Validates the portal session token on money-moving/mutating endpoints.
-        /// Returns null when the session is valid; otherwise an IActionResult to return.
-        /// </summary>
-        private ActionResult? ValidatePortalSession()
-        {
-            var key = GetSessionSigningKey();
-            if (string.IsNullOrEmpty(key))
-            {
-                _logger.LogError("[BOND_PORTAL_SESSION_MISCONFIGURED] BondPortal:SessionKey / BOND_PORTAL_SESSION_KEY and LICK HMAC key are not configured.");
-                return StatusCode(503, new { error = "[BOND_PORTAL_SESSION_MISCONFIGURED] Portal session service is not configured." });
-            }
-
-            var token = Request.Headers["X-Portal-Session"].FirstOrDefault();
-            if (string.IsNullOrEmpty(token))
-            {
-                var authHeader = Request.Headers.Authorization.ToString();
-                const string bearerPrefix = "Bearer ";
-                if (authHeader.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    token = authHeader[bearerPrefix.Length..].Trim();
-                }
-            }
-
-            if (string.IsNullOrEmpty(token))
-            {
-                return Unauthorized(new { success = false, error = "Portal session token required" });
-            }
-
-            var parts = token.Split('.');
-            if (parts.Length != 2)
-            {
-                return Unauthorized(new { success = false, error = "Invalid portal session token" });
-            }
-
-            byte[] payloadBytes;
-            byte[] providedSignature;
-            try
-            {
-                payloadBytes = Base64UrlDecode(parts[0]);
-                providedSignature = Base64UrlDecode(parts[1]);
-            }
-            catch (FormatException)
-            {
-                return Unauthorized(new { success = false, error = "Invalid portal session token" });
-            }
-
-            var expectedSignature = SignSessionPayload(payloadBytes);
-            if (providedSignature.Length != expectedSignature.Length ||
-                !CryptographicOperations.FixedTimeEquals(providedSignature, expectedSignature))
-            {
-                return Unauthorized(new { success = false, error = "Invalid portal session token" });
-            }
-
-            string payload;
-            try
-            {
-                payload = Encoding.UTF8.GetString(payloadBytes);
-            }
-            catch
-            {
-                return Unauthorized(new { success = false, error = "Invalid portal session token" });
-            }
-
-            var segments = payload.Split('|');
-            if (segments.Length != 2 || !long.TryParse(segments[1], out var expiryUnix))
-            {
-                return Unauthorized(new { success = false, error = "Invalid portal session token" });
-            }
-
-            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expiryUnix)
-            {
-                return Unauthorized(new { success = false, error = "Portal session expired" });
-            }
-
-            return null;
-        }
-
+        // Portal session validation now lives in
+        // KoreNet.API.Auth.BondPortalSessionAuthenticationHandler, enforced by
+        // [Authorize(Policy = "BondPortalOrUser")] on the mutating actions.
         private static string Base64UrlEncode(byte[] data)
         {
             return Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         }
 
-        private static byte[] Base64UrlDecode(string data)
-        {
-            var base64 = data.Replace('-', '+').Replace('_', '/');
-            switch (base64.Length % 4)
-            {
-                case 2: base64 += "=="; break;
-                case 3: base64 += "="; break;
-                case 0: break;
-                default: throw new FormatException("Invalid base64url length");
-            }
-            return Convert.FromBase64String(base64);
-        }
         /// <summary>
         /// Health.
         /// </summary>
@@ -827,6 +728,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
@@ -854,6 +756,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
+        [Authorize(Policy = "BondPortalOrUser")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
@@ -880,6 +783,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
+        [Authorize(Policy = "BondPortalOrUser")]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
@@ -892,6 +796,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
+        [Authorize(Policy = "BondPortalOrUser")]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
@@ -904,6 +809,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
+        [Authorize(Policy = "BondPortalOrUser")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }

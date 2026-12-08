@@ -138,6 +138,7 @@ deployment-orchestrator:
     korenetApi: default
     azureServiceBus: default
     azureRedisCache: default
+    azurePostgresql: default
     korechain: default
     monitoring: default
   serviceFqdns:
@@ -824,7 +825,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7-lick"
+    tag: "svc-jwt-20261027"
   autoscaling:
     enabled: false
   service:
@@ -1252,7 +1253,7 @@ koreglobal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreglobal
-    tag: "7.7.7"
+    tag: "77.7.7"
   service:
     type: ClusterIP
     http:
@@ -2924,6 +2925,9 @@ ethereum-node:
 
 balkc-ledger:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/balkc-ledger
@@ -3119,6 +3123,9 @@ iot-rfid-tracking:
 # Environmental
 carbon-credits:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/carbon-credits
@@ -3140,6 +3147,9 @@ green-bonds:
 
 bullion-backed-carbon:
   enabled: true
+  # G-P1-013: no dedicated implementation; public hostname decommissioned
+  ingress:
+    enabled: false
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/bullion-backed-carbon
@@ -3579,7 +3589,7 @@ teams-approval-integration:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
     # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
     digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-    tag: "77.7.7"
+    tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
     pullPolicy: Always
   serviceAccount:
     create: false

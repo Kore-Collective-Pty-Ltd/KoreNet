@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "mercantile-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/mercantile.json",
+      "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
+      "issuedAt": "2026-11-15T00:00:00Z",
+      "expiresAt": "2027-11-15T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/48"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/mercantile.json",
+      "sha256": "d2deafa2f252a236531610400297d9708c0420c37c444944fdf43ae31659e11b",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "7b63261a-1ef8-5177-a10c-731250c5a180",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "4cad79453f2e96df26956e70b5cd94a3ed14faf4f0c42c3b9937f1fd0f910e20"
+  "eventId": "1f1fa2ed-1840-5cb4-9b12-ea1c1381472b",
+  "eventTimeUtc": "2026-12-02T07:11:53Z",
+  "correlationId": "ca21e0e8-238b-5e7b-9691-56bf187cf882",
+  "runId": "d7f69550-455a-5958-b95e-aaa36fa7b80c",
+  "idempotencyKey": "a3ddcc237e9395b9ff233b9ae5c147fdaaaaa5b172937fc28971cd47d198d71b"
 }

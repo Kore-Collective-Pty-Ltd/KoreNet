@@ -493,8 +493,14 @@ def _jwk_to_rsa_key(jwk: Dict[str, Any]):
 # ──────────────────────────── Token Validators ───────────────────────────────
 
 
-def _validate_aad_jwt(token: str, tenant_id: str, client_id: str) -> Optional[Dict]:
-    """Validate an AAD-issued RS256 JWT. Returns claims dict or None."""
+def _validate_aad_jwt(token: str, tenant_id: str, audience) -> Optional[Dict]:
+    """Validate an AAD-issued RS256 JWT. Returns claims dict or None.
+
+    ``audience`` may be a single client id or a list — PyJWT accepts either.
+    Multiple audiences let delegated connectors (e.g. the payroll MCP's
+    device-code token for the KoreNet gateway app) authenticate alongside
+    tokens minted for this app's own sign-in client id.
+    """
     try:
         import jwt as pyjwt
 
@@ -519,7 +525,7 @@ def _validate_aad_jwt(token: str, tenant_id: str, client_id: str) -> Optional[Di
             token,
             key_obj,
             algorithms=["RS256"],
-            audience=client_id,
+            audience=audience,
             options={"verify_exp": True},
         )
         return claims
@@ -553,6 +559,21 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
     except Exception as exc:
         log.debug("KoreNet JWT validation failed: %s", exc)
         return None
+
+
+def _aad_accepted_audiences(client_id: str) -> list:
+    """Audiences accepted for AAD RS256 bearer tokens: this app's sign-in
+    client id plus any extra first-party audiences listed in
+    KORENET_AAD_EXTRA_AUDIENCES (comma-separated) — e.g. the KoreNet gateway
+    app registration used by delegated connectors such as the payroll MCP.
+    The signed-in Entra identity (preferred_username/upn) still determines
+    the access level; this only widens which apps may vouch for it."""
+    auds = [client_id] if client_id else []
+    for part in os.environ.get("KORENET_AAD_EXTRA_AUDIENCES", "").split(","):
+        part = part.strip()
+        if part and part not in auds:
+            auds.append(part)
+    return auds
 
 
 def _configured_service_keys(primary: str = "") -> list[str]:
@@ -690,6 +711,7 @@ def register_auth(
         if _env_first(client_name) == client_id and _env_first(secret_name):
             client_secret = _env_first(secret_name)
             break
+    aad_audiences = _aad_accepted_audiences(client_id)
     store_factory = app.config.get("KORENET_OAUTH_STORE_FACTORY")
     oauth_store = (
         store_factory(tenant_id, client_id)
@@ -1132,7 +1154,7 @@ def register_auth(
 
         # Try AAD RS256
         if tenant_id and client_id:
-            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
             if claims:
                 upn = claims.get("preferred_username", "")
                 if required_domain and not upn.lower().endswith(
@@ -1174,7 +1196,7 @@ def register_auth(
 
         identity = None
         if tenant_id and client_id:
-            claims = _validate_aad_jwt(token, tenant_id, client_id)
+            claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
             if claims:
                 upn = claims.get("preferred_username", "")
                 if required_domain and not upn.lower().endswith(
@@ -1357,7 +1379,7 @@ def register_auth(
 
             # Try AAD RS256 first
             if tenant_id and client_id:
-                claims = _validate_aad_jwt(token, tenant_id, client_id)
+                claims = _validate_aad_jwt(token, tenant_id, aad_audiences)
                 if claims:
                     upn = claims.get("preferred_username", "")
                     if required_domain and not upn.lower().endswith(
