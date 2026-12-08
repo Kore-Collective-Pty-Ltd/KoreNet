@@ -480,7 +480,7 @@ class SqlLeaseStore(LeaseStore):
         self._table_lock = threading.Lock()
 
     def _connect(self):
-        return _pyodbc_connect(self._dsn, timeout=10, autocommit=True)
+        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
 
     def _ensure_table_once(self) -> None:
         if self._table_ready:
@@ -977,7 +977,7 @@ class SqlSubmissionJournal(SubmissionJournal):
         self._ensure_table()
 
     def _connect(self):
-        return _pyodbc_connect(self._dsn, timeout=10, autocommit=True)
+        return _pyodbc_connect(self._dsn, timeout=int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30")), autocommit=True)
 
     def _ensure_table(self) -> None:
         ddl = f"""
