@@ -3,13 +3,13 @@ name: korenet-sovereign
 description: Query the KoreNet sovereign fleet through the sovereign gateway — fleet discovery, treasury/settlement reads, bank network, memory, knowledge graph, eventbus, development, governance, and delegated Benjii Prime orchestration. Every result carries a provenance envelope; surface it honestly.
 ---
 
-> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed edge `https://mcp-sovereign-entra.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
+> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed gateway `https://mcp-sovereign.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
 
 
 # KoreNet Sovereign Intelligence
 
 Use the `korenet-sovereign` (or `sovereign-bridge` / `mcp-hub`) MCP server on the
-Entra-authenticated edge; the signed-in Entra identity determines access.
+Entra-authenticated gateway; the signed-in Entra identity determines access.
 
 ## Provenance taxonomy — always surface verbatim
 - INTERNAL_AUTHORITATIVE — General Benjii Command Center (platform's own)

@@ -25,7 +25,7 @@ After a write, verify through a real memory read and report per-target successes
 
 ## Governed execution, GO LIVE and signing
 Execution means an explicit, resource-scoped action through an exposed tool, with the signed-in user's authority and the tool's own controls. Read executor.readiness and executor.requirements first when checking production operations. Do not use a generic proxy to reach hidden tools.
-The inspected gateway exposes readiness and workflow dispatch; it does not expose a production execute or signing tool. Report BACKEND_TOOL_NOT_EXPOSED for those functions until authenticated discovery proves otherwise. Do not fabricate tool names or signature receipts.
+The inspected gateway exposes readiness and workflow dispatch. Separate GO LIVE, runbook and sovereign-signing MCP services exist in repository configuration. Report NOT_EXPOSED_VIA_CURRENT_CONNECTION until authenticated tool discovery confirms access; do not infer estate-wide absence. Do not fabricate tool names or signature receipts.
 Use GO LIVE evidence reads and governance.mqsga_requirements where exposed. A signing operation requires an actual signing-provider tool, a reviewed immutable digest, signer identity, purpose, scope and verifiable receipt. A hash, shared secret stamp or generated text is not a user's digital signature.
 Do not execute financial transfers as a test. Do not grant fleet-wide execution or remove resource authorization merely because the user requested collaboration features.
 
