@@ -64,6 +64,7 @@ podDisruptionBudget:
   enabled: false
   minAvailable: 1
 env:
+  SweepWorkers__AckRetrieval__Enabled: 'false'
   ASPNETCORE_ENVIRONMENT: "Production"
   ASPNETCORE_URLS: "http://+:8080"
   PROGRAM_CODE: "KOREONE"

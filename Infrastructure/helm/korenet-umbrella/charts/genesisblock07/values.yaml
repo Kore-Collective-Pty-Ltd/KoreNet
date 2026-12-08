@@ -53,6 +53,8 @@ ingress:
       port:
         number: 8080
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:

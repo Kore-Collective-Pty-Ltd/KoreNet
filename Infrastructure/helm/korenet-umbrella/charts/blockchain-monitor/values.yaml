@@ -59,6 +59,8 @@ resources:
     cpu: 100m
     memory: 256Mi
 env:
+  - name: SweepWorkers__AckRetrieval__Enabled
+    value: "false"
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
