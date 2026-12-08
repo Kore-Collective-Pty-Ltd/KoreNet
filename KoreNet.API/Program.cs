@@ -2561,6 +2561,12 @@ builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningServic
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
 builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
 builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLStateStore, global::Common.Fabric.ULL.RedisULLStateStore>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLInstitutionRegistry, global::Common.Fabric.ULL.ULLInstitutionRegistry>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLBankingChannelSource, global::Common.Fabric.ULL.BankProxyChannelSource>();
+builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLedgerIngestionService, global::Common.Fabric.ULL.ULLLedgerIngestionService>();
+builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLLedgerIngestionWorker>();
+builder.Services.AddHostedService<global::Common.Fabric.ULL.ULLNetworkWorker>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IFrontlinersDisasterResilienceService, global::Common.Fabric.Services.FrontlinersDisasterResilienceService>();
