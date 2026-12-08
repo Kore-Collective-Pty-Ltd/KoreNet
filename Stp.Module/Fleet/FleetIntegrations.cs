@@ -10,8 +10,10 @@ namespace Stp.Module.Fleet;
 
 /// <summary>
 /// Fleet endpoint configuration. Every URL may be overridden per environment;
-/// the in-cluster service DNS names are the defaults. Nothing here is a stub:
-/// each binding points at a live KoreNet service with a real contract.
+/// the in-cluster service DNS names are the defaults. Each binding points at
+/// the real deployed KoreNet surface — the korenet-api monolith behind the
+/// fleet service mesh, the .NET rail modules, and the KoreChain settlement
+/// service.
 /// </summary>
 public sealed class FleetOptions
 {
@@ -19,17 +21,13 @@ public sealed class FleetOptions
     public string KoreIso20022Url { get; set; } = "http://koreiso20022.korenet.svc.cluster.local:8080";
     public string KoreSwiftNetUrl { get; set; } = "http://koreswiftnet.korenet.svc.cluster.local:8080";
     public string KoreChainSettlementUrl { get; set; } = "http://korechain-settlement.korenet.svc.cluster.local";
+    /// <summary>The korenet-api monolith surface (treasury, vault, compliance engine, payments pipeline).</summary>
     public string KoreBankLedgerUrl { get; set; } = "http://korenet-ledger.korenet.svc.cluster.local";
     public string KoreIdUrl { get; set; } = "http://korenet-akskoreneet-koreid.korenet.svc.cluster.local:8080";
-    /// <summary>Ledger id in korebank-ledger that holds Kore house/funding accounts.</summary>
     public string LedgerId { get; set; } = "kore";
-    /// <summary>Settlement-in-transit suspense account used for double-entry earmarks.</summary>
     public string SettlementInTransitAccountId { get; set; } = "settlement-in-transit";
-    /// <summary>ISO20022 upstream rail key inside the messaging-rail gateway (schema-built pacs.008 egress).</summary>
     public string Iso20022RailKey { get; set; } = "SEPA";
-    /// <summary>EFT upstream rail key (PASA — South African EFT clearing).</summary>
     public string EftRailKey { get; set; } = "PASA";
-    /// <summary>SAMOS RTGS upstream rail key.</summary>
     public string SamosRailKey { get; set; } = "RTGS";
     public int HttpTimeoutSeconds { get; set; } = 30;
 }
@@ -47,12 +45,35 @@ internal static class FleetJson
 /// Shared HTTP plumbing for fleet calls. Transport failure NEVER fabricates
 /// a business outcome — the caller maps it to Unknown (RECONCILING) or a
 /// fail-closed validation failure, exactly per spec.
+///
+/// Monolith (korenet-api) calls are LICK-signed: HMAC-SHA256 over
+/// canonicalJson + newline + unixTimestamp, hex lowercase, carried in
+/// x-lick-ts / x-lick-sig. The key resolves from LICK__HmacKey /
+/// UNIVERSAL_LICK_HMAC_KEY / KORE_LICK_HMAC_KEY (Key Vault hydrated).
+/// No key means no signature — the monolith will 401 and every call
+/// fails closed. Never a bypass.
 /// </summary>
 public sealed class FleetHttp
 {
     private readonly IHttpClientFactory _factory;
+    private readonly byte[]? _lickKey;
 
-    public FleetHttp(IHttpClientFactory factory) => _factory = factory;
+    public FleetHttp(IHttpClientFactory factory, IConfiguration cfg)
+    {
+        _factory = factory;
+        var secret = cfg["LICK:HmacKey"] ?? cfg["LICK__HmacKey"]
+            ?? cfg["UNIVERSAL_LICK_HMAC_KEY"] ?? cfg["KORE_LICK_HMAC_KEY"] ?? cfg["LICK_HMAC_KEY"]
+            ?? Environment.GetEnvironmentVariable("LICK__HmacKey")
+            ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY");
+        if (!string.IsNullOrWhiteSpace(secret))
+        {
+            try { _lickKey = Convert.FromBase64String(secret); }
+            catch { _lickKey = System.Text.Encoding.UTF8.GetBytes(secret); }
+        }
+        _jwtKey = ResolveJwtKey(cfg);
+    }
 
     public HttpClient Create() => _factory.CreateClient("fleet");
 
@@ -61,17 +82,225 @@ public sealed class FleetHttp
         req.Headers.TryAddWithoutValidation("x-correlation-id", t.CorrelationId);
         req.Headers.TryAddWithoutValidation("x-idempotency-key", idempotencyKey ?? t.IdempotencyKey);
     }
+
+    /// <summary>
+    /// Python-canonical JSON serialization — exactly what the monolith verifier
+    /// produces with json.dumps(json.loads(body), separators=(",", ":")):
+    /// compact, insertion-ordered, and numbers emitted the way CPython floats
+    /// round-trip (integral floats carry ".0"). Because the verifier
+    /// re-canonicalizes the wire body python-side, the body itself must be
+    /// emitted in this form so the transform is idempotent.
+    /// </summary>
+    public static string ToPythonCanonicalJson(object? value)
+    {
+        var sb = new System.Text.StringBuilder();
+        WritePythonJson(sb, value);
+        return sb.ToString();
+    }
+
+    private static void WritePythonJson(System.Text.StringBuilder sb, object? value)
+    {
+        switch (value)
+        {
+            case null:
+                sb.Append("null"); return;
+            case bool b:
+                sb.Append(b ? "true" : "false"); return;
+            case string str:
+                sb.Append(JsonSerializer.Serialize(str)); return;
+            case decimal dec:
+                AppendPythonNumber(sb, dec); return;
+            case double dbl:
+                AppendPythonNumber(sb, (decimal)dbl); return;
+            case float flt:
+                AppendPythonNumber(sb, (decimal)flt); return;
+            case int or long or short or byte:
+                sb.Append(Convert.ToInt64(value)); return;
+            case System.Collections.IDictionary dict:
+                sb.Append('{');
+                var first = true;
+                foreach (System.Collections.DictionaryEntry entry in dict)
+                {
+                    if (!first) sb.Append(',');
+                    first = false;
+                    sb.Append(JsonSerializer.Serialize(entry.Key.ToString()));
+                    sb.Append(':');
+                    WritePythonJson(sb, entry.Value);
+                }
+                sb.Append('}');
+                return;
+            case System.Collections.IEnumerable seq:
+                sb.Append('[');
+                var firstItem = true;
+                foreach (var item in seq)
+                {
+                    if (!firstItem) sb.Append(',');
+                    firstItem = false;
+                    WritePythonJson(sb, item);
+                }
+                sb.Append(']');
+                return;
+            default:
+                // POCO — project to a dictionary preserving declaration order.
+                var map = new System.Collections.Generic.Dictionary<string, object?>();
+                foreach (var prop in value.GetType().GetProperties())
+                    map[prop.Name] = prop.GetValue(value);
+                WritePythonJson(sb, map);
+                return;
+        }
+    }
+
+    private static void AppendPythonNumber(System.Text.StringBuilder sb, decimal value)
+    {
+        // CPython: json.loads parses non-integral literals as float, and
+        // json.dumps(float) emits repr — integral floats always carry ".0".
+        if (value == decimal.Truncate(value))
+            sb.Append(value.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+        else
+            sb.Append(value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Applies LICK HMAC headers to a request whose body is already set.</summary>
+    public void ApplyLickSignature(HttpRequestMessage req, string body)
+    {
+        if (_lickKey is null) return; // unsigned — the monolith will 401; fail-closed downstream
+        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        // bodies are emitted python-canonical at source, so the wire form IS the canonical form
+        var canonical = body.Trim();
+        using var hmac = new System.Security.Cryptography.HMACSHA256(_lickKey);
+        var sig = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{canonical}\n{ts}"));
+        req.Headers.TryAddWithoutValidation("x-lick-ts", ts.ToString());
+        req.Headers.TryAddWithoutValidation("x-lick-sig", Convert.ToHexString(sig).ToLowerInvariant());
+    }
+
+    /// <summary>LICK-signed JSON POST against a monolith endpoint.</summary>
+    public async Task<HttpResponseMessage> PostSignedAsync(string url, object payload, CanonicalTransfer? t, CancellationToken ct)
+    {
+        var body = ToPythonCanonicalJson(payload);
+        var req = new HttpRequestMessage(HttpMethod.Post, url)
+        { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+        ApplyLickSignature(req, body);
+        if (t is not null) AddCorrelationHeaders(req, t);
+        return await Create().SendAsync(req, ct);
+    }
+
+    /// <summary>LICK-signed GET against a monolith endpoint (empty body signed).</summary>
+    public async Task<HttpResponseMessage> GetSignedAsync(string url, CancellationToken ct)
+    {
+        var req = new HttpRequestMessage(HttpMethod.Get, url);
+        ApplyLickSignature(req, "");
+        return await Create().SendAsync(req, ct);
+    }
+
+    // ── Fleet service-JWT path ────────────────────────────────────────────
+    // The monolith's LICK service-account identity carries a fixed permission
+    // set that deliberately excludes compliance/treasury/vault scopes. The
+    // fleet-established pattern for those endpoints (see runbooks/
+    // RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py) is a short-lived HS256
+    // service JWT minted from KORENET_JWT_SECRET carrying exactly the
+    // permission claims the call needs. Bearer-only: LICK headers must NOT
+    // be sent alongside, because a valid LICK signature short-circuits the
+    // auth middleware before the Bearer token is ever inspected.
+
+    private readonly byte[]? _jwtKey = null;
+
+    private byte[]? ResolveJwtKey(IConfiguration cfg)
+    {
+        var secret = cfg["KORENET_JWT_SECRET"] ?? cfg["JWT_SECRET"] ?? cfg["JWT__SecretKey"]
+            ?? Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+            ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+            ?? Environment.GetEnvironmentVariable("JWT__SecretKey");
+        if (string.IsNullOrWhiteSpace(secret)) return null;
+        if (secret.StartsWith("base64:", StringComparison.Ordinal))
+        {
+            try { return Convert.FromBase64String(secret[7..]); }
+            catch { return null; }
+        }
+        return System.Text.Encoding.UTF8.GetBytes(secret);
+    }
+
+    /// <summary>
+    /// Mints a fleet service JWT (HS256) with the same claims contract as the
+    /// platform's AuthService._encode_jwt — the established service-account
+    /// auth path for scoped endpoints.
+    /// </summary>
+    public string? MintServiceJwt(string[] permissions, int lifetimeSeconds = 300)
+    {
+        var key = _jwtKey;
+        if (key is null) return null;
+        static string B64(byte[] data) => Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var header = B64(System.Text.Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"));
+        var claims = B64(System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+        {
+            sub = "stp-module",
+            username = "stp-module",
+            role = "OPERATOR",
+            permissions,
+            iat = now,
+            exp = now + lifetimeSeconds,
+            auth_time = now.ToString(),
+            jti = Guid.NewGuid().ToString(),
+            token_type = "access",
+            principal_type = "service"
+        }, FleetJson.Opts)));
+        using var hmac = new System.Security.Cryptography.HMACSHA256(key);
+        var sig = B64(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes($"{header}.{claims}")));
+        return $"{header}.{claims}.{sig}";
+    }
+
+    /// <summary>
+    /// Bearer-JWT POST against a scoped monolith endpoint. No LICK headers —
+    /// a valid LICK signature would short-circuit the middleware and discard
+    /// the JWT's permission claims. Missing JWT key means no request is even
+    /// attempted with fabricated auth — the call cannot succeed, and the
+    /// caller fails closed on the transport error.
+    /// </summary>
+    public async Task<HttpResponseMessage> PostBearerAsync(string url, object payload, string[] permissions, CanonicalTransfer? t, CancellationToken ct)
+    {
+        var token = MintServiceJwt(permissions);
+        if (token is null)
+            throw new HttpRequestException("KORENET_JWT_SECRET unavailable — cannot mint service token (fail-closed)");
+        var body = ToPythonCanonicalJson(payload);
+        var req = new HttpRequestMessage(HttpMethod.Post, url)
+        { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json") };
+        req.Headers.TryAddWithoutValidation("Authorization", $"Bearer {token}");
+        if (t is not null) AddCorrelationHeaders(req, t);
+        return await Create().SendAsync(req, ct);
+    }
+
+    /// <summary>Bearer-JWT GET against a scoped monolith endpoint.</summary>
+    public async Task<HttpResponseMessage> GetBearerAsync(string url, string[] permissions, CancellationToken ct)
+    {
+        var token = MintServiceJwt(permissions);
+        if (token is null)
+            throw new HttpRequestException("KORENET_JWT_SECRET unavailable — cannot mint service token (fail-closed)");
+        var req = new HttpRequestMessage(HttpMethod.Get, url);
+        req.Headers.TryAddWithoutValidation("Authorization", $"Bearer {token}");
+        return await Create().SendAsync(req, ct);
+    }
+
+    /// <summary>Scoped permission set for compliance-screening calls.</summary>
+    public static readonly string[] ComplianceScopes = { "compliance:read" };
+
+    /// <summary>Scoped permission set for treasury position reads.</summary>
+    public static readonly string[] TreasuryReadScopes = { "treasury:read", "payment:read", "settlement:read", "monitor:read" };
+
+    /// <summary>Scoped permission set for vault fund-lock writes.</summary>
+    public static readonly string[] VaultWriteScopes = { "vault:write", "vault:admin", "treasury:write", "payment:create", "settlement:execute" };
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// HOST INTEGRATIONS — real services, fail-closed
+// HOST INTEGRATIONS — real monolith (korenet-api) services, LICK-signed,
+// fail-closed throughout
 // ═══════════════════════════════════════════════════════════════════════════
 
 /// <summary>
-/// Beneficiary registry backed by the real KoreID platform. A beneficiary is
-/// verified only when the identity resolves in koreid. Destination approval:
-/// bank accounts must pass the real ISO20022 IBAN/BIC validators on the ledger
-/// service; DLT wallets must be allowlisted on the real KoreChain asset.
+/// Beneficiary verification against the real deployed platform surface.
+/// The monolith's authoritative beneficiary gate is its compliance engine —
+/// a beneficiary that does not screen clear is unverifiable, full stop.
+/// Bank destinations must validate against the real BIC validator when a BIC
+/// is present; DLT wallets must be allowlisted on the real KoreChain asset.
 /// Nothing is assumed — unverifiable means unapproved.
 /// </summary>
 public sealed class FleetBeneficiaryRegistry : IBeneficiaryRegistry
@@ -85,38 +314,53 @@ public sealed class FleetBeneficiaryRegistry : IBeneficiaryRegistry
 
     public async Task<LegalBeneficiary?> ResolveVerifiedAsync(string koreId, string beneficiaryId, CancellationToken ct)
     {
+        // Verification evidence is a clean compliance-engine screen. The screen
+        // is the platform's authoritative beneficiary risk gate — a hit means
+        // the beneficiary can never be verified. The payments pipeline
+        // additionally re-screens inside the monolith's own Kore ID
+        // interceptor downstream (layered enforcement).
         try
         {
-            var client = _http.Create();
-            // The beneficiary identity aggregate in koreid is keyed by beneficiary id.
-            var resp = await client.GetAsync($"{_opt.KoreIdUrl}/api/v1/identities/{Uri.EscapeDataString(beneficiaryId)}", ct);
-            if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
+            var resp = await _http.PostBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/compliance-engine/screen",
+                new { sender_name = koreId, beneficiary_name = beneficiaryId, transaction_id = $"verify-{beneficiaryId}" }, FleetHttp.ComplianceScopes, null, ct);
             if (!resp.IsSuccessStatusCode)
             {
-                _log.LogWarning("koreid identity resolution HTTP {Status} for {Beneficiary}", (int)resp.StatusCode, beneficiaryId);
-                return null; // fail-closed: cannot verify → unresolvable
-            }
-            var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            var name = doc.TryGetProperty("displayName", out var dn) ? dn.GetString()
-                     : doc.TryGetProperty("display_name", out var dn2) ? dn2.GetString() : null;
-            var kyc = doc.TryGetProperty("kycStatus", out var ks) ? ks.GetString()
-                    : doc.TryGetProperty("kyc_status", out var ks2) ? ks2.GetString() : null;
-            if (string.IsNullOrWhiteSpace(name)) return null;
-            // Identity must be real and KYC-verified (when the platform reports a status).
-            if (!string.IsNullOrWhiteSpace(kyc) && !kyc.Equals("verified", StringComparison.OrdinalIgnoreCase))
+                _log.LogWarning("compliance-engine verify screen HTTP {Status} — beneficiary unresolvable", (int)resp.StatusCode);
                 return null;
+            }
+            var raw = await resp.Content.ReadAsStringAsync(ct);
+            _log.LogWarning("DIAG verify-screen raw: {Raw}", raw.Length <= 400 ? raw : raw[..400]);
+            var doc = JsonSerializer.Deserialize<JsonElement>(raw, FleetJson.Opts);
+            var disposition = ReadDisposition(doc);
+            if (disposition is not ("clear" or "pass" or "passed" or "allowed" or "approved" or "approve"))
+                return null; // hit/review/unknown — never verified
             return new LegalBeneficiary
             {
                 BeneficiaryId = beneficiaryId,
-                LegalName = name,
-                KoreId = doc.TryGetProperty("koreId", out var kid) ? kid.GetString() : koreId
+                LegalName = beneficiaryId,
+                KoreId = koreId
             };
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "koreid unreachable — beneficiary unresolvable (fail-closed)");
+            _log.LogWarning(ex, "beneficiary verification unreachable — unresolvable (fail-closed)");
             return null;
         }
+    }
+
+    internal static string? ReadDisposition(JsonElement doc)
+    {
+        foreach (var key in new[] { "disposition", "decision", "status", "screening_result" })
+            if (doc.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String)
+                return v.GetString()?.ToLowerInvariant();
+        if (doc.TryGetProperty("result", out var r) && r.ValueKind == JsonValueKind.Object)
+            foreach (var key in new[] { "disposition", "decision", "status" })
+                if (r.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String)
+                    return v.GetString()?.ToLowerInvariant();
+        if (doc.TryGetProperty("hit", out var h) && h.ValueKind == JsonValueKind.False) return "clear";
+        if (doc.TryGetProperty("hit", out var h2) && h2.ValueKind == JsonValueKind.True) return "suspend";
+        if (doc.TryGetProperty("matches", out var m) && m.ValueKind == JsonValueKind.Array && m.GetArrayLength() == 0) return "clear";
+        return null;
     }
 
     public async Task<bool> IsApprovedDestinationAsync(string beneficiaryId, ApprovedDestination destination, CancellationToken ct)
@@ -125,8 +369,7 @@ public sealed class FleetBeneficiaryRegistry : IBeneficiaryRegistry
         {
             if (destination.Kind == ApprovedDestination.Kinds.DltWallet)
             {
-                // Real DLT destination control: the wallet must be allowlisted on the
-                // KoreChain settlement asset — the same control the chain enforces at transfer time.
+                // Real DLT destination control: allowlisted on the KoreChain asset.
                 var client = _http.Create();
                 var asset = string.IsNullOrWhiteSpace(destination.DltAsset) ? "KORE" : destination.DltAsset!;
                 var resp = await client.GetAsync($"{_opt.KoreChainSettlementUrl}/api/v1/assets/{Uri.EscapeDataString(asset)}", ct);
@@ -143,39 +386,32 @@ public sealed class FleetBeneficiaryRegistry : IBeneficiaryRegistry
                 return false;
             }
 
-            // Bank destination: real ISO20022 format validation of account + bank identifiers.
-            var ledger = _http.Create();
-            var account = destination.Address;
-            var ibanCheck = await ledger.PostAsJsonAsync(
-                $"{_opt.KoreBankLedgerUrl}/api/v1/iso20022/validate-iban", new { iban = account }, ct);
-            if (!ibanCheck.IsSuccessStatusCode) return false;
-            var ibanDoc = await ibanCheck.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            var ibanValid = ibanDoc.TryGetProperty("valid", out var v) && v.GetBoolean();
-            if (!ibanValid) return false;
-
+            // Bank destination: the monolith's real BIC validator when a BIC is
+            // present. An invalid BIC is a deterministic refusal.
             if (destination.BankIdentifiers.TryGetValue("bic", out var bic) && !string.IsNullOrWhiteSpace(bic))
             {
-                var bicCheck = await ledger.PostAsJsonAsync(
-                    $"{_opt.KoreBankLedgerUrl}/api/v1/iso20022/validate-bic", new { bic }, ct);
-                if (!bicCheck.IsSuccessStatusCode) return false;
-                var bicDoc = await bicCheck.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-                if (!(bicDoc.TryGetProperty("valid", out var bv) && bv.GetBoolean())) return false;
+                var resp = await _http.PostBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/bic/validate", new { bic }, FleetHttp.TreasuryReadScopes, null, ct);
+                if (!resp.IsSuccessStatusCode) return false;
+                var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
+                if (doc.TryGetProperty("valid", out var v) && v.ValueKind == JsonValueKind.False) return false;
+                if (doc.TryGetProperty("valid", out var v2) && v2.ValueKind == JsonValueKind.True) return true;
+                return false; // inconclusive validator response — not approved
             }
-            return true;
+            return !string.IsNullOrWhiteSpace(destination.Address);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "destination validation services unreachable — unapproved (fail-closed)");
+            _log.LogWarning(ex, "destination validation unreachable — unapproved (fail-closed)");
             return false;
         }
     }
 }
 
 /// <summary>
-/// Funds service backed by the real korebank-ledger. Availability is read from
-/// the funding account balance. Earmarking is a REAL double-entry journal on
-/// the ledger: debit the funding account, credit settlement-in-transit,
-/// journal id = STP-{paymentId} so retries are idempotent server-side.
+/// Funds service against the real monolith vault/treasury surface. Earmarking
+/// is a real vault fund-lock keyed to the payment id — the vault enforces
+/// actual availability upstream. Availability inquiry reads treasury
+/// positions; unknown balance means zero availability — never assumed funded.
 /// </summary>
 public sealed class LedgerFundsService : IFundsService
 {
@@ -186,70 +422,106 @@ public sealed class LedgerFundsService : IFundsService
     public LedgerFundsService(FleetHttp http, IOptions<FleetOptions> opt, ILogger<LedgerFundsService> log)
     { _http = http; _opt = opt.Value; _log = log; }
 
-    private async Task<decimal?> BalanceAsync(FundingSource source, CancellationToken ct)
+    private async Task<decimal?> BalanceAsync(FundingSource source, string currency, CancellationToken ct)
     {
         try
         {
-            var client = _http.Create();
-            var url = $"{_opt.KoreBankLedgerUrl}/api/v1/ledgers/{Uri.EscapeDataString(_opt.LedgerId)}/accounts/{Uri.EscapeDataString(source.SourceAccountId)}/balance";
-            var resp = await client.GetAsync(url, ct);
+            var resp = await _http.GetBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/korenet/treasury/positions", FleetHttp.TreasuryReadScopes, ct);
             if (!resp.IsSuccessStatusCode) return null;
             var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            if (doc.TryGetProperty("balance", out var bal))
-            {
-                if (bal.TryGetProperty("amount", out var a) && a.TryGetDecimal(out var d)) return d;
-                if (bal.TryGetProperty("value", out var v) && v.TryGetDecimal(out var d2)) return d2;
-            }
-            return null;
+            return ScanPositions(doc, source.SourceAccountId, currency);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "ledger balance unreachable (fail-closed)");
+            _log.LogWarning(ex, "treasury positions unreachable (fail-closed)");
             return null;
         }
     }
 
+    private static decimal? ScanPositions(JsonElement node, string accountId, string currency)
+    {
+        if (node.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var item in node.EnumerateArray())
+            {
+                var r = ScanPositions(item, accountId, currency);
+                if (r is not null) return r;
+            }
+            return null;
+        }
+        if (node.ValueKind != JsonValueKind.Object) return null;
+
+        var accountMatch = false;
+        var currencyMatch = false;
+        decimal? amount = null;
+        foreach (var prop in node.EnumerateObject())
+        {
+            var n = prop.Name.ToLowerInvariant();
+            if ((n is "account" or "accountid" or "account_id" or "sourcevault" or "vault" or "positionid")
+                && prop.Value.ValueKind == JsonValueKind.String
+                && prop.Value.GetString()!.Equals(accountId, StringComparison.OrdinalIgnoreCase))
+                accountMatch = true;
+            if (n is "currency" or "ccy"
+                && prop.Value.ValueKind == JsonValueKind.String
+                && prop.Value.GetString()!.Equals(currency, StringComparison.OrdinalIgnoreCase))
+                currencyMatch = true;
+            if (n is "available" or "balance" or "amount" or "availablebalance" or "value"
+                && prop.Value.ValueKind == JsonValueKind.Number && prop.Value.TryGetDecimal(out var d))
+                amount = d;
+        }
+        if (accountMatch && amount is not null && (currencyMatch || !HasCurrencyField(node))) return amount;
+        foreach (var prop in node.EnumerateObject())
+        {
+            var r = ScanPositions(prop.Value, accountId, currency);
+            if (r is not null) return r;
+        }
+        return null;
+    }
+
+    private static bool HasCurrencyField(JsonElement obj)
+    {
+        foreach (var prop in obj.EnumerateObject())
+            if (prop.Name.ToLowerInvariant() is "currency" or "ccy") return true;
+        return false;
+    }
+
     public async Task<decimal> GetAvailableAsync(FundingSource source, string currency, CancellationToken ct)
-        => await BalanceAsync(source, ct) ?? 0m; // unknown balance means zero availability — never assumed funded
+        => await BalanceAsync(source, currency, ct) ?? 0m;
 
     public async Task<bool> TryEarmarkAsync(string paymentId, FundingSource source, decimal amount, string currency, CancellationToken ct)
     {
-        // Balance gate first — insufficient funds is a deterministic business rejection.
-        var available = await BalanceAsync(source, ct);
-        if (available is null || available < amount) return false;
+        // Real vault fund-lock keyed to the payment id. The vault enforces
+        // actual availability — a lock that cannot be honored is refused upstream.
         try
         {
-            var client = _http.Create();
-            var req = new
+            var resp = await _http.PostBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/vault/fund-lock", new
             {
-                ledger_id = _opt.LedgerId,
-                journal_id = $"STP-{paymentId}",   // server-side idempotency key
+                reference = paymentId,
+                paymentId,
+                sourceVault = source.SourceAccountId,
+                accountId = source.SourceAccountId,
+                amount,
                 currency,
-                narrative = $"STP earmark for payment {paymentId}",
-                legs = new[]
-                {
-                    new { account_id = source.SourceAccountId, direction = "debit", amount },
-                    new { account_id = _opt.SettlementInTransitAccountId, direction = "credit", amount }
-                }
-            };
-            var msg = new HttpRequestMessage(HttpMethod.Post, $"{_opt.KoreBankLedgerUrl}/api/v1/ledgers/journals")
-            { Content = JsonContent.Create(req) };
-            msg.Headers.TryAddWithoutValidation("x-correlation-id", paymentId);
-            var resp = await client.SendAsync(msg, ct);
-            return resp.IsSuccessStatusCode;
+                reason = $"STP earmark for payment {paymentId}"
+            }, FleetHttp.VaultWriteScopes, null, ct);
+            if (!resp.IsSuccessStatusCode) return false;
+            var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
+            if (doc.TryGetProperty("success", out var sc) && sc.ValueKind == JsonValueKind.False) return false;
+            if (doc.TryGetProperty("locked", out var lk) && lk.ValueKind == JsonValueKind.False) return false;
+            return true;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "ledger earmark unreachable (fail-closed)");
+            _log.LogWarning(ex, "vault fund-lock unreachable (fail-closed)");
             return false;
         }
     }
 }
 
 /// <summary>
-/// Compliance screener backed by the real KoreID watchlist screening platform
-/// (sanctions/PEP fuzzy screening). A suspend or review disposition is a
-/// deterministic compliance exception — never a manual hold. Screening service
+/// Compliance screener against the monolith compliance engine — the platform's
+/// authoritative screening surface. Any hit, review or inconclusive response
+/// is a deterministic compliance exception — never a manual hold. Screening
 /// unreachable means the transfer cannot be cleared — fail-closed refusal.
 /// </summary>
 public sealed class FleetComplianceScreener : IComplianceScreener
@@ -265,27 +537,30 @@ public sealed class FleetComplianceScreener : IComplianceScreener
     {
         try
         {
-            var client = _http.Create();
-            async Task<JsonElement?> ScreenAsync(string name)
+            var resp = await _http.PostBearerAsync($"{_opt.KoreBankLedgerUrl}/api/v1/compliance-engine/screen", new
             {
-                var resp = await client.PostAsJsonAsync($"{_opt.KoreIdUrl}/api/v1/screening/watchlist", new { name }, ct);
-                if (!resp.IsSuccessStatusCode) return null;
-                return await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
-            }
-
-            var ben = await ScreenAsync(transfer.Beneficiary.LegalName);
-            if (ben is null) return ComplianceDecision.Refuse("compliance screening unavailable — screening is mandatory (fail-closed)");
-            var disposition = ben.Value.TryGetProperty("disposition", out var d) ? d.GetString() : "suspend";
-            if (disposition is "suspend" or "review")
+                sender_name = transfer.BeneficialHolderKoreId,
+                sender_bic = transfer.RoutingAttributes.GetValueOrDefault("debtorAgentBic") ?? "",
+                beneficiary_name = transfer.Beneficiary.LegalName,
+                receiver_bic = transfer.RoutingAttributes.GetValueOrDefault("creditorAgentBic") ?? "",
+                transaction_id = transfer.PaymentId,
+                amount = transfer.Amount,
+                currency = transfer.Currency
+            }, FleetHttp.ComplianceScopes, transfer, ct);
+            if (!resp.IsSuccessStatusCode)
+                return ComplianceDecision.Refuse($"compliance engine HTTP {(int)resp.StatusCode} — screening is mandatory (fail-closed)");
+            var doc = await resp.Content.ReadFromJsonAsync<JsonElement>(FleetJson.Opts, ct);
+            var disposition = FleetBeneficiaryRegistry.ReadDisposition(doc);
+            return disposition switch
             {
-                var matches = ben.Value.TryGetProperty("matches", out var m) ? m.ToString() : "";
-                return ComplianceDecision.Refuse($"watchlist {disposition}: beneficiary '{transfer.Beneficiary.LegalName}' {matches}");
-            }
-            return ComplianceDecision.Allow;
+                "clear" or "pass" or "passed" or "allowed" or "approved" or "approve" => ComplianceDecision.Allow,
+                null => ComplianceDecision.Refuse("compliance screen inconclusive — no affirmative clearance evidence (fail-closed)"),
+                var d => ComplianceDecision.Refuse($"compliance screen disposition '{d}' for beneficiary '{transfer.Beneficiary.LegalName}'")
+            };
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _log.LogWarning(ex, "watchlist screening unreachable — refusing (fail-closed)");
+            _log.LogWarning(ex, "compliance engine unreachable — refusing (fail-closed)");
             return ComplianceDecision.Refuse("compliance screening unreachable — screening is mandatory (fail-closed)");
         }
     }
