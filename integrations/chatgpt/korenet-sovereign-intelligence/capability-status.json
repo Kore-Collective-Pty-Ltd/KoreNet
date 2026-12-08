@@ -1,0 +1,79 @@
+{
+  "version": "0.16.0",
+  "declarationOnly": true,
+  "modes": {
+    "Read": "Source-declared discovery, presence, memory and knowledge reads",
+    "Write": "Source-declared memory.write and authorized agent dispatch",
+    "Execute": "Source-declared workflow dispatch only; production execution not exposed"
+  },
+  "runtimeVerified": false,
+  "hostConnectButton": {
+    "state": "REQUIRES_HOST_CONNECTION_REGISTRATION",
+    "packageCanCreateNativeButton": false
+  },
+  "features": {
+    "twoWayCommunication": {
+      "tools": [
+        "agents.ask",
+        "agents.inbox"
+      ],
+      "status": "SOURCE_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    "presence": {
+      "tools": [
+        "agents.presence"
+      ],
+      "status": "SOURCE_DECLARED_RUNTIME_UNVERIFIED"
+    },
+    "generalBenjii": {
+      "tools": [
+        "global_benjii.identify",
+        "global_benjii.status",
+        "global_benjii.ask",
+        "global_benjii.command_status",
+        "global_benjii.command_history"
+      ],
+      "externalIdentity": "REQUIRES_INDEPENDENT_VERIFICATION"
+    },
+    "sharedMemory": {
+      "tools": [
+        "memory.write",
+        "memory.shared",
+        "agents.memory_search"
+      ],
+      "crossAgentDelivery": "REQUIRES_PER_TARGET_RECEIPTS"
+    },
+    "knowledge": {
+      "tools": [
+        "knowledge.query",
+        "knowledge.get_node",
+        "knowledge.neighbors",
+        "knowledge.traverse",
+        "knowledge.stats"
+      ]
+    },
+    "skillAndExperienceSharing": {
+      "transport": "Authorized versioned memory content",
+      "installation": "Separate recipient-host operation"
+    },
+    "signing": {
+      "status": "BACKEND_TOOL_NOT_EXPOSED"
+    },
+    "productionExecute": {
+      "status": "BACKEND_TOOL_NOT_EXPOSED"
+    },
+    "goLive": {
+      "tools": [
+        "executor.readiness",
+        "executor.requirements",
+        "governance.mqsga_requirements"
+      ],
+      "deployment": "NOT_PERFORMED"
+    }
+  },
+  "inspectedSource": {
+    "repository": "Kore-Collective-Pty-Ltd/KoreNet",
+    "policy": "services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml",
+    "gateway": "Tools/mcp-sovereign-gateway-server/src/index.ts"
+  }
+}
