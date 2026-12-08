@@ -380,7 +380,11 @@ def _decode_datetimeoffset(value):
 def _pyodbc_connect(dsn):
     import pyodbc
 
-    connection = pyodbc.connect(dsn, timeout=10, autocommit=True)
+    # Azure SQL serverless resume + service-principal token roundtrips make
+    # logins take 2-26s cold; a hardcoded 10s login timeout aborts mid-handshake
+    # (HYT00) even though the server is healthy. Default to 30s, env-overridable.
+    login_timeout = int(os.getenv("KORENET_SQL_LOGIN_TIMEOUT_S", "30"))
+    connection = pyodbc.connect(dsn, timeout=login_timeout, autocommit=True)
     connection.add_output_converter(SQL_SS_TIMESTAMPOFFSET, _decode_datetimeoffset)
     return connection
 

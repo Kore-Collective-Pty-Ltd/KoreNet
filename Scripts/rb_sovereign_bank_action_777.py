@@ -1217,7 +1217,9 @@ def main() -> int:
         **operation_result,
     }
     print(json.dumps(result, sort_keys=True, default=str))
-    return 0
+    # The executor derives COMPLETED/FAILED from the exit code, so a failed
+    # operation must not exit 0. HOLD stays 0: nothing was attempted.
+    return 1 if result.get("decision") == "FAILED" else 0
 
 
 if __name__ == "__main__":
