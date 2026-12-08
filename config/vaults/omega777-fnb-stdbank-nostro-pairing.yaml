@@ -19,25 +19,11 @@ vaults:
     hydration_source: NOSTRO-FNB-ZAR-001 (nostro registry balance)
     swift_bic: FIRNZAJJ
     bank_name: First National Bank (FNB)
-    account_ref: "6250012345"  # backward-compatible primary nostro reference
-    linkage_semantics: EVIDENCE_UNITY_ONLY
-    # Evidence/audit/unity linkage only. This list is not posting-route
-    # authority: the bank-core gateway resolves routes only from the scalar
-    # accounts[account].vaultId map in institutions.json.
-    linked_accounts:
-      - account_ref: "6250012345"
-        linkage_role: PRIMARY_NOSTRO
-        pairing_id: PAIR-OMG777-FNB-NOSTRO-001
-        posting_route_vault_id: OMEGA777-NOSTRO-FIRNZAJJ-ZAR
-      - account_ref: "62792142095"
-        linkage_role: TREASURY_EVIDENCE
-        pairing_id: PAIR-OMG777-FNB-TREASURY-001
-        posting_route_vault_id: FIRNZAJJ-TENANT-ACC-62792142095
+    account_ref: "62890547123"
     nostro_ref: NOSTRO-FNB-ZAR-001
     railsync_node: korenet.bank-rail.fnb.production.southafricanorth
     pairings:
-      - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 6250012345)
-      - PAIR-OMG777-FNB-TREASURY-001 # treasury evidence link (FIRNZAJJ 62792142095); observe/unity only
+      - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 62890547123)
       - PAIR-OMG777-FNBXSB-58486    # cross-pair -> SBZAZAJJ 421058796
     # FIRNZAJJ systems authority revoked via MT199 dissolution notices
     # 2025-12-24 — sovereign ledger is the record; bank evidence optional.
@@ -58,7 +44,7 @@ vaults:
     railsync_node: korenet.bank-rail.standardbank.production.southafricanorth
     pairings:
       - PAIR-OMG777-SB-NOSTRO-001   # own-bank nostro (SBZAZAJJ 421058796)
-      - PAIR-OMG777-SBXFNB-58486    # cross-pair -> FIRNZAJJ 6250012345
+      - PAIR-OMG777-SBXFNB-58486    # cross-pair -> FIRNZAJJ 62890547123
     evidence_state: UNVERIFIED_AT_BANK
 
 crossPairing:
@@ -67,7 +53,7 @@ crossPairing:
   description: >
     FNB OMEGA777 nostro vault is paired to the Standard Bank nostro
     (421058796) and the Standard Bank OMEGA777 nostro vault is paired to the
-    FNB nostro (6250012345). Cross-pairing enables mirror-position
+    FNB nostro (62890547123). Cross-pairing enables mirror-position
     reconciliation between the two ZAR nostro positions; it grants observe/
     reconcile scope only — no settlement or posting rights.
   settlement_mode: OBSERVE_ONLY

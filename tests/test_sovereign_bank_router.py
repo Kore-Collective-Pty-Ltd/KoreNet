@@ -420,7 +420,7 @@ def test_keyvault_name_rejects_managed_hsm_and_prefers_certificate_vault():
 def test_cert_import_sends_pem_with_generated_private_key(tmp_path, monkeypatch):
     actions = _actions_module()
     (tmp_path / "tls.key").write_text(
-        ("-----BEGIN " + "PRIVATE KEY-----\nAAAA\n-----END " + "PRIVATE KEY-----\n"), encoding="ascii"
+        "-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----\n", encoding="ascii"
     )
     captured = {}
 

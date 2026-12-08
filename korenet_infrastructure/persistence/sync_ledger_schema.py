@@ -887,7 +887,7 @@ def seed_service_sync_gates_sql(
 
 
 class UndefinedTableError(Exception):
-    """SQLSTATE 42S02 — table/view not found."""
+    """SQLSTATE 42S02 — table/view not found (asyncpg.UndefinedTableError parity)."""
 
 
 def _retranslate_error(exc: Exception):
@@ -928,10 +928,10 @@ async def _run_with_retry(fn, *, attempts: int = 4):
 
 
 class _AsyncSqlConn:
-    """Asynchronous SQL adapter over a synchronous pyodbc connection.
+    """asyncpg-shaped adapter over a synchronous pyodbc connection.
 
-    Provides the ``fetch``/``fetchval``/``execute``/``executemany``/
-    ``transaction()``/``close`` surface used by async callers. Positional
+    Preserves the ``fetch``/``fetchval``/``execute``/``executemany``/
+    ``transaction()``/``close`` surface that ported callers used. Positional
     ``$n`` parameters are translated to ``?``. Rows are returned as dicts so
     ``row["col"]`` keeps working.
     """
@@ -1074,7 +1074,7 @@ class _AsyncSqlConn:
 
 
 class _AsyncTxn:
-    """Minimal asynchronous transaction context over pyodbc."""
+    """Minimal asyncpg ``conn.transaction()`` stand-in over pyodbc."""
 
     def __init__(self, wrapper: _AsyncSqlConn):
         self._wrapper = wrapper
@@ -1097,12 +1097,16 @@ class _AsyncTxn:
 async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
-    Returns an :class:`_AsyncSqlConn` with
-    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()``.
-    ``$n`` params are translated to ``?``.
+    Returns an :class:`_AsyncSqlConn` — an asyncpg-shaped wrapper with
+    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
+    ported callers keep working. ``$n`` params are translated to ``?``.
     """
     conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)
+
+
+# Back-compat alias — superseded name kept for any out-of-tree caller.
+asyncpg_connect = sql_connect
 
 
 def seed_service_uetr_sql(
@@ -1128,3 +1132,15 @@ def seed_service_uetr_sql(
         )
     )
     return statements
+
+
+# ---------------------------------------------------------------------------
+# Backwards-compatible aliases (PostgreSQL-era names kept so existing callers
+# keep resolving while their own modules are ported to pyodbc).
+# ---------------------------------------------------------------------------
+normalize_pg_host = normalize_sql_host
+normalize_pg_connection_string = normalize_sql_connection_string
+normalize_pg_dsn = format_pyodbc_connstr
+format_ado_pg_connection_string = format_ado_sql_connection_string
+parse_pg_connect_kwargs = parse_sql_connect_kwargs
+psycopg2_connect = pyodbc_connect

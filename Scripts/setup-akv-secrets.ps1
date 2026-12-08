@@ -68,7 +68,7 @@ Write-Host ""
 Write-Host "--- Database ---" -ForegroundColor Cyan
 Set-AkvSecret `
     -Name "FabricDb-ConnectionString" `
-    -Prompt "Azure SQL connection string`n  Format: Server=tcp:<server>.database.windows.net,1433;Database=<db>;User ID=<user>;Password=<pwd>;Encrypt=True;TrustServerCertificate=False"
+    -Prompt "PostgreSQL connection string`n  Format: Host=<host>;Port=5432;Database=korenet_fabric;Username=<user>;Password=<pwd>;SSL Mode=Require;Trust Server Certificate=true"
 
 # ---------------------------------------------------------------------------
 # 2. Azure Service Bus

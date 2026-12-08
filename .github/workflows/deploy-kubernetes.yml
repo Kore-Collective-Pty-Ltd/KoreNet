@@ -106,6 +106,9 @@ jobs:
         run: |
           kubectl -n "${NS}" create secret generic korenet-secrets \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
+            --from-literal=postgres-password="${{ secrets.POSTGRES_PASSWORD }}" \
+            --from-literal=postgres-user-password="${{ secrets.POSTGRES_USER_PASSWORD }}" \
+            --from-literal=postgres-connection-string="${{ secrets.POSTGRES_CONNECTION_STRING }}" \
             --from-literal=encryption-key="${{ secrets.ENCRYPTION_KEY }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
@@ -171,10 +174,10 @@ jobs:
           kubectl -n "${NS}" get pods -l app.kubernetes.io/name=korenet-api
           kubectl -n "${NS}" get services -l app.kubernetes.io/name=korenet-api
           kubectl -n "${NS}" get ingress -l app.kubernetes.io/name=korenet-api
-
+          
           echo "Waiting for deployments to be ready..."
           kubectl -n "${NS}" wait --for=condition=available --timeout=300s deployment/korenet-api || true
-
+          
           echo "Testing ingress endpoints..."
           for domain in api.korenet.cloud benjii.korenet.cloud admin.korenet.cloud oracle.korenet.cloud; do
             echo "Testing https://${domain}/health"

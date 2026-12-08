@@ -4,7 +4,7 @@ The original ``_ENTITIES_SCHEMA`` inline DDL in
 ``korenet_infrastructure/persistence/pg_database.py`` used PostgreSQL's
 ``REAL`` (4-byte float, ~7 digits precision) for the
 ``credit_lines.limit_amount`` and ``credit_lines.utilisation`` columns.
-Although ``db/postgres/migrations/20260523000001_AddEntitiesSchema.sql`` and
+Although ``Fabric.Data/Migrations/20260523000001_AddEntitiesSchema.sql`` and
 ``korenet_infrastructure/persistence/migrations/v002_add_entities_schema.py``
 already use ``DOUBLE PRECISION`` for these columns, any environment that was
 bootstrapped from the inline schema (or from an earlier deploy that ran the
@@ -12,8 +12,6 @@ inline ``CREATE TABLE IF NOT EXISTS`` path before the migration ran) still
 has REAL columns and is at risk of silent precision loss on credit-line
 amounts above ~10 million units.
 
-The mirrored DDL for this migration lives in
-``db/postgres/migrations/20260524000000_FixCreditLinesPrecision.sql``.
 This migration is idempotent: it inspects ``information_schema.columns`` and
 only emits ``ALTER TABLE`` when the existing column type is ``real``.
 """
