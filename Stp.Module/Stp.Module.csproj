@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
   </ItemGroup>
 
 </Project>
