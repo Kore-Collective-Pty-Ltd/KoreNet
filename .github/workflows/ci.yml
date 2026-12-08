@@ -297,10 +297,10 @@ jobs:
           # - and a killed run emits fewer FAILED lines, which would otherwise
           # look like an improvement.
           #
-          # 45m: the suite takes 16-32m depending on how many of the three
-          # matrix jobs share a runner.
+          # 60m: the suite takes 16-45m depending on how many of the three
+          # matrix jobs share a runner; merged main keeps adding tests.
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 60m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
