@@ -3,10 +3,10 @@
 """
 Generate compliance-correct payslips for all ACTIVE CRM payroll employees.
 
-Requires PostgreSQL (CRM_DATABASE_URL or DATABASE_URL).
+Requires Azure SQL (KORENET_SQL_CONNECTION_STRING; crm schema).
 
 Example:
-  set CRM_DATABASE_URL=postgresql://...
+  set KORENET_SQL_CONNECTION_STRING=Server=tcp:<server>.database.windows.net,1433;Database=<db>;...
   set KORENET_PAYROLL_TAX_ON_NET_RATE=1.00
   python Scripts/generate_all_payroll_payslips.py --period 2026-05
 """
@@ -19,53 +19,60 @@ import json
 import os
 import re
 import sys
+from contextlib import nullcontext
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 CRM_PORTAL = REPO / "services" / "crm-portal"
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(CRM_PORTAL))
+sys.path.insert(0, str(REPO / "Scripts"))
+
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import try_sql_connection_string  # noqa: E402
 
 
-def _database_url() -> str:
-    for key in (
-        "CRM_DATABASE_URL",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "DATABASE_URL",
-        "KORENET_CRM_DATABASE_URL",
-        "POSTGRES_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
+def _sql_connection_string() -> str:
+    """Resolve the Azure SQL (crm schema) connection string; never printed."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    val = try_sql_connection_string()
+    if val:
+        return val
     raise SystemExit(
-        "Set CRM_DATABASE_URL or DATABASE_URL to the korenet_crm PostgreSQL connection string."
+        "Set KORENET_SQL_CONNECTION_STRING (or KORENET_CRM_SQL_CONNECTION_STRING) "
+        "to the Azure SQL connection string (crm schema)."
     )
 
 
 async def _build_profile(conn, employee_id: str) -> dict | None:
-    emp = await conn.fetchrow(
-        "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+    # Azure SQL (crm schema) via Scripts/_sql_env.py compat connection: the
+    # fetch/fetchrow (row-dict) helpers translate $n -> ? and return dict
+    # rows; DECIMAL columns arrive as decimal.Decimal (exact).
+    emp = conn.fetchrow(
+        "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
     )
     if not emp:
         return None
     emp_dict = dict(emp)
-    ben_rows = await conn.fetch(
+    ben_rows = conn.fetch(
         """SELECT eb.*, bs.name, bs.category, bs.value_type,
                   COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-           FROM crm_employee_benefits eb
-           JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+           FROM crm.crm_employee_benefits eb
+           JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
            WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'""",
         employee_id,
     )
-    salary = float(emp_dict.get("salary_usd") or 0)
+    salary = Decimal(str(emp_dict.get("salary_usd") or 0))
     benefits = [dict(r) for r in ben_rows]
     for r in benefits:
         if r.get("value_type") == "PCT_SALARY":
-            r["effective_value_usd"] = round(
-                salary * float(r.get("pct_salary") or 0) / 100, 2
-            )
+            r["effective_value_usd"] = (
+                salary * Decimal(str(r.get("pct_salary") or 0)) / Decimal(100)
+            ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     return {"employee": emp_dict, "benefits": benefits}
 
 
@@ -169,7 +176,6 @@ def _load_dotenv() -> None:
 
 async def _run(args: argparse.Namespace) -> dict:
     _load_dotenv()
-    import asyncpg
     from kore_collective_payslip import (
         build_payslip_context,
         close_word_pdf_application,
@@ -184,7 +190,7 @@ async def _run(args: argparse.Namespace) -> dict:
     print(f"Payslip template: {tpl} ({tpl.stat().st_size:,} bytes)")
     from payroll_sovereign_policy import compute_payslip_statutory_deductions
 
-    pool = await asyncpg.create_pool(_database_url(), min_size=1, max_size=4)
+    sql_conn = sql_connect(_sql_connection_string(), timeout=30)
     output_dir = Path(args.output_dir)
     if not output_dir.is_absolute():
         output_dir = REPO / output_dir
@@ -203,17 +209,18 @@ async def _run(args: argparse.Namespace) -> dict:
     batch_pdf = "pdf" in args.formats and pdf_only and pdf_name_by_employee
 
     try:
-        async with pool.acquire() as conn:
+        with nullcontext(sql_conn) as conn:
             if args.employee_ids:
-                rows = await conn.fetch(
-                    """SELECT employee_id, full_name FROM crm_payroll_employees
-                       WHERE status='ACTIVE' AND employee_id = ANY($1::text[])
-                       ORDER BY employee_id""",
-                    args.employee_ids,
+                marks = ", ".join("?" for _ in args.employee_ids)
+                rows = conn.fetch(
+                    "SELECT employee_id, full_name FROM crm.crm_payroll_employees "
+                    f"WHERE status='ACTIVE' AND employee_id IN ({marks}) "
+                    "ORDER BY employee_id",
+                    *args.employee_ids,
                 )
             else:
-                rows = await conn.fetch(
-                    """SELECT employee_id, full_name FROM crm_payroll_employees
+                rows = conn.fetch(
+                    """SELECT employee_id, full_name FROM crm.crm_payroll_employees
                        WHERE status='ACTIVE' ORDER BY employee_id"""
                 )
 
@@ -362,7 +369,7 @@ async def _run(args: argparse.Namespace) -> dict:
                     item["files"].pop("pdf", None)
     finally:
         close_word_pdf_application()
-        await pool.close()
+        sql_conn.close()
 
     summary = {
         "period_label": args.period,

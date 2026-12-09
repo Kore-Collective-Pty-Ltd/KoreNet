@@ -244,6 +244,16 @@ spec:
                 secretKeyRef:
                   name: runbook-executor-sql
                   key: EXECUTOR_SQL_CONNECTION_STRING
+            # Ported Python runbook handlers resolve SQL via Scripts/_sql_env.py
+            # (_CONN_VARS, first entry KORENET_SQL_CONNECTION_STRING) and inherit
+            # this env through dispatchSimplePythonRunbook*({...process.env}).
+            # Same CSI-synced secret as EXECUTOR_SQL_CONNECTION_STRING (Key Vault
+            # koreconfigsa/korenet-sql-connection-string via runbook-executor-sql SPC).
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
             - name: EXECUTOR_SQL_DATABASE
               value: KoreNetProd
             # Required non-secret, versioned Key Vault key URI. Populate the

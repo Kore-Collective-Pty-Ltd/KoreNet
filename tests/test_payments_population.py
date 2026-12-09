@@ -2,7 +2,7 @@
 
 Exercises build_population_plan (READ-ONLY plan) and PopulationExecutor
 (dry-run by default; actual inserts guarded and idempotent) with an in-memory
-fake reader and a fake asyncpg connection.
+fake reader and a fake async SQL connection (``_AsyncSqlConn`` surface).
 """
 
 import asyncio
@@ -48,7 +48,7 @@ def _rec(uetr, store, amount=None, currency="USD", status="PENDING"):
 
 
 class FakeConnection:
-    """Fake asyncpg-shaped connection recording calls; simulates the NOT EXISTS claim."""
+    """Fake async SQL connection recording calls; simulates the NOT EXISTS claim."""
 
     def __init__(self, existing_uetrs: set[str] | None = None):
         self._existing = set(existing_uetrs or set())
