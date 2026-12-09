@@ -5,7 +5,7 @@ on:
     paths:
       - 'Tools/mcp-sovereign-gateway-server/**'
       - 'services/mcp-entra-edge/**'
-      - 'scripts/identity/**'
+      - 'Scripts/identity/**'
       - 'tests/test_mcp_entra_edge_chatgpt_policy.py'
       - 'integrations/chatgpt/korenet-sovereign-intelligence/**'
       - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
@@ -38,7 +38,7 @@ jobs:
         working-directory: Tools/mcp-sovereign-gateway-server
         run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
       - name: Validate identity diagnostic script
-        run: bash -n scripts/identity/diagnose-entra-azure-devbox.sh
+        run: bash -n Scripts/identity/diagnose-entra-azure-devbox.sh
       - name: Test Entra policy and delegated proof
         run: |
           python -m pip install -r services/mcp-entra-edge/requirements.txt pytest
