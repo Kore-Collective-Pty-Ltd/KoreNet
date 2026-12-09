@@ -456,6 +456,7 @@ def test_unverified_external_benjii_query_is_blocked_before_internal_dispatch():
 
 # --- Sovereign Identity Fabric delegated proof ----------------------------
 
+
 def test_workiq_proof_rejects_unauthenticated(edge):
     _, upstream, client = edge
     assert client.get("/identity/workiq/me").status_code == 401
@@ -471,17 +472,22 @@ def test_workiq_proof_is_opt_in(edge, monkeypatch):
     assert upstream.calls == []
 
 
-@pytest.mark.parametrize("graph_id,expected,state", [
-    ("user", 200, "DELEGATED_IDENTITY_VERIFIED"),
-    ("different-user", 403, "DELEGATED_IDENTITY_MISMATCH"),
-])
+@pytest.mark.parametrize(
+    "graph_id,expected,state",
+    [
+        ("user", 200, "DELEGATED_IDENTITY_VERIFIED"),
+        ("different-user", 403, "DELEGATED_IDENTITY_MISMATCH"),
+    ],
+)
 def test_workiq_proof_matches_caller(edge, monkeypatch, graph_id, expected, state):
     module, upstream, client = edge
     monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "test-secret")
+
     async def graph_me(http_client, assertion, secret):
         assert assertion == "x.y.z"
         assert secret == "test-secret"
         return {"id": graph_id, "userPrincipalName": "test@example.invalid"}
+
     monkeypatch.setattr(module, "delegated_graph_me", graph_me)
     resp = client.get("/identity/workiq/me", headers=AUTH)
     assert resp.status_code == expected
@@ -494,8 +500,10 @@ def test_workiq_proof_matches_caller(edge, monkeypatch, graph_id, expected, stat
 def test_workiq_proof_never_falls_back(edge, monkeypatch):
     module, upstream, client = edge
     monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "test-secret")
+
     async def denied(*args):
         raise httpx.ConnectError("downstream unavailable")
+
     monkeypatch.setattr(module, "delegated_graph_me", denied)
     resp = client.get("/identity/workiq/me", headers=AUTH)
     assert resp.status_code == 502
@@ -512,7 +520,14 @@ def test_workiq_proof_requires_object_id(edge, monkeypatch):
 
 def test_unified_operational_tools_remain_read_only():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    for name in ("executor.requirements", "executor.readiness", "finality.requirements",
-                 "finality.overview", "ledger.truth", "ledger.finality", "sentinel.overview"):
+    for name in (
+        "executor.requirements",
+        "executor.readiness",
+        "finality.requirements",
+        "finality.overview",
+        "ledger.truth",
+        "ledger.finality",
+        "sentinel.overview",
+    ):
         assert policy.tier_of(name) == "READ"
         assert policy.is_exposed(name)
