@@ -525,3 +525,61 @@ def test_crm_korenet_jwt_does_not_escalate_bryan_by_email(monkeypatch):
     assert response.status_code == 200
     roles = client.get("/auth/me").get_json()["roles"]
     assert not {"admin", "superadmin", "crm_admin"}.intersection(roles)
+
+
+@pytest.mark.parametrize(
+    "portal", ["shared", "admin-portal", "superadmin-dashboard", "treasury-dashboard"]
+)
+def test_cross_portal_sso_reuses_browser_session(monkeypatch, portal):
+    _clear_auth_env(monkeypatch)
+    monkeypatch.setenv("AZURE_TENANT_ID", "test-tenant")
+    monkeypatch.setenv("AZURE_CLIENT_ID", "test-client")
+    monkeypatch.setenv("AZURE_CLIENT_SECRET", "test-secret")
+    monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
+    module = _load_auth_module(
+        "cross_portal_sso_" + portal.replace("-", "_"),
+        REPO_ROOT / "services" / portal / "korenet_auth.py",
+    )
+    app = Flask(portal)
+    module.register_auth(app)
+    app.add_url_rule("/sso-probe", "sso_probe", lambda: "protected")
+    calls = []
+
+    class FakeMsal:
+        def initiate_auth_code_flow(self, **kwargs):
+            calls.append(kwargs)
+            return {
+                "state": "test-state",
+                "auth_uri": "https://login.microsoftonline.com/test/authorize",
+            }
+
+    monkeypatch.setattr(module, "_build_msal_app", lambda *args: FakeMsal())
+    if hasattr(module, "_store_oauth_flow"):
+        monkeypatch.setattr(module, "_store_oauth_flow", lambda *args: None)
+    with app.test_client() as client:
+        response = client.get(
+            "/sso-probe?view=ledger",
+            headers={"Accept": "text/html", "Sec-Fetch-Dest": "document"},
+            base_url="https://portal.korenet.cloud",
+        )
+        assert response.status_code == 302
+        assert "/auth/login/m365?" in response.location
+        assert "view%3Dledger" in response.location
+        response = client.get(
+            "/auth/login/m365?next=/sso-probe",
+            base_url="https://portal.korenet.cloud",
+        )
+        assert response.status_code == 302
+        assert calls[-1]["prompt"] is None
+        response = client.get(
+            "/auth/login/m365?switch=1",
+            base_url="https://portal.korenet.cloud",
+        )
+        assert response.status_code == 302
+        assert calls[-1]["prompt"] == "select_account"
+        response = client.get(
+            "/sso-probe",
+            headers={"Accept": "application/json"},
+            base_url="https://portal.korenet.cloud",
+        )
+        assert response.status_code == 401
