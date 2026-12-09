@@ -48,7 +48,6 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          import zipfile
           root = Path('integrations/chatgpt/korenet-sovereign-intelligence')
           manifest = json.loads((root / 'plugin.json').read_text())
           mcp = json.loads((root / 'mcp.json').read_text())
@@ -74,19 +73,13 @@ jobs:
           for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements', 'finality.overview', 'finality.requirements', 'ledger.truth', 'ledger.finality'):
               assert f"case '{name}':" in gateway
               assert f"  {name}: READ" in policy
-          out = Path('artifacts')
-          out.mkdir(exist_ok=True)
-          with zipfile.ZipFile(out / 'korenet-sovereign-intelligence-v2.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-              for f in sorted(root.rglob('*')):
-                  if f.is_file():
-                      assert not f.is_symlink()
-                      assert f.name not in {'.env', 'credentials.json'}
-                      z.write(f, f.relative_to(root))
           PY
-          sha256sum artifacts/korenet-sovereign-intelligence-v2.zip > artifacts/SHA256SUMS
+          python services/mcp-entra-edge/stage_plugin.py --artifact-dir artifacts/sovereign-intelligence
       - uses: actions/upload-artifact@v4
         with:
           name: sovereign-intelligence-v2-package
-          path: artifacts/
+          path: |
+            artifacts/sovereign-intelligence/korenet-sovereign-intelligence-v2.zip
+            artifacts/sovereign-intelligence/SHA256SUMS
           if-no-files-found: error
 # Package creation only; no environment mutation, plugin publication, or deploy.
