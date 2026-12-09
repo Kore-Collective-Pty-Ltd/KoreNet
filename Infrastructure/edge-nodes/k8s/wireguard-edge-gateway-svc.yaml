@@ -1,0 +1,19 @@
+# Declarative source for the WireGuard UDP edge gateway Service. Mirrors the
+# applied spec (kubectl.kubernetes.io/last-applied-configuration); cluster-
+# assigned fields (clusterIP, nodePort, status, finalizers) are omitted.
+apiVersion: v1
+kind: Service
+metadata:
+  name: wireguard-edge-gateway-udp
+  namespace: bank-sbzazajj
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "false"
+spec:
+  type: LoadBalancer
+  selector:
+    app: wireguard-edge-gateway
+  ports:
+    - name: wireguard
+      port: 51820
+      protocol: UDP
+      targetPort: 51820
