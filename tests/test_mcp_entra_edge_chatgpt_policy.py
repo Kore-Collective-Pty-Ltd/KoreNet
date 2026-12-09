@@ -531,3 +531,93 @@ def test_unified_operational_tools_remain_read_only():
     ):
         assert policy.tier_of(name) == "READ"
         assert policy.is_exposed(name)
+
+
+def test_workiq_tools_never_reach_app_only_upstream(edge, monkeypatch):
+    module, upstream, client = edge
+    monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET", raising=False)
+    monkeypatch.delenv("ENTRA_OBO_CLIENT_SECRET_FILE", raising=False)
+    response = client.post(
+        "/mcp", headers=AUTH, json=_call("m365.onedrive_drive")
+    )
+    assert response.status_code == 200
+    result = response.json()["result"]
+    assert result["isError"]
+    assert json.loads(result["content"][0]["text"])["status"] == "OBO_NOT_CONFIGURED"
+    assert not upstream.calls
+
+
+def test_workiq_mixed_batch_denied_before_dispatch(edge):
+    _, upstream, client = edge
+    response = client.post(
+        "/mcp",
+        headers=AUTH,
+        json=[_call("m365.onedrive_drive"), _call("executor.readiness")],
+    )
+    assert response.status_code == 400
+    assert not upstream.calls
+
+
+def test_workiq_dispatch_binds_verified_caller(edge, monkeypatch):
+    module, upstream, client = edge
+    calls = []
+
+    async def delegated(message, assertion, oid, corr_id):
+        calls.append((message["params"]["name"], assertion, oid))
+        return {"jsonrpc": "2.0", "id": message["id"], "result": {"content": []}}
+
+    monkeypatch.setattr(module, "delegated_workiq_call", delegated)
+    response = client.post(
+        "/mcp", headers=AUTH, json=_call("m365.onedrive_drive")
+    )
+    assert response.status_code == 200
+    assert calls == [("m365.onedrive_drive", "x.y.z", "user")]
+    assert not upstream.calls
+
+
+def test_workiq_delegated_route_inventory_covers_policy(edge):
+    module, _, _ = edge
+    args = {
+        "teamId": "team",
+        "channelId": "channel",
+        "siteId": "site",
+        "driveId": "drive",
+        "itemId": "item",
+        "query": "test",
+    }
+    names = [n for n in module.POLICY.tools if n.startswith("m365.")]
+    assert len(names) == 20
+    for name in names:
+        method, path, _, _ = module.delegated_workiq.graph_request(
+            name, args, "user"
+        )
+        assert path.startswith("/")
+        assert method == "GET" or (method == "POST" and path == "/search/query")
+
+
+def test_workiq_no_cross_user_or_path_injection(edge):
+    module, _, _ = edge
+    with pytest.raises(ValueError):
+        module.delegated_workiq.graph_request(
+            "m365.onedrive_drive", {"userId": "other"}, "user"
+        )
+    with pytest.raises(ValueError):
+        module.delegated_workiq.graph_request(
+            "m365.teams_get", {"teamId": "../me"}, "user"
+        )
+
+
+def test_workiq_mount_is_preferred_and_fails_closed(edge, monkeypatch, tmp_path):
+    module, _, _ = edge
+    path = tmp_path / "obo"
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET_FILE", str(path))
+    monkeypatch.setenv("ENTRA_OBO_CLIENT_SECRET", "fallback")
+    assert module.obo_secret() is None
+    path.write_text("test-mounted")
+    assert module.obo_secret() == "test-mounted"
+
+
+def test_workiq_redacts_download_links(edge):
+    module, _, _ = edge
+    value = {"value": [{"@microsoft.graph.downloadUrl": "private", "name": "x"}]}
+    assert module.delegated_workiq.redact_links(value) == {"value": [{"name": "x"}]}
