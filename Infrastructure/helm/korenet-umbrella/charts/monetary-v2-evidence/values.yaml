@@ -50,7 +50,7 @@ resources:
     memory: 128Mi
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 80
 # AZURE_CLIENT_SECRET is bound only while workload identity is off; keep
