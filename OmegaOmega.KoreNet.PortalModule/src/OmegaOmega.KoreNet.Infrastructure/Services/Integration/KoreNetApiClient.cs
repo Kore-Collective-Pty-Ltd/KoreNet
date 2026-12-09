@@ -365,7 +365,12 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
 
         private HttpRequestMessage CreateAuthenticatedRequest(HttpMethod method, string path, object? body = null)
         {
-            var request = new HttpRequestMessage(method, path);
+            // Leading-slash paths are absolute and drop the BaseAddress /api/v1 segment;
+            // normalize so every request lands under /api/v1 on the API host.
+            var normalizedPath = path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase)
+                ? path
+                : "/api/v1" + (path.StartsWith("/") ? path : "/" + path);
+            var request = new HttpRequestMessage(method, normalizedPath);
             
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var bodyJson = body != null ? JsonSerializer.Serialize(body) : "";
@@ -390,7 +395,9 @@ namespace OmegaOmega.KoreNet.Infrastructure.Services.Integration
 
         private string GenerateLickSignature(string body, string timestamp)
         {
-            var dataToSign = body + timestamp;
+            // Must match Common.Fabric.Security.LickHmac.ComputeHexHmac:
+            // HMAC-SHA256 hex over (canonicalJson + "\n" + timestamp); empty body canonicalizes to empty.
+            var dataToSign = (string.IsNullOrWhiteSpace(body) ? string.Empty : body.Trim()) + "\n" + timestamp;
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(_lickHmacKey));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(dataToSign));
             return Convert.ToHexString(hash).ToLower();
