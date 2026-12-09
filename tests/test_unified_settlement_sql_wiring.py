@@ -49,6 +49,8 @@ class FakeCursor:
         self._rows: list[tuple] = []
 
     def execute(self, sql: str, *params):
+        if len(params) == 1 and isinstance(params[0], (tuple, list)):
+            params = tuple(params[0])
         self.conn.calls.append((" ".join(sql.split()), params))
         rows = self.conn.responder(sql, params)
         if rows is None:
@@ -62,8 +64,17 @@ class FakeCursor:
     def fetchall(self):
         return list(self._rows)
 
+    def fetchone(self):
+        return self._rows[0] if self._rows else None
+
     def close(self) -> None:
         pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        self.close()
 
 
 class FakeConn:
@@ -74,6 +85,15 @@ class FakeConn:
 
     def cursor(self) -> FakeCursor:
         return FakeCursor(self)
+
+    def commit(self) -> None:
+        pass
+
+    def rollback(self) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
 
 
 @pytest.fixture
@@ -159,10 +179,10 @@ def test_legacy_pg_only_config_fails_closed(monkeypatch: pytest.MonkeyPatch, fak
     monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", LEGACY_PG_CS)
     dsn = kw.SqlKoreLedger._resolve_dsn()
     assert dsn == LEGACY_PG_CS  # configured -> must not degrade to in-memory
-    ledger = kw.SqlKoreLedger(dsn)
-    assert ledger._durable is False
+    with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
+        kw.SqlKoreLedger(dsn)
     assert fake_sql["dsns"] == []  # never handed to the driver
-    with pytest.raises(RuntimeError, match="Azure SQL backend is unavailable"):
+    with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
         kw.build_engine()
 
 
@@ -175,40 +195,36 @@ def test_ledger_record_and_find_use_tsql(fake_sql):
     stored: list[str] = []
 
     def responder(sql, params):
-        if sql.startswith("SELECT TOP (1) payload"):
+        if "SELECT TOP (1) payload" in sql:
             return [{"payload": stored[-1]}] if stored else []
-        if sql.startswith("INSERT INTO dbo.unified_settlement_ledger"):
-            stored.append(params[2])
+        if "INSERT INTO settlement.unified_settlement_ledger" in sql:
+            stored.append(params[3])
         return None
 
     fake_sql["responder"] = responder
     ledger = kw.SqlKoreLedger(SQL_CS)
-    assert ledger._durable is True
-    assert fake_sql["conn"].autocommit is True
+    assert ledger._dsn == SQL_CS
     ddl = [c[0] for c in fake_sql["conn"].calls]
-    assert any("IF OBJECT_ID(N'dbo.unified_settlement_ledger'" in s for s in ddl)
+    assert any("IF OBJECT_ID(N'settlement.unified_settlement_ledger'" in s for s in ddl)
 
     eid = ledger.record_entry({"PAYMENT_ID": "P-1", "AMOUNT": "1000000.01"})
     insert_sql, insert_params = fake_sql["conn"].calls[-1]
-    assert insert_sql == (
-        "INSERT INTO dbo.unified_settlement_ledger "
-        "(entry_id, payment_id, payload) VALUES (?, ?, ?)"
-    )
-    assert insert_params[0] == eid and insert_params[1] == "P-1"
-    assert json.loads(insert_params[2])["AMOUNT"] == "1000000.01"  # exact, as given
+    assert "INSERT INTO settlement.unified_settlement_ledger" in insert_sql
+    assert insert_params[0] == eid and insert_params[1] == eid and insert_params[2] == "P-1"
+    assert json.loads(insert_params[3])["AMOUNT"] == "1000000.01"  # exact, as given
 
     found = ledger.find_entry({"PAYMENT_ID": "P-1"})
     assert found == {"PAYMENT_ID": "P-1", "AMOUNT": "1000000.01", "entry_id": eid}
     select_sql, select_params = fake_sql["conn"].calls[-1]
     assert select_sql.startswith(
-        "SELECT TOP (1) payload FROM dbo.unified_settlement_ledger"
+        "SELECT TOP (1) payload FROM settlement.unified_settlement_ledger"
     )
     assert select_params == ("P-1",)
 
 
 def test_ledger_write_failure_raises(fake_sql):
     def responder(sql, params):
-        if sql.startswith("INSERT"):
+        if "INSERT INTO settlement.unified_settlement_ledger" in sql:
             raise RuntimeError("boom")
         return None
 
@@ -216,14 +232,11 @@ def test_ledger_write_failure_raises(fake_sql):
     ledger = kw.SqlKoreLedger(SQL_CS)
     with pytest.raises(RuntimeError, match="KoreLedger write failed"):
         ledger.record_entry({"PAYMENT_ID": "P-2"})
-    assert ledger._memory == []  # never silently degrades to memory
 
 
-def test_ledger_unconfigured_uses_memory():
-    ledger = kw.SqlKoreLedger("")
-    assert ledger._durable is False
-    eid = ledger.record_entry({"PAYMENT_ID": "P-3"})
-    assert ledger.find_entry({"PAYMENT_ID": "P-3"})["entry_id"] == eid
+def test_ledger_unconfigured_fails_closed():
+    with pytest.raises(kw.UnifiedSettlementPersistenceUnavailable):
+        kw.SqlKoreLedger("")
 
 
 # --------------------------------------------------------------------------- #
@@ -241,8 +254,8 @@ def test_settlement_store_save_uses_merge(fake_sql, monkeypatch):
     )
     store.save(object())
     sql, params = fake_sql["conn"].calls[-1]
-    assert sql.startswith("MERGE dbo.unified_settlement_state WITH (HOLDLOCK)")
-    assert params == ("P-9", json.dumps({"state": "SETTLED"}))
+    assert sql.startswith("MERGE settlement.unified_settlement_state WITH (HOLDLOCK)")
+    assert params == ("P-9", json.dumps({"state": "SETTLED"}), "P-9", json.dumps({"state": "SETTLED"}))
 
 
 def test_back_compat_aliases():
@@ -277,17 +290,23 @@ def test_connector_dispatches_and_idempotency_lookup(fake_sql):
     out = conn.dispatches(limit=5)
     sql, params = fake_sql["conn"].calls[-1]
     assert sql.startswith("SELECT TOP (?) dispatch_id")
-    assert "CONVERT(NVARCHAR(40), created_at, 127)" in sql
-    assert sql.endswith("ORDER BY d.created_at DESC")
+    assert "created_at" in sql
+    assert sql.endswith("ORDER BY created_at DESC")
     assert params == (5,)
     assert out["durable"] is True
     assert out["dispatches"][0]["created_at"] == row["created_at"]
 
-    conn._record("P-6", "u6", "gw", "DISPATCHED", {"accepted": True})
+    assert conn._insert_intent("P-6", "u6", {"accepted": True}) is True
     sql, params = fake_sql["conn"].calls[-1]
-    assert sql.startswith("INSERT INTO dbo.coreledger_bank_dispatches")
-    assert "SYSDATETIMEOFFSET()" in sql
-    assert params[1:5] == ("P-6", "u6", "gw", "DISPATCHED")
+    assert sql.startswith("INSERT INTO settlement.coreledger_bank_dispatches")
+    assert "DISPATCH_INTENT" in sql
+    assert params[1:3] == ("P-6", "u6")
+
+    conn._complete_dispatch("P-6", "u6", "gw", "DISPATCHED", {"accepted": True})
+    sql, params = fake_sql["conn"].calls[-1]
+    assert sql.startswith("UPDATE settlement.coreledger_bank_dispatches")
+    assert params[:4] == ("u6", "gw", "DISPATCHED", json.dumps({"accepted": True}, default=str))
+    assert params[4] == "P-6"
 
 
 def test_connector_without_external_rail_stays_blocked(fake_sql, monkeypatch):
