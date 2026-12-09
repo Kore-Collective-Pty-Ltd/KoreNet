@@ -126,6 +126,8 @@ def health():
 def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
+    if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
+        return _json(503, {"status": "not ready", "reason": "OBO credential unavailable"})
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
@@ -565,7 +567,11 @@ async def mcp_proxy(request: Request):
         if delegated:
             # Do not send any M365 request to the privileged app-only upstream.
             # Mixed batches are rejected before any tool executes.
-            if len(forwarded) != 1 or not subject["oid"]:
+            if (
+                len(forwarded) != 1
+                or not isinstance(subject["oid"], str)
+                or not subject["oid"]
+            ):
                 return _json(
                     400,
                     {
