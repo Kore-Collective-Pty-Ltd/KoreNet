@@ -13,7 +13,7 @@ Use the single `korenet-sovereign` MCP connection. Do not create aliases or requ
 - Record correlation ID, status and failing resource; do not log tokens or claims challenges containing sensitive information.
 
 ## Azure / AKS / Dev Box
-With an authorized Azure CLI session, run `scripts/identity/diagnose-entra-azure-devbox.sh` from the repo. Scope the subscription, tenant, optional Dev Center endpoint and project. No role assignment, session reset, restart, deletion, or deployment. A successful Azure inventory read does not prove Dev Box RDP or Kubernetes access. Inspect Entra sign-in logs, device compliance, Dev Box project/user assignment, provisioning and network health separately. If the Dev Center CLI extension is not installed, stop and use the approved workstation tooling.
+With an authorized Azure CLI session, run `Scripts/identity/diagnose-entra-azure-devbox.sh` from the repo. Scope the subscription, tenant, optional Dev Center endpoint and project. No role assignment, session reset, restart, deletion, or deployment. A successful Azure inventory read does not prove Dev Box RDP or Kubernetes access. Inspect Entra sign-in logs, device compliance, Dev Box project/user assignment, provisioning and network health separately. If the Dev Center CLI extension is not installed, stop and use the approved workstation tooling.
 Use kubernetes-azure-engineering for scoped cluster reads and governed remediation.
 
 ## Operational capability
