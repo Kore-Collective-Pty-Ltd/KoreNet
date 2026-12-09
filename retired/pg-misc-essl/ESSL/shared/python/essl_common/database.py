@@ -1,4 +1,4 @@
-"""Database session management for PostgreSQL."""
+"""Database session management for Azure SQL (mssql+aioodbc; PostgreSQL is retired)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def get_engine():  # type: ignore[no-untyped-def]
     if _engine is None:
         settings = get_settings()
         _engine = create_async_engine(
-            settings.postgres_dsn,
+            settings.sql_dsn,
             echo=False,
             pool_size=10,
             max_overflow=20,

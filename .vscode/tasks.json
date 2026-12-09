@@ -3374,7 +3374,7 @@
 		{
 			"label": "query-db-stuck",
 			"type": "shell",
-			"command": "C:\\Users\\BryanMaiden\\.kube\\kubectl.exe exec -n korenet korenet-akskoreneet-korenet-api-5db8c5c4-8nrz9 -- psql 'Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Port=5432;Username=bryanadmin;Password=${env:KORENET_PG_PASSWORD};SSL Mode=Require;' -c \"SELECT payment_id, uetr, status, amount, currency, bank_swift FROM settlement_transactions WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED','Failed','Reversed','Cancelled','Rejected','Returned','Refunded','Completed') ORDER BY amount DESC LIMIT 20;\" 2>&1",
+			"command": "sqlcmd -S \"$env:KORENET_SQL_SERVER\" -d \"$env:KORENET_SQL_DATABASE\" --authentication-method ActiveDirectoryDefault -Q \"SELECT TOP (20) st.payment_id, st.uetr, st.status, CAST(st.amount AS NVARCHAR(64)) AS amount, st.currency, st.bank_swift FROM fabric.settlement_transactions AS st WHERE st.status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED','Failed','Reversed','Cancelled','Rejected','Returned','Refunded','Completed') ORDER BY st.amount DESC;\" 2>&1",
 			"isBackground": false
 		},
 		{
