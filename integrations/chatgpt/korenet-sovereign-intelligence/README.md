@@ -229,3 +229,7 @@ The client secret is entered once in the workspace connector form — never in t
 
 Merged from KoreNet plugin v2: `korenet-sovereign`, `node-desk-usettle`,
 `iron-sheikh` and `nodedesk-swarm` skills.
+
+
+## v0.16.0 — unified Sovereign Identity Fabric
+The earlier five-server v0.15 layout above is historical. The current package declares only `korenet-sovereign`; Node Desk, payroll, bridge, MCP Hub, Work IQ, Executor, Finality and Ledger Truth remain named tools on the same gateway, not separate OAuth connectors. Reconnect the upgraded package if the host requires consent. Existing browser SSO may reduce prompts; connector tokens cannot be copied from another app. See `skills/sovereign-identity-fabric/SKILL.md` for delegated Graph identity proof and Azure/Dev Box diagnostics. Existing Work IQ content tools remain application-identity based until a separately tested delegated rollout. No production entitlement is granted by this package.
