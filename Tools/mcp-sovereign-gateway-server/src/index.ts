@@ -3283,7 +3283,7 @@ app.post('/oauth/token', express.urlencoded({ extended: true }), express.json(),
 
 // ---------------------------------------------------------------------------
 // Interactive Entra login surface — real M365 sign-in served by the gateway.
-// /auth/login always passes prompt=select_account, so the Microsoft account
+// /auth/login passes prompt=select_account only for an explicit account switch, so the Microsoft account
 // picker appears every time and the signed-in identity can be CHANGED at
 // will. /auth/callback exchanges the code server-side and renders the
 // verified identity + connector-usable access token. /auth/logout hits the
@@ -3330,7 +3330,7 @@ app.get('/auth', (_req, res) => {
     return res.status(503).send(authPage('Sign in', `<h1>Entra sign-in not configured</h1><p>ENTRA_TENANT_ID / ENTRA_CLIENT_ID are unset on this gateway.</p>`));
   }
   res.send(authPage('Sign in', `<h1>KoreNet Sovereign Intelligence</h1>
-    <p>Sign in with your Microsoft 365 / Entra account. The account picker is shown on every sign-in, so you can always switch to a different login.</p>
+    <p>Sign in with your Microsoft 365 / Entra account. Your existing Microsoft browser session is reused when permitted. Use a different account to show the account picker.</p>
     <a class="btn" href="/auth/login">Sign in with Microsoft</a>
     <a class="btn ghost" href="/auth/login?switch=1">Use a different account</a>
     <p style="margin-top:24px">After sign-in the identity is verified server-side against Entra — nothing is stored.</p>`));
@@ -3352,7 +3352,7 @@ app.get('/auth/login', async (req, res) => {
     redirect_uri: AUTH_CALLBACK_URI,
     response_mode: 'query',
     scope: `openid profile email offline_access ${PUBLIC_BASE_URL}/KoreNet.Read ${PUBLIC_BASE_URL}/KoreNet.Write`,
-    prompt: 'select_account',
+    ...(req.query['switch'] === '1' ? { prompt: 'select_account' } : {}),
     state,
     ...(loginHint ? { login_hint: loginHint } : {}),
   });
