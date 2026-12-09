@@ -1,10 +1,7 @@
-"""Stage the ChatGPT plugin package into ./plugin for the edge image.
+"""Build a bounded, allowlisted plugin package for the edge and CI."""
 
-Run from the repo root before `docker build services/mcp-entra-edge`:
-    python services/mcp-entra-edge/stage_plugin.py
-The /plugin/ route serves this staged copy plus a flat zip of it.
-"""
-
+import argparse
+import hashlib
 import shutil
 import zipfile
 from pathlib import Path
@@ -12,13 +9,54 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "integrations" / "chatgpt" / "korenet-sovereign-intelligence"
 DEST = Path(__file__).resolve().parent / "plugin"
+MAX_BYTES = 10 * 1024 * 1024
 
-shutil.rmtree(DEST, ignore_errors=True)
-shutil.copytree(SRC, DEST)
-with zipfile.ZipFile(
-    DEST / "korenet-sovereign-intelligence.zip", "w", zipfile.ZIP_DEFLATED
-) as z:
-    for f in sorted(SRC.rglob("*")):
-        if f.is_file():
-            z.write(f, f.relative_to(SRC).as_posix())
-print(f"staged {SRC.relative_to(ROOT)} -> {DEST.relative_to(ROOT)}")
+
+def package_files():
+    paths = [SRC / name for name in ("plugin.json", "mcp.json", "README.md")]
+    paths += [SRC / "assets" / name for name in ("icon.png", "logo.png")]
+    paths += sorted((SRC / "skills").glob("*/SKILL.md"))
+    if not any(p.parent.parent.name == "skills" for p in paths):
+        raise ValueError("Missing skills")
+    for path in paths:
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"Invalid package input: {path.name}")
+        if any(parent.is_symlink() for parent in path.parents if parent != ROOT):
+            raise ValueError("Symlinked package input")
+    if sum(p.stat().st_size for p in paths) > MAX_BYTES:
+        raise ValueError("Plugin exceeds 10 MiB uncompressed budget")
+    return paths
+
+
+def build_zip(target, paths):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in paths:
+            archive.write(path, path.relative_to(SRC).as_posix())
+    if target.stat().st_size > MAX_BYTES:
+        raise ValueError("Plugin exceeds 10 MiB archive budget")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--artifact-dir", type=Path)
+    args = parser.parse_args()
+    paths = package_files()
+    if args.artifact_dir:
+        target = args.artifact_dir / "korenet-sovereign-intelligence-v2.zip"
+        build_zip(target, paths)
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        (target.parent / "SHA256SUMS").write_text(
+            f"{digest}  {target.name}\n", encoding="utf-8"
+        )
+    else:
+        shutil.rmtree(DEST, ignore_errors=True)
+        for path in paths:
+            target = DEST / path.relative_to(SRC)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+        build_zip(DEST / "korenet-sovereign-intelligence.zip", paths)
+
+
+if __name__ == "__main__":
+    main()

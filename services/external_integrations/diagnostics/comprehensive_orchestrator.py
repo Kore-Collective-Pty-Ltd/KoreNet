@@ -611,7 +611,7 @@ async def main():
         enable_all_enhancements=args.all_levels,
     )
 
-    credentials = {"username": args.username, "password": "secure"}
+    credentials = {"username": args.username, "password": os.environ["KORENET_DIAGNOSTICS_PASSWORD"]}
     context = {
         "ip_address": "127.0.0.1",
         "user_agent": "Comprehensive-CLI/1.0",
