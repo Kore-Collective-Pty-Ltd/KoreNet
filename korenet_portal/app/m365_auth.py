@@ -358,7 +358,9 @@ def init(app: FastAPI, *, tenants: dict, resolve_tenant=None) -> None:
                     scopes=_m365_scopes(),
                     redirect_uri=_callback_url(request),
                     prompt=(
-                        "select_account" if request.query_params.get("switch") == "1" else None
+                        "select_account"
+                        if request.query_params.get("switch") == "1"
+                        else None
                     ),
                 ),
                 "audience": audience,
