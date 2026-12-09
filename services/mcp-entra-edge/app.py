@@ -294,7 +294,9 @@ def verify_token(token: str) -> dict:
     return claims
 
 
-async def delegated_graph_me(client: httpx.AsyncClient, assertion: str, secret: str) -> dict:
+async def delegated_graph_me(
+    client: httpx.AsyncClient, assertion: str, secret: str
+) -> dict:
     """Exchange a verified resource token for Graph; never return either token."""
     response = await client.post(
         f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
@@ -323,7 +325,9 @@ async def delegated_graph_me(client: httpx.AsyncClient, assertion: str, secret: 
 @app.get("/identity/workiq/me")
 async def workiq_identity_proof(request: Request):
     """Opt-in operator diagnostic; no app-only fallback and no arbitrary Graph URL."""
-    corr_id = chatgpt_policy.correlation_id(None, request.headers.get("x-correlation-id"))
+    corr_id = chatgpt_policy.correlation_id(
+        None, request.headers.get("x-correlation-id")
+    )
     auth = request.headers.get("authorization", "")
     if not auth.lower().startswith("bearer ") or not auth[7:].strip():
         return oauth_challenge(corr_id)
@@ -335,13 +339,21 @@ async def workiq_identity_proof(request: Request):
             raise ValueError("Missing user object ID")
     except Exception:
         return oauth_challenge(corr_id, invalid=True)
+
     def outcome(status: int, state: str):
-        audit("identity.workiq.proof", corr_id, status=state, subject={"oid": oid, "tid": TENANT_ID})
+        audit(
+            "identity.workiq.proof",
+            corr_id,
+            status=state,
+            subject={"oid": oid, "tid": TENANT_ID},
+        )
         return Response(
             json.dumps({"status": state, "correlationId": corr_id}),
-            status_code=status, media_type="application/json",
+            status_code=status,
+            media_type="application/json",
             headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
         )
+
     if POLICY is None:
         return outcome(503, "POLICY_UNAVAILABLE")
     secret = os.environ.get("ENTRA_OBO_CLIENT_SECRET")
