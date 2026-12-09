@@ -1,12 +1,12 @@
 # korefees
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-05T15:23:25.234439+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-12-07T03:32:57.709691+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06740 |
+| Module ID | KORE-MOD-06738 |
 | Kind | service-app |
 | Category | platform |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `services/korefees`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06740` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06738` for the full
 evidence map backing every truth state above.
