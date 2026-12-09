@@ -179,6 +179,19 @@ def test_shipped_manifest_digest_and_artifacts_validate():
     assert validate_manifest(MANIFEST, RELEASE_DIR) == []
 
 
+@pytest.mark.parametrize("mode", ["enabled", "missing", "legacy_enabled"])
+def test_direct_database_mutation_contract_fails_closed(mode):
+    claim = copy.deepcopy(MANIFEST)
+    if mode == "enabled":
+        claim["architecture"]["directDatabaseMutation"] = True
+    elif mode == "missing":
+        del claim["architecture"]["directDatabaseMutation"]
+    else:
+        claim["architecture"]["direct" + "PostgresMutation"] = True
+    claim["manifestDigest"] = compute_manifest_digest(claim)
+    assert "DIRECT_DB_MUTATION" in {f.code for f in validate_manifest(claim, RELEASE_DIR)}
+
+
 def test_tampered_manifest_fails_digest():
     tampered = copy.deepcopy(MANIFEST)
     tampered["cards"]["cvvStorageAllowed"] = True
