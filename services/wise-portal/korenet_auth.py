@@ -591,7 +591,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         flow = msal_app.initiate_auth_code_flow(
             scopes=_get_m365_scopes(),
             redirect_uri=callback_url,
-            prompt="select_account",
+            prompt=(
+                "select_account" if request.args.get("switch") == "1" else None
+            ),
         )
         session["auth_code_flow"] = flow
         return redirect(flow["auth_uri"])
