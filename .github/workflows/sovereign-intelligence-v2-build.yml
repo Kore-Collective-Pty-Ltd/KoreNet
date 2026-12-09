@@ -5,6 +5,8 @@ on:
     paths:
       - 'Tools/mcp-sovereign-gateway-server/**'
       - 'services/mcp-entra-edge/**'
+      - 'scripts/identity/**'
+      - 'tests/test_mcp_entra_edge_chatgpt_policy.py'
       - 'integrations/chatgpt/korenet-sovereign-intelligence/**'
       - 'KoreNet.OmegaEngine/EndState/OmegaCapabilityCatalogue.cs'
       - 'config/certification/omega-certification-evidence.v1.json'
@@ -35,6 +37,12 @@ jobs:
       - name: Test durable Node Desk records
         working-directory: Tools/mcp-sovereign-gateway-server
         run: node --test -r ts-node/register tests/nodeDeskCrossingStore.test.cjs
+      - name: Validate identity diagnostic script
+        run: bash -n scripts/identity/diagnose-entra-azure-devbox.sh
+      - name: Test Entra policy and delegated proof
+        run: |
+          python -m pip install -r services/mcp-entra-edge/requirements.txt pytest
+          python -m pytest -q tests/test_mcp_entra_edge_chatgpt_policy.py
       - name: Validate plugin identity and package
         run: |
           python - <<'PY'
@@ -45,6 +53,8 @@ jobs:
           manifest = json.loads((root / 'plugin.json').read_text())
           mcp = json.loads((root / 'mcp.json').read_text())
           assert manifest['name'] == 'korenet-sovereign-intelligence'
+          assert set(mcp['mcpServers']) == {'korenet-sovereign'}
+          assert set(manifest['extensions']['com.openai']['mcpServers']) == {'korenet-sovereign'}
           assert mcp['mcpServers']['korenet-sovereign'] == {
               'type': 'streamable-http',
               'url': 'https://mcp-sovereign-entra.korenet.cloud/mcp',
@@ -56,12 +66,12 @@ jobs:
           assert 'https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation' in auth['baseScopes']
           for key in ('composerIcon', 'logo'):
               assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
-          for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor'):
+          for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor', 'sovereign-identity-fabric'):
               skill = root / 'skills' / name / 'SKILL.md'
               assert skill.is_file() and ('name: ' + name + '\n') in skill.read_text()
           gateway = Path('Tools/mcp-sovereign-gateway-server/src/index.ts').read_text()
           policy = Path('services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml').read_text()
-          for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements'):
+          for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements', 'finality.overview', 'finality.requirements', 'ledger.truth', 'ledger.finality'):
               assert f"case '{name}':" in gateway
               assert f"  {name}: READ" in policy
           out = Path('artifacts')
