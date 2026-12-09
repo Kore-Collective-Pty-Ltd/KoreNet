@@ -45,15 +45,39 @@ jobs:
           manifest = json.loads((root / 'plugin.json').read_text())
           mcp = json.loads((root / 'mcp.json').read_text())
           assert manifest['name'] == 'korenet-sovereign-intelligence'
-          assert mcp['mcpServers']['korenet-sovereign'] == {
-              'type': 'streamable-http',
-              'url': 'https://mcp-sovereign-entra.korenet.cloud/mcp',
+          servers = mcp['mcpServers']
+          aliases = ('korenet-sovereign', 'node-desk', 'payroll', 'sovereign-bridge', 'mcp-hub')
+          direct = {
+              'golive-mcp': 'mcp-golive',
+              'runbook-mcp': 'mcp-runbook-executor',
+              'sovereign-signing-mcp': 'mcp-sovereign-signing',
+              'memory-mcp': 'mcp-memory',
+              'presence-mcp': 'mcp-presence',
+              'knowledge-graph-mcp': 'mcp-knowledge-graph',
+              'gbcc-mcp': 'mcp-gbcc',
           }
-          auth = manifest['extensions']['com.openai']['mcpServers']['korenet-sovereign']['auth']
-          assert auth['type'] == 'oauth'
-          assert auth['client']['mode'] == 'provided'
-          assert 'clientSecret' not in auth['client']
-          assert 'https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation' in auth['baseScopes']
+          assert set(servers) == set(aliases) | set(direct) | {'microsoft-m365'}, 'Unexpected or missing MCP connection'
+          base = 'https://mcp-sovereign.korenet.cloud'
+          scopes = {'openid', 'profile', base + '/KoreNet.Read', base + '/KoreNet.Write'}
+          tenant = 'https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/'
+          for name in aliases:
+              server = servers[name]
+              assert server['type'] == 'streamable-http' and server['url'] == base + '/mcp', name
+              auth = server['extensions']['com.openai']['auth']
+              assert auth['type'] == 'oauth' and auth['client']['mode'] == 'provided', name
+              assert auth['client']['clientId'] == 'b145aae8-d696-45db-b2f3-edb06cf75c32', name
+              assert 'clientSecret' not in auth['client'], name
+              assert set(auth['baseScopes']) == scopes and set(auth['defaultScopes']) == scopes, name
+              assert auth['authorizationUrl'] == tenant + 'authorize' and auth['tokenUrl'] == tenant + 'token', name
+          for name, host in direct.items():
+              assert servers[name]['type'] == 'streamable-http', name
+              assert servers[name]['url'] == f'https://{host}.korenet.cloud/mcp', name
+          workiq = servers['microsoft-m365']
+          assert workiq['type'] == 'streamable-http' and workiq['url'] == 'https://workiq.svc.cloud.microsoft/mcp'
+          workiq_auth = workiq['extensions']['com.openai']['auth']
+          assert workiq_auth['type'] == 'oauth'
+          assert set(workiq_auth['baseScopes']) == {'fdcc1f02-fc51-4226-8753-f668596af7f7/WorkIQAgent.Ask'}
+          # Package validation proves declarations only, never live OAuth or tool entitlement.
           for key in ('composerIcon', 'logo'):
               assert (root / manifest['extensions']['com.openai']['interface'][key]).is_file()
           for name in ('sentinel-operations', 'kql-writing', 'logic-apps-engineering', 'azure-functions-engineering', 'kubernetes-azure-engineering', 'production-executor'):
