@@ -34,9 +34,11 @@ builder.Services.AddSwaggerGen(c =>
 // shared FabricDbContext (schema "korevault", see Fabric.Data/Data/Configuration/
 // CreditReconConfigurations.cs). AddFabricData resolves the SQL Server
 // connection string from KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb
-// and fails closed when none is configured - no PostgreSQL fallback exists any
-// longer (KoreDb.UseKoreDb throws on Npgsql-shaped strings), so the legacy
-// Host=postgres production guard is structural rather than a runtime check.
+// and fails closed when none is configured. Azure SQL is the only persistence
+// target; the production guard below rejects any legacy Host=-style (non-SQL
+// Server) connection string outright. ConnectionStrings__PostgresConnection is
+// read only as a legacy env-var NAME still injected by the helm charts - its
+// value must be an Azure SQL connection string.
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
@@ -51,9 +53,9 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 if (builder.Environment.IsProduction() &&
-    connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase))
+    connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase))
 {
-    throw new InvalidOperationException("Production credit reconciliation must not use the local postgres fallback connection string.");
+    throw new InvalidOperationException("Production credit reconciliation requires an Azure SQL connection string; legacy Host= connection strings are rejected.");
 }
 
 // Force the resolved runtime database target back into configuration so every
@@ -61,7 +63,6 @@ if (builder.Environment.IsProduction() &&
 // Bridge the resolved runtime target into the shared Fabric key so AddFabricData
 // (ConnectionStrings:FabricDb / KORENET_SQL_CONNECTION_STRING) sees the same value.
 builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 builder.Configuration["ConnectionStrings:FabricDb"] = connectionString;
 
 builder.Services.AddFabricData(builder.Configuration);

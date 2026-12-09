@@ -2846,8 +2846,8 @@ Containers:
       PORT:                                   3000
       ConnectionStrings__PostgresConnection:  <set to the key 'ConnectionStrings__PostgresConnection' in secret 'stripehook-db-connstrings'>  Optional: false
       POSTGRES_CONNECTION_STRING:             <set to the key 'POSTGRES_CONNECTION_STRING' in secret 'stripehook-db-connstrings'>             Optional: false
-      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
-      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
+      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ConnectionStrings__ReconcileDb:         <set to the key 'ConnectionStrings__ReconcileDb' in secret 'stripehook-db-connstrings'>        Optional: false
       ConnectionStrings__GenesisDb:           <set to the key 'ConnectionStrings__GenesisDb' in secret 'stripehook-db-connstrings'>          Optional: false
       ConnectionStrings__DefaultConnection:   <set to the key 'ConnectionStrings__DefaultConnection' in secret 'stripehook-db-connstrings'>  Optional: false
@@ -2867,7 +2867,7 @@ Containers:
       ConnectionStrings__LedgerFinalityDb:    <set to the key 'ConnectionStrings__LedgerFinalityDb' in secret 'stripehook-db-connstrings'>  Optional: false
       ConnectionStrings__LedgerDb:            <set to the key 'ConnectionStrings__LedgerDb' in secret 'stripehook-db-connstrings'>          Optional: false
       ConnectionStrings__SovereignDb:         <set to the key 'ConnectionStrings__SovereignDb' in secret 'stripehook-db-connstrings'>       Optional: false
-      AzureServiceBus__ConnectionString:      Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      AzureServiceBus__ConnectionString:      Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ASPNETCORE_HTTP_PORTS:                  3000
       KORE_DB_PROVIDER:                       sqlserver
       FABRIC_DB_PROVIDER:                     sqlserver
@@ -3274,8 +3274,8 @@ Containers:
       PORT:                                   3000
       ConnectionStrings__PostgresConnection:  <set to the key 'ConnectionStrings__PostgresConnection' in secret 'stripehook-db-connstrings'>  Optional: false
       POSTGRES_CONNECTION_STRING:             <set to the key 'POSTGRES_CONNECTION_STRING' in secret 'stripehook-db-connstrings'>             Optional: false
-      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
-      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
+      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ConnectionStrings__ReconcileDb:         <set to the key 'ConnectionStrings__ReconcileDb' in secret 'stripehook-db-connstrings'>        Optional: false
       ConnectionStrings__GenesisDb:           <set to the key 'ConnectionStrings__GenesisDb' in secret 'stripehook-db-connstrings'>          Optional: false
       ConnectionStrings__DefaultConnection:   <set to the key 'ConnectionStrings__DefaultConnection' in secret 'stripehook-db-connstrings'>  Optional: false
@@ -3295,7 +3295,7 @@ Containers:
       ConnectionStrings__LedgerFinalityDb:    <set to the key 'ConnectionStrings__LedgerFinalityDb' in secret 'stripehook-db-connstrings'>  Optional: false
       ConnectionStrings__LedgerDb:            <set to the key 'ConnectionStrings__LedgerDb' in secret 'stripehook-db-connstrings'>          Optional: false
       ConnectionStrings__SovereignDb:         <set to the key 'ConnectionStrings__SovereignDb' in secret 'stripehook-db-connstrings'>       Optional: false
-      AzureServiceBus__ConnectionString:      Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      AzureServiceBus__ConnectionString:      Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ASPNETCORE_HTTP_PORTS:                  3000
       KORE_DB_PROVIDER:                       sqlserver
       FABRIC_DB_PROVIDER:                     sqlserver
@@ -5721,14 +5721,14 @@ Containers:
       ASPNETCORE_ENVIRONMENT:                      Production
       ASPNETCORE_URLS:                             http://+:5005
       ConnectionStrings__FabricDb:                 <set to the key 'ConnectionStrings__FabricDb' in secret 'koreid-db-connstrings'>  Optional: false
-      ConnectionStrings__ServiceBus:               Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ServiceBus:               Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       MicrosoftGraph__TenantId:                    <set to the key 'MicrosoftGraph__TenantId' in secret 'korenet-secrets'>                     Optional: false
       MicrosoftGraph__ClientId:                    <set to the key 'MicrosoftGraph__ClientId' in secret 'korenet-secrets'>                     Optional: false
       MicrosoftGraph__ClientSecret:                <set to the key 'MicrosoftGraph__ClientSecret' in secret 'korenet-secrets'>                 Optional: false
       ConnectionStrings__PostgresConnection:       <set to the key 'ConnectionStrings__PostgresConnection' in secret 'koreid-db-connstrings'>  Optional: false
       POSTGRES_CONNECTION_STRING:                  <set to the key 'POSTGRES_CONNECTION_STRING' in secret 'koreid-db-connstrings'>             Optional: false
-      Azure__Storage__ConnectionString:            DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
-      SERVICEBUS_CONNECTION_STRING:                Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      Azure__Storage__ConnectionString:            DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=<redacted:rotate>;EndpointSuffix=core.windows.net
+      SERVICEBUS_CONNECTION_STRING:                Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ConnectionStrings__ReconcileDb:              <set to the key 'ConnectionStrings__ReconcileDb' in secret 'koreid-db-connstrings'>        Optional: false
       ConnectionStrings__GenesisDb:                <set to the key 'ConnectionStrings__GenesisDb' in secret 'koreid-db-connstrings'>          Optional: false
       ConnectionStrings__DefaultConnection:        <set to the key 'ConnectionStrings__DefaultConnection' in secret 'koreid-db-connstrings'>  Optional: false
@@ -5738,12 +5738,12 @@ Containers:
       OTEL_LOGS_EXPORTER:                          none
       OTEL_SDK_DISABLED:                           true
       ConnectionStrings__SentinelDb:               <set to the key 'ConnectionStrings__SentinelDb' in secret 'koreid-db-connstrings'>  Optional: false
-      ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
+      ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=<redacted:rotate>;EndpointSuffix=core.windows.net
       POSTGRES_PASSWORD:                           REDACTED-CREDENTIAL
       POSTGRES_HOST:                               korenetprog.postgres.database.azure.com
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
-      AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       OTEL_EXPORTER_OTLP_ENDPOINT:                 
       KoreNet__EventHub__Enabled:                  true
       KoreNet__EventHub__FullyQualifiedNamespace:  korenet-eventhub-ns.servicebus.windows.net
@@ -5857,14 +5857,14 @@ Containers:
       ASPNETCORE_ENVIRONMENT:                      Production
       ASPNETCORE_URLS:                             http://+:5005
       ConnectionStrings__FabricDb:                 <set to the key 'ConnectionStrings__FabricDb' in secret 'koreid-db-connstrings'>  Optional: false
-      ConnectionStrings__ServiceBus:               Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ServiceBus:               Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       MicrosoftGraph__TenantId:                    <set to the key 'MicrosoftGraph__TenantId' in secret 'korenet-secrets'>                     Optional: false
       MicrosoftGraph__ClientId:                    <set to the key 'MicrosoftGraph__ClientId' in secret 'korenet-secrets'>                     Optional: false
       MicrosoftGraph__ClientSecret:                <set to the key 'MicrosoftGraph__ClientSecret' in secret 'korenet-secrets'>                 Optional: false
       ConnectionStrings__PostgresConnection:       <set to the key 'ConnectionStrings__PostgresConnection' in secret 'koreid-db-connstrings'>  Optional: false
       POSTGRES_CONNECTION_STRING:                  <set to the key 'POSTGRES_CONNECTION_STRING' in secret 'koreid-db-connstrings'>             Optional: false
-      Azure__Storage__ConnectionString:            DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
-      SERVICEBUS_CONNECTION_STRING:                Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      Azure__Storage__ConnectionString:            DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=<redacted:rotate>;EndpointSuffix=core.windows.net
+      SERVICEBUS_CONNECTION_STRING:                Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ConnectionStrings__ReconcileDb:              <set to the key 'ConnectionStrings__ReconcileDb' in secret 'koreid-db-connstrings'>        Optional: false
       ConnectionStrings__GenesisDb:                <set to the key 'ConnectionStrings__GenesisDb' in secret 'koreid-db-connstrings'>          Optional: false
       ConnectionStrings__DefaultConnection:        <set to the key 'ConnectionStrings__DefaultConnection' in secret 'koreid-db-connstrings'>  Optional: false
@@ -5874,12 +5874,12 @@ Containers:
       OTEL_LOGS_EXPORTER:                          none
       OTEL_SDK_DISABLED:                           true
       ConnectionStrings__SentinelDb:               <set to the key 'ConnectionStrings__SentinelDb' in secret 'koreid-db-connstrings'>  Optional: false
-      ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
+      ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=<redacted:rotate>;EndpointSuffix=core.windows.net
       POSTGRES_PASSWORD:                           REDACTED-CREDENTIAL
       POSTGRES_HOST:                               korenetprog.postgres.database.azure.com
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
-      AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      AzureServiceBus__ConnectionString:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       OTEL_EXPORTER_OTLP_ENDPOINT:                 
       KoreNet__EventHub__Enabled:                  true
       KoreNet__EventHub__FullyQualifiedNamespace:  korenet-eventhub-ns.servicebus.windows.net
@@ -6178,8 +6178,8 @@ Containers:
       ConnectionStrings__FabricDb:            <set to the key 'ConnectionStrings__FabricDb' in secret 'korepulse-db-connstrings'>            Optional: false
       ConnectionStrings__PostgresConnection:  <set to the key 'ConnectionStrings__PostgresConnection' in secret 'korepulse-db-connstrings'>  Optional: false
       POSTGRES_CONNECTION_STRING:             <set to the key 'POSTGRES_CONNECTION_STRING' in secret 'korepulse-db-connstrings'>             Optional: false
-      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
-      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=Y3/X7+kXMOfExVBnoSu3YZWVy6oeO/HIh+ASbEGPNDs=
+      ConnectionStrings__ServiceBus:          Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
+      SERVICEBUS_CONNECTION_STRING:           Endpoint=sb://korenet-servicebus.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<redacted:rotate>
       ConnectionStrings__ReconcileDb:         <set to the key 'ConnectionStrings__ReconcileDb' in secret 'korepulse-db-connstrings'>        Optional: false
       ConnectionStrings__GenesisDb:           <set to the key 'ConnectionStrings__GenesisDb' in secret 'korepulse-db-connstrings'>          Optional: false
       ConnectionStrings__DefaultConnection:   <set to the key 'ConnectionStrings__DefaultConnection' in secret 'korepulse-db-connstrings'>  Optional: false

@@ -153,7 +153,7 @@ def _db_connect():
 
 
 class _AsyncSqlConn:
-    """Asyncpg-shaped async facade over a pyodbc connection."""
+    """Async facade (legacy async-driver call surface) over a pyodbc connection."""
 
     def __init__(self, conn) -> None:
         self._conn = conn
@@ -194,7 +194,7 @@ class _AsyncSqlConn:
 
 
 class _SqlPool:
-    """asyncpg-pool-compatible facade; opens a fresh pyodbc conn per acquire."""
+    """Async pool-compatible facade; opens a fresh pyodbc conn per acquire."""
 
     def acquire(self):
         pool = self

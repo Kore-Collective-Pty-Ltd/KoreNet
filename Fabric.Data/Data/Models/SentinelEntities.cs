@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════════
 // Sentinel module family — EF Core persistence entities, migrated from the
-// per-project Npgsql/PostgreSQL private schemas into the shared Fabric store
+// per-project PostgreSQL private schemas into the shared Fabric store
 // (SQL Server, schema "sentinel").
 //
 // Namespaces are preserved verbatim from the source projects
