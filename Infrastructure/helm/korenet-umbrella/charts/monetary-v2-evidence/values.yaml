@@ -50,7 +50,7 @@ resources:
     memory: 128Mi
 autoscaling:
   enabled: true
-  minReplicas: 2
+  minReplicas: 1
   maxReplicas: 3
   targetCPUUtilizationPercentage: 80
 # AZURE_CLIENT_SECRET is bound only while workload identity is off; keep
@@ -79,3 +79,10 @@ metrics:
   enabled: true
   port: 9090
   path: /metrics
+
+# Workload Identity: when enabled the pod authenticates via the AKS
+# workload-identity webhook and AZURE_CLIENT_SECRET is NOT injected.
+workloadIdentity:
+  enabled: false
+  tenantId: ""
+  clientId: ""
