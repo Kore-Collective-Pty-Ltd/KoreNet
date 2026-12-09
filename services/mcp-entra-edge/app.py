@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 
 import chatgpt_policy
+import delegated_workiq
 import httpx
 import jwt
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -125,6 +126,8 @@ def health():
 def readyz():
     if POLICY is None:
         return _json(503, {"status": "not ready", "reason": POLICY_ERROR})
+    if os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE") and not obo_secret():
+        return _json(503, {"status": "not ready", "reason": "OBO credential unavailable"})
     return {"status": "ready", "policyVersion": POLICY.version}
 
 
@@ -294,6 +297,162 @@ def verify_token(token: str) -> dict:
     return claims
 
 
+async def delegated_graph_token(
+    client: httpx.AsyncClient, assertion: str, secret: str
+) -> str:
+    """Exchange a verified resource token for Graph; never return it to a caller."""
+    response = await client.post(
+        f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+        data={
+            "client_id": CLIENT_ID,
+            "client_secret": secret,
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "requested_token_use": "on_behalf_of",
+            "assertion": assertion,
+            "scope": "https://graph.microsoft.com/.default",
+        },
+    )
+    response.raise_for_status()
+    access_token = response.json().get("access_token")
+    if not isinstance(access_token, str) or not access_token:
+        raise ValueError("Missing delegated Graph access token")
+    return access_token
+
+
+def obo_secret():
+    """Prefer the mounted, rotated Key Vault secret; never log its contents."""
+    path = os.environ.get("ENTRA_OBO_CLIENT_SECRET_FILE")
+    if path:
+        try:
+            return Path(path).read_text(encoding="utf-8").strip() or None
+        except OSError:
+            return None
+    return os.environ.get("ENTRA_OBO_CLIENT_SECRET")
+
+
+async def delegated_graph_me(
+    client: httpx.AsyncClient, assertion: str, secret: str
+) -> dict:
+    access_token = await delegated_graph_token(client, assertion, secret)
+    result = await client.get(
+        "https://graph.microsoft.com/v1.0/me",
+        params={"$select": "id,userPrincipalName"},
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    result.raise_for_status()
+    return result.json()
+
+
+@app.get("/identity/workiq/me")
+async def workiq_identity_proof(request: Request):
+    """Opt-in operator diagnostic; no app-only fallback and no arbitrary Graph URL."""
+    corr_id = chatgpt_policy.correlation_id(
+        None, request.headers.get("x-correlation-id")
+    )
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer ") or not auth[7:].strip():
+        return oauth_challenge(corr_id)
+    assertion = auth[7:].strip()
+    try:
+        claims = verify_token(assertion)
+        oid = claims.get("oid")
+        if not isinstance(oid, str) or not oid:
+            raise ValueError("Missing user object ID")
+    except Exception:
+        return oauth_challenge(corr_id, invalid=True)
+
+    def outcome(status: int, state: str):
+        audit(
+            "identity.workiq.proof",
+            corr_id,
+            status=state,
+            subject={"oid": oid, "tid": TENANT_ID},
+        )
+        return Response(
+            json.dumps({"status": state, "correlationId": corr_id}),
+            status_code=status,
+            media_type="application/json",
+            headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
+        )
+
+    if POLICY is None:
+        return outcome(503, "POLICY_UNAVAILABLE")
+    secret = obo_secret()
+    if not secret:
+        return outcome(503, "OBO_NOT_CONFIGURED")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
+            result = await delegated_graph_me(client, assertion, secret)
+        if not isinstance(result.get("id"), str) or result["id"].lower() != oid.lower():
+            return outcome(403, "DELEGATED_IDENTITY_MISMATCH")
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        return outcome(502, "DELEGATED_GRAPH_UNAVAILABLE")
+    return outcome(200, "DELEGATED_IDENTITY_VERIFIED")
+
+
+async def delegated_workiq_call(message, assertion, oid, corr_id):
+    """Only the validated caller's Graph session can serve M365 tools."""
+    name = message["params"]["name"]
+    args = message["params"].get("arguments", {}).get("args", {})
+    result = {"isError": True, "content": []}
+    state = "DELEGATED_GRAPH_UNAVAILABLE"
+    secret = obo_secret()
+    try:
+        method, path, params, body = delegated_workiq.graph_request(name, args, oid)
+        if not secret:
+            state = "OBO_NOT_CONFIGURED"
+        else:
+            async with httpx.AsyncClient(
+                timeout=30.0, follow_redirects=False
+            ) as client:
+                graph_token = await delegated_graph_token(client, assertion, secret)
+                headers = {"Authorization": f"Bearer {graph_token}"}
+                me = await client.get(
+                    delegated_workiq.GRAPH + "/me",
+                    params={"$select": "id"},
+                    headers=headers,
+                )
+                me.raise_for_status()
+                if str(me.json().get("id", "")).lower() != oid.lower():
+                    state = "DELEGATED_IDENTITY_MISMATCH"
+                else:
+                    response = await client.request(
+                        method,
+                        delegated_workiq.GRAPH + path,
+                        params=params,
+                        json=body,
+                        headers=headers,
+                    )
+                    response.raise_for_status()
+                    data = delegated_workiq.redact_links(response.json())
+                    result["isError"] = False
+                    result["content"] = [
+                        {
+                            "type": "text",
+                            "text": json.dumps(
+                                {"authMode": "DELEGATED", "data": data}
+                            ),
+                        }
+                    ]
+                    state = "DELEGATED_READ"
+    except (ValueError, TypeError, AttributeError):
+        state = "INVALID_DELEGATED_REQUEST"
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code in (401, 403):
+            state = "DELEGATED_CONSENT_OR_ACCESS_REQUIRED"
+    except httpx.HTTPError:
+        pass
+    if result["isError"]:
+        result["content"] = [
+            {
+                "type": "text",
+                "text": json.dumps({"status": state, "correlationId": corr_id}),
+            }
+        ]
+    audit("identity.workiq.read", corr_id, tool=name, status=state, oid=oid)
+    return {"jsonrpc": "2.0", "id": message.get("id"), "result": result}
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
@@ -399,6 +558,35 @@ async def mcp_proxy(request: Request):
                 message = chatgpt_policy.with_correlation(message, msg_corr)
                 corr_id = msg_corr
             forwarded.append(message)
+        delegated = [
+            msg
+            for msg in forwarded
+            if msg.get("method") == "tools/call"
+            and msg["params"]["name"].startswith("m365.")
+        ]
+        if delegated:
+            # Do not send any M365 request to the privileged app-only upstream.
+            # Mixed batches are rejected before any tool executes.
+            if (
+                len(forwarded) != 1
+                or not isinstance(subject["oid"], str)
+                or not subject["oid"]
+            ):
+                return _json(
+                    400,
+                    {
+                        "error": "Delegated M365 calls require a single user-bound request",
+                        "correlationId": corr_id,
+                    },
+                )
+            reply = await delegated_workiq_call(
+                delegated[0], token, subject["oid"], corr_id
+            )
+            return Response(
+                json.dumps([reply] if isinstance(payload, list) else reply),
+                media_type="application/json",
+                headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
+            )
         body = json.dumps(
             forwarded if isinstance(payload, list) else forwarded[0]
         ).encode()
