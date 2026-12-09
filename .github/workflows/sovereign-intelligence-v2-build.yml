@@ -39,6 +39,7 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
           import zipfile
           root = Path('integrations/chatgpt/korenet-sovereign-intelligence')
@@ -88,8 +89,8 @@ jobs:
           for name in ('sentinel.health', 'sentinel.overview', 'executor.readiness', 'executor.requirements'):
               assert f"case '{name}':" in gateway
               assert f"  {name}: READ" in policy
-          out = Path('artifacts')
-          out.mkdir(exist_ok=True)
+          out = Path(os.environ['RUNNER_TEMP']) / 'sovereign-intelligence-v2-package'
+          out.mkdir(exist_ok=False)
           with zipfile.ZipFile(out / 'korenet-sovereign-intelligence-v2.zip', 'w', zipfile.ZIP_DEFLATED) as z:
               for f in sorted(root.rglob('*')):
                   if f.is_file():
@@ -97,10 +98,14 @@ jobs:
                       assert f.name not in {'.env', 'credentials.json'}
                       z.write(f, f.relative_to(root))
           PY
-          sha256sum artifacts/korenet-sovereign-intelligence-v2.zip > artifacts/SHA256SUMS
+          cd "$RUNNER_TEMP/sovereign-intelligence-v2-package"
+          sha256sum korenet-sovereign-intelligence-v2.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: sovereign-intelligence-v2-package
-          path: artifacts/
+          path: |
+            ${{ runner.temp }}/sovereign-intelligence-v2-package/korenet-sovereign-intelligence-v2.zip
+            ${{ runner.temp }}/sovereign-intelligence-v2-package/SHA256SUMS
           if-no-files-found: error
 # Package creation only; no environment mutation, plugin publication, or deploy.
