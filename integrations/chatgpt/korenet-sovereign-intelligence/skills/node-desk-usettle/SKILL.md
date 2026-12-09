@@ -3,7 +3,7 @@ name: node-desk-usettle
 description: USettle Node Desk — USETTL consortium membership (banks as members), members-only desk crossings, and delegated calls to KoreNet Sovereign Intelligence, the fleet control plane, and the Teams app. Use for USettle/USETTL membership checks, member manifest reads, desk crossings, and sovereign-linked settlement operations.
 ---
 
-> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed edge `https://mcp-sovereign-entra.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
+> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed gateway `https://mcp-sovereign.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
 
 
 # USettle Node Desk
