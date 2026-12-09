@@ -227,3 +227,6 @@ Tools/runbook-executor/tmp/
 /ksec.json
 /ksec*.json
 /_pc_patch.json
+
+# rendered deploy backup receipts — never commit rendered manifests
+Receipts/*.backup.y*ml
