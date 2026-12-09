@@ -2,21 +2,23 @@
  * KoreNet MCP VectorMesh Server
  *
  * Read-only semantic-search surface over the KoreNet VectorMesh, backed by
- * PostgreSQL + pgvector. Exposes similarity search, collection discovery,
- * collection description (dims + row count), and fetch-by-id. There is NO write
- * surface — ingestion/upsert into the VectorMesh corpus is owned by the
- * compulsory-KoreID ingest cycle, not this observability server (fail-closed:
+ * Azure SQL (VECTOR(n) + VECTOR_DISTANCE). Exposes similarity search, collection
+ * discovery, collection description (dims + row count), and fetch-by-id. There
+ * is NO write surface — ingestion/upsert into the VectorMesh corpus is owned by
+ * the compulsory-KoreID ingest cycle, not this observability server (fail-closed:
  * this server can never mutate the corpus).
  *
- * Every query runs inside a `READ ONLY` transaction with a statement timeout,
- * so writes are rejected at the DB layer too (defence in depth). All table /
- * column identifiers are validated against a strict allow-list regex before
- * interpolation (they cannot be bind parameters in Postgres), and the query
- * vector + limit are always passed as bind parameters.
+ * Every query is a single SELECT statement that runs inside an explicit
+ * transaction which is ALWAYS rolled back, with a statement (request) timeout,
+ * so nothing can ever be committed (defence in depth — SQL Server has no READ
+ * ONLY transaction mode). All table / column identifiers are validated against a
+ * strict allow-list regex before bracket-quoted interpolation (they cannot be
+ * bind parameters), and the query vector + limit are always bind parameters.
  *
- * Auth: Microsoft Entra Workload Identity (DefaultAzureCredential) against
- * Azure Database for PostgreSQL, or an explicit connection string. No embedded
- * passwords.
+ * Auth: an explicit Azure SQL connection string (VECTORMESH_SQL_CONNECTION_STRING
+ * / SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING) or Microsoft Entra
+ * Workload Identity (DefaultAzureCredential) when only SQL_SERVER/SQL_DATABASE
+ * are supplied. No embedded passwords.
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -26,11 +28,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import { Pool } from 'pg';
-import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { connectionConfigFromString } from './connectionConfig.js';
+import { P, SqlDb } from './sqlDb.js';
+import { assertIdentifier, toVectorJson, vectorDistanceSql } from './vectorSql.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -40,22 +41,21 @@ const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const PG_CONNECTION_STRING =
-  process.env['VECTORMESH_PG_CONNECTION_STRING'] ??
-  process.env['POSTGRES_CONNECTION_STRING'] ??
-  process.env['PG_CONNECTION_STRING'] ??
-  process.env['DATABASE_URL'];
-const PG_HOST = process.env['PGHOST'];
-const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
-const PG_DATABASE = process.env['PGDATABASE'];
-const PG_USER = process.env['PGUSER'];
-const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const SQL_CONNECTION_STRING =
+  process.env['VECTORMESH_SQL_CONNECTION_STRING'] ??
+  process.env['SQL_CONNECTION_STRING'] ??
+  process.env['KORENET_SQL_CONNECTION_STRING'];
+const SQL_SERVER = process.env['SQL_SERVER'];
+const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
+const SQL_DATABASE = process.env['SQL_DATABASE'];
+const SQL_USER = process.env['SQL_USER'];
 const STATEMENT_TIMEOUT_MS = parseInt(process.env['VECTORMESH_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
 const POOL_MAX = parseInt(process.env['VECTORMESH_POOL_MAX'] ?? '5', 10);
 
 // VectorMesh defaults — overridable per call, but these match the canonical
-// KoreNet VectorMesh corpus layout.
-const DEFAULT_SCHEMA = process.env['VECTORMESH_SCHEMA'] ?? 'public';
+// KoreNet VectorMesh corpus layout on Azure SQL (fabric.vectormesh_embeddings,
+// see db/azure-sql/152_vectormesh.sql).
+const DEFAULT_SCHEMA = process.env['VECTORMESH_SCHEMA'] ?? 'fabric';
 const DEFAULT_TABLE = process.env['VECTORMESH_TABLE'] ?? 'vectormesh_embeddings';
 const DEFAULT_EMBEDDING_COLUMN = process.env['VECTORMESH_EMBEDDING_COLUMN'] ?? 'embedding';
 const DEFAULT_ID_COLUMN = process.env['VECTORMESH_ID_COLUMN'] ?? 'id';
@@ -63,13 +63,6 @@ const DEFAULT_CONTENT_COLUMN = process.env['VECTORMESH_CONTENT_COLUMN'] ?? 'cont
 const DEFAULT_TOP_K = 10;
 const HARD_MAX_TOP_K = 200;
 const HARD_MAX_ROWS = 1000;
-
-// pgvector distance operators by metric.
-const METRIC_OPERATORS: Record<string, string> = {
-  cosine: '<=>',
-  l2: '<->',
-  ip: '<#>',
-};
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
@@ -97,122 +90,56 @@ async function routeError(correlationId: string, errorCode: string, message: str
 }
 
 // ---------------------------------------------------------------------------
-// PostgreSQL connectivity (Workload Identity or connection string)
+// Azure SQL connectivity (connection string or Workload Identity)
 // ---------------------------------------------------------------------------
 
-let pool: Pool | undefined;
+const db = new SqlDb({
+  serviceName: SERVICE_NAME,
+  connectionString: SQL_CONNECTION_STRING,
+  server: SQL_SERVER,
+  port: SQL_PORT,
+  database: SQL_DATABASE,
+  user: SQL_USER,
+  tenantId: process.env['AZURE_TENANT_ID'],
+  statementTimeoutMs: STATEMENT_TIMEOUT_MS,
+  poolMax: POOL_MAX,
+  onPoolError: (err: Error) => {
+    void routeError(uuidv4(), 'VECTORMESH_POOL_ERROR', `Pool error: ${err.message}`);
+  },
+});
 
 function poolConfigured(): boolean {
-  return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER));
-}
-
-async function getPool(): Promise<Pool> {
-  if (pool) return pool;
-  if (!poolConfigured()) {
-    throw new Error('VectorMesh PostgreSQL is not configured: set VECTORMESH_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER for Workload Identity');
-  }
-
-  const base: PoolConfig = {
-    max: POOL_MAX,
-    statement_timeout: STATEMENT_TIMEOUT_MS,
-    idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS,
-    application_name: SERVICE_NAME,
-  };
-
-  if (PG_CONNECTION_STRING) {
-    pool = new Pool({ ...base, ...connectionConfigFromString(PG_CONNECTION_STRING) });
-  } else {
-    pool = new Pool({
-      ...base,
-      host: PG_HOST,
-      port: PG_PORT,
-      database: PG_DATABASE,
-      user: PG_USER,
-      ssl: { rejectUnauthorized: true },
-      password: async (): Promise<string> => {
-        const token = await credential.getToken(PG_AAD_SCOPE);
-        if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`);
-        return token.token;
-      },
-    });
-  }
-
-  pool.on('error', (err: Error) => {
-    void routeError(uuidv4(), 'VECTORMESH_POOL_ERROR', `Idle client error: ${err.message}`);
-  });
-  return pool;
+  return db.configured();
 }
 
 // ---------------------------------------------------------------------------
 // Safety helpers
 // ---------------------------------------------------------------------------
 
-const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
-
-/** Validate a SQL identifier (schema/table/column). Postgres cannot bind these
- * as parameters, so they are interpolated — validation is the injection guard. */
-function assertIdentifier(kind: string, value: string): string {
-  if (!IDENTIFIER.test(value)) {
-    throw new Error(`Invalid ${kind} identifier '${value}': must match ${IDENTIFIER.source}`);
-  }
-  if (value.length > 63) throw new Error(`Invalid ${kind} identifier: exceeds 63 chars`);
-  return value;
-}
-
-/** Serialize a numeric embedding into a pgvector text literal, e.g. "[0.1,0.2]".
- * Every element is validated to be a finite number (no NaN/Infinity/injection). */
-function toVectorLiteral(embedding: number[]): string {
-  if (!Array.isArray(embedding) || embedding.length === 0) {
-    throw new Error('queryEmbedding must be a non-empty array of numbers');
-  }
-  for (const n of embedding) {
-    if (typeof n !== 'number' || !Number.isFinite(n)) {
-      throw new Error('queryEmbedding must contain only finite numbers');
-    }
-  }
-  return `[${embedding.join(',')}]`;
-}
-
-function metricOperator(metric: string): string {
-  const op = METRIC_OPERATORS[metric];
-  if (!op) throw new Error(`Unsupported metric '${metric}'. Use one of: ${Object.keys(METRIC_OPERATORS).join(', ')}`);
-  return op;
-}
-
-async function runReadOnly<T extends QueryResultRow = QueryResultRow>(
-  sql: string,
-  params: unknown[]
-): Promise<{ rows: T[]; rowCount: number; fields: string[] }> {
-  const client: PoolClient = await (await getPool()).connect();
-  try {
-    await client.query('BEGIN TRANSACTION READ ONLY');
-    await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
-    const result = await client.query<T>({ text: sql, values: params });
-    return { rows: result.rows, rowCount: result.rows.length, fields: result.fields.map((f) => f.name) };
-  } finally {
-    try {
-      await client.query('ROLLBACK');
-    } catch {
-      /* connection already gone */
-    }
-    client.release();
-  }
-}
+/** Render a column type the way the PostgreSQL format_type() output read, e.g. vector(1536), nvarchar(max). */
+const DATA_TYPE_SQL =
+  `CASE ` +
+  `WHEN ty.name = 'vector' THEN CONCAT(N'vector(', c.vector_dimensions, N')') ` +
+  `WHEN ty.name IN ('nvarchar', 'nchar') THEN CONCAT(ty.name, N'(', CASE WHEN c.max_length = -1 THEN N'max' ELSE CAST(c.max_length / 2 AS NVARCHAR(10)) END, N')') ` +
+  `WHEN ty.name IN ('varchar', 'char', 'varbinary', 'binary') THEN CONCAT(ty.name, N'(', CASE WHEN c.max_length = -1 THEN N'max' ELSE CAST(c.max_length AS NVARCHAR(10)) END, N')') ` +
+  `WHEN ty.name IN ('decimal', 'numeric') THEN CONCAT(ty.name, N'(', c.precision, N',', c.scale, N')') ` +
+  `WHEN ty.name IN ('datetime2', 'datetimeoffset', 'time') THEN CONCAT(ty.name, N'(', c.scale, N')') ` +
+  `ELSE ty.name END`;
 
 function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
   const detail: Record<string, unknown> = {};
   const parts: string[] = [];
-  const PG_FIELDS = ['code', 'detail', 'hint', 'severity', 'schema', 'table', 'column', 'constraint', 'dataType', 'routine', 'position', 'errno', 'syscall'] as const;
+  const SQL_FIELDS = ['code', 'number', 'state', 'class', 'severity', 'lineNumber', 'serverName', 'procName', 'errno', 'syscall'] as const;
   let current: unknown = err;
   let depth = 0;
   while (current != null && depth < 6) {
     if (current instanceof Error) {
       if (current.message) parts.push(current.message);
-      for (const key of PG_FIELDS) {
+      for (const key of SQL_FIELDS) {
         const v = (current as unknown as Record<string, unknown>)[key];
         if (v !== undefined && v !== null && v !== '') detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v;
       }
-      current = (current as { cause?: unknown }).cause;
+      current = (current as { cause?: unknown; originalError?: unknown }).cause ?? (current as { originalError?: unknown }).originalError;
     } else {
       parts.push(String(current));
       current = undefined;
@@ -247,7 +174,7 @@ function createMcpServer(): McpServer {
   // -- vectormesh_search: k-NN semantic search (READ-ONLY) -------------------
   tool(
     'vectormesh_search',
-    'Semantic k-NN search over a VectorMesh pgvector collection. Provide a query embedding; returns the nearest rows with distance. READ-ONLY.',
+    'Semantic k-NN search over a VectorMesh Azure SQL VECTOR collection. Provide a query embedding; returns the nearest rows with distance. READ-ONLY.',
     {
       queryEmbedding: z.array(z.number()).min(1),
       topK: z.number().int().min(1).max(HARD_MAX_TOP_K).default(DEFAULT_TOP_K),
@@ -270,15 +197,15 @@ function createMcpServer(): McpServer {
         const embCol = assertIdentifier('embeddingColumn', args.embeddingColumn);
         const idCol = assertIdentifier('idColumn', args.idColumn);
         const contentCol = assertIdentifier('contentColumn', args.contentColumn);
-        const op = metricOperator(args.metric);
-        const vec = toVectorLiteral(args.queryEmbedding);
-        const sql =
-          `SELECT "${idCol}" AS id, "${contentCol}" AS content, ` +
-          `("${embCol}" ${op} $1::vector) AS distance ` +
-          `FROM "${schema}"."${table}" ` +
-          `ORDER BY "${embCol}" ${op} $1::vector ` +
-          `LIMIT $2`;
-        const result = await runReadOnly(sql, [vec, args.topK]);
+        const vec = toVectorJson(args.queryEmbedding, 'queryEmbedding');
+        const distance = vectorDistanceSql(args.metric, `[${embCol}]`, 'queryVector', args.queryEmbedding.length);
+        // NULL embeddings sort last, as they did under pgvector (ASC NULLS LAST).
+        const sqlText =
+          `SELECT TOP (@topK) [${idCol}] AS id, [${contentCol}] AS content, ` +
+          `${distance} AS distance ` +
+          `FROM [${schema}].[${table}] ` +
+          `ORDER BY CASE WHEN [${embCol}] IS NULL THEN 1 ELSE 0 END, distance`;
+        const result = await db.runReadOnly(sqlText, { queryVector: P.str(vec), topK: P.bigint(args.topK) });
         return {
           correlationId: corrId,
           metric: args.metric,
@@ -291,26 +218,26 @@ function createMcpServer(): McpServer {
     }
   );
 
-  // -- vectormesh_listCollections: pgvector-bearing tables (READ-ONLY) -------
+  // -- vectormesh_listCollections: VECTOR-bearing tables (READ-ONLY) ---------
   tool(
     'vectormesh_listCollections',
-    'List tables in a schema that contain a pgvector (vector) column — i.e. VectorMesh collections. READ-ONLY.',
+    'List tables in a schema that contain an Azure SQL VECTOR column — i.e. VectorMesh collections. READ-ONLY.',
     { schema: z.string().min(1).default(DEFAULT_SCHEMA), correlationId: z.string().uuid().optional() },
     async ({ schema, correlationId }: { schema: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return vmTool('vectormesh_listCollections', corrId, async () => {
         const s = assertIdentifier('schema', schema);
-        const result = await runReadOnly(
-          `SELECT c.relname AS table_name,
-                  a.attname AS vector_column,
-                  format_type(a.atttypid, a.atttypmod) AS vector_type
-           FROM pg_attribute a
-           JOIN pg_class c ON c.oid = a.attrelid
-           JOIN pg_namespace n ON n.oid = c.relnamespace
-           JOIN pg_type t ON t.oid = a.atttypid
-           WHERE n.nspname = $1 AND t.typname = 'vector' AND a.attnum > 0 AND NOT a.attisdropped
-           ORDER BY c.relname, a.attname`,
-          [s]
+        const result = await db.runReadOnly(
+          `SELECT t.name AS table_name,
+                  c.name AS vector_column,
+                  CONCAT(N'vector(', c.vector_dimensions, N')') AS vector_type
+           FROM sys.columns c
+           JOIN sys.tables t ON t.object_id = c.object_id
+           JOIN sys.schemas sc ON sc.schema_id = t.schema_id
+           JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+           WHERE sc.name = @schema AND ty.name = 'vector'
+           ORDER BY t.name, c.name`,
+          { schema: P.str(s) }
         );
         return { correlationId: corrId, schema: s, collections: result.rows };
       }, { schema });
@@ -327,18 +254,19 @@ function createMcpServer(): McpServer {
       return vmTool('vectormesh_describeCollection', corrId, async () => {
         const s = assertIdentifier('schema', schema);
         const t = assertIdentifier('table', table);
-        const columns = await runReadOnly(
-          `SELECT a.attname AS column_name,
-                  format_type(a.atttypid, a.atttypmod) AS data_type,
-                  NOT a.attnotnull AS is_nullable
-           FROM pg_attribute a
-           JOIN pg_class c ON c.oid = a.attrelid
-           JOIN pg_namespace n ON n.oid = c.relnamespace
-           WHERE n.nspname = $1 AND c.relname = $2 AND a.attnum > 0 AND NOT a.attisdropped
-           ORDER BY a.attnum`,
-          [s, t]
+        const columns = await db.runReadOnly(
+          `SELECT c.name AS column_name,
+                  ${DATA_TYPE_SQL} AS data_type,
+                  c.is_nullable AS is_nullable
+           FROM sys.columns c
+           JOIN sys.tables tb ON tb.object_id = c.object_id
+           JOIN sys.schemas sc ON sc.schema_id = tb.schema_id
+           JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+           WHERE sc.name = @schema AND tb.name = @table
+           ORDER BY c.column_id`,
+          { schema: P.str(s), table: P.str(t) }
         );
-        const count = await runReadOnly(`SELECT COUNT(*)::bigint AS row_count FROM "${s}"."${t}"`, []);
+        const count = await db.runReadOnly(`SELECT COUNT_BIG(*) AS row_count FROM [${s}].[${t}]`, {});
         return {
           correlationId: corrId,
           collection: `${s}.${t}`,
@@ -367,22 +295,24 @@ function createMcpServer(): McpServer {
         const t = assertIdentifier('table', args.table);
         const idCol = assertIdentifier('idColumn', args.idColumn);
         // Exclude vector columns from the projection to avoid returning huge embeddings.
-        const cols = await runReadOnly(
-          `SELECT a.attname AS name
-           FROM pg_attribute a
-           JOIN pg_class c ON c.oid = a.attrelid
-           JOIN pg_namespace n ON n.oid = c.relnamespace
-           JOIN pg_type ty ON ty.oid = a.atttypid
-           WHERE n.nspname = $1 AND c.relname = $2 AND a.attnum > 0 AND NOT a.attisdropped AND ty.typname <> 'vector'
-           ORDER BY a.attnum`,
-          [s, t]
+        const cols = await db.runReadOnly(
+          `SELECT c.name AS name
+           FROM sys.columns c
+           JOIN sys.tables tb ON tb.object_id = c.object_id
+           JOIN sys.schemas sc ON sc.schema_id = tb.schema_id
+           JOIN sys.types ty ON ty.user_type_id = c.user_type_id
+           WHERE sc.name = @schema AND tb.name = @table AND ty.name <> 'vector'
+           ORDER BY c.column_id`,
+          { schema: P.str(s), table: P.str(t) }
         );
         const names = cols.rows.map((r) => assertIdentifier('column', String(r['name'])));
         if (names.length === 0) throw new Error(`Collection ${s}.${t} has no non-vector columns to project`);
-        const projection = names.map((n) => `"${n}"`).join(', ');
-        const result = await runReadOnly(
-          `SELECT ${projection} FROM "${s}"."${t}" WHERE "${idCol}" = $1 LIMIT 1`,
-          [args.id]
+        const projection = names.map((n) => `[${n}]`).join(', ');
+        // The id is bound as NVARCHAR: SQL Server converts it to the id column's
+        // type (int / uniqueidentifier / nvarchar) by type precedence.
+        const result = await db.runReadOnly(
+          `SELECT TOP (1) ${projection} FROM [${s}].[${t}] WHERE [${idCol}] = @id`,
+          { id: P.str(String(args.id)) }
         );
         return { correlationId: corrId, collection: `${s}.${t}`, found: result.rowCount > 0, row: result.rows[0] ?? null };
       }, { id: args.id, collection: `${args.schema}.${args.table}` });
@@ -421,18 +351,17 @@ async function handleMcpHttpRequest(req: Request, res: Response): Promise<void> 
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'VectorMesh PostgreSQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'VectorMesh Azure SQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) {
     return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   }
   try {
-    const p = await getPool();
-    await p.query('SELECT 1');
+    await db.ping();
     readyzCache = { ts: Date.now() };
     return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
   } catch (err: unknown) {

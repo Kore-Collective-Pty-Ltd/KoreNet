@@ -130,7 +130,7 @@ class TestHealthResponse:
         health = HealthResponse(
             status="ok",
             service="test-service",
-            dependencies={"postgres": "ok", "redis": "ok"},
+            dependencies={"sql": "ok", "redis": "ok"},
         )
         assert health.status == "ok"
-        assert health.dependencies["postgres"] == "ok"
+        assert health.dependencies["sql"] == "ok"
