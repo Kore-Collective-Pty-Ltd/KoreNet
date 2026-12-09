@@ -11,6 +11,8 @@ settlement finalisation → reconciliation → ledger truth.
 
 Run in-cluster: kubectl exec <pod> -- env KORENET_PG_CONNECTION_STRING=... python3 /tmp/repair.py
 """
+# RETIRED (fail-closed): ungated settlement write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated settlement write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import asyncio
 import hashlib

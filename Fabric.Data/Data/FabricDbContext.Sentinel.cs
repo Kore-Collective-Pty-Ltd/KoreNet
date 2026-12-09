@@ -11,7 +11,7 @@ namespace Fabric.Data.Data
 {
     public partial class FabricDbContext
     {
-        // ── Sentinel module family (migrated from Npgsql private schemas into
+        // ── Sentinel module family (migrated from PostgreSQL private schemas into
         //    the shared Fabric store — schema "sentinel") ────────────────────
         // DbSet names are domain-prefixed because several sub-domains converged
         // on the same names (Transactions, StateTransitions, PatternTrackers,

@@ -10,8 +10,8 @@ and training-batch export. This is the **recursive vector-memory evolution engin
 - **Knowledge maintenance only. No financial execution.**
 - Every mutating tool defaults to **`dryRun: true`** — you must explicitly opt in
   to mutate. Mutations are bounded (`limit`) and parameterized.
-- Every cycle is recorded to `dream_fabric.cycles` (append-only audit) **and** an
-  anchor row is written to `memory_fabric.memory_audit`, and an event is emitted
+- Every cycle is recorded to `brain_dream_fabric.cycles` (append-only audit) **and** an
+  anchor row is written to `brain_memory_fabric.memory_audit`, and an event is emitted
   with `correlationId`/`causationId`/`timestampUtc`/`eventType`.
 - Fails closed on missing config / unreachable DB.
 
@@ -30,18 +30,21 @@ and training-batch export. This is the **recursive vector-memory evolution engin
 
 | Env | Default | Purpose |
 |---|---|---|
-| `DREAM_PG_CONNECTION_STRING` / `MEMORY_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
-| `MEMORY_SCHEMA` / `MEMORY_TABLE` / `MEMORY_AUDIT_TABLE` | `memory_fabric` / `memories` / `memory_audit` | Memory Fabric location |
-| `DREAM_SCHEMA` | `dream_fabric` | Cycle-tracking schema |
+| `DREAM_SQL_CONNECTION_STRING` / `MEMORY_SQL_CONNECTION_STRING` / `SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | — | ADO.NET Azure SQL connection string (else Workload Identity) |
+| `SQL_SERVER` / `SQL_PORT` / `SQL_DATABASE` / `SQL_USER` | — / 1433 | Workload Identity (`DefaultAzureCredential`) connection |
+| `MEMORY_SCHEMA` / `MEMORY_TABLE` / `MEMORY_AUDIT_TABLE` | `brain_memory_fabric` / `memories` / `memory_audit` | Memory Fabric location |
+| `DREAM_SCHEMA` | `brain_dream_fabric` | Cycle-tracking schema |
 | `DREAM_EVENT_TOPIC` | — | Optional topic for cycle events |
 | `DREAM_MAX_BATCH` | `5000` | Hard cap on per-cycle affected rows |
 | `MCP_HTTP_ENABLED` | — | `true` for HTTP `/mcp`, else stdio |
 
 ## Provisioning
 
-```sh
-psql "$DREAM_PG_CONNECTION_STRING" -f sql/schema.sql   # dream_fabric.cycles (memory_fabric must already exist)
-```
+Apply the idempotent Azure SQL migrations through the governed migration path
+(`db/azure-sql/apply_sql.py`):
+[`db/azure-sql/150_memory_fabric.sql`](../../db/azure-sql/150_memory_fabric.sql)
+(`brain_memory_fabric`, must exist first) then
+[`db/azure-sql/151_dream.sql`](../../db/azure-sql/151_dream.sql) (`brain_dream_fabric.cycles`).
 
 ## Build & run
 
