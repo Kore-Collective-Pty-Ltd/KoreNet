@@ -27,6 +27,7 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["services/*/tests", "tests"]
+pythonpath = ["shared/python"]
 python_files = "test_*.py"
 python_functions = "test_*"
 addopts = "-v --tb=short"
