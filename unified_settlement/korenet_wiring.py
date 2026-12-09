@@ -981,11 +981,71 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_usl_payment_created' 
     CREATE INDEX IX_usl_payment_created ON settlement.unified_settlement_ledger(payment_id, created_at DESC);
 """
 
+    # Ledger-specific overrides retain their original precedence, then the
+    # canonical Azure SQL variables. Deprecated PostgreSQL names are read last
+    # only so a SQL Server-shaped value can be honoured with a warning; a
+    # PostgreSQL-shaped value remains configured and therefore fails closed
+    # instead of silently degrading to memory.
+    _DSN_ENV_VARS = (
+        "ConnectionStrings__KoreId",
+        "LEDGER_DB_CONNECTION_STRING",
+    )
+    _FALLBACK_DSN_ENV_VARS = (
+        "KORENET_DB_FABRIC",
+        "FABRICDB_CONNECTION_STRING",
+    )
+    _DEPRECATED_DSN_ENV_VARS = (
+        "KOREID_PG_CONNECTION_STRING",
+        "KORENET_PG_CONNECTION_STRING",
+        "CONNECTIONSTRINGS__POSTGRESCONNECTION",
+        "AZURE_POSTGRESQL_CONNECTION_STRING",
+    )
+
+    @classmethod
+    def _resolve_dsn(cls) -> str:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            is_sql_server_connection_string, resolve_sql_connection_string,
+        )
+
+        legacy = ""
+        candidates = [
+            (var, (os.environ.get(var) or "").strip()) for var in cls._DSN_ENV_VARS
+        ]
+        candidates.append((
+            "KORENET_SQL_CONNECTION_STRING (resolved)",
+            resolve_sql_connection_string().strip(),
+        ))
+        candidates.extend(
+            (var, (os.environ.get(var) or "").strip())
+            for var in cls._FALLBACK_DSN_ENV_VARS
+        )
+        for _var, raw in candidates:
+            if not raw:
+                continue
+            if is_sql_server_connection_string(raw):
+                return raw
+            if "=" in raw or "://" in raw:
+                legacy = legacy or raw
+        for var in cls._DEPRECATED_DSN_ENV_VARS:
+            raw = (os.environ.get(var) or "").strip()
+            if not raw:
+                continue
+            if is_sql_server_connection_string(raw):
+                return raw
+            legacy = legacy or raw
+        return legacy
+
     def __init__(self, dsn: Optional[str] = None):
-        self._dsn = dsn or _sql_connection_string()
+        self._dsn = dsn if dsn is not None else self._resolve_dsn()
         if not self._dsn:
             raise UnifiedSettlementPersistenceUnavailable(
                 "canonical Azure SQL connection string is not configured")
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            is_sql_server_connection_string,
+        )
+        if not is_sql_server_connection_string(self._dsn):
+            raise UnifiedSettlementPersistenceUnavailable(
+                "configured connection string is not an Azure SQL / SQL Server connection string")
         try:
             self._ensure_schema()
         except Exception as exc:
@@ -1050,6 +1110,12 @@ ORDER BY created_at DESC
             raise RuntimeError("KoreLedger read failed") from exc
         finally:
             conn.close()
+
+
+# Backward-compatible aliases for legacy import sites. These names are aliases
+# only: the implementations are canonical Azure SQL and PostgreSQL is retired.
+PostgresKoreLedger = SqlKoreLedger
+PostgresSettlementStore = None  # rebound after SqlSettlementStore is defined
 
 
 class SqlIdempotencyStore:
@@ -1427,6 +1493,9 @@ WHEN NOT MATCHED THEN INSERT
 # ---------------------------------------------------------------------------
 
 CORELEDGER_DISPATCH_SOURCE = "CORELEDGER_BANK_CONNECTOR"
+
+
+PostgresSettlementStore = SqlSettlementStore
 
 
 class CoreLedgerBankConnector:
