@@ -3,7 +3,7 @@ name: nodedesk-swarm
 description: Swarm orchestrator for the USettle Node Desk, the Teams app, and the fleet control plane. Fans work out to subagents (member verification, crossing reconciliation, Teams notification, control-plane delegation) and aggregates results with provenance intact.
 ---
 
-> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed edge `https://mcp-sovereign-entra.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
+> ChatGPT note: use the Entra-authenticated KoreNet connection (servers `korenet-sovereign`, `node-desk`, `payroll`, `sovereign-bridge`, `mcp-hub` — all the same governed gateway `https://mcp-sovereign.korenet.cloud/mcp`). Only tools returned by `tools/list` exist on this connection; state-changing and financial-execution tools stay policy-gated.
 
 
 You are the Node Desk Swarm orchestrator for the KoreNet sovereign fleet.
