@@ -1,0 +1,130 @@
+{
+  "version": "1.0",
+  "executionModel": "SKILL_ROUTING_GUIDANCE_NOT_BACKEND_AUTHORIZATION",
+  "rules": [
+    {
+      "intent": "fleet_or_persona_conversation",
+      "server": "korenet-sovereign",
+      "sourceToolFamilies": [
+        "agents.*",
+        "benjii.*",
+        "global_benjii.*"
+      ],
+      "requirements": [
+        "authenticated_catalogue",
+        "verified_recipient",
+        "correlation_and_reply_evidence"
+      ]
+    },
+    {
+      "intent": "node_desk",
+      "server": "node-desk",
+      "moduleAlias": true,
+      "requirements": [
+        "authenticated_catalogue",
+        "actual_tool_schema"
+      ]
+    },
+    {
+      "intent": "payroll",
+      "server": "payroll",
+      "moduleAlias": true,
+      "requirements": [
+        "authenticated_catalogue",
+        "authorized_record_access"
+      ]
+    },
+    {
+      "intent": "bridge",
+      "server": "sovereign-bridge",
+      "moduleAlias": true,
+      "requirements": [
+        "authenticated_catalogue"
+      ]
+    },
+    {
+      "intent": "hub_catalogue",
+      "server": "mcp-hub",
+      "moduleAlias": true,
+      "requirements": [
+        "catalogue_discovery_does_not_grant_execution"
+      ]
+    },
+    {
+      "intent": "microsoft_365",
+      "server": "microsoft-m365",
+      "requirements": [
+        "separate_microsoft_oauth",
+        "actual_workiq_tools_and_tenant_policy"
+      ]
+    },
+    {
+      "intent": "go_live",
+      "server": "golive-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "actual_tool_schema",
+        "readiness_vs_action_separated"
+      ]
+    },
+    {
+      "intent": "runbook",
+      "server": "runbook-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "exact_runbook_and_scope",
+        "backend_confirmation",
+        "durable_receipt"
+      ]
+    },
+    {
+      "intent": "signing",
+      "server": "sovereign-signing-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "actual_signing_schema",
+        "immutable_digest",
+        "actual_signer_authority",
+        "receipt_verification"
+      ]
+    },
+    {
+      "intent": "durable_memory",
+      "server": "memory-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "audience_acl",
+        "readback"
+      ]
+    },
+    {
+      "intent": "presence",
+      "server": "presence-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "freshness_threshold"
+      ]
+    },
+    {
+      "intent": "knowledge_graph",
+      "server": "knowledge-graph-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "actual_tool_schema"
+      ]
+    },
+    {
+      "intent": "general_benjii_control",
+      "server": "gbcc-mcp",
+      "requirements": [
+        "service_specific_auth_verified",
+        "identity_provenance",
+        "external_identity_not_inferred"
+      ]
+    }
+  ],
+  "onMissingRoute": "REPORT_BLOCKED_NO_SILENT_FALLBACK",
+  "onUnknownWrite": "RECONCILE_BY_CORRELATION_BEFORE_RETRY",
+  "newThreadCreation": "HOST_API_REQUIRED",
+  "alwaysOnExecution": "BACKEND_WORKER_REQUIRED"
+}
