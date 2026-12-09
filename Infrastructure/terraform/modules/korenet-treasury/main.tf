@@ -36,6 +36,18 @@ variable "aks_cluster_name" {
   default     = "akskoreneet"
 }
 
+variable "sql_server" {
+  description = "Azure SQL server host (PostgreSQL retired). Credentials come from korenet-secrets key sql-connection-string, never this ConfigMap."
+  type        = string
+  default     = "korenet-sql-san-prod.database.windows.net"
+}
+
+variable "sql_database" {
+  description = "Azure SQL database name"
+  type        = string
+  default     = "KoreNetProd"
+}
+
 variable "cosmos_account_name" {
   description = "Cosmos DB account name for event store"
   type        = string
@@ -157,6 +169,10 @@ resource "kubernetes_config_map" "treasury_config" {
 
   data = {
     "ASPNETCORE_ENVIRONMENT"     = "Production"
+    "SQL_SERVER"                 = var.sql_server
+    "SQL_DATABASE"               = var.sql_database
+    "SQL_PORT"                   = "1433"
+    "SQL_ENCRYPT"                = "True"
     "REDIS_HOST"                 = var.redis_host
     "REDIS_PORT"                 = "6380"
     "REDIS_SSL"                  = "true"
