@@ -22,6 +22,7 @@ modules:
     enabled: true
     name: bryan-module
     image: bryan-module
+    digest: sha256:a5b8c554adc767d3a222b0348b097ade0039c058e2f7274dd3d394d84f9c1c08
     port: 8080
     ingressHost: bryan.korenet.cloud
     replicas: 2
@@ -29,6 +30,7 @@ modules:
     enabled: true
     name: laura-module
     image: laura-module
+    digest: sha256:1a95f5725b204c67bab532a2543ba8a0950a4d86f6d65839e903e7d4d967fe37
     port: 8080
     ingressHost: laura.korenet.cloud
     replicas: 2
@@ -36,6 +38,7 @@ modules:
     enabled: true
     name: life-orchestrator
     image: life-orchestrator
+    digest: sha256:62d6254563880c1578da44fa3f6331af32e0a77251f35e145a53f190f14659f0
     port: 8080
     ingressHost: life.korenet.cloud
     replicas: 2
@@ -52,6 +55,7 @@ modules:
     enabled: true
     name: emperor-satoshi
     image: emperor-satoshi
+    digest: sha256:38d3a11c9508f61ab425fffa6977a27e80a0054d86cc6f91d052e4dcf62ac331
     port: 8080
     ingressHost: emperor-satoshi.korenet.cloud
     replicas: 2
@@ -60,6 +64,7 @@ modules:
     enabled: true
     name: fastpass
     image: fastpass
+    digest: sha256:3fd4f9fac11f5365eafc0e1aff8e4f108ba46317f5d2b964faf5940345f7ddff
     port: 8080
     ingressHost: fastpass.korenet.cloud
     replicas: 3
@@ -67,6 +72,7 @@ modules:
     enabled: true
     name: eternal-gateway
     image: eternal-gateway
+    digest: sha256:6d3098a709a2db8b7a3049baa525cb48276a822cc100a430fa56126c08303bd3
     port: 8080
     ingressHost: ""
     replicas: 2
@@ -74,6 +80,7 @@ modules:
     enabled: true
     name: banking-module
     image: banking-module
+    digest: sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
     port: 8080
     ingressHost: banking-api.korenet.cloud
     replicas: 2
