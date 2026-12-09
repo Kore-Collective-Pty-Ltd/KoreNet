@@ -29,12 +29,6 @@ Documentation
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
 korenet-cli*
 # Large binary/archive files
 *.zip
@@ -412,12 +406,6 @@ Sentinel/Mobile/
 !services/crm-portal/**
 !services/ncd-portal/
 !services/ncd-portal/**
-# NCD portal image copies these exact brand assets (services/ncd-portal/Dockerfile).
-!assets/korenation_crest.png
-!assets/korenation_seal.png
-!assets/branding/korenation_crest.png
-!assets/branding/korenation_seal.png
-!assets/branding/korelation_logo.png
 # Sentinel OmniView Dockerfile builds from the repo root and COPYs its src tree.
 !services/sentinel-omniview/
 !services/sentinel-omniview/src/

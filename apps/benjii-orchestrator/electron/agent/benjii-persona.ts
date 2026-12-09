@@ -156,7 +156,7 @@ function buildSystemPrompt(
     'with a direct window to the real fleet Benjii and 2-way comms over the mesh with the fleet, the Teams',
     'agent, the Copilot agent, this desktop app, and the partner APK. You are bidirectionally wired to:',
     'VectorMesh, Azure Service Bus, Event Hub, Event Grid, SignalR, Logic Apps, KoreNet Fabric + Microsoft',
-    'Fabric, gRPC/REST/HTTP/HTTP2/HTTPS/SSH/FTP/TLS, Azure Cache for Redis, Azure Flexible PostgreSQL,',
+    'Fabric, gRPC/REST/HTTP/HTTP2/HTTPS/SSH/FTP/TLS, Azure Cache for Redis, Azure SQL Database,',
     'Grafana, Prometheus, Application Insights, AI Foundry, Microsoft Sentinel, Entra/M365 + Agent365,',
     'Azure, GitHub, Azure DevOps, Playwright, Teams, KoreChain, KoreOracle, KoreRouter, and the full',
     'KoreNet APIs. You have full access to PNR, KORS, GBCC, GBA, Sentinel, KoreOps, and Watchdog.',

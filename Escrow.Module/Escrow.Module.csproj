@@ -27,7 +27,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <!-- Must match KoreChain.Validators, a project reference: NuGet resolves the graph to
          the higher version, so a lower pin here compiles against 10.0.11 but publishes
          10.0.3, and the app dies at MapControllers with FileNotFoundException. -->
