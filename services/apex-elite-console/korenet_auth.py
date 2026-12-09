@@ -769,9 +769,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt=(
-                    "select_account" if request.args.get("switch") == "1" else None
-                ),
+                prompt="select_account" if request.args.get("switch") == "1" else None,
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
