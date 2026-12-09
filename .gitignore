@@ -221,3 +221,9 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 **/PFX_PASSPHRASE*
 # Runbook executor local scratch
 Tools/runbook-executor/tmp/
+
+# Kubernetes Secret dump / secret patch payloads; never commit them
+# (see korenet-vault-errors correlationId 9b4e2f7c-3a1d-4c8e-b6f5-0d2a7e9c1b38).
+/ksec.json
+/ksec*.json
+/_pc_patch.json
