@@ -92,6 +92,7 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmon
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-control-plane-server|mcp-control-plane-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-cx-intelligence-server|mcp-cx-intelligence-server#0
+COMPONENT_LOST_CI_REFERENCE|Tools/mcp-delivery-intelligence-server|mcp-delivery-intelligence-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-devin-server|mcp-devin-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-enterprise-operations-server|mcp-enterprise-operations-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-eventbus-server|mcp-eventbus-server#0
@@ -140,6 +141,7 @@ COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Functions|korenet.ksscp.functions#
 COMPONENT_LOST_CI_REFERENCE|src/KoreNet.Ksscp.Sidecar|korenet.ksscp.sidecar#0
 COMPONENT_LOST_CI_REFERENCE|src/Liquidity.Oracle|korenet.liquidity.oracle#0
 COMPONENT_LOST_CI_REFERENCE|src/Liquidity.Reservations|korenet.liquidity.reservations#0
+COMPONENT_LOST_CI_REFERENCE|src/Monetary.V2.Evidence|korenet.monetary.v2.evidence#0
 COMPONENT_LOST_CI_REFERENCE|src/Reconciliation.Engine|korenet.reconciliation.engine#0
 COMPONENT_LOST_CI_REFERENCE|src/Settlement.RoutePlanner|korenet.settlement.routeplanner#0
 COMPONENT_LOST_CI_REFERENCE|src/Settlement.StateMachine|korenet.settlement.statemachine#0
