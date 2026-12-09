@@ -1,14 +1,37 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "korenet-sovereign-intelligence",
-  "version": "0.15.0",
-  "description": "KoreNet Sovereign Intelligence V2 — Sentinel, Omega, MQSGA, Azure engineering and production executor readiness.",
   "author": {
-    "name": "Kore Collective Pty Ltd",
+    "email": "bryanvillage45@gmail.com",
+    "name": "Bryan Maiden",
     "url": "https://korenet.cloud"
   },
+  "description": "KoreNet fleet collaboration, shared memory, knowledge and governed workflow execution.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "brandColor": "#d4af37",
+        "capabilities": [
+          "Read",
+          "Write",
+          "Execute"
+        ],
+        "category": "Productivity",
+        "defaultPrompt": [
+          "Open the Master Sovereign Intelligence menu; show connection status, available tools and the next action for each blocked service.",
+          "Help me select a verified fleet agent or persona, start a two-way conversation and track its replies.",
+          "Compare Omega, Sentinel, GO LIVE, signing and durable mission readiness against current evidence; list the gaps."
+        ],
+        "developerName": "Bryan Maiden",
+        "displayName": "KoreNet Sovereign Intelligence V2",
+        "longDescription": "KoreNet Sovereign Intelligence with Microsoft Entra OAuth on the Sovereign Gateway, explicit Node Desk/Payroll/Bridge/Hub module aliases, Microsoft Work IQ and separately configured GO LIVE, runbook, sovereign signing, memory, presence, knowledge graph and GBCC MCP URLs. Includes fleet conversation and Master Sovereign Intelligence workflows for verified identities, correlated replies, attributable knowledge/experience, Omega and Sentinel evidence, reviewed skill references and durable mission handover. Read/Write/Execute are declared interaction modes; authenticated tools, per-service authorization, live delivery, signing and execution remain independently verifiable requirements. Direct service authentication has not been validated. The duplicate standalone OAuth MCP entry is removed; gateway OAuth remains. Native Connect controls require host connection registration.",
+        "shortDescription": "KoreNet operations & assurance",
+        "websiteURL": "https://korenet.cloud",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/logo.png"
+      }
+    }
+  },
   "homepage": "https://korenet.cloud",
-  "license": "Proprietary",
   "keywords": [
     "korenet",
     "sovereign",
@@ -68,131 +91,7 @@
     "nodedesk-swarm",
     "sovereign-bridge"
   ],
-  "extensions": {
-    "com.openai": {
-      "interface": {
-        "displayName": "KoreNet Sovereign Intelligence V2",
-        "shortDescription": "Sovereign fleet, treasury, Node Desk & assurance",
-        "longDescription": "Governed KoreNet Sovereign Intelligence V2 candidate through the Entra-authenticated, policy-filtered MCP edge: fleet discovery, health, treasury and bank observability, Fabric, knowledge graph, agent memory, Microsoft 365 read operations, Node Desk and payroll planning. Signed internal General Benjii presence and query support, with explicit separation from the external Global General Benjii identity. External queries remain blocked until independently verified. Each member signs in with Entra on first use. No financial execution or unrestricted gateway proxy. The Omega assurance interface enumerates all 77 canonical IDs, compares the live portal catalogue, reports end-state and lights, runs bounded capability self-verification reads, and exposes the 16 MQSGA requirements without claiming release certification. The enterprise management expansion adds named operational reads for payments, vaults, liquidity, banks, ledger reporting, crypto and bond health, cross-chain bridges and a parallel management dashboard. The inventory includes the Vale contract and gateway/bridge registry. Record-level financial access and institutional execution remain separately authorized; no new financial authority. KoreNet = L.I.F.E. adds durable Node Desk management, gateway catalogue convergence, atomic settlement observability, card health and case, incident, Vale, inbound and posting evidence checklists. Inbound message delivery and record-level operations require authenticated backend contracts. Settlement completion must not be presented as beneficiary posting without authenticated destination evidence. DLT and bank finality convergence integrates canonical evidence requirements, read-only operational views and ledger truth. No settlement or posting is inferred from source health or a transaction hash. Sentinel health and cross-layer operational overview, KQL writing, Logic Apps, Azure Functions and Kubernetes/Azure engineering skills are included. Skills author and review governed changes; they do not grant live Azure access or production execution. Production executor readiness uses a dedicated gateway-owned mTLS binding to the actual Bob ingress; signed operational handoff remains through the approved executor. User-specific execution entitlement, provisioning, PNR and independent approval remain separate gates. Direct ChatGPT production writes are not enabled by this candidate.",
-        "developerName": "Kore Collective Pty Ltd",
-        "category": "Productivity",
-        "capabilities": [
-          "Read"
-        ],
-        "websiteURL": "https://korenet.cloud",
-        "defaultPrompt": [
-          "Check executor.readiness and executor.requirements; distinguish real production transport readiness from operator entitlement and signed approval.",
-          "Check Sentinel health and cross-layer finality with sentinel.overview; write a scoped KQL diagnostic query or a governed Azure remediation plan.",
-          "Review finality.overview and finality.requirements; identify DLT, TRN, RTN, posting and ledger-truth evidence gaps.",
-          "KoreNet = L.I.F.E.: build the enterprise dashboard, check Node Desk and atomic settlement, and report gateway convergence.",
-          "List gateway and bridge contracts with gateways.inventory, including Vale and USETTL authorization boundaries.",
-          "Review payments, custody, liquidity, bank and ledger operational indicators without assuming settlement.",
-          "Compare all 77 Omega capabilities and live end-state; list all 16 MQSGA requirements.",
-          "Check authenticated General Benjii presence and fleet discovery; distinguish external federation.",
-          "Review Node Desk crossings and payroll planning evidence without executing payments.",
-          "Review case, incident and card evidence requirements and inbound message delivery gaps."
-        ],
-        "brandColor": "#d4af37",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/logo.png"
-      },
-      "mcpServers": {
-        "korenet-sovereign": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
-            ]
-          }
-        },
-        "node-desk": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
-            ]
-          }
-        },
-        "payroll": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
-            ]
-          }
-        },
-        "sovereign-bridge": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
-            ]
-          }
-        },
-        "mcp-hub": {
-          "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
-            ]
-          }
-        }
-      }
-    }
-  }
+  "license": "Proprietary",
+  "name": "korenet-sovereign-intelligence",
+  "version": "0.17.0"
 }
