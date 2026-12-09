@@ -9,7 +9,7 @@ Use the single `korenet-sovereign` MCP connection. Do not create aliases or requ
 ## Identity diagnostics
 - Check tenant + immutable object ID, app assignment, MFA/conditional access, risk, and token audience/issuer; use authorized Entra sign-in logs for failures.
 - The edge's GET /identity/workiq/me is an opt-in, authenticated operator diagnostic (not an MCP tool). It exchanges a validated gateway access token for a delegated Graph token and checks /me against the caller oid; it requires separately provisioned server-side OBO credential and Graph delegated User.Read consent. Do not request a token in chat. A successful diagnostic does not prove all Work IQ tools are delegated.
-- Existing m365.* content tools are application-identity-backed. Do not represent them as the user's permission-trimmed Work IQ access; migration to delegated calls needs separate enforcement and acceptance tests. Never fall back from a failed user-delegated call to application permissions.
+- The Entra edge now intercepts all 20 m365.* tools and issues request-local OBO tokens. It checks Graph /me against the authenticated caller, rejects cross-user selectors, and never forwards these tools to the app-only gateway. Internal fleet workloads remain separate. Require live consent/identity and access-denial evidence before declaring delegated access operational. Responses are bounded first-page metadata/results; continuation links are omitted.
 - Record correlation ID, status and failing resource; do not log tokens or claims challenges containing sensitive information.
 
 ## Azure / AKS / Dev Box
