@@ -34,11 +34,12 @@
 param(
     [Parameter(Mandatory=$false)]
     [Diagnostics.CodeAnalysis.SuppressMessage('PSAvoidUsingPlainTextForPassword','PfxPassword')]
-    [string]$PfxPassword = "B0zzwell"
+    [string]$PfxPassword = $env:VECTOR_ZULU_PFX_PASSWORD
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrEmpty($PfxPassword)) { throw "PfxPassword must be supplied (-PfxPassword or VECTOR_ZULU_PFX_PASSWORD from Key Vault)" }
 
 # ── Config ───────────────────────────────────────────────────────────────────
 $VAULT_CONFIG   = "koreconfigsa"

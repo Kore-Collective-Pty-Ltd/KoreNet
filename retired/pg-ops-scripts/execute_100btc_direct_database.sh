@@ -1,4 +1,7 @@
 #!/bin/bash
+# RETIRED (fail-closed): ungated crypto-transfer write - no runbook executor gate. Reversible retirement.
+echo "RETIRED (fail-closed): ungated crypto-transfer write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use." >&2
+exit 13
 
 set -e
 

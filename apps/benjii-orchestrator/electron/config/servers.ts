@@ -50,8 +50,15 @@ export const ENV_PASSTHROUGH = [
   'KOREORACLE_BASE_URL',
   'KORE_ORACLE_ENDPOINT',
   'PNR_PREFLIGHT_URL',
+  // sql-mcp (Azure SQL) non-secret target — AAD/Workload Identity auth, no password:
+  'SQL_SERVER',
+  'SQL_DATABASE',
+  'SQL_AAD_SCOPE',
   // Secrets (forwarded only if the user has them set in their environment):
   'SERVICEBUS_CONNECTION_STRING',
+  'KORENET_SQL_CONNECTION_STRING',
+  // Legacy: still referenced by runbook-executor managed-DB runbooks until they are
+  // ported to Azure SQL (epic #7978). Remove once nothing reads it.
   'KORENET_PG_CONNECTION_STRING',
   'GRAPH_CLIENT_STATE_SECRET',
   'GITHUB_WEBHOOK_SECRET',
@@ -175,7 +182,7 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
   },
   {
     id: 'sql',
-    label: 'Azure SQL (read-only)',
+    label: 'Azure SQL — sql-mcp (read-only)',
     entry: 'Tools/mcp-sql-server/dist/index.js',
     readOnly: true,
     description: 'Read-only parameterized SELECT + schema discovery against KoreNetProd (query/listSchemas/listTables/describeTable). Replaces retired mcp-postgres.',
@@ -201,7 +208,7 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     label: 'Redis Cache',
     entry: 'Tools/mcp-redis-server/dist/index.js',
     readOnly: false,
-    description: 'Low-latency cache tier fronting the durable mesh persistence (VectorMesh/Postgres/Cosmos).',
+    description: 'Low-latency cache tier fronting the durable mesh persistence (VectorMesh/Azure SQL/Cosmos).',
   },
   {
     id: 'devin',
