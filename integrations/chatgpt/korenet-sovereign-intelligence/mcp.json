@@ -4,22 +4,6 @@
     "korenet-sovereign": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign-entra.korenet.cloud/mcp"
-    },
-    "node-desk": {
-      "type": "streamable-http",
-      "url": "https://mcp-sovereign-entra.korenet.cloud/mcp"
-    },
-    "payroll": {
-      "type": "streamable-http",
-      "url": "https://mcp-sovereign-entra.korenet.cloud/mcp"
-    },
-    "sovereign-bridge": {
-      "type": "streamable-http",
-      "url": "https://mcp-sovereign-entra.korenet.cloud/mcp"
-    },
-    "mcp-hub": {
-      "type": "streamable-http",
-      "url": "https://mcp-sovereign-entra.korenet.cloud/mcp"
     }
   }
 }
