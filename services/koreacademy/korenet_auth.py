@@ -674,7 +674,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account",
+                prompt=(
+                    "select_account" if request.args.get("switch") == "1" else None
+                ),
             )
             session["auth_code_flow"] = flow
             return redirect(flow["auth_uri"])
@@ -1046,6 +1048,24 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+            )
+
+        # Browser navigation reuses the existing Entra session when permitted.
+        if (
+            request.method == "GET"
+            and tenant_id
+            and client_id
+            and client_secret
+            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
+            and "text/html" in request.headers.get("Accept", "")
+        ):
+            return redirect(
+                url_for(
+                    "korenet_auth.login_m365",
+                    next=_safe_ui_next_url(
+                        request.full_path if request.query_string else path
+                    ),
+                )
             )
 
         return redirect(f"/auth/login?next={path}")
