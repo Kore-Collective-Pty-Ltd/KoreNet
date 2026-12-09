@@ -5,6 +5,8 @@ Source: Sohar Bank Vault
 Destination: OKX Exchange Bitcoin Address
 Mode: PRODUCTION - Real Blockchain Transfer
 """
+# RETIRED (fail-closed): ungated crypto-transfer/vault-balance write - no runbook executor gate. Reversible retirement.
+raise RuntimeError("RETIRED (fail-closed): ungated crypto-transfer/vault-balance write. Rebuild as a gated runbook (CONFIRM RUNBOOK EXECUTION + PNR preflight) before use.")
 
 import json
 import os
@@ -702,7 +704,7 @@ def update_vault_balance(vault_id, amount_deducted):
     try:
         result = _w12_run([
             "kubectl", "exec", "-n", "korenet", "postgresql-0", "--",
-            "env", "PGPASSWORD=korenet-postgres-password-2024",
+            "env", "PGPASSWORD=" + os.environ["PGPASSWORD"],
             "psql", "-U", "korenet", "-d", "FabricDb", "-c",
             f"UPDATE \"Vaults\" SET \"Balance\" = \"Balance\" - {amount_deducted}, \"UpdatedAt\" = NOW() WHERE \"Id\" = '{vault_id}' RETURNING \"Balance\";"
         ], capture_output=True, text=True, timeout=10)
