@@ -294,6 +294,69 @@ def verify_token(token: str) -> dict:
     return claims
 
 
+async def delegated_graph_me(client: httpx.AsyncClient, assertion: str, secret: str) -> dict:
+    """Exchange a verified resource token for Graph; never return either token."""
+    response = await client.post(
+        f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token",
+        data={
+            "client_id": CLIENT_ID,
+            "client_secret": secret,
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "requested_token_use": "on_behalf_of",
+            "assertion": assertion,
+            "scope": "https://graph.microsoft.com/.default",
+        },
+    )
+    response.raise_for_status()
+    access_token = response.json().get("access_token")
+    if not isinstance(access_token, str) or not access_token:
+        raise ValueError("Missing delegated Graph access token")
+    result = await client.get(
+        "https://graph.microsoft.com/v1.0/me",
+        params={"$select": "id,userPrincipalName"},
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    result.raise_for_status()
+    return result.json()
+
+
+@app.get("/identity/workiq/me")
+async def workiq_identity_proof(request: Request):
+    """Opt-in operator diagnostic; no app-only fallback and no arbitrary Graph URL."""
+    corr_id = chatgpt_policy.correlation_id(None, request.headers.get("x-correlation-id"))
+    auth = request.headers.get("authorization", "")
+    if not auth.lower().startswith("bearer ") or not auth[7:].strip():
+        return oauth_challenge(corr_id)
+    assertion = auth[7:].strip()
+    try:
+        claims = verify_token(assertion)
+        oid = claims.get("oid")
+        if not isinstance(oid, str) or not oid:
+            raise ValueError("Missing user object ID")
+    except Exception:
+        return oauth_challenge(corr_id, invalid=True)
+    def outcome(status: int, state: str):
+        audit("identity.workiq.proof", corr_id, status=state, subject={"oid": oid, "tid": TENANT_ID})
+        return Response(
+            json.dumps({"status": state, "correlationId": corr_id}),
+            status_code=status, media_type="application/json",
+            headers={"Cache-Control": "no-store", "X-Correlation-Id": corr_id},
+        )
+    if POLICY is None:
+        return outcome(503, "POLICY_UNAVAILABLE")
+    secret = os.environ.get("ENTRA_OBO_CLIENT_SECRET")
+    if not secret:
+        return outcome(503, "OBO_NOT_CONFIGURED")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as client:
+            result = await delegated_graph_me(client, assertion, secret)
+        if not isinstance(result.get("id"), str) or result["id"].lower() != oid.lower():
+            return outcome(403, "DELEGATED_IDENTITY_MISMATCH")
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError):
+        return outcome(502, "DELEGATED_GRAPH_UNAVAILABLE")
+    return outcome(200, "DELEGATED_IDENTITY_VERIFIED")
+
+
 async def forward(method: str, body: bytes, headers: dict) -> httpx.Response:
     async with httpx.AsyncClient(timeout=60.0) as client:
         return await client.request(method, UPSTREAM, content=body, headers=headers)
