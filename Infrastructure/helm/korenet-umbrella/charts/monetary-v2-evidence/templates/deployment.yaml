@@ -16,6 +16,9 @@ spec:
   template:
     metadata:
       labels: {{ include "monetary-v2-evidence.selectorLabels" . | nindent 8 }}
+        {{- if (.Values.workloadIdentity | default dict).enabled }}
+        azure.workload.identity/use: "true"
+        {{- end }}
     spec:
       serviceAccountName: {{ include "monetary-v2-evidence.serviceAccountName" . }}
       securityContext:
@@ -57,6 +60,10 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-tenant-id
+          {{- if (.Values.workloadIdentity | default dict).enabled }}
+          - name: AZURE_CLIENT_ID
+            value: {{ .Values.workloadIdentity.clientId | quote }}
+          {{- else }}
           - name: AZURE_CLIENT_ID
             valueFrom:
               secretKeyRef:
