@@ -13156,6 +13156,16 @@ sentinel-live-monitor:
     value: KoreNetProd
 topology:
   env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        key: VECTOR_ZULU_JWT_SECRET
+        name: korenet-api-vector-zulu-credentials
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        key: VECTOR_ZULU_LICK_KEY
+        name: korenet-api-vector-zulu-credentials
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__SentinelDb
@@ -13175,6 +13185,16 @@ topology:
         key: storage-connection-string
 transaction-gate:
   env:
+  - name: VECTOR_ZULU_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        key: VECTOR_ZULU_JWT_SECRET
+        name: korenet-api-vector-zulu-credentials
+  - name: VECTOR_ZULU_LICK_KEY
+    valueFrom:
+      secretKeyRef:
+        key: VECTOR_ZULU_LICK_KEY
+        name: korenet-api-vector-zulu-credentials
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
   - name: ConnectionStrings__SentinelDb
