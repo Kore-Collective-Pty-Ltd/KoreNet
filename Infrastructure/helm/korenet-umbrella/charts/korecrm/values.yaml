@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "20261201-282d5a977e" # pinned: live4+ incompatible with korecrm (pod exits immediately post-startup)
+  tag: "20261210-oraclefix1" # pinned: live4+ incompatible with korecrm (pod exits immediately post-startup)
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
