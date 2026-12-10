@@ -43,6 +43,9 @@ spec:
           env:
             - name: MCP_HTTP_ENABLED
               value: "true"
+            # Enable only after the ingress has verified session affinity.
+            - name: MCP_HUB_DYNAMIC_ENABLED
+              value: "false"
             - name: SOVEREIGN_GATEWAY_URL
               value: "http://korenet-api.default.svc.cluster.local"
             # SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
@@ -101,31 +104,17 @@ spec:
             # App reg: "KoreNet Sovereign Intelligence (ChatGPT)"; tokens are
             # JWKS-validated (iss/aud/exp/RS256). Bearer remains as fallback.
             - name: ENTRA_TENANT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-sovereign-gateway-secrets
-                  key: ENTRA_TENANT_ID
+              value: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
             - name: ENTRA_CLIENT_ID
+              value: "b145aae8-d696-45db-b2f3-edb06cf75c32"
+            # AKS webhook injects AZURE_FEDERATED_TOKEN_FILE. Entra app
+            # ENTRA_CLIENT_ID must trust this service account's OIDC subject.
+            # No OAuth client secret or Graph redirect-registration credential.
+            - name: OAUTH_REDIRECT_URIS
               valueFrom:
-                secretKeyRef:
-                  name: mcp-sovereign-gateway-secrets
-                  key: ENTRA_CLIENT_ID
-            - name: CHATGPT_ENTRA_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-sovereign-gateway-secrets
-                  key: CHATGPT_ENTRA_CLIENT_SECRET
-            # Graph SP for /oauth/register self-service redirect writes.
-            - name: AZURE_SP_CLIENT_ID
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-sovereign-gateway-secrets
-                  key: AZURE_SP_CLIENT_ID
-            - name: AZURE_SP_CLIENT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-sovereign-gateway-secrets
-                  key: AZURE_SP_CLIENT_SECRET
+                configMapKeyRef:
+                  name: mcp-sovereign-oauth
+                  key: redirect-uris
             - name: PUBLIC_BASE_URL
               value: "https://mcp-sovereign.korenet.cloud"
             # USettle Node Desk — USETTL pairing-manifest registry bundled
