@@ -1,4 +1,5 @@
 """Regression coverage for exact retirement-only PG guard exceptions."""
+
 import importlib.util
 from pathlib import Path
 
@@ -25,6 +26,4 @@ def test_operational_dependencies_remain_blocked():
         "Tools/runbook-executor/Dockerfile.merged",
     ):
         assert not guard.allowed(path, "RUN pip install psycopg2-binary")
-    assert not guard.allowed(
-        "Scripts/dr_readiness_snapshot.py", "import psycopg2"
-    )
+    assert not guard.allowed("Scripts/dr_readiness_snapshot.py", "import psycopg2")
