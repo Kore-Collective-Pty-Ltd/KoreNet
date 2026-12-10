@@ -72,3 +72,6 @@ When the user requests a separate agent thread, use a supported user-visible thr
 The agent metadata permits implicit invocation when this plugin is enabled and the task is relevant. This is not global attachment to every chat, background scheduling or persistent execution.
 Prefer minimal context retrieval, bounded parallel independent reads, explicit cancellation state, resumable checkpoints and per-source degradation. For unknown write/execution outcomes reconcile by correlation before retry. Keep tenant/user context and recipient audience separate; do not carry credentials to a new route.
 Read references/operation-routing.json before selecting a service. Verify the actual tool catalogue and stop with a specific missing-route/auth/schema status rather than silently using another server.
+
+## Expanded ecosystem operations
+Read ../ecosystem-control-centre/SKILL.md for the complete domain menu and routing catalogue. Keep original menu choices and add Ecosystem operations as an expandable choice. Cover all catalogue labels rather than silently dropping an unmapped product. Route Missions/Campaigns, QUEST, K-ALEF and MQSGA through their dedicated workflows, and preserve executive identity, evidence and approval distinctions. Use intent-based tool presets only after actual catalogue discovery; present unavailable backend functions as explicit gaps.
