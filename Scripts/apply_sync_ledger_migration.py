@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Apply db/migrations/20260525_sync_ledger_gates.sql to korenet_persistence."""
+"""Apply db/migrations/20260525_sync_ledger_gates.sql to the sync-ledger DB.
+
+W21-MICRO truthNote: PostgreSQL is retired. Connections go through
+korenet_infrastructure.persistence.sync_ledger_schema.pyodbc_connect
+(Azure SQL; KORENET_SQL_CONNECTION_STRING or the SQL Key Vault secrets).
+Placeholders are ODBC `?`."""
 from __future__ import annotations
 
 import json
@@ -18,7 +23,6 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_UPGRADE,
     SYNC_LEDGER_MIGRATION_ID,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    normalize_pg_dsn,
     seed_service_sync_gates_sql,
 )
 
@@ -26,14 +30,16 @@ MIGRATION_SQL = REPO_ROOT / "db" / "migrations" / "20260525_sync_ledger_gates.sq
 VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
 
 
-def _load_pg_connection_string() -> str:
-    existing = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+def _load_sql_connection_string() -> str:
+    # Fleet standard is KORENET_SQL_CONNECTION_STRING (Azure SQL). PostgreSQL
+    # connection-string names are no longer honoured (fail-closed).
+    existing = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
     if existing:
         return existing
     for name in (
-        "pg-connection-string",
-        "KORENET-PG-CONNECTION-STRING",
-        "ADO-PG-CONNECTION-STRING",
+        "sql-connection-string",
+        "KORENET-SQL-CONNECTION-STRING",
+        "ADO-SQL-CONNECTION-STRING",
     ):
         proc = subprocess.run(
             [
@@ -57,33 +63,43 @@ def _load_pg_connection_string() -> str:
         if proc.returncode == 0 and proc.stdout.strip():
             return proc.stdout.strip()
     raise RuntimeError(
-        "Set KORENET_PG_CONNECTION_STRING or ensure az keyvault access to koreconfigsa"
+        "Set KORENET_SQL_CONNECTION_STRING or ensure az keyvault access to koreconfigsa"
     )
 
 
-def apply(use_file: bool = True, seed_citibank: bool = True) -> dict:
-    import psycopg2
-
-    conn_str = _load_pg_connection_string()
-    os.environ["KORENET_PG_CONNECTION_STRING"] = conn_str
-    from korenet_infrastructure.persistence.sync_ledger_schema import psycopg2_connect
+def apply(use_file: bool = False, seed_citibank: bool = True) -> dict:
+    conn_str = _load_sql_connection_string()
+    os.environ["KORENET_SQL_CONNECTION_STRING"] = conn_str
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
     db = os.environ.get("KORENET_DB_PERSISTENCE") or None
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
 
     conn.autocommit = False
     cur = conn.cursor()
     try:
         if use_file and MIGRATION_SQL.is_file():
-            cur.execute(MIGRATION_SQL.read_text(encoding="utf-8"))
+            # LEGACY PG-DIALECT FILE: db/migrations/20260525_sync_ledger_gates.sql
+            # is PostgreSQL (BIGSERIAL/TIMESTAMPTZ/ON CONFLICT) and will NOT run
+            # on the Azure SQL backend. Kept for PG-era forensics only; the
+            # default path applies the T-SQL DDL from sync_ledger_schema.
+            raise RuntimeError(
+                f"{MIGRATION_SQL} is PostgreSQL-dialect; PostgreSQL is retired. "
+                "Run with use_file=False to apply the T-SQL sync_ledger_schema DDL."
+            )
         else:
             cur.execute(SYNC_LEDGER_FULL_DDL)
             cur.execute(SYNC_LEDGER_UPGRADE)
             cur.execute(TRANSACTIONS_UETR_SEARCH_ALTER)
             cur.execute(
-                """INSERT INTO persistence_schema_migrations (migration_id, description)
-                   VALUES (%s, %s) ON CONFLICT (migration_id) DO NOTHING""",
-                (SYNC_LEDGER_MIGRATION_ID, "Applied via apply_sync_ledger_migration.py"),
+                """IF NOT EXISTS (SELECT 1 FROM persistence_schema_migrations WHERE migration_id = ?)
+                   INSERT INTO persistence_schema_migrations (migration_id, description)
+                   VALUES (?, ?)""",
+                (
+                    SYNC_LEDGER_MIGRATION_ID,
+                    SYNC_LEDGER_MIGRATION_ID,
+                    "Applied via apply_sync_ledger_migration.py",
+                ),
             )
             if seed_citibank:
                 for sql, args in seed_service_sync_gates_sql(CITIBANK_PACS008_SERVICE):

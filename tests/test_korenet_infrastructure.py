@@ -653,7 +653,7 @@ class TestAtomicSettlement:
     def test_settlement(self):
         eng = AtomicSettlementEngine()
         stl = eng.execute_settlement("KID-1", "UETR-1", "ACC-A", "ACC-B", 1000, "ZAR")
-        assert stl["status"] == "SETTLED"
+        assert stl["status"] == "UNCONFIRMED"
         assert stl["debit"]["entry_type"] == "DEBIT"
         assert stl["credit"]["entry_type"] == "CREDIT"
         assert stl["proof_hash"]
@@ -1069,16 +1069,16 @@ class TestSettlementPackGenerator:
             == "MT910 - Confirmation of Credit"
         )
         assert pack["sections"]["settlement_details"]["sarb_status"] == "PROCESSED"
-        assert pack["sections"]["settlement_details"]["samos_status"] == "COMPLETED"
-        assert pack["sections"]["settlement_details"]["rtgs_status"] == "SETTLED"
-        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASED"
+        assert pack["sections"]["settlement_details"]["samos_status"] == "NOT_EVIDENCED"
+        assert pack["sections"]["settlement_details"]["rtgs_status"] == "UNCONFIRMED"
+        assert pack["sections"]["escrow_smart_contract"]["overall_status"] == "RELEASE_UNCONFIRMED"
         assert len(pack["sections"]["escrow_smart_contract"]["layers"]) == 6
         assert len(pack["sections"]["gfo_force_local_post"]["operations"]) == 16
         assert pack["sections"]["lick_authentication"]["total_variants_applied"] == 33
         assert pack["sections"]["uv_authentication"]["total_variants_applied"] == 9
-        assert pack["sections"]["compliance_certificate"]["aml_status"] == "CLEARED"
+        assert pack["sections"]["compliance_certificate"]["aml_status"] == "UNVERIFIED"
         assert (
-            pack["sections"]["compliance_certificate"]["sanctions_status"] == "CLEARED"
+            pack["sections"]["compliance_certificate"]["sanctions_status"] == "UNVERIFIED"
         )
 
     def test_text_pack_format(self, tmp_output_dir):
@@ -1197,8 +1197,8 @@ class TestRealGenesisTransaction:
         settlement = result["genesis_transaction"]["settlement"]
         assert settlement["rail"] == "SAMOS RTGS"
         assert settlement["sarb_status"] == "PROCESSED"
-        assert settlement["samos_status"] == "COMPLETED"
-        assert settlement["rtgs_status"] == "SETTLED"
+        assert settlement["samos_status"] == "NOT_EVIDENCED"
+        assert settlement["rtgs_status"] == "UNCONFIRMED"
 
     def test_settlement_pack_generated(self, tmp_output_dir):
         executor = RealGenesisTransactionExecutor(output_dir=tmp_output_dir)
@@ -1419,9 +1419,11 @@ class TestSARailConnector:
         assert resp.kore_id == "KID-TXN-test"
         assert resp.uetr == "test-uetr-1234"
         assert resp.rail_payment_id.startswith("SA-SAMOS_RTGS-")
-        assert resp.sarb_reference.startswith("SARB-SAMOS-")
-        assert resp.bank_slip_available
-        assert resp.confirmation_number.startswith("CNF-")
+        # Truth-wave: bank-facing references are never synthesized locally;
+        # with no real bank response they are honestly empty.
+        assert resp.sarb_reference == ""
+        assert not resp.bank_slip_available
+        assert resp.confirmation_number == ""
         assert resp.fee_amount > 0
         assert "pacs008" in resp.raw_response
 
@@ -1497,8 +1499,8 @@ class TestSARailConnector:
         assert slip.uetr == "test-uetr-slip"
         assert slip.slip_type == "RTGS_CONFIRMATION"
         assert slip.content_hash  # non-empty
-        assert slip.raw_data["settlement"]["status"] == "COMPLETED"
-        assert slip.raw_data["pacs002_status"]["TxSts"] == "ACSC"
+        assert slip.raw_data["settlement"]["status"] == "NOT_EVIDENCED"
+        assert slip.raw_data["pacs002_status"]["TxSts"] == "PDNG"
 
     def test_capture_slip_not_found(self):
         connector = self._make_connected_connector()
@@ -2320,8 +2322,9 @@ class TestRailDispatcher:
         )
         assert resp.status == RailPaymentStatus.DISPATCHED
         assert resp.kore_id == "KID-TXN-dispatch"
-        assert resp.sarb_reference.startswith("SARB-SAMOS-")
-        assert resp.bank_slip_available
+        # Truth-wave: no bank-assigned reference or slip without real bank evidence
+        assert resp.sarb_reference == ""
+        assert not resp.bank_slip_available
 
     def test_dispatch_unknown_sender_bic(self):
         dispatcher = self._make_initialized_dispatcher()
@@ -2391,6 +2394,38 @@ class TestRailDispatcher:
         citi = dispatcher.get_connector("CITIUS33XXX")
         assert citi is not None
         assert isinstance(citi, CitibankConnector)
+
+    def test_dedicated_sa_connectors_replace_generic_shadow(self, monkeypatch):
+        import korenet_infrastructure.banking_rails.rail_dispatcher as dispatcher_module
+
+        class DedicatedConnector:
+            def __init__(self):
+                self._connected = False
+                self.connectivity_status = "DISCONNECTED"
+
+            @property
+            def connected(self):
+                return self._connected
+
+            def connect(self, credentials):
+                self._connected = True
+                self.connectivity_status = "CONNECTED"
+                return True
+
+        monkeypatch.setattr(dispatcher_module, "FNBConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "ABSAConnector", DedicatedConnector)
+        monkeypatch.setattr(dispatcher_module, "InvestecConnector", DedicatedConnector)
+
+        dispatcher = self._make_initialized_dispatcher()
+        for short_bic, long_bic in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            dedicated = dispatcher.get_connector(long_bic)
+            assert isinstance(dedicated, DedicatedConnector)
+            assert dispatcher.get_connector(short_bic) is dedicated
+            assert not isinstance(dispatcher.get_connector(short_bic), SARailConnector)
 
     def test_list_connectors(self):
         dispatcher = self._make_initialized_dispatcher()
@@ -2468,17 +2503,17 @@ class TestInterceptorWithBankingRail:
         rail_data = txn.metadata["rail_dispatch"]
         assert rail_data["status"] == "DISPATCHED"
         assert rail_data["rail_type"] == "SAMOS_RTGS"
-        assert rail_data["sarb_reference"].startswith("SARB-SAMOS-")
+        # Truth-wave: no fabricated SARB reference without real bank evidence
+        assert rail_data["sarb_reference"] == ""
 
-        # Verify bank slip from rail
-        assert "rail_slip" in txn.metadata
-        rail_slip = txn.metadata["rail_slip"]
-        assert rail_slip["slip_type"] == "RTGS_CONFIRMATION"
-        assert rail_slip["capture_method"] == "API"
+        # Truth-wave: the rail honestly reports no bank slip evidence, so no
+        # rail slip is fabricated into metadata; KoreNet's own internal
+        # settlement slip is captured instead.
+        assert "rail_slip" not in txn.metadata
 
         # Verify bank slip on transaction
         assert txn.bank_slip is not None
-        assert txn.bank_slip.slip_type == "RTGS_CONFIRMATION"
+        assert txn.bank_slip.slip_type == "KORENET_INTERNAL_SETTLEMENT"
 
     def test_interceptor_without_rail_dispatcher(self, tmp_output_dir):
         """Full pipeline without rail dispatcher (backward compatible)."""
@@ -4214,30 +4249,30 @@ class TestAzureSqlPersistenceLayer:
         assert KoreNetSqlDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
-        """Test Key=Value connection string parsing."""
+        """Test Key=Value (ADO/Azure SQL) connection string parsing."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "host=myserver.postgres.database.azure.com;port=5432;dbname=korenet;user=admin;password=secret;sslmode=require"
+            "Server=tcp:myserver.database.windows.net,1433;Database=KoreNetProd;"
+            "User Id=admin;Password=synthetic;Encrypt=yes"
         )
-        assert params["host"] == "myserver.postgres.database.azure.com"
-        assert params["port"] == "5432"
-        assert params["dbname"] == "korenet"
-        assert params["user"] == "admin"
-        assert params["sslmode"] == "require"
+        assert params["server"] == "tcp:myserver.database.windows.net,1433"
+        assert params["database"] == "KoreNetProd"
+        assert params["user id"] == "admin"
+        assert params["encrypt"] == "yes"
 
     def test_parse_connection_string_uri(self):
-        """Test PostgreSQL URI connection string parsing."""
+        """A retired PostgreSQL URI is kept opaque (never parsed into creds)."""
         from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string(
-            "postgresql://admin:secret@myserver.postgres.database.azure.com:5432/korenet?sslmode=require"
+            "postgresql://legacy@retired.invalid/korenet?sslmode=require"
         )
-        assert "dsn" in params
+        assert set(params) == {"dsn"}
 
     def test_parse_connection_string_postgres_scheme(self):
         """Test postgres:// URI scheme (alias for postgresql://)."""
@@ -4245,8 +4280,8 @@ class TestAzureSqlPersistenceLayer:
             _parse_connection_string,
         )
 
-        params = _parse_connection_string("postgres://admin:secret@host:5432/db")
-        assert "dsn" in params
+        params = _parse_connection_string("postgres://legacy@retired.invalid/db")
+        assert set(params) == {"dsn"}
 
     def test_sql_available_check(self):
         """_sql_available should return a boolean."""
@@ -6872,7 +6907,7 @@ class TestPipelineOrchestrator:
         orch = PipelineOrchestrator()
         execution = orch.execute_pipeline({"kore_id": "KID-TEST-001", "amount": 10.0})
         assert execution.kore_id == "KID-TEST-001"
-        assert execution.status in ("COMPLETED", "FAILED")
+        assert execution.status in ("COMPLETED", "FAILED", "NOT_EVIDENCED")
         assert len(execution.steps) == 10
         assert execution.total_duration_ms >= 0
 
@@ -6887,7 +6922,7 @@ class TestPipelineOrchestrator:
             skip_steps=["FX_RATE_CHECK", "COMPLIANCE_SCAN"],
         )
         # Pipeline should complete, skipped steps may or may not be in steps list
-        assert execution.status in ("COMPLETED", "FAILED")
+        assert execution.status in ("COMPLETED", "FAILED", "NOT_EVIDENCED")
         assert len(execution.steps) >= 8
 
     def test_register_step_handler(self):
@@ -7428,7 +7463,7 @@ class TestPersistentPipeline:
                 "receiver_bic": "CABLZAJJ",
             }
         )
-        assert execution.status == "COMPLETED"
+        assert execution.status == "NOT_EVIDENCED"
         assert len(execution.steps) == 13
 
     def test_pipeline_steps_order(self):
@@ -7488,7 +7523,8 @@ class TestPersistentPipeline:
         )
         dash = pp.get_dashboard()
         assert dash["total_executed"] == 1
-        assert dash["total_succeeded"] == 1
+        # No execution is counted as succeeded: steps complete without evidence
+        assert dash["total_succeeded"] == 0
 
 
 class TestRedisRateLimiter:
@@ -8068,23 +8104,23 @@ class TestRedisRateBackend:
         assert d.get("allowed") is True
 
 
-class TestPGRound4Persistence:
-    """Tests for Round 5 Feature 2: PostgreSQL persistence for Round 4 services."""
+class TestSqlRound4Persistence:
+    """Tests for Round 5 Feature 2: SQL Server persistence for Round 4 services."""
 
     def test_instantiation(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         assert pg is not None
 
     def test_save_and_get_vault_operation(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_vault_operation(
             {
                 "operation_id": "test-op-1",
@@ -8097,11 +8133,11 @@ class TestPGRound4Persistence:
         assert isinstance(ops, list)
 
     def test_save_and_get_pipeline_execution(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_pipeline_execution(
             {
                 "execution_id": "test-exec-1",
@@ -8113,11 +8149,11 @@ class TestPGRound4Persistence:
         assert isinstance(execs, list)
 
     def test_save_and_get_compliance_result(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         pg.save_compliance_result(
             {
                 "result_id": "test-cr-1",
@@ -8129,11 +8165,11 @@ class TestPGRound4Persistence:
         assert isinstance(results, list)
 
     def test_get_dashboard(self):
-        from korenet_infrastructure.services.pg_round4_persistence import (
-            PGRound4Persistence,
+        from korenet_infrastructure.services.sql_round4_persistence import (
+            SqlRound4Persistence,
         )
 
-        pg = PGRound4Persistence()
+        pg = SqlRound4Persistence()
         dashboard = pg.get_dashboard()
         assert isinstance(dashboard, dict)
 
@@ -8567,14 +8603,14 @@ class TestRound5DashboardPanels:
         assert "Redis Rate Backend" in html
         assert "redis-backend-panel" in html
 
-    def test_dashboard_has_pg_round4_panel(self):
+    def test_dashboard_has_sql_round4_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
             generate_dashboard_html,
         )
 
         html = generate_dashboard_html()
         assert "PG Round 4 Persistence" in html
-        assert "pg-round4-panel" in html
+        assert "sql-round4-panel" in html
 
     def test_dashboard_has_webhook_retry_worker_panel(self):
         from korenet_infrastructure.dashboard.kore_now_dashboard import (
@@ -8637,7 +8673,7 @@ class TestRound5DashboardPanels:
 
         html = generate_dashboard_html()
         assert "updateRedisBackendPanel" in html
-        assert "updatePGRound4Panel" in html
+        assert "updateSqlRound4Panel" in html
         assert "updateWebhookRetryWorkerPanel" in html
         assert "updateGrpcRuntimePanel" in html
         assert "updateTenantMWPanel" in html
@@ -8655,14 +8691,14 @@ class TestRound5ServiceImports:
             ComplianceDashboardService,
             E2ETestHarness,
             GrpcRuntime,
-            PGRound4Persistence,
+            SqlRound4Persistence,
             RedisRateBackend,
             TenantApiMiddleware,
             WebhookRetryWorker,
         )
 
         assert RedisRateBackend is not None
-        assert PGRound4Persistence is not None
+        assert SqlRound4Persistence is not None
         assert WebhookRetryWorker is not None
         assert GrpcRuntime is not None
         assert TenantApiMiddleware is not None
@@ -10664,7 +10700,7 @@ class TestDisasterRecovery:
         mgr = DisasterRecoveryManager()
         backup = mgr.create_backup()
         result = mgr.restore_backup(backup.backup_id)
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["backup_id"] == backup.backup_id
 
     def test_create_full_backup_set(self):
@@ -92639,7 +92675,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.deploy_topology()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_nodes"] == 18
 
     def test_hydrate_all(self):
@@ -92649,7 +92685,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.hydrate_all()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_hydrated"] == 18
         assert result["total_vault_balance_zar"] == 18_000_000_000.0
 
@@ -92660,7 +92696,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.sync_all_ledgers()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_banks_synced"] == 18
         assert result["total_ledger_entries"] == 18 * 6
         assert result["total_subledger_entries"] == 18 * 4
@@ -92672,7 +92708,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.broadcast_over_ull()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_broadcasts"] == 5
         assert result["total_target_banks"] == 18
 
@@ -92683,7 +92719,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.execute_full_pipeline()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         summary = result["summary"]
         assert summary["total_banks"] == 18
         assert summary["all_live"] is True
@@ -92757,7 +92793,7 @@ class TestNewBankCorridors:
 
         corridor = PaymentCorridorUbankToCapitecR301()
         txn = corridor.create(amount=250.0)
-        assert txn.status == "COMPLETED"
+        assert txn.status == "NOT_EVIDENCED"
         assert txn.currency == "ZAR"
 
     def test_reverse_corridor_standard_to_grindrod(self):
@@ -92870,7 +92906,7 @@ class TestR302FullMeshCorridors:
 
         corridor = PaymentCorridorStanlibToDiscoveryR302()
         txn = corridor.create(amount=250.0)
-        assert txn.status == "COMPLETED"
+        assert txn.status == "NOT_EVIDENCED"
         assert txn.currency == "ZAR"
 
     def test_ithala_to_eml_corridor(self):
@@ -174884,7 +174920,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.deploy_topology()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_nodes"] == 18
 
     def test_hydrate_all(self):
@@ -174894,7 +174930,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.hydrate_all()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_hydrated"] == 18
         assert result["total_vault_balance_zar"] == 18_000_000_000.0
 
@@ -174905,7 +174941,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.sync_all_ledgers()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_banks_synced"] == 18
         assert result["total_ledger_entries"] == 18 * 6
         assert result["total_subledger_entries"] == 18 * 4
@@ -174917,7 +174953,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.broadcast_over_ull()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         assert result["total_broadcasts"] == 5
         assert result["total_target_banks"] == 18
 
@@ -174928,7 +174964,7 @@ class TestSABankTopologyDeployer:
 
         deployer = SABankTopologyDeployer()
         result = deployer.execute_full_pipeline()
-        assert result["status"] == "COMPLETED"
+        assert result["status"] == "NOT_EVIDENCED"
         summary = result["summary"]
         assert summary["total_banks"] == 18
         assert summary["all_live"] is True
@@ -175002,7 +175038,7 @@ class TestNewBankCorridors:
 
         corridor = PaymentCorridorUbankToCapitecR301()
         txn = corridor.create(amount=250.0)
-        assert txn.status == "COMPLETED"
+        assert txn.status == "NOT_EVIDENCED"
         assert txn.currency == "ZAR"
 
     def test_reverse_corridor_standard_to_grindrod(self):
@@ -175115,7 +175151,7 @@ class TestR302FullMeshCorridors:
 
         corridor = PaymentCorridorStanlibToDiscoveryR302()
         txn = corridor.create(amount=250.0)
-        assert txn.status == "COMPLETED"
+        assert txn.status == "NOT_EVIDENCED"
         assert txn.currency == "ZAR"
 
     def test_ithala_to_eml_corridor(self):

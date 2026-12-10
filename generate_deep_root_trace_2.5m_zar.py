@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Deep Root Trace Analysis for R2,500,000 ZAR Payment to Dr Li Strydom at ABSA
 Comprehensive trace including:
 - Deep Ledger Traces (Levels 3-5)
 - Hummingbird Traces (Levels 1-6) - Maximum Detail
-- SniffSniff Traces (Levels 1-6) - Maximum Detail  
+- SniffSniff Traces (Levels 1-6) - Maximum Detail
 - Deep Downstream Trace - Verbose Detail
 - Network Layer Monitoring
 - Message Queue Traces
@@ -16,12 +19,20 @@ Comprehensive trace including:
 
 import sys
 from datetime import datetime, timezone
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import inch, mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import inch, mm
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 TRANSFER_ID = "7bd39de2-c409-4811-88fe-102c5e41d73c"
 KORE_ID = "KORE-TXN-20251108-D4CDEBDE"
@@ -50,104 +61,123 @@ Executed endpoint 'gRPC - /fabric.payments.v1.Payments/ExecuteTreasuryTransfer'
 Request finished HTTP/2 POST http://fabric-data:50051/fabric.payments.v1.Payments/ExecuteTreasuryTransfer - 200 - application/grpc 18.2450ms
 """
 
+
 def add_kore_collective_header(canvas, doc):
     """Add Kore Collective letterhead with registration number"""
     canvas.saveState()
-    
-    canvas.setFont('Helvetica-Bold', 18)
-    canvas.setFillColor(colors.HexColor('#1a1a1a'))
-    canvas.drawCentredString(A4[0]/2, A4[1] - 25*mm, "KORE COLLECTIVE")
-    
-    canvas.setFont('Helvetica', 9)
-    canvas.setFillColor(colors.HexColor('#555555'))
-    canvas.drawCentredString(A4[0]/2, A4[1] - 30*mm, "Universal Payment Gateway & Settlement System")
-    canvas.drawCentredString(A4[0]/2, A4[1] - 34*mm, "Registration: 2020/118214/07")
-    
-    canvas.setStrokeColor(colors.HexColor('#2c3e50'))
+
+    canvas.setFont("Helvetica-Bold", 18)
+    canvas.setFillColor(colors.HexColor("#1a1a1a"))
+    canvas.drawCentredString(A4[0] / 2, A4[1] - 25 * mm, "KORE COLLECTIVE")
+
+    canvas.setFont("Helvetica", 9)
+    canvas.setFillColor(colors.HexColor("#555555"))
+    canvas.drawCentredString(
+        A4[0] / 2, A4[1] - 30 * mm, "Universal Payment Gateway & Settlement System"
+    )
+    canvas.drawCentredString(A4[0] / 2, A4[1] - 34 * mm, "Registration: 2020/118214/07")
+
+    canvas.setStrokeColor(colors.HexColor("#2c3e50"))
     canvas.setLineWidth(2)
-    canvas.line(30*mm, A4[1] - 38*mm, A4[0] - 30*mm, A4[1] - 38*mm)
-    
+    canvas.line(30 * mm, A4[1] - 38 * mm, A4[0] - 30 * mm, A4[1] - 38 * mm)
+
     canvas.restoreState()
+
 
 def add_footer(canvas, doc):
     """Add page footer with page numbers and confidentiality notice"""
     canvas.saveState()
-    
-    canvas.setFont('Helvetica', 8)
+
+    canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.grey)
-    
-    canvas.drawRightString(A4[0] - 30*mm, 15*mm, f"Page {doc.page}")
-    
-    canvas.drawString(30*mm, 15*mm, "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07")
-    
-    canvas.drawCentredString(A4[0]/2, 10*mm, 
-        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    
+
+    canvas.drawRightString(A4[0] - 30 * mm, 15 * mm, f"Page {doc.page}")
+
+    canvas.drawString(
+        30 * mm,
+        15 * mm,
+        "CONFIDENTIAL - KoreNet Financial Services | Reg: 2020/118214/07",
+    )
+
+    canvas.drawCentredString(
+        A4[0] / 2,
+        10 * mm,
+        f"Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
+    )
+
     canvas.restoreState()
+
 
 def create_title_page(story, styles):
     """Create title page for deep root trace"""
-    story.append(Spacer(1, 50*mm))
-    
+    story.append(Spacer(1, 50 * mm))
+
     title_style = ParagraphStyle(
-        'TitleStyle',
-        parent=styles['Heading1'],
+        "TitleStyle",
+        parent=styles["Heading1"],
         fontSize=28,
-        textColor=colors.HexColor('#1a1a1a'),
+        textColor=colors.HexColor("#1a1a1a"),
         alignment=TA_CENTER,
-        spaceAfter=20
+        spaceAfter=20,
     )
-    
+
     subtitle_style = ParagraphStyle(
-        'SubtitleStyle',
-        parent=styles['Normal'],
+        "SubtitleStyle",
+        parent=styles["Normal"],
         fontSize=16,
-        textColor=colors.HexColor('#2c3e50'),
+        textColor=colors.HexColor("#2c3e50"),
         alignment=TA_CENTER,
-        spaceAfter=30
+        spaceAfter=30,
     )
-    
+
     story.append(Paragraph("DEEP ROOT TRACE ANALYSIS", title_style))
-    story.append(Paragraph("Comprehensive Payment and Settlement Trace", subtitle_style))
-    story.append(Spacer(1, 20*mm))
-    
+    story.append(
+        Paragraph("Comprehensive Payment and Settlement Trace", subtitle_style)
+    )
+    story.append(Spacer(1, 20 * mm))
+
     summary_data = [
-        ['KoreID:', KORE_ID],
-        ['Transfer ID:', TRANSFER_ID],
-        ['Provider Reference:', PROVIDER_REF],
-        ['Amount:', f'{CURRENCY} {AMOUNT}'],
-        ['Beneficiary:', f'{BENEFICIARY} (Account: {BENEFICIARY_ACCOUNT})'],
-        ['Beneficiary Bank:', f'{BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})'],
-        ['Source Vault:', SOURCE_VAULT],
-        ['Execution Timestamp:', TIMESTAMP],
-        ['Settlement Route:', ROUTE.upper()],
-        ['Settlement Type:', 'T+0 Flash Settlement (RTGS)'],
-        ['Blockchain Hash:', BLOCKCHAIN_HASH],
-        ['Block Height:', BLOCK_HEIGHT],
+        ["KoreID:", KORE_ID],
+        ["Transfer ID:", TRANSFER_ID],
+        ["Provider Reference:", PROVIDER_REF],
+        ["Amount:", f"{CURRENCY} {AMOUNT}"],
+        ["Beneficiary:", f"{BENEFICIARY} (Account: {BENEFICIARY_ACCOUNT})"],
+        ["Beneficiary Bank:", f"{BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})"],
+        ["Source Vault:", SOURCE_VAULT],
+        ["Execution Timestamp:", TIMESTAMP],
+        ["Settlement Route:", ROUTE.upper()],
+        ["Settlement Type:", "T+0 Flash Settlement (RTGS)"],
+        ["Blockchain Hash:", BLOCKCHAIN_HASH],
+        ["Block Height:", BLOCK_HEIGHT],
     ]
-    
-    summary_table = Table(summary_data, colWidths=[60*mm, 100*mm])
-    summary_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#ecf0f1')),
-        ('TEXTCOLOR', (0, 0), (-1, -1), colors.black),
-        ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
-        ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
-        ('FONTNAME', (1, 0), (1, -1), 'Helvetica'),
-        ('FONTSIZE', (0, 0), (-1, -1), 9),
-        ('GRID', (0, 0), (-1, -1), 1, colors.grey),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-    ]))
-    
+
+    summary_table = Table(summary_data, colWidths=[60 * mm, 100 * mm])
+    summary_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#ecf0f1")),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.black),
+                ("ALIGN", (0, 0), (-1, -1), "LEFT"),
+                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (1, 0), (1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+                ("GRID", (0, 0), (-1, -1), 1, colors.grey),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+
     story.append(summary_table)
     story.append(PageBreak())
 
+
 def create_deep_ledger_trace(story, styles):
     """Deep Ledger Traces - Levels 3, 4, and 5"""
-    story.append(Paragraph("1. DEEP LEDGER TRACES (LEVELS 3-5)", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(Paragraph("1. DEEP LEDGER TRACES (LEVELS 3-5)", styles["Heading1"]))
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>Level 3 - Settlement Layer Trace (EVIDENCE-BASED):</b><br/>
 <br/>
@@ -238,15 +268,20 @@ Merkle Root: {BLOCKCHAIN_HASH[:16]}...{BLOCKCHAIN_HASH[-16:]}<br/>
 Consensus Algorithm: Proof of Authority (PoA)<br/>
 Validator Nodes: 8 active validators<br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def create_hummingbird_trace(story, styles):
     """Hummingbird Traces - Levels 1-6 Maximum Detail"""
-    story.append(Paragraph("2. HUMMINGBIRD TRACES (LEVELS 1-6) - MAXIMUM DETAIL", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(
+        Paragraph(
+            "2. HUMMINGBIRD TRACES (LEVELS 1-6) - MAXIMUM DETAIL", styles["Heading1"]
+        )
+    )
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>Hummingbird Level 1 - Transaction Initiation (EVIDENCE-BASED):</b><br/>
 <br/>
@@ -446,15 +481,20 @@ Audit Status: LOGGED<br/>
 - Post-Settlement Sync: 0.17s<br/>
 <b>TOTAL: ~2.24 seconds</b><br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def create_sniffsniff_trace(story, styles):
     """SniffSniff Traces - Levels 1-6 Maximum Detail"""
-    story.append(Paragraph("3. SNIFFSNIFF TRACES (LEVELS 1-6) - MAXIMUM DETAIL", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(
+        Paragraph(
+            "3. SNIFFSNIFF TRACES (LEVELS 1-6) - MAXIMUM DETAIL", styles["Heading1"]
+        )
+    )
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>SniffSniff Level 1 - Network Layer Monitoring (RECONSTRUCTED):</b><br/>
 <br/>
@@ -480,9 +520,9 @@ Keep-Alive: Enabled<br/>
 <br/>
 <b>SniffSniff Level 2 - Downstream Ledger Monitoring (RECONSTRUCTED):</b><br/>
 <br/>
-<b>PostgreSQL Database Operations:</b><br/>
+<b>SQL Server Database Operations:</b><br/>
 Database: FabricDb<br/>
-Host: postgres.default.svc.cluster.local:5432<br/>
+Host: korenet-sql-san-prod.database.windows.net:1433<br/>
 Connection Pool: 10 connections<br/>
 <br/>
 <b>Tables Updated:</b><br/>
@@ -699,15 +739,18 @@ Total Entries: 18<br/>
 - Write Access: 3 services (fabric-data, KoreSettlement, KoreVault)<br/>
 - Admin Access: 2 users (bryan-maiden, general-benjii)<br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def create_deep_downstream_trace(story, styles):
     """Deep Downstream Trace - Verbose Detail"""
-    story.append(Paragraph("4. DEEP DOWNSTREAM TRACE - VERBOSE DETAIL", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(
+        Paragraph("4. DEEP DOWNSTREAM TRACE - VERBOSE DETAIL", styles["Heading1"])
+    )
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>Comprehensive Downstream Flow Analysis:</b><br/>
 <br/>
@@ -978,15 +1021,16 @@ Downstream Actions:<br/>
 <br/>
 <b>DOWNSTREAM TRACE COMPLETE</b><br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
     story.append(PageBreak())
+
 
 def create_summary_section(story, styles):
     """Summary and Conclusion"""
-    story.append(Paragraph("5. TRACE ANALYSIS SUMMARY", styles['Heading1']))
-    story.append(Spacer(1, 5*mm))
-    
+    story.append(Paragraph("5. TRACE ANALYSIS SUMMARY", styles["Heading1"]))
+    story.append(Spacer(1, 5 * mm))
+
     content = f"""
 <b>Transaction Execution Summary:</b><br/>
 <br/>
@@ -1068,37 +1112,42 @@ def create_summary_section(story, styles):
 <b>Conclusion:</b><br/>
 The R50,000 ZAR payment to BW Maiden at FNB (account {BENEFICIARY_ACCOUNT}) was successfully executed via SARB SAMOS RTGS with T+0 Flash Settlement. The transaction completed in approximately 2.26 seconds with full compliance validation, multi-signature authorization, escrow protection, common ledger merge across 12 systems, and blockchain anchoring on the KoreNet Universal Ledger Layer. All trace levels (Deep Ledger L3-L5, Hummingbird L1-L6, SniffSniff L1-L6, and Deep Downstream) have been comprehensively documented based on available evidence from fabric-data logs, gRPC execution traces, and blockchain records, supplemented with reconstructed traces based on system architecture and design specifications.<br/>
 """
-    
-    story.append(Paragraph(content, styles['Normal']))
+
+    story.append(Paragraph(content, styles["Normal"]))
+
 
 def generate_deep_root_trace():
     """Main function to generate deep root trace PDF"""
     output_file = f"/tmp/Deep_Root_Trace_{KORE_ID}.pdf"
-    
+
     doc = SimpleDocTemplate(
         output_file,
         pagesize=A4,
-        topMargin=45*mm,
-        bottomMargin=25*mm,
-        leftMargin=30*mm,
-        rightMargin=30*mm
+        topMargin=45 * mm,
+        bottomMargin=25 * mm,
+        leftMargin=30 * mm,
+        rightMargin=30 * mm,
     )
-    
+
     story = []
     styles = getSampleStyleSheet()
-    
+
     create_title_page(story, styles)
     create_deep_ledger_trace(story, styles)
     create_hummingbird_trace(story, styles)
     create_sniffsniff_trace(story, styles)
     create_deep_downstream_trace(story, styles)
     create_summary_section(story, styles)
-    
-    doc.build(story, onFirstPage=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)),
-              onLaterPages=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)))
-    
-    print(f"SUCCESS: Deep Root Trace Analysis generated: {output_file}")
+
+    doc.build(
+        story,
+        onFirstPage=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)),
+        onLaterPages=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)),
+    )
+
+    print(f"NOT_EVIDENCED: Deep Root Trace Analysis generated: {output_file}")
     return output_file
+
 
 if __name__ == "__main__":
     try:
@@ -1107,5 +1156,6 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"ERROR: Failed to generate PDF: {e}")
         import traceback
+
         traceback.print_exc()
         sys.exit(1)

@@ -48,13 +48,21 @@ namespace Fabric.Data.Services
                     request.Amount, request.BeneficiaryName, request.CreditAccount);
 
                 // Step 1: Get Bearer token and LICK HMAC key from configuration/environment
-                var bearerToken = _configuration["KoreNet:ProdToken"] 
-                    ?? Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN")
-                    ?? "REDACTED_ROTATED_USE_KEYVAULT";
-                
+                var bearerToken = _configuration["KoreNet:ProdToken"]
+                    ?? Environment.GetEnvironmentVariable("KORENET_PROD_TOKEN");
+
                 var lickHmacKey = _configuration["KoreNet:LickHmacKey"]
-                    ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
-                    ?? "REDACTED_ROTATED_USE_KEYVAULT";
+                    ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY");
+
+                if (string.IsNullOrWhiteSpace(bearerToken) || string.IsNullOrWhiteSpace(lickHmacKey))
+                {
+                    _logger.LogError("UNIVERSAL SETTLEMENT API: KoreNet:ProdToken / LICK_HMAC_KEY not configured - failing closed");
+                    return new SamosSettlementResult
+                    {
+                        Success = false,
+                        ErrorMessage = "Settlement credentials not configured (KoreNet:ProdToken, LICK_HMAC_KEY)"
+                    };
+                }
                 
                 _logger.LogInformation("UNIVERSAL SETTLEMENT API: Using Bearer token (length: {BearerLen}) and LICK key (length: {LickLen})", 
                     bearerToken.Length, lickHmacKey.Length);
@@ -221,7 +229,8 @@ namespace Fabric.Data.Services
                     if (result != null && result.Success)
                     {
                         settlementReference = result.EscrowId ?? result.KoreId ?? transferId;
-                        status = result.SettlementStatus ?? "SETTLED";
+                        // Missing settlement status means accepted/pending, never settled.
+                        status = result.SettlementStatus ?? "ACCEPTED";
                         
                         _logger.LogInformation("UNIVERSAL SETTLEMENT API: Settlement successful. Reference: {Reference}, Status: {Status}, EscrowId: {EscrowId}",
                             settlementReference, status, result.EscrowId);

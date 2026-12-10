@@ -34,6 +34,7 @@ Environment (from korenet-secrets / koreconfigsa):
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -836,8 +837,10 @@ class BankRailsControlPlane:
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
         self._rail_toggles: Dict[str, bool] = {c: True for c in SETTLEMENT_CORRIDORS}
+        # Connector state is operator-declared configuration, never a live
+        # probe — default to UNVERIFIED so a boot cannot claim ACTIVE rails.
         self._connector_status: Dict[str, str] = {
-            c: "ACTIVE" for c in BANK_RAIL_CONNECTORS
+            c: "UNVERIFIED" for c in BANK_RAIL_CONNECTORS
         }
 
     def toggle_corridor(self, corridor: str, enabled: bool) -> Dict[str, Any]:
@@ -898,21 +901,26 @@ class BankRailsControlPlane:
         return result or {"status": "unavailable", "source": "live_probe_failed"}
 
     def get_status(self) -> Dict[str, Any]:
-        active_corridors = sum(1 for v in self._rail_toggles.values() if v)
-        active_connectors = sum(
+        enabled_toggles = sum(1 for v in self._rail_toggles.values() if v)
+        declared_active = sum(
             1 for v in self._connector_status.values() if v == "ACTIVE"
         )
         return {
             "control_plane": "bank_rails",
             "corridors": {
                 "total": len(self._rail_toggles),
-                "active": active_corridors,
+                "enabled_toggles": enabled_toggles,
                 "toggles": dict(self._rail_toggles),
+                "note": (
+                    "toggles are operator intent only — an enabled toggle is "
+                    "NOT probed corridor readiness"
+                ),
             },
             "connectors": {
                 "total": len(self._connector_status),
-                "active": active_connectors,
+                "declared_active": declared_active,
                 "status": dict(self._connector_status),
+                "source": "operator_declared_not_probed",
             },
             "rails": SETTLEMENT_CORRIDORS,
             "swift": self.get_swift_status(),
@@ -1992,7 +2000,9 @@ class TopologyHydrationControlPlane:
 
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
-        self._layer_health: Dict[str, str] = {ly: "HEALTHY" for ly in TOPOLOGY_LAYERS}
+        # Layer health is operator-declared, never probed — default UNVERIFIED
+        # so the surface cannot claim HEALTHY layers without evidence.
+        self._layer_health: Dict[str, str] = {ly: "UNVERIFIED" for ly in TOPOLOGY_LAYERS}
         self._hydration_status: Dict[str, str] = {
             t: "DEHYDRATED" for t in HYDRATION_TARGETS
         }
@@ -2029,7 +2039,11 @@ class TopologyHydrationControlPlane:
     def get_topology(self) -> Dict[str, Any]:
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
         result = _http_get(f"{api_url}/api/v1/topology", timeout=5)
-        return result or {"layers": TOPOLOGY_LAYERS, "status": "registry_only"}
+        return result or {
+            "layers": TOPOLOGY_LAYERS,
+            "status": "unverified",
+            "blocked": f"{api_url}/api/v1/topology unreachable",
+        }
 
     def get_status(self) -> Dict[str, Any]:
         healthy = sum(1 for v in self._layer_health.values() if v == "HEALTHY")
@@ -2038,6 +2052,7 @@ class TopologyHydrationControlPlane:
             "control_plane": "topology_hydration",
             "topology_layers": TOPOLOGY_LAYERS,
             "layer_health": dict(self._layer_health),
+            "layer_health_source": "operator_declared_not_probed",
             "healthy_layers": healthy,
             "total_layers": len(TOPOLOGY_LAYERS),
             "hydration_targets": HYDRATION_TARGETS,
@@ -3299,6 +3314,67 @@ class ApexEliteMasterControlPlane:
     def register_routes(self, app: Any) -> None:
         """Register all Apex Elite control plane Flask routes on the given app."""
         cp = self
+
+        # ── Fail-closed write gate ────────────────────────────────────────
+        # Every POST/PUT/PATCH/DELETE under /api/apex-elite/* changes
+        # control-plane or platform state: corridor/connector toggles,
+        # arbitrary eventbus publishes (incl. settlement.* topics), fabric
+        # execute, autonomy arming, orchestrator arm-all, and the
+        # kill-switch. Portals that never register korenet_auth expose these
+        # completely unauthenticated; even where a login session exists,
+        # ANY authenticated user (incl. non-operator roles) could invoke
+        # them. A mutating apex-elite call is an ops action: it now requires
+        # a fleet service key presented as ``X-Kore-Service-Key`` and
+        # matching KORENET_SERVICE_SECRET / CRM_API_KEY /
+        # CRM_SERVICE_SECRET / PAYROLL_CRM_API_KEY / CRM_SERVICE_API_KEYS
+        # (same key set as korenet_auth's service-key path). With no key
+        # configured the gate fails closed — never open.
+        @app.before_request
+        def _apex_elite_write_gate():
+            from flask import request as _req
+
+            if not _req.path.startswith("/api/apex-elite/"):
+                return None
+            if _req.method not in ("POST", "PUT", "PATCH", "DELETE"):
+                return None
+            provided = (_req.headers.get("X-Kore-Service-Key") or "").strip()
+            keys: List[str] = []
+            for env_name in (
+                "KORENET_SERVICE_SECRET",
+                "CRM_API_KEY",
+                "CRM_SERVICE_SECRET",
+                "PAYROLL_CRM_API_KEY",
+            ):
+                value = os.environ.get(env_name, "").strip()
+                if value and value not in keys:
+                    keys.append(value)
+            for part in os.environ.get("CRM_SERVICE_API_KEYS", "").split(","):
+                part = part.strip()
+                if part and part not in keys:
+                    keys.append(part)
+            ok = bool(provided) and any(
+                hmac.compare_digest(provided, key) for key in keys
+            )
+            if ok:
+                return None
+            logger.warning(
+                "[APEX_ELITE] mutating call blocked: path=%s method=%s "
+                "configured_service_keys=%d",
+                _req.path,
+                _req.method,
+                len(keys),
+            )
+            return _flask_jsonify(
+                {
+                    "error": "forbidden",
+                    "code": "apex_elite_write_requires_service_key",
+                    "message": (
+                        "Mutating apex-elite calls are ops actions and "
+                        "require X-Kore-Service-Key matching a configured "
+                        "fleet service key."
+                    ),
+                }
+            ), 403
 
         @app.route("/api/apex-elite/master-dashboard")
         def api_apex_elite_master_dashboard():

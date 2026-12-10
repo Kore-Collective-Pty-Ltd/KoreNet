@@ -440,7 +440,9 @@ bearer; neither health response claims authenticated API access or tool grants.
 URLs require HTTPS without userinfo/query/fragment; responses show authority
 only. Redirects/cookies are disabled. Probe waiting has a ten-second budget and
 error-publication waiting has a two-second budget. Configured primary destination
-remains an operator trust decision; this is not a new host allowlist policy.
+remains an operator trust decision *(mandatory: destination trust is a security
+posture decision, not a probe result; role: platform operator; resume
+automation: none)*; this is not a new host allowlist policy.
 Worker verification: 49 focused tests passed with full references/no restore;
 four build warnings. Live endpoints were not queried.
 

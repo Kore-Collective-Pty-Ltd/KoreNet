@@ -1,0 +1,25 @@
+{
+  "description": "BIC corrections applied by Scripts/gen_usettl_pairing_agreements.py on top of config/usettl/member-bank-roots.json. The registry itself is unchanged (its file hash is pinned by member envelopes); fold these into the registry through its normal regeneration path.",
+  "verifiedAgainst": "bic_directory_raw.json (ISO 9362, last_seen 2025-12-10) and CardManagementPortal.Module/wwwroot/data/bic-database.json",
+  "verifiedOn": "2026-12-07",
+  "corrections": [
+    {"bankNodeId": "morgan-stanley", "oldBic": "MSNYUS33", "newBic": "MSBKUS5W", "legalName": "Morgan Stanley Bank, N.A.",
+     "evidence": "MSNYUS33 is registered to Morgan Stanley & Co., LLC (broker-dealer); MSBKUS5W is registered to MORGAN STANLEY BANK N.A"},
+    {"bankNodeId": "td-bank", "oldBic": "TDOMUS33", "newBic": "NRTHUS33", "legalName": "TD Bank, N.A.",
+     "evidence": "TDOMUS33 is registered to The Toronto-Dominion Bank; NRTHUS33 is registered to TD BANK, N.A."},
+    {"bankNodeId": "first-abu-dhabi", "oldBic": "NBADOMAS", "newBic": "NBADAEAA", "legalName": "First Abu Dhabi Bank PJSC",
+     "evidence": "NBADOMAS is not in the directory; NBADAEAA is registered to FIRST ABU DHABI BANK PJSC (UAE)"},
+    {"bankNodeId": "hamilton-reserve", "oldBic": "HAMRKN22", "newBic": "NIBTKNNE", "legalName": "Hamilton Reserve Bank Ltd.",
+     "evidence": "HAMRKN22 is not in the directory; NIBTKNNE is registered to HAMILTON RESERVE BANK LTD. (KN)"},
+    {"bankNodeId": "lgt", "oldBic": "LGTBLI22", "newBic": "BLFLLI2X", "legalName": "LGT Bank AG",
+     "evidence": "LGTBLI22 is not in the directory; BLFLLI2X is registered to LGT BANK AG (LI)"},
+    {"bankNodeId": "sohar-international", "oldBic": "BSOTOMRU", "newBic": "BSHROMRU", "legalName": "Sohar International Bank SAOG",
+     "evidence": "BSOTOMRU is not in the directory; BSHROMRU is registered to SOHAR INTERNATIONAL BANK S.A.O.G (OM)"}
+  ],
+  "unresolved": {
+    "charles-schwab": "No Charles Schwab Bank entity in the directory; CSCHUS6S belongs to Charles Schwab & Co., Inc. (broker-dealer). Confirm the intended counterparty and its BIC with Schwab.",
+    "mercantile": "LISAZAJJ is not in the directory. Capitec Bank Limited holds CABLZAJJ (already a separate member). Confirm Mercantile's current legal entity and BIC with Capitec.",
+    "ubank": "UBANZAJJ and any Ubank entity are absent from the directory. Confirm the bank's current legal status and BIC.",
+    "dev-bank-maldives": "DMADMVMV and any Development Bank of Maldives entity are absent from the directory. Confirm the BIC with the bank."
+  }
+}

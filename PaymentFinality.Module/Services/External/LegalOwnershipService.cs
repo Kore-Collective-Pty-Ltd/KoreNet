@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -23,11 +24,11 @@ namespace PaymentFinality.Module.Services.External
     public class LegalOwnershipService : ILegalOwnershipService
     {
         private readonly ILogger<LegalOwnershipService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
 
         public LegalOwnershipService(
             ILogger<LegalOwnershipService> logger,
-            PaymentFinalityDbContext dbContext)
+            FabricDbContext dbContext)
         {
             _logger = logger;
             _dbContext = dbContext;

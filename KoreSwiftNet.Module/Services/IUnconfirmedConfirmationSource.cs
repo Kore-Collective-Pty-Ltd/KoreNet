@@ -1,5 +1,5 @@
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreSwiftNet.Module.Services;
 
@@ -57,17 +57,20 @@ public sealed class CanonicalUnconfirmedConfirmationSource : IUnconfirmedConfirm
 }
 
 /// <summary>
-/// Bounded, parameterized PostgreSQL reader for canonical SWIFT transactions whose
-/// confirmation state is not terminal. It performs no inserts, updates, or locks.
+/// Bounded, parameterized SQL Server reader over the canonical settlement ledger
+/// (fabric.settlement_transactions) for SWIFT-rail payments whose confirmation /
+/// ACK state is not terminal. Read-only: no inserts, updates, or locks. Returns
+/// empty (fail-closed) when the canonical store is unconfigured or unreachable —
+/// it never fabricates confirmation state.
 /// </summary>
-public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
+public sealed class SqlServerCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
 {
     private readonly IConfiguration _configuration;
-    private readonly ILogger<PostgresCanonicalUnconfirmedPaymentReader> _logger;
+    private readonly ILogger<SqlServerCanonicalUnconfirmedPaymentReader> _logger;
 
-    public PostgresCanonicalUnconfirmedPaymentReader(
+    public SqlServerCanonicalUnconfirmedPaymentReader(
         IConfiguration configuration,
-        ILogger<PostgresCanonicalUnconfirmedPaymentReader> logger)
+        ILogger<SqlServerCanonicalUnconfirmedPaymentReader> logger)
     {
         _configuration = configuration;
         _logger = logger;
@@ -75,7 +78,18 @@ public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconf
 
     public async Task<IReadOnlyList<UnconfirmedPayment>> ReadAsync(int max, CancellationToken ct)
     {
-        var connectionString = SwiftNetReadiness.ResolvePersistenceConnectionString(_configuration);
+        string? connectionString;
+        try
+        {
+            connectionString = KoreDb.ResolveConnectionString(_configuration, "FabricSqlDb");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex,
+                "Canonical persistence provider is misconfigured; confirmation escalation source is unavailable. source=koreswiftnet");
+            return Array.Empty<UnconfirmedPayment>();
+        }
+
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             _logger.LogWarning(
@@ -84,47 +98,51 @@ public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconf
         }
 
         const string sql = """
-            SELECT uetr,
+            SELECT TOP (@max)
+                   uetr,
                    sender_bic,
                    COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic) AS receiver_bic,
                    created_at
-              FROM transactions
+              FROM fabric.settlement_transactions
              WHERE NULLIF(uetr, '') IS NOT NULL
                AND NULLIF(sender_bic, '') IS NOT NULL
                AND NULLIF(COALESCE(NULLIF(beneficiary_bic, ''), receiver_bic), '') IS NOT NULL
-               AND UPPER(COALESCE(NULLIF(rail, ''), NULLIF(payment_type, ''), ''))
-                   IN ('SWIFT', 'MT103', 'PACS.008')
-               AND UPPER(COALESCE(NULLIF(kore_status, ''), NULLIF(core_status, ''), status, ''))
-                   NOT IN ('ACCC', 'ACKP', 'COMPLETED', 'CONFIRMED', 'SETTLED', 'REJECTED', 'FAILED', 'CANCELLED')
-             ORDER BY created_at
-             LIMIT @max;
+               AND (
+                    UPPER(COALESCE(NULLIF(rail, ''), NULLIF(payment_type, ''), '')) LIKE 'SWIFT%'
+                    OR UPPER(COALESCE(NULLIF(rail, ''), NULLIF(payment_type, ''), ''))
+                       IN ('MT103', 'MT202', 'MT199', 'PACS.008', 'PACS008')
+                   )
+               AND UPPER(COALESCE(NULLIF(settlement_status, ''), NULLIF(status, ''), ''))
+                   NOT IN ('ACCC', 'ACKP', 'COMPLETED', 'CONFIRMED', 'SETTLED',
+                           'REJECTED', 'FAILED', 'CANCELLED', 'SETTLEMENT_LOCK')
+             ORDER BY created_at;
             """;
 
         try
         {
             var results = new List<UnconfirmedPayment>();
-            await using var connection = new NpgsqlConnection(connectionString);
+            await using var connection = KoreDb.CreateResolved(null, _configuration, "FabricSqlDb");
             await connection.OpenAsync(ct);
-            await using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("max", Math.Clamp(max, 1, 1000));
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.AddParam("@max", Math.Clamp(max, 1, 1000));
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {
-                var createdAtText = reader.GetString(3);
-                if (!DateTimeOffset.TryParse(createdAtText, out var createdAt))
+                if (reader.IsDBNull(0) || reader.IsDBNull(3))
                 {
-                    _logger.LogError(
-                        "Invalid canonical transaction timestamp uetr={Uetr} errorTopic={ErrorTopic} source=koreswiftnet",
-                        reader.GetString(0), "korenet-settlement-errors");
                     continue;
                 }
 
+                var createdAt = reader.GetDateTime(3);
                 results.Add(new UnconfirmedPayment
                 {
-                    Uetr = reader.GetString(0),
-                    SenderBic = reader.GetString(1),
-                    ReceiverBic = reader.GetString(2),
-                    CreatedAtUtc = createdAt.UtcDateTime,
+                    Uetr = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
+                    SenderBic = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                    ReceiverBic = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                    CreatedAtUtc = createdAt.Kind == DateTimeKind.Utc
+                        ? createdAt
+                        : DateTime.SpecifyKind(createdAt, DateTimeKind.Utc),
                 });
             }
 

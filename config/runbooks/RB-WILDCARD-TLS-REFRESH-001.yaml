@@ -1,10 +1,12 @@
 runbookId: RB-WILDCARD-TLS-REFRESH-001
 title: Renewed wildcardcloudcert Fleet Refresh
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-WILDCARD-TLS-REFRESH-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 contract:
   movesMoney: false

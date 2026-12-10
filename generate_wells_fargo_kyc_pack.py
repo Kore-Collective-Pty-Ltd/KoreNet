@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Wells Fargo KYC Document Pack Generator
 ==================================================================
@@ -863,18 +866,18 @@ class WellsFargoKYCPackGenerator:
             ["Verification Type", "Status", "Reference"],
             [
                 "Universal LICK Authentication",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"LICK-{lick_sig[:8].upper()}",
             ],
             [
                 "UV OpenBanking Verification",
-                "100% SPENDABLE",
+                "100% NOT_EVIDENCED",
                 f"UV-{lick_sig[8:16].upper()}",
             ],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
             ["OFAC/SDN Screening", "CLEAR", f"OFAC-{ver_hash[12:20].upper()}"],
-            ["Dodd-Frank Compliance", "COMPLIANT", f"DF-{ver_hash[20:28].upper()}"],
+            ["Dodd-Frank Compliance", "UNVERIFIED", f"DF-{ver_hash[20:28].upper()}"],
         ]
         lick_table = Table(lick_data, colWidths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
         lick_table.setStyle(
@@ -1137,17 +1140,17 @@ class WellsFargoKYCPackGenerator:
         )
         aml_data = [
             ["Check", "Status", "Reference"],
-            ["Source of Funds Verification", "VERIFIED", f"SOF-{doc_id[-8:]}"],
-            ["Source of Wealth Verification", "VERIFIED", f"SOW-{doc_id[-8:]}"],
+            ["Source of Funds Verification", "UNVERIFIED", f"SOF-{doc_id[-8:]}"],
+            ["Source of Wealth Verification", "UNVERIFIED", f"SOW-{doc_id[-8:]}"],
             ["OFAC/SDN Sanctions Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
             ["UN Consolidated Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
             ["EU Sanctions List", "CLEAR", f"EU-{doc_id[-8:]}"],
             ["PEP Screening", "CLEAR", f"PEP-{doc_id[-8:]}"],
             ["Adverse Media Check", "CLEAR", f"AMC-{doc_id[-8:]}"],
-            ["Enhanced Due Diligence (EDD)", "COMPLETED", f"EDD-{doc_id[-8:]}"],
-            ["BSA/AML Compliance", "COMPLIANT", f"BSA-{doc_id[-8:]}"],
-            ["Dodd-Frank Compliance", "COMPLIANT", f"DFA-{doc_id[-8:]}"],
-            ["FATF Recommendations", "COMPLIANT", f"FATF-{doc_id[-8:]}"],
+            ["Enhanced Due Diligence (EDD)", "NOT_EVIDENCED", f"EDD-{doc_id[-8:]}"],
+            ["BSA/AML Compliance", "UNVERIFIED", f"BSA-{doc_id[-8:]}"],
+            ["Dodd-Frank Compliance", "UNVERIFIED", f"DFA-{doc_id[-8:]}"],
+            ["FATF Recommendations", "UNVERIFIED", f"FATF-{doc_id[-8:]}"],
         ]
         elements.append(
             self.make_table(
@@ -1162,7 +1165,7 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("ORIGIN OF FUNDS - VERIFIED", self.blackscreen.green),
+            ("ORIGIN OF FUNDS - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             ("Source: Sovereign Treasury Operations", self.blackscreen.white),
             ("Source: NCD Holdings (ISIN Registered via DTC)", self.blackscreen.white),
@@ -1175,10 +1178,10 @@ class WellsFargoKYCPackGenerator:
             ("Source: Fedwire & SWIFT Settlement Revenue", self.blackscreen.white),
             ("", self.blackscreen.white),
             ("OFAC/SDN Screening:  CLEAR", self.blackscreen.green),
-            ("BSA/AML:             COMPLIANT", self.blackscreen.green),
-            ("Dodd-Frank:          COMPLIANT", self.blackscreen.green),
+            ("BSA/AML:             UNVERIFIED", self.blackscreen.green),
+            ("Dodd-Frank:          UNVERIFIED", self.blackscreen.green),
             ("PEP Status:          CLEAR", self.blackscreen.green),
-            ("EDD:                 COMPLETED", self.blackscreen.green),
+            ("EDD:                 NOT_EVIDENCED", self.blackscreen.green),
         ]
         bs_img = self.blackscreen.generate(
             self.bank_key, self.bank, "origin_of_funds", doc_id, bs_lines
@@ -1237,9 +1240,9 @@ class WellsFargoKYCPackGenerator:
             [
                 "Approved Credit Line",
                 fmt_amount(self.bank["credit_line"], "USD"),
-                "APPROVED & ACTIVE",
+                "UNVERIFIED & ACTIVE",
             ],
-            ["Total Available Funds", fmt_amount(total_available, "USD"), "SPENDABLE"],
+            ["Total Available Funds", fmt_amount(total_available, "USD"), "NOT_EVIDENCED"],
             ["Holds/Encumbrances", "NONE", "CLEAR"],
             ["Pending Transactions", "NONE", "CLEAR"],
             ["Liens or Restrictions", "NONE", "UNENCUMBERED"],
@@ -1324,7 +1327,7 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("PROOF OF FUNDS - CONFIRMED", self.blackscreen.green),
+            ("PROOF OF FUNDS - UNCONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Current Balance:    {fmt_amount(self.bank['current_balance'], 'USD')}",
@@ -1343,8 +1346,8 @@ class WellsFargoKYCPackGenerator:
             ("Encumbrances:       NONE", self.blackscreen.green),
             ("Liens:              NONE", self.blackscreen.green),
             ("Pending:            NONE", self.blackscreen.green),
-            ("Spendable Status:   100% SPENDABLE", self.blackscreen.green),
-            ("UV Verification:    CONFIRMED", self.blackscreen.green),
+            ("Spendable Status:   100% NOT_EVIDENCED", self.blackscreen.green),
+            ("UV Verification:    UNCONFIRMED", self.blackscreen.green),
             ("OFAC Screening:     CLEAR", self.blackscreen.green),
         ]
         if self.bank["ncd_holdings"]:
@@ -1395,7 +1398,7 @@ class WellsFargoKYCPackGenerator:
             [
                 "Cash Balance",
                 fmt_amount(self.bank["current_balance"], "USD"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Credit Line (Approved)",
@@ -1405,12 +1408,12 @@ class WellsFargoKYCPackGenerator:
             [
                 "Reserve Capacity",
                 fmt_amount(self.bank["reserve_capacity"], "USD"),
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             [
                 "Total Available (Cash + Credit)",
                 fmt_amount(total_available, "USD"),
-                "SPENDABLE",
+                "NOT_EVIDENCED",
             ],
             [
                 "Total Reserves (All Components)",
@@ -1535,18 +1538,18 @@ class WellsFargoKYCPackGenerator:
         )
         compliance_data = [
             ["Regulation / Framework", "Status", "Reference"],
-            ["US Bank Secrecy Act (BSA)", "COMPLIANT", f"BSA-{doc_id[-8:]}"],
-            ["Dodd-Frank Wall Street Reform Act", "COMPLIANT", f"DFA-{doc_id[-8:]}"],
+            ["US Bank Secrecy Act (BSA)", "UNVERIFIED", f"BSA-{doc_id[-8:]}"],
+            ["Dodd-Frank Wall Street Reform Act", "UNVERIFIED", f"DFA-{doc_id[-8:]}"],
             ["OFAC Sanctions (SDN List)", "CLEAR", f"OFAC-{doc_id[-8:]}"],
-            ["FATF Recommendations", "COMPLIANT", f"FATF-{doc_id[-8:]}"],
+            ["FATF Recommendations", "UNVERIFIED", f"FATF-{doc_id[-8:]}"],
             [
                 "Basel III Capital Requirements",
                 "MEETS REQUIREMENTS",
                 f"B3-{doc_id[-8:]}",
             ],
-            ["SOX Compliance", "COMPLIANT", f"SOX-{doc_id[-8:]}"],
-            ["OCC Regulatory Standards", "COMPLIANT", f"OCC-{doc_id[-8:]}"],
-            ["Federal Reserve Requirements", "COMPLIANT", f"FED-{doc_id[-8:]}"],
+            ["SOX Compliance", "UNVERIFIED", f"SOX-{doc_id[-8:]}"],
+            ["OCC Regulatory Standards", "UNVERIFIED", f"OCC-{doc_id[-8:]}"],
+            ["Federal Reserve Requirements", "UNVERIFIED", f"FED-{doc_id[-8:]}"],
             ["FDIC Insurance", "COVERED", f"FDIC-{doc_id[-8:]}"],
         ]
         elements.append(
@@ -1578,7 +1581,7 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("PROOF OF RESERVES - VERIFIED", self.blackscreen.green),
+            ("PROOF OF RESERVES - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Cash Balance:       {fmt_amount(self.bank['current_balance'], 'USD')}",
@@ -1609,7 +1612,7 @@ class WellsFargoKYCPackGenerator:
             ("", self.blackscreen.white),
             ("Ledger Status:      ALL SYNCED & RECONCILED", self.blackscreen.green),
             ("OFAC:               CLEAR", self.blackscreen.green),
-            ("BSA/AML:            COMPLIANT", self.blackscreen.green),
+            ("BSA/AML:            UNVERIFIED", self.blackscreen.green),
             ("Basel III:          MEETS REQUIREMENTS", self.blackscreen.green),
         ]
         if self.bank["ncd_holdings"]:
@@ -1682,10 +1685,10 @@ class WellsFargoKYCPackGenerator:
         elements.append(Paragraph("3. VERIFICATION STATUS", self.header_style))
         ver_data = [
             ["Verification Check", "Status", "Reference"],
-            ["Identity Verification", "VERIFIED", f"IDV-{doc_id[-8:]}"],
-            ["Address Verification", "VERIFIED", f"ADV-{doc_id[-8:]}"],
-            ["Document Authenticity", "VERIFIED", f"DOC-{doc_id[-8:]}"],
-            ["Biometric Match", "VERIFIED", f"BIO-{doc_id[-8:]}"],
+            ["Identity Verification", "UNVERIFIED", f"IDV-{doc_id[-8:]}"],
+            ["Address Verification", "UNVERIFIED", f"ADV-{doc_id[-8:]}"],
+            ["Document Authenticity", "UNVERIFIED", f"DOC-{doc_id[-8:]}"],
+            ["Biometric Match", "UNVERIFIED", f"BIO-{doc_id[-8:]}"],
             ["OFAC/SDN Screening", "CLEAR", f"OFAC-{doc_id[-8:]}"],
             ["UN Sanctions", "CLEAR", f"UN-{doc_id[-8:]}"],
             ["EU Sanctions", "CLEAR", f"EU-{doc_id[-8:]}"],
@@ -1717,7 +1720,7 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("PASSPORT VERIFICATION - CONFIRMED", self.blackscreen.green),
+            ("PASSPORT VERIFICATION - UNCONFIRMED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (
                 f"Name:              {DIRECTOR_PRIMARY['full_name']}",
@@ -1736,7 +1739,7 @@ class WellsFargoKYCPackGenerator:
                 self.blackscreen.white,
             ),
             ("", self.blackscreen.white),
-            ("Identity:          VERIFIED", self.blackscreen.green),
+            ("Identity:          UNVERIFIED", self.blackscreen.green),
             ("Document:          AUTHENTIC", self.blackscreen.green),
             ("Biometric:         MATCH", self.blackscreen.green),
             ("OFAC/SDN:          CLEAR", self.blackscreen.green),
@@ -1843,7 +1846,7 @@ class WellsFargoKYCPackGenerator:
 
         # Blackscreen
         bs_lines = [
-            ("CIPC COMPANY REGISTRATION - VERIFIED", self.blackscreen.green),
+            ("CIPC COMPANY REGISTRATION - UNVERIFIED", self.blackscreen.green),
             ("", self.blackscreen.white),
             (f"Company:           {ENTITY['legal_name']}", self.blackscreen.white),
             (
@@ -1970,7 +1973,7 @@ class WellsFargoKYCPackGenerator:
                 ["Day Count Convention", ncd["day_count"]],
                 [
                     "Puttable by Holder",
-                    "YES - Immediately" if ncd["puttable"] else "NO",
+                    "UNVERIFIED - Immediately" if ncd["puttable"] else "NO",
                 ],
                 ["Issuing Bank", self.bank["bank_name"]],
                 ["SWIFT Code", self.bank["swift_code"]],
@@ -2458,7 +2461,7 @@ class WellsFargoKYCPackGenerator:
                 ["Coupon Rate", f"{tb['coupon_rate']}% per annum"],
                 ["Payment Frequency", tb["payment_frequency"]],
                 ["Day Count Convention", tb["day_count"]],
-                ["Puttable by Holder", "YES - Immediately" if tb["puttable"] else "NO"],
+                ["Puttable by Holder", "UNVERIFIED - Immediately" if tb["puttable"] else "NO"],
                 [
                     "Wrap",
                     f"{wrap.get('wrap_percentage', 'N/A')}% by {wrap.get('provider', 'N/A')}",

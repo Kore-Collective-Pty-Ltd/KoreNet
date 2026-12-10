@@ -24,6 +24,7 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<OpenBankingController> _logger;
+        private readonly global::Common.Fabric.Security.ILickKeyService? _lickKeyService;
 
         public OpenBankingController(
             IOpenBankingService openBankingService,
@@ -31,7 +32,8 @@ namespace KoreNet.API.Controllers
             ISettlementRelayService settlementRelay,
             ILogger<OpenBankingController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Security.ILickKeyService? lickKeyService = null)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -39,6 +41,7 @@ namespace KoreNet.API.Controllers
             _complianceService = complianceService;
             _settlementRelay = settlementRelay;
             _logger = logger;
+            _lickKeyService = lickKeyService;
         }
         /// <summary>
         /// Get Account Information.
@@ -415,6 +418,37 @@ namespace KoreNet.API.Controllers
                     return Unauthorized(new { error = "lick_auth_required", message = "LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
                 }
 
+                // Header presence alone is not auth. Verify the LICK HMAC over the
+                // raw body (same contract the LICK middleware enforces on
+                // non-anonymous endpoints): freshness ±300s, then the signature.
+                if (!long.TryParse(lickTs.Trim(), out var syncTs))
+                {
+                    return Unauthorized(new { error = "lick_auth_failed", message = "x-lick-ts is not a unix timestamp" });
+                }
+                var syncTsMs = syncTs < 100_000_000_000L ? syncTs * 1000 : syncTs;
+                if (Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - syncTsMs) > 300_000)
+                {
+                    return Unauthorized(new { error = "lick_auth_failed", message = "x-lick-ts outside ±300s freshness window" });
+                }
+
+                var lickVerifier = _lickKeyService
+                    ?? HttpContext.RequestServices.GetService<global::Common.Fabric.Security.ILickKeyService>();
+                if (lickVerifier is null)
+                {
+                    // Fail closed — a verifier that cannot be resolved must never pass.
+                    _logger.LogError("LICK verifier (ILickKeyService) unavailable; refusing OpenBanking sync");
+                    return StatusCode(503, new { error = "lick_verification_unavailable" });
+                }
+                var syncRawBody = await KoreNet.API.Helpers.WebhookSignatureVerifier.ReadRawBodyAsync(Request);
+                var signerId = Request.Headers["x-lick-signer"].FirstOrDefault() ?? "bryan-maiden";
+                var lickOk = await lickVerifier.ValidateLickSignatureAsync(
+                    syncRawBody, lickSig, lickTs.Trim(), signerId);
+                if (!lickOk)
+                {
+                    _logger.LogWarning("OpenBanking sync rejected: LICK signature verification failed");
+                    return Unauthorized(new { error = "lick_auth_failed", message = "LICK signature verification failed" });
+                }
+
                 // Log the sync request (sanitize user input to prevent log injection)
                 var sanitizedBankSwift = SanitizeLogInput(request.BankSwift);
                 _logger.LogInformation("OpenBanking sync request received with LICK auth for bank: {BankSwift}", sanitizedBankSwift);
@@ -674,8 +708,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -754,7 +788,7 @@ namespace KoreNet.API.Controllers
             };
             if (!validationResult.valid)
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", service = "OpenBanking", validatedAt = DateTime.UtcNow.ToString("O") });
         }
         /// <summary>
         /// List Supported Banks.

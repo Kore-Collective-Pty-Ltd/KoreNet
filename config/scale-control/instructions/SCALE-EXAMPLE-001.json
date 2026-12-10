@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "instructionId": "SCALE-EXAMPLE-001",
+  "issuedBy": {
+    "upn": "owner@korenet.cloud",
+    "name": "Owner (example)"
+  },
+  "issuedAtUtc": "2026-01-01T00:00:00Z",
+  "expiresAtUtc": "2099-01-01T00:00:00Z",
+  "action": "suspend",
+  "targets": [
+    {
+      "kind": "cronjob",
+      "namespace": "korenetprod-example",
+      "name": "*"
+    }
+  ],
+  "approval": {
+    "method": "owner-typed-confirmation",
+    "reference": "EXAMPLE-ONLY — not a real approval"
+  }
+}

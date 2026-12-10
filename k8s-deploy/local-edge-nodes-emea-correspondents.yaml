@@ -330,6 +330,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-barclays-westeurope
   namespace: korenet
   labels:
@@ -337,7 +340,7 @@ metadata:
     region: emea
     bank: barclays
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -437,6 +440,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-hsbc-uk-westeurope
   namespace: korenet
   labels:
@@ -444,7 +450,7 @@ metadata:
     region: emea
     bank: hsbc-uk
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -544,6 +550,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-lloyds-westeurope
   namespace: korenet
   labels:
@@ -551,7 +560,7 @@ metadata:
     region: emea
     bank: lloyds
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -651,6 +660,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-abn-amro-westeurope
   namespace: korenet
   labels:
@@ -658,7 +670,7 @@ metadata:
     region: emea
     bank: abn-amro
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -758,6 +770,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-rabobank-westeurope
   namespace: korenet
   labels:
@@ -765,7 +780,7 @@ metadata:
     region: emea
     bank: rabobank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -865,6 +880,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-ing-westeurope
   namespace: korenet
   labels:
@@ -872,7 +890,7 @@ metadata:
     region: emea
     bank: ing
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -972,6 +990,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-deutsche-bank-westeurope
   namespace: korenet
   labels:
@@ -979,7 +1000,7 @@ metadata:
     region: emea
     bank: deutsche-bank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1079,6 +1100,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-ubs-switzerlandnorth
   namespace: korenet
   labels:
@@ -1086,7 +1110,7 @@ metadata:
     region: emea
     bank: ubs
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1186,6 +1210,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-zkb-switzerlandnorth
   namespace: korenet
   labels:
@@ -1193,7 +1220,7 @@ metadata:
     region: emea
     bank: zurich-kantonalbank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1289,3 +1316,139 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-barclays-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: barclays
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-hsbc-uk-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: hsbc-uk
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-lloyds-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: lloyds
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-abn-amro-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: abn-amro
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-rabobank-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: rabobank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-ing-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: ing
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-deutsche-bank-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: deutsche-bank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-ubs-switzerlandnorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: ubs
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-zkb-switzerlandnorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: emea
+      bank: zurich-kantonalbank

@@ -17,6 +17,32 @@ When no connection string is configured (local dev without Azure SQL), a volatil
 no-SQL store is used automatically. SQLite is NOT used.
 """
 
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# W20-BOOL -- schema-template sync-gate fabrications removed (mirrors
+# sync_ledger_schema.py / W19-MICRO PG fix): sync_status DEFAULT 'SYNCED' ->
+# 'UNVERIFIED', rail is_synced DEFAULT 1 -> 0, ledger_sync_status
+# drift_score/unreconciled_count NOT NULL DEFAULT 0 -> nullable (NULL =
+# never measured, fail-closed).
+# ---------------------------------------------------------------------------
+
 import json
 import logging
 import os
@@ -42,6 +68,16 @@ def _env_float(name: str, default: float) -> float:
         return float(os.environ.get(name, "").strip() or default)
     except (TypeError, ValueError):
         return default
+
+
+def _env_truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _sql_schema_boot_skipped() -> bool:
+    return _env_truthy("KORENET_SKIP_SQL_SCHEMA_ON_BOOT") or _env_truthy(
+        "KORENET_SKIP_PG_SCHEMA_ON_BOOT"
+    )
 
 
 # Bounded connection-establishment behaviour. Without an explicit
@@ -86,11 +122,22 @@ _SCHEMA_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 
 # Columns the schema DDL intentionally declares NVARCHAR(MAX) — exempt from the
 # drift-shrink pass that narrows ported MAX columns to NVARCHAR(255).
-_MAX_COLUMN_ALLOWLIST = frozenset({
-    "authorised_signers", "body", "data", "description", "details", "payload",
-    "rails", "regulators", "remaining_issues", "remittance_info",
-    "repaired_issues", "supported_rails",
-})
+_MAX_COLUMN_ALLOWLIST = frozenset(
+    {
+        "authorised_signers",
+        "body",
+        "data",
+        "description",
+        "details",
+        "payload",
+        "rails",
+        "regulators",
+        "remaining_issues",
+        "remittance_info",
+        "repaired_issues",
+        "supported_rails",
+    }
+)
 
 
 def _parse_connection_string(conn_str: str) -> Dict[str, str]:
@@ -226,14 +273,7 @@ class KoreNetSqlDatabase:
         self._mem = _get_mem_store(database or "default")
 
         if self._sql_available:
-            skip_boot = os.environ.get(
-                "KORENET_SKIP_SQL_SCHEMA_ON_BOOT", ""
-            ).lower() in (
-                "1",
-                "true",
-                "yes",
-            )
-            if not skip_boot:
+            if not _sql_schema_boot_skipped():
                 self._initialize_sql_schema()
             logger.info(
                 "KoreNetSqlDatabase initialized (Azure SQL) -- schema=%s",
@@ -260,9 +300,7 @@ class KoreNetSqlDatabase:
 
     @contextmanager
     def _connect(self) -> Generator[Any, None, None]:
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         conn = None
         for attempt in range(1, _SQL_CONNECT_MAX_ATTEMPTS + 1):
@@ -364,14 +402,18 @@ class KoreNetSqlDatabase:
                     except Exception as shrink_error:
                         logger.warning(
                             "sql_database: could not shrink %s.%s.%s to NVARCHAR(255): %s",
-                            self._schema, table_name, column_name, shrink_error,
+                            self._schema,
+                            table_name,
+                            column_name,
+                            shrink_error,
                         )
             finally:
                 conn.close()
         except Exception as compat_error:
             logger.warning(
                 "sql_database: MAX-column drift pass skipped for %s: %s",
-                self._schema, compat_error,
+                self._schema,
+                compat_error,
             )
 
     def _initialize_sql_schema(self) -> None:
@@ -676,7 +718,7 @@ class KoreNetSqlDatabase:
                         record.get("account", ""),
                         record.get("posted_at", datetime.now(timezone.utc).isoformat()),
                         record.get("ledger_name", ""),
-                        record.get("status", "POSTED"),
+                        record.get("status", "NOT_POSTED"),
                     ),
                 )
         else:
@@ -1725,6 +1767,47 @@ class KoreNetSqlDatabase:
             )
         return metric_id
 
+    def get_monitoring_metrics(
+        self,
+        metric_type: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Read monitoring metrics newest-first, decoding the JSON data payload."""
+        if self._sql_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                if metric_type:
+                    self._exec(
+                        cur,
+                        "SELECT * FROM monitoring_metrics WHERE metric_type = %s ORDER BY recorded_at DESC LIMIT %s",
+                        (metric_type, limit),
+                    )
+                else:
+                    self._exec(
+                        cur,
+                        "SELECT * FROM monitoring_metrics ORDER BY recorded_at DESC LIMIT %s",
+                        (limit,),
+                    )
+                columns = [desc[0] for desc in cur.description]
+                rows = [dict(zip(columns, row)) for row in cur.fetchall()]
+        else:
+            rows = list(self._mem.monitoring_metrics)
+            if metric_type:
+                rows = [r for r in rows if r.get("metric_type") == metric_type]
+            rows.sort(key=lambda x: x.get("recorded_at", ""), reverse=True)
+            rows = rows[:limit]
+        decoded: List[Dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            data = item.get("data")
+            if isinstance(data, str):
+                try:
+                    item["data"] = json.loads(data)
+                except (TypeError, ValueError):
+                    pass
+            decoded.append(item)
+        return decoded
+
     # Feature 2: FX settlement persistence
     def save_fx_settlement(
         self, settlement_id: str, settlement_data: Dict[str, Any]
@@ -2148,7 +2231,7 @@ IF OBJECT_ID(N'{s}.ledger_records', N'U') IS NULL CREATE TABLE {s}.ledger_record
     account NVARCHAR(255),
     posted_at NVARCHAR(255),
     ledger_name NVARCHAR(255),
-    status NVARCHAR(255) DEFAULT 'POSTED'
+    status NVARCHAR(255) DEFAULT 'NOT_POSTED'
 );
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ledger_kore_id' AND object_id = OBJECT_ID(N'{s}.ledger_records')) CREATE INDEX idx_ledger_kore_id ON {s}.ledger_records (kore_id);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_audit_entity' AND object_id = OBJECT_ID(N'{s}.audit_trail')) CREATE INDEX idx_audit_entity ON {s}.audit_trail (entity_id);
@@ -2176,7 +2259,7 @@ IF OBJECT_ID(N'{s}.transactions', N'U') IS NULL CREATE TABLE {s}.transactions (
     amount FLOAT,
     currency NVARCHAR(255) DEFAULT 'ZAR',
     payment_type NVARCHAR(255) DEFAULT 'EFT',
-    sync_status NVARCHAR(255) DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) DEFAULT 'UNVERIFIED',
     transaction_reference NVARCHAR(255),
     end_to_end_id NVARCHAR(255),
     payment_reference NVARCHAR(255),
@@ -2268,7 +2351,7 @@ IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uetr_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     uetr NVARCHAR(255),
-    sync_status NVARCHAR(255) NOT NULL DEFAULT 'SYNCED',
+    sync_status NVARCHAR(255) NOT NULL DEFAULT 'UNVERIFIED',
     correlation_id NVARCHAR(255),
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
@@ -2277,7 +2360,7 @@ IF OBJECT_ID(N'{s}.uv_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uv_sync_ledge
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     uetr NVARCHAR(255),
-    current_state NVARCHAR(255) NOT NULL DEFAULT 'SETTLED',
+    current_state NVARCHAR(255) NOT NULL DEFAULT 'PENDING',
     transition_count INT NOT NULL DEFAULT 0,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
@@ -2286,7 +2369,7 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
     rail_name NVARCHAR(255) NOT NULL,
-    is_synced BIT NOT NULL DEFAULT 1,
+    is_synced BIT NOT NULL DEFAULT 0,
     last_ack_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -2295,8 +2378,8 @@ IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NULL CREATE TABLE {s}.rail_sync_l
 IF OBJECT_ID(N'{s}.ledger_sync_status', N'U') IS NULL CREATE TABLE {s}.ledger_sync_status (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     service_name NVARCHAR(255) NOT NULL,
-    drift_score DECIMAL(10, 6) NOT NULL DEFAULT 0,
-    unreconciled_count INT NOT NULL DEFAULT 0,
+    drift_score DECIMAL(10, 6),
+    unreconciled_count INT,
     last_reconciled_at DATETIMEOFFSET,
     created_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()

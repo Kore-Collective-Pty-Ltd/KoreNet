@@ -28,6 +28,10 @@ if (missing.length) {
 }
 
 const url = new URL(process.env.KALEF_MCP_URL);
+if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.hostname !== 'mcp-kalef.korenet.cloud' || !['/mcp', '/mqsga/mcp'].includes(url.pathname)) {
+  process.stderr.write('kalef-mcp-lick-bridge: invalid approved HTTPS endpoint\n');
+  process.exit(1);
+}
 const token = process.env.KALEF_MCP_TOKEN;
 const keyId = process.env.KALEF_MCP_LICK_KEY_ID;
 const key = process.env.KALEF_MCP_LICK_KEY;
@@ -73,6 +77,8 @@ async function forward(line) {
         ...lickHeaders(body),
       },
       body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
     });
     const text = await res.text();
     if (id === undefined) return; // notification: nothing to return

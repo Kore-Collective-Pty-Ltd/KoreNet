@@ -2,13 +2,18 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).parents[1]
 
 
 def test_runbook_executor_teams_webhook_is_secret_backed():
-    deployment = yaml.safe_load(
-        (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text(encoding="utf-8")
+    deployment = next(
+        doc
+        for doc in yaml.safe_load_all(
+            (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text(
+                encoding="utf-8"
+            )
+        )
+        if doc and doc.get("kind") == "Deployment"
     )
     container = deployment["spec"]["template"]["spec"]["containers"][0]
     env = {item["name"]: item for item in container["env"]}
@@ -20,15 +25,19 @@ def test_runbook_executor_teams_webhook_is_secret_backed():
 
     providers = list(
         yaml.safe_load_all(
-            (ROOT / "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml").read_text(
-                encoding="utf-8"
-            )
+            (
+                ROOT / "deploy/k8s/mcp-runbook-executor/secretproviderclass.yaml"
+            ).read_text(encoding="utf-8")
         )
     )
     governance = next(
-        item for item in providers if item["metadata"]["name"] == "runbook-executor-governance"
+        item
+        for item in providers
+        if item["metadata"]["name"] == "runbook-executor-governance"
     )
-    assert "objectName: TEAMS-WEBHOOK-URL" in governance["spec"]["parameters"]["objects"]
+    assert (
+        "objectName: TEAMS-WEBHOOK-URL" in governance["spec"]["parameters"]["objects"]
+    )
     secret = next(
         item
         for item in governance["spec"]["secretObjects"]

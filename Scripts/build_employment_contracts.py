@@ -9,11 +9,13 @@ import hmac
 import os
 import re
 import subprocess
+import sys
 from collections import defaultdict
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
-import psycopg2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _sql_env import connect as sql_connect  # noqa: E402
 
 OUT = os.path.join("artifacts", "contracts")
 
@@ -142,18 +144,21 @@ def kv(name: str) -> str:
 
 
 def main() -> None:
-    pw = re.search(r"Password=([^;]+)", kv("FabricDb-ConnectionString")).group(1)
-    lick_key = (kv("UNIVERSAL-LICK-HMAC-KEY") or "").encode() or b"korenet-local-seal"
+    _lick_raw = kv("UNIVERSAL-LICK-HMAC-KEY")
+    if not _lick_raw:
+        raise RuntimeError(
+            "UNIVERSAL-LICK-HMAC-KEY empty in Key Vault — no hardcoded "
+            "LICK fallback permitted (W26)."
+        )
+    lick_key = _lick_raw.encode()
 
-    conn = psycopg2.connect(
-        host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
-    )
+    # Azure SQL (crm schema); connection string from KORENET_SQL_CONNECTION_STRING.
+    conn = sql_connect(timeout=30)
     cur = conn.cursor()
     cur.execute(
         """SELECT employee_id, full_name, position, department, salary_usd,
                   currency, start_date
-           FROM public.crm_payroll_employees
+           FROM crm.crm_payroll_employees
            WHERE status = 'ACTIVE' ORDER BY full_name"""
     )
     employees = cur.fetchall()
@@ -161,8 +166,8 @@ def main() -> None:
     cur.execute(
         """SELECT eb.employee_id, s.name, s.category, s.value_type, s.value_usd,
                   s.pct_salary, s.taxable, eb.override_value
-           FROM public.crm_employee_benefits eb
-           JOIN public.crm_benefit_schemes s ON s.scheme_code = eb.scheme_code
+           FROM crm.crm_employee_benefits eb
+           JOIN crm.crm_benefit_schemes s ON s.scheme_code = eb.scheme_code
            WHERE s.status = 'ACTIVE'"""
     )
     benefits = defaultdict(list)

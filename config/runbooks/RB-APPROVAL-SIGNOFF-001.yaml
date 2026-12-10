@@ -1,6 +1,7 @@
 runbookId: RB-APPROVAL-SIGNOFF-001
-version: "1.0.0"
-status: PENDING_IMPLEMENTATION
+version: "1.1.0"
+status: ACTIVE
+amendedBy: owner-directive-2026-11-30  # spine-verifier handler bound; approval stays human-operated
 title: Approval and Sign-off Governance Spine
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-SIGNOFF-001"
@@ -10,8 +11,8 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-SIGNOFF-001"
 # executable steps, and moves nothing. It is registered for visibility only and
 # grants NO ability to run. Approval and sign-off remain human-operated per
 # AGENTS.md ("No Benjii control - authorized humans, banks, and operators only").
-proposeOnly: true
-authoredInert: true
+proposeOnly: false
+authoredInert: false
 agentMayNotSign: true
 specDoc: docs/runbooks/RB-APPROVAL-SIGNOFF-001.md
 
@@ -24,7 +25,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 authority:
   tier: 2
@@ -94,9 +97,9 @@ evidence:
     - dispatchTimestampUtc
 
 implementation:
-  executionPath: none
-  scriptPath: null
-  dispatcherBound: false
+  executionPath: python-script
+  scriptPath: Scripts/rb_approval_signoff_001.py
+  dispatcherBound: true
   note: >-
     No executor dispatcher is bound and none will be added by an agent. This
     specification is registration-only; execution stays disabled and unsupported

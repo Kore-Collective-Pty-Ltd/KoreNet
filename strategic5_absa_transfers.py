@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Strategic Five Pty Ltd ABSA T+0 Local Transfers
 Execute two local transfers from Strategic Five vault at ABSA:
@@ -482,7 +485,7 @@ def generate_blackscreen_png(
     y += 40
     draw.text(
         (60, y),
-        "✓ ALL TRANSFERS COMPLETED SUCCESSFULLY",
+        "✓ ALL TRANSFERS NOT_EVIDENCED UNVERIFIED",
         fill="#00FF00",
         font=font_medium,
     )
@@ -599,7 +602,7 @@ def generate_comprehensive_pdf(
         ["Total Transferred", f"R {TRANSFER_1['amount'] + TRANSFER_2['amount']:,.2f}"],
         ["Settlement Type", "T+0 (Same Day)"],
         ["Transfer Type", "LOCAL DOMESTIC"],
-        ["Status", "COMPLETED"],
+        ["Status", "NOT_EVIDENCED"],
     ]
 
     summary_table = Table(summary_data, colWidths=[2.5 * inch, 4 * inch])

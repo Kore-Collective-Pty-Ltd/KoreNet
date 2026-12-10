@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Services;
@@ -17,14 +17,14 @@ namespace Sentinel.Module.Controllers;
 [Authorize]
 public class SentinelTransactionsController : ControllerBase
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IStateTransitionEngine _stateTransitionEngine;
     private readonly ISlaEngine _slaEngine;
     private readonly IIncidentPackService _incidentPackService;
     private readonly ILogger<SentinelTransactionsController> _logger;
 
     public SentinelTransactionsController(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IStateTransitionEngine stateTransitionEngine,
         ISlaEngine slaEngine,
         IIncidentPackService incidentPackService,
@@ -56,7 +56,7 @@ public class SentinelTransactionsController : ControllerBase
             sanitizedKoreId, correlationId);
 
         // Check for duplicate KoreId
-        var existing = await _dbContext.Transactions
+        var existing = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.KoreId == request.KoreId, cancellationToken);
 
         if (existing != null)
@@ -87,7 +87,7 @@ public class SentinelTransactionsController : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.Transactions.Add(transaction);
+        _dbContext.SentinelTransactions.Add(transaction);
 
         // Create initial state transition
         var initialTransition = new TransactionStateTransition
@@ -105,7 +105,7 @@ public class SentinelTransactionsController : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.StateTransitions.Add(initialTransition);
+        _dbContext.SentinelStateTransitions.Add(initialTransition);
 
         // Create TRANSACTION_CREATED event
         var createdEvent = new SentinelEvent
@@ -143,7 +143,7 @@ public class SentinelTransactionsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetTransaction(Guid id, CancellationToken cancellationToken)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
         if (transaction == null)
@@ -167,7 +167,7 @@ public class SentinelTransactionsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetTimeline(Guid id, CancellationToken cancellationToken)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .Include(t => t.StateTransitions)
             .Include(t => t.SentinelEvents)
             .Include(t => t.ExternalObservations)
@@ -271,7 +271,7 @@ public class SentinelTransactionsController : ControllerBase
     {
         _logger.LogInformation("Generating incident pack for transaction {TransactionId}", id);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
         if (transaction == null)

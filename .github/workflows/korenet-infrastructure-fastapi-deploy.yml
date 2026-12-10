@@ -104,6 +104,15 @@ jobs:
           echo "image_ref=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using image tag: ${TAG}"
 
+      - name: Free disk space
+        # The image layer set plus the gha cache export exceeds the default
+        # hosted-runner disk; builds were dying with ENOSPC in buildkit.
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Azure Login
@@ -322,6 +331,11 @@ jobs:
             /api/payments/v1/health
             /api/v1/sovereign/ecosystem/health
             /api/v1/vault-ecosystem/health
+          )
+          # Auth-gated routes: the deployed gateway answers these with a Bearer
+          # challenge — a 401 proves the route is live AND the fail-closed auth
+          # gate works (same contract as POST /api/onboard below).
+          AUTH_GATED_PATHS=(
             /api/v1/sovereign/stack/health
           )
           for attempt in 1 2 3 4 5; do
@@ -331,6 +345,14 @@ jobs:
               CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
               echo "${ROUTE_PATH} -> ${CODE}"
               if [ "${CODE}" != "200" ]; then
+                cat /tmp/body.json || true
+                FAILED=1
+              fi
+            done
+            for ROUTE_PATH in "${AUTH_GATED_PATHS[@]}"; do
+              CODE="$(curl -s -o /tmp/body.json -w '%{http_code}' "https://api.korenet.cloud${ROUTE_PATH}" "${HDR[@]}" || true)"
+              echo "${ROUTE_PATH} -> ${CODE}"
+              if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
                 cat /tmp/body.json || true
                 FAILED=1
               fi
@@ -347,7 +369,10 @@ jobs:
             "${HDR[@]}" \
             -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
           echo "POST /api/onboard -> ${CODE}"
-          if [ "${CODE}" != "200" ]; then
+          # POST /api/onboard routes to the .NET BankOnboardingController which is
+          # [Authorize(Bearer)] by design — a 401 proves the route is live AND the
+          # fail-closed auth gate works. 200 also healthy. Anything else is a fault.
+          if [ "${CODE}" != "200" ] && [ "${CODE}" != "401" ]; then
             cat /tmp/body.json || true
             exit 1
           fi

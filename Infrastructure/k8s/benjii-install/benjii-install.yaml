@@ -12,8 +12,9 @@
 #     --account-name <sa> --destination benjii-install-artifacts \
 #     --source apps/benjii-orchestrator/web/dist
 #
-# TLS: reuses the existing wildcard cert secret `korenet-cloud-wildcard`
-# (*.korenet.cloud) in the korenet-umbrella namespace, so no new ACME order.
+# TLS: reuses the cert-manager managed wildcard secret
+# `wildcard-korenet-cloud-tls` (*.korenet.cloud, azure-sp-issuer), so no new
+# ACME order. The former `korenet-cloud-wildcard` secret is unmanaged and expired.
 # =============================================================================
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -33,6 +34,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: benjii-install
   namespace: korenet-umbrella
   labels:
@@ -122,7 +126,7 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts: ["benjii-install.korenet.cloud"]
-      secretName: korenet-cloud-wildcard
+      secretName: wildcard-korenet-cloud-tls
   rules:
     - host: benjii-install.korenet.cloud
       http:
@@ -134,3 +138,17 @@ spec:
                 name: benjii-install
                 port:
                   number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: benjii-install-pdb
+  namespace: korenet-umbrella
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: benjii-install

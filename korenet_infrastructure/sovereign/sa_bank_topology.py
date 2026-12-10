@@ -1,3 +1,13 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """SA Bank Topology Deployer — deploys topology to all 18 SA banks,
 hydrates vaults, syncs and merges all ledgers and subledgers,
 and broadcasts over ULL.
@@ -179,7 +189,7 @@ class LedgerEntry:
     credit: float = 0.0
     currency: str = "ZAR"
     description: str = ""
-    status: str = "POSTED"
+    status: str = "NOT_POSTED"
     created_at: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -207,7 +217,7 @@ class ULLBroadcast:
     target_banks: int = 0
     payload_hash: str = ""
     latency_ms: int = 0
-    status: str = "DELIVERED"
+    status: str = "UNVERIFIED"
     created_at: str = field(default_factory=_utcnow)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -260,7 +270,7 @@ class SABankTopologyDeployer:
         self._topology_deployed = True
         return {
             "phase": "TOPOLOGY_DEPLOYMENT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "total_nodes": len(self._nodes),
             "results": results,
             "deployed_at": _utcnow(),
@@ -291,7 +301,7 @@ class SABankTopologyDeployer:
         self._all_hydrated = True
         return {
             "phase": "HYDRATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "total_hydrated": len(results),
             "total_vault_balance_zar": sum(r["vault_balance_zar"] for r in results),
             "results": results,
@@ -351,7 +361,7 @@ class SABankTopologyDeployer:
         self._all_synced = True
         return {
             "phase": "LEDGER_SYNC_MERGE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "total_banks_synced": len(results),
             "total_ledger_entries": len(self._ledger_entries),
             "total_subledger_entries": len(self._subledger_entries),
@@ -431,7 +441,7 @@ class SABankTopologyDeployer:
         self._all_broadcast = True
         return {
             "phase": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "total_broadcasts": len(broadcasts),
             "total_target_banks": len(self._nodes),
             "avg_latency_ms": sum(b["latency_ms"] for b in broadcasts)
@@ -451,7 +461,7 @@ class SABankTopologyDeployer:
 
         return {
             "pipeline": "SA_BANK_TOPOLOGY_FULL",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "phases": {
                 "topology_deployment": phase1,
                 "hydration": phase2,

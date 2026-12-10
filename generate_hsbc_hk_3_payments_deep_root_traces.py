@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Deep Root Traces (Payment and Settlement) for 3 HSBC HK Payments
 Plus MT199 Message Documentation with Access Tracking
@@ -329,7 +332,7 @@ class HSBCHKDeepRootTraceGenerator:
                 f"• <b>Settlement Method:</b> CLRG (Clearing)<br/>"
                 f"• <b>Payment System:</b> SWIFT<br/>"
                 f"• <b>Settlement Amount:</b> {payment['currency']} {payment['amount']:,.2f}<br/>"
-                f"• <b>Settlement Status:</b> COMPLETED ✓",
+                f"• <b>Settlement Status:</b> NOT_EVIDENCED ✓",
                 styles["CustomBody"],
             )
         )

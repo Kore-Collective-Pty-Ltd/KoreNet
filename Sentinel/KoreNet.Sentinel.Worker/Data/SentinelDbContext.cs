@@ -1,59 +1,23 @@
-using Microsoft.EntityFrameworkCore;
+using Fabric.Data.Data;
 using KoreNet.Sentinel.Worker.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Sentinel.Worker.Data;
 
 /// <summary>
-/// Database context for Sentinel Visibility Watchdog.
-/// Uses PostgreSQL with EF Core for persistent storage.
+/// Backward-compatibility shim. The Visibility Watchdog persistence model has
+/// been folded into the shared <see cref="FabricDbContext"/> (SQL Server,
+/// schema "sentinel"). Keeps the legacy DbSet names so out-of-scope consumers
+/// continue to compile; new code should inject <see cref="FabricDbContext"/>.
 /// </summary>
-public class SentinelDbContext : DbContext
+[Obsolete("Use Fabric.Data.Data.FabricDbContext via AddFabricData().")]
+public class SentinelDbContext : FabricDbContext
 {
-    public SentinelDbContext(DbContextOptions<SentinelDbContext> options) : base(options)
+    public SentinelDbContext(DbContextOptions<SentinelDbContext> options)
+        : base(options)
     {
     }
 
-    public DbSet<PaymentVisibilityState> PaymentVisibilityStates { get; set; } = null!;
-    public DbSet<EscalationEventLog> EscalationEventLogs { get; set; } = null!;
-
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
-    {
-        base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<PaymentVisibilityState>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            
-            entity.HasIndex(e => e.KoreId).IsUnique();
-            entity.HasIndex(e => e.TransferId);
-            entity.HasIndex(e => new { e.Rail, e.Bank });
-            entity.HasIndex(e => e.SettlementStatus);
-            entity.HasIndex(e => e.VisibilityStatus);
-            entity.HasIndex(e => e.NextEscalationAt);
-            entity.HasIndex(e => e.FirstCreditConfirmedAt);
-            entity.HasIndex(e => e.CreatedAt);
-            
-            entity.Property(e => e.Id)
-                .UseIdentityAlwaysColumn();
-            
-            entity.Property(e => e.EvidenceRefs)
-                .HasColumnType("jsonb");
-        });
-
-        modelBuilder.Entity<EscalationEventLog>(entity =>
-        {
-            entity.HasKey(e => e.Id);
-            
-            entity.HasIndex(e => e.KoreId);
-            entity.HasIndex(e => new { e.KoreId, e.Level });
-            entity.HasIndex(e => e.SentAt);
-            entity.HasIndex(e => e.Channel);
-            
-            entity.Property(e => e.Id)
-                .UseIdentityAlwaysColumn();
-            
-            entity.Property(e => e.Payload)
-                .HasColumnType("jsonb");
-        });
-    }
+    public DbSet<PaymentVisibilityState> PaymentVisibilityStates => Set<PaymentVisibilityState>();
+    public DbSet<EscalationEventLog> EscalationEventLogs => Set<EscalationEventLog>();
 }

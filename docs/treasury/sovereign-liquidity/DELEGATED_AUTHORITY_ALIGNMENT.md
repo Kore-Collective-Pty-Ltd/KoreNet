@@ -1,4 +1,4 @@
-# Sovereign Liquidity — Delegated Authority Alignment
+# Sovereign Liquidity Â— Delegated Authority Alignment
 
 **Policy reference:** [Delegated-Authority-Policy-Production.md](../Delegated-Authority-Policy-Production.md) (`DA-HVP-001-PROD`)  
 **Scope:** Threshold bands for exchange withdrawals, pool seeding, bridge escrow allocation, and dashboard alerts  
@@ -11,23 +11,23 @@
 | Sovereign liquidity role | DA-HVP analogue | Authority |
 | --- | --- | --- |
 | **Operator** | MAKER + technical CHECKER | Readiness, deployment integrity, evidence completeness |
-| **Treasurer** | RELEASER-1 (Treasury Operations Manager) | Allocation, seeding, standard withdrawals within B1–B2 |
+| **Treasurer** | RELEASER-1 (Treasury Operations Manager) | Allocation, seeding, standard withdrawals within B1Â–B2 |
 | **Commander** | RELEASER-2 + strategic escalation | Corridors, go-live, B3+ material movements |
 
 Multisig 2-of-3 maps to **minimum two distinct roles**; amounts in B3+ bands require **Commander + Treasurer** plus compliance per DA-HVP hold table.
 
 ---
 
-## Amount bands (ZAR) — operational thresholds
+## Amount bands (ZAR) Â— operational thresholds
 
-Aligned to DA-HVP bands B1–B4. Use ZAR equivalent of USD crypto exposure at approval time (KoreOracle / treasury FX policy).
+Aligned to DA-HVP bands B1Â–B4. Use ZAR equivalent of USD crypto exposure at approval time (KoreOracle / treasury FX policy).
 
 | Band ID | ZAR range | Min. approvers | Sovereign liquidity sign-off | Compliance |
 | --- | --- | --- | --- | --- |
-| **SL-B1** | R 0 – R 1,000,000 | 2 | Operator + Treasurer | Not required |
-| **SL-B2** | R 1,000,001 – R 10,000,000 | 3 | Operator + Treasurer + Commander | Not required |
-| **SL-B3** | R 10,000,001 – R 25,000,000 | 3 | Commander + Treasurer (+ Operator attestation) | Conditional per DA H2–H7 |
-| **SL-B3-X** | R 25,000,001 – R 50,000,000 | 4 | Commander + Treasurer + Compliance | Always required |
+| **SL-B1** | R 0 Â– R 1,000,000 | 2 | Operator + Treasurer | Not required |
+| **SL-B2** | R 1,000,001 Â– R 10,000,000 | 3 | Operator + Treasurer + Commander | Not required |
+| **SL-B3** | R 10,000,001 Â– R 25,000,000 | 3 | Commander + Treasurer (+ Operator attestation) | Conditional per DA H2Â–H7 |
+| **SL-B3-X** | R 25,000,001 Â– R 50,000,000 | 4 | Commander + Treasurer + Compliance | Always required |
 | **SL-B4** | Above R 50,000,000 | 5 | Commander + Treasurer + Compliance + CFO co-sign | Always required |
 
 ---
@@ -36,31 +36,31 @@ Aligned to DA-HVP bands B1–B4. Use ZAR equivalent of USD crypto exposure at appr
 
 | Parameter | Value | DA band | Document |
 | --- | --- | --- | --- |
-| `WITHDRAWAL_TIER_1_ZAR` | 1,000,000 | SL-B1 ceiling | EXCHANGE_INTEGRATION_PLAN §7.2 |
-| `WITHDRAWAL_TIER_2_ZAR` | 10,000,000 | SL-B2 ceiling | EXCHANGE_INTEGRATION_PLAN §7.2 |
+| `WITHDRAWAL_TIER_1_ZAR` | 1,000,000 | SL-B1 ceiling | EXCHANGE_INTEGRATION_PLAN Â§7.2 |
+| `WITHDRAWAL_TIER_2_ZAR` | 10,000,000 | SL-B2 ceiling | EXCHANGE_INTEGRATION_PLAN Â§7.2 |
 | `WITHDRAWAL_TIER_3_ZAR` | 25,000,000 | SL-B3 ceiling | Escalation to Compliance |
 | `WITHDRAWAL_TIER_4_ZAR` | 50,000,000 | SL-B3-X ceiling | CFO co-sign threshold |
 | `POOL_SEED_STANDARD_ZAR` | ? 10,000,000 | SL-B2 | Phase C single action |
-| `POOL_SEED_ELEVATED_ZAR` | 10,000,001 – 50,000,000 | SL-B3 / SL-B3-X | Phase C + compliance |
+| `POOL_SEED_ELEVATED_ZAR` | 10,000,001 Â– 50,000,000 | SL-B3 / SL-B3-X | Phase C + compliance |
 | `BRIDGE_ESCROW_ALLOC_ZAR` | Per corridor register | SL-B2+ | Phase D |
-| `SLIPPAGE_WARN_BPS` | 50 | — | TREASURY_DASHBOARD_SPEC §4.4 |
-| `SLIPPAGE_CRIT_BPS` | 100 | — | TREASURY_DASHBOARD_SPEC §4.4 |
-| `MAX_CEX_SLIPPAGE_BPS` | 75 | — | EXCHANGE_INTEGRATION_PLAN §7.5 |
-| `MAX_CEX_SPREAD_BPS` | 40 | — | EXCHANGE_INTEGRATION_PLAN §7.5 |
-| `KRAKEN_MAX_ALLOCATION_PCT` | 40 | — | Single-venue cap |
-| `BYBIT_MAX_ALLOCATION_PCT` | 35 | — | Single-venue cap |
-| `CEX_TOTAL_MAX_PCT` | 60 | — | Total mirrored CEX |
-| `CEX_SINGLE_VENUE_MAX_PCT` | 40 | — | Hard single-venue limit |
-| `INTERNAL_POOL_MIN_PCT` | 40 | — | Minimum on-chain floor |
-| `BTC_WITHDRAW_CONFIRMATIONS` | 6 | — | Exchange plan §7.3 |
-| `BTC_BRIDGE_LOCK_CONFIRMATIONS` | 6 | — | Bridge Phase D |
-| `BTC_MINT_CONFIRMATIONS` | 6 | — | KBTC governance |
+| `SLIPPAGE_WARN_BPS` | 50 | Â— | TREASURY_DASHBOARD_SPEC Â§4.4 |
+| `SLIPPAGE_CRIT_BPS` | 100 | Â— | TREASURY_DASHBOARD_SPEC Â§4.4 |
+| `MAX_CEX_SLIPPAGE_BPS` | 75 | Â— | EXCHANGE_INTEGRATION_PLAN Â§7.5 |
+| `MAX_CEX_SPREAD_BPS` | 40 | Â— | EXCHANGE_INTEGRATION_PLAN Â§7.5 |
+| `KRAKEN_MAX_ALLOCATION_PCT` | 40 | Â— | Single-venue cap |
+| `BYBIT_MAX_ALLOCATION_PCT` | 35 | Â— | Single-venue cap |
+| `CEX_TOTAL_MAX_PCT` | 60 | Â— | Total mirrored CEX |
+| `CEX_SINGLE_VENUE_MAX_PCT` | 40 | Â— | Hard single-venue limit |
+| `INTERNAL_POOL_MIN_PCT` | 40 | Â— | Minimum on-chain floor |
+| `BTC_WITHDRAW_CONFIRMATIONS` | 6 | Â— | Exchange plan Â§7.3 |
+| `BTC_BRIDGE_LOCK_CONFIRMATIONS` | 6 | Â— | Bridge Phase D |
+| `BTC_MINT_CONFIRMATIONS` | 6 | Â— | KBTC governance |
 
 ---
 
 ## Hold conditions (cross-reference DA-HVP)
 
-Apply DA-HVP mandatory holds (H1–H7) to:
+Apply DA-HVP mandatory holds (H1Â–H7) to:
 
 - Exchange withdrawals to new or changed destinations
 - Bridge releases above SL-B1

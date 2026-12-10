@@ -242,7 +242,21 @@ public record PostingExecutionRequest(
     string? Uetr,
     string AuthorizedBy,
     string? LickSignature = null,
-    long? LickTimestamp = null);
+    long? LickTimestamp = null,
+    // Payment identity binding (W6-COREBANKING-ID). All optional so existing
+    // human-operated callers keep working; when absent the connector derives a
+    // deterministic identity from the instruction itself.
+    //   PaymentId       — upstream payment/instruction id used to correlate the
+    //                     posting back to the payment instruction (falls back to
+    //                     Uetr, then BookingInstructionId, then Reference).
+    //   InstructionHash — caller-supplied canonical instruction hash; when
+    //                     omitted the connector computes one over the posting
+    //                     payload. A supplied hash that conflicts with the bound
+    //                     payment id fails closed.
+    //   ExecutionId     — caller idempotency key for this execution attempt.
+    string? PaymentId = null,
+    string? InstructionHash = null,
+    string? ExecutionId = null);
 
 public record PostingExecutionResult(
     bool Success,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury T+0 Comprehensive PDF Generator
 Generates comprehensive PDF documentation with MT103, traces, compliance,
@@ -334,9 +337,9 @@ UETR:{uetr}
         ["AML Screening", "PASSED"],
         ["Sanctions Check", "PASSED"],
         ["KYC Verification", "PASSED"],
-        ["Source of Funds", "VERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
         ["Risk Rating", "LOW"],
-        ["SARB Compliance", "APPROVED"],
+        ["SARB Compliance", "UNVERIFIED"],
         ["Compliance Officer", "General Benjii"],
         ["Compliance Date", datetime.now().strftime("%Y-%m-%d")],
         ["Compliance Certificate", f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"],
@@ -353,10 +356,10 @@ UETR:{uetr}
     story.append(Paragraph("Multi-Signature Authorization", subsection_style))
     auth_data = [
         ["Signer", "Status", "Timestamp"],
-        ["BW Maiden (Governor)", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["General Benjii", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["Kore Society Sovereign DAO", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["settlement.executor@korenet.vip", "APPROVED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["BW Maiden (Governor)", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["General Benjii", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["Kore Society Sovereign DAO", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["settlement.executor@korenet.vip", "UNVERIFIED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
     ]
     auth_table = Table(auth_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     auth_table.setStyle(TableStyle([
@@ -381,7 +384,7 @@ UETR:{uetr}
         ["Amount", f"ZAR {transaction_data.get('amount', 1500.00):,.2f}"],
         ["Entry Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
         ["Reference", transaction_id],
-        ["Status", "POSTED"],
+        ["Status", "NOT_POSTED"],
     ]
     orig_table = Table(orig_ledger, colWidths=[2.5*inch, 4*inch])
     orig_table.setStyle(TableStyle([
@@ -399,7 +402,7 @@ UETR:{uetr}
         ["Amount", f"ZAR {transaction_data.get('amount', 1500.00):,.2f}"],
         ["Entry Date", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
         ["Reference", transaction_id],
-        ["Status", "POSTED"],
+        ["Status", "NOT_POSTED"],
     ]
     recv_table = Table(recv_ledger, colWidths=[2.5*inch, 4*inch])
     recv_table.setStyle(TableStyle([
@@ -413,11 +416,11 @@ UETR:{uetr}
     story.append(Paragraph("ULL Broadcast Status", subsection_style))
     ull_data = [
         ["System", "Status", "Timestamp"],
-        ["KoreNetwork", "CONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["KorePulse", "CONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["KoreGuard", "CONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["KoreRouter", "CONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
-        ["KoreSettlement", "CONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["KoreNetwork", "UNCONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["KorePulse", "UNCONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["KoreGuard", "UNCONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["KoreRouter", "UNCONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
+        ["KoreSettlement", "UNCONFIRMED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
     ]
     ull_table = Table(ull_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     ull_table.setStyle(TableStyle([
@@ -438,9 +441,9 @@ UETR:{uetr}
     story.append(Paragraph("Deep Ledger Trace (L3-L5)", subsection_style))
     ledger_trace = [
         ["Level", "Description", "Status", "Timestamp"],
-        ["L3", "Transaction Initialization", "CONFIRMED", datetime.now().strftime("%H:%M:%S")],
-        ["L4", "Multi-Sig Validation", "APPROVED (4 signers)", datetime.now().strftime("%H:%M:%S")],
-        ["L5", "Vault Release", f"EXECUTED (REL-{uuid.uuid4().hex[:8].upper()})", datetime.now().strftime("%H:%M:%S")],
+        ["L3", "Transaction Initialization", "UNCONFIRMED", datetime.now().strftime("%H:%M:%S")],
+        ["L4", "Multi-Sig Validation", "UNVERIFIED (4 signers)", datetime.now().strftime("%H:%M:%S")],
+        ["L5", "Vault Release", f"UNVERIFIED (REL-{uuid.uuid4().hex[:8].upper()})", datetime.now().strftime("%H:%M:%S")],
     ]
     ledger_table = Table(ledger_trace, colWidths=[0.8*inch, 2.5*inch, 2*inch, 1.2*inch])
     ledger_table.setStyle(TableStyle([
@@ -461,7 +464,7 @@ UETR:{uetr}
         ["L3", "Compliance Check", "PASSED"],
         ["L4", "Route Optimization", "OPTIMAL PATH SELECTED"],
         ["L5", "Execution Monitoring", "REAL-TIME TRACKING ACTIVE"],
-        ["L6", "Post-Settlement Verification", "CONFIRMED"],
+        ["L6", "Post-Settlement Verification", "UNCONFIRMED"],
     ]
     hb_table = Table(hb_trace, colWidths=[0.8*inch, 2.5*inch, 3.2*inch])
     hb_table.setStyle(TableStyle([
@@ -482,7 +485,7 @@ UETR:{uetr}
         ["L3", "Geographic Analysis", "DOMESTIC TRANSFER (ZA)"],
         ["L4", "Velocity Check", "WITHIN LIMITS"],
         ["L5", "Relationship Mapping", "ESTABLISHED BENEFICIARY"],
-        ["L6", "Final Clearance", "APPROVED"],
+        ["L6", "Final Clearance", "UNVERIFIED"],
     ]
     ss_table = Table(ss_trace, colWidths=[0.8*inch, 2.5*inch, 3.2*inch])
     ss_table.setStyle(TableStyle([
@@ -508,7 +511,7 @@ UETR:{uetr}
         ["Amount", f"ZAR {transaction_data.get('amount', 1500.00):,.2f}"],
         ["Date", datetime.now().strftime("%Y-%m-%d")],
         ["Reference", transaction_id],
-        ["Status", "CREDITED"],
+        ["Status", "NOT CREDITED"],
         ["Confirmation Number", f"FNB-{uuid.uuid4().hex[:12].upper()}"],
     ]
     deposit_table = Table(deposit_data, colWidths=[2.5*inch, 4*inch])
@@ -527,7 +530,7 @@ UETR:{uetr}
         ["Amount", f"ZAR {transaction_data.get('amount', 1500.00):,.2f}"],
         ["Settlement", "T+0 (Same Day)"],
         ["Mode", "Entry-to-Entry (E2E)"],
-        ["Status", "COMPLETED"],
+        ["Status", "NOT_EVIDENCED"],
         ["Wire Confirmation", f"WIRE-{uuid.uuid4().hex[:8].upper()}"],
         ["Remittance ID", f"REM-{transaction_id}"],
     ]
@@ -577,14 +580,14 @@ UETR:{uetr}
     story.append(Paragraph("Release Workflow Summary", subsection_style))
     release_steps = [
         ["Step", "Status", "Timestamp"],
-        ["1. Vault Fund Release", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["2. Pairing Dissolution", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["3. Master Vault Sync", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["4. ULL Broadcast", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["5. Pairing Reinstatement", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["6. Settlement Confirmation", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["7. Escrow Release", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
-        ["8. Final ULL Sync", "COMPLETED", datetime.now().strftime("%H:%M:%S")],
+        ["1. Vault Fund Release", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["2. Pairing Dissolution", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["3. Master Vault Sync", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["4. ULL Broadcast", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["5. Pairing Reinstatement", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["6. Settlement Confirmation", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["7. Escrow Release", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
+        ["8. Final ULL Sync", "NOT_EVIDENCED", datetime.now().strftime("%H:%M:%S")],
     ]
     release_table = Table(release_steps, colWidths=[3*inch, 1.5*inch, 2*inch])
     release_table.setStyle(TableStyle([
@@ -693,7 +696,7 @@ def main():
             "transaction_id": f"TXN-TREASURY-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             "uetr": str(uuid.uuid4()),
             "amount": 1500.00,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "beneficiary": {
                 "name": "Buddy",
                 "account_number": "63049041865",

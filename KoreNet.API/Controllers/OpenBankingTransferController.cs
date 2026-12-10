@@ -10,7 +10,6 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly FabricDbContext _dbContext;
         private readonly ILogger<OpenBankingTransferController> _logger;
         private readonly IBankConfirmationLookup _bankConfirmations;
-
         public OpenBankingTransferController(
             FabricDbContext dbContext,
             ILogger<OpenBankingTransferController> logger,
@@ -43,15 +41,12 @@ namespace KoreNet.API.Controllers
                 var senderAccount = request.TryGetProperty("senderAccount", out var sa) ? sa.GetString() : "";
                 var reference = request.TryGetProperty("reference", out var r) ? r.GetString() : "";
                 var bankSwift = request.TryGetProperty("bankSwift", out var bs) ? bs.GetString() : "FIRNZAJJ";
-
                 var uetr = Guid.NewGuid().ToString("D");
                 var paymentId = $"OB-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
-
                 // No GL post without bank confirmation evidence: the row lands as
                 // SETTLED + gl_posted=false so it is pullable on pending_for_post,
                 // and flips to POSTED only once an inward confirmation exists.
                 var confirmed = await _bankConfirmations.HasConfirmationAsync(uetr, ct);
-
                 var txn = new SettlementTransactionEntity
                 {
                     Id = Guid.NewGuid(),
@@ -71,10 +66,8 @@ namespace KoreNet.API.Controllers
                     PostedAt = confirmed ? DateTime.UtcNow : null,
                     Metadata = JsonSerializer.Serialize(new { senderAccount, channel = "openbanking", apoState = confirmed ? "SPENDABLE" : "PENDING_BANK_CONFIRMATION" })
                 };
-
                 _dbContext.SettlementTransactions.Add(txn);
                 await _dbContext.SaveChangesAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -104,12 +97,10 @@ namespace KoreNet.API.Controllers
                 var query = _dbContext.SettlementTransactions.AsQueryable();
                 if (!string.IsNullOrEmpty(accountNumber))
                     query = query.Where(t => t.AccountNumber == accountNumber);
-
                 var transactions = await query
                     .OrderByDescending(t => t.CreatedAt)
                     .Take(100)
                     .ToListAsync(ct);
-
                 var accounts = transactions
                     .Where(t => !string.IsNullOrEmpty(t.AccountNumber))
                     .GroupBy(t => t.AccountNumber)
@@ -125,7 +116,6 @@ namespace KoreNet.API.Controllers
                         lastActivity = g.Max(t => t.CreatedAt).ToString("O")
                     })
                     .ToList();
-
                 return Ok(new { accounts, count = accounts.Count });
             }
             catch (Exception ex)
@@ -144,12 +134,9 @@ namespace KoreNet.API.Controllers
                 var creditorAccount = request.TryGetProperty("creditorAccount", out var ca) ? ca.GetString() : "";
                 var creditorName = request.TryGetProperty("creditorName", out var cn) ? cn.GetString() : "";
                 var remittanceInfo = request.TryGetProperty("remittanceInformation", out var ri) ? ri.GetString() : "";
-
                 var paymentId = $"PAY-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 var uetr = Guid.NewGuid().ToString("D");
-
                 var confirmed = await _bankConfirmations.HasConfirmationAsync(uetr, ct);
-
                 var txn = new SettlementTransactionEntity
                 {
                     Id = Guid.NewGuid(),
@@ -168,10 +155,8 @@ namespace KoreNet.API.Controllers
                     PostedAt = confirmed ? DateTime.UtcNow : null,
                     Metadata = JsonSerializer.Serialize(new { debtorAccount, channel = "openbanking-payment", apoState = confirmed ? "SPENDABLE" : "PENDING_BANK_CONFIRMATION" })
                 };
-
                 _dbContext.SettlementTransactions.Add(txn);
                 await _dbContext.SaveChangesAsync(ct);
-
                 return Ok(new
                 {
                     success = true,

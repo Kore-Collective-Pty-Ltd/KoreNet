@@ -1,0 +1,76 @@
+{
+  "receiptType": "WISE-PORTAL-GOLIVE-EVIDENCE",
+  "generatedAt": "2026-11-24T21:59:35.980288+00:00",
+  "release": "wise-omega-777-prod",
+  "service": "wise-portal",
+  "namespace": "default",
+  "deployment": "wise",
+  "image": "korenetsacr.azurecr.io/wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+  "imageTag": "7.7.7",
+  "sourceCommit": "0784195dc26a4fb6e009eae6bdf5506e000fbfa8",
+  "rollbackImage": "korenetsacr.azurecr.io/wise-portal@sha256:194a4e4f707fe21bb7cb1cc20fd34047ff41421862faf7b379f49bcc70f22b78",
+  "runbook": {
+    "runbookId": "RB-WISE-PORTAL-ROLLOUT-001",
+    "dryRunCorrelationId": "bbf927ad-2df3-4aa2-9791-1e2820cccc17",
+    "executeCorrelationId": "ee434608-2a34-4c03-abfd-2c2b5f079046",
+    "mode": "APPLIED",
+    "health": "PASS",
+    "authorityId": "bryan-maiden",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-WISE-PORTAL-ROLLOUT-001"
+  },
+  "executorRollout": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:87ce957a01810efa469995e59fa29c7e48be83f9b4d9b4bfd0d3039d9569d9a7",
+    "correlationId": "5add7319-6384-45bf-a8b6-48906c3982ad",
+    "deployedVia": "Scripts/deploy/deploy_runbook_executor.py (deploy-lock lease)",
+    "replicasReady": "6/6"
+  },
+  "runtimeVerification": {
+    "deploymentImage": "korenetsacr.azurecr.io/wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+    "podImageID": "korenetsacr.azurecr.io/wise-portal@sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3",
+    "replicas": "1/1 ready, 0 restarts",
+    "healthReady": {
+      "service": "wise-portal",
+      "status": "ready"
+    },
+    "portalRoot": "HTTP 302 (auth redirect, expected)",
+    "goliveReadiness": "READY (PNR armed, kill-switch clear)"
+  },
+  "acceptanceTests": {
+    "suite": "KoreNet.API.Wise.Tests",
+    "result": "53/53 PASS (Release, net10.0)",
+    "controlsCovered": [
+      "T01",
+      "T04",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12"
+    ],
+    "controlsRequiringExternalEvidence": [
+      "T02",
+      "T03",
+      "T05",
+      "T06",
+      "T13"
+    ],
+    "note": "T02/T03/T05/T06/T13 require production-profile, treasury, vault and compliance attestation outside this suite per WiseAcceptanceTests header"
+  },
+  "remediationApplied": [
+    "recreated missing k8s secret runbook-executor-gab (4 keys) from Key Vault koreconfigsa",
+    "created RBAC wise-portal-rollout-executor (Role+RoleBinding) for executor SA on deployments/wise",
+    "patched wise pod template label app=wise (persisted via chart fix, PR #8544 merged)",
+    "PR #8547: WISE_T10 decimal.Parse InvariantCulture fix (en-ZA host locale)"
+  ],
+  "prs": [
+    "#8481",
+    "#8484",
+    "#8492",
+    "#8504",
+    "#8544",
+    "#8547"
+  ],
+  "fabricated": false
+}

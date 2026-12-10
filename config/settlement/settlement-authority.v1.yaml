@@ -72,8 +72,8 @@ banks:
     - bic: AFRCZAJJ   # African Bank
     - bic: BIDBZAJJ   # Bidvest
     - bic: ITHLZAJJ   # Ithala
-    - bic: TYMEZAJJ   # TymeBank
-    - bic: ZERBZAJJ   # Bank Zero
+    - bic: CBZAZAJJ   # TymeBank
+    - bic: ZERMZAJJ   # Bank Zero
     - bic: CITIUS33   # Citibank
     - bic: CHASUS33   # JPMorgan
     - bic: WFBIUS6S   # Wells Fargo

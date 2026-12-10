@@ -4,9 +4,12 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && (apt-get install -y \
     libfontconfig1 \
-    libfreetype6 \
+    libfreetype6t64 \
+    || apt-get install -y \
+    libfontconfig1 \
+    libfreetype6) \
     && rm -rf /var/lib/apt/lists/*
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build

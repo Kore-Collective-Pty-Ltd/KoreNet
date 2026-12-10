@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20261122-C1E37FBE965</MsgId>
+      <CreDtTm>2026-11-22T00:44:11.572Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-DLT-1122-C1E37FBE965</InstrId>
+        <EndToEndId>KORE-KUSDV2-50000-ETH</EndToEndId>
+        <TxId>c1e37fbe-965f-407d-b3ae-94a918569b3b</TxId>
+        <UETR>c1e37fbe-965f-407d-b3ae-94a918569b3b</UETR>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="USD">50000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-22</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <Dbtr>
+        <Nm>Kore Collective - KUSDv2 Treasury Multisig</Nm>
+        <PstlAdr><Ctry>ZA</Ctry></PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>0xaf3e508335c7853ba433fa2543fa22db8cfbcec5</Id><SchmeNm><Cd>DLTE</Cd></SchmeNm></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>KOREZAMIXXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>KOREZAMIXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr>
+        <Nm>Beneficiary 0x7a94...E59D</Nm>
+      </Cdtr>
+      <CdtrAcct><Id><Othr><Id>0x7a94896247daB0ec307DC74764b30661C8D2E59D</Id><SchmeNm><Cd>DLTE</Cd></SchmeNm></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>50,000 KUSDV2 ERC-20 TRANSFER ON ETHEREUM MAINNET (CHAIN ID 1). TOKEN 0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1 (6 DECIMALS, 50000000000000 UNITS). SOURCE KUSDV2 TREASURY MULTISIG 0xaf3e508335c7853ba433fa2543fa22db8cfbcec5 (2-OF-3). VIA ALCHEMY ETH-MAINNET ENDPOINT.</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

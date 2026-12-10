@@ -222,6 +222,9 @@ def _from_legs(
     a.timestamp = max(stamps) if stamps else None
 
     states = [r.state for r in results]
+    missing_legs = [leg for leg in DIMENSION_LEGS[dim] if leg not in legs]
+    for leg in missing_legs:
+        a.outstanding_conditions.append(f"{leg.value}: missing from convergence report")
     for r in results:
         if r.state != LegState.PROVEN:
             req = _LEG_REQUEST.get(r.leg)
@@ -245,13 +248,17 @@ def _from_legs(
 
     if LegState.REFUTED in states:
         a.status = DimensionStatus.REFUTED
-    elif states and all(s == LegState.PROVEN for s in states):
+    elif not missing_legs and states and all(s == LegState.PROVEN for s in states):
         a.status = DimensionStatus.VERIFIED
         a.assurance = _assurance(proving)
-    elif states and all(s in (LegState.PROVEN, LegState.RESTRICTED) for s in states):
+    elif (
+        not missing_legs
+        and states
+        and all(s in (LegState.PROVEN, LegState.RESTRICTED) for s in states)
+    ):
         a.status = DimensionStatus.RESTRICTED
         a.assurance = _assurance(proving)
-    elif states and all(s == LegState.UNAVAILABLE for s in states):
+    elif not missing_legs and states and all(s == LegState.UNAVAILABLE for s in states):
         a.status = DimensionStatus.EVIDENCE_UNAVAILABLE
     return a
 
@@ -325,7 +332,9 @@ def _authenticity(conv: ConvergenceReport) -> DimensionAssessment:
             + ", ".join(weak)
         )
     else:
-        a.status = DimensionStatus.VERIFIED
+        # A source classification is not cryptographic institutional provenance.
+        # This projection has no authenticated message verifier input.
+        a.status = DimensionStatus.INSUFFICIENT_EVIDENCE
     a.outstanding_conditions.append(
         "message-level authentication (SWIFT MAC/PKI signature) is not verified by PCF"
     )

@@ -78,25 +78,29 @@ _AAD_JWKS_LOCK = threading.Lock()
 _JWKS_CACHE_TTL = 3600  # seconds
 
 _PUBLIC_METHODS = {"OPTIONS"}
-FLEET_ALLOWED_M365_DOMAINS = frozenset({
-    "korenet.cloud",
-    "korenet.cloud",
-    "korenet.vip",
-    "korechain.cloud",
-})
+FLEET_ALLOWED_M365_DOMAINS = frozenset(
+    {
+        "korenet.cloud",
+        "korenet.cloud",
+        "korenet.vip",
+        "korechain.cloud",
+    }
+)
 
-FLEET_EXEC_SUPERADMIN_EMAILS = frozenset({
-    "millicent@korenet.cloud",
-    "millicent.bozeman@korenet.cloud",
-    "guy@korenet.cloud",
-    "guy.vandal@korenet.cloud",
-    "brett@korenet.cloud",
-    "brett.riley@korenet.cloud",
-    "buddy@korenet.cloud",
-    "buddyf@korenet.cloud",
-    "sarah@korenet.cloud",
-    "sarah.thompson@korenet.cloud",
-})
+FLEET_EXEC_SUPERADMIN_EMAILS = frozenset(
+    {
+        "millicent@korenet.cloud",
+        "millicent.bozeman@korenet.cloud",
+        "guy@korenet.cloud",
+        "guy.vandal@korenet.cloud",
+        "brett@korenet.cloud",
+        "brett.riley@korenet.cloud",
+        "buddy@korenet.cloud",
+        "buddyf@korenet.cloud",
+        "sarah@korenet.cloud",
+        "sarah.thompson@korenet.cloud",
+    }
+)
 
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 # Granted to any signed-in M365 / @korenet.cloud user: portal access only,
@@ -107,6 +111,7 @@ _M365_USER_ROLES = ["m365_user"]
 
 def _parse_email_set(raw: str) -> set[str]:
     return {item.strip().lower() for item in raw.split(",") if item.strip()}
+
 
 def _allowed_m365_domains_from_env() -> frozenset[str]:
     configured = os.environ.get("AUTH_ALLOWED_M365_DOMAINS", "").strip()
@@ -133,17 +138,18 @@ def _is_allowed_m365_email(email: str) -> bool:
     return bool(domain) and domain in _allowed_m365_domains_from_env()
 
 
-
 def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _is_fleet_superadmin(email: str) -> bool:
     em = (email or "").lower().strip()
     if not em:
         return False
     return em in _superadmin_emails_from_env()
+
 
 def _grant_superadmin_roles(email: str, roles: list) -> list:
     em = (email or "").lower().strip()
@@ -364,6 +370,8 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience=os.environ.get("KORENET_JWT_AUDIENCE"),
+            issuer=os.environ.get("KORENET_JWT_ISSUER"),
             options={"verify_exp": True},
         )
         return claims
@@ -497,7 +505,9 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
     extra_bypass_raw = os.environ.get("AUTH_BYPASS_PATHS", "")
     extra_bypass = {p.strip() for p in extra_bypass_raw.split(",") if p.strip()}
-    login_path = os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
+    login_path = (
+        os.environ.get("AUTH_LOGIN_PATH", "/auth/login").strip() or "/auth/login"
+    )
 
     bypass_prefixes = _DEFAULT_BYPASS | extra_bypass
 
@@ -581,7 +591,7 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
         flow = msal_app.initiate_auth_code_flow(
             scopes=_get_m365_scopes(),
             redirect_uri=callback_url,
-            prompt="select_account",
+            prompt="select_account" if request.args.get("switch") == "1" else None,
         )
         session["auth_code_flow"] = flow
         return redirect(flow["auth_uri"])
@@ -605,13 +615,53 @@ def register_auth(app: Flask, service_name: str = "KoreNet Portal") -> None:
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-        except ValueError as exc:
-            log.warning("OAuth callback validation failed: %s", exc)
+            result = None
+            _last_exc = None
+            for _attempt in range(2):
+                try:
+                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+                    break
+                except json.JSONDecodeError as exc:
+                    _last_exc = exc
+                    log.warning(
+                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
+                        _attempt + 1, exc,
+                    )
+                    if _attempt == 0:
+                        time.sleep(1.5)
+            if result is None:
+                raise _last_exc
+        except json.JSONDecodeError as exc:
+            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="State mismatch — possible CSRF",
+                    error="Sign-in provider returned an invalid response — please try again",
+                )
+            )
+        except ValueError as exc:
+            _msg = str(exc).lower()
+            if "state" in _msg or "nonce" in _msg:
+                log.warning("OAuth callback validation failed: %s", exc)
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="State mismatch — possible CSRF",
+                    )
+                )
+            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in failed validation — please try again",
+                )
+            )
+        except Exception as exc:
+            log.exception("OAuth callback token exchange failed: %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Microsoft token exchange failed",
                 )
             )
 

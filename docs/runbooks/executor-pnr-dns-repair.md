@@ -35,6 +35,11 @@ verified, and the operator confirmed remote sync and continued quiescence.
 The subsequent live baseline matched the exported pods and resourceVersion.
 Remote sync and quiescence are operator-attested, not independent measurements.
 Preserve those accepted attestations; recheck relevant state before mutation.
+*(mandatory: signed-envelope attestation binding — operator attestations are
+bound into the signed request; role: authorized operator. automation-gap:
+machine-verified quiescence/remote-sync evidence — blocked on the same
+executor drain-status and durable-store sync APIs noted in
+`executor-evidence-export.md`.)*
 
 The repository search for `bundleSha256`, `recoveryCopyVerified` and
 `exportCorrelationId` under `Receipts` returned no matches during preparation.

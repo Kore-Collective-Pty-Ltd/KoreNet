@@ -8,7 +8,7 @@ metadata:
     {{- with .Values.ingress.annotations }}
     {{- toYaml . | nindent 4 }}
     {{- end }}
-    {{- if .Values.ingress.clientAuth.enabled }}
+    {{- if (.Values.ingress | default dict).clientAuth.enabled }}
     nginx.ingress.kubernetes.io/auth-tls-verify-client: "{{ .Values.ingress.clientAuth.verifyClient }}"
     nginx.ingress.kubernetes.io/auth-tls-secret: "{{ .Release.Namespace }}/{{ .Values.ingress.clientAuth.secretName }}"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "{{ .Values.ingress.clientAuth.verifyDepth }}"
@@ -24,7 +24,7 @@ metadata:
       more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- if .Values.ingress.tls }}
+  {{- if (.Values.ingress | default dict).tls }}
   tls:
     {{- range .Values.ingress.tls }}
     - hosts:

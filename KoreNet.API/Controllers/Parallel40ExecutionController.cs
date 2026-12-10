@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/parallel40")]
-    [AllowAnonymous]
+    [Authorize]
     public class Parallel40ExecutionController : ControllerBase
     {
         private readonly ILogger<Parallel40ExecutionController> _logger;
@@ -560,6 +560,7 @@ namespace KoreNet.API.Controllers
         // HEALTH
         // ════════════════════════════════════════════════════════════════════════
         [HttpGet("health")]
+        [AllowAnonymous]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     }
 

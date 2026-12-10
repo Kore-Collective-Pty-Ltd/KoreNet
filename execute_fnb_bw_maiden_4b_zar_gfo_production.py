@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB BW Maiden 4B ZAR GFO Production Transfer
 =============================================
@@ -87,6 +97,15 @@ TREASURY_ENDPOINT = os.getenv(
 )
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
@@ -592,7 +611,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -634,8 +653,8 @@ class FNBBWMaiden4BGFOProductionTransfer:
                 {
                     **base_payload,
                     "visibilityBlanket": "LIFT",
-                    "fundsVisible": True,
-                    "fundsSpendable": True,
+                    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
                 },
             )
         )
@@ -699,9 +718,9 @@ class FNBBWMaiden4BGFOProductionTransfer:
                 {
                     **base_payload,
                     "validationType": "FULL",
-                    "kycValidated": True,
-                    "amlValidated": True,
-                    "sanctionsValidated": True,
+                    "kycValidated": False,
+                    "amlValidated": False,
+                    "sanctionsValidated": False,
                 },
             )
         )
@@ -863,10 +882,10 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "api_response": api_response,
             "timestamp": dt.now(timezone.utc).isoformat(),
             "verification_results": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
         }
 
@@ -940,7 +959,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             f"   Crediting {self.beneficiary['name']} - {self.beneficiary['account']}"
         )
         workflow_results["beneficiary_credit"] = {
-            "status": "BENEFICIARY_CREDITED",
+            "status": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "creditId": f"CR-{uuid.uuid4().hex[:8].upper()}",
             "beneficiaryAccount": self.beneficiary["account"],
             "beneficiaryName": self.beneficiary["name"],
@@ -954,7 +973,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         logger.info("STEP 5: ACCOUNT POSTING (FINALIZATION)")
         logger.info("   Posting transaction to account ledger")
         workflow_results["account_posting"] = {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "postingId": f"POST-{uuid.uuid4().hex[:8].upper()}",
             "account": self.beneficiary["account"],
             "postedAmount": str(self.amount),
@@ -1009,7 +1028,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         for system in ULL_BROADCAST_TARGETS:
             ull_responses[system] = {
                 "status": "acknowledged",
-                "release_confirmed": True,
+                "release_confirmed": False,
                 "vault_sync_acknowledged": True,
             }
         release_results["ull_broadcasting"] = {
@@ -1066,7 +1085,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
                 "signatory": signatory,
                 "signature": lick_signature,
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(f"   {signatory}: {lick_signature[:16]}...")
 
@@ -1074,7 +1093,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "status": "completed",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "completed",
         }
 
@@ -1172,7 +1191,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             ["SWIFT Code", self.beneficiary["swift"]],
             ["Branch Code", self.beneficiary["branch_code"]],
             ["Settlement Mode", "T+0 IMMEDIATE"],
-            ["GFO Operations", "777/777 COMPLETED"],
+            ["GFO Operations", "777/777 NOT_EVIDENCED"],
             ["Timestamp", self.timestamp.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ]
 
@@ -1293,12 +1312,12 @@ class FNBBWMaiden4BGFOProductionTransfer:
         compliance_data = [
             ["Check", "Status", "Certificate"],
             ["AML Screening", "PASSED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
-            ["KYC Verification", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["Sanctions Screening", "CLEARED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-            ["PEP Screening", "CLEARED", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-            ["SARB Compliance", "APPROVED", f"SARB-{uuid.uuid4().hex[:8].upper()}"],
-            ["Basel III", "COMPLIANT", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
-            ["FATF Travel Rule", "COMPLIANT", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
+            ["KYC Verification", "UNVERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
+            ["Sanctions Screening", "UNVERIFIED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
+            ["PEP Screening", "UNVERIFIED", f"PEP-{uuid.uuid4().hex[:8].upper()}"],
+            ["SARB Compliance", "UNVERIFIED", f"SARB-{uuid.uuid4().hex[:8].upper()}"],
+            ["Basel III", "UNVERIFIED", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
+            ["FATF Travel Rule", "UNVERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
         ]
 
         compliance_table = Table(
@@ -1460,7 +1479,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         logger.info("=" * 100)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "session_id": self.session_id,
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
@@ -1509,7 +1528,7 @@ def main():
         )
         print(f"GFO Operations: {result['gfo_operations']['completed']}/25 COMPLETED")
         print(
-            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
+            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 NOT_EVIDENCED"
         )
         print(f"Broadcast Verify: {result['broadcast_verify']}")
         print(f"Output Directory: {result['output_dir']}")

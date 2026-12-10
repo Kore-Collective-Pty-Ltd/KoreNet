@@ -140,8 +140,12 @@ No unattended production apply. Run the pipeline with `workflow_dispatch`:
    met). Artifact: `benjii-prime-release-package.json`.
 2. **`canary`** — MANUAL APPROVAL via the `benjii-prime-production-canary`
    protected environment. Deploys at the canary weight and validates health.
+   *(mandatory: production deploy gate — canary admission is a reviewer
+   decision on the readiness report; role: required reviewer on the
+   environment; resume automation: never — this is the deploy gate.)*
 3. **`promote`** — MANUAL APPROVAL via the `benjii-prime-production`
-   environment. Promotes to 100%.
+   environment. Promotes to 100%. *(mandatory: same deploy gate at the
+   promote step; role: required reviewer; resume automation: never.)*
 
 Manual approval points (configure required reviewers on these GitHub Environments):
 - `benjii-prime-staging` (optional gate)

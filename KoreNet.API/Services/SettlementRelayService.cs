@@ -367,7 +367,10 @@ namespace KoreNet.API.Services
                 var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
                 var computedSignature = Convert.ToBase64String(computedHash);
 
-                return signature.Equals(computedSignature, StringComparison.OrdinalIgnoreCase);
+                // Constant-time compare — a plain string.Equals leaks timing.
+                return CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(signature.Trim()),
+                    Encoding.UTF8.GetBytes(computedSignature));
             }
             catch
             {
@@ -663,11 +666,27 @@ namespace KoreNet.API.Services
                     return false;
                 }
 
+                // Replay window: when the timestamp is unix seconds/milliseconds it
+                // must sit inside ±300s. Non-numeric timestamps still authenticate via
+                // the signature itself (the signature binds the timestamp verbatim).
+                if (long.TryParse(timestamp.Trim(), out var ts))
+                {
+                    var tsMs = ts < 100_000_000_000L ? ts * 1000 : ts;
+                    if (Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - tsMs) > 300_000)
+                    {
+                        _logger.LogWarning("ABSA webhook rejected: stale timestamp");
+                        return false;
+                    }
+                }
+
                 using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(absaWebhookSecret));
                 var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
                 var computedSignature = BitConverter.ToString(computedHash).Replace("-", "").ToLowerInvariant();
 
-                var isValid = signature.Equals(computedSignature, StringComparison.OrdinalIgnoreCase);
+                // Constant-time compare — a plain string.Equals leaks timing.
+                var isValid = CryptographicOperations.FixedTimeEquals(
+                    Encoding.ASCII.GetBytes(computedSignature),
+                    Encoding.ASCII.GetBytes(signature.Trim().ToLowerInvariant()));
 
                 _logger.LogInformation("ABSA webhook signature validation: {IsValid}", isValid);
 

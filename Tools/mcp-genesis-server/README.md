@@ -13,7 +13,8 @@ Backed by **Azure SQL / SQL Server**, using the configured SQL connection or
 - **Knowledge/trust chain, not a value ledger.** No financial execution, no minting,
   burning, bridging, or settlement. It anchors *truth about* state, never value.
 - **Immutable + append-only.** Anchors and snapshots are never updated or deleted;
-  each anchor is its own audit record.
+  each anchor is its own audit record. The database enforces this with
+  `INSTEAD OF UPDATE, DELETE` triggers that `THROW` (`db/azure-sql/158_genesis.sql`).
 - **Serialized appends.** Chain writes take a transaction-scoped SQL application lock so block
   heights and `prev_hash` linkage are strictly ordered under concurrency.
 - **Fails closed** if the chain is not seeded, on invalid input, or unreachable DB.
@@ -23,7 +24,7 @@ Backed by **Azure SQL / SQL Server**, using the configured SQL connection or
 ## Chain model
 
 ```
-block 0 (genesis, seeded by schema.sql)
+block 0 (genesis, seeded by db/azure-sql/158_genesis.sql)
   └─ content_hash = sha256("0|genesis|GENESIS_BLOCK_07|<payloadHash>|<prevHash>")
 block N
   └─ content_hash = sha256("<N>|<type>|<subjectRef>|<payloadHash>|<prevHash>")
@@ -63,8 +64,12 @@ SQL genesis seed, so `genesis_verifyChain` can recompute and validate every bloc
 
 ## Provisioning
 
-Apply the T-SQL `sql/schema.sql` through the approved SQL migration process,
-using the explicit target server/database and authorized operator identity.
+Apply the T-SQL migration `db/azure-sql/158_genesis.sql` (idempotent; seeds or
+verifies block 0 and installs the append-only triggers) through the approved SQL
+migration process, using the explicit target server/database and authorized
+operator identity. `sql/schema.sql` is the legacy PostgreSQL DDL kept only for
+the retired `Tools/sovereign-brain-layer.migration.sql` (psql) aggregator — do
+not apply it to Azure SQL.
 Do not run a PostgreSQL migration or recreate an existing seeded chain.
 
 ## Evidence-chain identity

@@ -136,8 +136,8 @@ def uv_visibility_payload() -> Dict[str, Any]:
     return {
         "visible": True,
         "modes": 12,
-        "apoState": "SPENDABLE",
-        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "apoState": "NOT_EVIDENCED",
+        "pipeline": "VISIBLE->DEPENDABLE->NOT_EVIDENCED->NOT_EVIDENCED",
         "systemHealth": "OPERATIONAL",
         "service": "BankDocumentation",
         "sovereignMode": SOVEREIGN_MODE,

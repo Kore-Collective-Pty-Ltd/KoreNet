@@ -15,7 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Graph;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -62,7 +62,7 @@ public class SubmissionKitResult
 public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 {
     private readonly ILogger<AutoSubmissionHooksService> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISentinelConfigService _configService;
     private readonly IRegulatorBriefingGenerator _briefingGenerator;
     private readonly IEvidencePackGenerator _evidencePackGenerator;
@@ -70,7 +70,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public AutoSubmissionHooksService(
         ILogger<AutoSubmissionHooksService> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISentinelConfigService configService,
         IRegulatorBriefingGenerator briefingGenerator,
         IEvidencePackGenerator evidencePackGenerator,
@@ -92,7 +92,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
         try
         {
-            var incident = await _dbContext.Incidents
+            var incident = await _dbContext.SentinelInboundIncidents
                 .Include(i => i.Evidence)
                 .Include(i => i.RegulatorBriefings)
                 .FirstOrDefaultAsync(i => i.Id == incidentId);
@@ -106,7 +106,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
                 };
             }
 
-            var existingSubmission = await _dbContext.Submissions
+            var existingSubmission = await _dbContext.SentinelSubmissions
                 .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
 
             if (existingSubmission != null && existingSubmission.Status != SubmissionStatus.Failed)
@@ -219,7 +219,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
                 EmailCc = regulatorTarget.EmailCc
             };
 
-            _dbContext.Submissions.Add(submission);
+            _dbContext.SentinelSubmissions.Add(submission);
 
             var evidence = new SentinelInboundEvidenceEntity
             {
@@ -235,7 +235,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
                 CollectedBy = "SYSTEM"
             };
 
-            _dbContext.Evidence.Add(evidence);
+            _dbContext.SentinelInboundEvidence.Add(evidence);
 
             incident.UpdatedAtUtc = DateTime.UtcNow;
 
@@ -267,7 +267,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public async Task<SubmissionKitResult> AcknowledgeSubmissionAsync(long incidentId, string bankBrand, string acknowledgedBy)
     {
-        var submission = await _dbContext.Submissions
+        var submission = await _dbContext.SentinelSubmissions
             .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
 
         if (submission == null)
@@ -315,7 +315,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
             };
         }
 
-        var submission = await _dbContext.Submissions
+        var submission = await _dbContext.SentinelSubmissions
             .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
 
         if (submission == null)
@@ -371,7 +371,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public async Task<List<SentinelSubmissionEntity>> GetSubmissionsAsync(long incidentId)
     {
-        return await _dbContext.Submissions
+        return await _dbContext.SentinelSubmissions
             .Where(s => s.IncidentId == incidentId)
             .OrderByDescending(s => s.PreparedAtUtc)
             .ToListAsync();
@@ -379,7 +379,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public async Task<byte[]> GetSubmissionKitZipAsync(long incidentId, string bankBrand)
     {
-        var submission = await _dbContext.Submissions
+        var submission = await _dbContext.SentinelSubmissions
             .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
 
         if (submission?.KitBlobUri == null)
@@ -390,7 +390,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
                 throw new InvalidOperationException(result.ErrorMessage);
             }
 
-            submission = await _dbContext.Submissions
+            submission = await _dbContext.SentinelSubmissions
                 .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
         }
 
@@ -406,7 +406,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public async Task<string> GetDraftEmailAsync(long incidentId, string bankBrand)
     {
-        var submission = await _dbContext.Submissions
+        var submission = await _dbContext.SentinelSubmissions
             .FirstOrDefaultAsync(s => s.IncidentId == incidentId && s.BankBrand == bankBrand);
 
         if (submission?.DraftEmailBlobUri != null)
@@ -416,7 +416,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
             return response.Value.Content.ToString();
         }
 
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident == null)
         {
             throw new InvalidOperationException($"Incident {incidentId} not found");
@@ -428,7 +428,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     public async Task<HashManifest> GetHashManifestAsync(long incidentId, string bankBrand)
     {
-        var incident = await _dbContext.Incidents
+        var incident = await _dbContext.SentinelInboundIncidents
             .Include(i => i.Evidence)
             .FirstOrDefaultAsync(i => i.Id == incidentId);
 
@@ -873,7 +873,7 @@ public class AutoSubmissionHooksService : IAutoSubmissionHooksService
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 

@@ -18,6 +18,124 @@ from typing import Any, Dict
 import jwt
 import requests
 
+# ---------------------------------------------------------------------------
+# W11-WORKFLOWS — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). NOTE: this file
+# contains TWO copies of the script (duplicated append); both __main__ blocks
+# execute, so every BTC transfer probe below runs twice per invocation — and
+# again on every rerun. Claims key on (endpoint + stable payload) so each
+# distinct probe dispatches AT MOST ONCE ever; duplicates skip, indeterminate
+# priors block resubmission pending reconciliation.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_ACKED = []
+_W11_INDET = []
+_W11_SKIPPED = []
+
+
+def _w11_stable(obj):
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass
+
+
+def _w11_probe_claim(tag, instruction):
+    """Claim one BTC transfer probe. Returns (guard, payment_id) on fresh
+    claim, (None, payment_id) when the probe must be skipped."""
+    _inst = _w11_stable(instruction)
+    _pid = "btc-probe:" + tag + ":" + _w11_hashlib.sha256(
+        _w11_json.dumps(_inst, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:24]
+    g = _w11_guard()
+    c = g.claim(_pid, _inst, channel=_W11_SCRIPT)
+    if c.status == "duplicate":
+        _W11_SKIPPED.append(_pid)
+        print(f"      [W11] Already dispatched — skipping probe ({_pid})")
+        return None, _pid, _inst
+    if c.status == "indeterminate":
+        _W11_INDET.append(_pid)
+        print(f"      [W11] INDETERMINATE prior probe — reconcile, not resubmitting ({_pid})")
+        return None, _pid, _inst
+    return g, _pid, _inst
+
+
+def _w11_probe_decision():
+    """Run-level decision recorded once per main() invocation."""
+    try:
+        _w11_idem.record_script_decision(
+            scope="production-auth-btc-probes",
+            decision="fail_closed" if _W11_INDET else "accept_for_purpose",
+            rule_id="w11-btc-probe-aggregation",
+            evidence_ref=(
+                f"acked={len(_W11_ACKED)} skipped={len(_W11_SKIPPED)} "
+                f"indeterminate={len(_W11_INDET)}"
+            ),
+            next_authorised_action=(
+                "reconcile indeterminate probes before any retry" if _W11_INDET
+                else "verify on-chain tx hashes via explorer before claiming transfers"
+            ),
+            service=_W11_SCRIPT,
+        )
+    except Exception:
+        pass
+    if _W11_INDET:
+        print(f"\n[W11] INDETERMINATE probes ({len(_W11_INDET)}) — reconcile before retry:")
+        for _p in _W11_INDET:
+            print(f"  {_p}")
+    print("NOTE: a 200/'success' probe response is NOT independent confirmation "
+          "of on-chain settlement — verify tx hashes via explorer.")
+
+
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET")
 
 JWT_ISSUER = "korenet.cloud"
@@ -208,14 +326,33 @@ def test_transfer_payload_formats():
 
                 print(f"    Format: {test_case['name']}")
 
-                response = requests.post(
-                    endpoint, json=test_case["payload"], headers=headers, timeout=15
+                # W11: durable claim on (endpoint + stable payload) — each
+                # BTC transfer probe dispatches at most once ever.
+                _g, _pid, _inst = _w11_probe_claim(
+                    "payload-format",
+                    {"endpoint": endpoint, "format": test_case["name"],
+                     "payload": test_case["payload"]},
                 )
+                if _g is None:
+                    continue
+
+                try:
+                    response = requests.post(
+                        endpoint, json=test_case["payload"], headers=headers, timeout=15
+                    )
+                except Exception as _exc:
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                                detail=f"{type(_exc).__name__}: {_exc}")
+                    print(f"      ❌ ERROR: {_exc}")
+                    continue
 
                 print(f"      Status: {response.status_code}")
 
                 if response.status_code == 200:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                                detail="HTTP 200 — on-chain outcome unverified")
+                    _W11_ACKED.append(_pid)
                     print(f"      ✅ SUCCESS - Found working format!")
 
                     result = response.json()
@@ -226,18 +363,25 @@ def test_transfer_payload_formats():
 
                 elif response.status_code == 400:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                                detail="HTTP 400 validation")
                     print(f"      ⚠️  Validation error")
 
                     print(f"      Error: {response.text}")
 
                 elif response.status_code == 401:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                                detail="HTTP 401 auth")
                     print(f"      ❌ Authentication failed")
 
                     return None
 
                 else:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                                detail=f"HTTP {response.status_code} — money outcome unknowable")
+                    _W11_INDET.append(_pid)
                     print(
                         f"      Status {response.status_code}: {response.text[:100]}..."
                     )
@@ -392,6 +536,16 @@ def test_production_transfer_capability():
         "test_mode": False,
     }
 
+    # W11: durable claim — this probe moves real BTC; dispatch at most once.
+    _g, _pid, _inst = _w11_probe_claim(
+        "production-capability",
+        {"endpoint": "http://localhost:8000/api/v1/vault/transfer-to-wallet",
+         "payload": test_payload},
+    )
+    if _g is None:
+        print("   [W11] Probe already dispatched or indeterminate — skipping")
+        return False
+
     try:
 
         response = requests.post(
@@ -400,6 +554,18 @@ def test_production_transfer_capability():
             headers={"Content-Type": "application/json"},
             timeout=30,
         )
+
+        if response.status_code == 200:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                        detail="HTTP 200 — on-chain outcome unverified")
+            _W11_ACKED.append(_pid)
+        elif response.status_code in (400, 401, 403, 404, 422):
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                        detail=f"HTTP {response.status_code}")
+        else:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"HTTP {response.status_code} — money outcome unknowable")
+            _W11_INDET.append(_pid)
 
         print(f"   📊 Transfer test response: {response.status_code}")
 
@@ -445,6 +611,9 @@ def test_production_transfer_capability():
 
     except Exception as e:
 
+        _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(e).__name__}: {e}")
+        _W11_INDET.append(_pid)
         print(f"   ❌ Transfer test error: {e}")
 
         return False
@@ -470,6 +639,9 @@ def main():
 
     working_config = test_transfer_payload_formats()
 
+    # W11: record run-level decision + honest caveats
+    _w11_probe_decision()
+
     print("\n" + "=" * 70)
 
     print("🎯 PRODUCTION CONFIGURATION RESULTS")
@@ -493,6 +665,8 @@ def main():
         print(f"✅ OVEX integration: Active")
 
         print("\n🎉 READY FOR REAL BITCOIN TRANSACTIONS!")
+
+        print("⚠️  Probe acknowledgement only — verify on-chain tx hashes")
 
         print("\n⚠️  WARNING: This will use real Bitcoin on mainnet!")
 
@@ -753,14 +927,33 @@ def test_transfer_payload_formats():
 
                 print(f"    Format: {test_case['name']}")
 
-                response = requests.post(
-                    endpoint, json=test_case["payload"], headers=headers, timeout=15
+                # W11: durable claim on (endpoint + stable payload) — each
+                # BTC transfer probe dispatches at most once ever.
+                _g, _pid, _inst = _w11_probe_claim(
+                    "payload-format",
+                    {"endpoint": endpoint, "format": test_case["name"],
+                     "payload": test_case["payload"]},
                 )
+                if _g is None:
+                    continue
+
+                try:
+                    response = requests.post(
+                        endpoint, json=test_case["payload"], headers=headers, timeout=15
+                    )
+                except Exception as _exc:
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                                detail=f"{type(_exc).__name__}: {_exc}")
+                    print(f"      ❌ ERROR: {_exc}")
+                    continue
 
                 print(f"      Status: {response.status_code}")
 
                 if response.status_code == 200:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                                detail="HTTP 200 — on-chain outcome unverified")
+                    _W11_ACKED.append(_pid)
                     print(f"      ✅ SUCCESS - Found working format!")
 
                     result = response.json()
@@ -771,18 +964,25 @@ def test_transfer_payload_formats():
 
                 elif response.status_code == 400:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                                detail="HTTP 400 validation")
                     print(f"      ⚠️  Validation error")
 
                     print(f"      Error: {response.text}")
 
                 elif response.status_code == 401:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                                detail="HTTP 401 auth")
                     print(f"      ❌ Authentication failed")
 
                     return None
 
                 else:
 
+                    _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                                detail=f"HTTP {response.status_code} — money outcome unknowable")
+                    _W11_INDET.append(_pid)
                     print(
                         f"      Status {response.status_code}: {response.text[:100]}..."
                     )
@@ -941,6 +1141,16 @@ def test_production_transfer_capability():
         "test_mode": False,
     }
 
+    # W11: durable claim — this probe moves real BTC; dispatch at most once.
+    _g, _pid, _inst = _w11_probe_claim(
+        "production-capability",
+        {"endpoint": "http://localhost:8000/api/v1/vault/transfer-to-wallet",
+         "payload": test_payload},
+    )
+    if _g is None:
+        print("   [W11] Probe already dispatched or indeterminate — skipping")
+        return False
+
     try:
 
         response = requests.post(
@@ -949,6 +1159,18 @@ def test_production_transfer_capability():
             headers={"Content-Type": "application/json"},
             timeout=30,
         )
+
+        if response.status_code == 200:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_ACKNOWLEDGED,
+                        detail="HTTP 200 — on-chain outcome unverified")
+            _W11_ACKED.append(_pid)
+        elif response.status_code in (400, 401, 403, 404, 422):
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_REJECTED,
+                        detail=f"HTTP {response.status_code}")
+        else:
+            _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                        detail=f"HTTP {response.status_code} — money outcome unknowable")
+            _W11_INDET.append(_pid)
 
         print(f"   📊 Transfer test response: {response.status_code}")
 
@@ -994,6 +1216,9 @@ def test_production_transfer_capability():
 
     except Exception as e:
 
+        _w11_finish(_g, _pid, _inst, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(e).__name__}: {e}")
+        _W11_INDET.append(_pid)
         print(f"   ❌ Transfer test error: {e}")
 
         return False
@@ -1019,6 +1244,9 @@ def main():
 
     working_config = test_transfer_payload_formats()
 
+    # W11: record run-level decision + honest caveats
+    _w11_probe_decision()
+
     print("\n" + "=" * 70)
 
     print("🎯 PRODUCTION CONFIGURATION RESULTS")
@@ -1042,6 +1270,8 @@ def main():
         print(f"✅ OVEX integration: Active")
 
         print("\n🎉 READY FOR REAL BITCOIN TRANSACTIONS!")
+
+        print("⚠️  Probe acknowledgement only — verify on-chain tx hashes")
 
         print("\n⚠️  WARNING: This will use real Bitcoin on mainnet!")
 

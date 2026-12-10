@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Treasury Account Confirmation Letter Generator - OpenBanking
 =================================================================
@@ -123,7 +126,7 @@ CREDIT_LINES = [
         "utilized": 0.00,
         "available": 20_000_000_000.00,
         "interest_rate": "0.00% (Sovereign Rate)",
-        "status": "APPROVED - ACTIVE",
+        "status": "UNVERIFIED - ACTIVE",
         "expiry": "PERPETUAL (No Expiry)",
         "collateral": "ABSA Sovereign Perpetual Vault",
     },
@@ -135,7 +138,7 @@ CREDIT_LINES = [
         "utilized": 0.00,
         "available": 10_000_000_000.00,
         "interest_rate": "Prime - 2.00%",
-        "status": "APPROVED - ACTIVE",
+        "status": "UNVERIFIED - ACTIVE",
         "expiry": "Annual Review",
         "collateral": "Vault Holdings",
     },
@@ -512,7 +515,7 @@ class ABSATreasuryConfirmationGenerator:
                 "Valid Until:",
                 (self.timestamp + timedelta(days=365)).strftime("%d %B %Y"),
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])
