@@ -94,7 +94,9 @@ Evidence: `evidence/customer-visible-go-live/`
 
 ## Live execution
 
-Operator must type the **exact** confirmation phrase. PNR must be Armed.
+Operator must type the **exact** confirmation phrase. *(mandatory: AGENTS.md
+confirmation gate + PNR arming; role: authorized operator; resume automation:
+never.)* PNR must be Armed.
 
 ```bash
 python Scripts/execute_customer_visible_full_stack_go_live_v1.py \

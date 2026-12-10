@@ -459,6 +459,123 @@ def test_settlement_evidence_requires_its_own_bound_approval():
     assert session.calls[0]["url"].endswith("/api/v1/fiat/settlement-evidence")
 
 
+# -- Rev-3 FIAT_CREDIT submission -------------------------------------------
+
+
+def _fiat_credit(client, **overrides):
+    base = dict(
+        external_reference="KORE-CYRUS-USD-9500000-20261102-01",
+        currency="USD",
+        declared_amount="9500000.00",
+        beneficiary_account_number="GAB-LGR-CYRUS-USD-201516062407",
+    )
+    base.update(overrides)
+    return client.build_fiat_credit_payload(**base)
+
+
+def _fiat_authorization(client, payload, fp, **overrides):
+    base = dict(
+        runbook_id=gab.GAB_FIAT_CREDIT_RUNBOOK_ID,
+        confirmation_phrase=(
+            gab.GAB_RUNBOOK_CONFIRMATION_PHRASES[gab.GAB_FIAT_CREDIT_RUNBOOK_ID]
+        ),
+        approval_envelope_id="env-0002",
+        payload_fingerprint=fp,
+        maker="maker@korenet.cloud",
+        checker="checker@korenet.cloud",
+        pnr_armed=True,
+        kill_switch_clear=True,
+    )
+    base.update(overrides)
+    return GabSubmissionAuthorization(**base)
+
+
+def test_fiat_credit_payload_matches_gab_rev3_contract():
+    client, _ = _client([])
+    payload, fp = _fiat_credit(client)
+    assert payload == {
+        "externalReference": "KORE-CYRUS-USD-9500000-20261102-01",
+        "instructionType": "FIAT_CREDIT",
+        "currency": "USD",
+        "declaredAmount": "9500000.00",
+        "beneficiary": {"accountNumber": "GAB-LGR-CYRUS-USD-201516062407"},
+        "sender": {"institutionId": SENDER},
+    }
+    assert fp.startswith("sha256:") and len(fp) == 71
+
+
+def test_fiat_credit_submit_blocked_without_authorization():
+    client, session = _client([])
+    payload, _ = _fiat_credit(client)
+    with pytest.raises(GabTransmissionBlocked):
+        client.submit_fiat_credit_instruction(
+            payload, "KORE_CYRUS_USD_9500000_20261102_01", None
+        )
+    assert session.calls == []
+
+
+def test_fiat_credit_submit_blocked_when_disabled():
+    client, session = _client([], enabled=False)
+    payload, fp = _fiat_credit(client)
+    with pytest.raises(GabTransmissionBlocked, match="ENABLED is off"):
+        client.submit_fiat_credit_instruction(
+            payload,
+            "KORE_CYRUS_USD_9500000_20261102_01",
+            _fiat_authorization(client, payload, fp),
+        )
+    assert session.calls == []
+
+
+def test_fiat_credit_approval_cannot_be_reused_for_a_different_payload():
+    client, session = _client([])
+    payload, fp = _fiat_credit(client)
+    authorization = _fiat_authorization(client, payload, fp)
+    tampered = dict(payload, declaredAmount="9500000.01")
+    with pytest.raises(GabTransmissionBlocked, match="different payload"):
+        client.submit_fiat_credit_instruction(
+            tampered, "KORE_CYRUS_USD_9500000_20261102_01", authorization
+        )
+    assert session.calls == []
+
+
+def test_fiat_credit_rejects_bad_idempotency_key():
+    client, session = _client([])
+    payload, fp = _fiat_credit(client)
+    with pytest.raises(GabValidationError, match="Idempotency-Key"):
+        client.submit_fiat_credit_instruction(
+            payload, "bad key!", _fiat_authorization(client, payload, fp)
+        )
+    assert session.calls == []
+
+
+def test_fiat_credit_success_is_signed_and_never_claims_funds(_capture_events):
+    client, session = _client([FakeResponse(202, {"status": "ACCEPTED"})])
+    payload, fp = _fiat_credit(client)
+    response = client.submit_fiat_credit_instruction(
+        payload,
+        "KORE_CYRUS_USD_9500000_20261102_01",
+        _fiat_authorization(client, payload, fp),
+    )
+    assert response.status_code == 202
+    call = session.calls[0]
+    assert call["url"].endswith("/api/v1/fiat/instructions")
+    assert call["headers"]["Idempotency-Key"] == "KORE_CYRUS_USD_9500000_20261102_01"
+    assert json.loads(call["data"]) == payload
+    public_key = PRIVATE_KEY.public_key()
+    assert verify_gfs1(
+        "POST",
+        "/api/v1/fiat/instructions",
+        call["headers"],
+        call["data"],
+        public_key,
+    )
+    accepted = [
+        p for _, p in _capture_events if p["eventType"] == "GabInstructionAccepted"
+    ][0]
+    assert accepted["fundsReceiptConfirmed"] is False
+    assert "GAB-LGR-CYRUS" not in json.dumps(accepted)
+
+
 # -- settlement truth ------------------------------------------------------
 
 
@@ -632,6 +749,7 @@ def test_keygen_writes_public_material_and_0600_private(tmp_path):
     assert onboarding["keyId"].startswith("korenet-gab-")
     assert "PRIVATE" not in (tmp_path / "gab-h2h-signing-public.pem").read_text()
     private = tmp_path / "gab-h2h-signing-private.pem"
-    assert oct(os.stat(private).st_mode & 0o777) == "0o600"
+    if os.name == "posix":
+        assert oct(os.stat(private).st_mode & 0o777) == "0o600"
     key = gab.load_private_key(private.read_text())
     assert gab.derive_key_id(key.public_key()) == onboarding["keyId"]

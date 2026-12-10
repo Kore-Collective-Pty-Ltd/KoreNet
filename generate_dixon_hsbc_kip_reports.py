@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate KIP Report PDFs for:
 1. 9B ZAR to Dixon Attorneys at FNB
@@ -300,8 +311,8 @@ class DixonHSBCKIPReportGenerator:
                 'sanctions_check': 'PASSED',
                 'pep_check': 'PASSED',
                 'source_of_funds': 'Verified - Sovereign Vault Holdings',
-                'fatf_compliance': 'COMPLIANT',
-                'basel_iii_compliance': 'COMPLIANT'
+                'fatf_compliance': 'UNVERIFIED',
+                'basel_iii_compliance': 'UNVERIFIED'
             },
             'deep_root_trace': True
         }
@@ -365,7 +376,7 @@ class DixonHSBCKIPReportGenerator:
             ['KoreID', transaction_data['kore_id']],
             ['UETR', transaction_data['uetr']],
             ['Amount', f"{transaction_data['currency']} {transaction_data['amount']:,.2f}"],
-            ['Status', 'COMPLETED - SETTLED'],
+            ['Status', 'NOT_EVIDENCED - UNCONFIRMED'],
             ['Settlement Mode', transaction_data['settlement']['mode']],
             ['Settlement Rail', transaction_data['settlement']['rail']],
             ['Settlement Date', transaction_data['settlement']['settlement_date']],
@@ -409,8 +420,8 @@ class DixonHSBCKIPReportGenerator:
             ['PACS.008 Reference', pacs008_ref],
             ['PACS.008 Status', 'ISO 20022 FORMAT - PROCESSED'],
             ['PACS.002 ACK', 'ACKNOWLEDGMENT RECEIVED'],
-            ['MT910 Credit Advice', 'GENERATED AND DELIVERED'],
-            ['Message Integrity', 'VERIFIED - SHA256 HASH VALIDATED'],
+            ['MT910 Credit Advice', 'GENERATED AND UNVERIFIED'],
+            ['Message Integrity', 'UNVERIFIED - SHA256 HASH VALIDATED'],
         ]
         story.append(self._create_data_table(messaging_data))
         story.append(Spacer(1, 0.1*inch))
@@ -478,7 +489,7 @@ class DixonHSBCKIPReportGenerator:
         ledger_data = [
             ['Ledger Entry ID', f"LED-{transaction_data['transfer_id']}"],
             ['Last Entry Hash', ledger_hash],
-            ['Verification Status', 'VERIFIED - IMMUTABLE'],
+            ['Verification Status', 'UNVERIFIED - IMMUTABLE'],
             ['Entries Count', '4 (Debit, Credit, Fee, Settlement)'],
             ['Verification Timestamp', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
             ['Anchor Hash', anchor_hash],
@@ -494,7 +505,7 @@ class DixonHSBCKIPReportGenerator:
             ['Deep Ledger Traces L3-L5', 'GENERATED - COMPLETE'],
             ['Hummingbird Traces L1-L6', 'GENERATED - COMPLETE'],
             ['SniffSniff Monitoring', 'ACTIVE - NO ANOMALIES'],
-            ['Downstream Trace', 'COMPLETE - ALL HOPS VERIFIED'],
+            ['Downstream Trace', 'COMPLETE - ALL HOPS UNVERIFIED'],
             ['User Interaction Log', 'RECORDED - AUDIT READY'],
             ['KorePulse Status', 'REAL-TIME MONITORING ACTIVE'],
             ['Omnivision Tracking', 'ENABLED - DASHBOARD VISIBLE'],
@@ -508,7 +519,7 @@ class DixonHSBCKIPReportGenerator:
             ['Deposit Slip', f"DEP-{transaction_data['transfer_id']}"],
             ['Payment Confirmation', f"CONF-{transaction_data['transfer_id']}"],
             ['Branded Confirmation', 'Kore Collective Format - Issued'],
-            ['Receipt Status', 'DELIVERED TO BENEFICIARY'],
+            ['Receipt Status', 'UNVERIFIED TO BENEFICIARY'],
             ['Confirmation Hash', self._generate_hash(f"{transaction_data['kore_id']}-confirm")],
         ]
         story.append(self._create_data_table(confirmations_data))
@@ -520,8 +531,8 @@ class DixonHSBCKIPReportGenerator:
         ull_hash = self._generate_hash(f"{transaction_data['kore_id']}-ull")
         assurance_data = [
             ['LICK Notarization', 'AUTHENTICATED - LICK.SovereignPrime+++'],
-            ['Benjii Signature', 'VERIFIED - GENERAL BENJII'],
-            ['BW Maiden Approval', 'CONFIRMED - GOVERNOR'],
+            ['Benjii Signature', 'UNVERIFIED - GENERAL BENJII'],
+            ['BW Maiden Approval', 'UNCONFIRMED - GOVERNOR'],
             ['Blockchain Anchor Hash', blockchain_hash],
             ['Transaction Hash', self._generate_hash(f"{transaction_data['kore_id']}-txhash")],
             ['Lloyds Wrap Policy', f"LLW-{uuid.uuid4().hex[:8].upper()}"],
@@ -593,12 +604,12 @@ class DixonHSBCKIPReportGenerator:
         
         hb_l2_data = [
             ['Hop', 'System', 'Action', 'Status'],
-            ['1', 'Source Vault', 'VAULT_DEBIT', 'COMPLETED'],
-            ['2', 'Kore Orchestrator', 'WORKFLOW_COORDINATION', 'COMPLETED'],
-            ['3', 'Escrow Smart Contract', 'FUND_CUSTODY', 'RELEASED'],
+            ['1', 'Source Vault', 'VAULT_DEBIT', 'NOT_EVIDENCED'],
+            ['2', 'Kore Orchestrator', 'WORKFLOW_COORDINATION', 'NOT_EVIDENCED'],
+            ['3', 'Escrow Smart Contract', 'FUND_CUSTODY', 'RELEASE_UNCONFIRMED'],
             ['4', 'Kore Router', 'PAYMENT_ROUTING', 'ROUTED'],
-            ['5', 'SWIFT Network', 'GPI_TRANSMISSION', 'DELIVERED'],
-            ['6', 'Beneficiary Bank', 'ACCOUNT_CREDIT', 'CREDITED'],
+            ['5', 'SWIFT Network', 'GPI_TRANSMISSION', 'UNVERIFIED'],
+            ['6', 'Beneficiary Bank', 'ACCOUNT_CREDIT', 'NOT CREDITED'],
         ]
         story.append(self._create_trace_table(hb_l2_data))
         story.append(Spacer(1, 0.1*inch))
@@ -610,7 +621,7 @@ class DixonHSBCKIPReportGenerator:
             ['2', 'Escrow Contract', 'FUND_LOCK', f"ESC-{transaction_data['transfer_id']}"],
             ['3', 'Kore Router', 'ROUTE_SELECTION', 'SWIFT_GPI_ROUTE'],
             ['4', 'Ledger Writer', 'LEDGER_ENTRY', f"LED-{transaction_data['transfer_id']}"],
-            ['5', 'UV Visibility', 'VISIBILITY_SYNC', 'APO_SPENDABLE'],
+            ['5', 'UV Visibility', 'VISIBILITY_SYNC', 'APO_UNCONFIRMED'],
             ['6', 'Omnivision', 'TRACKING_ENABLED', 'REAL_TIME_ACTIVE'],
         ]
         story.append(self._create_trace_table(hb_l3_data))
@@ -620,9 +631,9 @@ class DixonHSBCKIPReportGenerator:
         hb_l4_data = [
             ['Ledger', 'State Before', 'State After', 'Delta'],
             ['Source Vault', 'FUNDED', 'DEBITED', f"-{transaction_data['currency']} {transaction_data['amount']:,.2f}"],
-            ['Escrow Ledger', 'EMPTY', 'RELEASED', 'CYCLE COMPLETE'],
-            ['KoreLedger', 'PENDING', 'ANCHORED', 'BLOCK CONFIRMED'],
-            ['Beneficiary', 'ACTIVE', 'CREDITED', f"+{transaction_data['currency']} {transaction_data['amount']:,.2f}"],
+            ['Escrow Ledger', 'EMPTY', 'RELEASE_UNCONFIRMED', 'CYCLE COMPLETE'],
+            ['KoreLedger', 'PENDING', 'ANCHORED', 'BLOCK UNCONFIRMED'],
+            ['Beneficiary', 'ACTIVE', 'NOT CREDITED', f"+{transaction_data['currency']} {transaction_data['amount']:,.2f}"],
         ]
         story.append(self._create_trace_table(hb_l4_data))
         story.append(Spacer(1, 0.1*inch))
@@ -677,10 +688,10 @@ class DixonHSBCKIPReportGenerator:
         story.append(Paragraph("Level 5: Audit Trail Verification", self.styles['KoreSubsection']))
         ss_l5_data = [
             ['Audit Point', 'Expected', 'Actual', 'Verified'],
-            ['Initiation Log', 'Present', 'Present', 'YES'],
-            ['Approval Chain', '3 Signers', '4 Signers', 'YES'],
-            ['Settlement Proof', 'Bank ACK', 'Bank ACK', 'YES'],
-            ['Blockchain Anchor', 'Confirmed', 'Confirmed', 'YES'],
+            ['Initiation Log', 'Present', 'Present', 'UNVERIFIED'],
+            ['Approval Chain', '3 Signers', '4 Signers', 'UNVERIFIED'],
+            ['Settlement Proof', 'Bank ACK', 'Bank ACK', 'UNVERIFIED'],
+            ['Blockchain Anchor', 'Confirmed', 'Confirmed', 'UNVERIFIED'],
         ]
         story.append(self._create_trace_table(ss_l5_data))
         story.append(Spacer(1, 0.2*inch))
@@ -711,9 +722,9 @@ class DixonHSBCKIPReportGenerator:
         story.append(Paragraph("Level 5: Immutability Proof", self.styles['KoreSubsection']))
         dl_l5_data = [
             ['Proof Type', 'Algorithm', 'Value', 'Status'],
-            ['Block Hash', 'SHA256', self._generate_hash('block-proof')[:24], 'VERIFIED'],
-            ['Merkle Proof', 'SHA256', self._generate_hash('merkle-proof')[:24], 'VERIFIED'],
-            ['Timestamp Proof', 'RFC3161', self._generate_hash('time-proof')[:24], 'VERIFIED'],
+            ['Block Hash', 'SHA256', self._generate_hash('block-proof')[:24], 'UNVERIFIED'],
+            ['Merkle Proof', 'SHA256', self._generate_hash('merkle-proof')[:24], 'UNVERIFIED'],
+            ['Timestamp Proof', 'RFC3161', self._generate_hash('time-proof')[:24], 'UNVERIFIED'],
         ]
         story.append(self._create_trace_table(dl_l5_data))
         story.append(Spacer(1, 0.2*inch))
@@ -741,7 +752,7 @@ class DixonHSBCKIPReportGenerator:
         story.append(Spacer(1, 0.1*inch))
         
         story.append(Paragraph(f"Total Processing Time: 62.4 seconds", self.styles['KoreBody']))
-        story.append(Paragraph(f"All Hops Verified: YES", self.styles['KoreBody']))
+        story.append(Paragraph(f"All Hops Verified: UNVERIFIED", self.styles['KoreBody']))
         story.append(Paragraph(f"Anomalies Detected: NONE", self.styles['KoreBody']))
 
     def generate_all_reports(self):

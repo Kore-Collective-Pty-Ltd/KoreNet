@@ -23,6 +23,21 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# payout/disbursement proposals are internal outcomes that advance workflow
+# — each is preceded by a durable InternalOutcomeDecision. These services
+# NEVER hold settlement evidence: payment-adjacent responses carry
+# canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import Body, FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -43,6 +58,42 @@ _store = EventStore()
 _publisher = EventPublisher()
 _deposits = Repository(_store, _publisher, DepositAccount.rehydrate)
 _loans = Repository(_store, _publisher, Loan.rehydrate)
+
+# Durable internal-outcome decisions (KORELEND_PLATFORM_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORELEND_PLATFORM_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korelend-platform",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -211,10 +262,21 @@ def mature_deposit(
             correlation_id=cid,
         )
         _deposits.append(acct.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"korelend-platform:deposit:{deposit_id}",
+            decision="accept_for_purpose",
+            rule_id="lend.mature-deposit",
+            evidence_ref=DEPOSIT_PAYOUT_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before payout",
+        )
         return {
             "correlationId": cid,
             "deposit": acct.snapshot(),
             "executionMode": "propose-only",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "internal proposal only — no settlement evidence class is asserted"
+            ),
             "gatedExecution": _gate(
                 DEPOSIT_PAYOUT_RUNBOOK,
                 "Payout of principal + accrued interest at maturity is executed by the "
@@ -344,10 +406,21 @@ def propose_disbursement(loan_id: str, x_correlation_id: Optional[str] = Header(
             runbook_id=LOAN_DISBURSE_RUNBOOK, correlation_id=cid
         )
         _loans.append(loan.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"korelend-platform:loan:{loan_id}",
+            decision="accept_for_purpose",
+            rule_id="lend.propose-disbursement",
+            evidence_ref=LOAN_DISBURSE_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before disbursement",
+        )
         return {
             "correlationId": cid,
             "loan": loan.snapshot(),
             "executionMode": "propose-only",
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "internal proposal only — no settlement evidence class is asserted"
+            ),
             "gatedExecution": _gate(
                 LOAN_DISBURSE_RUNBOOK,
                 "Loan disbursement is executed by the gated runbook-executor with PNR "

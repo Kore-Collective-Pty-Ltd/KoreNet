@@ -1,0 +1,47 @@
+{
+  "payPeriod": "2026-11",
+  "generatedAtUtc": "2026-11-28T17:18:30.038290+00:00",
+  "new_employees": [
+    "EMP-132681",
+    "EMP-374197",
+    "EMP-786312",
+    "EMP-885824"
+  ],
+  "removed_employees": [],
+  "amount_changes": [],
+  "onceoff_added": [
+    "EMP-132681",
+    "EMP-374197"
+  ],
+  "owner_flags": [
+    {
+      "employeeId": "EMP-696386",
+      "flag": "EXCLUDED from 2026-10 dispatch per owner directive (confirmed 2026-10-21; originally excluded from resend set)"
+    }
+  ],
+  "screening_holds": [
+    {
+      "employeeId": "EMP-786312",
+      "name": "Lungelwa Skade",
+      "reason": "screening incomplete: KYC:NOT_STARTED, SANCTIONS:NOT_CHECKED, PEP:NOT_CHECKED",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    },
+    {
+      "employeeId": "EMP-885824",
+      "name": "Abbey Witbooi",
+      "reason": "screening incomplete: KYC:NOT_STARTED, SANCTIONS:NOT_CHECKED, PEP:NOT_CHECKED",
+      "amount": 800000.0,
+      "currency": "ZAR"
+    }
+  ],
+  "excluded_per_owner_directive": [
+    {
+      "employeeId": "EMP-696386",
+      "name": "G Modimoeng",
+      "reason": "EXCLUDED from 2026-10 dispatch per owner directive (confirmed 2026-10-21; originally excluded from resend set)",
+      "amount": 799790.0,
+      "currency": "ZAR"
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using Common.Fabric.Messaging;
+using Common.Fabric.SettlementTruth;
 using KoreS2SIBAN.Module.Models;
 using Microsoft.Extensions.Logging;
 
@@ -53,7 +54,33 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
     public async Task<IBANTransferResponse> ProcessIBANTransferAsync(IBANTransferRequest request)
     {
         var startTime = DateTime.UtcNow;
-        
+        string? transferExecutionId = null;
+
+        // TRUTH CONTROL: payment-identity dedupe — the same IBAN transfer
+        // can never be dispatched twice across retries, concurrent callers,
+        // delayed callbacks or failover. The instruction hash binds sender
+        // IBAN, beneficiary IBAN/name/BIC, amount, currency, reference and
+        // correspondent; ambiguous outcomes are marked indeterminate and
+        // block resubmission until resolved with evidence.
+        var transferIdentity = S2SIBANTruthGuards.PaymentIdentityFor(request);
+        var transferGate = await S2SIBANTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(transferIdentity, S2SIBANTruthGuards.InstructionHashFor(request)),
+            $"S2SIBAN-XFER-{Guid.NewGuid():N}", "S2SIBAN-MODULE", CancellationToken.None);
+        if (!transferGate.Granted)
+        {
+            _logger.LogWarning(
+                "IBAN transfer blocked for identity {Identity} by duplicate-execution guard: {Code} — {Detail}",
+                transferIdentity, transferGate.Code, transferGate.Detail);
+            return new IBANTransferResponse
+            {
+                Success = false,
+                KoreId = string.Empty,
+                Status = "DUPLICATE_BLOCKED",
+                Message = $"Duplicate execution blocked: {transferGate.Code}"
+            };
+        }
+        transferExecutionId = transferGate.ExecutionId!;
+
         try
         {
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
@@ -78,6 +105,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
             
             if (!validationResult.IsValid)
             {
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkFailedAsync(transferExecutionId, CancellationToken.None);
                 await _auditTrail.LogAsync("S2SIBAN.Transfer.ValidationFailed", new
                 {
                     KoreId = koreId,
@@ -105,6 +133,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
 
             if (!complianceResult.Passed)
             {
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkFailedAsync(transferExecutionId, CancellationToken.None);
                 await _auditTrail.LogAsync("S2SIBAN.Transfer.ComplianceFailed", new
                 {
                     KoreId = koreId,
@@ -125,6 +154,7 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
             
             if (!mt103Response.Success)
             {
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkFailedAsync(transferExecutionId, CancellationToken.None);
                 return new IBANTransferResponse
                 {
                     Success = false,
@@ -144,6 +174,26 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
             };
 
             var dispatchResponse = await _swiftDispatch.DispatchToSwiftNetworkAsync(dispatchRequest);
+
+            // TRUTH CONTROL: SWIFT network dispatch acceptance is
+            // TransportAck evidence only — never rail settlement,
+            // beneficiary credit or end-to-end completion. The returned
+            // NetworkStatus is a non-terminal acknowledgement.
+            if (dispatchResponse.Success)
+            {
+                await S2SIBANTruthGuards.RecordEvidenceAsync(
+                    SettlementEvidenceClass.TransportAck, transferIdentity, request.Amount,
+                    request.Currency, "S2SIBAN-SWIFT-DISPATCH",
+                    mt103Response.TransactionReference ?? koreId, koreId,
+                    dispatchResponse.Uetr ?? request.Uetr, CancellationToken.None);
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    transferExecutionId, dispatchResponse.Uetr ?? koreId, CancellationToken.None);
+            }
+            else
+            {
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    transferExecutionId, CancellationToken.None);
+            }
 
             var latencyMs = (DateTime.UtcNow - startTime).TotalMilliseconds;
 
@@ -184,6 +234,14 @@ public class S2SIBANOrchestrationService : IS2SIBANOrchestrationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing IBAN transfer");
+            // TRUTH CONTROL: an exception after dispatch may be an ambiguous
+            // outcome — mark indeterminate so resubmission is blocked until
+            // resolved with evidence.
+            if (transferExecutionId is not null)
+            {
+                await S2SIBANTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    transferExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }

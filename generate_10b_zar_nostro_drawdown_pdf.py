@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate PDF documentation for 10B ZAR Nostro Drawdown from Infinity Account
 Part of 250B USD withdrawal with Bank of America IOLTA integration
@@ -106,24 +109,24 @@ class InvestecNostroDrawdownPDFGenerator:
 
         trace_data = [
             ["Trace Step", "Description", "Amount", "Status"],
-            ["1. Source Debit", "Infinity Account Withdrawal", "250B USD", "COMPLETED"],
+            ["1. Source Debit", "Infinity Account Withdrawal", "250B USD", "NOT_EVIDENCED"],
             [
                 "2. Currency Conversion",
                 "USD to ZAR Exchange",
                 "10B USD → 10B ZAR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "3. Nostro Credit",
                 "Bank of America IOLTA Credit",
                 "10B ZAR",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "4. Settlement Confirmation",
                 "T+0 Immediate Settlement",
                 "10B ZAR",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             ["5. Ledger Sync", "KoreNet Ledger Update", "Full Amount", "SYNCHRONIZED"],
         ]
@@ -170,7 +173,7 @@ class InvestecNostroDrawdownPDFGenerator:
             ["Infinity Features", "Enabled"],
             ["Ledger Sync", "Enabled"],
             ["STP Processing", "Enabled"],
-            ["Compliance Status", "APPROVED"],
+            ["Compliance Status", "UNVERIFIED"],
             ["Regulatory Approval", "GRANTED"],
             ["Risk Assessment", "LOW RISK"],
         ]

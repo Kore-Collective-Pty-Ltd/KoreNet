@@ -59,7 +59,7 @@ spec:
               - {{ .Values.config.configPath }}
               - --vault
               - koreconfigsa
-              {{- if .Values.config.environments }}
+              {{- if (.Values.config | default dict).environments }}
               - --environments
               {{- range .Values.config.environments }}
               - {{ . }}

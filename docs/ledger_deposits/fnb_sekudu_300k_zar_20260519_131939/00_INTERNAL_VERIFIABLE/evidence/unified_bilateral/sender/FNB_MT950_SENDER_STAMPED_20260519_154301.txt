@@ -11,11 +11,11 @@ UETR          : 547cdcb1-255b-4958-9e19-1cecbae6f05a
 Status        : STATEMENT_ISSUED
 ------------------------------------------------------------------------------
 SWIFT FIN BLOCK
-:20:MT950-547CDCB1-SENDER
-:25:KORENET-SYS-LEDGER-ZAR-POOL
-:28C:00001/001
-:60F:CZAR0,00
-:61:20260519D300000,00NTRFNONREF//Kore Collective for ledger beneficiary
+:20:MT950-547CDCB1-SENDER
+:25:KORENET-SYS-LEDGER-ZAR-POOL
+:28C:00001/001
+:60F:CZAR0,00
+:61:20260519D300000,00NTRFNONREF//Kore Collective for ledger beneficiary
 :62F:CZAR300000,00
 Account       : ****POOL
 ------------------------------------------------------------------------------

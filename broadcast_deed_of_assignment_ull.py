@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Broadcast Deed of Assignment via UCC/ULL for Validation
 
@@ -254,20 +260,20 @@ def create_ull_broadcast_payload() -> Dict[str, Any]:
                     "name": "BW Maiden",
                     "title": "Governor",
                     "signature_date": datetime.now(timezone.utc).isoformat(),
-                    "biometric_verified": True,
-                    "koreid_verified": True,
+                    "biometric_verified": False,
+                    "koreid_verified": False,
                 },
                 {
                     "name": "General Benjii",
                     "title": "Chief Security Officer",
                     "signature_date": datetime.now(timezone.utc).isoformat(),
-                    "biometric_verified": True,
-                    "koreid_verified": True,
+                    "biometric_verified": False,
+                    "koreid_verified": False,
                 },
                 {
                     "organization": "Kore Society Sovereign DAO Cooperative",
                     "signature_date": datetime.now(timezone.utc).isoformat(),
-                    "dao_consensus": "APPROVED",
+                    "dao_consensus": "UNVERIFIED",
                 },
                 {
                     "name": "[Notary Public]",

@@ -1,0 +1,43 @@
+name: supernode-autoops-tests
+
+# Unit tests for the SuperNode Autonomous Operations Controller
+# (services/supernode-autoops) plus a dry-run cycle against the canonical
+# registry. The dry run makes no network calls: probes are disabled and no
+# OmegaPrime or Service Bus sink is configured.
+
+on:
+  pull_request:
+    paths:
+      - "services/supernode-autoops/**"
+      - "config/supernodes/**"
+      - ".github/workflows/supernode-autoops-tests.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            services/supernode-autoops
+            config/supernodes
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install -r services/supernode-autoops/requirements.txt pytest
+      - name: pytest
+        run: python -m pytest -q -p no:cacheprovider services/supernode-autoops/tests
+      - name: Dry-run cycle against the canonical registry
+        working-directory: services/supernode-autoops
+        run: python -m supernode_autoops --dry-run --no-probes --output "$RUNNER_TEMP/autoops-cycle.json" > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: autoops-dry-run-cycle
+          path: ${{ runner.temp }}/autoops-cycle.json

@@ -15,7 +15,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/accounts/{accountNumber}/statements
         /// </summary>
         [HttpPost("accounts/{accountNumber}/statements")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountStatement(
             string accountNumber,
             [FromBody] JsonElement request,
@@ -139,7 +138,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/accounts/{accountNumber}/unified-view
         /// </summary>
         [HttpPost("accounts/{accountNumber}/unified-view")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountUnifiedView(
             string accountNumber,
             [FromBody] JsonElement request,
@@ -229,8 +227,8 @@ namespace KoreNet.API.Controllers
                         description = s.Description,
                         createdAt = s.CreatedAt.ToString("O"),
                     }),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     digitalNotarization = new
                     {
                         notaries = new[] { "Bryan Maiden", "General Benjii", "Kore Society Sovereign DAO Cooperative", "Notary Public" },

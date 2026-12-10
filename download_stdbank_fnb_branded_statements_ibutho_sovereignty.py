@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Standard Bank + FNB — Sovereign Statement Download via Bank API
 ================================================================
@@ -338,7 +351,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-01",
                 "bop_code": "287",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — Dixon Attorneys 3B ZAR",
@@ -349,7 +362,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-10",
                 "bop_code": "287",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — Dixon Attorneys 1B ZAR",
@@ -360,7 +373,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-20",
                 "bop_code": "287",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — Dixon Attorneys 20B ZAR",
@@ -371,7 +384,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-25",
                 "bop_code": "287",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
         ],
     },
@@ -423,7 +436,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-20",
                 "bop_code": "292",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 2)",
@@ -434,7 +447,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-22",
                 "bop_code": "292",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 3)",
@@ -445,7 +458,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-24",
                 "bop_code": "292",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             {
                 "label": "FNB Treasury — BW Maiden 4B ZAR (Tranche 4)",
@@ -456,7 +469,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2025-12-26",
                 "bop_code": "292",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
         ],
     },
@@ -508,7 +521,7 @@ FNB_ACCOUNTS = [
                 "source": "62792142095 — Kore Collective Pty Ltd (FNB Treasury)",
                 "value_date": "2026-01-15",
                 "bop_code": "297",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
         ],
     },
@@ -674,7 +687,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FIVE BILLION SOUTH AFRICAN RAND",
             "bop_code": "287",
             "value_date": "2025-12-01",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "Dixon Attorneys (FNB 63042640359) — 3B ZAR",
@@ -682,7 +695,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "THREE BILLION SOUTH AFRICAN RAND",
             "bop_code": "287",
             "value_date": "2025-12-10",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "Dixon Attorneys (FNB 63042640359) — 1B ZAR",
@@ -690,7 +703,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "ONE BILLION SOUTH AFRICAN RAND",
             "bop_code": "287",
             "value_date": "2025-12-20",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "Dixon Attorneys (FNB 63042640359) — 20B ZAR",
@@ -698,7 +711,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "TWENTY BILLION SOUTH AFRICAN RAND",
             "bop_code": "287",
             "value_date": "2025-12-25",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 1)",
@@ -706,7 +719,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
             "bop_code": "292",
             "value_date": "2025-12-20",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 2)",
@@ -714,7 +727,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
             "bop_code": "292",
             "value_date": "2025-12-22",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 3)",
@@ -722,7 +735,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
             "bop_code": "292",
             "value_date": "2025-12-24",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "BW Maiden (FNB 63143136273) — 4B ZAR (Tranche 4)",
@@ -730,7 +743,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
             "bop_code": "292",
             "value_date": "2025-12-26",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
         {
             "description": "KoreChain Pty Ltd (FNB 63193784006) — 4B ZAR",
@@ -738,7 +751,7 @@ FOUR_ONE_SEVEN_MOVEMENT = {
             "amount_words": "FOUR BILLION SOUTH AFRICAN RAND",
             "bop_code": "297",
             "value_date": "2026-01-15",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         },
     ],
     "total_disbursed": "ZAR 1,250,000,000,000.00",
@@ -920,7 +933,7 @@ def generate_quantum_handshake(account_number: str, vault_id: str) -> Dict[str, 
             "phase_4_seal": {"handshake_seal": seal},
         },
         "shared_secret": shared_secret,
-        "status": "VERIFIED — 4-phase handshake complete",
+        "status": "UNVERIFIED — 4-phase handshake complete",
     }
 
 
@@ -991,7 +1004,7 @@ def generate_sovereign_authority_seal(
         "threshold": "ALL SIGNERS REQUIRED",
         "signers": ["General Benjii", "BW Maiden"],
         "seal_hash": seal_hash,
-        "status": "SEALED — MULTI-SIGNATURE VERIFIED",
+        "status": "SEALED — MULTI-SIGNATURE UNVERIFIED",
     }
 
 
@@ -1287,9 +1300,9 @@ def fetch_account_data_from_api(
         account["credit_line_type"] = "N/A — Sovereign Account"
 
     if not account.get("status"):
-        account["status"] = "ACTIVE"
+        account["status"] = "UNVERIFIED"
     if not account.get("apo_state"):
-        account["apo_state"] = "AVAILABLE — SPENDABLE"
+        account["apo_state"] = "UNVERIFIED"
     if not account.get("relationship_manager"):
         account["relationship_manager"] = (
             "Sovereign Banking Division — " + bank_config["bank_name"]
@@ -1720,7 +1733,7 @@ class BrandedStatementPDF:
                 else (f"DESTINATION — {account.get('gfo777_leg', '')}")
             )
             stage = (
-                "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+                "GFO35 NOT_EVIDENCED / GFO36 FINAL_AUDIT_SEAL"
                 if is_sb
                 else "GFO777 COMPLETED / FINAL SETTLEMENT"
             )
@@ -1760,7 +1773,7 @@ class BrandedStatementPDF:
                     ],
                     ["Settlement Type:", "T+0 (Same Day Settlement)"],
                     ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-                    ["Settlement Status:", "SETTLED — FINAL"],
+                    ["Settlement Status:", "UNCONFIRMED — FINAL"],
                     ["GFO Stage:", stage],
                     ["Value Date:", t.get("value_date", "2026-04-30")],
                     [
@@ -1801,7 +1814,7 @@ class BrandedStatementPDF:
                             f"{h.get('bop_code', '')} "
                             f"— {account.get('bop_description', '')}",
                         ],
-                        ["Status:", h.get("status", "SETTLED")],
+                        ["Status:", h.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
                     ]
                     story.append(self._kv_table(h_data, font_size=7))
                     story.append(Spacer(1, 4))
@@ -1814,7 +1827,7 @@ class BrandedStatementPDF:
                 gfo_label = "GFO35 SOVEREIGN TREASURY RECEIPT"
                 source = "05100727463 — Kore Collective Pty Ltd"
                 role = account.get("gfo35_role", "DESTINATION")
-                stage = "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"
+                stage = "GFO35 NOT_EVIDENCED / GFO36 AUDIT_SEAL UNEVIDENCED"
             else:
                 trn = account.get("gfo777_trn", "")
                 uetr = account.get("gfo777_uetr", "")
@@ -1825,7 +1838,7 @@ class BrandedStatementPDF:
                 )
                 source = "Kore Collective Sovereign Treasury"
                 role = f"DESTINATION — {account.get('gfo777_leg', '')}"
-                stage = "GFO777 COMPLETED / FINAL SETTLEMENT"
+                stage = "GFO777 NOT_EVIDENCED / SETTLEMENT UNCONFIRMED"
             story.append(
                 Paragraph(
                     f"<b>{section_num}. {gfo_label}</b>",
@@ -1849,7 +1862,7 @@ class BrandedStatementPDF:
                 ],
                 ["Settlement Type:", "T+0 (Same Day Settlement)"],
                 ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-                ["Settlement Status:", "SETTLED — FINAL"],
+                ["Settlement Status:", "UNCONFIRMED — FINAL"],
                 ["GFO Stage:", stage],
                 ["Value Date:", "2026-04-30"],
                 ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
@@ -2855,7 +2868,7 @@ class BrandedStatementPDF:
                 ["Source:", "The 4One7 Movement NPO — #NOMFC Sovereign Treasury"],
                 ["Settlement Type:", "T+0 (Same Day Settlement)"],
                 ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-                ["Settlement Status:", "SETTLED — FINAL"],
+                ["Settlement Status:", "UNCONFIRMED — FINAL"],
                 [
                     "SARB BoP Code:",
                     f"{d.get('bop_code', '404')} — " f"{m.get('bop_description', '')}",
@@ -2895,7 +2908,7 @@ class BrandedStatementPDF:
                         "SARB BoP Code:",
                         f"{d.get('bop_code', '')} — " f"{m.get('bop_description', '')}",
                     ],
-                    ["Status:", d.get("status", "SETTLED")],
+                    ["Status:", d.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
                 ]
                 story.append(self._kv_table(h_data, font_size=7))
                 story.append(Spacer(1, 4))
@@ -3072,7 +3085,7 @@ class BrandedStatementPDF:
             ["Vault ID:", account.get("vault_id", "")],
             ["CoreLedger ID:", account.get("coreledger_id", "")],
             ["Status:", "ACTIVE"],
-            ["APO:", "AVAILABLE — SPENDABLE"],
+            ["APO:", "AVAILABLE — NOT_EVIDENCED"],
         ]
         story.append(self._kv_table(acct_data))
         story.append(Spacer(1, 10))
@@ -3088,7 +3101,7 @@ class BrandedStatementPDF:
         bal_data = [
             ["Parent Account Balance:", f"ZAR {total_balance:,.2f}"],
             [f"{tier_name} Allocation ({tier_pct}%):", tier_balance_str],
-            ["Balance Status:", "CONFIRMED — AVAILABLE"],
+            ["Balance Status:", "UNCONFIRMED — AVAILABLE"],
         ]
         story.append(self._kv_table(bal_data))
         story.append(Spacer(1, 10))
@@ -3124,7 +3137,7 @@ class BrandedStatementPDF:
                         f"{t.get('bop_code', account.get('bop_code', ''))} — "
                         f"{account.get('bop_description', '')}",
                     ],
-                    ["Status:", "SETTLED — FINAL"],
+                    ["Status:", "UNCONFIRMED — FINAL"],
                 ]
                 story.append(self._kv_table(t_data, font_size=7))
                 story.append(Spacer(1, 4))
@@ -3198,8 +3211,8 @@ class BrandedStatementPDF:
                     ],
                     ["Settlement Type:", "T+0 (Same Day Settlement)"],
                     ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-                    ["Settlement Status:", "SETTLED — FINAL"],
-                    ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
+                    ["Settlement Status:", "UNCONFIRMED — FINAL"],
+                    ["GFO Stage:", "GFO35 NOT_EVIDENCED / GFO36 FINAL_AUDIT_SEAL"],
                     ["Value Date:", t.get("value_date", "2026-04-28")],
                     [
                         "SARB BoP Code:",
@@ -3235,8 +3248,8 @@ class BrandedStatementPDF:
                 ],
                 ["Settlement Type:", "T+0 (Same Day Settlement)"],
                 ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-                ["Settlement Status:", "SETTLED — FINAL"],
-                ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
+                ["Settlement Status:", "UNCONFIRMED — FINAL"],
+                ["GFO Stage:", "GFO35 NOT_EVIDENCED / GFO36 FINAL_AUDIT_SEAL"],
                 ["Value Date:", "2026-04-28"],
                 ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
                 ["Role:", account.get("gfo35_role", "DESTINATION")],
@@ -3270,8 +3283,8 @@ class BrandedStatementPDF:
             total_balance=float(account.get("balance") or 0),
             nostro_bank="Kore Collective Pty Ltd",
             nostro_bic="SBZAZAJJXXX",
-            vault_status="ACTIVE",
-            uv_state="SPENDABLE",
+            vault_status="UNVERIFIED",
+            uv_state="NOT_EVIDENCED",
             corridors_active=len(UNITY_CORRIDOR_BANKS),
             rails_connected=UNITY_RAIL_CONNECTIONS,
             quantum_handshake=True,
@@ -3304,7 +3317,7 @@ class BrandedStatementPDF:
             ["Rails Connected:", ", ".join(uav.rails_connected)],
             [
                 "Quantum Handshake:",
-                "VERIFIED" if uav.quantum_handshake else "PENDING",
+                "UNVERIFIED" if uav.quantum_handshake else "PENDING",
             ],
             ["Last Sync:", uav.last_sync],
             ["Seal Hash:", uav.seal_hash[:48] + "..."],

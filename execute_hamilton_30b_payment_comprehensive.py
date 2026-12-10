@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Hamilton Reserve Spartan Vault 30B USD Payment
 T+0 Settlement to International Secure Funding LLC
@@ -281,7 +284,7 @@ class HamiltonReserve30BPayment:
             ),
             ("", font_small, green_color),
             ("SETTLEMENT:  T+0 Real-Time", font_small, green_color),
-            ("STATUS:      COMPLETED", font_small, green_color),
+            ("STATUS:      NOT_EVIDENCED", font_small, green_color),
             ("", font_small, green_color),
             ("=" * 90, font_small, green_color),
             ("BLOCKCHAIN INTEGRATION", font_medium, green_color),
@@ -317,7 +320,7 @@ class HamiltonReserve30BPayment:
                 font_small,
                 green_color,
             ),
-            ("VERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
+            ("UNVERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
         ]
 
         for line_text, font, color in lines:
@@ -420,7 +423,7 @@ class HamiltonReserve30BPayment:
             ("=" * 90, font_small, green_color),
             ("", font_small, green_color),
             ("SETTLEMENT:  T+0 Real-Time", font_small, green_color),
-            ("STATUS:      COMPLETED", font_small, green_color),
+            ("STATUS:      NOT_EVIDENCED", font_small, green_color),
             ("ORCHESTRATOR: Kore Orchestrator", font_small, green_color),
             ("ESCROW:      Smart Contract Released", font_small, green_color),
             ("ROUTER:      Kore Router Optimized", font_small, green_color),
@@ -438,7 +441,7 @@ class HamiltonReserve30BPayment:
                 font_small,
                 green_color,
             ),
-            ("VERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
+            ("UNVERIFIED:    KORE COLLECTIVE PTY LTD", font_small, green_color),
         ]
 
         for line_text, font, color in lines:
@@ -675,7 +678,7 @@ Spartan Global
                     "%Y-%m-%d %H:%M:%S UTC"
                 ),
             ],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         tx_table = Table(tx_details, colWidths=[2 * inch, 4.5 * inch])
@@ -811,7 +814,7 @@ Spartan Global
             ["AML Screening", "PASSED", datetime.now().strftime("%Y-%m-%d %H:%M:%S")],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             ],
             [
@@ -826,7 +829,7 @@ Spartan Global
             ],
             [
                 "Regulatory Compliance",
-                "APPROVED",
+                "UNVERIFIED",
                 datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             ],
             [
@@ -1050,7 +1053,7 @@ Spartan Global
             ["Amount", f"${self.payment_data['amount']:,.2f} USD"],
             ["Payment Method", "SWIFT/PACS.008"],
             ["Settlement", "T+0 Real-Time"],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         slip_table = Table(payment_slip, colWidths=[2 * inch, 4.5 * inch])
@@ -1173,7 +1176,7 @@ Spartan Global
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Notary Public",
@@ -1363,7 +1366,7 @@ Spartan Global
                 "kore_id": self.payment_data["kore_id"],
                 "transaction_hash": self.payment_data["transaction_hash"],
                 "settlement_type": "T+0",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "documents": {
                 "comprehensive_pdf": comprehensive_pdf,

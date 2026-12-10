@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Trade KYC Document Generator
 For ALL Treasury Accounts with Board Resolution
@@ -1113,17 +1116,17 @@ class ComprehensiveTradeKYCGenerator:
 
         compliance_data = [
             ["Compliance Check", "Status", "Date"],
-            ["Identity Verification (KYC)", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Identity Verification (KYC)", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             ["Anti-Money Laundering (AML)", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["Sanctions Screening (OFAC/UN/EU)", "CLEAR - No Matches", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR - Not a PEP", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Funds Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Wealth Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Ultimate Beneficial Owner (UBO)", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["FATF Travel Rule Compliance", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["SARB Compliance", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["FIC Compliance", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["Source of Funds Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Source of Wealth Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Ultimate Beneficial Owner (UBO)", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["FATF Travel Rule Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["SARB Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["FIC Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[3 * inch, 2 * inch, 1.5 * inch])
@@ -1349,7 +1352,7 @@ def main():
         "treasury_accounts_count": len(TREASURY_ACCOUNTS),
         "treasury_accounts": TREASURY_ACCOUNTS,
         "pdf_path": pdf_path,
-        "compliance_status": "VERIFIED",
+        "compliance_status": "UNVERIFIED",
         "board_resolution_included": True,
         "authorized_signatory": "Bryan Wayne Maiden",
     }

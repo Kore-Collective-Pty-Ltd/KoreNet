@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JP Morgan Collateral Ledger Generator for Kore Collective Pty Ltd Vault
 Creates downloadable ledger for JP Morgan ledger deposit or use as collateral with BO Instructions
@@ -212,21 +215,21 @@ class JPMorganCollateralLedgerGenerator:
                 f"${usd_amount:,.2f}",
                 "USD",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Digital Assets",
                 f"{btc_amount:,.8f}",
                 "BTC",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Total USD Equivalent",
                 f"${usd_amount:,.2f}",
                 "USD",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 

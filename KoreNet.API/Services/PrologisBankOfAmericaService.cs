@@ -57,7 +57,7 @@ namespace KoreNet.API.Services
             _welcomePackGenerator = welcomePackGenerator;
 
             var keyVaultUrl = "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<BofAVaultCreationResult> CreateVaultAsync(BofAVaultCreationRequest request)
@@ -241,7 +241,7 @@ namespace KoreNet.API.Services
 
         public async Task<BofAPacs008Result> GeneratePacs008MessageAsync(BofAPacs008Request request)
         {
-            var uetr = request.Uetr ?? Guid.NewGuid().ToString("D");
+            var uetr = global::Common.Fabric.Validation.UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
             var messageId = $"MSG-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
             try
             {

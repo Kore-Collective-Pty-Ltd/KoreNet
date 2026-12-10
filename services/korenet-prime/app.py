@@ -5,7 +5,7 @@ The orchestration brain of the KoreNet Sovereign Enterprise OS. It:
   * maintains a fleet agent registry,
   * plans multi-agent work (shadow-mode: it PROPOSES, it never executes),
   * owns the Unified Agent Memory Fabric (capability #2) with real Redis /
-    Postgres backends and Azure OpenAI embedding-based semantic recall,
+    SQL Server backends and Azure OpenAI embedding-based semantic recall,
   * proposes workflows/runbooks through the gated runbook-executor path
     (capability #8) — it NEVER executes, approves, or reverses a payment,
     settlement, or any state change on its own.
@@ -17,7 +17,7 @@ Doctrine (governed by AGENTS.md / copilot-instructions.md / shadow-mode-governan
   * Tier-2 (money/settlement/arming) is PROPOSE-ONLY here; execution is gated by
     `CONFIRM RUNBOOK EXECUTION: <runbookId>` + PNR preflight in runbook-executor.
 
-Backends activate from environment (Redis/Postgres/Azure OpenAI). With none set,
+Backends activate from environment (Redis/SQL Server/Azure OpenAI). With none set,
 the service still runs on an in-memory fallback with lexical recall.
 """
 
@@ -51,6 +51,12 @@ from fleet_seed import seed_fleet
 from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
+from omegaprime_bridge import (
+    OmegaPrimeBridgeError,
+    OmegaPrimeClient,
+    OmegaPrimeConflict,
+    OmegaPrimeNotConfigured,
+)
 from pydantic import BaseModel, Field
 from readiness import check_dependencies
 from registry import AgentRegistry
@@ -58,6 +64,19 @@ from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
 
 import db
+
+# Canonical payment-truth controls (services/shared), optional import: every
+# runbook proposal this control plane emits is an internal outcome that
+# advances workflow — each is preceded by a durable InternalOutcomeDecision.
+# This service NEVER executes payments/settlements (propose-only by doctrine);
+# proposal responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "shared"))
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
 
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
@@ -84,6 +103,41 @@ _log = logging.getLogger(SERVICE)
 # Real-Time Event Fabric (capability #7): canonical envelope + multi-sink fan-out
 # (stdout always; Service Bus / Event Hub / Event Grid activate from env).
 _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
+
+# Durable internal-outcome decisions (KORENET_PRIME_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORENET_PRIME_DECISION_LOG_PATH", "").strip() or None,
+        decider="korenet:korenet-prime",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the proposal response."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _emit(
@@ -240,6 +294,23 @@ class AgentRegistration(BaseModel):
 class OrchestrationRequest(BaseModel):
     objective: str = Field(..., min_length=1)
     steps: List[str] = Field(default_factory=list)
+
+
+class DurableDispatchRequest(BaseModel):
+    """OmegaPrime Wave 002: stage a non-Tier-2 engineering plan as a durable
+    omegaprime mission (registered → validated → AWAITING_APPROVAL). Never
+    approves, never dispatches kernel work — approval stays a recorded
+    authorised act on the omegaprime side."""
+
+    objective: str = Field(..., min_length=1)
+    steps: List[str] = Field(default_factory=list)
+    missionType: str = "engineering"
+    assignedAgent: Optional[str] = None
+    assignedFleet: Optional[str] = None
+    requestedBy: str = "korenet-prime"
+    accountableOwner: str = "BENJII-PRIME"
+    priority: int = Field(default=50, ge=0, le=1000)
+    riskClassification: str = "LOW"
 
 
 class MemoryPut(BaseModel):
@@ -568,10 +639,19 @@ def orchestrate(
                 "requiresRunbookGate": tier2,
             }
         )
+    _record_decision(
+        scope=f"korenet-prime:orchestration:{cid}",
+        decision="accept_for_purpose",
+        rule_id="prime.orchestrate-plan",
+        evidence_ref=f"objective:{req.objective[:80]}",
+        next_action="tier-2 steps require gated runbook confirmation phrase",
+    )
     result = {
         "objective": req.objective,
         "plan": plan,
         "executed": False,  # shadow-mode: the brain never executes directly
+        "canonicalEvidenceClass": None,
+        "truthNote": ("shadow plan only — no settlement evidence class is asserted"),
         "correlationId": cid,
     }
     _emit(
@@ -584,6 +664,134 @@ def orchestrate(
         },
     )
     return result
+
+
+_omegaprime = OmegaPrimeClient()
+
+
+@app.post("/api/v1/orchestrate/dispatch")
+def orchestrate_dispatch(
+    req: DurableDispatchRequest, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
+    """Stage a non-Tier-2 engineering plan as a durable omegaprime mission.
+
+    Fail-closed in both directions: any Tier-2 marker in the objective or a
+    step refuses the whole dispatch (gated runbook path instead), and an
+    unconfigured bridge returns 503 rather than silently degrading to a shadow
+    plan. The mission is registered, validated and staged to
+    AWAITING_APPROVAL — this service never approves and never dispatches
+    kernel work items; an authorised approver grants approval on the
+    omegaprime approval inbox before any execution path opens.
+    """
+    cid = _cid(x_correlation_id)
+    steps = req.steps or [req.objective]
+    tier2_hits = [
+        s
+        for s in [req.objective, *steps]
+        if any(m in s.lower() for m in _TIER2_MARKERS)
+    ]
+    if tier2_hits:
+        _emit(
+            "korenet_prime.orchestration.dispatch_refused",
+            cid,
+            {"objective": req.objective, "tier2Hits": len(tier2_hits)},
+            severity="MEDIUM",
+        )
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                "objective/steps contain Tier-2 markers — refuse durable "
+                "dispatch; route through the gated runbook path"
+            ),
+        )
+    if not _omegaprime.configured():
+        _emit(
+            "korenet_prime.orchestration.dispatch_unconfigured",
+            cid,
+            {"objective": req.objective},
+            severity="MEDIUM",
+        )
+        raise HTTPException(
+            status_code=503,
+            detail="omegaprime bridge not configured (OMEGAPRIME_BASE_URL unset)",
+        )
+
+    mission_id = f"KPRIME-{cid[:12].upper()}"
+    try:
+        _omegaprime.register_mission(
+            mission_id=mission_id,
+            mission_name=req.objective[:256],
+            description=(
+                f"KoreNet Prime orchestration dispatch ({cid}). " f"Steps: {len(steps)}"
+            ),
+            requested_by=req.requestedBy,
+            accountable_owner=req.accountableOwner,
+            mission_type=req.missionType,
+            assigned_agent=req.assignedAgent,
+            assigned_fleet=req.assignedFleet,
+            priority=req.priority,
+            risk_classification=req.riskClassification,
+            execution_plan={"objective": req.objective, "steps": steps},
+            correlation_id=cid,
+        )
+        _omegaprime.transition(
+            mission_id,
+            "VALIDATED",
+            actor="korenet-prime",
+            reason="orchestration dispatch validated",
+            correlation_id=cid,
+        )
+        _omegaprime.transition(
+            mission_id,
+            "AWAITING_APPROVAL",
+            actor="korenet-prime",
+            reason="staged for authorised approval",
+            correlation_id=cid,
+        )
+    except OmegaPrimeConflict:
+        _emit(
+            "korenet_prime.orchestration.dispatch_conflict",
+            cid,
+            {"missionId": mission_id},
+            severity="LOW",
+        )
+        raise HTTPException(
+            status_code=409, detail=f"mission {mission_id} already exists"
+        )
+    except OmegaPrimeBridgeError as exc:
+        _emit(
+            "korenet_prime.orchestration.dispatch_failed",
+            cid,
+            {"missionId": mission_id, "reason": str(exc)},
+            severity="HIGH",
+        )
+        raise HTTPException(status_code=502, detail=f"omegaprime bridge error: {exc}")
+
+    _record_decision(
+        scope=f"korenet-prime:orchestration-dispatch:{cid}",
+        decision="accept_for_purpose",
+        rule_id="prime.orchestrate-dispatch",
+        evidence_ref=f"mission:{mission_id}",
+        next_action="authorised approver grants via omegaprime approval inbox",
+    )
+    _emit(
+        "korenet_prime.orchestration.dispatched",
+        cid,
+        {"missionId": mission_id, "objective": req.objective, "steps": len(steps)},
+    )
+    return {
+        "missionId": mission_id,
+        "executionStatus": "AWAITING_APPROVAL",
+        "objective": req.objective,
+        "steps": len(steps),
+        "executed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "durable mission staged in omegaprime registry — no kernel work "
+            "dispatched; approval remains a recorded authorised act"
+        ),
+        "correlationId": cid,
+    }
 
 
 @app.post("/api/v1/memory")
@@ -663,6 +871,13 @@ def propose_runbook(
     executes/approves/reverses any payment or settlement."""
     cid = _cid(x_correlation_id)
     phrase = f"CONFIRM RUNBOOK EXECUTION: {req.runbookId}"
+    _record_decision(
+        scope=f"korenet-prime:runbook:{req.runbookId}",
+        decision="accept_for_purpose",
+        rule_id="prime.propose-runbook",
+        evidence_ref=req.runbookId,
+        next_action="human supplies confirmation phrase to gated runbook-executor",
+    )
     _emit(
         "korenet_prime.runbook.proposed",
         cid,
@@ -676,6 +891,10 @@ def propose_runbook(
             "rationale": req.rationale,
         },
         "executed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "runbook proposal only — no settlement evidence class is asserted"
+        ),
         "note": "Human must supply the confirmation phrase to runbook-executor; "
         "PNR preflight (armed + kill-switch clear) is enforced there.",
         "confirmationPhrase": phrase,

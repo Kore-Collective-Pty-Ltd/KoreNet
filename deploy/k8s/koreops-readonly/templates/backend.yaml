@@ -5,8 +5,12 @@ metadata:
   name: koreops-readonly
   namespace: korenet-copilot
   labels: {app: koreops-readonly}
+  annotations:
+    # HELM-SCALE: stateless read-only ops API — approved floor 2.
+    korenet.io/approved-replicas: "{{ max 2 (.Values.backend.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: 1
+  replicas: {{ max 2 (.Values.backend.replicaCount | default 2) }}
   progressDeadlineSeconds: 300
   strategy:
     type: RollingUpdate
@@ -36,11 +40,11 @@ spec:
           env:
             - {name: ASPNETCORE_ENVIRONMENT, value: Production}
             - {name: ASPNETCORE_URLS, value: 'http://+:8080'}
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: {{ required "backend.secrets.postgres.name is required" .Values.backend.secrets.postgres.name | quote }}
-                  key: {{ required "backend.secrets.postgres.key is required" .Values.backend.secrets.postgres.key | quote }}
+                  name: {{ required "backend.secrets.sql.name is required" .Values.backend.secrets.sql.name | quote }}
+                  key: {{ required "backend.secrets.sql.key is required" .Values.backend.secrets.sql.key | quote }}
             - name: KORENET_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -96,4 +100,19 @@ spec:
         - podSelector:
             matchLabels: {app: mcp-koreops}
       ports: [{protocol: TCP, port: 8080}]
+---
+# HELM-SCALE: PodDisruptionBudget — approved floor 2, minAvailable 1.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: koreops-readonly
+  namespace: korenet-copilot
+  labels: {app: koreops-readonly}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ .Values.backend.pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels: {app: koreops-readonly}
 {{- end }}

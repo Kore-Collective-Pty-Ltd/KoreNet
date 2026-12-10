@@ -8,6 +8,9 @@ metadata:
 spec:
   serviceName: {{ include "korebtc-node.fullname" . }}-headless
   replicas: {{ .Values.replicaCount }}
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
   selector:
     matchLabels:
       {{- include "korebtc-node.selectorLabels" . | nindent 6 }}
@@ -15,7 +18,7 @@ spec:
     metadata:
       labels:
         {{- include "korebtc-node.selectorLabels" . | nindent 8 }}
-        {{- if .Values.workloadIdentity.enabled }}
+        {{- if (.Values.workloadIdentity | default dict).enabled }}
         azure.workload.identity/use: "true"
         {{- end }}
     spec:

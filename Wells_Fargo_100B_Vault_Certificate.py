@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Wells Fargo 100B USD Institutional Vault Certificate Generator
 Creates comprehensive vault certificate with all paired accounts, escrows, and deployment details
@@ -252,7 +258,7 @@ def generate_vault_certificate() -> Dict[str, Any]:
                     "kyc_verification": "ENHANCED",
                     "aml_screening": "CONTINUOUS",
                     "sanctions_screening": ["OFAC", "UN", "EU", "FATF"],
-                    "biometric_auth": True
+                    "biometric_auth": False
                 },
                 
                 "nvidia_ai_foundry": {
@@ -347,7 +353,7 @@ def generate_vault_certificate() -> Dict[str, Any]:
             "blockchain_enabled": True,
             "blockchain_network": "KoreChain",
             "vault_anchor_address": f"0x{secrets.token_hex(20)}",
-            "on_chain_verification": True,
+            "on_chain_verification": False,
             
             "ull_enabled": True,
             "ull_version": "2.0.0",
@@ -496,15 +502,15 @@ def generate_vault_certificate() -> Dict[str, Any]:
                 "enabled": True,
                 "immutable": True,
                 "retention_years": 7,
-                "blockchain_anchored": True
+                "blockchain_anchored": False
             },
             
             "kyc_aml": {
                 "kyc_level": "ENHANCED",
                 "aml_screening": "CONTINUOUS",
                 "sanctions_screening": "REAL_TIME",
-                "pep_screening": True,
-                "adverse_media_screening": True
+                "pep_screening": False,
+                "adverse_media_screening": False
             }
         },
         

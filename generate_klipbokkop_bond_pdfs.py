@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for Klipbokkop Property Bond
 Includes: Certificate, Overview with Claim Instructions, Lloyd's Policy, Production Record
@@ -825,7 +828,7 @@ def generate_lloyds_policy_pdf():
     story.append(Spacer(1, 0.1 * inch))
 
     seal_box = Table(
-        [["✓ LLOYD'S VERIFIED", "✓ COMPLIANCE APPROVED", "✓ UNDERWRITING COMPLETE"]],
+        [["✓ LLOYD'S UNVERIFIED", "✓ COMPLIANCE UNVERIFIED", "✓ UNDERWRITING COMPLETE"]],
         colWidths=[2 * inch, 2 * inch, 2 * inch],
     )
     seal_box.setStyle(

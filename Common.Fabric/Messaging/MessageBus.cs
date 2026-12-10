@@ -149,7 +149,10 @@ namespace Common.Fabric.Messaging
             return PublishCoreAsync(topic, message, messageId);
         }
 
-        private async Task PublishCoreAsync<T>(string topic, T message, string messageId)
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, string.IsNullOrWhiteSpace(messageId) ? Guid.NewGuid().ToString("N") : messageId);
+
+        private async Task<bool> PublishCoreAsync<T>(string topic, T message, string messageId)
         {
             await _auditTrail.LogAsync("MessagePublished", new { topic, messageType = typeof(T).Name, messageId });
 
@@ -176,10 +179,15 @@ namespace Common.Fabric.Messaging
                 MessageId = messageId
             };
 
+            // PUB-05 audit chain: stamp correlationId/actorId/auditId/receiptId from the
+            // pre-encryption payload, minting whatever the producer omitted.
+            EventEnvelopeStamping.Apply(serviceBusMessage, message, "service:messagebus");
+
             try
             {
                 await sender.SendMessageAsync(serviceBusMessage);
                 Console.WriteLine($"MessageBus: Published message to Azure Service Bus queue: {topic}");
+                return true;
             }
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
@@ -190,7 +198,7 @@ namespace Common.Fabric.Messaging
                         ex,
                         "MessageBus: Service Bus entity '{Topic}' does not exist; publish skipped (sovereign tolerance).",
                         topic);
-                    return;
+                    return false;
                 }
 
                 // Topic/queue missing on the broker is a configuration error, not a transient
@@ -225,6 +233,8 @@ namespace Common.Fabric.Messaging
                 MessageId = $"REQ-{DateTime.UtcNow:yyyyMMddHHmmss}"
             };
 
+            EventEnvelopeStamping.Apply(serviceBusMessage, request, "service:messagebus");
+
             await sender.SendMessageAsync(serviceBusMessage);
             Console.WriteLine($"MessageBus: Request sent to Azure Service Bus queue: {topic}");
 
@@ -233,23 +243,35 @@ namespace Common.Fabric.Messaging
             return null;
         }
 
-        public async Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
+        public Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
+            => SubscribeCoreAsync(topic,
+                () => _serviceBusClient!.CreateProcessor(topic, ProcessorOptions()), handler);
+
+        /// <inheritdoc />
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler)
+            => SubscribeCoreAsync($"{topic}/subscriptions/{subscription}",
+                () => _serviceBusClient!.CreateProcessor(topic, subscription, ProcessorOptions()), handler);
+
+        private static ServiceBusProcessorOptions ProcessorOptions() => new()
         {
-            await _auditTrail.LogAsync("MessageSubscribed", new { topic, messageType = typeof(T).Name });
+            AutoCompleteMessages = false,
+            MaxConcurrentCalls = 1,
+            PrefetchCount = 10
+        };
+
+        private async Task SubscribeCoreAsync<T>(
+            string entityPath, Func<ServiceBusProcessor> createProcessor, Func<T, Task> handler)
+        {
+            await _auditTrail.LogAsync("MessageSubscribed", new { entityPath, messageType = typeof(T).Name });
 
             if (!_isConnected || _serviceBusClient == null)
             {
                 throw new InvalidOperationException(
-                    $"MessageBus: cannot subscribe to topic '{topic}' "
+                    $"MessageBus: cannot subscribe to '{entityPath}' "
                     + "because Azure Service Bus is not configured. Offline mode does not deliver messages.");
             }
 
-            var processor = _serviceBusClient.CreateProcessor(topic, new ServiceBusProcessorOptions
-            {
-                AutoCompleteMessages = false,
-                MaxConcurrentCalls = 1,
-                PrefetchCount = 10
-            });
+            var processor = createProcessor();
 
             processor.ProcessMessageAsync += async args =>
             {
@@ -271,14 +293,14 @@ namespace Common.Fabric.Messaging
                     // Per AGENTS.md "Peek-Lock Receive Discipline": never silently complete a
                     // message we could not process. Abandon so the broker redelivers it; the
                     // bus will eventually dead-letter on max-delivery-count.
-                    Console.WriteLine($"MessageBus: Error processing message from {topic}: {ex.Message}");
+                    Console.WriteLine($"MessageBus: Error processing message from {entityPath}: {ex.Message}");
                     await args.AbandonMessageAsync(args.Message);
                 }
             };
 
             processor.ProcessErrorAsync += args =>
             {
-                Console.WriteLine($"MessageBus: Error in processor for {topic}: {args.Exception.Message}");
+                Console.WriteLine($"MessageBus: Error in processor for {entityPath}: {args.Exception.Message}");
                 return Task.CompletedTask;
             };
 
@@ -289,12 +311,12 @@ namespace Common.Fabric.Messaging
             catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
             {
                 throw new InvalidOperationException(
-                    $"MessageBus: Service Bus entity '{topic}' does not exist. "
+                    $"MessageBus: Service Bus entity '{entityPath}' does not exist. "
                     + "Create the topic/queue via Bicep/ARM/Azure Portal before subscribing.", ex);
             }
-            _processors[topic] = processor;
+            _processors[entityPath] = processor;
 
-            Console.WriteLine($"MessageBus: Subscribed to Azure Service Bus queue: {topic}");
+            Console.WriteLine($"MessageBus: Subscribed to Azure Service Bus entity: {entityPath}");
         }
 
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)

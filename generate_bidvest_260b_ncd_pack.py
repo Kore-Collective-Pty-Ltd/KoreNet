@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bidvest Bank R260B ZAR NCD Comprehensive Pack Generator
 ========================================================
@@ -327,7 +330,7 @@ def generate_clearstream_screenshot(isin: str, cusip: str, deposit_ref: str) -> 
     y += 40
     draw.text(
         (width // 2, y),
-        "*** CLEARSTREAM VERIFIED REGISTRATION ***",
+        "*** CLEARSTREAM UNVERIFIED REGISTRATION ***",
         font=font_medium,
         fill=green,
         anchor="mm",
@@ -418,7 +421,7 @@ def generate_blackscreen(transaction_ref: str, uetr: str, kore_id: str) -> str:
         ("Term", "5 Years"),
         ("Coupon Rate", "5.00% per annum"),
         ("Payment Frequency", "Annual"),
-        ("Puttable", "YES - Immediately by Holder"),
+        ("Puttable", "UNVERIFIED - Immediately by Holder"),
         ("", ""),
         ("Status", "ACTIVE"),
         ("Balance Sheet", "LIABILITIES - DEPOSITS - NCD"),

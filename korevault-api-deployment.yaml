@@ -1,13 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korevault-api
   namespace: korevault
   labels:
     app: korevault
     role: api
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: korevault
@@ -74,3 +77,18 @@ spec:
             limits:
               memory: "1Gi"
               cpu: "500m"
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korevault-api-pdb
+  namespace: korevault
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korevault
+      role: api

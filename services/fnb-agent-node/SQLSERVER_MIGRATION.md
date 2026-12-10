@@ -15,10 +15,10 @@ inline. PostgreSQL configuration is no longer consumed and has no fallback.
 
 | Purpose | Environment variable | Kubernetes secret key | FNB Key Vault object name |
 | --- | --- | --- | --- |
-| Evidence persistence | `KORENET_SQL_CONNECTION_STRING` | `sqlConnectionString` | `FNB-AGENT-SQL-CONNECTION-STRING` |
-| SELECT-only provenance | `KORENET_SQL_READ_CONNECTION_STRING` | `sqlReadConnectionString` | `FNB-AGENT-SQL-READ-CONNECTION-STRING` |
+| Evidence persistence | `KORENET_SQL_CONNECTION_STRING` | `korenet-secrets/KORENET_SQL_ODBC_CONNECTION_STRING` | `FNB-AGENT-SQL-CONNECTION-STRING` |
+| SELECT-only provenance | `KORENET_SQL_READ_CONNECTION_STRING` | `korenet-secrets/KORENET_SQL_READ_CONNECTION_STRING` | `FNB-AGENT-SQL-READ-CONNECTION-STRING` |
 
-FNB deployments use `fnb-agent-node-secrets`; the bank-worker manifest uses
+FNB deployments read SQL strings from `korenet-secrets` (`fnb-agent-node-secrets` has no SQL keys); the bank-worker manifest uses
 `bank-ledger-sync-secrets`. Missing credentials keep dependency readiness closed.
 `FNB_LEDGER_REFERENCE` / `BANK_LEDGER_REFERENCE` default to
 `KoreNetProd:ledger.LedgerEntries`; only that reference or `ledger.LedgerEntries`

@@ -12,9 +12,14 @@ Design notes / invariants:
     (settlement) account absorbs the contra leg for deposits and outbound
     payments, so the ledger always balances.
   * The store is thread-safe (a single re-entrant lock guards all mutations).
+<<<<<<< HEAD
+  * Default persistence is an in-memory store (volatile); the interface is
+    identical for any future durable backend. The in-memory mode mirrors the
+=======
   * Default persistence is an in-memory store (volatile). When
-    ``MORRISONBANK_PG_CONNECTION_STRING`` is provided a Postgres-backed store is
+    ``MORRISONBANK_SQL_CONNECTION_STRING`` is provided a Azure SQL-backed store is
     used instead — the interface is identical. The in-memory mode mirrors the
+>>>>>>> origin/main
     repo convention used by the KoreNet FastAPI dev service.
   * No real external money movement is performed. Outbound payments to payees
     settle against the internal treasury and are explicitly simulated; this
@@ -798,7 +803,11 @@ class Bank:
             )
             return {
                 "reference": reference,
-                "status": "completed",
+                # Funds settled to the internal treasury account only — the
+                # payee has NOT been credited. This is an intermediate
+                # outcome, not payment completion.
+                "status": "internal_settlement_pending_payee_credit",
+                "beneficiary_credit": "NOT_EVIDENCED",
                 "transaction": txn.public(),
                 "account": src.public(),
                 "payee": payee.public(),

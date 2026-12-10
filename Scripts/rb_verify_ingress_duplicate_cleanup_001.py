@@ -16,6 +16,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scale_instruction_gate import (  # noqa: E402
+    ScaleInstructionError,
+    assert_target_allowed,
+    load_instruction,
+)
+
 RUNBOOK_ID = "RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 EXPECTED_ACTION = "DELETE_OBSOLETE_VERIFY_INGRESS"
@@ -285,7 +292,7 @@ def main() -> int:
         if os.getenv("KORENET_CONFIRMATION_PHRASE") != EXPECTED_PHRASE:
             raise RunbookError("Confirmation phrase mismatch")
         parameters = json.loads(os.getenv("KORENET_RUNBOOK_PARAMETERS", "{}"))
-        if set(parameters) - {"executionIntentObject", "execute"}:
+        if set(parameters) - {"executionIntentObject", "execute", "instructionId"}:
             raise RunbookError("Unexpected runbook parameters")
         expected_intent = {
             "runbookId": RUNBOOK_ID,
@@ -311,6 +318,26 @@ def main() -> int:
                 plan=plan,
             )
             return 0
+        # Owner directive (SCRIPTS remediation): deleting an ingress removes
+        # traffic routing — requires an authenticated human instruction
+        # artifact (config/scale-control/instructions/<id>.json, action
+        # "reclaim" or "decommission") covering this ingress.
+        try:
+            instruction = load_instruction(parameters.get("instructionId"))
+            if instruction["action"] not in {"reclaim", "decommission"}:
+                raise ScaleInstructionError(
+                    f"instruction action {instruction['action']!r} does not "
+                    "authorise ingress removal"
+                )
+            assert_target_allowed(
+                instruction,
+                kind="ingress",
+                namespace=NAMESPACE,
+                name=STALE_INGRESS,
+            )
+        except ScaleInstructionError as error:
+            raise RunbookError(f"scale-control instruction refused: {error}") from error
+        plan["instructionId"] = instruction["instructionId"]
         with tempfile.TemporaryDirectory(prefix="verify-ingress-cleanup-") as directory:
             snapshot = Path(directory) / "verify-module-verify.json"
             try:

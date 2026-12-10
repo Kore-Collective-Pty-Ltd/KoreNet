@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -36,6 +37,14 @@ spec:
         - name: http
           containerPort: {{ .Values.service.targetPort }}
           protocol: TCP
+        {{- if and .Values.livenessProbe (gt (len .Values.livenessProbe) 0) }}
+        livenessProbe:
+          {{- toYaml .Values.livenessProbe | nindent 10 }}
+        {{- end }}
+        {{- if and .Values.readinessProbe (gt (len .Values.readinessProbe) 0) }}
+        readinessProbe:
+          {{- toYaml .Values.readinessProbe | nindent 10 }}
+        {{- end }}
         env:
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -81,17 +90,16 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__FabricDb
-          - name: ConnectionStrings__PostgresConnection
+                key: database-connection-string
+          - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:
@@ -140,7 +148,7 @@ spec:
           - name: AUTH_LOGIN_PATH
             value: /login
           - name: AUTH_BYPASS_PATHS
-            value: /login,/assets,/config.json,/vite.svg
+            value: /login,/assets,/config.json,/vite.svg,/health,/healthz,/ready,/api/apex/integration-status
           - name: AUTH_REQUIRE_M365_DOMAIN
             value: korenet.cloud
           - name: Sentinel__ConfigBasePath

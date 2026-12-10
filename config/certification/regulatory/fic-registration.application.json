@@ -1,0 +1,32 @@
+{
+  "schema": "korenet.regulatory-application-evidence/v1",
+  "applicationId": "FIC-REGISTRATION-KORE-COLLECTIVE",
+  "authority": "FINANCIAL_INTELLIGENCE_CENTRE",
+  "instrument": "FICA_ACCOUNTABLE_INSTITUTION_REGISTRATION",
+  "entity": "Kore Collective Pty Ltd",
+  "country": "ZA",
+  "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
+  "document": "docs/bank-onboarding/fic-accountable-institution-registration-za.md",
+  "feedsGates": [
+    "GATE-RMCP-BANK-KYC-REUSE",
+    "GATE-AML-SANCTIONS-MONITORING"
+  ],
+  "manifestSections": [
+    "customerDueDiligencePolicy",
+    "securityAndCompliance"
+  ],
+  "state": "PREPARED_NOT_SUBMITTED",
+  "preparedAt": "2026-11-21",
+  "submittedAt": null,
+  "authorityReference": null,
+  "registrationNumber": null,
+  "required": true,
+  "blockingEnablement": true,
+  "secretsInRecordProhibited": true,
+  "evidenceFiles": [
+    "sars-tcs-kore-collective-9043142281-compliant-2026-07-15.pdf",
+    "sars-tcs-pin-bw-maiden-2026-07-10.pdf",
+    "investec-10012696544-hawman-statement-2026-10-31.pdf"
+  ],
+  "notes": " 2026-12-04: SARS TCS compliant + MLCO identity details supplied; still REQUIRED-OWNER: alternate compliance officer, certified CIPC/ID copies, board-approved RMCP doc, proof of address, organogram, CO appointment letter. goAML submission is a human signatory act."
+}

@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -29,7 +29,7 @@ public interface ILedgerStateMachineService
 
 public class LedgerStateMachineService : ILedgerStateMachineService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<LedgerStateMachineService> _logger;
 
@@ -50,7 +50,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
     };
 
     public LedgerStateMachineService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<LedgerStateMachineService> logger)
     {
@@ -96,7 +96,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         transaction.StateTransitions.Add(initialTransition);
         transaction.StateChainHash = initialTransition.TransitionHash;
 
-        _dbContext.Transactions.Add(transaction);
+        _dbContext.LedgerFinalityTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -111,7 +111,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         LedgerState newState,
         StateTransitionEvidence evidence)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions)
             .FirstOrDefaultAsync(t => t.Id == transactionId);
 
@@ -164,7 +164,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         // Entity keys are pre-populated by the constructor, so EF's "key is set" heuristic would
         // classify a transition discovered via the tracked parent's navigation as Modified and
         // emit an UPDATE for a row that was never inserted. Add explicitly to force Added.
-        _dbContext.StateTransitions.Add(transition);
+        _dbContext.LedgerFinalityStateTransitions.Add(transition);
         transaction.StateChainHash = transition.TransitionHash;
 
         await _dbContext.SaveChangesAsync();
@@ -181,7 +181,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
 
     public async Task<LedgerFinalityTransaction?> GetTransactionAsync(Guid transactionId)
     {
-        return await _dbContext.Transactions
+        return await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions)
             .Include(t => t.PostingAttestations)
             .Include(t => t.SpendabilityTests)
@@ -192,21 +192,21 @@ public class LedgerStateMachineService : ILedgerStateMachineService
 
     public async Task<LedgerFinalityTransaction?> GetTransactionByKoreIdAsync(string koreId)
     {
-        return await _dbContext.Transactions
+        return await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions)
             .FirstOrDefaultAsync(t => t.KoreId == koreId);
     }
 
     public async Task<IEnumerable<LedgerFinalityTransaction>> GetTransactionsInStateAsync(LedgerState state)
     {
-        return await _dbContext.Transactions
+        return await _dbContext.LedgerFinalityTransactions
             .Where(t => t.CurrentState == state)
             .ToListAsync();
     }
 
     public async Task<IEnumerable<LedgerFinalityTransaction>> GetTransactionsInViolationAsync()
     {
-        return await _dbContext.Transactions
+        return await _dbContext.LedgerFinalityTransactions
             .Where(t => t.IsInViolation)
             .Include(t => t.ViolationEvents)
             .ToListAsync();
@@ -214,7 +214,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
 
     public async Task ValidateInvariantsAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions.OrderBy(s => s.TransitionedAt))
             .FirstOrDefaultAsync(t => t.Id == transactionId);
 
@@ -297,7 +297,7 @@ public class LedgerStateMachineService : ILedgerStateMachineService
         transaction.ViolationType = rule.ViolationType;
         transaction.ViolationDetectedAt = DateTime.UtcNow;
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogWarning(
