@@ -202715,7 +202715,7 @@ items:
 
       rpcuser=korenet
 
-      rpcpassword=korenet_secure_rpc_password_change_in_production
+      rpcpassword=REDACTED_ROTATE
 
 
       # Performance - Supersonic Mode
