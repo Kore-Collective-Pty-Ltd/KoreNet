@@ -38,6 +38,9 @@ class _FastAPI:
     def on_event(self, *a, **k):
         return lambda fn: fn
 
+    def api_route(self, *a, **k):
+        return lambda fn: fn
+
 
 class _Request:
     def __init__(self, body: bytes, headers=None):
@@ -61,13 +64,26 @@ class _JSONResponse:
         self.content = content if content is not None else {}
 
 
+class _Response:
+    def __init__(self, content=b"", status_code=200, headers=None):
+        self.content = content
+        self.status_code = status_code
+
+
 _responses.JSONResponse = _JSONResponse
+_responses.Response = _Response
 sys.modules.setdefault("fastapi.responses", _responses)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from bank_agent import app as app_module  # noqa: E402
 from bank_agent import config, pairing  # noqa: E402
+
+# The temporary FastAPI stubs above are only needed while importing the
+# service modules. Remove them from sys.modules immediately afterwards so
+# other tests in a combined pytest process resolve the real fastapi package.
+sys.modules.pop("fastapi", None)
+sys.modules.pop("fastapi.responses", None)
 
 FUTURE = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
 PAST = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
@@ -83,9 +99,13 @@ MANIFEST = {
     "mandateId": "M-1",
     "delegationId": "D-1",
     "pairingCertificate": "thumb-1",
-    "allowedOperations": ["payment_receive", "ledger_observation"],
+    # Canonical pairing vocabulary — matches config/usettl/pairing-manifests/*.json
+    # and the guarded op names in bank_agent/app.py (PAYMENT_INSTRUCTION,
+    # LEDGER_SYNC). The old snake_case names (payment_receive,
+    # ledger_observation) are not grantable operations.
+    "allowedOperations": ["PAYMENT_INSTRUCTION", "LEDGER_SYNC", "RECONCILIATION"],
     "allowedMessageTypes": [],
-    "allowedLedgerScopes": ["ledger_observation", "nostro"],
+    "allowedLedgerScopes": ["settlement", "reconciliation", "nostro", "vostro"],
     "allowedSettlementScopes": [],
     "allowedCommunicationScopes": ["ops", "send", "receive"],
     "jurisdiction": "ZA",
@@ -127,7 +147,7 @@ def _clean(monkeypatch):
 def test_unconfigured_guard_is_untrusted_but_observation_flows():
     g = pairing.PairingGuard.from_environment()
     assert g.state == "unconfigured"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is True and d.trusted is False
     assert g.provenance()["trusted"] is False
 
@@ -143,23 +163,24 @@ def test_active_pairing_grants_allowed_operation(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
     assert g.state == "active"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed and d.trusted
     p = g.provenance()
     assert p["pairingId"] == "P-FNB-1" and p["delegationId"] == "D-1"
+    assert p["manifestVersion"] == "1.0.0"
 
 
 def test_wrong_node_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
-    d = g.check("agent-absa", operation="payment_receive")
+    d = g.check("agent-absa", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is False and "not a party" in d.reason
 
 
 def test_claimed_pairing_mismatch_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
-    d = g.check("agent-fnb", claimed_pairing_id="P-OTHER", operation="payment_receive")
+    d = g.check("agent-fnb", claimed_pairing_id="P-OTHER", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is False
 
 
@@ -183,7 +204,7 @@ def test_expired_pairing_denies_trusted_claims(tmp_path, monkeypatch):
     )
     g = pairing.PairingGuard.from_environment()
     assert g.state == "expired"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is True and d.trusted is False
 
 
@@ -229,3 +250,16 @@ def test_status_reports_pairing(tmp_path, monkeypatch):
     body = app_module.status()
     assert body["pairing"]["state"] == "active"
     assert body["pairing"]["pairingId"] == "P-FNB-1"
+
+
+def test_revoked_pairing_denies_trusted_claims(tmp_path, monkeypatch):
+    monkeypatch.setenv(
+        "KORENET_PAIRING_MANIFEST", _manifest(tmp_path, revocationState="Revoked")
+    )
+    g = pairing.PairingGuard.from_environment()
+    assert g.state == "revoked"
+    d = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", operation="PAYMENT_INSTRUCTION")
+    assert d.allowed is True and d.trusted is False
+    assert g.provenance()["issuance"] == "INTERNAL_OBSERVATION"
+    t = g.check("agent-fnb" if "bank-agent" in str(__file__) else "edge-fnb", message_class="PAYMENT")
+    assert t.allowed is False

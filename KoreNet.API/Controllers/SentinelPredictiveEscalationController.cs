@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Predictive Escalation Controller — ML-driven alert triage with cross-level sovereign integration.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelPredictiveEscalationController : ControllerBase
     {
         private readonly ILogger<SentinelPredictiveEscalationController> _logger;

@@ -4,6 +4,10 @@
 
 Document/evidence generation only - does NOT execute live settlement rails or runbooks.
 correlationId: SOV-TPM-3.5B-PORTAL-SETTLEMENT
+
+W20-RESIDUAL truthNote: confirmation_code is NOT minted here — it must be
+supplied via TPM_CONFIRMATION_CODE env from real settlement evidence, else the
+pack honestly reports UNVERIFIED-NOT-EVIDENCED.
 """
 from __future__ import annotations
 
@@ -42,7 +46,12 @@ TPM = {
     "account_number": "1053670109",
     "kore_id": "KORE-TPM-SSB-3.5B-ZAR-DRAWDOWN",
     "reference": "CAP-P002-TPM-3.5B-ZAR-T0",
-    "confirmation_code": "TPM-SSB-3.5B-ZAR-SETTLED-T0",
+    # W20-RESIDUAL: was hardcoded "TPM-SSB-3.5B-ZAR-SETTLED-T0" — a fabricated
+    # confirmation identifier asserting settlement. Now evidence-derived:
+    # env-supplied or honest UNVERIFIED.
+    "confirmation_code": os.environ.get(
+        "TPM_CONFIRMATION_CODE", "UNVERIFIED-NOT-EVIDENCED"
+    ),
     "payment_id": "TPM-SSB-3_5B-ZAR-DRAWDOWN",
     "payment_label": "TPM R3.5B ZAR Sovereign Surety Bond Drawdown - Capitec T+0",
     "bond_isin": "ZA8403138175",

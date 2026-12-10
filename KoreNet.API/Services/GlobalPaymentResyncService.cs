@@ -1,4 +1,4 @@
-using KoreNet.API.Data;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -94,7 +94,7 @@ public class GlobalPaymentResyncService : IHostedService
             _logger.LogCritical("[PAYMENT-RESYNC] Parallel concurrency: {BatchSize}", parallelBatchSize);
 
             using var scope = _serviceProvider.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
             // ═══════════════════════════════════════════════════════════════
             // PHASE 1: Scan ALL payment execution files

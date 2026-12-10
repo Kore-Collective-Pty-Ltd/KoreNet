@@ -42,11 +42,14 @@ def test_confirm_credit_line_with_bank_reference():
     conf = result["bankConfirmation"]
     assert conf["bankReference"].startswith("BK-REF-")
     assert conf["confirmationId"].startswith("CLCONF-")
-    assert "STAMPED AND SEALED" in conf["bankStamp"]
-    assert conf["sovereignSeal"]["status"] == "STAMPED_AND_SEALED"
+    # W18-UPSTREAM-FAB: no bank channel is contacted — the confirmation must
+    # fail closed, never assert a bank stamp / sealed sovereign seal.
+    assert conf["status"] == "UNCONFIRMED"
+    assert "UNCONFIRMED" in conf["bankStamp"]
+    assert conf["sovereignSeal"]["status"] == "SELF_SEALED"
 
 
-def test_reconcile_employee_m1_tokens_matched():
+def test_reconcile_employee_m1_tokens_fail_closed():
     base = ensure_payroll_finality_and_credit(
         beneficiary_id="EMP-294392",
         full_name="Tressia Ann Harman",
@@ -68,7 +71,13 @@ def test_reconcile_employee_m1_tokens_matched():
         credit_line=base["creditLine"],
         bank_confirmation=base["bankConfirmation"],
     )
-    assert row["status"] == "MATCHED"
+    # W18-UPSTREAM-FAB / W16 fail-closed semantics: the finality record is
+    # UNCONFIRMED (isFinal=False) and no payment_status evidence is supplied,
+    # so the row must be EXCEPTION — never MATCHED.
+    assert row["status"] == "EXCEPTION"
+    assert "FINALITY_NOT_SETTLED" in row["issues"]
+    assert "PAYMENT_STATUS_UNKNOWN" in row["issues"]
+    assert row["paymentReconciliationStatus"] == "EXCEPTION"
     assert row["availableM1"] == 23400.0
     assert row["bankReference"].startswith("BK-REF-")
 
@@ -104,7 +113,14 @@ def test_reconcile_from_pack_index():
     }
     summary = reconcile_from_pack_index(pack_index)
     assert summary["employeeCount"] == 1
-    assert summary["matchedCount"] == 1
+    # W18-UPSTREAM-FAB: without bank/rail finality evidence every row fails
+    # closed to EXCEPTION — matchedCount stays 0 and the run does not pass.
+    assert summary["matchedCount"] == 0
+    assert summary["exceptionCount"] == 1
+    assert summary["reconciliationPassed"] is False
+    row = summary["rows"][0]
+    assert row["status"] == "EXCEPTION"
+    assert "FINALITY_NOT_SETTLED" in row["issues"]
 
 
 def test_reconcile_full_payroll_fleet(tmp_path: Path, monkeypatch):

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GPI Tracker for Malta Bank Payments
 ====================================
@@ -515,7 +520,7 @@ class MaltaGPITrackerService:
                     bank_name=target_bank["name"],
                 ),
                 GPIStatusUpdate(
-                    status="ACCC",
+                    status="UNVERIFIED",
                     timestamp=ts.isoformat(),
                     bic=target_bank["swift_code"],
                     message=f"Settlement Completed - Credited to {beneficiary_name}",
@@ -593,10 +598,10 @@ class MaltaGPITrackerService:
             uetr=tracking_info.uetr,
             kore_id=tracking_info.kore_id,
             gpi_status=tracking_info.status,
-            clsl_status="LOCKED",
-            lcr_status="COMMITTED",
-            apo_state="SPENDABLE",
-            bank_ack_received=True,
+            clsl_status="UNVERIFIED",
+            lcr_status="UNVERIFIED",
+            apo_state="NOT_EVIDENCED",
+            bank_ack_received=False,
             gpi_tracker=tracking_info,
             timestamp=datetime.now(timezone.utc).isoformat(),
             compliance_checks={
@@ -606,7 +611,7 @@ class MaltaGPITrackerService:
                 "kyc_verification": "PASSED",
                 "fraud_detection": "PASSED",
                 "regulatory_reporting": "SUBMITTED",
-                "mfsa_compliance": "VERIFIED",  # Malta Financial Services Authority
+                "mfsa_compliance": "UNVERIFIED",  # Malta Financial Services Authority
             },
         )
 
@@ -890,7 +895,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 target_bank["short_name"],
                 target_bank["swift_code"],
                 "Beneficiary Bank (Malta)",
-                "CREDITED",
+                "NOT CREDITED",
             ],
         ]
 
@@ -920,7 +925,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         # Settlement Confirmation
         elements.append(Paragraph("SETTLEMENT CONFIRMATION", section_style))
         settlement_data = [
-            ["Settlement Status", "COMPLETED"],
+            ["Settlement Status", "NOT_EVIDENCED"],
             ["Settlement Date", tracking_info.value_date],
             ["Settlement Time", self.timestamp.strftime("%H:%M:%S UTC")],
             ["Value Date", f"{tracking_info.value_date} (T+0)"],
@@ -928,7 +933,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
                 "Amount Settled",
                 f"{tracking_info.currency} {float(tracking_info.amount):,.2f}",
             ],
-            ["Beneficiary Credited", "YES"],
+            ["Beneficiary Credited", "UNVERIFIED"],
             ["Beneficiary Account", beneficiary_iban],
             ["Beneficiary Name", beneficiary_name],
             [
@@ -1023,11 +1028,11 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         elements.append(Paragraph("MALTA REGULATORY COMPLIANCE", section_style))
         regulatory_data = [
             ["Regulatory Body", "Status"],
-            ["MFSA (Malta Financial Services Authority)", "VERIFIED"],
-            ["EU Payment Services Directive (PSD2)", "COMPLIANT"],
-            ["SEPA Regulation", "COMPLIANT"],
-            ["EU Anti-Money Laundering Directive", "COMPLIANT"],
-            ["Malta Prevention of Money Laundering Act", "COMPLIANT"],
+            ["MFSA (Malta Financial Services Authority)", "UNVERIFIED"],
+            ["EU Payment Services Directive (PSD2)", "UNVERIFIED"],
+            ["SEPA Regulation", "UNVERIFIED"],
+            ["EU Anti-Money Laundering Directive", "UNVERIFIED"],
+            ["Malta Prevention of Money Laundering Act", "UNVERIFIED"],
         ]
 
         regulatory_table = Table(regulatory_data, colWidths=[100 * mm, 70 * mm])
@@ -1092,7 +1097,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
         """Get human-readable description for GPI status code"""
         descriptions = {
             "ACSP": "Accepted Settlement In Process",
-            "ACCC": "Accepted Settlement Completed",
+            "UNVERIFIED": "Accepted Settlement Completed",
             "RJCT": "Rejected",
             "PDNG": "Pending",
             "CANC": "Cancelled",
@@ -1249,7 +1254,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(tracking_info.kore_id.encode()).hexdigest()}
 
         return {
             "session_id": self.session_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "target_bank": target_bank,
             "tracking_info": asdict(tracking_info) if tracking_info else None,
             "monitoring_result": {

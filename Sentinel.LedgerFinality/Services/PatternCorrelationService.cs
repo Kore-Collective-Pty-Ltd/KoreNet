@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -30,12 +30,12 @@ public interface IPatternCorrelationService
 
 public class PatternCorrelationService : IPatternCorrelationService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<PatternCorrelationService> _logger;
 
     public PatternCorrelationService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<PatternCorrelationService> logger)
     {
@@ -46,7 +46,7 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task AnalyzeTransactionAsync(Guid transactionId)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.StateTransitions)
             .Include(t => t.ViolationEvents)
             .Include(t => t.NarrativeLocks)
@@ -74,7 +74,7 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task<IEnumerable<PatternTracker>> DetectPatternsAsync(string? bankCode = null, string? corridor = null)
     {
-        var query = _dbContext.PatternTrackers.AsQueryable();
+        var query = _dbContext.LedgerFinalityPatternTrackers.AsQueryable();
 
         if (!string.IsNullOrEmpty(bankCode))
         {
@@ -94,20 +94,20 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task<PatternExposureReport> GenerateExposureReportAsync(PatternReportRequest request)
     {
-        var patterns = await _dbContext.PatternTrackers
+        var patterns = await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.IsActive)
             .Where(p => request.BankCode == null || p.BankCode == request.BankCode)
             .Where(p => request.Corridor == null || p.Corridor == request.Corridor)
             .Where(p => p.LastOccurrenceAt >= request.PeriodStart && p.LastOccurrenceAt <= request.PeriodEnd)
             .ToListAsync();
 
-        var totalTransactions = await _dbContext.Transactions
+        var totalTransactions = await _dbContext.LedgerFinalityTransactions
             .Where(t => t.CreatedAt >= request.PeriodStart && t.CreatedAt <= request.PeriodEnd)
             .Where(t => request.BankCode == null || t.ReceiverBankCode == request.BankCode)
             .Where(t => request.Corridor == null || t.Corridor == request.Corridor)
             .CountAsync();
 
-        var totalViolations = await _dbContext.ViolationEvents
+        var totalViolations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.DetectedAt >= request.PeriodStart && v.DetectedAt <= request.PeriodEnd)
             .Where(v => request.BankCode == null || v.ResponsibleBankCode == request.BankCode)
             .CountAsync();
@@ -146,7 +146,7 @@ public class PatternCorrelationService : IPatternCorrelationService
         report.PdfBase64 = Convert.ToBase64String(pdfBytes);
         report.PdfHash = ComputeHash(report.PdfBase64);
 
-        _dbContext.PatternExposureReports.Add(report);
+        _dbContext.LedgerFinalityPatternExposureReports.Add(report);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -158,7 +158,7 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task<IEnumerable<PatternTracker>> GetActivePatternsAsync()
     {
-        return await _dbContext.PatternTrackers
+        return await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.IsActive)
             .OrderByDescending(p => p.RiskWeight)
             .ThenByDescending(p => p.ConfidenceScore)
@@ -167,7 +167,7 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task<IEnumerable<PatternTracker>> GetPatternsForBankAsync(string bankCode)
     {
-        return await _dbContext.PatternTrackers
+        return await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.BankCode == bankCode && p.IsActive)
             .OrderByDescending(p => p.RiskWeight)
             .ToListAsync();
@@ -175,7 +175,7 @@ public class PatternCorrelationService : IPatternCorrelationService
 
     public async Task ElevateCounterpartyRiskAsync(string bankCode, int riskIncrease)
     {
-        var patterns = await _dbContext.PatternTrackers
+        var patterns = await _dbContext.LedgerFinalityPatternTrackers
             .Where(p => p.BankCode == bankCode && p.IsActive)
             .ToListAsync();
 
@@ -256,7 +256,7 @@ public class PatternCorrelationService : IPatternCorrelationService
     {
         // Check if this account type has different treatment
         // Fetch data first, then calculate in memory (PostgreSQL compatible)
-        var transactionsWithDelays = await _dbContext.Transactions
+        var transactionsWithDelays = await _dbContext.LedgerFinalityTransactions
             .Where(t => t.ReceiverBankCode == transaction.ReceiverBankCode)
             .Where(t => t.SettledAt.HasValue && t.PostedAt.HasValue)
             .Select(t => new
@@ -378,7 +378,7 @@ public class PatternCorrelationService : IPatternCorrelationService
         var patternConfig = PatternDetectionConfiguration.PatternConfigs[patternType];
         var patternCode = $"{patternType}-{bankCode}-{corridor ?? "ALL"}-{accountType ?? "ALL"}";
 
-        var existingPattern = await _dbContext.PatternTrackers
+        var existingPattern = await _dbContext.LedgerFinalityPatternTrackers
             .FirstOrDefaultAsync(p => p.PatternCode == patternCode);
 
         if (existingPattern != null)
@@ -457,7 +457,7 @@ public class PatternCorrelationService : IPatternCorrelationService
             newPattern.LickSignature = await _lickService.GenerateSignatureAsync(
                 $"{newPattern.Id}|{newPattern.PatternCode}|{newPattern.CreatedAt:O}");
 
-            _dbContext.PatternTrackers.Add(newPattern);
+            _dbContext.LedgerFinalityPatternTrackers.Add(newPattern);
 
             _logger.LogInformation(
                 "Created new pattern {PatternCode} for bank {BankCode}",

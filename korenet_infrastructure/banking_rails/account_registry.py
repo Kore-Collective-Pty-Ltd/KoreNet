@@ -164,6 +164,28 @@ BUILTIN_ACCOUNTS: tuple[LedgerAccount, ...] = (
         credential_secret="bank-fnb-api",
         rail="OPEN_BANKING_SA",
     ),
+    # --- KoreNet nostro at RBC (ROYCCAT2-TENANT vault mirror) ---
+    LedgerAccount(
+        label="rbc-nostro-cad",
+        holder="KoreNet Sovereign Treasury",
+        bank="Royal Bank of Canada",
+        bic="ROYCCAT2XXX",
+        country="CA",
+        currency="CAD",
+        credential_secret="bank-rbc-api",
+        rail="PAYMENTS_API",
+    ),
+    # --- GUY R VANDAL — RBC CAD 08577-5498696 (beneficiary pull) ---
+    LedgerAccount(
+        label="vandal-rbc-cad",
+        holder="GUY R VANDAL",
+        bank="Royal Bank of Canada",
+        bic="ROYCCAT2XXX",
+        country="CA",
+        currency="CAD",
+        credential_secret="bank-rbc-api",
+        rail="PAYMENTS_API",
+    ),
 )
 
 

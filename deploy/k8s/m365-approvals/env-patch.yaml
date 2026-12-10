@@ -24,9 +24,13 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: korenet-infrastructure-fastapi
   namespace: default
 spec:
+  replicas: 2
   template:
     spec:
       containers:
@@ -43,9 +47,13 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: teams-integration
   namespace: default
 spec:
+  replicas: 2
   template:
     spec:
       containers:

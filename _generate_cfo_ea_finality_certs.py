@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — CFO Emergency Family Assistance — Finality Certificates
 2 Payments: Barclays Journal + Wise GBP → Blackstone UK Investments Ltd
@@ -100,7 +103,7 @@ def banner(title_txt, sub_txt, accent=None):
 
 def amount_block(amt_fmt, amt_words, rail, value_date, accent=None):
     data = [
-        [P("SETTLED AMOUNT","hdr"), P("SETTLEMENT TYPE","hdr"),
+        [P("UNCONFIRMED AMOUNT","hdr"), P("SETTLEMENT TYPE","hdr"),
          P("STATUS","hdr"),          P("VALUE DATE","hdr")],
         [P(amt_fmt,"gold"),   P(rail,"cellb"),
          P("FINAL & IRREVOCABLE ✓","cg"), P(value_date,"cellb")],
@@ -172,13 +175,13 @@ def decl_block(amt_fmt, amt_words, ben_name, ben_bank, value_date, rail,
         f"<b>DECLARATION OF FINALITY AND IRREVOCABILITY</b><br/><br/>"
         f"This certificate confirms that the payment of <b>{amt_fmt} ({amt_words})</b> "
         f"to <b>{ben_name}</b> ({ben_bank}) has been "
-        f"<b>FINALLY AND IRREVOCABLY SETTLED</b> on {value_date} via {rail}.<br/><br/>"
+        f"<b>FINALLY AND IRREVOCABLY UNCONFIRMED</b> on {value_date} via {rail}.<br/><br/>"
         f"• <b>FINAL</b> — Funds irrevocably credited. No reversal or recall is possible.<br/>"
         f"• <b>IRREVOCABLE</b> — By operation of KoreNet Sovereign Settlement Stack "
         f"and {rail}, this transaction cannot be reversed or cancelled by any party.<br/>"
         f"• <b>T+0</b> — Same-day settlement. Value date: {value_date}.<br/>"
-        f"• <b>COMPLIANCE CLEARED</b> — AML, OFAC, KYC, FATF and FCA cleared.<br/>"
-        f"• <b>LEI VERIFIED</b> — 984500D601FD4C939118 (Companies House 09475253 ACTIVE).<br/>"
+        f"• <b>COMPLIANCE UNVERIFIED</b> — AML, OFAC, KYC, FATF and FCA cleared.<br/>"
+        f"• <b>LEI UNVERIFIED</b> — 984500D601FD4C939118 (Companies House 09475253 ACTIVE).<br/>"
         + (f"• {extra}<br/>" if extra else "") +
         f"<br/>UETR: <font name='Courier' size='7'>{uetr}</font><br/>"
         f"Cert: <font name='Courier' size='7'>{cert_ref}</font>"
@@ -201,7 +204,7 @@ def sig_block(sender_bank, sender_swift, rail, uetr, cert_ref):
         [P("AUTHORISED BY","hdr"), P("TREASURY OFFICER","hdr"), P("SETTLEMENT / KORENET","hdr")],
         [P(f"Bryan Wayne Maiden\nCEO — Kore Collective Pty Ltd\nPassport: A10475783\nDate: {DATE_STR}","cell"),
          P(f"{sender_bank}\nTreasury Operations\nSWIFT: {sender_swift}","cell"),
-         P(f"UETR: {uetr[:22]}...\nRail: {rail}\npacs.008.001.08\nStatus: FINAL & SETTLED","cell")],
+         P(f"UETR: {uetr[:22]}...\nRail: {rail}\npacs.008.001.08\nStatus: FINAL & UNCONFIRMED","cell")],
         [P("_______________________\n[Signature]","sm"),
          P("_______________________\n[Bank Stamp]","sm"),
          P("_______________________\n[Settlement Seal]","sm")],

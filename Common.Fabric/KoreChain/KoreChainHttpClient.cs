@@ -51,7 +51,14 @@ namespace Common.Fabric.KoreChain
             var ts = root.TryGetProperty("timestamp", out var tsEl) ? tsEl.GetDateTimeOffset() : DateTimeOffset.UtcNow;
             var network = root.TryGetProperty("network", out var nEl) ? (nEl.GetString() ?? _opts.Network) : _opts.Network;
             var certJson = root.TryGetProperty("certificateJson", out var cEl) ? cEl.GetRawText() : null;
-            return new AnchorResult(anchorHash, txId, ts, network, certJson);
+            var anchorType = root.TryGetProperty("anchorType", out var atEl) ? atEl.GetString() : null;
+            bool? externallyAnchored = root.TryGetProperty("externallyAnchored", out var eaEl) && eaEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? eaEl.GetBoolean()
+                : null;
+            bool? durable = root.TryGetProperty("durable", out var dEl) && dEl.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? dEl.GetBoolean()
+                : null;
+            return new AnchorResult(anchorHash, txId, ts, network, certJson, anchorType, externallyAnchored, durable);
         }
 
         public async Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)

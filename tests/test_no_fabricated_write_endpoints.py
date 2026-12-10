@@ -54,8 +54,6 @@ FAIL_CLOSED_ROUTES = {
         "/api/orchestrate/validate",
         "/api/transfer/crypto",
         "/api/transfer/payment",
-        "/api/verify/blockchain",
-        "/api/verify/certificate",
         "/api/trace/deep-root",
         "/api/trace/hummingbird",
         "/api/trace/sniff",
@@ -81,6 +79,19 @@ UPSTREAM_PROXY_ROUTES = {
         "/api/koreledger/reconcile",
     ),
 }
+
+# Verify routes G-P0-016 named that have since been wired to real evidence
+# adapters in services/verification-portal/external_verifiers.py — a live EVM
+# JSON-RPC receipt lookup and the KoreCert register. They are no longer
+# refusals, so they are held to a stricter contract than the guard: the
+# handler must surface only what the verifier returned, fail closed with
+# 503/502 when the evidence source is unavailable or broken, and never mint
+# transaction hashes, confirmations or certificate fields of its own.
+WIRED_VERIFIER_ROUTES = {
+    "/api/verify/blockchain": "verify_blockchain_transaction",
+    "/api/verify/certificate": "verify_korecert_certificate",
+}
+VERIFIER_PORTAL = "services/verification-portal/app.py"
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
@@ -370,3 +381,146 @@ def test_proxied_routes_return_only_the_upstream_answer(audit, route):
         encoding="utf-8-sig"
     )
     assert f'request.path != "{route}"' in app_source
+
+
+def _verify_handler_node(audit, route):
+    tree, _ = _parse(REPO_ROOT / VERIFIER_PORTAL)
+    handlers = [node for node, path in _write_handlers(tree, audit) if path == route]
+    assert len(handlers) == 1, f"expected exactly one handler for {VERIFIER_PORTAL}:{route}"
+    handler = handlers[0]
+    handler.decorator_list = []
+    return handler
+
+
+def _exec_verify_handler(audit, route, verifier_fn):
+    """Execute one wired verify handler with a stubbed external_verifiers module.
+
+    The verifier is the only source of truth the handler may consult; the stub
+    records the call and returns/raises exactly what the test scenario needs.
+    """
+    import types
+
+    handler = _verify_handler_node(audit, route)
+    verifier_name = WIRED_VERIFIER_ROUTES[route]
+
+    class VerificationSourceUnavailable(RuntimeError):
+        pass
+
+    class VerificationSourceError(RuntimeError):
+        pass
+
+    fake = types.ModuleType("external_verifiers")
+    fake.VerificationSourceUnavailable = VerificationSourceUnavailable
+    fake.VerificationSourceError = VerificationSourceError
+    setattr(fake, verifier_name, verifier_fn)
+
+    class _Request:
+        @staticmethod
+        def get_json(silent=False):
+            return {
+                "hash": "0x" + "ab" * 32,
+                "network": "ethereum",
+                "anchor": None,
+                "cert_id": "KC-1",
+                "cert_type": "diploma",
+                "signature": "sig",
+            }
+
+    namespace = {
+        "__builtins__": {"__import__": __import__, "str": str},
+        "request": _Request,
+        "jsonify": lambda payload: payload,
+    }
+    isolated = ast.Module(body=[handler], type_ignores=[])
+    exec(compile(isolated, str(REPO_ROOT / VERIFIER_PORTAL), "exec"), namespace)
+
+    import sys as _sys
+
+    token = object()
+    prior = _sys.modules.get("external_verifiers", token)
+    _sys.modules["external_verifiers"] = fake
+    try:
+        outcome = namespace[handler.name]()
+    finally:
+        if prior is token:
+            _sys.modules.pop("external_verifiers", None)
+        else:
+            _sys.modules["external_verifiers"] = prior
+
+    if isinstance(outcome, tuple):
+        return outcome[0], outcome[1]
+    return outcome, 200
+
+
+# Fields no verify handler may ever invent on its own.
+_MINTED_VERIFY_FIELDS = {
+    "transaction_hash",
+    "contract_address",
+    "block_number",
+    "confirmations",
+    "uetr",
+    "lick_signature",
+}
+
+
+@pytest.mark.parametrize("route", sorted(WIRED_VERIFIER_ROUTES))
+def test_wired_verify_routes_fail_closed_when_verifier_unavailable(audit, route):
+    """No configured evidence source must surface as 503, never as a result."""
+
+    def verifier(**_kwargs):
+        import sys as _sys
+
+        raise _sys.modules["external_verifiers"].VerificationSourceUnavailable(
+            "no endpoint configured"
+        )
+
+    payload, status = _exec_verify_handler(audit, route, verifier)
+    assert status == 503, f"{route} must fail closed with 503, got {status}"
+    assert payload.get("valid") is not True
+    assert payload.get("success") is not True
+    assert not _MINTED_VERIFY_FIELDS.intersection(payload), (
+        f"{route} invented evidence fields with no verifier configured"
+    )
+
+
+@pytest.mark.parametrize("route", sorted(WIRED_VERIFIER_ROUTES))
+def test_wired_verify_routes_fail_closed_when_verifier_errors(audit, route):
+    """A broken evidence source must surface as 502, never as a result."""
+
+    def verifier(**_kwargs):
+        import sys as _sys
+
+        raise _sys.modules["external_verifiers"].VerificationSourceError(
+            "upstream unreachable"
+        )
+
+    payload, status = _exec_verify_handler(audit, route, verifier)
+    assert status == 502, f"{route} must fail closed with 502, got {status}"
+    assert payload.get("valid") is not True
+    assert payload.get("success") is not True
+    assert not _MINTED_VERIFY_FIELDS.intersection(payload)
+
+
+@pytest.mark.parametrize("route", sorted(WIRED_VERIFIER_ROUTES))
+def test_wired_verify_routes_return_only_verifier_evidence(audit, route):
+    """The handler must pass the verifier's answer through, not embellish it."""
+    evidence = {
+        "valid": True,
+        "status": "confirmed-by-upstream",
+        "detail": "sentinel-evidence-payload",
+    }
+
+    def verifier(**_kwargs):
+        return dict(evidence)
+
+    payload, status = _exec_verify_handler(audit, route, verifier)
+    assert status == 200
+    for key, value in evidence.items():
+        assert payload.get(key) == value, (
+            f"{route} must return the verifier's {key} verbatim"
+        )
+    # Nothing the verifier did not produce may appear, beyond echoing the
+    # caller-supplied certificate category on the certificate route.
+    echo = {"cert_type"} if route == "/api/verify/certificate" else set()
+    extra = set(payload) - set(evidence) - echo
+    assert not extra, f"{route} added fields the verifier did not return: {extra}"

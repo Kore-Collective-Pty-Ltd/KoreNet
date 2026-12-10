@@ -10,8 +10,13 @@ metadata:
     app: omegaprime
     component: api
     {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    # HELM-SCALE: approved singleton — Recreate continuity kernel.
+    # Any scale change requires authenticated human instruction.
+    korenet.io/approved-replicas: "{{ max 1 (.Values.omegaprime.replicas | default 1) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.omegaprime.replicas }}
+  replicas: {{ max 1 (.Values.omegaprime.replicas | default 1) }}
   strategy:
     type: Recreate
   selector:
@@ -76,8 +81,11 @@ metadata:
     app: omegaprime
     component: worker
     {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.omegaprime.workerReplicas | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.omegaprime.workerReplicas }}
+  replicas: {{ max 2 (.Values.omegaprime.workerReplicas | default 2) }}
   strategy:
     type: RollingUpdate
     rollingUpdate: { maxUnavailable: 1, maxSurge: 1 }

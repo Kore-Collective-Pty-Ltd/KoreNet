@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Single Comprehensive PDF Report with All Transaction Metadata
 Creates one consolidated PDF with detailed metadata for all 8 resynced transactions
@@ -315,7 +319,7 @@ class SingleComprehensiveMetadataReportGenerator:
                 artifacts_detected = phase_result.get("artifacts_detected", 0)
                 artifacts_missing = phase_result.get("artifacts_missing", 0)
                 artifacts_rebuilt = phase_result.get("artifacts_rebuilt", 0)
-                phase_status = phase_result.get("status", "COMPLETED")
+                phase_status = phase_result.get("status", "NOT_EVIDENCED")
 
                 phase_results.append(
                     [

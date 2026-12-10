@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Actual PDF Files for Shela Moyo 10M ZAR KoreNow Payment
 Convert JSON data to styled PDF documents with Citibank/HSBC formatting
@@ -84,9 +87,9 @@ def generate_citibank_style_pdf(data: Dict[str, Any], filename: str):
         story.append(Paragraph("<b>Compliance Verification</b>", styles["Heading3"]))
         story.append(Paragraph("✓ AML Screening: PASSED", styles["Normal"]))
         story.append(Paragraph("✓ Sanctions Check: CLEAR", styles["Normal"]))
-        story.append(Paragraph("✓ KYC Verification: VERIFIED", styles["Normal"]))
+        story.append(Paragraph("✓ KYC Verification: UNVERIFIED", styles["Normal"]))
         story.append(
-            Paragraph("✓ Regulatory Compliance: SARB COMPLIANT", styles["Normal"])
+            Paragraph("✓ Regulatory Compliance: SARB UNVERIFIED", styles["Normal"])
         )
         story.append(Spacer(1, 20))
 
@@ -134,7 +137,7 @@ def generate_hsbc_style_pdf(data: Dict[str, Any], filename: str):
             ["Amount", data.get("amount", "N/A")],
             ["Payment Method", data.get("payment_method", "N/A")],
             ["Processing Date", datetime.datetime.now().strftime("%Y-%m-%d")],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
 
         table = Table(transaction_data, colWidths=[2 * inch, 3 * inch])
@@ -402,7 +405,7 @@ def main():
             "generation_timestamp": timestamp,
             "total_pdfs_generated": len(generated_pdfs),
             "generated_files": generated_pdfs,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
         }
 
         with open(f"Shela_Moyo_PDF_Generation_Summary_{timestamp}.json", "w") as f:

@@ -31,6 +31,8 @@ metadata:
   labels: { app.kubernetes.io/name: mcp-logicapps, app.kubernetes.io/part-of: korenet-mcp }
   annotations:
     autoheal.korenet.cloud/enabled: "true"
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
     korenet.cloud/description: "Subscription-wide Logic Apps discovery (read) + PNR-gated trigger-run (write)."
 spec:
   replicas: 2
@@ -86,3 +88,17 @@ spec:
   rules:
     - host: mcp-logicapps.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-logicapps, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-logicapps-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-logicapps

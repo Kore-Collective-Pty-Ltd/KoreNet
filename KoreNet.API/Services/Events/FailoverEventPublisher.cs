@@ -17,7 +17,21 @@ namespace KoreNet.API.Messaging
             _providers = providers;
         }
 
-        public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
+        public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
+            => PublishWithFailoverAsync(provider => provider.PublishAsync(topic, payload, ct), ct);
+
+        public Task PublishAsync(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(applicationProperties);
+            return PublishWithFailoverAsync(
+                provider => provider.PublishAsync(topic, payload, applicationProperties, ct), ct);
+        }
+
+        private async Task PublishWithFailoverAsync(Func<IEventPublisher, Task> publish, CancellationToken ct)
         {
             Exception? lastEx = null;
             foreach (var provider in _providers)
@@ -26,7 +40,7 @@ namespace KoreNet.API.Messaging
                 {
                     var healthy = await provider.HealthAsync(ct);
                     if (!healthy) throw new InvalidOperationException("Provider unhealthy"); // Production: operation guard
-                    await provider.PublishAsync(topic, payload, ct);
+                    await publish(provider);
                     return;
                 }
                 catch (Exception ex)

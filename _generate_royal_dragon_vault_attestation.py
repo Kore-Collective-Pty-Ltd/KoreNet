@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — Royal Dragon Vault Attestation
 Black Screen + Proof of Presence + Balance Certificate
@@ -216,7 +219,7 @@ def build_royal_dragon_attestation():
     # Aggregate totals
     tot_data = [
         ["AGGREGATE ROYAL DRAGON NOTIONAL", "", "", ""],
-        ["Total USD/USDT Mandates (I–VI, IX–XIII)", f"USD {TOTAL_USD:,.2f}", "11 Mandates", "SETTLED"],
+        ["Total USD/USDT Mandates (I–VI, IX–XIII)", f"USD {TOTAL_USD:,.2f}", "11 Mandates", "UNCONFIRMED"],
         ["BTC Bunker (Vault VII)", f"₿ {BTC_BAL:.8f}", f"≈ USD {BTC_BAL*95000:,.0f}", "COLD CUSTODY"],
         ["ETH Bunker (Vault VIII)", f"Ξ {ETH_BAL:.6f}", f"≈ USD {ETH_BAL*3500:,.0f}", "COLD CUSTODY"],
         ["TOTAL ALL 13 VAULTS (USD EQUIVALENT)", f"USD {TOTAL_USD_EQ:,.2f}", "13 Vaults", "ALL FUNDED"],

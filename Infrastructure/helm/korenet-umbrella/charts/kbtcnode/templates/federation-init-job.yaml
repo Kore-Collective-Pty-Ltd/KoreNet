@@ -1,4 +1,4 @@
-{{- if .Values.federation.enabled }}
+{{- if (.Values.federation | default dict).enabled }}
 apiVersion: batch/v1
 kind: Job
 metadata:

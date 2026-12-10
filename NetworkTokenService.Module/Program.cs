@@ -1,5 +1,6 @@
 using Common.Fabric;
 using Common.Fabric.Auth;
+using Fabric.Data;
 using Fabric.Data.Data;
 using KoreNet.API.Services.AssetLifecycle;
 using Microsoft.EntityFrameworkCore;
@@ -22,13 +23,7 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / POSTGRES_CONNECTION_STRING).");
-
-builder.Services.AddDbContext<FabricDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddFabricData(builder.Configuration);
 
 // The real implementations, source-linked from KoreNet.API — same code the API runs.
 builder.Services.AddScoped<IAssetPermissionsService, AssetPermissionsService>();

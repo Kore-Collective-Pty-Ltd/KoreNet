@@ -1,4 +1,4 @@
-{{- if .Values.canary.enabled }}
+{{- if (.Values.canary | default dict).enabled }}
 apiVersion: flagger.app/v1beta1
 kind: Canary
 metadata:

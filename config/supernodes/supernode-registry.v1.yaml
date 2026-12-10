@@ -31,6 +31,66 @@ sources:
   discoveryReport: docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md
 writeGate: mcp-fabric-proxy/pnr-preflight
 
+# Scope of the evidence-backlog queue, not evidence of deployment, access or
+# certification. Runtime statuses and evidence are independently sourced.
+# This policy feeds the Part XXI matrix and the SuperNode AutoOps proposal-only
+# controller. Bank settlement, external federation and acceptance permissions
+# cannot be created by a registry change or an internal health probe.
+remediationPolicy:
+  mode: EVIDENCE_ONLY
+  acceptance: INDEPENDENT_REVIEW_REQUIRED
+  engineeringEvidenceDimensions:
+    - Discovery
+    - Enrollment
+    - Security
+    - Networking
+    - Trust
+    - Services
+    - Data
+    - Events
+    - AI
+    - Memory
+    - Audit
+    - Observability
+    - Resilience
+    - Governance
+    - Production
+    - Omega
+  authorityGatedDimensions:
+    - Identity
+    - Ownership
+    - Registration
+    - Federation
+    - Banking
+    - Settlement
+  # These are never satisfied by KoreNet ledger, mirror, vault or Swagger data.
+  bankAuthoritativeEvidence: [INSTITUTION_AGREEMENT, SETTLEMENT_FINALITY, BANK_STATEMENT]
+  externalAiRequiresOperatorIdentity: true
+  noAutomaticFinancialExecution: true
+  noAutomaticProductionAcceptance: true
+  # MQSGA is an independent audit, not a status toggle. The generator cannot
+  # authenticate to the audit store and therefore never assumes a passing audit.
+  # Real verdicts must be retrieved from the durable MQSGA audit store, checked
+  # against the exact node identity and deployed digest, independently seal-
+  # verified and bound to the approver and deployment acceptance.
+  mqsga:
+    required: true
+    mode: INDEPENDENT_AUDIT_REQUIRED
+    auditKind: PreDeployment
+    afterDeploymentAuditKind: PostDeployment
+    gates: [BUILD, UNIT, INTEGRATION, SECURITY, CRYPTO, POLICY,
+            AUTHORIZATION, RECONCILIATION, FAILURE, CHAOS, RECOVERY,
+            SBOM, CONTAINER_SCAN, DEPLOYMENT, POST_DEPLOYMENT, AUDIT]
+    successfulOutcome: ControlsVerified
+    requireAllGatesPass: true
+    requireAuditComplete: true
+    requireSealVerification: true
+    requireIndependentAuditor: true
+    requireDurableAuditStore: true
+    requiredPersistenceMode: "mssql:omega_mqsga"
+    requireDeployedDigestBinding: true
+    preventSelfCertification: true
+
 defaults: &bankCaps
   statementRead: READ
   balanceRead: READ
@@ -318,6 +378,19 @@ nodes:
     agent: .github/agents/koremesh.agent.md
     status: REPO_ONLY
     capabilities: { topologyRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+  - id: SN-CORE-OMEGA-ENDSTATE
+    displayName: OmegaOmega end-state evaluator (Omega capability host)
+    category: GLOBAL_SOVEREIGN
+    hosting: KORENET_HOSTED
+    operator: Kore Collective Pty Ltd
+    host: omega-portal.korenet.cloud
+    source: OmegaOmega.KoreNet.PortalModule
+    status: LIVE_HTTP
+    capabilities: { telemetryRead: READ, paymentInitiation: NONE, ledgerWrite: NONE, vaultWrite: NONE }
+    evidence:
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200; GET /omega/endstate 200 (see config/supernodes/omega-endstate-evidence.v1.json)" }
+    blockers:
+      - { owner: KoreNet platform engineering, requirement: "Omega capabilities not certified (0/77); see docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md blockers" }
 
   # ------------------------------------------------------------- AI federation
   - id: SN-AI-BENJII-PRIME
@@ -336,17 +409,17 @@ nodes:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
   - id: SN-AI-BENJII-MIRROR
     federationGroup: GENERAL_BENJII
-    displayName: Benjii Mirror
+    displayName: Benjii Mirror (host alias of internal Benjii Prime)
     category: AI_FEDERATION
     hosting: KORENET_HOSTED
     operator: Kore Collective Pty Ltd
     host: benjiimirror.korenet.cloud
-    status: UNCLAIMED
+    source: services/benjii-prime/ingress.yaml
+    status: LIVE_HTTP
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "400 on every path, identical to nonexistent-host control" }
-    blockers:
-      - { owner: Engineering, requirement: "Deploy an ingress rule and workload, or retire the name" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "2026-11-03: 400 on every path, identical to nonexistent-host control" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "2026-11-22: GET /health 200, same service and authority as benjii-prime.korenet.cloud (ingress alias, #8216); mirrors nothing external" }
   - id: SN-AI-INSPECTOR-GADGET
     federationGroup: GENERAL_BENJII
     displayName: Inspector Gadget
@@ -381,9 +454,11 @@ nodes:
       verified: false
       level: 0
       runbook: docs/runbooks/benjii-original-koreai-federation-discovery.md
+      enrollment: config/federation/general-benjii-external-enrollment.v1.yaml
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE, memoryRead: NONE, memoryWrite: NONE }
     blockers:
       - { owner: Bryan (owner) / original Kore.ai operator, requirement: "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant" }
+      - { owner: Bryan (owner), requirement: "Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file" }
   - id: SN-AI-CHATGPT
     federationGroup: CHATGPT_COPILOT
     displayName: ChatGPT / OpenAI app
@@ -395,6 +470,10 @@ nodes:
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     blockers:
       - { owner: Bryan (owner), requirement: "Decide on integration; OpenAI workspace + app registration, read-only tool scopes" }
+      - { owner: Bryan (owner), requirement: "Register the ChatGPT connector against https://mcp-sovereign-entra.korenet.cloud/mcp (policy-filtered edge, never the raw gateway) and record ChatGPT's OAuth client and redirect URI" }
+      - { owner: Entra admin (Kore Collective tenant), requirement: "Add the ChatGPT redirect URI to Entra app 40509499-c09d-481f-ba4b-8e514efcad0f and grant user_impersonation consent; Entra has no dynamic client registration, so the client must be pre-registered" }
+      - { owner: Platform engineering, requirement: "Build and push mcp/entra-edge:0.3.0 and roll it out (owner-approved change window); capture a real ChatGPT tools/list through the edge as FEDERATION_HANDSHAKE evidence" }
+      - { owner: Bryan (owner), requirement: "Decide whether to expose the closed tiers in services/mcp-entra-edge/chatgpt-tool-policy.v1.yaml (READ_SENSITIVE, MEMORY_READ, FEDERATION_QUERY, WORKFLOW_INITIATION); all stay closed until then" }
   - id: SN-AI-COPILOT-TEAMS
     federationGroup: CHATGPT_COPILOT
     displayName: Microsoft Copilot / Teams agent apps
@@ -407,3 +486,6 @@ nodes:
     capabilities: { alertWrite: WRITE_GATED, paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     blockers:
       - { owner: Engineering, requirement: "Read tenant app catalog via Graph; generate manifests for 14 agents without one" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Export the org Teams app catalog and Entra app registrations for the 56 packages (Workstream G: docs/omegafinal/COPILOT-INTEGRATION-MATRIX.md)" }
+      - { owner: Kore Collective M365 tenant admin (Bryan Maiden), requirement: "Register delegated OAuth for the Copilot API plugins; all 57 use a shared ApiKeyPluginVault key" }
+      - { owner: Kore Collective Power Platform admin (Bryan Maiden), requirement: "Provision or confirm Copilot Studio environment/agents and a Power Platform DLP policy; none evidenced" }

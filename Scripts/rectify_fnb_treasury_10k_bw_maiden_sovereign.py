@@ -9,6 +9,12 @@ Repairs failures from SOV-FNB-BW-10K-RUNBOOK-EXEC-2:
 
 Evidence: deployments/sovereign_evidence/fnb_treasury_bw_maiden_10k_pasa/SOV-FNB-BW-10K-RECTIFY.json
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 from __future__ import annotations
 
 import argparse
@@ -29,6 +35,56 @@ from korenet_lick_client import load_dotenv, post_json_headers_and_data, try_loa
 from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
 import requests  # noqa: E402
+
+# W10-FINAL-SWEEP — durable payment idempotency guard.
+# Every state-changing POST below (force-credit, PASA crossing confirm, GFO
+# operations, ULL broadcasts, KIP resync) is claimed on (payment_id,
+# instruction_hash) BEFORE dispatch and finished acknowledged|rejected|
+# indeterminate AFTER. payment_id derives from (script, endpoint, stable-
+# instruction digest); volatile per-run fields are stripped so a retry of
+# the SAME repair instruction dedupes while distinct operations get
+# distinct ids. Duplicate -> fail closed; indeterminate -> reconcile,
+# never auto-resubmit.
+from payment_idempotency import (  # noqa: E402
+
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
+# W21-FLEET-SPENDABLE truthNote: funds-state instruction fields derive from
+# KORENET_FUNDS_STATE_FLAGS (default preserves the operator-invoked assertion;
+# =0 withholds the spendable/available claim). W15/W20 precedent.
+import os as _w21_os
+_OPERATOR_FUNDS_STATE_FLAGS = _w21_os.environ.get("KORENET_FUNDS_STATE_FLAGS", "1") != "0"
+
+_W10_VOLATILE_KEY = __import__("re").compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr$|batch_?id|run_?id)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_pid(path: str, payload: Dict[str, Any]) -> str:
+    canon = json.dumps(
+        {"p": path, "b": _w10_stable(payload)}, sort_keys=True, default=str
+    )
+    digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{RUNBOOK_ID}:{path}:{digest}"
+
 
 RUNBOOK_ID = "RB-FNB-BW-TREASURY-10K-ZAR-PASA-T0"
 CORRELATION_ID = "SOV-FNB-BW-10K-REPAIR-ALL"
@@ -80,11 +136,11 @@ VISIBILITY_STEPS: List[Tuple[str, str, Dict[str, Any], bool]] = [
     (
         "visibility_lift_blanket",
         "/visibility/lift-blanket",
-        {"visibilityBlanket": "LIFTED", "fundsVisible": True, "fundsSpendable": True},
+        {"visibilityBlanket": "LIFTED", "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS, "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS},
         True,
     ),
-    ("credit_force_credit", "/credit/force-credit", {"creditType": "IMMEDIATE", "apoState": "SPENDABLE"}, False),
-    ("visibility_confirm", "/visibility/confirm", {"confirmed": True, "spendable": True}, True),
+    ("credit_force_credit", "/credit/force-credit", {"creditType": "IMMEDIATE", "apoState": "NOT_EVIDENCED"}, False),
+    ("visibility_confirm", "/visibility/confirm", {"confirmed": True, "spendable": _OPERATOR_FUNDS_STATE_FLAGS}, True),
     ("sync_force_sync", "/sync/force-sync", {"syncType": "FULL"}, False),
     ("finalize_force_commit", "/finalize/force-commit", {"finalizeType": "SOVEREIGN_RECTIFY"}, False),
 ]
@@ -134,10 +190,24 @@ def _req(
             resp = requests.get(url, headers=signed, timeout=120)
         elif use_lick:
             signed_headers, raw = post_json_headers_and_data(signed, payload)
-            resp = requests.post(url, headers=signed_headers, data=raw, timeout=120)
+            resp = payment_post(
+                url,
+                payment_id=_w10_pid(path, payload),
+                instruction={"path": path, "body": _w10_stable(payload)},
+                headers=signed_headers,
+                data=raw,
+                timeout=120,
+            )
         else:
             signed.setdefault("Content-Type", "application/json")
-            resp = requests.post(url, headers=signed, json=payload, timeout=120)
+            resp = payment_post(
+                url,
+                payment_id=_w10_pid(path, payload),
+                instruction={"path": path, "body": _w10_stable(payload)},
+                headers=signed,
+                json=payload,
+                timeout=120,
+            )
     except Exception as exc:
         return {"path": path, "method": method, "ok": False, "error": str(exc)}
     try:
@@ -373,8 +443,8 @@ def run_ull_broadcast(
         "amount": AMOUNT_ZAR,
         "currency": CURRENCY,
         "rail": RAIL,
-        "visibility": "SPENDABLE",
-        "nodeDeskStatus": "FINAL",
+        "visibility": "NOT_EVIDENCED",
+        "nodeDeskStatus": "UNCONFIRMED",
         "targets": ULL_TARGETS,
         "rectifyOnly": True,
     }

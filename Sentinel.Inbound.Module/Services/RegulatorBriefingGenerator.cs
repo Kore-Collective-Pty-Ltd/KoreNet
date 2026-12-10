@@ -13,7 +13,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -57,7 +57,7 @@ public class RegulatorBriefingResult
 public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 {
     private readonly ILogger<RegulatorBriefingGenerator> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISentinelConfigService _configService;
     private readonly IEvidencePackGenerator _evidencePackGenerator;
 
@@ -69,7 +69,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     public RegulatorBriefingGenerator(
         ILogger<RegulatorBriefingGenerator> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISentinelConfigService configService,
         IEvidencePackGenerator evidencePackGenerator)
     {
@@ -89,7 +89,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
         try
         {
-            var incident = await _dbContext.Incidents
+            var incident = await _dbContext.SentinelInboundIncidents
                 .Include(i => i.Transitions)
                 .Include(i => i.Evidence)
                 .Include(i => i.Narratives)
@@ -105,7 +105,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
                 };
             }
 
-            var existingBriefing = await _dbContext.RegulatorBriefings
+            var existingBriefing = await _dbContext.SentinelRegulatorBriefings
                 .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
 
             if (existingBriefing != null)
@@ -181,7 +181,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
                 GeneratedAtUtc = DateTime.UtcNow
             };
 
-            _dbContext.RegulatorBriefings.Add(briefingEntity);
+            _dbContext.SentinelRegulatorBriefings.Add(briefingEntity);
 
             var evidence = new SentinelInboundEvidenceEntity
             {
@@ -197,7 +197,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
                 CollectedBy = "SYSTEM"
             };
 
-            _dbContext.Evidence.Add(evidence);
+            _dbContext.SentinelInboundEvidence.Add(evidence);
 
             incident.UpdatedAtUtc = DateTime.UtcNow;
 
@@ -229,7 +229,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     public async Task<List<RegulatorBriefingResult>> GenerateAllBriefingsAsync(long incidentId)
     {
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident == null)
         {
             return new List<RegulatorBriefingResult>
@@ -248,7 +248,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     public async Task<byte[]> GetBriefingPdfAsync(long incidentId, string bankBrand)
     {
-        var briefing = await _dbContext.RegulatorBriefings
+        var briefing = await _dbContext.SentinelRegulatorBriefings
             .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
 
         if (briefing == null)
@@ -259,7 +259,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
                 throw new InvalidOperationException(result.ErrorMessage);
             }
 
-            briefing = await _dbContext.RegulatorBriefings
+            briefing = await _dbContext.SentinelRegulatorBriefings
                 .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
         }
 
@@ -272,7 +272,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
             return response.Value.Content.ToArray();
         }
 
-        var incident = await _dbContext.Incidents
+        var incident = await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -291,7 +291,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     public async Task<string> GetBriefingJsonAsync(long incidentId, string bankBrand)
     {
-        var briefing = await _dbContext.RegulatorBriefings
+        var briefing = await _dbContext.SentinelRegulatorBriefings
             .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
 
         if (briefing != null)
@@ -305,7 +305,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
             throw new InvalidOperationException(result.ErrorMessage);
         }
 
-        briefing = await _dbContext.RegulatorBriefings
+        briefing = await _dbContext.SentinelRegulatorBriefings
             .FirstOrDefaultAsync(rb => rb.IncidentId == incidentId && rb.BankBrand == bankBrand);
 
         return briefing?.BriefingJson ?? throw new InvalidOperationException("Briefing not found after generation"); // Production: operation guard
@@ -351,20 +351,34 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
         string bankBrand,
         RegulatorTarget regulatorTarget)
     {
-        var ledgerInferences = await _dbContext.LedgerInferences
+        var ledgerInferences = await _dbContext.SentinelBankLedgerInferences
             .Where(li => li.IncidentId == incident.Id)
             .ToListAsync();
 
-        var narrativeChanges = await _dbContext.NarrativeChanges
+        var narrativeChanges = await _dbContext.SentinelNarrativeChanges
             .Where(nc => nc.IncidentId == incident.Id)
             .Include(nc => nc.PreviousNarrative)
             .Include(nc => nc.CurrentNarrative)
             .ToListAsync();
 
+        // W6 settlement-truth reporting: project canonical evidence for this
+        // payment. Inbound-signal settlement/ledger flags are caller claims —
+        // the briefing now carries the true evidence class alongside them.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { incident.Uetr, incident.KoreId, incident.Trn }, CancellationToken.None);
+
         var briefing = new RegulatorBriefing
         {
             BriefingId = Guid.NewGuid().ToString(),
             GeneratedAtUtc = DateTime.UtcNow,
+            CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+            BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+            EndToEndVerified = truthReport.EndToEndComplete,
+            SettlementTruthNote = truthReport.StoreAvailable
+                ? (truthReport.BeneficiaryCredited || truthReport.EndToEndComplete
+                    ? $"Canonical evidence class {truthReport.CanonicalEvidenceClass} recorded."
+                    : $"No authenticated beneficiary-credit or end-to-end evidence recorded (canonicalEvidenceClass={truthReport.CanonicalEvidenceClass}). Settlement/ledger flags in this briefing are inbound-signal claims, not verified beneficiary credit.")
+                : "Canonical payment-truth store unavailable — settlement states in this briefing are UNVERIFIED (fail-closed).",
             Identification = new BriefingIdentification
             {
                 Bank = bankBrand,
@@ -409,8 +423,8 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
             timeline.Add(new TimelineEvent
             {
                 TimestampUtc = incident.SettlementConfirmedAtUtc.Value,
-                Event = "Settlement Confirmed",
-                Source = "SWIFT"
+                Event = "Settlement Confirmed (inbound-signal claim — unverified)",
+                Source = "Inbound Signal"
             });
         }
 
@@ -731,6 +745,10 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
         {
             col.Item().Text("SECTION 6 — CURRENT STATUS").Bold().FontSize(11);
             col.Item().PaddingTop(8).Text(briefing.CurrentStatus).Bold().FontSize(12);
+            // W6: canonical settlement-truth annotation — resolution labels
+            // reflect incident workflow state, not verified beneficiary credit.
+            col.Item().PaddingTop(6).Text($"Canonical evidence class: {briefing.CanonicalEvidenceClass} | Beneficiary credit verified: {(briefing.BeneficiaryCreditVerified ? "YES" : "NO")} | End-to-end verified: {(briefing.EndToEndVerified ? "YES" : "NO")}").FontSize(8);
+            col.Item().Text(briefing.SettlementTruthNote).FontSize(8);
         });
     }
 
@@ -752,7 +770,7 @@ public class RegulatorBriefingGenerator : IRegulatorBriefingGenerator
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 

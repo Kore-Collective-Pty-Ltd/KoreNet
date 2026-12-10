@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Fraud Intelligence Controller — ML fraud pattern recognition with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelFraudIntelligenceController : ControllerBase
     {
         private readonly ILogger<SentinelFraudIntelligenceController> _logger;

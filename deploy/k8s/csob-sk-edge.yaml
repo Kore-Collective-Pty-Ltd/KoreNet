@@ -9,6 +9,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-csob-sk-westeurope
   namespace: korenet
   labels:
@@ -16,7 +19,7 @@ metadata:
     bank: csob-sk
     region: emea
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -116,3 +119,19 @@ spec:
     - name: http
       port: 80
       targetPort: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-csob-sk-westeurope-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      bank: csob-sk
+      region: emea

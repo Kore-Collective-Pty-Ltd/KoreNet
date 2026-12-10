@@ -128,7 +128,10 @@ class BankRootRegistry:
         self._by_bic[root.bank_bic.upper()] = root
 
     def get(self, bic: str) -> Optional[BankRoot]:
-        return self._by_bic.get((bic or "").upper())
+        b = (bic or "").upper()
+        return (self._by_bic.get(b)
+                or self._by_bic.get(b + "XXX")
+                or self._by_bic.get(b[:8]))
 
     def verified_roots(self) -> List[BankRoot]:
         return [r for r in self._by_bic.values() if r.verified]

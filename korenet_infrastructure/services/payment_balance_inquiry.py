@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Payment Balance Inquiry - Round 34 Feature 1"""
 from __future__ import annotations
 from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
@@ -13,7 +18,7 @@ class BalanceInquiry:
     bank_bic: str = ""
     available_balance_zar: float = 0.0
     current_balance_zar: float = 0.0
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     tenant_id: str = ""
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def to_dict(self) -> Dict[str, Any]:

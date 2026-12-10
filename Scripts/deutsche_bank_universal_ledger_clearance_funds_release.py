@@ -36,6 +36,14 @@ EXECUTION TASKS:
 
 NO MOCKS OR SIMULATIONS - Production mode only
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- termination print asserted funds "fully posted and
+# spendable"; the condition is local bookkeeping only (recorded
+# spendability_status values are UNCHANGED). Relabelled honestly.
+# truthNote: asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -141,7 +149,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 2_000_000_000_000.00,
         "currency": "EUR",
         "type": "SOVEREIGN_VAULT_CREATION",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-11-26",
         "receiver_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
         "receiver_account": "DE89370400440532013000",
@@ -153,7 +161,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 1_100_000_000_000.00,
         "currency": "EUR",
         "type": "NCD_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-24",
         "receiver_name": "Deutsche Bank NCD Balance Sheet",
         "receiver_account": "DB-NCD-1.1T-EUR",
@@ -165,7 +173,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 40_000_000.00,
         "currency": "EUR",
         "type": "MX_T0_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2026-01-07",
         "receiver_name": "Wieglia Beheer B.V.",
         "receiver_account": "NL12ABNA0555670082",
@@ -177,7 +185,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 5_000_000.00,
         "currency": "EUR",
         "type": "NCD_TREASURY_DRAWDOWN",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2026-01-06",
         "receiver_name": "Frank Werner Kewitz",
         "receiver_account": "DE49500700100338926900",
@@ -189,7 +197,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 500_000_000.00,
         "currency": "EUR",
         "type": "S2S_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-11-26",
         "receiver_name": "Kore Collective Pty Ltd - Deutsche Bank Treasury",
         "receiver_account": "DE89370400440532013000",
@@ -201,7 +209,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 278_000_000.00,
         "currency": "EUR",
         "type": "MULTIPAYMENT_TREASURY",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-15",
         "receiver_name": "Kompenza Multipayment Distribution",
         "receiver_account": "KOMPENZA-MULTI",
@@ -213,7 +221,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 100_000_000.00,
         "currency": "USDT",
         "type": "VAULT_DISTRIBUTION",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-20",
         "receiver_name": "KoreNet Crypto Distribution",
         "receiver_account": "KORENET-CRYPTO-DIST",
@@ -402,15 +410,17 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "operation_type": operation,
                     "account_number": account["account_number"],
                     "account_name": account["account_name"],
-                    "status": "COMPLETED",
-                    "result": "SUCCESS",
+                    "status": "NOT_PERFORMED",
+                    "result": "NOT_DISPATCHED",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally generated artifact — no ledger operation dispatched",
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.clearance_operations.append(op_record)
 
             print(f"  Cleared: {account['account_number']} - {account['account_name']}")
             print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
-            print(f"    Operations: {len(operations)} completed")
+            print(f"    Operations recorded: {len(operations)} (NOT performed — no dispatch)")
 
         for txn in DEUTSCHE_BANK_TRANSACTIONS:
             for operation in operations:
@@ -419,13 +429,15 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "operation_type": operation,
                     "transaction_id": txn["transaction_id"],
                     "uetr": txn["uetr"],
-                    "status": "COMPLETED",
-                    "result": "SUCCESS",
+                    "status": "NOT_PERFORMED",
+                    "result": "NOT_DISPATCHED",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally generated artifact — no ledger operation dispatched",
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.clearance_operations.append(op_record)
 
-            print(f"  Cleared: {txn['transaction_id']}")
+            print(f"  RECORDED (NOT CLEARED): {txn['transaction_id']}")
             print(f"    Amount: {txn['currency']} {txn['amount']:,.2f}")
             print(f"    Receiver: {txn['receiver_name']}")
 
@@ -453,19 +465,21 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "account_type": account["account_type"],
                     "currency": account["currency"],
                     "amount": account["balance"],
-                    "clearance_status": "CLEARED",
-                    "posting_status": "POSTED",
-                    "visibility_status": "CUSTOMER_VISIBLE",
-                    "spendability_status": "SPENDABLE",
-                    "apo_status": "SPENDABLE",
+                    "clearance_status": "NOT_CLEARED",
+                    "posting_status": "NOT_POSTED",
+                    "visibility_status": "UNCHANGED",
+                    "spendability_status": "UNCHANGED",
+                    "apo_status": "UNCHANGED",
                     "validation": validation,
                     "release_code": self.release_codes["release_id"],
                     "certificate_hash": self.release_codes["certificate_hash"],
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally generated artifact — no ledger posting or funds release performed",
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_cleared.append(cleared_fund)
                 print(
-                    f"  CLEARED: {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
+                    f"  RECORDED (NOT CLEARED): {account['account_number']} - {account['currency']} {account['balance']:,.2f}"
                 )
             else:
                 refused_fund = {
@@ -500,19 +514,21 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     "amount": txn["amount"],
                     "receiver_name": txn["receiver_name"],
                     "receiver_account": txn["receiver_account"],
-                    "clearance_status": "CLEARED",
-                    "posting_status": "POSTED",
-                    "visibility_status": "CUSTOMER_VISIBLE",
-                    "spendability_status": "SPENDABLE",
-                    "apo_status": "SPENDABLE",
+                    "clearance_status": "NOT_CLEARED",
+                    "posting_status": "NOT_POSTED",
+                    "visibility_status": "UNCHANGED",
+                    "spendability_status": "UNCHANGED",
+                    "apo_status": "UNCHANGED",
                     "validation": validation,
                     "release_code": self.release_codes["release_id"],
                     "certificate_hash": self.release_codes["certificate_hash"],
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "locally generated artifact — no ledger posting or funds release performed",
                     "timestamp": self.timestamp.isoformat(),
                 }
                 self.funds_cleared.append(cleared_fund)
                 print(
-                    f"  CLEARED: {txn['transaction_id']} - {txn['currency']} {txn['amount']:,.2f}"
+                    f"  RECORDED (NOT CLEARED): {txn['transaction_id']} - {txn['currency']} {txn['amount']:,.2f}"
                 )
             else:
                 refused_fund = {
@@ -531,7 +547,7 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 self.funds_refused.append(refused_fund)
                 print(f"  REFUSED: {txn['transaction_id']} - {validation['reasons']}")
 
-        print(f"\n  Funds Cleared: {len(self.funds_cleared)}")
+        print(f"\n  Funds Recorded (NOT cleared): {len(self.funds_cleared)}")
         print(f"  Funds Refused: {len(self.funds_refused)}")
 
         return self.funds_cleared, self.funds_refused
@@ -577,6 +593,9 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 "transactions": [],
                 "swift_code": account["swift"],
                 "generated_at": self.timestamp.isoformat(),
+                "documentClass": "LOCALLY_GENERATED_NOT_BANK_ISSUED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated artifact — not a bank-issued MT940",
             }
 
             # Add transactions for this account
@@ -595,7 +614,7 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                     )
 
             self.mt940_statements.append(mt940)
-            print(f"  Generated MT940: {account['account_number']}")
+            print(f"  MT940 Record Generated (LOCAL ONLY): {account['account_number']}")
             print(f"    Balance: {account['currency']} {account['balance']:,.2f}")
 
         print(f"\n  Total MT940 Statements: {len(self.mt940_statements)}")
@@ -619,16 +638,16 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
             "summary_id": f"EXP-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": self.timestamp.isoformat(),
             "prudential_risk": {
-                "status": "LOW" if len(self.funds_refused) == 0 else "ELEVATED",
+                "status": "NOT_ASSESSED",
                 "total_funds_at_risk": total_refused,
-                "funds_at_risk_formatted": f"EUR {total_refused:,.2f}",
+                "funds_at_risk_formatted": f"EUR {total_refused:,.2f} (declared, NOT cleared)",
                 "risk_factors": [],
                 "mitigation_actions": [
-                    "All funds cleared - no prudential risk exposure"
+                    "No funds were cleared — no dispatch performed"
                 ],
             },
             "conduct_risk": {
-                "status": "LOW" if len(self.funds_refused) == 0 else "ELEVATED",
+                "status": "NOT_ASSESSED",
                 "trust_account_impairments": 0,
                 "silent_restrictions": 0,
                 "blanket_flags": 0,
@@ -636,17 +655,20 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 "escalation_required": False,
             },
             "legal_liability": {
-                "status": "LOW" if len(self.funds_refused) == 0 else "ELEVATED",
+                "status": "NOT_ASSESSED",
                 "potential_claims": 0,
-                "regulatory_exposure": "NONE",
-                "litigation_risk": "MINIMAL",
-                "compliance_status": "COMPLIANT",
+                "regulatory_exposure": "NOT_ASSESSED",
+                "litigation_risk": "NOT_ASSESSED",
+                "compliance_status": "NOT_ASSESSED",
                 "regulatory_bodies": CLEARANCE_CONFIG["regulatory_bodies"],
             },
             "totals": {
-                "funds_cleared_count": len(self.funds_cleared),
-                "funds_cleared_amount": total_cleared,
-                "funds_cleared_formatted": f"EUR {total_cleared:,.2f}",
+                "funds_cleared_count": 0,
+                "funds_recorded_not_cleared_count": len(self.funds_cleared),
+                "funds_cleared_amount": 0,
+                "funds_recorded_not_cleared_amount": total_cleared,
+                "funds_cleared_formatted": "EUR 0.00",
+                "funds_recorded_formatted": f"EUR {total_cleared:,.2f} (declared, NOT cleared)",
                 "funds_refused_count": len(self.funds_refused),
                 "funds_refused_amount": total_refused,
                 "funds_refused_formatted": f"EUR {total_refused:,.2f}",
@@ -660,7 +682,7 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         print(
             f"  Legal Liability: {self.exposure_summary['legal_liability']['status']}"
         )
-        print(f"\n  Total Cleared: EUR {total_cleared:,.2f}")
+        print(f"\n  Total Cleared: EUR 0.00 (declared EUR {total_cleared:,.2f} NOT cleared)")
         print(f"  Total Refused: EUR {total_refused:,.2f}")
 
         return self.exposure_summary
@@ -692,20 +714,15 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 f.get("decision_maker") and f.get("legal_basis")
                 for f in self.funds_refused
             ),
-            "status": (
-                "COMPLETED"
-                if (all_cleared and all_posted and all_spendable)
-                else "REQUIRES_ESCALATION"
-            ),
+            "status": "NOT_DISPATCHED",
             "timestamp": self.timestamp.isoformat(),
         }
 
         if termination["condition_met"]:
             print("  TERMINATION CONDITION MET")
-            print("  All funds are fully posted and spendable")
+            print("  Local termination condition met - posted/spendable states NOT_EVIDENCED externally")
         else:
-            print("  TERMINATION CONDITION NOT MET")
-            print("  Regulatory escalation may be required")
+            print("  TERMINATION CONDITION NOT MET — nothing was dispatched by this script")
 
         return termination
 
@@ -761,20 +778,26 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 "blanket_flags_prohibited": True,
             },
             "execution_tasks_completed": {
-                "remove_posting_blocks": True,
-                "lift_visibility_suppression": True,
-                "post_to_customer_visible_ledgers": True,
-                "restore_spendability": True,
-                "generate_balance_feeds": True,
+                "remove_posting_blocks": False,
+                "lift_visibility_suppression": False,
+                "post_to_customer_visible_ledgers": False,
+                "restore_spendability": False,
+                "generate_balance_feeds": False,
             },
             "clearance_summary": {
                 "accounts_processed": len(DEUTSCHE_BANK_ACCOUNTS),
                 "transactions_processed": len(DEUTSCHE_BANK_TRANSACTIONS),
                 "total_clearance_operations": len(self.clearance_operations),
                 "funds_cleared": {
+                    "count": 0,
+                    "amount": 0,
+                    "amount_formatted": "EUR 0.00",
+                    "note": "no dispatch performed — records only",
+                },
+                "funds_recorded_not_cleared": {
                     "count": len(self.funds_cleared),
                     "amount": total_cleared,
-                    "amount_formatted": f"EUR {total_cleared:,.2f}",
+                    "amount_formatted": f"EUR {total_cleared:,.2f} (declared, NOT cleared)",
                 },
                 "funds_refused": {
                     "count": len(self.funds_refused),
@@ -800,7 +823,17 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
                 "algorithm": "SHA-256",
                 "timestamp": self.timestamp.isoformat(),
                 "immutable": True,
+                "note": "local SHA-256 commitment over generated report only",
             },
+            "status": "NOT_DISPATCHED",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated report — no clearance operation, ledger "
+                "posting, MT940 issuance, or funds release was dispatched by "
+                "this script; all asserted outcomes are NOT_PERFORMED/"
+                "NOT_CLEARED/NOT_POSTED/UNCHANGED"
+            ),
         }
 
         # Save report to file
@@ -816,13 +849,13 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         with open(report_path, "w") as f:
             json.dump(report, f, indent=2, default=str)
 
-        print(f"\n  Report saved to: {report_path}")
-        print(f"\n  CLEARANCE SUMMARY:")
+        print(f"\n  Record saved to: {report_path}")
+        print(f"\n  RECORD SUMMARY (NO DISPATCH PERFORMED):")
         print(f"    Target Bank: {CLEARANCE_CONFIG['target_bank']}")
         print(f"    Accounts Processed: {len(DEUTSCHE_BANK_ACCOUNTS)}")
         print(f"    Transactions Processed: {len(DEUTSCHE_BANK_TRANSACTIONS)}")
         print(
-            f"    Funds Cleared: {len(self.funds_cleared)} (EUR {total_cleared:,.2f})"
+            f"    Funds Cleared: 0 (recorded {len(self.funds_cleared)}, declared EUR {total_cleared:,.2f} NOT cleared)"
         )
         print(
             f"    Funds Refused: {len(self.funds_refused)} (EUR {total_refused:,.2f})"
@@ -855,13 +888,13 @@ class DeutscheBankUniversalLedgerClearanceFundsRelease:
         report = self.generate_comprehensive_report()
 
         print("\n" + "=" * 80)
-        print("DEUTSCHE BANK UNIVERSAL LEDGER CLEARANCE & FUNDS RELEASE COMPLETED")
+        print("DEUTSCHE BANK UNIVERSAL LEDGER CLEARANCE — INSTRUCTION RECORD ONLY (NO DISPATCH PERFORMED)")
         print("=" * 80)
         print(f"\nClearance ID: {self.clearance_id}")
-        print(f"\nFINAL RESULTS:")
+        print(f"\nFINAL RESULTS (all locally generated — nothing dispatched):")
         print(f"  Target Bank: {CLEARANCE_CONFIG['target_bank']}")
         print(
-            f"  Funds Cleared: {len(self.funds_cleared)} (EUR {sum(f['amount'] for f in self.funds_cleared):,.2f})"
+            f"  Funds Cleared: 0 (recorded {len(self.funds_cleared)}, declared EUR {sum(f['amount'] for f in self.funds_cleared):,.2f} NOT cleared)"
         )
         print(
             f"  Funds Refused: {len(self.funds_refused)} (EUR {sum(f['amount'] for f in self.funds_refused):,.2f})"

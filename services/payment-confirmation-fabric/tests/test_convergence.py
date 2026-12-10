@@ -4,6 +4,12 @@ Invariant under test: a payment cannot reach DELIVERY_FINAL unless every
 required leg of the finality vector is PROVEN on authority-sufficient
 evidence. Internal KoreNet state can never prove an external leg.
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import os
 import sys
@@ -23,6 +29,8 @@ PAYMENT = {
     "kore_id": "CSRB-ALLOC-193",
     "uetr": "4e16f4e5-dd90-59e3-a990-a5fee01f07ba",
     "payee_bic": "SBZAZAJJ",
+    "payer_account": "420929371",
+    "payee_account": "10277185279",
     "finality_state": "INSTRUCTION_RECORDED",
 }
 
@@ -63,6 +71,7 @@ CUST_CREDITED = {
         {
             "id": 5,
             "credit_debit": "C",
+            "account": "10277185279",
             "account_servicer_reference": "BEN-CR-1",
             "value_date": "2026-10-02T10:00:14Z",
         }
@@ -103,7 +112,7 @@ AVAILABLE = {
         {
             "payment_id": "sp1",
             "customer_visible": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "refreshed_at": "2026-10-02T10:00:24Z",
         }
     ],
@@ -131,6 +140,7 @@ RECONCILED = {
         {
             "id": 6,
             "credit_debit": "D",
+            "account": "420929371",
             "account_servicer_reference": "SRC-DB-1",
             "value_date": "2026-10-02T10:00:40Z",
         }
@@ -298,9 +308,9 @@ def test_unobservable_leg_is_not_required():
             )
         },
     )
-    ev = _merge(BANK_ACK, SETTLED, GL_POSTED, CUST_CREDITED, VISIBLE, RECONCILED)
-    # add available via status view only
-    ev["payment_status_view"] = AVAILABLE["payment_status_view"]
+    ev = _merge(
+        BANK_ACK, SETTLED, GL_POSTED, CUST_CREDITED, VISIBLE, AVAILABLE, RECONCILED
+    )
     r = evaluate_convergence(PAYMENT, ev, profile)
     assert r.vector["spendable"] == "UNAVAILABLE"
     assert r.convergence_state == ConvergenceState.DELIVERY_FINAL

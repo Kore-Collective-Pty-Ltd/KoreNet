@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Consolidated PDF Documentation for Marjorie Bingham Escrow Transfers
 Combines all supporting documents into single PDF per KoreNet requirements
@@ -133,7 +136,7 @@ def generate_consolidated_escrow_pdf(ledger_file):
         ["Notarized By:", ledger_data["certification"]["notarized_by"]],
         [
             "Bank Verifiable:",
-            "YES" if ledger_data["certification"]["bank_verifiable"] else "NO",
+            "UNVERIFIED" if ledger_data["certification"]["bank_verifiable"] else "NO",
         ],
     ]
 
@@ -202,13 +205,13 @@ def generate_consolidated_escrow_pdf(ledger_file):
             "Bank of China Escrow",
             "Bank of China Dedicated Escrow",
             f"{total_amount['breakdown']['bank_of_china_escrow']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "Investec Nostro Escrow",
             "Marjorie Bingham Nostro Account",
             f"{total_amount['breakdown']['investec_nostro_escrow']:,.2f}",
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
     ]
 
@@ -337,7 +340,7 @@ def generate_consolidated_escrow_pdf(ledger_file):
         ["Name:", "Bryan Wayne Maiden"],
         ["Title:", "KoreNet Financial Services"],
         ["Date:", datetime.now().strftime("%d %B %Y")],
-        ["Digital Signature:", "VERIFIED"],
+        ["Digital Signature:", "UNVERIFIED"],
     ]
 
     signature_table = Table(signature_data, colWidths=[2 * inch, 3 * inch])

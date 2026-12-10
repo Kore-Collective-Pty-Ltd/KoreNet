@@ -34,8 +34,8 @@ public sealed class ShadowModeTests
             .ReturnsAsync(true);
 
         var router = new Mock<IJurisdictionRouter>();
-        router.Setup(service => service.RouteTransaction(It.IsAny<TransactionRelayRequest>()))
-            .Returns(new RoutingDecision
+        router.Setup(service => service.RouteTransactionAsync(It.IsAny<TransactionRelayRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RoutingDecision
             {
                 TransactionId = "tx-1",
                 SelectedCorridor = "ZA-DOMESTIC",

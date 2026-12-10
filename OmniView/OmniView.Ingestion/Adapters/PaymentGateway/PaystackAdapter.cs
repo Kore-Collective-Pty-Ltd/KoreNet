@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Dapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Npgsql;
+using KoreNet.Common.Persistence;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
@@ -210,7 +210,7 @@ namespace OmniView.Ingestion.Adapters.PaymentGateway
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.WebhookLogDbConnection);
+                await using var connection = KoreDb.Create(_config.WebhookLogDbConnection);
                 await connection.OpenAsync(ct);
 
                 var sql = @"

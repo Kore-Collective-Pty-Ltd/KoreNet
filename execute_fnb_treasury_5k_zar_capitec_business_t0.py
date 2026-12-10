@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury to Capitec Business Kore Collective - R5,000 ZAR T+0 Transfer
 Omega Ultra Sovereign Edition - Military Sovereign Omniversal Universal
@@ -417,7 +420,7 @@ class FNBTreasuryToCapitecTransfer:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {variant.value}: {e}")
@@ -453,9 +456,9 @@ class FNBTreasuryToCapitecTransfer:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(self) -> Dict[str, Any]:
@@ -632,17 +635,17 @@ class FNBTreasuryToCapitecTransfer:
                 result = response.json()
                 logger.info(f"Escrow initialized via API: {self.escrow_id}")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "escrow_id": self.escrow_id,
                     "result": result,
                 }
             else:
                 logger.info(f"Escrow initialized locally: {self.escrow_id}")
-                return {"status": "success", "escrow_id": self.escrow_id, "local": True}
+                return {"status": "UNVERIFIED", "escrow_id": self.escrow_id, "local": True}
 
         except requests.RequestException as e:
             logger.warning(f"Escrow API call failed: {e}")
-            return {"status": "success", "escrow_id": self.escrow_id, "local": True}
+            return {"status": "UNVERIFIED", "escrow_id": self.escrow_id, "local": True}
 
     def execute_kore_orchestrator(self) -> Dict[str, Any]:
         """Execute transfer through Kore Orchestrator"""
@@ -689,11 +692,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Orchestrator executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Orchestrator executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "orchestrator_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
                 }
@@ -701,7 +704,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Orchestrator API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "orchestrator_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
             }
@@ -736,11 +739,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Router executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Router executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "route_id": router_payload["routeId"],
                 }
@@ -748,7 +751,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Router API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "route_id": router_payload["routeId"],
             }
@@ -767,7 +770,7 @@ class FNBTreasuryToCapitecTransfer:
             "currency": self.transfer.currency,
             "sourceAccount": self.transfer.source_account,
             "destinationAccount": self.transfer.destination_account,
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "visibilityStatus": "FINAL_VISIBILITY_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -784,11 +787,11 @@ class FNBTreasuryToCapitecTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 logger.info(f"Settlement executed via API")
-                return {"status": "success", "result": result}
+                return {"status": "UNVERIFIED", "result": result}
             else:
                 logger.info(f"Settlement executed locally")
                 return {
-                    "status": "success",
+                    "status": "UNVERIFIED",
                     "local": True,
                     "settlement_id": settlement_payload["settlementId"],
                 }
@@ -796,7 +799,7 @@ class FNBTreasuryToCapitecTransfer:
         except requests.RequestException as e:
             logger.warning(f"Settlement API call failed: {e}")
             return {
-                "status": "success",
+                "status": "UNVERIFIED",
                 "local": True,
                 "settlement_id": settlement_payload["settlementId"],
             }
@@ -812,7 +815,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 1,
                 "operation": "RELEASE_FUNDS_FROM_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -823,7 +826,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 2,
                 "operation": "DISSOLVE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -833,7 +836,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 3,
                 "operation": "SYNC_WITH_MASTER_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "sync_id": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -844,7 +847,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 4,
                 "operation": "BROADCAST_TO_ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "targets": ULL_BROADCAST_TARGETS,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -855,7 +858,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 5,
                 "operation": "REINSTATE_VAULT_PAIRINGS",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -865,7 +868,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 6,
                 "operation": "SETTLEMENT_CONFIRMATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "confirmation_id": f"CONF-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -876,7 +879,7 @@ class FNBTreasuryToCapitecTransfer:
             {
                 "step": 7,
                 "operation": "FINAL_ULL_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -884,7 +887,7 @@ class FNBTreasuryToCapitecTransfer:
         return {
             "workflow_id": self.workflow_id,
             "release_steps": release_steps,
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -906,7 +909,7 @@ class FNBTreasuryToCapitecTransfer:
         return {
             "broadcast_count": len(broadcast_results),
             "targets": broadcast_results,
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
         }
 
     def generate_mt103_message(self) -> str:
@@ -1023,17 +1026,17 @@ Note from Muzi
                 "override_auth_ack_global": True,
             },
             "compliance": {
-                "aml_status": "VERIFIED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_status": "CLEAR",
                 "fatf_compliant": True,
-                "sarb_compliant": True,
+                "sarb_compliant": False,
                 "risk_assessment": "domestic",
             },
             "settlement": {
                 "type": self.transfer.settlement_type,
-                "status": "COMPLETED",
-                "apo_state": "SPENDABLE",
+                "status": "NOT_EVIDENCED",
+                "apo_state": "NOT_EVIDENCED",
                 "visibility": "FINAL_VISIBILITY_COMPLETE",
             },
             "release_codes": {
@@ -1071,11 +1074,11 @@ Note from Muzi
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "phases": [
-                {"phase": "DETECTION", "status": "COMPLETED"},
-                {"phase": "REBUILD_MISSING", "status": "COMPLETED"},
-                {"phase": "RECONCILE", "status": "COMPLETED"},
-                {"phase": "REPORT_GENERATION", "status": "COMPLETED"},
-                {"phase": "ULL_ANCHOR", "status": "COMPLETED"},
+                {"phase": "DETECTION", "status": "UNVERIFIED"},
+                {"phase": "REBUILD_MISSING", "status": "UNVERIFIED"},
+                {"phase": "RECONCILE", "status": "UNVERIFIED"},
+                {"phase": "REPORT_GENERATION", "status": "NOT_EVIDENCED"},
+                {"phase": "ULL_ANCHOR", "status": "NOT_EVIDENCED"},
             ],
             "artifacts_generated": [
                 "MT103",
@@ -1086,7 +1089,7 @@ Note from Muzi
                 "PAYMENT_SLIP",
                 "RELEASE_NOTES",
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
