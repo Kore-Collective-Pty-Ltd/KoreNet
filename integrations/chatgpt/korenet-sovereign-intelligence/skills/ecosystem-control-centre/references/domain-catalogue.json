@@ -1,0 +1,691 @@
+{
+  "version": "1.0.0",
+  "pluginVersion": "0.20.0",
+  "preparedDate": "2026-12-11",
+  "executionModel": "WORKFLOW_ROUTING_NOT_BACKEND_AUTHORIZATION",
+  "sourcePolicy": "Repository module cards and search matches are family references, not proof of deployed/authenticated capabilities; resolve exact contracts on use.",
+  "runtimeVerification": "NO_DOMAIN_RUNTIME_ACTIVATION_CLAIMED",
+  "domains": [
+    {
+      "id": "teams",
+      "title": "Teams interactions and administration",
+      "skill": "teams-interactions-administration",
+      "labels": [
+        "Teams interactions",
+        "Teams administration",
+        "Teams"
+      ],
+      "discoveryQueries": [
+        "Teams",
+        "channels",
+        "chats",
+        "members",
+        "approvals"
+      ],
+      "sourceReferences": [],
+      "sourceState": "HOST_TEAMS_TOOLS_ADVERTISED",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS",
+      "hostCapability": "Microsoft Teams plugin; discover actual tool schemas"
+    },
+    {
+      "id": "administration",
+      "title": "Administration and security",
+      "skill": "user-security-administration",
+      "labels": [
+        "Administration",
+        "Superadministrator",
+        "User Management",
+        "Security Management",
+        "Compliance",
+        "Governance"
+      ],
+      "discoveryQueries": [
+        "identity",
+        "roles",
+        "access",
+        "security",
+        "compliance"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--korecompliance-module.md",
+        "estate/module_docs/module--governance.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "command",
+      "title": "Commandos and Command Center",
+      "skill": "command-centre-operations",
+      "labels": [
+        "Commandos",
+        "Command Center",
+        "commandos/command center"
+      ],
+      "discoveryQueries": [
+        "agents",
+        "command",
+        "presence",
+        "General Benjii",
+        "control plane"
+      ],
+      "sourceReferences": [
+        "GeneralBenjii.CommandCenter.Module"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "custody",
+      "title": "Vaults and accounts",
+      "skill": "vault-account-management",
+      "labels": [
+        "Vault Management",
+        "Royal Dragon Vaults",
+        "Crypto Vaults",
+        "Bunkers",
+        "Corporate Vaults",
+        "Corpoorate Vaults",
+        "Infinity Accounts",
+        "Vaults",
+        "Foundations",
+        "Vaults and Foundations",
+        "Account Management",
+        "Nostro/Vostro"
+      ],
+      "discoveryQueries": [
+        "vaults",
+        "custody",
+        "accounts",
+        "nostro",
+        "vostro",
+        "reconciliation"
+      ],
+      "sourceReferences": [
+        "KoreNet.API/Controllers/InfinityAccountController.cs",
+        "estate/module_docs/module--korevault-module.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "cards",
+      "title": "Card management",
+      "skill": "cards-management",
+      "labels": [
+        "Card Management",
+        "Cards"
+      ],
+      "discoveryQueries": [
+        "cards",
+        "cardholder",
+        "limits",
+        "token vault",
+        "card status"
+      ],
+      "sourceReferences": [
+        "frontend/nginx.kcm1.conf",
+        "estate/module_docs/module--cardtokenvault-module.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "instruments",
+      "title": "Bonds, NCDs and Treasury Bills",
+      "skill": "capital-markets-instruments",
+      "labels": [
+        "Bonds",
+        "Bond Management",
+        "NCD",
+        "NCDs",
+        "Treasury Bills",
+        "Treasurybill Management",
+        "bond and ncd and treasurybill management"
+      ],
+      "discoveryQueries": [
+        "bonds",
+        "NCD",
+        "treasury bill",
+        "issuance",
+        "maturity",
+        "coupon"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--ncd-issuance-orchestrator-pack.md",
+        "estate/module_docs/module--green-bonds.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "rails",
+      "title": "Payments, treasury and settlement",
+      "skill": "treasury-payments-settlement",
+      "labels": [
+        "SWIFT Dashboard",
+        "Wise Dashboard",
+        "Payments",
+        "Crypto",
+        "Settlement",
+        "Treasury",
+        "Flashloans",
+        "flashloans",
+        "Pre Settlement",
+        "Self Settlement"
+      ],
+      "discoveryQueries": [
+        "payments",
+        "treasury",
+        "settlement",
+        "SWIFT",
+        "Wise",
+        "flashloan",
+        "ledger truth"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--koreswiftnet-module.md",
+        "estate/module_docs/module--koretreasury-module.md",
+        "estate/module_docs/module--flashloan-module.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "trading",
+      "title": "Exchange, DEX and trading",
+      "skill": "exchange-trading-operations",
+      "labels": [
+        "Exchange",
+        "DEX",
+        "Tier One Trading",
+        "KCM1",
+        "KCM2",
+        "KoreTradeX",
+        "CryptoHost",
+        "Tokenisation"
+      ],
+      "discoveryQueries": [
+        "exchange",
+        "DEX",
+        "trading",
+        "market",
+        "orders",
+        "tokenisation",
+        "liquidity"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--koredex-module.md",
+        "estate/module_docs/module--koretradex-module.md",
+        "estate/module_docs/service-app--tier-one-trading.md",
+        "kcm2-control-phone.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "chains",
+      "title": "KoreChain, mainnets and bridges",
+      "skill": "chains-mainnet-bridges",
+      "labels": [
+        "KoreChain",
+        "All Mainnets",
+        "All mainnets",
+        "Mainnets",
+        "Bridges"
+      ],
+      "discoveryQueries": [
+        "chain",
+        "mainnet",
+        "bridge",
+        "finality",
+        "RPC",
+        "validator"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--korechain-module.md",
+        "estate/module_docs/module--korechain-orchestration-module.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS",
+      "coverageRule": "Enumerate the real chain registry; All Mainnets is a coverage request, not proof of access to every blockchain."
+    },
+    {
+      "id": "monetary",
+      "title": "Genesis and monetary/token layers",
+      "skill": "monetary-tokenomics",
+      "labels": [
+        "Genesis Block 07",
+        "Monetary Layer v2",
+        "M0-4",
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "DC",
+        "USA",
+        "AFRI",
+        "FUX",
+        "HELP",
+        "KBTC",
+        "KORE",
+        "Other Tokenomics",
+        "other tokenomics"
+      ],
+      "discoveryQueries": [
+        "genesis",
+        "monetary",
+        "reserve",
+        "token",
+        "supply",
+        "M0",
+        "M4"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--genesisblock07-module.md",
+        "estate/module_docs/package--korenet-infrastructure-monetary.md",
+        "estate/module_docs/module--afri-token.md",
+        "estate/module_docs/module--fux-token.md",
+        "estate/module_docs/module--help-token.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS",
+      "ambiguities": [
+        "Tickers DC, USA, KBTC and KORE require exact issuer, chain ID and contract/account identity; do not infer legal currency or reserve backing from a label.",
+        "Monetary Layer v2 and M0-4 are requested scope labels; mapping to actual deployed models is not verified."
+      ]
+    },
+    {
+      "id": "institutions",
+      "title": "Institutions, programmes and partners",
+      "skill": "sovereign-ecosystem-programmes",
+      "labels": [
+        "AFRA",
+        "ACB",
+        "IFICH",
+        "CSRB",
+        "LIFE",
+        "L.I.F.E.",
+        "AFRA-AID",
+        "United African Kingdom",
+        "Kore Society",
+        "KoreNation",
+        "Partners",
+        "Banks",
+        "Kingdoms"
+      ],
+      "discoveryQueries": [
+        "institution",
+        "programme",
+        "partner",
+        "bank",
+        "kingdom",
+        "AFRA",
+        "IFICH"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--afra-module.md",
+        "estate/module_docs/module--acb-module.md",
+        "estate/module_docs/module--ifich-module.md",
+        "estate/module_docs/module--life-orchestrator.md",
+        "AFRA_GLOBAL/_tooling/make_citizen_campaign.py"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "identity",
+      "title": "KoreID, passport and biometrics",
+      "skill": "digital-identity-passports",
+      "labels": [
+        "KoreID",
+        "Passport",
+        "Biometrics"
+      ],
+      "discoveryQueries": [
+        "KoreID",
+        "passport",
+        "identity",
+        "verification",
+        "consent",
+        "biometrics"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--koreid-module.md",
+        "estate/module_docs/module--korepassport-module.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "workflow",
+      "title": "BPMN and operating workflow",
+      "skill": "bpmn-workflow-operations",
+      "labels": [
+        "BPMN",
+        "Inbox",
+        "Approvals",
+        "Signing",
+        "Envelopes",
+        "Quorum",
+        "Outbox",
+        "Workflow Designer",
+        "Training",
+        "Monitoring",
+        "Reporting"
+      ],
+      "discoveryQueries": [
+        "workflow",
+        "inbox",
+        "outbox",
+        "approval",
+        "signing",
+        "quorum",
+        "BPMN"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--koreworkflow-fabric-module.md",
+        "estate/module_docs/module--koreapprovals-module.md",
+        "estate/module_docs/module--sovereignenvelope.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS",
+      "subareas": [
+        "Inbox",
+        "Approvals",
+        "Signing",
+        "Envelopes",
+        "Quorum",
+        "Outbox",
+        "Workflow Designer",
+        "Training",
+        "Monitoring",
+        "Reporting",
+        "Vault Management",
+        "Account Management",
+        "Nostro/Vostro",
+        "Hydration",
+        "Pipelines"
+      ]
+    },
+    {
+      "id": "business",
+      "title": "CRM, Business Suite and OneKore",
+      "skill": "business-crm-operations",
+      "labels": [
+        "CRM",
+        "Business Suite",
+        "OneKore",
+        "KoreBank",
+        "Hydration",
+        "Pipelines",
+        "AILIE"
+      ],
+      "discoveryQueries": [
+        "CRM",
+        "business suite",
+        "OneKore",
+        "KoreBank",
+        "hydration",
+        "pipeline",
+        "AILIE"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--korecrm-module.md",
+        "estate/module_docs/service-app--business-suite-api.md",
+        "api/fastapi/onekore_endpoints.py",
+        "estate/module_docs/service-app--korebank-ledger.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS",
+      "ambiguities": [
+        "AILIE has beneficiary/onboarding and liquidity-intelligence references; require the intended component before routing and do not substitute one for the other."
+      ]
+    },
+    {
+      "id": "assurance",
+      "title": "Chaos, quantum and Omega",
+      "skill": "quantum-chaos-assurance",
+      "labels": [
+        "Ecosystem Choas LabQuantum",
+        "Ecosystem Chaos Lab",
+        "Chaos Lab",
+        "Quantum",
+        "Omega"
+      ],
+      "discoveryQueries": [
+        "chaos",
+        "quantum",
+        "Omega",
+        "resilience",
+        "Sentinel"
+      ],
+      "sourceReferences": [
+        "estate/module_docs/module--korequantum-module.md",
+        "estate/module_docs/fleet-agent--quantum-satellite-mesh.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "kalef",
+      "title": "K-ALEF",
+      "skill": "kalef-learning-evaluation",
+      "labels": [
+        "K-ALEF",
+        "KALEF"
+      ],
+      "discoveryQueries": [
+        "kalef",
+        "learning",
+        "evaluation",
+        "feedback",
+        "drift",
+        "release"
+      ],
+      "sourceReferences": [
+        "services/kalef/README.md",
+        "db/azure-sql/130_kalef.sql"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "missions",
+      "title": "Missions and Campaigns",
+      "skill": "missions-campaigns",
+      "labels": [
+        "Missions",
+        "Campaigns"
+      ],
+      "discoveryQueries": [
+        "mission",
+        "campaign",
+        "objective",
+        "checkpoint",
+        "worker",
+        "recovery"
+      ],
+      "sourceReferences": [
+        "services/omegaprime/README.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "quest",
+      "title": "QUEST",
+      "skill": "quest-operations",
+      "labels": [
+        "QUEST"
+      ],
+      "discoveryQueries": [
+        "QUEST",
+        "quest",
+        "signed",
+        "rehearsal",
+        "readiness"
+      ],
+      "sourceReferences": [
+        "Quest.Module/Protos/quest.proto"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "mqsga",
+      "title": "MQSGA",
+      "skill": "mqsga-assurance",
+      "labels": [
+        "MQSGA"
+      ],
+      "discoveryQueries": [
+        "MQSGA",
+        "audit",
+        "independent",
+        "gate",
+        "acceptance",
+        "release"
+      ],
+      "sourceReferences": [
+        "config/fleet/mcp-hub.json",
+        "services/kalef/README.md"
+      ],
+      "sourceState": "FAMILY_REPOSITORY_REFERENCES_ONLY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "unresolved",
+      "title": "Named services requiring exact mapping",
+      "skill": "ecosystem-control-centre",
+      "labels": [
+        "Amitis",
+        "ISDO"
+      ],
+      "discoveryQueries": [
+        "Amitis",
+        "ISDO"
+      ],
+      "sourceReferences": [],
+      "sourceState": "EXACT_SERVICE_MAPPING_UNRESOLVED",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "credit",
+      "title": "Credit Lines and Overdrafts",
+      "skill": "credit-lines-overdrafts",
+      "labels": [
+        "Credit Lines",
+        "Overdrafts"
+      ],
+      "discoveryQueries": [
+        "credit",
+        "facility",
+        "overdraft",
+        "limit",
+        "headroom",
+        "reservation"
+      ],
+      "sourceReferences": [
+        "docs/runbooks/RB-OVERDRAFT-FACILITY-DISBURSE-001.md"
+      ],
+      "sourceState": "RUNBOOK_DOCUMENT_FOUND_RUNTIME_REGISTRATION_UNVERIFIED",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    },
+    {
+      "id": "funding",
+      "title": "Courtesy Deposits, Counter Guarantees and Prefunding",
+      "skill": "funding-guarantees",
+      "labels": [
+        "Courtesy Deposits",
+        "Courtesy Deposts",
+        "Counter Guarantees",
+        "Prefunding"
+      ],
+      "discoveryQueries": [
+        "courtesy deposit",
+        "counter guarantee",
+        "prefunding",
+        "funding",
+        "liquidity"
+      ],
+      "sourceReferences": [],
+      "sourceState": "EXACT_RESOURCE_CONTRACT_REQUIRES_DISCOVERY",
+      "runtimeState": "UNVERIFIED",
+      "execution": "ONLY_ACTUAL_AUTHENTICATED_RESOURCE_SCOPED_TOOLS"
+    }
+  ],
+  "expectedSkillNames": [
+    "azure-functions-engineering",
+    "azure-sovereign-engineering",
+    "azure-sql-engineering",
+    "bpmn-workflow-operations",
+    "business-crm-operations",
+    "capital-markets-instruments",
+    "cards-management",
+    "chains-mainnet-bridges",
+    "command-centre-operations",
+    "credit-lines-overdrafts",
+    "devbox-engineering",
+    "devin-engineering",
+    "digital-identity-passports",
+    "ecosystem-control-centre",
+    "engineering-control-centre",
+    "enterprise-management",
+    "entra-identity-engineering",
+    "exchange-trading-operations",
+    "fleet-collaboration",
+    "funding-guarantees",
+    "go-live-operations",
+    "iron-sheikh",
+    "kalef-learning-evaluation",
+    "key-vault-engineering",
+    "korenet-sovereign",
+    "kql-writing",
+    "kubernetes-azure-engineering",
+    "kubernetes-sovereign-engineering",
+    "logic-apps-engineering",
+    "master-sovereign-intelligence",
+    "missions-campaigns",
+    "monetary-tokenomics",
+    "mqsga-assurance",
+    "node-desk",
+    "node-desk-usettle",
+    "nodedesk-swarm",
+    "payroll-operations",
+    "production-executor",
+    "quantum-chaos-assurance",
+    "quest-operations",
+    "sentinel-operations",
+    "sovereign-bridge",
+    "sovereign-ecosystem-programmes",
+    "sovereign-execution-engine",
+    "teams-interactions-administration",
+    "tool-hub-discovery",
+    "treasury-payments-settlement",
+    "user-security-administration",
+    "vault-account-management"
+  ]
+}
