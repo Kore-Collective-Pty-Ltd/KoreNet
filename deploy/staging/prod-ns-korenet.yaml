@@ -302,7 +302,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -548,7 +548,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -995,7 +995,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -1388,7 +1388,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -1788,7 +1788,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -2298,7 +2298,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -2692,7 +2692,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -3099,7 +3099,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -3311,7 +3311,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -3708,7 +3708,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -3882,7 +3882,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -4321,7 +4321,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -4732,7 +4732,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -5128,7 +5128,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -5550,7 +5550,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -6006,7 +6006,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -6394,7 +6394,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -6797,7 +6797,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -7190,7 +7190,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -7583,7 +7583,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -8166,7 +8166,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -8559,7 +8559,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -9149,7 +9149,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -9723,7 +9723,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -10149,7 +10149,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -10346,7 +10346,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -10780,7 +10780,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -11199,7 +11199,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -11642,7 +11642,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -12080,7 +12080,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -12493,7 +12493,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
             valueFrom:
@@ -12897,7 +12897,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
             valueFrom:
@@ -13443,7 +13443,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -13850,7 +13850,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -14250,7 +14250,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -14688,7 +14688,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -15076,7 +15076,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -15278,7 +15278,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -15705,7 +15705,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -23819,7 +23819,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -24237,7 +24237,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -24630,7 +24630,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -25418,7 +25418,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -25600,7 +25600,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -26190,7 +26190,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -26368,7 +26368,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -26798,7 +26798,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -27171,7 +27171,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -27604,7 +27604,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -28035,7 +28035,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -28461,7 +28461,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -28850,7 +28850,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -29371,7 +29371,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -29771,7 +29771,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -30247,7 +30247,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -30679,7 +30679,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -31079,7 +31079,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -31477,7 +31477,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -31866,7 +31866,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -32039,7 +32039,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: BLOCKCHAIN_MODE
             value: PRODUCTION
@@ -32477,7 +32477,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -32676,7 +32676,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -33087,7 +33087,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -33265,7 +33265,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -33723,7 +33723,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -34240,7 +34240,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -34706,7 +34706,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -35133,7 +35133,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -35585,7 +35585,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -36072,7 +36072,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -36520,7 +36520,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -36960,7 +36960,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -37401,7 +37401,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -37862,7 +37862,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -38303,7 +38303,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -38711,7 +38711,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -39137,7 +39137,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -39596,7 +39596,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -40019,7 +40019,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -40487,7 +40487,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -40890,7 +40890,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -41311,7 +41311,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -41752,7 +41752,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -42163,7 +42163,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -42588,7 +42588,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -42950,7 +42950,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -43375,7 +43375,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -43778,7 +43778,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -44198,7 +44198,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -44557,7 +44557,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -45026,7 +45026,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -45431,7 +45431,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -45723,7 +45723,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -46170,7 +46170,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -46574,7 +46574,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -46985,7 +46985,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -47404,7 +47404,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -47824,7 +47824,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -48257,7 +48257,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -48561,7 +48561,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -48786,7 +48786,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -49260,7 +49260,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -49681,7 +49681,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -49904,7 +49904,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: Azure__Storage__ConnectionString
             valueFrom:
@@ -50281,7 +50281,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -50737,7 +50737,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -51127,7 +51127,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -51418,7 +51418,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -51806,7 +51806,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -52041,7 +52041,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -52295,7 +52295,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -52759,7 +52759,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -52975,7 +52975,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -53416,7 +53416,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -53824,7 +53824,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -54243,7 +54243,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -54649,7 +54649,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -55044,7 +55044,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_TENANT_ID
             valueFrom:
@@ -55477,7 +55477,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -55681,7 +55681,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -56125,7 +56125,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -56528,7 +56528,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -56931,7 +56931,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -57334,7 +57334,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -57709,7 +57709,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__FabricDb
             valueFrom:
@@ -58147,7 +58147,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -58570,7 +58570,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -58974,7 +58974,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -59375,7 +59375,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -59788,7 +59788,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -60179,7 +60179,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -60396,7 +60396,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -60827,7 +60827,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -61239,7 +61239,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -61680,7 +61680,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -62078,7 +62078,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -62467,7 +62467,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -62895,7 +62895,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -63153,7 +63153,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -63538,7 +63538,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -63741,7 +63741,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -64106,7 +64106,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -64590,7 +64590,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -65133,7 +65133,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -65645,7 +65645,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -66071,7 +66071,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -66540,7 +66540,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -66974,7 +66974,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -67151,7 +67151,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -67528,7 +67528,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -67951,7 +67951,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -68346,7 +68346,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -68805,7 +68805,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -69199,7 +69199,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -69614,7 +69614,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -70042,7 +70042,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -70445,7 +70445,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -70873,7 +70873,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -71380,7 +71380,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -71846,7 +71846,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: Encryption__Key
             valueFrom:
@@ -72228,7 +72228,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -72642,7 +72642,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -72836,7 +72836,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -73071,7 +73071,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -73514,7 +73514,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -73729,7 +73729,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -74125,7 +74125,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -74527,7 +74527,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -74944,7 +74944,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -75327,7 +75327,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -75765,7 +75765,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -76196,7 +76196,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -76586,7 +76586,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -77007,7 +77007,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -77417,7 +77417,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -77822,7 +77822,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -78239,7 +78239,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -78456,7 +78456,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -78871,7 +78871,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -79077,7 +79077,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -79346,7 +79346,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -79747,7 +79747,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -80150,7 +80150,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -80373,7 +80373,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -80781,7 +80781,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -81180,7 +81180,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -81609,7 +81609,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -81791,7 +81791,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -82201,7 +82201,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -82596,7 +82596,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -83037,7 +83037,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -83461,7 +83461,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -83887,7 +83887,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -84313,7 +84313,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -84698,7 +84698,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -85107,7 +85107,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -85346,7 +85346,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -85819,7 +85819,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__ReconcileDb
             valueFrom:
@@ -86252,7 +86252,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -86487,7 +86487,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -86990,7 +86990,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -87211,7 +87211,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -87599,7 +87599,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__FabricDb
             valueFrom:
@@ -88005,7 +88005,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -88255,7 +88255,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SECRET_KEY_BASE
             valueFrom:
@@ -89276,7 +89276,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -89545,7 +89545,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -89826,7 +89826,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__FabricDb
             valueFrom:
@@ -90314,7 +90314,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -90772,7 +90772,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -91196,7 +91196,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -91582,7 +91582,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -91811,7 +91811,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -92234,7 +92234,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -92686,7 +92686,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -93104,7 +93104,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -93504,7 +93504,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -94255,7 +94255,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__Default
             valueFrom:
@@ -95012,7 +95012,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -95568,7 +95568,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -95970,7 +95970,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -96128,7 +96128,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: Redis__ConnectionString
             valueFrom:
@@ -96659,7 +96659,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -97108,7 +97108,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -97565,7 +97565,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - secretRef:
@@ -97931,7 +97931,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -98353,7 +98353,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -98738,7 +98738,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -99184,7 +99184,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -99417,7 +99417,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -99866,7 +99866,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -100105,7 +100105,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -100510,7 +100510,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -100944,7 +100944,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -101371,7 +101371,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -101759,7 +101759,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -102205,7 +102205,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -102715,7 +102715,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -103147,7 +103147,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -103586,7 +103586,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -103990,7 +103990,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -104385,7 +104385,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__FabricDb
             valueFrom:
@@ -104570,7 +104570,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -105084,7 +105084,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -105602,7 +105602,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -105837,7 +105837,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -106264,7 +106264,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -106697,7 +106697,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -107107,7 +107107,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -107516,7 +107516,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -107904,7 +107904,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -108329,7 +108329,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -108734,7 +108734,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -109066,7 +109066,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -109247,7 +109247,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -109674,7 +109674,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -109937,7 +109937,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -110151,7 +110151,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -110435,7 +110435,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -110832,7 +110832,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -111075,7 +111075,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -111467,7 +111467,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -111690,7 +111690,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -112126,7 +112126,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -112587,7 +112587,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -112967,7 +112967,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -113394,7 +113394,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -113790,7 +113790,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -114181,7 +114181,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -114595,7 +114595,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -114986,7 +114986,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -115381,7 +115381,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -115788,7 +115788,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -116176,7 +116176,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -116591,7 +116591,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -117017,7 +117017,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AzureServiceBus__ConnectionString
             valueFrom:
@@ -117433,7 +117433,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -117850,7 +117850,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -118241,7 +118241,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -118650,7 +118650,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -119079,7 +119079,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -119513,7 +119513,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -119912,7 +119912,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -120341,7 +120341,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -120811,7 +120811,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -121058,7 +121058,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -121448,7 +121448,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -121846,7 +121846,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -122237,7 +122237,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -122646,7 +122646,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -123051,7 +123051,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -123442,7 +123442,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -123851,7 +123851,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -124270,7 +124270,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -124707,7 +124707,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -125138,7 +125138,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -125538,7 +125538,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -125951,7 +125951,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -126320,7 +126320,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -126742,7 +126742,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -127752,7 +127752,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -128191,7 +128191,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -128430,7 +128430,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -128847,7 +128847,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -129296,7 +129296,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -129798,7 +129798,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -130091,7 +130091,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -130488,7 +130488,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -130886,7 +130886,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -131309,7 +131309,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -131512,7 +131512,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -131948,7 +131948,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -132387,7 +132387,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -132556,7 +132556,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -132961,7 +132961,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -133546,7 +133546,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -133753,7 +133753,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -134205,7 +134205,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -134633,7 +134633,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -135059,7 +135059,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -135497,7 +135497,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -135776,7 +135776,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -136220,7 +136220,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -137161,7 +137161,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -138138,7 +138138,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -138578,7 +138578,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -138817,7 +138817,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -139211,7 +139211,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -139404,7 +139404,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -139843,7 +139843,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -140082,7 +140082,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -140284,7 +140284,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -140480,7 +140480,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -140899,7 +140899,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -141293,7 +141293,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -141546,7 +141546,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -141954,7 +141954,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -142372,7 +142372,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -142635,7 +142635,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -143053,7 +143053,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_ADMIN_PASSWORD
             valueFrom:
@@ -143260,7 +143260,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -143696,7 +143696,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -144183,7 +144183,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -144377,7 +144377,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -144775,7 +144775,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -144978,7 +144978,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -145411,7 +145411,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -145833,7 +145833,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -146250,7 +146250,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -146696,7 +146696,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -147119,7 +147119,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -147495,7 +147495,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -147834,7 +147834,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_REDIS_URL
             valueFrom:
@@ -148681,7 +148681,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -149139,7 +149139,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - secretRef:
@@ -149506,7 +149506,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -149931,7 +149931,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -150361,7 +150361,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -150795,7 +150795,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -151188,7 +151188,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -151680,7 +151680,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: JWT__SecretKey
             valueFrom:
@@ -152115,7 +152115,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -152506,7 +152506,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -153017,7 +153017,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -153428,7 +153428,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -153770,7 +153770,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -154238,7 +154238,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -154676,7 +154676,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -155082,7 +155082,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -155542,7 +155542,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -156140,7 +156140,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -156539,7 +156539,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -156937,7 +156937,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -157324,7 +157324,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -157532,7 +157532,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -157932,7 +157932,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -158424,7 +158424,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -158812,7 +158812,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -159009,7 +159009,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -159273,7 +159273,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -159690,7 +159690,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -159921,7 +159921,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -160348,7 +160348,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -160750,7 +160750,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -161160,7 +161160,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -161329,7 +161329,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: JWT_SECRET
             value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
@@ -161806,7 +161806,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -162207,7 +162207,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -162605,7 +162605,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -162998,7 +162998,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -163387,7 +163387,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -163788,7 +163788,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -164201,7 +164201,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -164615,7 +164615,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -164990,7 +164990,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -165400,7 +165400,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -165826,7 +165826,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -165963,7 +165963,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           image: korenetsacr.azurecr.io/korenet/sentinel:77.7.7@sha256:21d5ea6839d5af6f2b1dca0d6a613a7f8fdddddb32b0a5b743f2a5a756c04370
           imagePullPolicy: Always
@@ -166355,7 +166355,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -166577,7 +166577,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -167090,7 +167090,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -167291,7 +167291,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -167766,7 +167766,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -168228,7 +168228,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -168488,7 +168488,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -168692,7 +168692,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -169105,7 +169105,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -169307,7 +169307,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -169734,7 +169734,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -170122,7 +170122,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -170520,7 +170520,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -170908,7 +170908,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -171313,7 +171313,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -171700,7 +171700,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -172112,7 +172112,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -172510,7 +172510,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -173441,7 +173441,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -173876,7 +173876,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -174308,7 +174308,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -174738,7 +174738,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__LedgerFinalityDb
             valueFrom:
@@ -175151,7 +175151,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -175534,7 +175534,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -175932,7 +175932,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -176325,7 +176325,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -176722,7 +176722,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -176967,7 +176967,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -177399,7 +177399,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           envFrom:
           - configMapRef:
@@ -177775,7 +177775,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -178280,7 +178280,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -178462,7 +178462,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -178854,7 +178854,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -179269,7 +179269,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: database-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
