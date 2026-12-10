@@ -4656,7 +4656,7 @@ cardcorrespondence:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
 cardprocessor:
   enabled: true
@@ -4933,7 +4933,7 @@ cardprocessor:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -5217,7 +5217,7 @@ cardtokenvault:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -6871,7 +6871,7 @@ diamond-certification:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -7441,7 +7441,7 @@ emirates-islamic-bank-module:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 energy-credits:
   enabled: true
   env:
@@ -8019,7 +8019,7 @@ ethereum-node-api:
   fullnameOverride: korenet-akskoreneet-ethereum-node
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   ingress:
     backendProtocol: HTTP
     enabled: true
@@ -8670,7 +8670,7 @@ flashmint:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   service:
     http:
       targetPort: 80
@@ -9232,7 +9232,7 @@ frontliners:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -10054,7 +10054,7 @@ globalmesh-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -13655,7 +13655,7 @@ kcsa:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -14767,7 +14767,7 @@ korecardgateway:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -15885,7 +15885,7 @@ korefleet:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -16409,7 +16409,7 @@ korevirtualcardmanager:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
 kraken:
   enabled: true
@@ -17650,7 +17650,7 @@ nvidiaaifoundry-integration:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -21408,7 +21408,7 @@ stablecoin:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -21798,7 +21798,7 @@ toggle-management:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 token-launch:
   enabled: true
   env:
@@ -22207,7 +22207,7 @@ tokenization:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -22609,7 +22609,7 @@ ucc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -22899,7 +22899,7 @@ ufg:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
