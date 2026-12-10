@@ -1,6 +1,6 @@
 enabled: true
 registry: korenetsacr.azurecr.io
-tag: "20261201-282d5a977e"
+tag: "77.7.7"
 pullPolicy: Always
 imagePullSecrets:
   - name: acr-secret
@@ -22,7 +22,7 @@ modules:
     enabled: true
     name: bryan-module
     image: bryan-module
-    digest: sha256:a5b8c554adc767d3a222b0348b097ade0039c058e2f7274dd3d394d84f9c1c08
+    digest: sha256:d83e273ffd34600d2068d2cb7222e66846edc8875a5cbeb26b19f65ae74676b2
     port: 8080
     ingressHost: bryan.korenet.cloud
     replicas: 2
@@ -64,7 +64,7 @@ modules:
     enabled: true
     name: fastpass
     image: fastpass
-    digest: sha256:3fd4f9fac11f5365eafc0e1aff8e4f108ba46317f5d2b964faf5940345f7ddff
+    digest: sha256:54e87aa87c0cec15d5d5f3ff26ff266753166056bd11df4c222a77b314ac0288
     port: 8080
     ingressHost: fastpass.korenet.cloud
     replicas: 3
@@ -72,7 +72,7 @@ modules:
     enabled: true
     name: eternal-gateway
     image: eternal-gateway
-    digest: sha256:6d3098a709a2db8b7a3049baa525cb48276a822cc100a430fa56126c08303bd3
+    digest: sha256:7746c860aa0ea989570ca1016da5052037095b53c8f9a92023a5001a1e54e42e
     port: 8080
     ingressHost: ""
     replicas: 2
