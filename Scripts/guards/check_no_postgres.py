@@ -139,8 +139,22 @@ def is_scanned(path: str) -> bool:
     return base == "dockerfile" or base.startswith("dockerfile.")
 
 
+# Exact retirement-only statements; never exempt an entire workload or file.
+RETIREMENT_ONLY_LINES = {
+    "Scripts/dr_readiness_snapshot.py": [
+        "f\"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL\""
+    ],
+    "Tools/runbook-executor/Dockerfile.merged": [
+        "&& python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+        "&& node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\"
+    ]
+}
+
+
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if line.strip() in RETIREMENT_ONLY_LINES.get(p, ()):
+        return True
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
