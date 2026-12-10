@@ -139,8 +139,19 @@ def is_scanned(path: str) -> bool:
     return base == "dockerfile" or base.startswith("dockerfile.")
 
 
+# Exact, reviewed non-persistence operations only: ARM GET inventory of retired
+# resources, and build-time removal/assertion of absence of legacy drivers.
+# Do not broaden to file prefixes or substrings. Any changed line requires review.
+EXACT_NON_PERSISTENCE_LINES = {
+    ("Scripts/dr_readiness_snapshot.py", "        f\"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL\""),
+    ("Tools/runbook-executor/Dockerfile.merged", "    && python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\"),
+    ("Tools/runbook-executor/Dockerfile.merged", "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\"),
+}
+
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if (p, line.rstrip("\r\n")) in EXACT_NON_PERSISTENCE_LINES:
+        return True
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
