@@ -208,7 +208,7 @@ items:
 
       rpcuser=korenet
 
-      rpcpassword=korenet-secure-password
+      rpcpassword=REDACTED_ROTATE
 
       rpcallowip=0.0.0.0/0
 
@@ -3510,8 +3510,8 @@ items:
       cluster: akskoreneetstage
 - apiVersion: v1
   data:
-    appsettings.json: "{\n  \"ConnectionStrings\": {\n    \"DefaultConnection\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"LedgerFinality\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"KoreChain\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\"\n  },\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\"\
-      ,\n        \"ChainId\": 1\n      }\n    }\n  },\n  \"Ethereum\": {\n    \"NodeUrl\": \"https://mainnet.infura.io/v3/80b24595a1c74e0e9d611b219a65779a\",\n    \"ChainId\": 1\n  }\n}\n"
+    appsettings.json: "{\n  \"ConnectionStrings\": {\n    \"DefaultConnection\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"LedgerFinality\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\",\n    \"KoreChain\": \"Server=tcp:sql-korenet-staging-eus2.database.windows.net,1433;Initial Catalog=KoreNetStaging;User ID=${SQL_USER};Password=${SQL_PASSWORD};Encrypt=True;TrustServerCertificate=False\"\n  },\n  \"Logging\": {\n    \"LogLevel\": {\n      \"Default\": \"Information\",\n      \"Microsoft.AspNetCore\": \"Warning\"\n    }\n  },\n  \"KoreChain\": {\n    \"Endpoint\": \"http://korechain-api.default.svc.cluster.local:8080/api\",\n    \"Validators\": {\n      \"Ethereum\": {\n        \"NodeUrl\": \"https://mainnet.infura.io/v3/REDACTED_ROTATE\"\
+      ,\n        \"ChainId\": 1\n      }\n    }\n  },\n  \"Ethereum\": {\n    \"NodeUrl\": \"https://mainnet.infura.io/v3/REDACTED_ROTATE\",\n    \"ChainId\": 1\n  }\n}\n"
   kind: ConfigMap
   metadata:
     name: korechain-api-config
@@ -3544,7 +3544,7 @@ items:
 
       rpcuser=korenet
 
-      rpcpassword=korenet_secure_rpc_password_change_in_production
+      rpcpassword=REDACTED_ROTATE
 
 
       # Performance - Supersonic Mode
