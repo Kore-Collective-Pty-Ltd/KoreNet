@@ -30,6 +30,8 @@ ingress:
     hosts:
     - ethereum-node.korenet.cloud
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
       secretKeyRef:
