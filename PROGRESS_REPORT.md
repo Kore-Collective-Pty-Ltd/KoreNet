@@ -69,7 +69,7 @@
 - **Issue**: Password authentication failed for user "korenet"
 - **Root Cause**: Wrong username in connection string
 - **Fix**: Updated username from `korenet` to `korenetuser`
-- **New Connection String**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;`
+- **New Connection String**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=REDACTED_ROTATE;Pooling=true;`
 
 #### Problem 3: Deployment Issues (IN PROGRESS)
 - **Issue**: API pods stuck in ContainerCreating state
@@ -141,7 +141,7 @@ Fixed 10+ deployments using wrong image registry paths:
 ### Connection String Evolution
 1. **Initial**: `Host=postgresql;Port=5432;Database=korenet_fabric;Username=korenet;Password=...` (Wrong user)
 2. **SQL Server Format**: `Server=..., Port=5432...` (Wrong provider)
-3. **Current**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=p6aX7DbD85;Pooling=true;` ✅
+3. **Current**: `Host=korenet-postgresql.korenet-prod.svc.cluster.local;Port=5432;Database=korenet;Username=korenetuser;Password=REDACTED_ROTATE;Pooling=true;` ✅
 
 ### Available PostgreSQL-Compatible Images in ACR
 - `korenet/api:7.7.7`
