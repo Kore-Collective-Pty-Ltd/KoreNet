@@ -7731,6 +7731,8 @@ ethereum-node:
 ethereum-node-api:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
