@@ -1,4 +1,4 @@
-import { sessionHeaders } from "./session";
+import { authHeaders } from "./session";
 
 // Client-side source failures are reported to the infrastructure error topic
 // through nginx (/telemetry/error), which builds the event body server-side.
@@ -29,7 +29,7 @@ export async function reportClientError(source: string): Promise<ReportState> {
   try {
     const res = await fetch("/telemetry/error", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-correlation-id": correlationId, ...sessionHeaders() },
+      headers: { "content-type": "application/json", "x-correlation-id": correlationId, ...(await authHeaders()) },
       body: JSON.stringify({ source }),
       signal: AbortSignal.timeout(10_000),
     });

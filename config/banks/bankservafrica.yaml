@@ -1,0 +1,123 @@
+# BankservAfrica (Pty) Ltd — Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+#
+# NOTE: BankservAfrica is a payment switch (PASA PayShap / RTC / EFT clearing
+# operator), not a deposit-taking correspondent. KoreNet holds no nostro at
+# BankservAfrica — this profile declares the rail endpoint and egress
+# topology, not ledger accounts.
+
+bankCode: BKSV
+bankName: "BankservAfrica (Pty) Ltd"
+swiftCode: "BKSVZAJJ"
+
+jurisdiction:
+  country: "ZA"
+  regulator: "SARB/PASA"
+  region: "AFRICA"
+  timezone: "Africa/Johannesburg"
+  complianceFrameworks:
+    - "FATF"
+    - "PASA"
+    - "FICA"
+    - "POPIA"
+
+ledgerModel:
+  type: "CORRESPONDENT"
+  accountingStandard: "IFRS"
+  baseCurrency: "ZAR"
+  supportedCurrencies:
+    - "ZAR"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+rails:
+  - rail: "PAYSHAP"
+    endpoint: "https://payshap.bankservafrica.com/api"
+    settlementTarget: "SUB_SECOND"
+    availability: "24x7"
+    authModel: "HMAC-SHA256 over {txnId}:{timestamp}:{nonce}:{amount:F2}; headers X-PayShap-ApiKey/X-PayShap-Timestamp/X-PayShap-Nonce/X-PayShap-Signature/X-Sender-BIC"
+    credentialRefs:
+      apiKey: "kv:koreconfigsa/PAYSHAP-API-KEY"
+      apiSecret: "kv:koreconfigsa/PAYSHAP-API-SECRET"
+      bankBic: "kv:koreconfigsa/PAYSHAP-BANK-BIC"
+  - rail: "RTC"
+    settlementTarget: "SUB_SECOND"
+    availability: "24x7"
+  - rail: "PASA_EFT"
+    settlementTarget: "T+0"
+
+trustedEgressTopology:
+  # 2026-11-04 remediation: CloudFront WAF at d7llgsykxbt7s.cloudfront.net edge-blocks
+  # all KoreNet sources. Outbound switch traffic is pinned to the dedicated ZA relay
+  # below; relay IP is the IP registered for BankservAfrica WAF allowlisting.
+  mode: "ZA_RELAY_PASSTHROUGH"
+  relay:
+    id: "payshap-egress-relay"
+    cluster: "aks-korenet-banks-southafricanorth"
+    namespace: "rail-egress"
+    service: "payshap-egress-relay"
+    publicIp: "102.37.126.157"
+    publicIpResource: "rg-korenet-banks-southafricanorth-aks-nodes/pip-payshap-egress"
+    transport: "TCP/443 passthrough (SNI preserved, TLS end-to-end)"
+    sourceLock:
+      - "135.237.67.215/32"   # akskoreneet eastus outbound pool
+      - "4.156.232.176/32"
+      - "128.203.68.11/32"
+      - "48.216.145.180/32"
+      - "48.216.137.226/32"
+      - "13.92.69.153/32"
+  clientWiring:
+    mechanism: "hostAliases on korenet-korenet-api (default ns): payshap.bankservafrica.com -> 102.37.126.157"
+    declaredEgressEnv: "KORENET_EGRESS_IPS=102.37.126.157,102.133.202.254,135.237.67.215,4.156.232.176,128.203.68.11,48.216.145.180,48.216.137.226,13.92.69.153"
+  wafStatus: "ALLOWLIST_REQUEST_PENDING (docs/correspondence/2026-11-04-bankservafrica-payshap-egress-allowlist-request.md)"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 0
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT30S"
+    expressSLA: "PT5S"
+    cutoffTime: "23:59"
+  settlementWindows:
+    - name: "PAYSHAP_24X7"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+complianceStatus:
+  kycStatus: "VERIFIED"
+  amlStatus: "CLEARED"
+  sanctionsScreening: "CLEARED"
+  onboardingState: "EGRESS_ALLOWLIST_PENDING"
+  lastReviewDate: "2026-11-04"

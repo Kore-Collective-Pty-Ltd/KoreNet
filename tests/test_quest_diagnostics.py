@@ -427,3 +427,74 @@ def test_emitted_events_share_run_correlation():
     assert all(event["correlationId"] == result.run_id for event in events)
     assert all(event["causationId"] == result.run_id for event in events)
     assert all(event["messageId"] and event["timestampUtc"] for event in events)
+
+
+# ── verified_balance_providers ────────────────────────────────────────────────
+
+from quest_diagnostics import verified_balance_providers  # noqa: E402
+
+
+class _FakeReader:
+    def __init__(self, rows=None, configured=True, error=None):
+        self.configured = configured
+        self._rows = rows if rows is not None else [{"n": 2, "bal": "100.50"}]
+        self._error = error
+        self.queries = []
+
+    def query(self, sql, params=None, **kwargs):
+        self.queries.append(sql)
+        if self._error:
+            raise self._error
+        return {"rows": self._rows, "rowCount": len(self._rows)}
+
+
+def test_verified_balance_providers_balanced():
+    reader = _FakeReader()
+    chain, bank = verified_balance_providers(reader)
+    assert chain("QUEST_DIAGNOSTIC") == Decimal("100.50")
+    assert bank("QUEST_DIAGNOSTIC") == Decimal("100.50")
+    assert "internal_ledger_balance" in reader.queries[0]
+    assert "external_verified_balance" in reader.queries[1]
+    assert "1 = 1" in reader.queries[0]
+
+
+def test_verified_balance_providers_scoped_account():
+    reader = _FakeReader()
+    chain, _ = verified_balance_providers(reader)
+    chain("CUST-KORECHAIN-ETHVAULT")
+    assert "custody_account_id = 'CUST-KORECHAIN-ETHVAULT'" in reader.queries[0]
+
+
+def test_verified_balance_providers_rejects_bad_account():
+    reader = _FakeReader()
+    chain, _ = verified_balance_providers(reader)
+    with pytest.raises(ValueError):
+        chain("x' OR '1'='1")
+    assert not reader.queries
+
+
+def test_verified_balance_providers_unconfigured_fails_closed():
+    reader = _FakeReader(configured=False)
+    chain, _ = verified_balance_providers(reader)
+    with pytest.raises(RuntimeError, match="not configured"):
+        chain("QUEST_DIAGNOSTIC")
+
+
+def test_verified_balance_providers_empty_result_fails_closed():
+    reader = _FakeReader(rows=[{"n": 0, "bal": "0"}])
+    chain, _ = verified_balance_providers(reader)
+    with pytest.raises(RuntimeError, match="no verified balances"):
+        chain("QUEST_DIAGNOSTIC")
+
+
+def test_verified_balance_providers_mismatch_visible():
+    class _DriftReader(_FakeReader):
+        def query(self, sql, params=None, **kwargs):
+            self.queries.append(sql)
+            col = "internal_ledger_balance" if "internal" in sql else "external_verified_balance"
+            bal = "110000000000000" if col == "internal_ledger_balance" else "10000000000000"
+            return {"rows": [{"n": 1, "bal": bal}]}
+
+    reader = _DriftReader()
+    chain, bank = verified_balance_providers(reader)
+    assert chain("CUST-KORECHAIN-CBESCROW") != bank("CUST-KORECHAIN-CBESCROW")

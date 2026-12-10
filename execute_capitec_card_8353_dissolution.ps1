@@ -13,11 +13,15 @@ Write-Host "============================================================" -Foreg
 
 # Environment Configuration
 $env:KORENET_API_URL = "https://api.korenet.cloud"
-$env:LICK_HMAC_SECRET = "S29yZU5ldC1MSUNLLUhNQUMtU2VjcmV0LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+# W26 credential scrub: LICK HMAC secret must come from env / Key Vault —
+# the previously embedded base64 literal is removed. Fail closed when unset.
+if (-not $env:LICK_HMAC_SECRET) {
+    throw "LICK_HMAC_SECRET env var is required — no embedded secret fallback permitted (W26)."
+}
 
-# JWT Token from environment or use default
+# JWT Token — required from environment; no embedded token fallback (W26).
 if (-not $env:JWT_TOKEN) {
-    $env:JWT_TOKEN = "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrb3JlbmV0LXN5c3RlbSIsInNjb3BlcyI6WyJ2YXVsdDp3cml0ZSIsImNhcmQ6d3JpdGUiLCJsZWRnZXI6cmVhZCIsInNldHRsZW1lbnQ6d3JpdGUiLCJlbWVyZ2VuY3k6b3ZlcnJpZGUiLCJiaW9tZXRyaWM6b3ZlcnJpZGUiXSwiZXhwIjoxNzMwMjUyMDAwfQ.KoreNetSecureCardPairingTokenV2024Emergency"
+    throw "JWT_TOKEN env var is required — no embedded token fallback permitted (W26)."
 }
 
 # Operation Summary

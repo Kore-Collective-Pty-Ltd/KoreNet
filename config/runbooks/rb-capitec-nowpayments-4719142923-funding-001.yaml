@@ -1,0 +1,223 @@
+# Capitec → NOWPayments Invoice 4719142923 Funding Runbook
+# RB-CAPITEC-NOWPAY-4719142923-FUNDING-001
+#
+# Owner instruction (2026-11-17/29): "Capitec funds it" — Capitec treasury
+# account 1560706447 (BIC CABLZAJJ) is the designated fiat source for
+# NOWPayments invoice 4719142923.
+#
+# STATUS: BLOCKED — NOT EXECUTABLE BY AGENTS. This document records why the
+# automated path cannot move the money and specifies the exact human/bank
+# action that remains. It authorizes nothing by itself.
+
+runbookId: RB-CAPITEC-NOWPAY-4719142923-FUNDING-001
+title: Capitec Funding of NOWPayments Invoice 4719142923 (100,000 USD → USDT ERC20)
+version: "1.0.0"
+risk: CRITICAL
+status: BLOCKED_CREDENTIALS_AND_NO_BANK_RAIL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-capitec-funds-it
+  executablePosture: human-action-required
+
+instrument:
+  provider: NOWPayments
+  invoiceId: "4719142923"
+  orderId: KORENET-USDT-ACQ-2026-11-17-001
+  amountUsd: "100000.00"
+  invoiceUrl: https://nowpayments.io/payment/?iid=4719142923
+  payoutAsset: USDT
+  payoutNetwork: Ethereum ERC-20
+  payoutAddress: "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
+  fixedRate: false
+  upstreamRunbook: KoreNet.Blockchain/evidence/monetary-v2/runbook-usdt-acquisition-invoice-2026-11-17.md
+
+sourceOfFunds:
+  bank: Capitec Bank Limited
+  bic: CABLZAJJ
+  accountNumber: "1560706447"
+  accountName: BW Maiden (treasury account, per config/accounts/_bank_accounts_capitec*.yaml)
+  accountId: SOV-CAPITEC-RETAIL-1560706447 / SOV-CABLZAJJ-1560706447
+
+# ---------------------------------------------------------------------------
+# MONEY-PATH TRUTH (verified 2026-11-29) — read before attempting anything
+# ---------------------------------------------------------------------------
+moneyPath:
+  finding: >-
+    A raw Capitec bank transfer CANNOT pay NOWPayments invoice 4719142923.
+    NOWPayments invoices settle only through the hosted checkout at the
+    invoice URL (payer-selected method: crypto, or fiat via the NOWPayments
+    fiat partner checkout — Mercuryo/Guardarian — which offers card and, in
+    supported regions, bank-transfer rails operated by the partner, not by
+    NOWPayments). There is no NOWPayments beneficiary bank account for a
+    direct wire, and no beneficiary record exists in
+    config/accounts/beneficiaries/ for NOWPayments — correctly so.
+  viablePaths:
+    - id: A
+      name: Capitec card / partner-checkout bank transfer at invoice URL
+      detail: >-
+        A human opens https://nowpayments.io/payment/?iid=4719142923, selects
+        USD fiat at checkout, and pays with the Capitec-funded instrument the
+        fiat partner offers (card on Capitec account 1560706447, or the
+        partner's bank-transfer option where ZAR is supported). The fiat
+        partner converts ZAR→USD→crypto and credits the invoice. Requires the
+        Capitec card/banking credentials in a human's hands and the owner
+        gate at Step 3.3 of the upstream runbook.
+    - id: B
+      name: Capitec → KoreNet fiat account → card payment at checkout
+      detail: >-
+        Capitec sends ZAR (≈R1.8M at ~$100k USD) to a KoreNet-controlled fiat
+        account; a KoreNet operator then pays the invoice checkout by card.
+        NOTE: no confirmed KoreNet fiat receiving account at a named bank was
+        found for this purpose — do not assume one exists.
+    - id: C
+      name: Capitec → exchange → USDT → invoice paid in crypto
+      detail: >-
+        Capitec funds an exchange account (e.g. the OKX path documented in
+        CAPITEC_TO_USDT_MANUAL_EXECUTION_GUIDE.md, which is itself manual and
+        requires exchange API whitelisting for automation), buys USDT, and
+        pays invoice 4719142923 with crypto at checkout. This converts the
+        fiat leg into a crypto leg BEFORE the invoice — valid, but adds an
+        exchange counterparty and FX spread.
+  rejectedPath:
+    name: pain.001 customer-credit-transfer Capitec → NOWPayments bank account
+    reason: >-
+      NOWPayments has no beneficiary account that credits an invoice by wire.
+      A pain.001 to any invented account would be an unreferenced ZAR/EUR
+      transfer with no path back to invoice 4719142923.
+
+# ---------------------------------------------------------------------------
+# AUTOMATED-PATH FEASIBILITY (verified 2026-11-29)
+# ---------------------------------------------------------------------------
+automatedPath:
+  verdict: NOT_EXECUTABLE — evidence-only conduit, no bank credentials
+  railDispatcher:
+    transport: KORENET_RAIL_TRANSPORT=agent-node
+    behavior: >-
+      korenet_infrastructure/banking_rails/agent_node_connector.py
+      initiate_payment() POSTs a PAYMENT_INSTRUCTION envelope to
+      capitec-agent-node /api/v1/e2e/envelope (services/bank-agent-node/
+      bank_agent/e2e.py). The node classifies it as an RTN INSTRUCTION
+      observation and forwards it to inward-confirmation-ingestor. It is an
+      instruction RECORD, not a bank submission — the code comments state
+      explicitly: "bank-confirmed settlement is NOT implied by this response."
+      No pain.001 is generated and nothing reaches Capitec's systems.
+  capitecAgentNode:
+    deployment: korenet/capitec-agent-node (2 replicas desired; running)
+    image: korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix
+    liveStatus: >-
+      /api/v1/bank/status (queried 2026-11-29 via kubectl exec): pairing
+      BAP-CABLZAJJ-KORE-PAYROLL-001 active, ingress to ingestor working,
+      rtn.evidencePath /api/settlement/callback/rtn, 1 tracked instruction,
+      last callback OK. Events: 2 received / 1 forwarded / 1 rejected
+      (ingestor 409 evidence-replay refusal).
+    bankCredentials: NONE — by design; deploy/k8s/capitec-agent-node.yaml
+      header states the node holds no bank credentials and operates in
+      shadow/evidence mode.
+  h2hPath:
+    runbook: config/runbooks/rb-capitec-h2h-pain001-test-001.yaml
+    status: BLOCKED — fails closed on (1) missing bank-issued OAuth
+      credentials CAPITEC-H2H-CLIENT-ID/-SECRET and (2) missing bank-supplied
+      CAPITEC-H2H-API-BASE-URL / token endpoint / payment path.
+    kvState: >-
+      k8s secret koreconfigsa (ns korenet) contains only generic DB/service
+      keys — no CAPITEC-* entries. Per the H2H runbook's 2026-08-05 audit,
+      Azure KV koreconfigsa CAPITEC-CLIENT-ID/-SECRET are byte-identical
+      placeholders (same as FNB's) and CAPITEC-H2H-* are absent. Capitec has
+      NOT issued production H2H credentials or an endpoint
+      (docs/banking-rails/capitec-settlement-provisioning.md; agent-node
+      manifest header).
+  pain001Support: >-
+    The only pain.001-capable handler (Tools/runbook-executor/src/
+    capitecH2HPain001Runbook.ts) is hardwired to ZAR 1,000 TEST semantics,
+    tenant capitec@korenet.cloud, and refuses to run without the missing
+    credentials/endpoint. No code path supports a $100k USD (≈R1.8M ZAR)
+    external credit transfer to a non-Capitec beneficiary — and no
+    NOWPayments beneficiary record exists to send to anyway.
+  amountFeasibility: >-
+    Even if credentials existed: single-transaction sentinel threshold for
+    Capitec is ZAR 250,000,000 (config/banks/capitec.yaml) so amount is
+    within limits, but the domestic REAL_TIME rail maxAmount is ZAR 3,000,000
+    — ≈R1.8M fits, but only via SAMOS/EFT settlement windows, T+0 not
+    guaranteed, and an international leg (ZAR→USD beneficiary) would route
+    differently. Moot while credential-blocked.
+
+balanceCheck:
+  finding: >-
+    No live bank-side balance read path exists for Capitec 1560706447.
+    bank-agent-node exposes /health, /api/v1/bank/status,
+    /api/v1/bank/event, /api/v1/{slug}/agent/ledger-event — no balance or
+    statement endpoint. Internal evidence only: Fabric DB Vault
+    1560706447 recorded at ZAR 1,000,000,000 (CARD_5456_FIX_AND_VAULT_SYNC_
+    REPORT.md, PR #848) and a prior ZAR 100,000 internal-book-transfer
+    evidence pack dated 2026-04-06 (100k_zar_capitec_ncedo_msithini_*.txt —
+    NOTE: that pack's api_response shows HTTP 405 from api.korenet.cloud;
+    the "bank API reply" file is KoreNet-generated receipt text, not bank-
+    confirmed settlement evidence). Neither proves current spendable
+    balance. Actual balance must be read from Capitec Business Online /
+    statement by the human operator.
+
+remainingHumanActions:
+  - id: H1
+    action: >-
+      Owner/operator opens https://nowpayments.io/payment/?iid=4719142923,
+      selects USD fiat at checkout, pays ≥$100,000 USD equivalent using the
+      Capitec-funded instrument offered by the fiat partner (card on
+      Capitec 1560706447, or partner bank-transfer where supported). Record
+      the owner confirmation BEFORE confirming payment (upstream runbook
+      Step 3.3) and capture payment_id.
+    gate: OWNER CONFIRMATION + human Capitec credentials at checkout
+  - id: H2
+    action: >-
+      If paying by crypto instead: Capitec funds exchange per
+      CAPITEC_TO_USDT_MANUAL_EXECUTION_GUIDE.md (manual; OKX IP whitelist
+      4.156.232.176 + withdrawal address for automation), buy USDT, pay
+      invoice with crypto.
+    gate: OWNER CONFIRMATION + exchange credentials
+  - id: H3
+    action: >-
+      Verify settlement per upstream runbook §4–6: poll
+      GET /v1/payment/{payment_id} to finished, withdraw USDT ERC20 to
+      0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524, confirm via eth_call
+      balanceOf on USDT 0xdAC17F958D2ee523a2206206994597C13D831ec7.
+    gate: none additional (verification only)
+  - id: H4
+    action: >-
+      Optional automation track: obtain Capitec H2H onboarding pack
+      (OAuth client id/secret, API base URL, payment path, allowlisted
+      egress or transport cert) and project CAPITEC-H2H-* into koreconfigsa,
+      then amend RB-CAPITEC-H2H-PAIN001-TEST-001 into a production-value
+      variant. Until then the handler MUST keep failing closed.
+    gate: bank-issued credentials — external dependency, not an agent task
+
+requiredParams: []  # nothing for an agent to supply — execution is human-side
+
+idempotency:
+  note: >-
+    Invoice 4719142923 can be paid once effectively; do not double-pay.
+    Re-poll payment status before retrying any checkout attempt.
+
+prohibited:
+  - Synthesising bank evidence (pain.002, camt.054, MT910) for this payment.
+  - Dispatching a PAYMENT_INSTRUCTION via agent-node and reporting it as
+    money movement — it is an observation record only.
+  - Inventing a NOWPayments beneficiary account or wire instructions.
+  - Using placeholder CAPITEC-CLIENT-ID/-SECRET (id == secret) anywhere.
+  - Confirming payment at checkout without the owner gate.
+
+authorityBoundary: >-
+  Tier-2 money movement. No agent may confirm the checkout payment, supply
+  bank credentials, or mark this funded. The owner instruction "Capitec
+  funds it" designates the source; the payment act itself remains a gated
+  human action at the NOWPayments checkout.
+
+limitations:
+  - NOWPayments fiat checkout availability for ZAR depends on the fiat
+    partner (Mercuryo/Guardarian) and account KYB state — verify at checkout.
+  - Capitec account 1560706447 spendable balance is unverified bank-side.
+  - No KoreNet fiat receiving account for path B was confirmed to exist.

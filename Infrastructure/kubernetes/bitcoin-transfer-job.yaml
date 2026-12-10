@@ -16,8 +16,9 @@ data:
     from requests.auth import HTTPBasicAuth
 
     BITCOIN_RPC_URL = "http://bitcoin-core.blockchain.svc.cluster.local:8332"
-    BITCOIN_RPC_USER = "bryanadmin"
-    BITCOIN_RPC_PASSWORD = "S!exy123!@#"
+    # W26: credentials come from env (secretKeyRef on the Job) — no literals.
+    BITCOIN_RPC_USER = os.environ["BITCOIN_RPC_USERNAME"]
+    BITCOIN_RPC_PASSWORD = os.environ["BITCOIN_RPC_PASSWORD"]
 
     class BitcoinCoreRPC:
         def __init__(self, url, username, password):
@@ -119,6 +120,17 @@ spec:
         - |
           pip install --quiet requests
           python /scripts/transfer.py
+        env:
+        - name: BITCOIN_RPC_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-node-rpc-credentials
+              key: KOREBTC_RPC_USER
+        - name: BITCOIN_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: bitcoin-node-rpc-credentials
+              key: KOREBTC_RPC_PASSWORD
         volumeMounts:
         - name: script
           mountPath: /scripts

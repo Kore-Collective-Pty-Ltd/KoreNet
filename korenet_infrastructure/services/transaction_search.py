@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Transaction Search & Filtering — Round 9 Feature 4.
 
@@ -86,7 +91,7 @@ class TransactionRecord:
     receiver_bic: str
     amount: float
     currency: str = "ZAR"
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     rail_type: str = "EFT"
     sender_name: str = ""
     receiver_name: str = ""
@@ -188,7 +193,7 @@ class TransactionSearchEngine:
         receiver_bic: str,
         amount: float,
         currency: str = "ZAR",
-        status: str = "COMPLETED",
+        status: str = "NOT_EVIDENCED",
         rail_type: str = "EFT",
         sender_name: str = "",
         receiver_name: str = "",

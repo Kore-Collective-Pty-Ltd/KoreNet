@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """KoreNet bank-agent-node rail connector — mesh delivery transport.
 
 Delivers a payment instruction to the bank's in-cluster agent node
@@ -135,10 +140,14 @@ class AgentNodeConnector(BankingRailConnector):
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """Deliver the payment instruction to the bank's agent node.
 
-        POSTs a PAYMENT_INSTRUCTION observation to /api/v1/bank/event. The
+        POSTs a PAYMENT_INSTRUCTION envelope to /api/v1/e2e/envelope. The
         node forwards it to the inward-confirmation-ingestor (HMAC-signed)
         and classifies it RTN INSTRUCTION — an instruction observation, not
         fabricated settlement evidence.
+
+        NOTE: /api/v1/bank/event is hardwired to the ``payment_receive``
+        operation, which the bank pairing's allowed set denies — outbound
+        instructions must use the ICI-signed E2E ingress instead.
         """
         if not self._connected:
             return PaymentResponse(
@@ -203,7 +212,7 @@ class AgentNodeConnector(BankingRailConnector):
             "observedAt": datetime.now(timezone.utc).isoformat(),
         }
 
-        resp = self._post("/api/v1/bank/event", event, correlation_id)
+        resp = self._post_e2e(event, correlation_id)
         if resp is None:
             return PaymentResponse(
                 kore_id=request.kore_id,
@@ -237,6 +246,16 @@ class AgentNodeConnector(BankingRailConnector):
             )
 
         forwarded = bool(body.get("forwarded", True)) if isinstance(body, dict) else True
+        # Mesh-forward: push the instruction observation to the creditor
+        # bank's agent node so the beneficiary side records the inbound leg.
+        # Fail-soft — a creditor-side delivery failure is reported, never
+        # fabricated, and never rolls back the accepted debtor stage.
+        mesh = self._mesh_forward_creditor(request, event)
+        mesh_note = (
+            f" Creditor node ({request.beneficiary_bic}) notified: "
+            f"{mesh['result']}."
+            if mesh else ""
+        )
         return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
@@ -245,7 +264,8 @@ class AgentNodeConnector(BankingRailConnector):
             status_message=(
                 f"Instruction delivered to {self._bank_name} agent node "
                 f"{self._node_id or self._agent_node_url} "
-                f"(forwarded to confirmation ingestor: {forwarded}). "
+                f"(forwarded to confirmation ingestor: {forwarded})."
+                f"{mesh_note} "
                 "Mesh/ledger-sync delivery in progress — bank-confirmed "
                 "settlement is NOT implied by this response."
             ),
@@ -263,8 +283,59 @@ class AgentNodeConnector(BankingRailConnector):
                 "bank_key": self._bank_key,
                 "rtn": body.get("rtn") if isinstance(body, dict) else None,
                 "ingestor": body,
+                "meshForward": mesh,
             },
         )
+
+    def _mesh_forward_creditor(
+        self, request: PaymentRequest, event: Dict[str, Any]
+    ) -> Optional[Dict[str, Any]]:
+        """Deliver the instruction to the creditor bank's agent node so the
+        beneficiary side tracks the inbound leg (INSTRUCTION class)."""
+        bic = (request.beneficiary_bic or "").strip().upper()
+        if not bic or bic == self._bic:
+            return None
+        try:
+            from . import rail_dispatcher as _rd
+            slug = getattr(_rd, "_AGENT_NODE_BIC_SLUG_ALL", {})
+            if not slug:
+                slug = getattr(_rd, "_AGENT_NODE_BIC_SLUG", {})
+            target_slug = slug.get(bic) or slug.get(bic[:8])
+        except Exception:
+            target_slug = None
+        node_url = request.metadata.get("creditor_node_url") or (
+            agent_node_url_for(target_slug) if target_slug else ""
+        )
+        if not node_url:
+            return {"result": "NO_CREDITOR_NODE", "bic": bic}
+        fwd = dict(event)
+        fwd["direction"] = "CREDIT"
+        fwd["channel"] = "korenet-rail-dispatcher/mesh-forward"
+        resp = self._post_to(node_url, "/api/v1/bank/event", fwd, str(uuid.uuid4()))
+        if resp is None:
+            return {"result": "UNREACHABLE", "bic": bic, "node": node_url}
+        http_status, body = resp
+        if http_status in (200, 201, 202):
+            return {
+                "result": "UNVERIFIED", "bic": bic, "node": node_url,
+                "correlationId": (
+                    body.get("correlationId") if isinstance(body, dict) else None
+                ),
+            }
+        return {
+            "result": f"HTTP_{http_status}", "bic": bic,
+            "node": node_url, "error": str(body)[:160],
+        }
+
+    def _post_to(
+        self, base_url: str, path: str, payload: Dict[str, Any], correlation_id: str
+    ):
+        base = self._agent_node_url
+        try:
+            self._agent_node_url = base_url.rstrip("/")
+            return self._post(path, payload, correlation_id)
+        finally:
+            self._agent_node_url = base
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Report the agent node's latest observed RTN class for this
@@ -399,13 +470,89 @@ class AgentNodeConnector(BankingRailConnector):
             )
             return None
 
+    def _post_e2e(
+        self,
+        event: Dict[str, Any],
+        correlation_id: str,
+        base_url: str = "",
+    ) -> Optional[tuple]:
+        """Deliver an instruction through the node's edge-to-edge ingress.
+
+        /api/v1/bank/event is hardwired to the ``payment_receive`` operation,
+        which the bank pairing's allowed set denies; the instruction path is
+        the ICI-signed E2E envelope at /api/v1/e2e/envelope. Fails closed
+        when ICI_WEBHOOK_SECRET is unset — an unsigned envelope is refused
+        by the node anyway."""
+        secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
+        if not secret:
+            logger.error(
+                "AgentNodeConnector %s: ICI_WEBHOOK_SECRET unset — cannot "
+                "sign the E2E envelope",
+                self._bic,
+            )
+            return (
+                503,
+                {
+                    "error": "ICI_WEBHOOK_SECRET_MISSING",
+                    "reason": "E2E instruction ingress requires "
+                              "ICI_WEBHOOK_SECRET",
+                },
+            )
+        import hashlib
+        import hmac
+
+        doc = {
+            "schema": "korenet.edge-to-edge.v1",
+            "sentAt": datetime.now(timezone.utc).isoformat(),
+            "sourceNode": os.environ.get(
+                "KORENET_SOURCE_NODE", "korenet-rail-dispatcher"
+            ),
+            "sourceBic": os.environ.get("KORENET_SOURCE_BIC", "KOREZAJJ"),
+            "targetBic": self._bic,
+            "targetSlug": (self._bank_key or self._bic).lower(),
+            "correlationId": correlation_id,
+            "envelope": event,
+        }
+        body = json.dumps(doc, separators=(",", ":"), default=str).encode()
+        signature = hmac.new(
+            secret.encode(), body, hashlib.sha256
+        ).hexdigest()
+        headers = {"X-KoreNet-E2E-Signature": signature}
+        saved = self._agent_node_url
+        try:
+            if base_url:
+                self._agent_node_url = base_url.rstrip("/")
+            return self._post(
+                "/api/v1/e2e/envelope",
+                doc,
+                correlation_id,
+                extra_headers=headers,
+                body=body,
+            )
+        finally:
+            self._agent_node_url = saved
+
     def _post(
-        self, path: str, payload: Dict[str, Any], correlation_id: str
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        correlation_id: str,
+        extra_headers: Optional[Dict[str, str]] = None,
+        body: Optional[bytes] = None,
     ) -> Optional[tuple]:
         try:
             import urllib.request
 
-            body = json.dumps(payload, default=str).encode()
+            if body is None:
+                body = json.dumps(
+                    payload, separators=(",", ":"), default=str
+                ).encode()
+            headers = {
+                "Content-Type": "application/json",
+                "X-Correlation-Id": correlation_id,
+            }
+            if extra_headers:
+                headers.update(extra_headers)
             # No X-KoreNet-Message-Class: treasury-class headers require an
             # active pairing manifest; an unpaired node still accepts a
             # classless observation and marks it trusted=false downstream.
@@ -413,10 +560,7 @@ class AgentNodeConnector(BankingRailConnector):
                 self._agent_node_url + path,
                 data=body,
                 method="POST",
-                headers={
-                    "Content-Type": "application/json",
-                    "X-Correlation-Id": correlation_id,
-                },
+                headers=headers,
             )
             with urllib.request.urlopen(req, timeout=30) as resp:
                 raw = resp.read().decode()

@@ -22,7 +22,7 @@ import os
 from datetime import datetime, timezone
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    asyncpg_connect,
+    sql_connect,
     resolve_sql_connection_string,
 )
 
@@ -62,7 +62,7 @@ async def _resolve_base(conn, name: str) -> str:
 
 
 async def _run(conn_str: str) -> dict:
-    conn = await asyncpg_connect(conn_str)
+    conn = await sql_connect(conn_str)
     applied: list[str] = []
     skipped: list[str] = []
     try:
@@ -216,7 +216,7 @@ async def _run(conn_str: str) -> dict:
                     SELECT 'globalpipelines', t.uetr,
                            CASE WHEN t.status IN
                                 ('SETTLED','FINALIZED','COMPLETED','RELEASED')
-                                THEN 'SETTLED' ELSE 'POSTED' END
+                                THEN 'SETTLED' ELSE 'UNVERIFIED' END
                     FROM dbo.transactions t
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (
@@ -230,7 +230,7 @@ async def _run(conn_str: str) -> dict:
             if usl_exists:
                 await conn.execute("""
                     INSERT INTO uetr_sync_ledger (service_name, uetr, sync_status, correlation_id)
-                    SELECT 'globalpipelines', t.uetr, 'SYNCED', t.kore_id
+                    SELECT 'globalpipelines', t.uetr, 'UNVERIFIED', t.kore_id
                     FROM dbo.transactions t
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (

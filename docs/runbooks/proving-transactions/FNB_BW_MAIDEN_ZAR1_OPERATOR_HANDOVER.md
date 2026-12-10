@@ -75,6 +75,12 @@ Failure or uncertainty on any item means **STOP / DO NOT SUBMIT**.
 
 ## Human Submission Boundary
 
+*(mandatory: bank-channel submission — no registered KoreNet runbook exists for
+this payment, so the bank's own channel and authorization controls are the only
+legitimate path; role: two authorized humans under each bank's own controls;
+resume automation: only when a registered, reviewed runbook exists for this
+corridor.)*
+
 This proposal cannot be passed to `runbooks_execute` and has no confirmation
 phrase. The operator must not adapt an existing ZAR 3,000 PayShap script because
 that artifact targets a different beneficiary account.

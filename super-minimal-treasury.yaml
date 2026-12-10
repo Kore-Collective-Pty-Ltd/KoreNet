@@ -21,8 +21,6 @@ treasury:
 # Disable everything else
 korenet-api:
   enabled: true
-postgresql:
-  enabled: false
 redis:
   enabled: false
 rabbitmq:

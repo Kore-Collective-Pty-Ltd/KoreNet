@@ -1,5 +1,5 @@
 runbookId: RB-CRM-PAYROLL-KOREID-BACKFILL-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: CRM Payroll KoreID Backfill
 risk: MEDIUM
@@ -44,7 +44,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
 parameters:
   required:
@@ -75,7 +77,7 @@ inputs:
     status = ACTIVE are eligible; every other row is ignored.
 implementation:
   executionPath: fixed-scope-atomic-postgres
-  scriptPath: Scripts/rb_crm_payroll_koreid_backfill_001.py
+  scriptPath: retired/pg-scripts/rb_crm_payroll_koreid_backfill_001.py
   registrationStatus: PENDING_OWNER_REGISTRATION
   implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_CRM_PAYROLL_KOREID_BACKFILL

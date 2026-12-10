@@ -15,7 +15,7 @@ class BTCService {
       host: process.env.BITCOIN_NODE_HOST || 'bitcoin-node',
       port: process.env.BITCOIN_NODE_PORT || 8332,
       username: process.env.BITCOIN_RPC_USER || 'bitcoin',
-      password: process.env.BITCOIN_RPC_PASSWORD || 'bitcoin123',
+      password: process.env.BITCOIN_RPC_PASSWORD,
       timeout: 30000
     });
     

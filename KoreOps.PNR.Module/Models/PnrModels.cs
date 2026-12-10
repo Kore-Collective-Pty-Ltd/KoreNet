@@ -71,12 +71,28 @@ public sealed class PnrGoLiveStatus
     public bool KillSwitchArmed { get; init; }
     public DateTime? KillSwitchArmedAtUtc { get; init; }
     public IReadOnlyList<string> AuthoritativeTopics { get; init; } = Array.Empty<string>();
+    public bool CrmAnchored { get; init; }
+    public string? CrmAnchoredStatus { get; init; }
+    public DateTime? CrmAnchoredAtUtc { get; init; }
+    public bool OracleProofAttached { get; init; }
+    public string? OracleProofDetail { get; init; }
+    public bool ShadowAttestationValid { get; init; }
+    public IReadOnlyList<string> ShadowAttestationFailures { get; init; } = Array.Empty<string>();
 }
 
 public sealed class PnrShadowAttestationResult
 {
     public bool IsValid { get; init; }
     public IReadOnlyList<string> Failures { get; init; } = Array.Empty<string>();
+
+    /// <summary>Set when validity came from the quorum-gated drill bypass.</summary>
+    public bool DrillBypassApproved { get; init; }
+
+    /// <summary>Path of the verified SHADOW_RUN_EVIDENCE artifact, when used.</summary>
+    public string? EvidenceArtifactPath { get; init; }
+
+    /// <summary>runUtc of the verified evidence artifact, when used.</summary>
+    public string? EvidenceRunUtc { get; init; }
 }
 
 public sealed class PnrExecutionGateResult

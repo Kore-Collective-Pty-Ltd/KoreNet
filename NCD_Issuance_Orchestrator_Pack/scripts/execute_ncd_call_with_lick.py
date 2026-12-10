@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 NCD Immediate Call Execution with All LICK Tiers
 Executes the immediate call on an NCD certificate to pull funds into the beneficiary account.
@@ -273,7 +279,7 @@ def generate_call_confirmation(
         "delivery": {
             "method": ncd_data.get("DELIVERY_METHOD"),
             "fallback": ncd_data.get("DELIVERY_METHOD_FALLBACK"),
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
         },
         "ledgerSync": {
             "status": "COMPLETED" if sync_result.get("success") else "FAILED",

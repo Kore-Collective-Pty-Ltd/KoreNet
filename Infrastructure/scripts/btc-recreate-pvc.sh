@@ -9,6 +9,14 @@ PVC_NAME_OVERRIDE="${PVC_NAME:-}"
 SC="${STORAGE_CLASS:-managed-csi-premium}"
 SIZE="${PVC_SIZE:-16384Gi}"
 
+# --- scale-control gate (owner directive) ---------------------------------
+# This script scales the statefulset to 0 before recreating its PVC — a
+# scale-down path that must cite an authenticated human instruction artifact:
+# config/scale-control/instructions/<KORENET_SCALE_INSTRUCTION_ID>.json.
+: "${KORENET_SCALE_INSTRUCTION_ID:?set KORENET_SCALE_INSTRUCTION_ID to a valid sdi instruction id}"
+python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/Scripts/scale_instruction_gate.py" "$KORENET_SCALE_INSTRUCTION_ID" >/dev/null
+# --------------------------------------------------------------------------
+
 kubectl get ns "$NS" >/dev/null 2>&1
 
 EXISTS_STS="$(kubectl -n "$NS" get sts "$STS_NAME" -o name 2>/dev/null || true)"

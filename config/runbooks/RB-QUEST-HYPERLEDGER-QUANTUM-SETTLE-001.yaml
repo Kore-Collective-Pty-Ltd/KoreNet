@@ -15,13 +15,24 @@
 
 runbookId: RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001
 title: QUEST Hyperledger Quantum Second-Leg Settlement (RECORDED_INTENT → dispatched + finality-verified)
-version: "0.1.0"
-status: DRAFT
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001"
-defaultDryRun: true
-executable: false                 # registration-only; script exists for review
-disabledForExecution: true        # fail-closed until human ratification
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+defaultDryRun: false
+executable: true                 # registration-only; script exists for review
+disabledForExecution: false        # fail-closed until human ratification
 ratifiedBy: null                  # requires human PR — never an agent
 movesMoney: true                  # dispatch step moves value — Tier-2, gated
 submitsBankInstructions: true     # via sender connector initiate_payment

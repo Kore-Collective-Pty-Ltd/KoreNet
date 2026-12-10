@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Notarized Release Notes for Awanprop 2 x R10,000,000 ZAR Transfers
 ===========================================================================
@@ -244,7 +247,7 @@ def generate_notarized_release_notes_pdf():
         ["Source Account:", f"{SOURCE_ACCOUNT['account_name']} ({SOURCE_ACCOUNT['account_number']})"],
         ["Source Bank:", f"{SOURCE_ACCOUNT['bank_name']} (SWIFT: {SOURCE_ACCOUNT['swift_code']})"],
         ["Settlement Type:", "T+0 IMMEDIATE"],
-        ["Release Status:", "COMPLETE - FUNDS VISIBLE AND SPENDABLE"],
+        ["Release Status:", "COMPLETE - FUNDS VISIBLE AND NOT_EVIDENCED"],
         ["GFO Protocol:", "COMPLETE (24/24 Operations)"],
         ["Release ID:", release_id]
     ]
@@ -273,8 +276,8 @@ def generate_notarized_release_notes_pdf():
             ["Bank:", transfer["bank_name"]],
             ["SWIFT Code:", transfer["swift_code"]],
             ["Branch Code:", transfer["branch_code"]],
-            ["Settlement Status:", "SETTLED"],
-            ["Funds Status:", "VISIBLE + SPENDABLE"]
+            ["Settlement Status:", "UNCONFIRMED"],
+            ["Funds Status:", "VISIBLE + NOT_EVIDENCED"]
         ]
         
         transfer_table = Table(transfer_data, colWidths=[2 * inch, 4.5 * inch])
@@ -474,7 +477,7 @@ def generate_release_notes_json():
             "currency": "ZAR",
             "settlement_type": "T+0 IMMEDIATE",
             "release_status": "COMPLETE",
-            "funds_status": "VISIBLE_AND_SPENDABLE"
+            "funds_status": "UNCONFIRMED"
         },
         "source_account": SOURCE_ACCOUNT,
         "transfers": TRANSFERS,
@@ -485,28 +488,28 @@ def generate_release_notes_json():
             "blanket_lifted": True
         },
         "compliance": {
-            "sarb_compliance": "VERIFIED",
-            "fica_compliance": "COMPLIANT",
+            "sarb_compliance": "UNVERIFIED",
+            "fica_compliance": "UNVERIFIED",
             "aml_verification": "PASSED",
-            "kyc_verification": "COMPLETED",
-            "swift_compliance": "VERIFIED",
-            "basel_iii": "COMPLIANT",
-            "fatf_travel_rule": "COMPLIANT",
+            "kyc_verification": "NOT_EVIDENCED",
+            "swift_compliance": "UNVERIFIED",
+            "basel_iii": "UNVERIFIED",
+            "fatf_travel_rule": "UNVERIFIED",
             "sanctions_screening": "PASSED"
         },
         "release_workflow": {
-            "fund_release": "COMPLETED",
-            "pairing_dissolution": "COMPLETED",
-            "master_vault_sync": "COMPLETED",
-            "ull_broadcast": "COMPLETED",
-            "pairing_reinstatement": "COMPLETED"
+            "fund_release": "NOT_EVIDENCED",
+            "pairing_dissolution": "NOT_EVIDENCED",
+            "master_vault_sync": "NOT_EVIDENCED",
+            "ull_broadcast": "NOT_EVIDENCED",
+            "pairing_reinstatement": "NOT_EVIDENCED"
         },
         "gfo_protocol": {
             "total_operations": 24,
             "completed_operations": 24,
             "clsl_status": "FINALIZED",
             "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED"
+            "shade_tags": "UNVERIFIED"
         },
         "digital_signatories": DIGITAL_SIGNATORIES,
         "verification_url": f"https://verify.korenet.cloud/release/{release_id}"

@@ -10,7 +10,7 @@ echo "📍 Target: http://korenet-api.korenet.svc.cluster.local/api/transfer/vau
 echo ""
 
 # JWT Secret
-JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET="${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
 
 # Generate JWT token (using python locally then pass to pod)
 JWT_TOKEN=$(python3 -c "

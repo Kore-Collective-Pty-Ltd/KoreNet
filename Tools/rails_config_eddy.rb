@@ -122,7 +122,7 @@ end
 # Usage examples:
 #
 # 1. Authenticate user with password:
-#    KoreNetAuth.authenticate_user('eddy@korenet.vip', 'Hors1es!@#')
+#    KoreNetAuth.authenticate_user('eddy@korenet.vip', '<redacted:rotate>')
 #
 # 2. Generate JWT token:
 #    token = KoreNetAuth.generate_jwt_token('eddy@korenet.vip')

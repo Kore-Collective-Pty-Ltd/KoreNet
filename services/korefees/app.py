@@ -23,6 +23,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose/mark-charged/mark-settled transitions are internal outcomes that
+# advance workflow — each is preceded by a durable InternalOutcomeDecision.
+# These services NEVER hold settlement evidence: payment-adjacent responses
+# carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     FeeAssessment,
     FeeDomainError,
@@ -53,6 +68,59 @@ _publisher = EventPublisher()
 _schedules = Repository(_store, _publisher, FeeSchedule.rehydrate)
 _assessments = Repository(_store, _publisher, FeeAssessment.rehydrate)
 _rebates = Repository(_store, _publisher, Rebate.rehydrate)
+
+# Durable internal-outcome decisions (KOREFEES_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREFEES_DECISION_LOG_PATH", "").strip() or None,
+        decider="korenet:korefees",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> Optional[Dict[str, Any]]:
+    """Audit decision record; returns the recorded body (None on degrade)."""
+    if _DECISIONS is None:
+        return None
+    try:
+        return _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        return None
+
+
+def _resolve_recorded_decision(
+    decision: Any, *, context: str, scope: str
+) -> Dict[str, Any]:
+    """Return the durable decision record referenced by ``decision_id``.
+
+    Caller-minted decision fields are never trusted: only the recorded
+    record is returned. Anything that does not resolve to a recorded,
+    in-scope, non-fail_closed decision fails closed (409/503).
+    """
+    if _tw is None or _DECISIONS is None:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    try:
+        return _DECISIONS.resolve(decision, context=context, scope=scope)
+    except _tw.DecisionResolutionError as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail)
 
 
 def _cid(x: Optional[str]) -> str:
@@ -165,6 +233,20 @@ class ApproveReq(BaseModel):
 
 class SettledReq(BaseModel):
     settlement_reference: str
+    # Must carry ``decision_id`` of a server-recorded outcome decision —
+    # caller-minted decision objects are rejected (fail-closed).
+    decision: Dict[str, Any]
+
+
+class OutcomeDecisionReq(BaseModel):
+    """Request body for POST /api/v1/outcome-decisions."""
+
+    decision: str
+    scope: str
+    rule_id: str = ""
+    rule_version: str = "1"
+    next_authorised_action: str
+    evidence_ref: str = ""
 
 
 # ================================================================= schedules
@@ -320,6 +402,17 @@ def propose_charge(
         _cid(x_correlation_id),
         runbook_id=CHARGE_RUNBOOK,
     )
+    _record_decision(
+        scope=f"korefees:assessment:{assessment_id}",
+        decision="accept_for_purpose",
+        rule_id="fees.propose-charge",
+        evidence_ref=CHARGE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before charging",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         CHARGE_RUNBOOK,
         "Fee collection is not executed here — confirm the runbook to charge.",
@@ -331,12 +424,27 @@ def propose_charge(
 def mark_charged(
     assessment_id: str, req: ChargedReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_assessment(
+    snap = _mutate_assessment(
         assessment_id,
         "mark_charged",
         _cid(x_correlation_id),
         charge_reference=req.charge_reference,
     )
+    # charge_reference is a caller-supplied internal claim — this service
+    # never sees settlement evidence, so the honest label is null.
+    _record_decision(
+        scope=f"korefees:assessment:{assessment_id}",
+        decision="accept_for_purpose",
+        rule_id="fees.mark-charged",
+        evidence_ref=req.charge_reference or "unspecified",
+        next_action="reconcile against settlement evidence via korerecon",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "charged status is an internal claim against caller-supplied "
+        "reference — not verified settlement or beneficiary credit evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/assessments/{assessment_id}/waive")
@@ -420,6 +528,19 @@ def propose_payout(
     snap = _mutate_rebate(
         rebate_id, "propose_payout", _cid(x_correlation_id), runbook_id=REBATE_RUNBOOK
     )
+    recorded = _record_decision(
+        scope=f"korefees:rebate:{rebate_id}",
+        decision="accept_for_purpose",
+        rule_id="fees.propose-payout",
+        evidence_ref=REBATE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before payout",
+    )
+    if recorded:
+        snap["decisionId"] = recorded["decision_id"]
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         REBATE_RUNBOOK,
         "Rebate payout is not executed here — confirm the runbook to pay out.",
@@ -427,16 +548,67 @@ def propose_payout(
     return snap
 
 
+@app.post("/api/v1/outcome-decisions")
+def record_outcome_decision(
+    req: OutcomeDecisionReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    """Record a durable InternalOutcomeDecision (KoreID-chained, JSONL).
+
+    This is the ONLY way a ``decision_id`` becomes resolvable by the guarded
+    completion endpoints (``/rebates/{id}/settled``) — decisions are never
+    minted inline on the completion call itself. Use the aggregate scope
+    (e.g. ``korefees:rebate:{id}``) so the decision binds to the object it
+    authorises.
+    """
+    if _DECISIONS is None or not _DECISIONS.available:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    try:
+        return _DECISIONS.record(
+            scope=req.scope,
+            decision=req.decision,
+            rule_id=req.rule_id,
+            rule_version=req.rule_version,
+            next_authorised_action=req.next_authorised_action,
+            evidence_ref=req.evidence_ref,
+            strict=True,
+        )
+    except RuntimeError as exc:
+        detail = str(exc)
+        status = 422 if "rejected" in detail else 503
+        raise HTTPException(status_code=status, detail=detail)
+
+
 @app.post("/api/v1/rebates/{rebate_id}/settled")
 def settle_rebate(
     rebate_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_rebate(
+    recorded = _resolve_recorded_decision(
+        req.decision,
+        context="rebate.mark_settled",
+        scope=f"korefees:rebate:{rebate_id}",
+    )
+    snap = _mutate_rebate(
         rebate_id,
         "mark_settled",
         _cid(x_correlation_id),
         settlement_reference=req.settlement_reference,
     )
+    _record_decision(
+        scope=f"korefees:rebate:{rebate_id}",
+        decision="accept_for_purpose",
+        rule_id="fees.mark-settled",
+        evidence_ref=req.settlement_reference or "unspecified",
+        next_action="reconcile against settlement evidence via korerecon",
+    )
+    snap["decisionId"] = recorded["decision_id"]
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "settled status is an internal claim against caller-supplied "
+        "reference — not verified settlement or beneficiary credit evidence"
+    )
+    return snap
 
 
 @app.get("/api/v1/rebates/{rebate_id}")

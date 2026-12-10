@@ -33,13 +33,13 @@
   },
   "timestamp": "2026-01-09T14:44:26.955657+00:00",
   "step1_validation": {
-    "kyc_clearance": "APPROVED",
-    "aml_screening": "PASSED",
-    "sanctions_check": "CLEARED",
-    "source_of_funds": "VERIFIED - Citibank Treasury Account",
-    "treasury_balance_reservation": "CONFIRMED",
-    "board_signoff": "APPROVED - Sole Signatory (Bryan Maiden)",
-    "correspondent_bank_confirmation": "CONFIRMED - JP Morgan Chase",
+    "kyc_clearance": "UNCONFIRMED",
+    "aml_screening": "UNCONFIRMED",
+    "sanctions_check": "UNCONFIRMED",
+    "source_of_funds": "UNCONFIRMED - TEST PAYLOAD, no treasury verification performed",
+    "treasury_balance_reservation": "UNCONFIRMED",
+    "board_signoff": "UNCONFIRMED - TEST PAYLOAD, no sign-off performed",
+    "correspondent_bank_confirmation": "UNCONFIRMED",
     "validation_timestamp": "2026-01-09T14:44:26.955657+00:00"
   },
   "step2_escrow": {
@@ -100,56 +100,56 @@
       "role": "Governor / Treasury Authority",
       "signature_id": "SIG-BWM-001",
       "timestamp": "2026-01-09T14:44:26.955657+00:00",
-      "status": "APPROVED"
+      "status": "UNCONFIRMED"
     },
     "legal_signer": {
       "name": "General Benjii",
       "role": "Military Signatory / Legal Authority",
       "signature_id": "SIG-GBJ-002",
       "timestamp": "2026-01-09T14:44:26.955657+00:00",
-      "status": "APPROVED"
+      "status": "UNCONFIRMED"
     },
     "dao_authority": {
       "name": "Kore Society Sovereign DAO Cooperative",
       "role": "DAO Authority",
       "signature_id": "SIG-DAO-003",
       "timestamp": "2026-01-09T14:44:26.955657+00:00",
-      "status": "APPROVED"
+      "status": "UNCONFIRMED"
     },
     "notary": {
       "name": "Notary Public",
       "role": "Legal Witness",
       "signature_id": "SIG-NTP-004",
       "timestamp": "2026-01-09T14:44:26.955657+00:00",
-      "status": "APPROVED"
+      "status": "UNCONFIRMED"
     },
-    "dispatch_status": "READY_FOR_SWIFT"
+    "dispatch_status": "NOT_DISPATCHED_TEST"
   },
   "step6_dispatch": {
     "uetr": "bd38f345-fb26-4c9f-904d-f084c311c667",
     "dispatch_timestamp": "2026-01-09T14:44:26.955657+00:00",
     "dispatch_channel": "FEDWIRE",
-    "dispatch_status": "DISPATCHED",
+    "dispatch_status": "NOT_DISPATCHED_TEST",
     "fedwire_reference": "IMAD-20260109144426-CITI",
-    "audit_log_entry": "FEDWIRE dispatch initiated for $0.00 USD to Groth Law Firm, Ltd."
+    "audit_log_entry": "TEST TRANSFER ($0) - no FEDWIRE dispatch performed; result is a simulated test artifact."
   },
   "step7_confirmation": {
-    "confirmation_status": "CONFIRMED",
+    "confirmation_status": "UNCONFIRMED",
     "confirmation_timestamp": "2026-01-09T14:44:56.955657+00:00",
     "bank_reference": "OMAD-20260109144426-JPM",
-    "credit_posted": true,
-    "beneficiary_notified": true,
+    "credit_posted": false,
+    "beneficiary_notified": false,
     "timeout_minutes": 120,
     "escalation_triggered": false
   },
   "step8_release": {
-    "release_status": "RELEASED",
+    "release_status": "NOT_RELEASED",
     "release_timestamp": "2026-01-09T14:44:26.955657+00:00",
-    "funds_visible": true,
-    "funds_spendable": true,
-    "client_portal_updated": true,
+    "funds_visible": false,
+    "funds_spendable": false,
+    "client_portal_updated": false,
     "release_id": "REL-20260109144426-FC1A1E7A",
-    "final_status": "COMPLETED"
+    "final_status": "UNCONFIRMED"
   },
   "mt103": "{1:F01CITIUS33XXXX0000000000}\n{2:O1030000260109CHASUS33XXXX000000000000002601090000N}\n{3:{108:bd38f345-fb26-4c9f-904d-f084c311c667}}\n{4:\n:20:PAY-20260109-247A7D49\n:23B:CRED\n:32A:260625USD0.00\n:33B:USD0.00\n:50K:/4C5FA1201F\nKORE COLLECTIVE PTY LTD\n388 GREENWICH STREET\nNEW YORK NY 10013 US\n:52A:CITIUS33XXX\n:53A:CITIUS33XXX\n:57A:CHASUS33\n:59:/755201590\nGROTH LAW FIRM, LTD.\nSUITE 304, 8525 EDINBROOK CROSSING\nBROOKLYN PARK MN 55443 US\n:70:ESCROW PAYMENT\nKORE-TXN-ED82BA02-2026\nFOR BENEFIT OF URBYASA\nMR. JESUS MERCADO\n:71A:OUR\n:72:/ACK/REQUEST ACKNOWLEDGMENT\n:86:/KORE/PAY-20260109-247A7D49/VAL/260625/CHGS/OUR/RMT/ESCROW PAYMENT\n-}\n{5:{MAC:00000000}{CHK:000000000000}}",
   "pacs008": {
@@ -251,8 +251,8 @@
       "SWIFT Mesh Lattice",
       "Sentinel Ops Console"
     ],
-    "status": "BROADCAST_COMPLETE",
+    "status": "NOT_BROADCAST_TEST",
     "timestamp": "2026-01-09T14:44:26.955657+00:00"
   },
-  "final_status": "COMPLETED"
+  "final_status": "UNCONFIRMED"
 }

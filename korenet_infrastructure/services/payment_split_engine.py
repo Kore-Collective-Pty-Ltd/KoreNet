@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Payment Split Engine - Round 16 Feature 4.
 Split single payments across multiple beneficiaries.
@@ -81,7 +86,7 @@ class PaymentSplitEngine:
         split.status = SplitStatus.PROCESSING
         for rec in split.recipients:
             rec.kore_id = f"KID-SPR-{uuid.uuid4().hex[:8]}"
-            rec.status = "COMPLETED"
+            rec.status = "NOT_EVIDENCED"
         split.status = SplitStatus.COMPLETED
         split.completed_at = datetime.now(timezone.utc).isoformat()
         return split

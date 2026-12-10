@@ -1,4 +1,19 @@
-﻿# KoreNet v7.7.7 Azure Functions Integration Hub
+// ============================================================================
+// TRUTH-ADOPT (W5-TRUTH-CSHARP-B): this file is a standalone executor script —
+// it has NO .csproj and is not compiled by any solution/project in the repo.
+// It moves money (multi-billion transfers) with NO settlement-truth controls:
+// no PaymentDedupe/idempotency, no require_live_posture, no evidence register,
+// no internal-outcome decision.
+//
+// DO NOT EXECUTE. Any port into a real project MUST first wire
+// Common.Fabric SettlementTruth guards (InMemoryDuplicateExecutionGuard +
+// InMemorySettlementEvidenceRegister + InMemoryInternalOutcomeDecisionLedger)
+// at the submission boundary and fail closed. RECOMMENDED ACTION: delete this
+// file or port it into a governed project — see
+// docs/omega-master-directive/fleet/W5-TRUTH-CSHARP-B.md.
+// ============================================================================
+
+# KoreNet v7.7.7 Azure Functions Integration Hub
 # Orchestrates workflows and inter-service communication
 # Implements Durable Functions for reliable processing
 

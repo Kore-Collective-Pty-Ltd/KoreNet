@@ -59,6 +59,17 @@ from requests.exceptions import RequestException
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+# Durable payment idempotency + outcome decisions (W6-PY-EXEC): money-moving
+# dispatches are claimed on (payment_id, instruction_hash) BEFORE send —
+# retries after timeout/5xx fail closed as INDETERMINATE, never auto-resubmit.
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    record_script_decision,
+)
+
 import urllib3
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -279,14 +290,21 @@ def generate_lick_signature(payload_json_str, variant="universal"):
     return signature, timestamp
 
 
-def call_api(path, payload, kore_id, lick_variant=None, timeout=120, method="POST"):
-    """POST/GET with JWT + optional LICK signature. Returns dict."""
+def call_api(path, payload, kore_id, lick_variant=None, timeout=120,
+             method="POST", idem=None):
+    """POST/GET with JWT + optional LICK signature. Returns dict.
+
+    ``idem`` is an optional ``(payment_id, instruction)`` pair: when set on a
+    POST, the dispatch is claimed durably via payment_truth dedupe BEFORE the
+    request is sent (W6-PY-EXEC). Guard refusals return a structured failure
+    — the step fails closed, never silently dispatches.
+    """
     body_json = json.dumps(payload, separators=(",", ":"))
-    idem = str(uuid.uuid4())
+    idem_key = str(uuid.uuid4())
     headers = {
         "Authorization": f"Bearer {generate_jwt_token()}",
         "Content-Type": "application/json",
-        "X-Idempotency-Key": idem,
+        "X-Idempotency-Key": idem_key,
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-KoreID": kore_id,
         "X-KoreNet-Client": "universal-settlement-qgm/v7.7.7",
@@ -301,6 +319,17 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120, method="POS
     try:
         if method == "GET":
             resp = requests.get(url, headers=headers, timeout=timeout, verify=False)
+        elif idem is not None:
+            # Durable (payment_id, instruction) claim before dispatch.
+            resp = payment_post(
+                url,
+                payment_id=idem[0],
+                instruction=idem[1],
+                data=body_json,
+                headers=headers,
+                timeout=timeout,
+                verify=False,
+            )
         else:
             resp = requests.post(
                 url, data=body_json, headers=headers, timeout=timeout, verify=False
@@ -314,13 +343,34 @@ def call_api(path, payload, kore_id, lick_variant=None, timeout=120, method="POS
             "http_status": resp.status_code,
             "data": data,
         }
+    except (DuplicateSubmission, IndeterminateSubmission,
+            PaymentConflict) as exc:
+        logger.error("IDEMPOTENCY_GUARD %s %s: %s", path,
+                     type(exc).__name__, exc)
+        return {"success": False, "http_status": None, "data": {},
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "idempotency_blocked": type(exc).__name__}
     except RequestException as e:
         return {"success": False, "http_status": None, "data": {}, "error": str(e)}
 
 
-def step(name, path, payload, kore_id, lick_variant=None, timeout=120, method="POST"):
+# W6-PY-EXEC: per-run payment identity for durable dispatch dedupe. Set by
+# run_payment(); step() claims every POST on (payment_id, instruction_hash)
+# BEFORE send — a rerun never re-dispatches an acknowledged step, and an
+# ambiguous prior attempt fails closed as INDETERMINATE.
+_RUN_IDEM = {"slug": None, "base": None}
+
+
+def step(name, path, payload, kore_id, lick_variant=None, timeout=120,
+         method="POST", idem=None):
     logger.info("-" * 80)
     logger.info(f"STEP: {name} -> {path}")
+    if idem is None and method == "POST" and _RUN_IDEM.get("slug") \
+            and _RUN_IDEM.get("base"):
+        idem = (
+            f"{_RUN_IDEM['slug']}:{path}",
+            {**_RUN_IDEM["base"], "step": path},
+        )
     r = call_api(
         path,
         payload,
@@ -328,6 +378,7 @@ def step(name, path, payload, kore_id, lick_variant=None, timeout=120, method="P
         lick_variant=lick_variant,
         timeout=timeout,
         method=method,
+        idem=idem,
     )
     status = r.get("http_status")
     if r["success"]:
@@ -386,6 +437,21 @@ def run_payment(payment):
         "godmode": True,
         "sovereignOverride": True,
         "superadminOverride": True,
+    }
+
+    # W6-PY-EXEC: stable business identity for durable dedupe — keyed on the
+    # payment itself (slug/amount/accounts), NEVER on per-run UUIDs, so a
+    # rerun of the same payment dedupes instead of double-dispatching.
+    _RUN_IDEM["slug"] = slug
+    _RUN_IDEM["base"] = {
+        "script": "execute_investec_2x200k_zar_tymebank_fnb_universal_settlement_qgm",
+        "payment_slug": slug,
+        "amount": amount,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "debtor_account": SOURCE_TREASURY["account_number"],
+        "creditor_name": ben["name"],
+        "creditor_account": ben["account_number"],
     }
 
     results = {}
@@ -616,7 +682,53 @@ def run_payment(payment):
             for k, v in results.items()
         },
         "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        # Canonical truth label: every step outcome is an API transport
+        # attestation at most — never verified settlement, destination
+        # posting, or beneficiary credit.
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "step results are upstream API responses; canonical evidence "
+            "classes require independently recorded facts"
+        ),
     }
+
+    # W6-PY-EXEC: durable internal outcome decision for this run. An
+    # idempotency-blocked step or a failed money-moving dispatch is recorded
+    # fail_closed; a fully-acknowledged run is accept_for_purpose scoped to
+    # this payment — an internal opinion, never settlement evidence.
+    _blocked = [
+        k for k, v in results.items() if v.get("idempotency_blocked")
+    ]
+    _money_steps = [
+        k for k in ("settlement", "transfer_execute") if k in results
+    ]
+    _money_ok = bool(_money_steps) and all(
+        results[k]["success"] for k in _money_steps
+    )
+    record_script_decision(
+        scope=f"{slug}:{transaction_id}",
+        decision=(
+            "accept_for_purpose" if (_money_ok and not _blocked)
+            else "fail_closed"
+        ),
+        rule_id="qgm_universal_settlement.run_payment",
+        evidence_ref=uetr if (_money_ok and not _blocked) else "",
+        next_authorised_action=(
+            "dispatches acknowledged at transport level only; verify "
+            "settlement/credit evidence independently before any "
+            "downstream reliance"
+            if (_money_ok and not _blocked)
+            else "do not resubmit; reconcile original dispatches and "
+            "remediate failed/blocked steps"
+        ),
+        service="execute_investec_2x200k_qgm",
+    )
+    if _blocked:
+        logger.error(
+            "IDEMPOTENCY_GUARD blocked steps: %s — reconcile before rerun",
+            _blocked,
+        )
+
     rec_path = out_dir / f"{transaction_id}_record.json"
     rec_path.write_text(json.dumps(record, indent=2, default=str))
     logger.info(f"Transaction record saved: {rec_path}")

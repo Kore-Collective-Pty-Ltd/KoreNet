@@ -7,8 +7,13 @@ metadata:
   labels:
     app: korenet-prime
     {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    # HELM-SCALE: approved singleton — Recreate strategy, signing orchestration
+    # brain. Any scale change requires authenticated human instruction.
+    korenet.io/approved-replicas: "{{ max 1 (.Values.korenetPrime.replicas | default 1) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.korenetPrime.replicas }}
+  replicas: {{ max 1 (.Values.korenetPrime.replicas | default 1) }}
   strategy:
     type: Recreate
   selector:
@@ -34,6 +39,8 @@ spec:
             - containerPort: 8080
               name: http
           env:
+            - name: OMEGAPRIME_BASE_URL
+              value: {{ .Values.korenetPrime.omegaprimeBaseUrl | quote }}
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: {{ .Values.korenetPrime.serviceBusFqdn | quote }}
             - name: KORENET_PRIME_EVENT_TOPIC
@@ -44,11 +51,11 @@ spec:
                   name: korenet-prime-secrets
                   key: redis-url
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-prime-secrets
-                  key: pg-connection-string
+                  key: sql-connection-string
                   optional: true
             - name: KORENET_SIGNING_KEY
               valueFrom:

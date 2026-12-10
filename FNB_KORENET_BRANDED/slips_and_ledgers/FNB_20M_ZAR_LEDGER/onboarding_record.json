@@ -1,0 +1,45 @@
+{
+  "beneficiaryId": "BEN-FNB-63084167189",
+  "status": "ACTIVE",
+  "onboardedAt": "2026-11-05T07:15:16.708181+00:00",
+  "onboardedBy": "Bryan Wayne Maiden",
+  "approvalAuthority": "SOVEREIGN_TREASURY_OPS",
+  "accountHolder": {
+    "legalName": "Pro Hamms (Pty) Ltd",
+    "registrationNumber": "2018/556889/07",
+    "entityType": "CORPORATE"
+  },
+  "account": {
+    "accountNumber": "63084167189",
+    "accountNumberLast4": "7189",
+    "accountNumberSha256": "3e9b98095489bfa8adf542dfb27ff46e1b973cea14e4dcb52c71f65cbd50e916",
+    "accountType": "GOLD BUSINESS ACCOUNT",
+    "accountClass": "BENEFICIARY_PAYOUT",
+    "currency": "ZAR",
+    "bankName": "First National Bank",
+    "swiftCode": "FIRNZAJJ",
+    "branchCode": "251505",
+    "branchName": "Pine Crest",
+    "dateOpened": "2024-01-08"
+  },
+  "evidence": {
+    "documentType": "FNB_ACCOUNT_CONFIRMATION_LETTER",
+    "letterDate": "2026-11-04",
+    "verificationReference": "VODSBSVBKP6Q",
+    "verificationChannel": "FNB.co.za / FNB App - Verify Account Confirmation Letter",
+    "referenceValidMonths": 3,
+    "sourceFile": "15.79448563.090226e809f065c7.pdf"
+  },
+  "trustProfile": {
+    "trusted": true,
+    "allowedRails": [
+      "PAYSHAP",
+      "SAMOS_RTGS",
+      "PASA_EFT"
+    ]
+  },
+  "vaultMapping": {
+    "vaultId": "FNB-ZAR-VAULT-PRO-HAMMS-630841"
+  },
+  "registryEntry": "config/accounts/beneficiaries/fnb-63084167189-pro-hamms.yaml"
+}

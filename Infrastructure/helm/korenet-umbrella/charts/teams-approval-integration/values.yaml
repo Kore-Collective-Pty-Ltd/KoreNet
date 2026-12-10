@@ -3,7 +3,7 @@ image:
   repository: korenetsacr.azurecr.io/korenet/approvals-host
   # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
   digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
-  tag: "77.7.7"
+  tag: "9ccc3f589e95f527a12015664fd9cd19074893d9"
   pullPolicy: Always
 serviceAccount:
   create: false
@@ -48,6 +48,15 @@ env:
       secretKeyRef:
         name: teams-approval-integration-secrets
         key: KORENET_SQL_CONNECTION_STRING
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -68,6 +77,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 probes:
   readiness:
     path: /health/ready

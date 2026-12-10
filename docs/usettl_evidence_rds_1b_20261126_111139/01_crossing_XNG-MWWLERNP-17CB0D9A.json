@@ -1,0 +1,28 @@
+{
+  "crossing": {
+    "crossingId": "XNG-MWWLERNP-17CB0D9A",
+    "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX",
+    "fromBank": "deutsche-bank",
+    "toBank": "abn-amro",
+    "amount": 1000000000,
+    "currency": "EUR",
+    "rail": "pacs008",
+    "settlementMode": "unified",
+    "accountId": "SOV-DEUTDEFF-1002050012345678",
+    "counterpartyAccount": "DE44503240003000031952",
+    "counterpartyName": "RDS WORLDWIDE MACHINERY B.V.",
+    "uetr": "7c1e2a4f-9b3d-4e58-a1c6-2f8d5e9b0a37",
+    "remittanceInfo": "EUR 1,000,000,000 customer settlement - CIS RDS Worldwide Machinery - beneficiary details per OmniFinal MX pack only",
+    "status": "SETTLED",
+    "createdAt": "2026-11-25T20:45:23.462Z",
+    "matchedAt": "2026-11-25T20:45:24.837Z",
+    "matchReference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-PACS002",
+    "settledAt": "2026-11-25T20:45:25.746Z",
+    "settlementRef": "SETTLE-DEUT-RDS-EUR1B-OMNIFINALMX-20261125"
+  },
+  "provenance": {
+    "source": "LOCAL_IMPLEMENTATION",
+    "fabricated": false,
+    "at": "2026-11-26T11:11:18.147Z"
+  }
+}

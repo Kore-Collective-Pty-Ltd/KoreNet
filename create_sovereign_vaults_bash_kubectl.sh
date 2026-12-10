@@ -14,6 +14,18 @@ exec_in_pod() {
 }
 
 echo "Generating JWT token..."
+
+# W26 credential scrub: JWT signing secret comes from env / Azure Key Vault —
+# never a literal. Fail closed when unavailable.
+JWT_SECRET="${KORENET_JWT_SECRET:-}"
+if [ -z "$JWT_SECRET" ]; then
+    JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || true)
+fi
+if [ -z "$JWT_SECRET" ]; then
+    echo "ERROR: jwt-secret not found in Azure Key Vault and KORENET_JWT_SECRET env var unset. No literal fallback permitted (W26)." >&2
+    exit 1
+fi
+
 JWT_SCRIPT='
 using System;
 using System.Text;
@@ -35,7 +47,9 @@ var claims = new[]
     new Claim("blockchain_mode", "PRODUCTION")
 };
 
-var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"));
+var _jwtSecret = System.Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+    ?? throw new InvalidOperationException("KORENET_JWT_SECRET env var is required (W26 — no hardcoded fallback)");
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtSecret));
 var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
 var token = new JwtSecurityToken(
@@ -54,7 +68,7 @@ exec_in_pod "cat > /tmp/jwt_gen.cs << 'EOF'
 $JWT_SCRIPT
 EOF"
 
-JWT_TOKEN=$(exec_in_pod "cd /tmp && dotnet script jwt_gen.cs 2>/dev/null | tail -1")
+JWT_TOKEN=$(exec_in_pod "cd /tmp && KORENET_JWT_SECRET='$JWT_SECRET' dotnet script jwt_gen.cs 2>/dev/null | tail -1")
 
 if [ -z "$JWT_TOKEN" ]; then
     echo "ERROR: Failed to generate JWT token"

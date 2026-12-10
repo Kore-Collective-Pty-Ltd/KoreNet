@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KoreNet — Bank Integration &amp; Acceptance Factory</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">KN</span>
+    <div>
+      <h1>Bank Integration &amp; Acceptance Factory</h1>
+      <p class="subtitle">Global rollout control center — SA remediation first</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="generated-at" class="muted"></span>
+    <button id="export-btn" class="btn">Export registry</button>
+    <button id="reset-local-btn" class="btn btn-ghost">Reset local edits</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="overview" class="tab active">Overview</button>
+  <button data-view="factory" class="tab">Factory Pipeline</button>
+  <button data-view="banks" class="tab">Banks</button>
+  <button data-view="evidence" class="tab">Evidence &amp; Provenance</button>
+  <button data-view="traceability" class="tab">Traceability</button>
+  <button data-view="decisions" class="tab">Decisions &amp; Blockers</button>
+  <button data-view="unresolved" class="tab">Unresolved</button>
+</nav>
+
+<main id="main"></main>
+
+<div id="bank-modal" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<footer class="footer muted">
+  Verified progress, pending claims, and unverified internal records are kept strictly separate.
+  Unknown or tentative items are preserved as recorded — never guessed.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

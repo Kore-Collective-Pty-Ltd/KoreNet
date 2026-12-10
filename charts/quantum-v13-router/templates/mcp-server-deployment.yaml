@@ -6,8 +6,11 @@ metadata:
   labels:
     {{- include "korenet.labels" . | nindent 4 }}
     app.kubernetes.io/component: mcp-quantum-v13
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.mcpServer.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.mcpServer.replicaCount }}
+  replicas: {{ max 2 (.Values.mcpServer.replicaCount | default 2) }}
   selector:
     matchLabels:
       {{- include "korenet.selectorLabels" . | nindent 6 }}

@@ -1,0 +1,106 @@
+# Unified card control panels rollout (P0). Fail-closed and infrastructure-only.
+# Ships: KCM1 /cards panel (kcm1-frontend image), KCM2 Cards Oversight page +
+# read-only BFF oversight endpoints (kcm2-portal image), and the
+# card.korenet.cloud CARD_CONTROL_AUTHORITY ingress (deploy/k8s/card-authority-ingress.yaml).
+# No card state, balance, lifecycle, credential or vault mutation is permitted.
+runbookId: RB-CARD-PANELS-ROLLOUT-001
+title: Unified Card Control Panels Rollout
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-PANELS-ROLLOUT-001"
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, GL, nostro, treasury, card balance, or vault mutation
+    - card issuance, activation, suspension, termination, funding, limits or credential mutation
+    - secret reads, writes, logging, or inline credentials
+    - disabling authentication or authorization on any surface
+    - creation of any card ledger or authoritative card state outside the shared Cards API/Cards Vault
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+
+parameters:
+  kcm1Namespace: { required: true, exact: default }
+  kcm1Deployment: { required: true, exact: kcm1-frontend }
+  kcm1Container: { required: true, exact: kcm1-frontend }
+  kcm1Image:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/kcm1-frontend@sha256:[a-f0-9]{64}$"
+  kcm1RollbackImage:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/kcm1-frontend@sha256:[a-f0-9]{64}$"
+  kcm2Namespace: { required: true, exact: default }
+  kcm2Deployment: { required: true, exact: cardportal }
+  kcm2Container: { required: true, exact: cardportal }
+  kcm2Image:
+    required: true
+    pattern: "^korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}$"
+  kcm2RollbackImage:
+    required: true
+    pattern: "^(korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\\.azurecr\\.io/korenet/cardportal@sha256:[a-f0-9]{64})$"
+  ingressManifest:
+    required: true
+    exact: deploy/k8s/card-authority-ingress.yaml
+  ingressManifestSha256:
+    required: true
+    pattern: "^[a-f0-9]{64}$"
+  sourceCommit:
+    required: true
+    rule: exact reviewed 40-character lowercase source commit for both image digests, bound into the approval parameter hash
+  rollbackOnFailure: { required: true, exact: true }
+  configBackupRequired: { required: true, exact: true }
+  verificationUrls:
+    required: true
+    exact:
+      - https://kcm1.korenet.cloud/health
+      - https://kcm1.korenet.cloud/cards
+      - https://kcm2.korenet.cloud/health
+      - https://kcm2.korenet.cloud/cards-oversight
+      - https://card.korenet.cloud/health
+  executionIntentObject:
+    required: true
+    type: object
+    nullable: false
+    approvalBinding: included in approval parameter hash
+  dryRun: { required: false, default: true }
+
+execution:
+  sequence:
+    - backup current Deployment images and the live Ingress object set for card.korenet.cloud
+    - apply deploy/k8s/card-authority-ingress.yaml (additive; preserves all unrelated ingress state)
+    - set only the exact kcm1-frontend container image; wait up to 600s for rollout completion
+    - set only the exact cardportal container image; wait up to 600s for rollout completion
+    - run verificationUrls checks; kcm1 /cards and kcm2 /cards-oversight must render the shared card-state contract
+  verification:
+    kcm1Health: status=healthy
+    kcm2Health: status=healthy and module=CardManagementPortal
+    cardAuthorityIngress: host card.korenet.cloud resolves to svc cardportal:8080 with TLS secret wildcardcloudcert-fullchain
+    readOnlyInvariant: no POST/PUT/PATCH/DELETE route on /api/cards/** at kcm1 edge; KCM2 oversight endpoints are GET-only
+    maskingInvariant: no PAN/CVV/PIN field names present in /api/bff/cards/oversight/** responses
+  rollback:
+    automatic: true
+    trigger: any rollout, image, health, verification or invariant failure after mutation
+    action: restore exact approved rollback images, remove only the objects added by ingressManifest, verify rollback completion
+
+audit:
+  topic: korenet-infrastructure-errors
+  correlationId: required
+  teamsAlertOnFailure: required
+  events:
+    - RUNBOOK_EXECUTION_AUTHORIZED
+    - RUNBOOK_EXECUTION_COMPLETED
+    - RUNBOOK_EXECUTION_FAILED
+
+secrets:
+  inline: forbidden
+  required: []

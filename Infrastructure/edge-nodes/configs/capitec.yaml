@@ -43,3 +43,15 @@ database:
   host: ""
   name: "edge_ledger_capitec"
   username: ""
+
+resources:
+  limits:
+    cpu: 4000m
+    memory: 8Gi
+  requests:
+    cpu: 50m
+    memory: 256Mi
+
+bankAgent:
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection

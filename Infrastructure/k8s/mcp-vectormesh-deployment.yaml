@@ -33,6 +33,8 @@ metadata:
     component: unified-memory
   annotations:
     autoheal.korenet.cloud/enabled: "true"
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/description: "Unified VectorMesh brain layer - semantic search + presence + persistence + observability"
 spec:
   replicas: 3
@@ -65,18 +67,6 @@ spec:
               value: korenet-servicebus.servicebus.windows.net
             - name: HEALTH_PORT
               value: "8080"
-            - name: VECTORMESH_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: vectormesh-db-url
-                  optional: true
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-                  optional: true
             - name: VECTORMESH_SCHEMA
               value: "public"
             - name: VECTORMESH_TABLE
@@ -122,3 +112,17 @@ spec:
             capabilities:
               drop:
                 - ALL
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-vectormesh-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-vectormesh

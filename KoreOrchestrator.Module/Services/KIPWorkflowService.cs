@@ -55,6 +55,7 @@ public class KIPWorkflowService : IKIPWorkflowService
 
     public async Task<KIPResyncResponse> ExecuteKIPResyncAsync(KIPResyncRequest request, CancellationToken ct = default)
     {
+        string? resyncExecutionId = null;
         try
         {
             _logger.LogInformation("Executing KIP resync for KoreId: {KoreId}, UETR: {UETR}", 
@@ -72,6 +73,32 @@ public class KIPWorkflowService : IKIPWorkflowService
 
             _logger.LogInformation("Detected {Count} missing stages for KoreId: {KoreId}", 
                 missingStages.Count, request.KoreId);
+
+            // TRUTH CONTROL: resync dedupe on KoreId/UETR + instruction hash
+            // binding the stage set — the same resync can never run twice
+            // across retries, concurrent callers, delayed callbacks or
+            // failover. Stage rebuilds are workflow mutations; ambiguous
+            // outcomes are marked indeterminate and block resubmission.
+            var resyncIdentity = $"KIP-RESYNC|{request.KoreId}|{request.Uetr}";
+            var resyncHash = KoreOrchestratorTruthGuards.InstructionHash(
+                $"kip-resync|{request.KoreId}|{request.Uetr}|{string.Join(",", missingStages.OrderBy(s => s, StringComparer.Ordinal))}");
+            var resyncGate = await KoreOrchestratorTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(resyncIdentity, resyncHash),
+                $"KIP-RESYNC-{Guid.NewGuid():N}", "KOREORCH-KIP", ct);
+            if (!resyncGate.Granted)
+            {
+                _logger.LogWarning(
+                    "KIP resync blocked for {KoreId}/{Uetr} by duplicate-execution guard: {Code} — {Detail}",
+                    request.KoreId, request.Uetr, resyncGate.Code, resyncGate.Detail);
+                var denied = new KIPResyncResponse
+                {
+                    KoreId = request.KoreId,
+                    Success = false
+                };
+                denied.Errors.Add($"Duplicate execution blocked: {resyncGate.Code}");
+                return denied;
+            }
+            resyncExecutionId = resyncGate.ExecutionId!;
 
             foreach (var stage in missingStages)
             {
@@ -113,6 +140,11 @@ public class KIPWorkflowService : IKIPWorkflowService
 
             response.Success = response.Errors.Count == 0;
 
+            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                resyncExecutionId,
+                string.IsNullOrWhiteSpace(response.UllAnchorHash) ? resyncIdentity : response.UllAnchorHash,
+                ct);
+
             _logger.LogInformation("KIP resync completed for KoreId: {KoreId}, Success: {Success}, Rebuilt: {RebuiltCount}, FinalPackPdf: {PdfPath}", 
                 request.KoreId, response.Success, response.RebuiltStages.Count, string.IsNullOrWhiteSpace(finalPackPdfPath) ? "N/A" : finalPackPdfPath);
 
@@ -121,6 +153,13 @@ public class KIPWorkflowService : IKIPWorkflowService
         catch (Exception ex)
         {
             _logger.LogError(ex, "KIP resync failed for KoreId: {KoreId}", request.KoreId);
+            // TRUTH CONTROL: stage rebuilds may have partially applied —
+            // mark indeterminate so resubmission is blocked until resolved.
+            if (resyncExecutionId is not null)
+            {
+                await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                    resyncExecutionId, CancellationToken.None);
+            }
             throw;
         }
     }

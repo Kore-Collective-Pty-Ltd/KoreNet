@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Kore Collective Pty Ltd Treasury Account and Sovereign Perpetual Vault Setup
 ============================================================================
@@ -656,7 +660,7 @@ class KoreCollectiveTreasurySetup:
                 result = response.json()
                 print(f"Account Funded Successfully")
                 return {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "transferId": result.get("transferId"),
                     "response": result,
                 }
@@ -670,7 +674,7 @@ class KoreCollectiveTreasurySetup:
         uetr = str(uuid.uuid4())
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "transferId": transfer_id,
             "uetr": uetr,
             "fromVaultId": vault_id,
@@ -678,7 +682,7 @@ class KoreCollectiveTreasurySetup:
             "amount": INITIAL_FUNDING,
             "currency": "USD",
             "settlementMode": "T+0",
-            "settlementStatus": "SETTLED",
+            "settlementStatus": "UNCONFIRMED",
             "createdAt": datetime.now(timezone.utc).isoformat() + "Z",
         }
 
@@ -722,7 +726,7 @@ class KoreCollectiveTreasurySetup:
                 if response.status_code in [200, 201]:
                     return {
                         "module": module_name,
-                        "status": "INTEGRATED",
+                        "status": "UNVERIFIED",
                         "response": response.json(),
                     }
             except requests.exceptions.RequestException:
@@ -731,7 +735,7 @@ class KoreCollectiveTreasurySetup:
             # Local integration record
             return {
                 "module": module_name,
-                "status": "INTEGRATED",
+                "status": "UNVERIFIED",
                 "integrationId": f"INT-{module_name}-{int(time.time())}",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }
@@ -755,7 +759,7 @@ class KoreCollectiveTreasurySetup:
                     print(f"  {module}: ERROR - {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "modulesIntegrated": len(
                 [
                     r
@@ -864,7 +868,7 @@ class KoreCollectiveTreasurySetup:
                 result = response.json()
                 print(f"Master Vault Sync Completed")
                 return {
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "syncId": result.get("syncId"),
                     "response": result,
                 }
@@ -877,7 +881,7 @@ class KoreCollectiveTreasurySetup:
         sync_id = f"SYNC-MASTER-{int(time.time())}"
 
         return {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "syncId": sync_id,
             "vaultId": vault_id,
             "masterVaultStatus": "SYNCHRONIZED",
@@ -1012,11 +1016,11 @@ class KoreCollectiveTreasurySetup:
             "moduleIntegrations": KORENET_MODULES,
             "ullBroadcast": ULL_BROADCAST_TARGETS,
             "complianceStatus": {
-                "baselIII": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
+                "baselIII": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
                 "aml": "PASSED",
-                "kyc": "VERIFIED",
+                "kyc": "UNVERIFIED",
             },
             "blockchainMode": BLOCKCHAIN_MODE,
             "productionStatus": "DEPLOYED",

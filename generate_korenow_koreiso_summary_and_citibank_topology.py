@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNow / KoreISO Correspondent Onboarding — Summary Pack + Citibank
 Post-Genesis Topology Example
@@ -18,7 +21,9 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-import psycopg2
+import os
+import sys
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
@@ -26,9 +31,12 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-PG = dict(host="korenetprog.postgres.database.azure.com", user="bryanadmin",
-          password="S!exy!@#12345", sslmode="require", dbname="korenet_fabric",
-          connect_timeout=20)
+# Azure SQL (KoreNetProd) — PostgreSQL retired. The connection string comes
+# from KORENET_SQL_CONNECTION_STRING (Key Vault / Workload Identity injected)
+# via Scripts/_sql_env.py, which fails closed when it is absent. No
+# credentials are read or hardcoded here (W26).
+sys.path.insert(0, str(Path(__file__).resolve().parent / "Scripts"))
+from _sql_env import connect as sql_connect  # noqa: E402
 
 TIMESTAMP = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
 BASE_DIR = Path(__file__).parent
@@ -61,30 +69,34 @@ def gather(cur):
     for bank, vault, ctx, ccy, node in cur.fetchall():
         bindings[bank] = (vault, ctx, ccy, node)
 
-    cur.execute("""select vault_name, id, institution_id from genesis_finalization.vault_records
+    cur.execute("""select vault_name, lower(convert(nvarchar(36), id)),
+                          lower(convert(nvarchar(36), institution_id))
+                   from genesis_finalization.vault_records
                    where created_by='korenow-koreiso-correspondent-onboarding'""")
     vaults = {n: (str(i), inst) for n, i, inst in cur.fetchall()}
 
-    cur.execute("""select detail_json->>'bank' as b, detail_json->>'vault_name' as v, count(*)
+    cur.execute("""select json_value(detail_json, '$.bank') as b,
+                          json_value(detail_json, '$.vault_name') as v, count(*)
                    from genesis_finalization.vault_hydration_events
                    where created_by='korenow-koreiso-correspondent-onboarding'
-                   group by 1,2""")
+                   group by json_value(detail_json, '$.bank'),
+                            json_value(detail_json, '$.vault_name')""")
     hyd = {b: (v, n) for b, v, n in cur.fetchall()}
 
-    cur.execute("""select payload_json::jsonb->>'swiftBic', case_id, entity_name,
-                          jurisdiction_country, activated_at::text
-                   from public.onboarding_cases
+    cur.execute("""select json_value(payload_json, '$.swiftBic'), case_id, entity_name,
+                          jurisdiction_country, convert(nvarchar(40), activated_at, 121)
+                   from fabric.onboarding_cases
                    where idempotency_key like 'korenow-koreiso-%'""")
     cases = {b: (cid, name, jur, ts) for b, cid, name, jur, ts in cur.fetchall()}
 
-    cur.execute('''select "SwiftCode","AccountNumber","Id","VaultId" from "BankAccountPairings"
-                   where "CreatedAt" > '2026-10-28'::date''')
+    cur.execute('''select [SwiftCode],[AccountNumber],[Id],[VaultId] from fabric.[BankAccountPairings]
+                   where [CreatedAt] > cast('2026-10-28' as date)''')
     pairs = {}
     for bic, acct, pid, vid in cur.fetchall():
         pairs.setdefault(bic, []).append((acct, pid, vid))
 
     cur.execute("""select payee_bic, currency, count(*), sum(expected_gross_amount)
-                   from railsync.canonical_payment group by 1,2""")
+                   from railsync.canonical_payment group by payee_bic, currency""")
     funds = {}
     for bic, ccy, n, tot in cur.fetchall():
         funds.setdefault(bic, []).append((ccy, n, tot))
@@ -327,7 +339,7 @@ def render_png(svg_path):
 
 
 def main():
-    conn = psycopg2.connect(**PG)
+    conn = sql_connect(timeout=20)
     data = gather(conn.cursor())
     conn.close()
 

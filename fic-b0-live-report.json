@@ -1,0 +1,113 @@
+{
+ "runbookId": "RB-FLEET-IMAGE-CONVERGENCE-777-001",
+ "correlationId": "5c283d60-5590-4454-b5ef-d95415eed87c",
+ "verificationOnly": false,
+ "batchOffset": 0,
+ "batchSize": 50,
+ "targetsTotal": 1436,
+ "skippedBlocked": [
+  "default/mesh repo=korenet/mesh",
+  "default/quest repo=korenet/quest",
+  "default/stablecoin repo=korenet/stablecoin",
+  "korenet/agent-heartbeat repo=korenet/agent-heartbeat"
+ ],
+ "zeroReplica": [],
+ "results": [
+  {
+   "deployment": "bitcoin-core/koreid",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "koreid": "korenetsacr.azurecr.io/koreid:77.7.7@sha256:e8af651c11927ba4e4d5a5d566b2cff07fb9f353d12da733312f8115c54670ee"
+   },
+   "imageAfter": {
+    "koreid": "korenetsacr.azurecr.io/koreid:77.7.7@sha256:b809eb4516029ba8ffd679e09939eabbb8db7f79e35dd3baf6c6db1448801584"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  },
+  {
+   "deployment": "bitcoin-core/korepulse",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "korepulse": "korenetsacr.azurecr.io/korenet/korepulse:7.7.7"
+   },
+   "imageAfter": {
+    "korepulse": "korenetsacr.azurecr.io/korenet/korepulse:77.7.7@sha256:50d4bb32fc08ec15e3ff82e122af59b731ff4acd5686dc911be24b045f228c3c"
+   }
+  },
+  {
+   "deployment": "bitcoin-core/korevalues",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "korevalues": "korenetsacr.azurecr.io/korenet/korevalues:7.7.7"
+   },
+   "imageAfter": {
+    "korevalues": "korenetsacr.azurecr.io/korenet/korevalues:77.7.7@sha256:9e050ebfe5799898f4b262ed779eb686d451d750b3450e5dca4bd3b045ad816d"
+   }
+  },
+  {
+   "deployment": "bitcoin-core/stripehook",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "stripehook": "korenetsacr.azurecr.io/stripehook:10.7.7"
+   },
+   "imageAfter": {
+    "stripehook": "korenetsacr.azurecr.io/stripehook:77.7.7@sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  },
+  {
+   "deployment": "bitcoin-supersonic/korepulse",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "korepulse": "korenetsacr.azurecr.io/korenet/korepulse:7.7.7"
+   },
+   "imageAfter": {
+    "korepulse": "korenetsacr.azurecr.io/korenet/korepulse:77.7.7@sha256:50d4bb32fc08ec15e3ff82e122af59b731ff4acd5686dc911be24b045f228c3c"
+   }
+  },
+  {
+   "deployment": "bitcoin-supersonic/korevalues",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "korevalues": "korenetsacr.azurecr.io/korenet/korevalues:7.7.7"
+   },
+   "imageAfter": {
+    "korevalues": "korenetsacr.azurecr.io/korenet/korevalues:77.7.7@sha256:9e050ebfe5799898f4b262ed779eb686d451d750b3450e5dca4bd3b045ad816d"
+   }
+  },
+  {
+   "deployment": "bitcoin-supersonic/stripehook",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "stripehook": "korenetsacr.azurecr.io/stripehook:10.7.7"
+   },
+   "imageAfter": {
+    "stripehook": "korenetsacr.azurecr.io/stripehook:77.7.7@sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  },
+  {
+   "deployment": "default/acquisition-bond",
+   "status": "CONVERGED",
+   "imageBefore": {
+    "acquisition-bond": "korenetsacr.azurecr.io/acquisition-bond:77.7.7"
+   },
+   "imageAfter": {
+    "acquisition-bond": "korenetsacr.azurecr.io/acquisition-bond:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603"
+   }
+  },
+  {
+   "deployment": "default/admin",
+   "status": "ROLLED_BACK",
+   "imageBefore": {
+    "admin": "korenetsacr.azurecr.io/admin-portal:deploy-20260613-prime-infinity"
+   },
+   "imageAfter": {
+    "admin": "korenetsacr.azurecr.io/admin-portal:77.7.7@sha256:f9b6b31b8915d923da29e67ddb0f83c8bd89a710397a12d9d309c05a96293999"
+   },
+   "rolloutStderr": "error: timed out waiting for the condition"
+  }
+ ],
+ "scaledToOne": [],
+ "scaleFailed": []
+}

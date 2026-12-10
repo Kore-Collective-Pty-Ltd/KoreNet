@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Retrieve African Banking Corporation Treasury Account via OpenBanking + UV + LICK
 
@@ -93,7 +98,7 @@ def generate_uv_event(
         "account_number": account_number,
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -181,7 +186,7 @@ def retrieve_account_via_openbanking_uv_lick(
     )
     print("   UV Event: [EMITTED - see output JSON for details]")
     print("   Visibility State: VISIBLE")
-    print("   APO State: SPENDABLE")
+    print("   APO State: NOT_EVIDENCED")
     print("   Broadcast Targets: 6 systems")
 
     print("\nStep 3: Retrieving Account Details from KoreNet Ledger...")

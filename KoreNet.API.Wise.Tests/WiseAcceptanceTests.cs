@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using KoreNet.API.Services.Wise;
@@ -200,7 +201,7 @@ public sealed class WiseAcceptanceTests : IDisposable
     [InlineData(true, false, "0.00", false)]
     public void WISE_T10_FinalRequiresFinalityLedgerAndZeroVariance(bool external, bool ledger, string? variance, bool final)
     {
-        var evidence = new SettlementFinalityEvidence(external, ledger, variance is null ? null : decimal.Parse(variance));
+        var evidence = new SettlementFinalityEvidence(external, ledger, variance is null ? null : decimal.Parse(variance, CultureInfo.InvariantCulture));
         Assert.Equal(final, evidence.IsFinal);
     }
 

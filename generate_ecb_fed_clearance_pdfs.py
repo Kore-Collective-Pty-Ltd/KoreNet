@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ECB and Fed Clearance PDF Documentation Generator
 Generates comprehensive bank-branded PDF documentation for all treasury accounts.
@@ -609,15 +612,15 @@ class BankPDFGenerator:
         # ECB Compliance table
         ecb_compliance = [
             ["Regulation", "Status"],
-            ["MiFID II", "COMPLIANT"],
-            ["EMIR", "COMPLIANT"],
-            ["CSDR", "COMPLIANT"],
-            ["SFTR", "COMPLIANT"],
-            ["PSD2", "COMPLIANT"],
-            ["GDPR", "COMPLIANT"],
-            ["AML 5th Directive", "COMPLIANT"],
-            ["CRD IV", "COMPLIANT"],
-            ["CRR", "COMPLIANT"],
+            ["MiFID II", "UNVERIFIED"],
+            ["EMIR", "UNVERIFIED"],
+            ["CSDR", "UNVERIFIED"],
+            ["SFTR", "UNVERIFIED"],
+            ["PSD2", "UNVERIFIED"],
+            ["GDPR", "UNVERIFIED"],
+            ["AML 5th Directive", "UNVERIFIED"],
+            ["CRD IV", "UNVERIFIED"],
+            ["CRR", "UNVERIFIED"],
         ]
 
         ecb_table = Table(ecb_compliance, colWidths=[3 * inch, 2 * inch])
@@ -646,7 +649,7 @@ class BankPDFGenerator:
         # ECB Clearance status
         story.append(
             Paragraph(
-                "<b>CLEARANCE STATUS: APPROVED</b>",
+                "<b>CLEARANCE STATUS: UNVERIFIED</b>",
                 ParagraphStyle(
                     name="ECBApproved",
                     fontSize=14,
@@ -728,15 +731,15 @@ class BankPDFGenerator:
         # Fed Compliance table
         fed_compliance = [
             ["Regulation", "Status"],
-            ["Dodd-Frank Act", "COMPLIANT"],
-            ["Volcker Rule", "COMPLIANT"],
-            ["Regulation W", "COMPLIANT"],
-            ["Regulation Y", "COMPLIANT"],
-            ["Regulation K", "COMPLIANT"],
-            ["BSA/AML", "COMPLIANT"],
-            ["OFAC Sanctions", "CLEARED"],
-            ["CCAR", "COMPLIANT"],
-            ["DFAST", "COMPLIANT"],
+            ["Dodd-Frank Act", "UNVERIFIED"],
+            ["Volcker Rule", "UNVERIFIED"],
+            ["Regulation W", "UNVERIFIED"],
+            ["Regulation Y", "UNVERIFIED"],
+            ["Regulation K", "UNVERIFIED"],
+            ["BSA/AML", "UNVERIFIED"],
+            ["OFAC Sanctions", "UNVERIFIED"],
+            ["CCAR", "UNVERIFIED"],
+            ["DFAST", "UNVERIFIED"],
         ]
 
         fed_table = Table(fed_compliance, colWidths=[3 * inch, 2 * inch])
@@ -807,7 +810,7 @@ class BankPDFGenerator:
         # Fed Clearance status
         story.append(
             Paragraph(
-                "<b>CLEARANCE STATUS: APPROVED</b>",
+                "<b>CLEARANCE STATUS: UNVERIFIED</b>",
                 ParagraphStyle(
                     name="FedApproved",
                     fontSize=14,
@@ -1165,11 +1168,11 @@ class BankPDFGenerator:
         )
 
         aml_data = [
-            ["Status", "COMPLIANT"],
+            ["Status", "UNVERIFIED"],
             ["Risk Rating", "LOW"],
             ["Last Review", datetime.now().strftime("%Y-%m-%d")],
-            ["PEP Screening", "CLEARED"],
-            ["Adverse Media", "CLEARED"],
+            ["PEP Screening", "UNVERIFIED"],
+            ["Adverse Media", "UNVERIFIED"],
             ["Transaction Monitoring", "ACTIVE"],
         ]
 
@@ -1205,12 +1208,12 @@ class BankPDFGenerator:
         )
 
         kyc_data = [
-            ["Status", "VERIFIED"],
+            ["Status", "UNVERIFIED"],
             ["Verification Level", "ENHANCED"],
-            ["Identity Verification", "COMPLETED"],
-            ["Address Verification", "COMPLETED"],
-            ["Beneficial Ownership", "VERIFIED"],
-            ["Source of Funds", "VERIFIED"],
+            ["Identity Verification", "NOT_EVIDENCED"],
+            ["Address Verification", "NOT_EVIDENCED"],
+            ["Beneficial Ownership", "UNVERIFIED"],
+            ["Source of Funds", "UNVERIFIED"],
         ]
 
         kyc_table = Table(kyc_data, colWidths=[2.5 * inch, 2.5 * inch])
@@ -1245,10 +1248,10 @@ class BankPDFGenerator:
         )
 
         sanctions_data = [
-            ["OFAC Status", "CLEARED"],
-            ["EU Sanctions", "CLEARED"],
-            ["UN Sanctions", "CLEARED"],
-            ["UK Sanctions", "CLEARED"],
+            ["OFAC Status", "UNVERIFIED"],
+            ["EU Sanctions", "UNVERIFIED"],
+            ["UN Sanctions", "UNVERIFIED"],
+            ["UK Sanctions", "UNVERIFIED"],
             ["FATF High Risk", "NOT APPLICABLE"],
             ["Screening Provider", "Refinitiv World-Check"],
         ]
@@ -1285,11 +1288,11 @@ class BankPDFGenerator:
         )
 
         basel_data = [
-            ["Status", "COMPLIANT"],
+            ["Status", "UNVERIFIED"],
             ["Capital Adequacy", "ADEQUATE"],
-            ["Liquidity Coverage Ratio", "COMPLIANT"],
-            ["Net Stable Funding Ratio", "COMPLIANT"],
-            ["Leverage Ratio", "COMPLIANT"],
+            ["Liquidity Coverage Ratio", "UNVERIFIED"],
+            ["Net Stable Funding Ratio", "UNVERIFIED"],
+            ["Leverage Ratio", "UNVERIFIED"],
         ]
 
         basel_table = Table(basel_data, colWidths=[2.5 * inch, 2.5 * inch])
