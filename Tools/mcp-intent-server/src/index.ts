@@ -10,6 +10,8 @@
  * cognitive record. Every mutation emits an event carrying correlationId/
  * causationId/timestampUtc/eventType. Fails closed.
  *
+ * Storage: Azure SQL (db/azure-sql/154_intent.sql).
+ *
  * Auth: Microsoft Entra Workload Identity or an explicit connection string.
  */
 
@@ -20,11 +22,11 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import { Pool } from 'pg';
-import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { assertIdentifier, createSqlDb, describeError, resolveConnectionString } from './sqlDb.js';
+import type { Row } from './sqlDb.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -35,15 +37,14 @@ const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const INTENT_EVENT_TOPIC = process.env['INTENT_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const PG_CONNECTION_STRING = process.env['INTENT_PG_CONNECTION_STRING'] ?? process.env['POSTGRES_CONNECTION_STRING'] ?? process.env['PG_CONNECTION_STRING'] ?? process.env['DATABASE_URL'];
-const PG_HOST = process.env['PGHOST'];
-const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
-const PG_DATABASE = process.env['PGDATABASE'];
-const PG_USER = process.env['PGUSER'];
-const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
+const SQL_CONNECTION_STRING = resolveConnectionString('INTENT_SQL_CONNECTION_STRING');
+const SQL_SERVER = process.env['SQL_SERVER'];
+const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
+const SQL_DATABASE = process.env['SQL_DATABASE'];
+const SQL_USER = process.env['SQL_USER'];
 const STATEMENT_TIMEOUT_MS = parseInt(process.env['INTENT_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
 const POOL_MAX = parseInt(process.env['INTENT_POOL_MAX'] ?? '5', 10);
-const SCHEMA = process.env['INTENT_SCHEMA'] ?? 'intent_mesh';
+const SCHEMA = process.env['INTENT_SCHEMA'] ?? 'brain_intent_mesh';
 const HARD_MAX_ROWS = 2000;
 const HARD_MAX_DEPTH = 16;
 
@@ -71,45 +72,31 @@ async function publishIntentEvent(evt: { eventType: string; correlationId: strin
   finally { await sender.close(); }
 }
 
-let pool: Pool | undefined;
-function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
+const db = createSqlDb({
+  serviceName: SERVICE_NAME,
+  connectionString: SQL_CONNECTION_STRING,
+  server: SQL_SERVER,
+  port: SQL_PORT,
+  database: SQL_DATABASE,
+  user: SQL_USER,
+  statementTimeoutMs: STATEMENT_TIMEOUT_MS,
+  poolMax: POOL_MAX,
+  // jsonb columns stored as NVARCHAR(MAX) JSON.
+  jsonColumns: ['predicted_actions', 'context'],
+  uuidColumns: ['intent_id', 'parent_id'],
+  onPoolError: (message: string) => { void routeError(uuidv4(), 'INTENT_POOL_ERROR', message); },
+});
+const poolConfigured = (): boolean => db.configured();
+const runReadOnly = db.runReadOnly;
+const withTxn = db.withTxn;
 
-async function getPool(): Promise<Pool> {
-  if (pool) return pool;
-  if (!poolConfigured()) throw new Error('Intent PostgreSQL is not configured: set INTENT_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
-  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
-  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
-  else { pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true }, password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } }); }
-  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'INTENT_POOL_ERROR', `Idle client error: ${err.message}`); });
-  return pool;
-}
-
-const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
-function assertIdentifier(kind: string, value: string): string { if (!IDENTIFIER.test(value)) throw new Error(`Invalid ${kind} identifier '${value}'`); if (value.length > 63) throw new Error(`Invalid ${kind} identifier: exceeds 63 chars`); return value; }
 const S = assertIdentifier('schema', SCHEMA);
-const INTENTS = `"${S}"."intents"`;
-const PREFS = `"${S}"."preferences"`;
-
-async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: PoolClient = await (await getPool()).connect();
-  try { await client.query('BEGIN TRANSACTION READ ONLY'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const result = await client.query<T>({ text: sql, values: params }); return { rows: result.rows, rowCount: result.rows.length }; }
-  finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
-}
-
-async function withTxn<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
-  const client: PoolClient = await (await getPool()).connect();
-  try { await client.query('BEGIN'); await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]); const r = await fn(client); await client.query('COMMIT'); return r; }
-  catch (err) { try { await client.query('ROLLBACK'); } catch { /* gone */ } throw err; }
-  finally { client.release(); }
-}
-
-function describeError(err: unknown): { message: string; detail: Record<string, unknown> } {
-  const detail: Record<string, unknown> = {}; const parts: string[] = [];
-  const PG_FIELDS = ['code', 'detail', 'hint', 'severity', 'schema', 'table', 'column', 'constraint', 'dataType', 'routine', 'position', 'errno', 'syscall'] as const;
-  let current: unknown = err; let depth = 0;
-  while (current != null && depth < 6) { if (current instanceof Error) { if (current.message) parts.push(current.message); for (const key of PG_FIELDS) { const v = (current as unknown as Record<string, unknown>)[key]; if (v !== undefined && v !== null && v !== '') detail[`${depth === 0 ? '' : `cause${depth}.`}${key}`] = v; } current = (current as { cause?: unknown }).cause; } else { parts.push(String(current)); current = undefined; } depth += 1; }
-  return { message: parts.filter(Boolean).join(' <- caused by: ') || 'Unknown error', detail };
-}
+const INTENTS = `[${S}].[intents]`;
+const PREFS = `[${S}].[preferences]`;
+// Recursion bound for the goal-tree CTE; equals the tool's maxDepth ceiling.
+const MAX_RECURSION = HARD_MAX_DEPTH;
+// Age of a row in fractional days (EXTRACT(EPOCH FROM now() - created_at) / 86400 in the former schema).
+const AGE_DAYS = `(CAST(DATEDIFF_BIG(MICROSECOND, created_at, SYSDATETIMEOFFSET()) AS FLOAT) / 86400000000.0E0)`;
 
 async function iTool<T>(tool: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
   try { const data = await op(); log(correlationId, 'LOW', tool, context); return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] }; }
@@ -120,7 +107,7 @@ async function iTool<T>(tool: string, correlationId: string, op: () => Promise<T
 // MCP server
 // ---------------------------------------------------------------------------
 
-function createMcpServer(): McpServer {
+export function createMcpServer(): McpServer {
   const mcpServer = new McpServer({ name: SERVICE_NAME, version: '1.0.0' });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const tool = (mcpServer.tool as any).bind(mcpServer);
@@ -135,8 +122,8 @@ function createMcpServer(): McpServer {
       return iTool('intent_declare', corrId, async () => {
         const res = await withTxn((c) => c.query(
           `INSERT INTO ${INTENTS} (subject, goal, predicted_actions, confidence, context, parent_id, correlation_id, causation_id)
-           VALUES ($1, $2, $3::jsonb, $4, $5::jsonb, $6, $7, $8)
-           RETURNING intent_id, subject, goal, predicted_actions, confidence, status, parent_id, created_at`,
+           OUTPUT INSERTED.intent_id, INSERTED.subject, INSERTED.goal, INSERTED.predicted_actions, INSERTED.confidence, INSERTED.status, INSERTED.parent_id, INSERTED.created_at
+           VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);`,
           [args.subject, args.goal, JSON.stringify(args.predictedActions), args.confidence, JSON.stringify(args.context), args.parentId ?? null, corrId, args.causationId ?? corrId]
         ));
         await publishIntentEvent({ eventType: 'INTENT_DECLARED', correlationId: corrId, causationId: args.causationId, subject: args.subject, detail: { goal: args.goal } });
@@ -154,13 +141,14 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_decompose', corrId, async () => {
         const created = await withTxn(async (c) => {
-          const parent = await c.query(`SELECT intent_id FROM ${INTENTS} WHERE intent_id = $1 FOR UPDATE`, [parentId]);
+          const parent = await c.query(`SELECT intent_id FROM ${INTENTS} WITH (UPDLOCK, HOLDLOCK, ROWLOCK) WHERE intent_id = @p1`, [parentId]);
           if (parent.rowCount === 0) throw new Error(`Parent intent ${parentId} not found`);
-          const rows: QueryResultRow[] = [];
+          const rows: Row[] = [];
           for (let i = 0; i < subgoals.length; i += 1) {
             const r = await c.query(
               `INSERT INTO ${INTENTS} (subject, goal, confidence, context, parent_id, correlation_id, causation_id)
-               VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7) RETURNING intent_id, goal, status`,
+               OUTPUT INSERTED.intent_id, INSERTED.goal, INSERTED.status
+               VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7);`,
               [subject, subgoals[i], confidence, JSON.stringify({ order: i }), parentId, corrId, causationId ?? corrId]
             );
             rows.push(r.rows[0]!);
@@ -182,9 +170,12 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_recordPreference', corrId, async () => {
         const res = await withTxn((c) => c.query(
-          `INSERT INTO ${PREFS} (subject, pref_key, pref_value, weight) VALUES ($1, $2, $3, $4)
-           ON CONFLICT (subject, pref_key) DO UPDATE SET pref_value = EXCLUDED.pref_value, weight = EXCLUDED.weight, updated_at = now()
-           RETURNING subject, pref_key, pref_value, weight, updated_at`,
+          `MERGE ${PREFS} WITH (HOLDLOCK) AS tgt
+           USING (SELECT @p1 AS subject, @p2 AS pref_key, @p3 AS pref_value, @p4 AS weight) AS src
+             ON tgt.subject = src.subject AND tgt.pref_key = src.pref_key
+           WHEN MATCHED THEN UPDATE SET pref_value = src.pref_value, weight = src.weight, updated_at = SYSDATETIMEOFFSET()
+           WHEN NOT MATCHED THEN INSERT (subject, pref_key, pref_value, weight) VALUES (src.subject, src.pref_key, src.pref_value, src.weight)
+           OUTPUT INSERTED.subject, INSERTED.pref_key, INSERTED.pref_value, INSERTED.weight, INSERTED.updated_at;`,
           [subject, key, value, weight]
         ));
         await publishIntentEvent({ eventType: 'PREFERENCE_RECORDED', correlationId: corrId, subject, detail: { key } });
@@ -201,7 +192,7 @@ function createMcpServer(): McpServer {
     async ({ subject, limit, correlationId }: { subject: string; limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_getPreferences', corrId, async () => {
-        const res = await runReadOnly(`SELECT subject, pref_key, pref_value, weight, updated_at FROM ${PREFS} WHERE subject = $1 ORDER BY weight DESC, pref_key ASC LIMIT $2`, [subject, limit]);
+        const res = await runReadOnly(`SELECT TOP (@p2) subject, pref_key, pref_value, weight, updated_at FROM ${PREFS} WHERE subject = @p1 ORDER BY weight DESC, pref_key ASC`, [subject, limit]);
         return { correlationId: corrId, subject, preferences: res.rows, count: res.rowCount };
       }, { subject });
     }
@@ -219,17 +210,16 @@ function createMcpServer(): McpServer {
         // Weight = sum(1 / (1 + age_days)); ties broken by most recent. Exact,
         // deterministic, computed in SQL.
         const res = await runReadOnly<{ goal: string; occurrences: string; score: string; last_seen: string }>(
-          `SELECT goal,
-                  COUNT(*)::text AS occurrences,
-                  ROUND(SUM(1.0 / (1.0 + EXTRACT(EPOCH FROM (now() - created_at)) / 86400.0))::numeric, 6)::text AS score,
-                  MAX(created_at)::text AS last_seen
+          `SELECT TOP (@p2) goal,
+                  CONVERT(NVARCHAR(20), COUNT(*)) AS occurrences,
+                  CONVERT(NVARCHAR(64), CAST(ROUND(SUM(1.0E0 / (1.0E0 + ${AGE_DAYS})), 6) AS DECIMAL(38, 6))) AS score,
+                  CONVERT(NVARCHAR(40), MAX(created_at), 127) AS last_seen
            FROM ${INTENTS}
-           WHERE subject = $1 AND status IN ('open', 'fulfilled')
-           GROUP BY goal ORDER BY SUM(1.0 / (1.0 + EXTRACT(EPOCH FROM (now() - created_at)) / 86400.0)) DESC, MAX(created_at) DESC
-           LIMIT $2`,
+           WHERE subject = @p1 AND status IN ('open', 'fulfilled')
+           GROUP BY goal ORDER BY SUM(1.0E0 / (1.0E0 + ${AGE_DAYS})) DESC, MAX(created_at) DESC`,
           [subject, topN]
         );
-        const prefs = await runReadOnly<{ pref_key: string; pref_value: string; weight: number }>(`SELECT pref_key, pref_value, weight FROM ${PREFS} WHERE subject = $1 ORDER BY weight DESC LIMIT 20`, [subject]);
+        const prefs = await runReadOnly<{ pref_key: string; pref_value: string; weight: number }>(`SELECT TOP (20) pref_key, pref_value, weight FROM ${PREFS} WHERE subject = @p1 ORDER BY weight DESC`, [subject]);
         return { correlationId: corrId, subject, predictions: res.rows, preferenceContext: prefs.rows, method: 'recency-weighted-frequency', shadowMode: true };
       }, { subject, topN });
     }
@@ -243,7 +233,7 @@ function createMcpServer(): McpServer {
     async ({ intentId, status, subject, correlationId }: { intentId: string; status: string; subject: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_resolve', corrId, async () => {
-        const res = await withTxn((c) => c.query(`UPDATE ${INTENTS} SET status = $2, resolved_at = now() WHERE intent_id = $1 AND status = 'open' RETURNING intent_id, status, resolved_at`, [intentId, status]));
+        const res = await withTxn((c) => c.query(`UPDATE ${INTENTS} SET status = @p2, resolved_at = SYSDATETIMEOFFSET(), updated_at = SYSDATETIMEOFFSET() OUTPUT INSERTED.intent_id, INSERTED.status, INSERTED.resolved_at WHERE intent_id = @p1 AND status = 'open';`, [intentId, status]));
         if (res.rowCount === 0) throw new Error(`Intent ${intentId} not found or not open`);
         await publishIntentEvent({ eventType: 'INTENT_RESOLVED', correlationId: corrId, subject, detail: { intentId, status } });
         return { correlationId: corrId, intent: res.rows[0] };
@@ -260,10 +250,10 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_list', corrId, async () => {
         const params: unknown[] = []; const where: string[] = [];
-        if (subject) { params.push(subject); where.push(`subject = $${params.length}`); }
-        if (status) { params.push(status); where.push(`status = $${params.length}`); }
+        if (subject) { params.push(subject); where.push(`subject = @p${params.length}`); }
+        if (status) { params.push(status); where.push(`status = @p${params.length}`); }
         params.push(limit);
-        const res = await runReadOnly(`SELECT intent_id, subject, goal, predicted_actions, confidence, status, parent_id, created_at, resolved_at FROM ${INTENTS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY created_at DESC LIMIT $${params.length}`, params);
+        const res = await runReadOnly(`SELECT TOP (@p${params.length}) intent_id, subject, goal, predicted_actions, confidence, status, parent_id, created_at, resolved_at FROM ${INTENTS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY created_at DESC`, params);
         return { correlationId: corrId, intents: res.rows, count: res.rowCount };
       }, { subject, status });
     }
@@ -277,16 +267,21 @@ function createMcpServer(): McpServer {
     async ({ rootId, maxDepth, correlationId }: { rootId: string; maxDepth: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_getGoalTree', corrId, async () => {
+        // Recursive CTE; the materialised path (/id/id/.../) makes it cycle-safe
+        // and MAXRECURSION matches the tool's HARD_MAX_DEPTH ceiling.
         const res = await runReadOnly(
-          `WITH RECURSIVE tree AS (
-             SELECT intent_id, subject, goal, status, confidence, parent_id, 0 AS depth, ARRAY[intent_id] AS path
-             FROM ${INTENTS} WHERE intent_id = $1
+          `WITH tree AS (
+             SELECT intent_id, subject, goal, status, confidence, parent_id, 0 AS depth,
+                    CAST(N'/' + CONVERT(NVARCHAR(36), intent_id) + N'/' AS NVARCHAR(MAX)) AS path
+             FROM ${INTENTS} WHERE intent_id = @p1
              UNION ALL
-             SELECT c.intent_id, c.subject, c.goal, c.status, c.confidence, c.parent_id, t.depth + 1, t.path || c.intent_id
+             SELECT c.intent_id, c.subject, c.goal, c.status, c.confidence, c.parent_id, t.depth + 1,
+                    CAST(t.path + CONVERT(NVARCHAR(36), c.intent_id) + N'/' AS NVARCHAR(MAX))
              FROM ${INTENTS} c JOIN tree t ON c.parent_id = t.intent_id
-             WHERE t.depth < $2 AND NOT c.intent_id = ANY(t.path)
+             WHERE t.depth < @p2 AND CHARINDEX(N'/' + CONVERT(NVARCHAR(36), c.intent_id) + N'/', t.path) = 0
            )
-           SELECT intent_id, subject, goal, status, confidence, parent_id, depth FROM tree ORDER BY depth, goal`,
+           SELECT intent_id, subject, goal, status, confidence, parent_id, depth FROM tree ORDER BY depth, goal
+           OPTION (MAXRECURSION ${MAX_RECURSION})`,
           [rootId, maxDepth]
         );
         return { correlationId: corrId, rootId, tree: res.rows, nodeCount: res.rowCount };
@@ -324,15 +319,15 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
   await session.transport.handleRequest(req, res, req.body);
 }
 
-const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
+export const app = express();
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Intent PostgreSQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Intent Azure SQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
-  try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
+  try { await db.ping(); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }
 });
 
@@ -350,4 +345,5 @@ async function main(): Promise<void> {
   log('startup', 'LOW', `${SERVICE_NAME} started`);
 }
 
-main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });
+// Only start transports when executed directly (not when imported by unit tests).
+if (require.main === module) main().catch((err: unknown) => { log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`); process.exit(1); });

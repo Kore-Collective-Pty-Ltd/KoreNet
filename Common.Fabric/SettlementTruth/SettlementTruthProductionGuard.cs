@@ -14,12 +14,12 @@ internal static class SettlementTruthProductionGuard
 
         RejectLocalBackends(configuration, serviceName);
 
-        var redisConnectionString =
-            configuration["SettlementTruth:Persistence:Redis"] ??
-            configuration["Redis:ConnectionString"] ??
-            configuration["ConnectionStrings:Redis"] ??
-            Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") ??
-            Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING");
+        var redisConnectionString = FirstUsable(
+            configuration["SettlementTruth:Persistence:Redis"],
+            configuration["Redis:ConnectionString"],
+            configuration["ConnectionStrings:Redis"],
+            Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING"));
 
         if (string.IsNullOrWhiteSpace(redisConnectionString))
         {
@@ -49,18 +49,51 @@ internal static class SettlementTruthProductionGuard
             Environment.GetEnvironmentVariable("REDIS_CONNECTIONSTRING"),
             Environment.GetEnvironmentVariable("RABBITMQ_CONNECTIONSTRING"),
             Environment.GetEnvironmentVariable("RABBITMQ_URL"),
-            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRES_URL")
+            Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+            Environment.GetEnvironmentVariable("KORENET_SQL_URL")
         };
 
         foreach (var candidate in candidates)
         {
+            if (IsUnresolvedPlaceholder(candidate))
+            {
+                continue;
+            }
+
             if (IsLocalBackend(candidate))
             {
                 throw new InvalidOperationException(
                     $"{serviceName} cannot run with local Redis, Postgres, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
             }
         }
+    }
+
+    // appsettings/envsubst-style placeholders ("${VAR}", "#{VAR}#") mean the value was
+    // never substituted. They must not satisfy the production Redis requirement nor be
+    // mistaken for a real backend endpoint — skip them like an absent value.
+    private static bool IsUnresolvedPlaceholder(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.StartsWith("${", StringComparison.Ordinal)
+            || trimmed.StartsWith("#{", StringComparison.Ordinal);
+    }
+
+    private static string? FirstUsable(params string?[] candidates)
+    {
+        foreach (var candidate in candidates)
+        {
+            if (!string.IsNullOrWhiteSpace(candidate) && !IsUnresolvedPlaceholder(candidate))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
     }
 
     private static bool IsAzureManagedRedis(string connectionString)

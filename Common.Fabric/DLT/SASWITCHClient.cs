@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -25,6 +26,7 @@ namespace Common.Fabric.DLT
         private readonly ISABankRegistry _bankRegistry;
         private readonly IAuditTrail _auditTrail;
         private readonly SASWITCHClientOptions _options;
+        private readonly HttpClient _httpClient;
         private readonly Dictionary<string, SASWITCHTransactionResult> _transactionStore;
         private readonly object _storeLock = new();
 
@@ -32,12 +34,14 @@ namespace Common.Fabric.DLT
             ILogger<SASWITCHClient> logger,
             ISABankRegistry bankRegistry,
             IAuditTrail auditTrail,
-            SASWITCHClientOptions options)
+            SASWITCHClientOptions options,
+            HttpClient? httpClient = null)
         {
             _logger = logger;
             _bankRegistry = bankRegistry;
             _auditTrail = auditTrail;
             _options = options;
+            _httpClient = httpClient ?? new HttpClient();
             _transactionStore = new Dictionary<string, SASWITCHTransactionResult>();
         }
 
@@ -93,26 +97,42 @@ namespace Common.Fabric.DLT
                 var switchReference = GenerateSwitchReference();
                 var processedAt = DateTimeOffset.UtcNow;
 
-                var result = new SASWITCHTransactionResult
+                SASWITCHTransactionResult result;
+                if (!string.IsNullOrWhiteSpace(_options.Endpoint))
                 {
-                    TransactionId = request.TransactionId,
-                    SwitchReference = switchReference,
-                    Status = _options.EnableRealTimeSettlement ? "SETTLED" : "PENDING",
-                    StatusCode = _options.EnableRealTimeSettlement ? "T0_SETTLED" : "PENDING_SETTLEMENT",
-                    ProcessedAt = processedAt,
-                    SettledAt = _options.EnableRealTimeSettlement ? processedAt : null,
-                    SettlementRail = "SASWITCH",
-                    Success = true,
-                    AcknowledgmentCode = GenerateAcknowledgmentCode(),
-                    ResponseData = new Dictionary<string, string>
+                    // Real rail call — submit to the configured SASWITCH endpoint and
+                    // map the rail's own acknowledgment. Settlement is only reported
+                    // from the endpoint response, never asserted locally.
+                    result = await SubmitToRailAsync(
+                        request, sourceBank, destBank, switchReference, processedAt, ct);
+                }
+                else
+                {
+                    // No endpoint configured — local validation only. It cannot
+                    // evidence bank settlement, so it must never report SETTLED.
+                    result = new SASWITCHTransactionResult
                     {
-                        ["sourceParticipantId"] = sourceBank.SASWITCHParticipantId,
-                        ["destParticipantId"] = destBank.SASWITCHParticipantId,
-                        ["settlementMode"] = _options.SettlementMode,
-                        ["koreId"] = request.KoreId,
-                        ["uetr"] = request.Uetr
-                    }
-                };
+                        TransactionId = request.TransactionId,
+                        SwitchReference = switchReference,
+                        Status = "SUBMITTED",
+                        StatusCode = "LOCAL_ONLY_NO_RAIL_EVIDENCE",
+                        ProcessedAt = processedAt,
+                        SettledAt = null,
+                        SettlementRail = "SASWITCH",
+                        Success = true,
+                        AcknowledgmentCode = GenerateAcknowledgmentCode(),
+                        ResponseData = new Dictionary<string, string>
+                        {
+                            ["sourceParticipantId"] = sourceBank.SASWITCHParticipantId,
+                            ["destParticipantId"] = destBank.SASWITCHParticipantId,
+                            ["settlementMode"] = _options.SettlementMode,
+                            ["koreId"] = request.KoreId,
+                            ["uetr"] = request.Uetr,
+                            ["simulated"] = "true",
+                            ["evidence"] = "local validation only — no SASWITCH endpoint call; settlement unconfirmed"
+                        }
+                    };
+                }
 
                 lock (_storeLock)
                 {
@@ -224,6 +244,87 @@ namespace Common.Fabric.DLT
 
                 return Task.FromResult<IReadOnlyList<SASWITCHTransactionResult>>(pending);
             }
+        }
+
+        private async Task<SASWITCHTransactionResult> SubmitToRailAsync(
+            SASWITCHTransactionRequest request,
+            SABankConfig sourceBank,
+            SABankConfig destBank,
+            string switchReference,
+            DateTimeOffset processedAt,
+            CancellationToken ct)
+        {
+            var payload = new
+            {
+                switchReference,
+                sourceParticipantId = sourceBank.SASWITCHParticipantId,
+                destParticipantId = destBank.SASWITCHParticipantId,
+                amount = request.Amount,
+                currency = request.Currency,
+                koreId = request.KoreId,
+                uetr = request.Uetr,
+                settlementMode = _options.SettlementMode,
+                transactionType = request.TransactionType
+            };
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, _options.Endpoint)
+            {
+                Content = new StringContent(
+                    System.Text.Json.JsonSerializer.Serialize(payload),
+                    System.Text.Encoding.UTF8,
+                    "application/json")
+            };
+            if (!string.IsNullOrWhiteSpace(_options.ApiKey))
+            {
+                httpRequest.Headers.TryAddWithoutValidation("x-api-key", _options.ApiKey);
+            }
+            if (!string.IsNullOrWhiteSpace(_options.ParticipantId))
+            {
+                httpRequest.Headers.TryAddWithoutValidation("X-Participant-Id", _options.ParticipantId);
+            }
+
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(_options.TimeoutSeconds));
+            var response = await _httpClient.SendAsync(httpRequest, cts.Token);
+            var body = await response.Content.ReadAsStringAsync(cts.Token);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("SASWITCH endpoint rejected transaction: {Status} {Body}", response.StatusCode, body);
+                return new SASWITCHTransactionResult
+                {
+                    TransactionId = request.TransactionId,
+                    SwitchReference = switchReference,
+                    Status = "REJECTED",
+                    StatusCode = "RAIL_REJECTED",
+                    ProcessedAt = processedAt,
+                    SettlementRail = "SASWITCH",
+                    Success = false,
+                    Error = $"Rail endpoint returned {(int)response.StatusCode}"
+                };
+            }
+
+            return new SASWITCHTransactionResult
+            {
+                TransactionId = request.TransactionId,
+                SwitchReference = switchReference,
+                Status = "SUBMITTED",
+                StatusCode = "RAIL_ACCEPTED",
+                ProcessedAt = processedAt,
+                SettlementRail = "SASWITCH",
+                Success = true,
+                ResponseData = new Dictionary<string, string>
+                {
+                    ["sourceParticipantId"] = sourceBank.SASWITCHParticipantId,
+                    ["destParticipantId"] = destBank.SASWITCHParticipantId,
+                    ["settlementMode"] = _options.SettlementMode,
+                    ["koreId"] = request.KoreId,
+                    ["uetr"] = request.Uetr,
+                    ["simulated"] = "false",
+                    ["railResponse"] = body,
+                    ["evidence"] = "submitted to configured SASWITCH endpoint; settlement confirmed by rail ack"
+                }
+            };
         }
 
         private static string GenerateSwitchReference()

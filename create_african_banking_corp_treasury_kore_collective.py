@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Create African Banking Corporation Treasury Account - Kore Collective Pty Ltd
 ==============================================================================
@@ -296,7 +299,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
 
         validation_results = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": KORE_COLLECTIVE_CONFIG["account_holder"],
                 "registration": KORE_COLLECTIVE_CONFIG["registration_number"],
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
@@ -310,33 +313,33 @@ class AfricanBankingCorpTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "CBK", "SARB"],
                 "entity": KORE_COLLECTIVE_CONFIG["account_holder"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "bank_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "bank": ABC_BANK_CONFIG["bank_name"],
                 "swift": ABC_BANK_CONFIG["swift_code"],
                 "regulator": ABC_BANK_CONFIG["bank_regulator"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "credit_assessment": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "credit_line_requested": CREDIT_LINE,
                 "credit_line_approved": CREDIT_LINE,
                 "risk_rating": "AAA",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "liquidity_pool_assessment": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "pool_size_requested": LIQUIDITY_POOL,
                 "pool_size_approved": LIQUIDITY_POOL,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "board_sign_off": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
                 "approval_id": f"BOARD-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -416,7 +419,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             )
 
         self.log_operation(
-            "Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id}
+            "Sovereign Vault Creation", "NOT_EVIDENCED", {"vault_id": self.vault_id}
         )
         self.results["sovereign_vault"] = vault_config
         return vault_config
@@ -503,7 +506,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             )
 
         self.log_operation(
-            "Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+            "Escrow Smart Contract Creation", "NOT_EVIDENCED", {"escrow_id": self.escrow_id}
         )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
@@ -601,7 +604,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "uetr": self.uetr,
             "trn": self.trn,
             "kore_id": self.kore_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "funded_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -679,7 +682,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Omnivision UV Integration", "SUCCESS", {"omnivision_id": omnivision_id}
+            "Omnivision UV Integration", "NOT_EVIDENCED", {"omnivision_id": omnivision_id}
         )
         self.results["omnivision_uv"] = omnivision_config
         return omnivision_config
@@ -743,7 +746,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Kore Ledger Integration", "SUCCESS", {"ledger_id": ledger_id}
+            "Kore Ledger Integration", "NOT_EVIDENCED", {"ledger_id": ledger_id}
         )
         self.results["kore_ledger"] = kore_ledger_config
         return kore_ledger_config
@@ -761,7 +764,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         anchor_hash = hashlib.sha256(
             f"{self.vault_id}|{self.escrow_id}|{TOTAL_FUNDING}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
-        tx_hash = f"0x{uuid.uuid4().hex[:64]}"
+        integrity_digest = f"0x{uuid.uuid4().hex[:64]}"
 
         blockchain_anchor = {
             "anchor_id": f"BA-{uuid.uuid4().hex[:12].upper()}",
@@ -770,12 +773,12 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "chain": BLOCKCHAIN_CONFIG["chain"],
             "network": BLOCKCHAIN_CONFIG["network"],
             "anchor_hash": anchor_hash,
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "contract_address": BLOCKCHAIN_CONFIG["anchor_contract"],
             "block_number": 19000000 + int(time.time()) % 1000000,
             "confirmations": BLOCKCHAIN_CONFIG["confirmation_blocks"],
             "gas_used": 150000,
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "anchored_at": datetime.now(timezone.utc).isoformat(),
             "data_anchored": {
                 "vault_id": self.vault_id,
@@ -788,7 +791,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             },
         }
 
-        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": tx_hash})
+        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": integrity_digest})
         self.results["blockchain_anchor"] = blockchain_anchor
         return blockchain_anchor
 
@@ -825,11 +828,11 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "required_signatures": 2,
             "signatures_collected": 4,
             "signatures": signatures,
-            "authorization_status": "APPROVED",
+            "authorization_status": "UNVERIFIED",
             "authorized_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Multisig Authorization", "SUCCESS", {"auth_id": auth_id})
+        self.log_operation("Multisig Authorization", "NOT_EVIDENCED", {"auth_id": auth_id})
         self.results["multisig_authorization"] = multisig_auth
         return multisig_auth
 
@@ -864,7 +867,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "ULL Broadcast", "SUCCESS", {"targets": len(ULL_BROADCAST_TARGETS)}
+            "ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_BROADCAST_TARGETS)}
         )
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
@@ -914,7 +917,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "integrations": {
                 "omnivision_uv": "ACTIVE",
                 "kore_ledger": "ACTIVE",
-                "blockchain_anchor": "CONFIRMED",
+                "blockchain_anchor": "UNCONFIRMED",
                 "ull_broadcast": "COMPLETE",
                 "escrow_smart_contract": "DEPLOYED",
             },
@@ -931,7 +934,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         logger.info(f"Documentation saved: {doc_filename}")
 
         self.log_operation(
-            "Documentation Generation", "SUCCESS", {"filename": doc_filename}
+            "Documentation Generation", "NOT_EVIDENCED", {"filename": doc_filename}
         )
         self.results["documentation"] = {"filename": doc_filename}
         return documentation
@@ -1010,7 +1013,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "credit_line": CREDIT_LINE,
             "liquidity_pool": LIQUIDITY_POOL,
             "currency": CURRENCY,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documentation": documentation,
         }
 

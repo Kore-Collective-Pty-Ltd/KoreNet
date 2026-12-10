@@ -101,6 +101,14 @@ namespace Fabric.Data.Entities
         [Column("retry_count")]
         public int RetryCount { get; set; }
 
+        [Column("sender_bic")]
+        [MaxLength(11)]
+        public string? SenderBic { get; set; }
+
+        [Column("beneficiary_bic")]
+        [MaxLength(11)]
+        public string? BeneficiaryBic { get; set; }
+
         [Column("row_version")]
         [Timestamp]
         public byte[]? RowVersion { get; set; }

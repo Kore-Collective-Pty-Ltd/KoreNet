@@ -29,9 +29,6 @@ SEARCH_SUFFIXES = {".yml", ".yaml", ".json"}
 KNOWN_CHART_SOURCES = {
     "Infrastructure/helm/benjii-prime/values-production.yaml",
     "Infrastructure/helm/korenet-umbrella/charts/cryptohost/values.yaml",
-    # Added by #8373 (a8707b6339). Recorded so any further spread still fails;
-    # koretradex needs its own identity before this line can go.
-    "Infrastructure/helm/korenet-umbrella/charts/koretradex/values.yaml",
     "Infrastructure/helm/korenet-umbrella/values-prod.yaml",
 }
 
@@ -41,6 +38,10 @@ KNOWN_LIVE_EXPORTS = {
     "Infrastructure/k8s/live-export-korenet-api-default.yaml",
     "deploy/staging/prod-deploy.yaml",
     "deploy/staging/prod-statefulset.yaml",
+    # Live-state export snapshot of the cluster (moved under rendered/ in #8749
+    # so it no longer registers as a workload owner). Captures the estate as it
+    # is; keeps matching until the live estate is remediated.
+    "deploy/k8s/rendered/remediated-deployments.yaml",
 }
 
 KNOWN_REFERENCES = KNOWN_CHART_SOURCES | KNOWN_LIVE_EXPORTS

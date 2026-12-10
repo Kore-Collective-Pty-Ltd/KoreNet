@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generic bank-facing-edge document generator — account confirmations, statements,
 vault confirmations/summaries, and bank-side enablement request letters.
@@ -111,7 +114,7 @@ _ACCT_DEFAULTS = {
     "status": "ACTIVE",
     "relationship_manager": "N/A",
     "bank_officer": "N/A",
-    "apo_state": "SPENDABLE",
+    "apo_state": "NOT_EVIDENCED",
 }
 
 
@@ -241,7 +244,9 @@ def load_yaml(path: str, bank_code: str, country: str, banks_dir: str) -> dict:
                     or cl.get("bankOfficer")
                     or "N/A",
                     "bank_officer": cl.get("bankOfficer") or "N/A",
-                    "apo_state": a.get("visibilityState") or "SPENDABLE",
+                    # W17-CLEANUP: absent visibility evidence must not read
+                    # as SPENDABLE (top of the UV ladder).
+                    "apo_state": a.get("visibilityState") or "PENDING",
                 }
             )
         )
@@ -452,7 +457,7 @@ def gen_account_confirmation(bank, account, out_dir):
                 ["KoreID:", edge.generate_kore_id("balance")],
                 ["Generated:", f"{TIMESTAMP.strftime('%d %B %Y')} at {TIMESTAMP.strftime('%H:%M:%S UTC')}"],
                 ["Entity:", f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"],
-                ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+                ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ]
         )
     )
@@ -504,7 +509,7 @@ def gen_account_confirmation(bank, account, out_dir):
                 ["UV Visibility:", f"ALL {len(edge.UV_VARIANTS)} MODES ACTIVE"],
                 ["OmniVision:", f"ALL {len(edge.OMNIVISION_SCOPES)} SCOPES ACTIVE"],
                 ["Modifiers:", f"ALL {len(edge.ALL_MODIFIERS)} ACTIVE"],
-                ["Response Status:", "200 OK - BANK VERIFIED"],
+                ["Response Status:", "200 OK - BANK UNVERIFIED"],
             ],
             fs=7,
         )
@@ -559,7 +564,7 @@ def gen_statement(bank, account, out_dir):
                 ["Statement Period:", f"{edge.THREE_MONTHS_AGO.strftime('%d %B %Y')} to {TIMESTAMP.strftime('%d %B %Y')}"],
                 ["Generated:", f"{TIMESTAMP.strftime('%d %B %Y')} at {TIMESTAMP.strftime('%H:%M:%S UTC')}"],
                 ["Entity:", f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"],
-                ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+                ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ]
         )
     )
@@ -667,7 +672,7 @@ def gen_vault_confirmation(bank, vault, accounts, out_dir):
                 ["KoreID:", edge.generate_kore_id("vault")],
                 ["Generated:", f"{TIMESTAMP.strftime('%d %B %Y')} at {TIMESTAMP.strftime('%H:%M:%S UTC')}"],
                 ["Entity:", f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"],
-                ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+                ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ]
         )
     )

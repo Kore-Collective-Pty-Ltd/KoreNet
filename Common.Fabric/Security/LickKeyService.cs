@@ -17,7 +17,7 @@ namespace Common.Fabric.Security
         {
             _eventHub = eventHub;
             var keyVaultUrl = Environment.GetEnvironmentVariable("AZURE_KEYVAULT_URL") ?? "https://koreconfigsa.vault.azure.net/";
-            _secretClient = new SecretClient(new Uri(keyVaultUrl), new DefaultAzureCredential());
+            _secretClient = new SecretClient(new Uri(keyVaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<string> GetLickKeyAsync(string signerId, CancellationToken ct = default)
@@ -107,7 +107,13 @@ namespace Common.Fabric.Security
                 using var hmac = new System.Security.Cryptography.HMACSHA256(keyBytes);
                 var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(legacyPayload));
                 var expectedLegacySignature = Convert.ToBase64String(hash);
-                universalValid |= string.Equals(expectedLegacySignature, signature, StringComparison.Ordinal);
+                if (!string.IsNullOrEmpty(signature))
+                {
+                    // Constant-time compare — a plain string.Equals leaks timing.
+                    universalValid |= System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                        System.Text.Encoding.ASCII.GetBytes(expectedLegacySignature),
+                        System.Text.Encoding.UTF8.GetBytes(signature.Trim()));
+                }
             }
             if (!universalValid)
                 await EmitLickAuthErrorAsync("LICK_UNIVERSAL_SIGNATURE_INVALID", $"signerId={signerId}");

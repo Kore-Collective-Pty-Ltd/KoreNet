@@ -27,11 +27,6 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            /*
-            !/global_sovereign_binder_output/
-          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
         with:
@@ -55,6 +50,7 @@ jobs:
           grep -q 'CryptoHost operations' build/static/js/main.*.js
           grep -q 'Liquidity and positions' build/static/js/main.*.js
           grep -q 'Approvals and audit' build/static/js/main.*.js
+          grep -q 'Card operations presentation' build/static/js/main.*.js
           if grep -q 'VIP Login' build/static/js/main.*.js; then
             echo 'KCM1 bundle contains the generic VIP login surface'
             exit 1

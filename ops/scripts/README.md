@@ -26,12 +26,12 @@ kubectl -n korenet-prod create secret generic sentinel-secrets --from-literal=SE
 
 mTLS client cert PFX (welcome-pack style)
 - PFX name: korenet-client-mtls in Key Vault korenet-kv
-- Password convention: B0zzwell
+- Password convention: <redacted:rotate>
 - SAN: api.korenet.cloud,sentinel.korenet.cloud
 - K8s TLS secret: korenet-client-mtls
 
 Run:
-KV_CERTS="korenet-kv" NS="korenet-prod" PFX_NAME="korenet-client-mtls" PFX_PASS="B0zzwell" CN="korenet-client" SAN="api.korenet.cloud,sentinel.korenet.cloud" ./ops/scripts/generate-mtls-client-cert.sh
+KV_CERTS="korenet-kv" NS="korenet-prod" PFX_NAME="korenet-client-mtls" PFX_PASS="<redacted:rotate>" CN="korenet-client" SAN="api.korenet.cloud,sentinel.korenet.cloud" ./ops/scripts/generate-mtls-client-cert.sh
 
 API deployment patch (append-only JSONPatch)
 kubectl -n korenet-prod patch deploy korenet-v777-production-korenet-api --type=json --patch '[{"op":"add","path":"/spec/template/spec/volumes","value":[]}]' 2>/dev/null || true

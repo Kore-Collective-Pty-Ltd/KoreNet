@@ -109,6 +109,11 @@ PRUNE_DIR_NAMES = {
     "_manifests",
     "Quarantine",
     "archive",
+    # retired/ is the verbatim dead-archive tree the owner declared
+    # guard-allowlisted when retiring the PG-dialect migrations there
+    # (afcf0a38f1); scanning immutable historical files for live drift is
+    # meaningless, same class as archive/ above.
+    "retired",
     "kn-purge",
     "Receipts",
     "receipts",
@@ -116,6 +121,10 @@ PRUNE_DIR_NAMES = {
     "migrations",
     "migrations-sql",
     ".acr",
+    # generated ACR/build-context mirrors — declared never-source in .gitignore
+    ".vp-ctx",
+    ".wave26-ctx",
+    ".wave27-modctx",
     "korenet-fresh",
 }
 

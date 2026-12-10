@@ -10,6 +10,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/standardbank/h2h")]
+[Authorize]
 public class StandardBankH2HController : ControllerBase
 {
     private readonly IConfiguration _configuration;

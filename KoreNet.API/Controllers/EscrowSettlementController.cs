@@ -6,15 +6,14 @@ using KoreNet.API.Utilities;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Escrow Settlement Controller - Uses LICK signature authentication (x-lick-sig, x-lick-ts headers)
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("api/escrow/ops")]
     public partial class EscrowSettlementOpsController : ControllerBase
     {
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService => HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Services.IUniversalVisibilityService>();
         private readonly ILogger<EscrowSettlementOpsController> _logger;
         private readonly IEscrowSettlementService _escrowService;
-
         public EscrowSettlementOpsController(
             ILogger<EscrowSettlementOpsController> logger,
             IEscrowSettlementService escrowService)
@@ -45,30 +43,24 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("Received escrow settlement request for {Amount} {Currency} to {Beneficiary}",
                     request.Amount, request.Currency, request.Beneficiary.AccountName);
-
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new { error = "Amount must be greater than zero" });
                 }
-
                 if (string.IsNullOrEmpty(request.Currency))
                 {
                     return BadRequest(new { error = "Currency is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.Beneficiary.AccountName) ||
                     string.IsNullOrEmpty(request.Beneficiary.AccountNumber))
                 {
                     return BadRequest(new { error = "Beneficiary account details are required" });
                 }
-
                 var result = await _escrowService.InitiateEscrowSettlementAsync(request, ct);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.ErrorMessage, result });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -91,15 +83,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Monitoring bank credit confirmation for UETR: {Uetr}", uetr);
-
                 var confirmation = await _escrowService.MonitorBankCreditConfirmationAsync(
                     uetr, timeoutMinutes, ct);
-
                 if (!confirmation.CreditConfirmed)
                 {
                     return NotFound(new { error = "Bank credit confirmation not received", confirmation });
                 }
-
                 return Ok(confirmation);
             }
             catch (Exception ex)
@@ -123,7 +112,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
-
                 // Escrow release is gated on ACK_POSTING_ACCEPTED — authoritative
                 // bank-agent acceptance of the posting instruction — verified
                 // server-side against recorded RTN evidence. Beneficiary-credit
@@ -137,10 +125,8 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
                 }
-
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
                     escrowId, postingAcceptance, ct);
-
                 return Ok(releaseRequest);
             }
             catch (Exception ex)
@@ -176,12 +162,9 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
                 }
-
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", request.EscrowId);
-
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
                     request.EscrowId, request.PostingAcceptance, ct);
-
                 return Ok(releaseRequest);
             }
             catch (Exception ex)
@@ -211,7 +194,6 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "escrowId is required" });
                 }
-
                 _logger.LogInformation("Dispatching bank leg for escrow: {EscrowId}", request.EscrowId);
                 var result = await _escrowService.DispatchBankLegAsync(request.EscrowId, ct);
                 return Ok(result);
@@ -235,10 +217,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Updating client portal for escrow: {EscrowId}", escrowId);
-
                 var update = await _escrowService.UpdateClientPortalAsync(
                     escrowId, fundsVisible, spendable, ct);
-
                 return Ok(update);
             }
             catch (Exception ex)
@@ -263,24 +243,19 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation("Executing sign-off for escrow: {EscrowId}, Role: {SignerRole}",
                     LogSanitizer.Safe(request.EscrowId, 100),
                     LogSanitizer.Safe(request.SignerRole, 50));
-
                 if (string.IsNullOrEmpty(request.EscrowId))
                 {
                     return BadRequest(new { error = "EscrowId is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.SignerName) || string.IsNullOrEmpty(request.SignerRole))
                 {
                     return BadRequest(new { error = "Signer name and role are required" });
                 }
-
                 var result = await _escrowService.ExecuteSignOffAsync(request, ct);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.ErrorMessage, result });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -289,7 +264,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An error occurred while processing the sign-off request", code = "SIGNOFF_ERROR" });
             }
         }
-
         // settlement/status moved to EscrowStatusController (lightweight, no heavy DI)
         /// <summary>
         /// </summary>
@@ -303,14 +277,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogWarning("Executing rollback for escrow: {EscrowId}", request.EscrowId);
-
                 var result = await _escrowService.ExecuteRollbackAsync(request, ct);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { error = result.ErrorMessage, result });
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -332,45 +303,28 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Generating post-payment report for UETR: {Uetr}, PID: {Pid}", uetr, pid);
-
                 if (string.IsNullOrEmpty(uetr))
                 {
                     return BadRequest(new { error = "UETR parameter is required" });
                 }
-
                 if (string.IsNullOrEmpty(pid))
                 {
                     return BadRequest(new { error = "PID parameter is required" });
                 }
-
-                var result = new PostPaymentReportResult
+                // Truthful blocked: this route previously returned Success=true with a
+                // ReportPath to a PDF that was never generated, listing components
+                // (verifiable credit, compliance certificate, notarization) that do
+                // not exist. Canonical implementation: PostPaymentReportController
+                // (api/postpaymentreport, authorized, SettlementCompletionService + PDF).
+                return StatusCode(501, new
                 {
-                    Success = true,
-                    Uetr = uetr,
-                    Pid = pid,
-                    GeneratedAt = DateTime.UtcNow,
-                    ReportPath = $"/reports/postpayment_{uetr}_{DateTime.UtcNow:yyyyMMddHHmmss}.pdf",
-                    Components = new List<string>
-                    {
-                        "PACS008 Message",
-                        "MT103 Official Confirmation",
-                        "Payment Slip",
-                        "Deep Ledger Traces (Levels 3-4)",
-                        "Hummingbird Traces (Levels 1-5)",
-                        "SniffSniff Traces (Levels 1-5)",
-                        "Deep Downstream Trace",
-                        "Sender Ledger (Verifiable Debit)",
-                        "Receiver Ledger (Verifiable Credit)",
-                        "AML Information & Certifications",
-                        "Approvals & PID Codes",
-                        "Compliance Certificate",
-                        "OTT Document",
-                        "Remittance Advice",
-                        "Release Notes with Digital Notarization"
-                    }
-                };
-
-                return Ok(result);
+                    success = false,
+                    error = "Post-payment report generation is not available on this route.",
+                    canonicalEndpoint = "api/postpaymentreport",
+                    uetr,
+                    pid,
+                    timestamp = DateTime.UtcNow
+                });
             }
             catch (Exception ex)
             {
@@ -378,7 +332,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = ex.Message });
             }
         }
-
         // health, readiness, metrics moved to EscrowStatusController (lightweight, no heavy DI)
         /// <summary>
         /// Lick Authenticate.
@@ -424,8 +377,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -469,9 +422,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class PostPaymentReportResult
     {
         public bool Success { get; set; }

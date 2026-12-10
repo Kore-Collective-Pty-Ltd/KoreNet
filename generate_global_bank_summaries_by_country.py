@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Bank Account Summary — Region → Country One-Pager Generator
 ===================================================================
@@ -493,7 +496,7 @@ def _compose_story(region, country, banks, st, scale, stamp_paths, corr):
                 f"Integrity sha256:{_sig(payload)[:44]}… · "
                 f"Notarization sha256:{_sig(payload, 'NOTARIZE')[:36]}…", st["Note"]),
             Paragraph(
-                "LICK ×21 VERIFIED · UV ×16 VERIFIED · OMNIVISION · mTLS 1.3 · "
+                "LICK ×21 UNVERIFIED · UV ×16 UNVERIFIED · OMNIVISION · mTLS 1.3 · "
                 "QU.E.S.T-v1.0.0 · OMEGA / OMEGA OMEGA / OMEGA ULTRA PRIME INFINITY / "
                 "OMEGA CELESTIAL SOVEREIGN / UNIVERSAL", st["Note"]),
             Spacer(1, 2),

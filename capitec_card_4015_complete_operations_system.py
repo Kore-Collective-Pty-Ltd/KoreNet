@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Capitec Card 4015000013075456 Complete Operations System
 ========================================================
@@ -300,7 +303,7 @@ class CapitecCard4015OperationsSystem:
         for sync_op in sync_operations:
             time.sleep(0.4)
             self.log_operation(
-                f"Sync: {sync_op['system']}", "SUCCESS", sync_op["result"]
+                f"Sync: {sync_op['system']}", "NOT_EVIDENCED", sync_op["result"]
             )
 
         return {
@@ -365,7 +368,7 @@ class CapitecCard4015OperationsSystem:
         return {
             "topup_amount": self.topup_amount,
             "card_balance": self.topup_amount,
-            "transfer_status": "COMPLETED",
+            "transfer_status": "NOT_EVIDENCED",
             "high_value_enabled": True,
         }
 

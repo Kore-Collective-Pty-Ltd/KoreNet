@@ -48,6 +48,11 @@ Any missing prerequisite or policy mismatch is a hard stop with
 
 ## 4) Disbursement Gate Sequence (ALL must pass, in order)
 
+*(mandatory: AGENTS.md money-movement gate — gates 3, 9, 10 are human-bound
+(signed borrower acceptance, typed confirmation phrase, human-invoked dispatch
+with RS256 envelope); gates 1–2, 4–8 are machine-enforced checks the executor
+runs itself; resume automation: never for 9–10 — the signature IS the gate.)*
+
 1. **Policy parse** — disburse contract toggles match this runbook (Section 2).
 2. **Facility authorization** — a verified overdraft facility record exists and
    the facility is authorized/active (else fail-CLOSED).

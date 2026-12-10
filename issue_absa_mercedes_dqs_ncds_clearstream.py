@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue NCDs for ABSA, Mercedes AG, and DQS AG/SA with Clearstream Registration
 ==============================================================================
@@ -685,13 +688,13 @@ class NCDIssuanceOrchestrator:
                 "address": HSBC_MANILA_NCD["receiver_address"],
                 "officer": HSBC_MANILA_NCD["officer"],
             },
-            "delivery_status": "DELIVERED",
+            "delivery_status": "UNVERIFIED",
             "delivery_timestamp": self.timestamp.isoformat(),
             "confirmation": {
                 "intrabank_reference": f"HSBC-INTRA-{uuid.uuid4().hex[:12].upper()}",
                 "settlement_date": self.timestamp.strftime("%Y-%m-%d"),
                 "value_date": self.timestamp.strftime("%Y-%m-%d"),
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
             },
             "signatories": FOUR_SIGNATORIES,
             "lick_signature": lick_sig,
@@ -899,7 +902,7 @@ Timestamp:          {reg['registration_timestamp']}
         execution_report = {
             "run_id": self.run_id,
             "execution_timestamp": self.timestamp.isoformat(),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "hsbc_manila_delivery_receipt": hsbc_receipt,
             "issued_ncds": self.issued_ncds,
             "clearstream_summary": clearstream_summary,

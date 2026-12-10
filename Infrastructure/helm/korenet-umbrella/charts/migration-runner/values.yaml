@@ -2,7 +2,7 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -30,6 +30,11 @@ ingress:
     hosts:
     - migration-runner.korenet.cloud
 env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

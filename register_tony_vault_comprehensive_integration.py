@@ -56,9 +56,7 @@ API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api")
 VAULT_API_URL = os.getenv("KOREVAULT_API_URL", "https://vault.korenet.cloud/v1")
 
 # Production JWT Secret (from prod-values-akskoreneet.yaml)
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-)
+JWT_SECRET = os.environ["KORENET_JWT_SECRET"]
 
 # Tony Vault Configuration
 TONY_VAULT = {

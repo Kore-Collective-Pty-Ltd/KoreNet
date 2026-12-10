@@ -49,11 +49,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -237,6 +237,7 @@ def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
@@ -546,6 +547,8 @@ def _validate_korenet_jwt(token: str, secret: str) -> Optional[Dict]:
             token,
             secret,
             algorithms=["HS256"],
+            audience=os.environ.get("KORENET_JWT_AUDIENCE"),
+            issuer=os.environ.get("KORENET_JWT_ISSUER"),
             options={"verify_exp": True},
         )
         return claims
@@ -756,9 +759,7 @@ def register_auth(
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -781,9 +782,7 @@ def register_auth(
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -834,7 +833,11 @@ def register_auth(
         next_url = _safe_ui_next_url(request.args.get("next", "/"))
         if not (tenant_id and client_id and client_secret):
             return redirect(
-                url_for("korenet_auth.login_page", next=next_url, error="M365 not configured")
+                url_for(
+                    "korenet_auth.login_page",
+                    next=next_url,
+                    error="M365 not configured",
+                )
             )
 
         try:
@@ -845,7 +848,7 @@ def register_auth(
             flow = msal_app.initiate_auth_code_flow(
                 scopes=_get_m365_scopes(),
                 redirect_uri=callback_url,
-                prompt="select_account",
+                prompt="select_account" if request.args.get("switch") == "1" else None,
             )
             # Persist the OAuth state cookie through the round-trip to
             # login.microsoftonline.com; a non-permanent cookie here is the
@@ -891,13 +894,51 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
-        except ValueError as exc:
-            log.warning("OAuth callback validation failed: %s", exc)
+            result = None
+            _last_exc = None
+            # The token endpoint occasionally returns an empty/non-JSON body
+            # (json.JSONDecodeError "Expecting value" surfaces from inside
+            # acquire_token_by_auth_code_flow). That is transient transport
+            # noise, not a CSRF failure — retry once before reporting it.
+            # Genuine state/nonce validation failures are ValueError raised
+            # by MSAL and are never retried.
+            for _attempt in range(2):
+                try:
+                    result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+                    break
+                except json.JSONDecodeError as exc:
+                    _last_exc = exc
+                    log.warning(
+                        "OAuth token endpoint returned non-JSON response (attempt %d): %s",
+                        _attempt + 1, exc,
+                    )
+                    if _attempt == 0:
+                        time.sleep(1.5)
+            if result is None:
+                raise _last_exc
+        except json.JSONDecodeError as exc:
+            log.warning("OAuth token endpoint returned non-JSON response after retry: %s", exc)
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
-                    error="State mismatch — possible CSRF",
+                    error="Sign-in provider returned an invalid response — please try again",
+                )
+            )
+        except ValueError as exc:
+            _msg = str(exc).lower()
+            if "state" in _msg or "nonce" in _msg:
+                log.warning("OAuth callback validation failed: %s", exc)
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="State mismatch — possible CSRF",
+                    )
+                )
+            log.warning("OAuth callback validation failed (non-state): %s", exc)
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in failed validation — please try again",
                 )
             )
         except Exception as exc:
@@ -1027,7 +1068,9 @@ def register_auth(
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -1145,7 +1188,9 @@ def register_auth(
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
         identity = (
-            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+            None
+            if path == "/auth/ingress"
+            else _parse_mtls_identity(cert_dn, cert_verify)
         )
         if identity:
             g._auth_user = identity
@@ -1217,14 +1262,34 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path == "/auth/ingress" or path.startswith(
-            "/api/"
-        ) or "application/json" in request.headers.get("Accept", "")
+        _want_json = (
+            path == "/auth/ingress"
+            or path.startswith("/api/")
+            or "application/json" in request.headers.get("Accept", "")
+        )
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
                 {"Cache-Control": "no-store"},
+            )
+
+        # Browser navigation reuses the existing Entra session when permitted.
+        if (
+            request.method == "GET"
+            and tenant_id
+            and client_id
+            and client_secret
+            and request.headers.get("Sec-Fetch-Dest", "document") == "document"
+            and "text/html" in request.headers.get("Accept", "")
+        ):
+            return redirect(
+                url_for(
+                    "korenet_auth.login_m365",
+                    next=_safe_ui_next_url(
+                        request.full_path if request.query_string else path
+                    ),
+                )
             )
 
         return redirect(f"/auth/login?next={path}")
@@ -1252,7 +1317,11 @@ def _safe_ui_next_url(raw_next: Optional[str]) -> str:
         return "/"
 
     candidate = raw_next.strip()
-    if candidate.startswith("//") or chr(92) in candidate or any(ord(char) < 32 for char in candidate):
+    if (
+        candidate.startswith("//")
+        or chr(92) in candidate
+        or any(ord(char) < 32 for char in candidate)
+    ):
         return "/"
 
     parsed = urlparse(candidate)

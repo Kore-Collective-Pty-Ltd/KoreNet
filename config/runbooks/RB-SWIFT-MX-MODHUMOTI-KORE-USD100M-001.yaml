@@ -1,6 +1,6 @@
 runbookId: RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: SWIFT MX103 USD 100M — Modhumoti Bank Acquisition Consideration
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001"
@@ -21,7 +21,12 @@ contract:
   approvalEnvelopeRequired: true
   dualApprovalRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  observeOnly: false
+  executionIntentRequired: true
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 parameterisation:
   signedOverApprovalEnvelope: true
   required:

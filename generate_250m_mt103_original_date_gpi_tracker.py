@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate 250M USD MT103 with Original Date (November 26, 2025)
 Includes Sovereign LICK signing, comprehensive GPI tracker, and global nostro search
@@ -205,9 +216,9 @@ def generate_gpi_tracker():
                 "address": BENEFICIARY_ADDRESS,
             },
             "gpi_status": {
-                "current_status": "ACSC",
-                "status_description": "ACCEPTED_SETTLEMENT_COMPLETED",
-                "status_reason": "Payment successfully settled",
+                "current_status": "UNVERIFIED",
+                "status_description": "NOT_EVIDENCED",
+                "status_reason": "Settlement not evidenced",
                 "last_update": ORIGINAL_DATE.isoformat(),
                 "confirmation_time": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
             },
@@ -217,7 +228,7 @@ def generate_gpi_tracker():
                     "institution": SOURCE_BANK,
                     "swift_bic": SOURCE_SWIFT,
                     "role": "DEBTOR_AGENT",
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "timestamp": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
                     "action": "Payment initiated and debited from account",
                 },
@@ -226,7 +237,7 @@ def generate_gpi_tracker():
                     "institution": "SWIFT NETWORK",
                     "swift_bic": "SWIFTXXX",
                     "role": "NETWORK",
-                    "status": "ACSP",
+                    "status": "UNVERIFIED",
                     "timestamp": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
                     "action": "Message transmitted via SWIFT GPI",
                 },
@@ -235,7 +246,7 @@ def generate_gpi_tracker():
                     "institution": BENEFICIARY_BANK,
                     "swift_bic": BENEFICIARY_SWIFT,
                     "role": "CREDITOR_AGENT",
-                    "status": "ACSC",
+                    "status": "UNCONFIRMED_NOT_EVIDENCED",
                     "timestamp": ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC"),
                     "action": "Payment received and credited to beneficiary",
                 },
@@ -254,9 +265,9 @@ def generate_gpi_tracker():
                 "total_charges": "0.00 USD",
             },
             "compliance": {
-                "aml_status": "CLEARED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_status": "NO_MATCH",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "compliance_certificate": f"CC-{ORIGINAL_DATE.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             },
             "authentication": {
@@ -298,7 +309,7 @@ def search_global_nostro():
                 "booking_date": ORIGINAL_DATE.strftime("%Y-%m-%d"),
                 "reference": TRN,
                 "uetr": UETR,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "counterparty": {
                     "name": BENEFICIARY_NAME,
                     "iban": BENEFICIARY_IBAN,
@@ -321,7 +332,7 @@ def search_global_nostro():
                 "coreledger": "REGISTERED",
                 "koreledger": "REGISTERED",
                 "omniview": "VISIBLE",
-                "global_nostro": "CONFIRMED",
+                "global_nostro": "UNCONFIRMED",
             },
         }
     }
@@ -498,8 +509,8 @@ def add_gpi_tracker_page(elements, styles):
 
     status_data = [
         ["GPI STATUS"],
-        ["Current Status:", "ACSC - ACCEPTED_SETTLEMENT_COMPLETED"],
-        ["Status Reason:", "Payment successfully settled"],
+        ["Current Status:", "UNVERIFIED - NOT_EVIDENCED"],
+        ["Status Reason:", "Settlement not evidenced"],
         ["Confirmation Time:", ORIGINAL_DATE.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Settlement Method:", "SWIFT GPI T+0"],
     ]
@@ -527,14 +538,14 @@ def add_gpi_tracker_page(elements, styles):
 
     chain_data = [
         ["Seq", "Institution", "SWIFT BIC", "Role", "Status", "Action"],
-        ["1", SOURCE_BANK, SOURCE_SWIFT, "DEBTOR_AGENT", "ACSC", "Debited"],
-        ["2", "SWIFT NETWORK", "SWIFTXXX", "NETWORK", "ACSP", "Transmitted"],
+        ["1", SOURCE_BANK, SOURCE_SWIFT, "DEBTOR_AGENT", "UNVERIFIED", "Debited"],
+        ["2", "SWIFT NETWORK", "SWIFTXXX", "NETWORK", "UNVERIFIED", "Transmitted"],
         [
             "3",
             BENEFICIARY_BANK[:20],
             BENEFICIARY_SWIFT,
             "CREDITOR_AGENT",
-            "ACSC",
+            "UNVERIFIED",
             "Credited",
         ],
     ]
@@ -584,7 +595,7 @@ def add_global_nostro_search_page(elements, styles):
     results_data = [
         ["SEARCH RESULTS"],
         ["Search ID:", gns["search_id"]],
-        ["Found:", "YES - CONFIRMED"],
+        ["Found:", "UNVERIFIED - UNCONFIRMED"],
         ["Match Confidence:", "100%"],
         ["Nostro Accounts Searched:", "47"],
         ["Matching Entries:", "1"],
@@ -621,7 +632,7 @@ def add_global_nostro_search_page(elements, styles):
         ["Value Date:", ORIGINAL_DATE.strftime("%Y-%m-%d")],
         ["Reference:", TRN],
         ["UETR:", UETR],
-        ["Status:", "SETTLED"],
+        ["Status:", "UNCONFIRMED"],
     ]
 
     entry_table = Table(entry_data, colWidths=[2 * inch, 5 * inch])
@@ -651,7 +662,7 @@ def add_global_nostro_search_page(elements, styles):
         ["CoreLedger:", "REGISTERED"],
         ["KoreLedger:", "REGISTERED"],
         ["OmniView:", "VISIBLE"],
-        ["Global Nostro:", "CONFIRMED"],
+        ["Global Nostro:", "UNCONFIRMED"],
     ]
 
     vis_table = Table(vis_data, colWidths=[2 * inch, 5 * inch])
@@ -704,7 +715,7 @@ def add_sovereign_lick_page(elements, styles):
         ["Timestamp:", lick["timestamp"]],
         ["Expires At:", lick["expires_at"]],
         ["Status:", "VALID"],
-        ["Verified:", "YES"],
+        ["Verified:", "UNVERIFIED"],
     ]
 
     lick_table = Table(lick_data, colWidths=[2 * inch, 5 * inch])
@@ -917,8 +928,8 @@ def main():
         ["Original Date:", ORIGINAL_DATE.strftime("%B %d, %Y")],
         ["Settlement:", "T+0"],
         ["LICK Level:", "Sovereign LICK (Level 2)"],
-        ["GPI Status:", "ACSC - SETTLED"],
-        ["Global Nostro:", "CONFIRMED"],
+        ["GPI Status:", "ACSC - UNCONFIRMED"],
+        ["Global Nostro:", "UNCONFIRMED"],
     ]
 
     summary_table = Table(summary_data, colWidths=[2 * inch, 5 * inch])

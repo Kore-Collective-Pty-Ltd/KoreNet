@@ -1,0 +1,54 @@
+{
+  "generatedAt": "20261111T212209Z",
+  "userSources": {
+    "U1": "Owner instruction in conversation 2026-11-11: UBS tenant + bank stack + USettle founding + credential pack"
+  },
+  "repositorySources": [
+    {
+      "id": "S1",
+      "path": "AGENTS.md",
+      "sha256": "ade35e1caba5d220f285d94b82c15d9aee05a8065e48136be4731e75bca713e6"
+    },
+    {
+      "id": "S2",
+      "path": "config/banks/ubs.yaml",
+      "sha256": "e9768d21d89739f07ab148447bb968c630cb9e52520a8b67753e16f7532d044f"
+    },
+    {
+      "id": "S3",
+      "path": "config/accounts/ubs.yaml",
+      "sha256": "04fd362dab646c3ffd6cfb9508df758e8047b965ef8b4e73d2143ee47a71b8ea"
+    },
+    {
+      "id": "S4",
+      "path": "config/runbooks/RB-UBS-TENANT-PROVISION-001.yaml",
+      "sha256": "49572b1d1fd7237c4d493ccd7807ced39deaa27a57974b5260085dc632871489"
+    },
+    {
+      "id": "S5",
+      "path": "config/runbooks/RB-UBS-WELCOME-PUBLISH-001.yaml",
+      "sha256": "05d0878d68b19c57431fef600700bf7f5924ffbe1d1e33e7e63c29890f824a76"
+    },
+    {
+      "id": "S6",
+      "path": "config/vaults/ubs-treasury-vault-pairing.yaml",
+      "sha256": "be5bfb437726d1c0f189792ed3472efa627e6103063f73804545fd8f74a2d50d"
+    },
+    {
+      "id": "S7",
+      "path": "config/runbooks/RB-MATILDA-TENANT-PROVISION-001.yaml",
+      "sha256": "9bb2271b7c10d2b9af69dfa9d167eb0c60f6ba66a9807233d10f7eb3e70a1739"
+    },
+    {
+      "id": "S9",
+      "path": "Scripts/issue_fleet_koreids.py",
+      "sha256": "ef446db951c6b4fe200206f14510fe0d48ab01a25c8fc8166f08cf25d261bd58"
+    },
+    {
+      "id": "S10",
+      "path": "config/fleet/hybrid-shared-contract.option3.yaml",
+      "sha256": "db754771ee80e02361d1b59abf3d546e95345b365d332399a322ae5ca792eca3"
+    }
+  ],
+  "liveVerification": false
+}

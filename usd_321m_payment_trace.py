@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 
 """
@@ -139,7 +143,7 @@ class USD321MTraceGenerator:
                 ),
                 timestamp=(base_time + timedelta(minutes=15)).strftime("%H:%M:%S"),
                 action="Final beneficiary account credit, high-value notification, and settlement confirmation",
-                status="CREDITED ✓",
+                status="UNCONFIRMED ✓",
                 processing_time="2 minutes",
             ),
         ]
@@ -171,7 +175,7 @@ class USD321MTraceGenerator:
             "settlement_time": "T+0 (Same Day Value)",
             "total_processing_time": "20 minutes",
             "network_path": "KoreNet → SWIFT → PhilPaSS → MetroBank",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "liquidity_management": "Pre-funded correspondent accounts",
             "high_value_processing": "Enhanced monitoring and validation",
         }

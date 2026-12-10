@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate a combined PDF of all Ithala Development Finance Corporation
 vault certificates, summary, ledger deposits, and collateral usage documents
@@ -363,7 +366,7 @@ def build_cover_page(styles):
         ("Branch Code:", "950000 / 754000"),
         ("Account Numbers:", "9500000763064458 / 7540001203134905"),
         ("Account Type:", "Development Finance / Commercial Treasury"),
-        ("Account Status:", "ACTIVE - VERIFIED"),
+        ("Account Status:", "ACTIVE - UNVERIFIED"),
     ]
     elements.append(make_field_table(banking_fields, [50 * mm, usable_width - 50 * mm]))
 

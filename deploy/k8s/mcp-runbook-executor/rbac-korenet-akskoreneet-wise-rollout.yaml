@@ -1,0 +1,25 @@
+# Least-privilege permissions for RB-KORENET-AKSKORNEET-WISE-ROLLOUT-001.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: korenet-akskoreneet-wise-rollout-executor
+  namespace: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["korenet-akskoreneet-wise"]
+    verbs: ["get", "patch", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: korenet-akskoreneet-wise-rollout-executor
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: korenet-akskoreneet-wise-rollout-executor

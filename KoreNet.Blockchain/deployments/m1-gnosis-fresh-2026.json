@@ -1,0 +1,30 @@
+{
+  "chainId": 100,
+  "rpc": "https://gnosis-rpc.publicnode.com",
+  "deployer": "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524",
+  "contracts": {
+    "KoreStableV2": {
+      "address": "0x0Ab3E0688924dFd2f2dBda49FD9d36F8B2a3Eb1B"
+    },
+    "KoreSovereignV2": {
+      "address": "0x9d6b7490136A2B00B63430314cc133E2b508173C"
+    },
+    "MonetaryLayerV2": {
+      "address": "0xFa5c8E06c68B943C2A8967216479b44B6885DB12"
+    },
+    "KoreTimelock": {
+      "address": "0xe95Aa54Ee3a3425f552863Df8B055cA413729A32"
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0x829FB699aF6e03A577F4cD31AdfB88F342951871"
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0xaB149714eDEA7B48BCf9DB8ECe4313F191EcD234"
+    },
+    "PrivateKoreLiquidityFactory": {
+      "address": "0x594Fc5b8f2992d17c495Dc3c126a8d74797691b2"
+    }
+  },
+  "pairKUSDv2_KSOVv2": "0x6ef42939cae27f1165f4eb0373c9d1042b89fe14",
+  "wiringComplete": true
+}

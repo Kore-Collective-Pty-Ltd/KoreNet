@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 
@@ -25,7 +25,7 @@ public interface ISentinelAutoExecutionService
 
 public class SentinelAutoExecutionService : ISentinelAutoExecutionService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly IRegulatorBundleService _regulatorBundleService;
     private readonly IPatternCorrelationService _patternCorrelationService;
@@ -35,7 +35,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
     private const string SentinelOperator = "bryan@korenet.cloud";
 
     public SentinelAutoExecutionService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         IRegulatorBundleService regulatorBundleService,
         IPatternCorrelationService patternCorrelationService,
@@ -50,7 +50,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
 
     public async Task ProcessViolationAsync(Guid violationId)
     {
-        var violation = await _dbContext.ViolationEvents
+        var violation = await _dbContext.LedgerFinalityViolationEvents
             .Include(v => v.Transaction)
             .FirstOrDefaultAsync(v => v.Id == violationId);
 
@@ -98,7 +98,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
 
     public async Task ProcessAllPendingViolationsAsync()
     {
-        var pendingViolations = await _dbContext.ViolationEvents
+        var pendingViolations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => !v.IsResolved && !v.HasTriggeredAutoEscalation)
             .Include(v => v.Transaction)
             .ToListAsync();
@@ -117,7 +117,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
         string triggerType,
         Guid? triggerEventId = null)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -201,7 +201,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
         actionLog.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{actionLog.Id}|{actionLog.ActionCode}|{actionLog.InitiatedAt:O}");
 
-        _dbContext.AutoActionLogs.Add(actionLog);
+        _dbContext.LedgerFinalityAutoActionLogs.Add(actionLog);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -213,7 +213,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
 
     public async Task<IEnumerable<SentinelAutoActionLog>> GetActionLogsAsync(Guid transactionId)
     {
-        return await _dbContext.AutoActionLogs
+        return await _dbContext.LedgerFinalityAutoActionLogs
             .Where(a => a.TransactionId == transactionId)
             .OrderByDescending(a => a.InitiatedAt)
             .ToListAsync();
@@ -221,7 +221,7 @@ public class SentinelAutoExecutionService : ISentinelAutoExecutionService
 
     public async Task<IEnumerable<SentinelAutoActionLog>> GetRecentActionsAsync(int count = 100)
     {
-        return await _dbContext.AutoActionLogs
+        return await _dbContext.LedgerFinalityAutoActionLogs
             .OrderByDescending(a => a.InitiatedAt)
             .Take(count)
             .Include(a => a.Transaction)

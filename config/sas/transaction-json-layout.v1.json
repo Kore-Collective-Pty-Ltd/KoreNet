@@ -1,0 +1,24 @@
+{
+  "layoutId": "korenet.sas.transaction-json",
+  "version": "1.0.0",
+  "format": "json",
+  "status": "UNCONFIRMED",
+  "providerConfirmed": false,
+  "providerConfirmationRef": null,
+  "note": "KoreNet-proposed transaction.json shape for the SAS SFTP/SSH upload channel. SAS has not published a JSON schema; their documents only say 'agreed SAS API format'. Live production and submission refuse to run until SAS confirms the schema, status is CONFIRMED, providerConfirmed is true and providerConfirmationRef cites the provider document. Draft output is stamped synthetic=true.",
+  "encoding": "utf-8",
+  "currency": {
+    "code": "ZAR",
+    "minorUnitExponent": 2
+  },
+  "fileNamePattern": "KORENET_SAS_{batchReference}_{valueDate}.json",
+  "detailRequired": ["txid", "debtorAccount", "beneficiaryAccount", "beneficiaryName", "amount", "reference"],
+  "requireOnchainEvidence": true,
+  "onchainNote": "The SAS RAW procedure requires a deployed contract and broadcast TXID before the file is prepared. Each transaction must carry onchain {network, contractAddress, txHash}; submission additionally requires an independent explorer/node verification file bound by SHA-256 (gate ONCHAIN_EVIDENCE_VERIFIED). The SAS document does not name a network.",
+  "acknowledgement": {
+    "status": "UNCONFIRMED",
+    "inboundPatterns": ["*.ACK", "*.NAK", "*.RSP", "*.STATUS", "*.json"],
+    "note": "SAS acknowledgement naming and status vocabulary are not yet provided. Until status is CONFIRMED with a statusMap, ack files are collected and hashed but never interpreted as RECEIVED / VALIDATED / PROCESSED.",
+    "statusMap": {}
+  }
+}

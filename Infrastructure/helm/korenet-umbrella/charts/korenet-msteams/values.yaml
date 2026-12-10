@@ -68,6 +68,13 @@ approvalBridge:
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
   oauthConnectionName: TeamsApprovalBridge
   endpoint: https://teams.korenet.cloud/api/teams/approval-bridge/invoke
+release777:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  # Reuses the verified ApprovalBridge bot OAuth connection for user sign-in;
+  # a dedicated TeamsRelease777 connection can replace it once provisioned in
+  # the Azure Bot resource. The handler also falls back to ApprovalBridge.
+  oauthConnectionName: TeamsApprovalBridge
+  endpoint: https://api.korenet.cloud/api/korenet/orchestrator/release777/invoke
 env:
   - name: BotFramework__MicrosoftAppId
     valueFrom:

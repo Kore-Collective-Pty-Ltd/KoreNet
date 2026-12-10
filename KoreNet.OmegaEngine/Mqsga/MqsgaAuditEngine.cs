@@ -94,6 +94,12 @@ public sealed class MqsgaAuditEngine
                 $"auditor '{auditor.AuditorIdentity}' lacks audit permission");
     }
 
+    private static bool HasGateEvidence(MqsgaGateResult gate) =>
+        gate.EvidenceRefs != null && gate.EvidenceRefs.Any(
+            reference => !string.IsNullOrWhiteSpace(reference)
+                && !string.Equals(reference.Trim(), "not-measured", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(reference.Trim(), "no-evidence", StringComparison.OrdinalIgnoreCase));
+
     public MqsgaAuditReport RunAudit(
         MqsgaAuditKind kind,
         MqsgaSubject subject,
@@ -110,12 +116,26 @@ public sealed class MqsgaAuditEngine
         var unknown = gates.Where(g => !known.Contains(g.Gate)).Select(g => g.Gate).ToList();
         if (unknown.Count > 0)
             throw new InvalidOperationException($"unknown audit gates: {string.Join(", ", unknown)}");
+        var duplicates = gates.GroupBy(g => g.Gate, StringComparer.Ordinal)
+            .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        if (duplicates.Count > 0)
+            throw new InvalidOperationException($"duplicate audit gates: {string.Join(", ", duplicates)}");
 
-        // Normalise to the full gate set: absent gates are NotRun, so the
-        // report (and its seal) always commits to all sixteen verdicts.
+        // Absent controls remain NotRun. A PASS without even a non-placeholder
+        // evidence reference is *failed*, never ControlsVerified. A reference
+        // is still only a claim until an independent verifier checks provenance.
         var normalized = MqsgaGates.All.Select(g =>
-            gates.FirstOrDefault(x => x.Gate == g)
-            ?? new MqsgaGateResult(g, GateVerdict.NotRun, [], [])).ToList();
+        {
+            var input = gates.FirstOrDefault(x => x.Gate == g)
+                ?? new MqsgaGateResult(g, GateVerdict.NotRun, [], []);
+            return input.Verdict == GateVerdict.Pass && !HasGateEvidence(input)
+                ? input with {
+                    Verdict = GateVerdict.Fail,
+                    Findings = (input.Findings ?? []).Concat(
+                        ["PASS rejected: no traceable evidence reference"]).ToList()
+                  }
+                : input;
+        }).ToList();
 
         var complete = normalized.All(g => g.Verdict != GateVerdict.NotRun);
         var anyFail = normalized.Any(g => g.Verdict == GateVerdict.Fail);
@@ -157,7 +177,10 @@ public sealed class MqsgaAuditEngine
     /// failed gate does not satisfy — never has, never will.
     /// </summary>
     public static bool IsSatisfying(MqsgaAuditReport report) =>
-        report.AuditComplete && report.Outcome == MqsgaOutcome.ControlsVerified;
+        report.AuditComplete
+        && report.Outcome == MqsgaOutcome.ControlsVerified
+        && report.Gates.Select(g => g.Gate).SequenceEqual(MqsgaGates.All)
+        && report.Gates.All(g => g.Verdict == GateVerdict.Pass && HasGateEvidence(g));
 
     /// <summary>
     /// Verifies a report's audit seal binds to its content: the seal's roots
@@ -168,6 +191,21 @@ public sealed class MqsgaAuditEngine
     /// </summary>
     public bool VerifySeal(MqsgaAuditReport report)
     {
+        // The seal binds gate evidence and verdicts, but the outcome/complete
+        // fields must be checked against those sealed gates too. Otherwise an
+        // attacker could flip ControlsFailed -> ControlsVerified without
+        // changing the seal. Reject that inconsistent record fail-closed.
+        if (!report.Gates.Select(g => g.Gate).SequenceEqual(MqsgaGates.All))
+            return false;
+        if (report.Gates.Any(g => g.Verdict == GateVerdict.Pass && !HasGateEvidence(g)))
+            return false;
+        var expectedComplete = report.Gates.All(g => g.Verdict != GateVerdict.NotRun);
+        var expectedOutcome = report.Gates.Any(g => g.Verdict == GateVerdict.Fail)
+            ? MqsgaOutcome.ControlsFailed
+            : expectedComplete ? MqsgaOutcome.ControlsVerified : MqsgaOutcome.AuditIncomplete;
+        if (report.AuditComplete != expectedComplete || report.Outcome != expectedOutcome)
+            return false;
+
         var seal = report.AuditSeal;
         return _seals.Verify(seal)
                && seal.LedgerRoot == HarmonicSealService.Root(

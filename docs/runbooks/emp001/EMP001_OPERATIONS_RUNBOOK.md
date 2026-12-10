@@ -42,25 +42,30 @@ flowchart TD
     A[Receive payroll calculation and approvals] --> B[Validate EMP001 identity and compliance]
     B --> C[Validate Standard Bank account through approved bank evidence]
     C --> D[Confirm PNR armed and kill switch clear]
-    D --> E[Human dual-control approval]
+    D --> E[Human dual-control approval — mandatory: money movement, two signers]
     E --> F{Approved allocation}
     F -->|Bank amount| G[Submit once through reviewed bank adapter]
     F -->|Card amount| H[Load verified EMP001 card through reviewed card adapter]
-    G --> I[Wait for independent bank credit confirmation]
-    H --> J[Wait for issuer load confirmation]
+    G --> I[Wait for independent bank credit confirmation — mandatory: external evidence, not a workaround]
+    H --> J[Wait for issuer load confirmation — mandatory: external evidence, not a workaround]
     I --> K[Reconcile both lanes]
     J --> K
     K --> L[Release only independently confirmed amounts]
 ```
 
-1. Obtain the signed payroll calculation and pay-period record.
+1. Obtain the signed payroll calculation and pay-period record. *(mandatory:
+   signed source document — role: payroll approver; resume automation: never.)*
 2. Confirm KYC is VERIFIED and sanctions screening is CLEAR.
 3. Validate account ownership using current Standard Bank evidence through a controlled channel.
+   *(mandatory: independent bank-channel evidence — role: operator via the
+   controlled channel; resume automation: only on a verified bank feed.)*
 4. Confirm source treasury settled funds without using internal token balances as fiat evidence.
 5. Generate fresh RFC 4122 UETR, message ID, and end-to-end ID.
 6. Record `approvedNetSalary`, `bankAmount`, and `cardAmount` as exact decimals. Require `bankAmount + cardAmount = approvedNetSalary`.
 7. Revalidate the live EMP001 card, cardholder binding, vault pairing, limits, and issuer readiness. Provisional references are insufficient.
 8. Obtain the parameter-bound RS256 approval envelope and exact human confirmation phrase.
+   *(mandatory: AGENTS.md money-movement gate — dual-control + envelope + phrase;
+   role: two authorized signers + operator; resume automation: never.)*
 9. Run PNR preflight. Abort unless state is Armed and the kill switch is clear.
 10. Submit each non-zero lane once. Never automatically retry an ambiguous timeout or 5xx.
 11. Treat a bank receipt as SUBMITTED and a card request as REQUESTED until independent confirmations arrive.

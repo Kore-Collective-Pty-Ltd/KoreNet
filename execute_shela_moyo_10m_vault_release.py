@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute Vault Release Workflow for Shela Moyo 10M ZAR KoreNow Payment
 Post-settlement release procedure with comprehensive documentation
@@ -188,9 +189,9 @@ def main():
             "amount": AMOUNT,
             "currency": CURRENCY,
             "workflow_completion": {
-                "funds_released": True,
+                "funds_released": False,
                 "pairings_dissolved": len(dissolved_pairings) > 0,
-                "master_vault_synced": True,
+                "master_vault_synced": False,
                 "ull_broadcast": True,
                 "pairings_reinstated": reinstate_success,
             },

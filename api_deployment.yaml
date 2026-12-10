@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     deployment.kubernetes.io/revision: "2"
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     meta.helm.sh/release-name: korenet-api
     meta.helm.sh/release-namespace: korenet
   creationTimestamp: "2025-09-22T03:01:31Z"
@@ -19,7 +21,7 @@ metadata:
   uid: 9eb08db8-5284-428d-a5e2-e26d33c3b5b1
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -197,3 +199,18 @@ status:
   replicas: 2
   unavailableReplicas: 2
   updatedReplicas: 1
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-api-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-api
+      app.kubernetes.io/name: korenet-api

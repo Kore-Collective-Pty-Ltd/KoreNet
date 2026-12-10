@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Comprehensive Real Genesis Orchestrator — Sovereign Treasury Genesis (PR-2).
 
 Drives the sovereign-treasury phase of the master genesis pipeline. No
@@ -29,7 +34,7 @@ Each nation gets:
       NCD registry)
     - UV state progression:
           VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE
-      (final SPENDABLE state only set if the mode is FULL /
+      (final NOT_EVIDENCED state only set if the mode is FULL /
       EXECUTE_WITH_HUMAN_GATE — RECONCILE stops at VISIBLE.)
 
 Master-orchestrator integration:
@@ -117,7 +122,7 @@ class LedgerPosting:
     reference: str = ""
     uetr: str = ""
     kore_id: str = ""
-    core_status: str = "POSTED"  # PENDING -> POSTED -> SETTLED
+    core_status: str = "NOT_POSTED"  # PENDING -> POSTED -> SETTLED
     kore_status: str = "ANCHORED"  # SYNCED -> ANCHORED -> VERIFIED
     timestamp: str = field(default_factory=_utcnow)
     prev_hash: str = ""

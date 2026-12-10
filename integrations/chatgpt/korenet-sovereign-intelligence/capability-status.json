@@ -1,0 +1,120 @@
+{
+  "version": "0.17.0",
+  "runtimeVerified": false,
+  "modesAreDeclarations": true,
+  "routes": [
+    {
+      "name": "korenet-sovereign",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "connectionType": "SOVEREIGN_GATEWAY",
+      "moduleAlias": false,
+      "authentication": "GATEWAY_ENTRA_PROVIDED_CLIENT",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "node-desk",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "connectionType": "SOVEREIGN_GATEWAY",
+      "moduleAlias": true,
+      "authentication": "GATEWAY_ENTRA_PROVIDED_CLIENT",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "payroll",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "connectionType": "SOVEREIGN_GATEWAY",
+      "moduleAlias": true,
+      "authentication": "GATEWAY_ENTRA_PROVIDED_CLIENT",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "sovereign-bridge",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "connectionType": "SOVEREIGN_GATEWAY",
+      "moduleAlias": true,
+      "authentication": "GATEWAY_ENTRA_PROVIDED_CLIENT",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "mcp-hub",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "connectionType": "SOVEREIGN_GATEWAY",
+      "moduleAlias": true,
+      "authentication": "GATEWAY_ENTRA_PROVIDED_CLIENT",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "microsoft-m365",
+      "url": "https://workiq.svc.cloud.microsoft/mcp",
+      "connectionType": "MICROSOFT_WORK_IQ",
+      "moduleAlias": false,
+      "authentication": "OAUTH_CONNECTION_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "golive-mcp",
+      "url": "https://mcp-golive.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "runbook-mcp",
+      "url": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "sovereign-signing-mcp",
+      "url": "https://mcp-sovereign-signing.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "memory-mcp",
+      "url": "https://mcp-memory.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "presence-mcp",
+      "url": "https://mcp-presence.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "knowledge-graph-mcp",
+      "url": "https://mcp-knowledge-graph.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    },
+    {
+      "name": "gbcc-mcp",
+      "url": "https://mcp-gbcc.korenet.cloud/mcp",
+      "connectionType": "DIRECT_SERVICE",
+      "moduleAlias": false,
+      "authentication": "SERVICE_SPECIFIC_AUTH_UNVERIFIED",
+      "runtime": "UNVERIFIED"
+    }
+  ],
+  "removed": [
+    "sovereign-intelligence-oauth"
+  ],
+  "nativeConnectButton": "HOST_REGISTRATION_REQUIRED",
+  "directProbeResult": "Latest unauthenticated initialization probes timed out; no server outage or auth support conclusion established.",
+  "signing": "SOURCE_IMPLEMENTATION_EXISTS_RUNTIME_UNVERIFIED",
+  "productionExecute": "SOURCE_IMPLEMENTATIONS_EXIST_RUNTIME_UNVERIFIED",
+  "individualPersonaSkills": "NOT_GENERATED_WITHOUT_VERIFIED_AGENT_REGISTRY",
+  "masterSkill": "PACKAGED_WORKFLOW_NOT_A_DURABLE_WORKER"
+}

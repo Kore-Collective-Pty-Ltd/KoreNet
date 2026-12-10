@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 UOB Switzerland Vault Comprehensive PDF Documentation Generator
 ================================================================
@@ -149,7 +152,7 @@ CREDIT_LINES = [
         "utilized": 0.00,
         "available": 100_000_000_000.00,
         "interest_rate": "0.00% (Sovereign Rate)",
-        "status": "APPROVED - ACTIVE",
+        "status": "UNVERIFIED - ACTIVE",
         "expiry": "PERPETUAL (No Expiry)",
         "collateral": "UOB Switzerland Sovereign Perpetual Vault",
     },
@@ -161,7 +164,7 @@ CREDIT_LINES = [
         "utilized": 0.00,
         "available": 50_000_000_000.00,
         "interest_rate": "LIBOR - 1.00%",
-        "status": "APPROVED - ACTIVE",
+        "status": "UNVERIFIED - ACTIVE",
         "expiry": "Annual Review",
         "collateral": "Vault Holdings",
     },
@@ -683,7 +686,7 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
                 "Valid Until:",
                 (self.timestamp + timedelta(days=365)).strftime("%d %B %Y"),
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
             ["Ledger Type:", "SOVEREIGN TREASURY SYSTEM LEDGER"],
         ]
 
@@ -773,7 +776,7 @@ class SystemLedgerGenerator(UOBSwitzerlandDocumentGenerator):
                 "Combined Treasury Holdings",
                 "USD Equiv.",
                 format_currency(ACCOUNT_BALANCES["total_equivalent_usd"], "USD"),
-                "VERIFIED",
+                "UNVERIFIED",
             ]
         )
 
@@ -1111,7 +1114,7 @@ class BlackScreenProofOfFundsGenerator:
         y += 28
         draw.text(
             (20, y),
-            f"  Status:                ACTIVE | SPENDABLE | UNENCUMBERED",
+            f"  Status:                ACTIVE | NOT_EVIDENCED | UNENCUMBERED",
             fill=green,
             font=font_medium,
         )
@@ -1212,7 +1215,7 @@ class BlackScreenProofOfFundsGenerator:
         y += 22
         draw.text(
             (20, y),
-            f"  APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+            f"  APO Pipeline:      VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
             fill=green,
             font=font_medium,
         )
@@ -1245,14 +1248,14 @@ class BlackScreenProofOfFundsGenerator:
         y += 22
         draw.text(
             (20, y),
-            f"  ULL Broadcast:     CONFIRMED (15 targets)",
+            f"  ULL Broadcast:     UNCONFIRMED (15 targets)",
             fill=green,
             font=font_medium,
         )
         y += 22
         draw.text(
             (20, y),
-            f"  Bank Verification: CONFIRMED BY UOB SWITZERLAND",
+            f"  Bank Verification: UNCONFIRMED BY UOB SWITZERLAND",
             fill=green,
             font=font_medium,
         )
@@ -1319,8 +1322,8 @@ class AccountConfirmationLetterGenerator(UOBSwitzerlandDocumentGenerator):
                 "Valid Until:",
                 (self.timestamp + timedelta(days=365)).strftime("%d %B %Y"),
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
-            ["OpenBanking Status:", "VERIFIED AND CONNECTED"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
+            ["OpenBanking Status:", "UNVERIFIED AND CONNECTED"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])
@@ -1761,7 +1764,7 @@ class VaultCertificateGenerator(UOBSwitzerlandDocumentGenerator):
                     acc["currency"],
                     acc["account_number"],
                     format_currency(acc["balance"], acc["currency"]),
-                    "BANK VERIFIED",
+                    "BANK UNVERIFIED",
                 ]
             )
 
@@ -1883,7 +1886,7 @@ class BankStatementGenerator(UOBSwitzerlandDocumentGenerator):
                 f"{statement_period_start} to {statement_period_end}",
             ],
             ["Issue Date:", self.timestamp.strftime("%d %B %Y")],
-            ["OpenBanking Status:", "VERIFIED AND CONNECTED"],
+            ["OpenBanking Status:", "UNVERIFIED AND CONNECTED"],
         ]
 
         ref_table = Table(ref_data, colWidths=[130, 350])

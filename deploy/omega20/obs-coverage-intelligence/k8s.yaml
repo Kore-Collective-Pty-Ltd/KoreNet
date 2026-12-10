@@ -40,8 +40,6 @@ data:
   OBS_DEGRADED_FLOOR: "0.50"
   OBS_MAX_PROPOSALS_PER_CLASS: "25"
   OBS_UPSTREAM_TIMEOUT_SECONDS: "15"
-  OBS_PG_MIN_POOL: "1"
-  OBS_PG_MAX_POOL: "5"
   OBS_TELEMETRY_ENABLED: "true"
   SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
   HEALTH_PORT: "8080"
@@ -89,6 +87,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omega20-obs-coverage-intelligence
   namespace: default
   labels:
@@ -197,6 +198,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mcp-obs-coverage-intelligence
   namespace: default
   labels:
@@ -204,7 +208,7 @@ metadata:
     version: "1.0.0"
     tier: mcp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-obs-coverage-intelligence
@@ -312,3 +316,17 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-obs-coverage-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-obs-coverage-intelligence

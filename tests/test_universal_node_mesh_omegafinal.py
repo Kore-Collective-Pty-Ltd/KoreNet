@@ -132,8 +132,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["status"] == "BLOCKED"
     assert report["validatorReplicas"] == 77
     assert report["regionalClusters"] == 38
-    assert report["declaredMainnets"] == 109
-    assert report["requestedMainnets"] == 109
+    assert report["declaredMainnets"] == 110
+    assert report["requestedMainnets"] == 110
     assert report["nativeChainServices"] == 14
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
@@ -315,6 +315,23 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "Queued a build with ID:" in workflow
     assert '[[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]' in workflow
     assert "git archive --format=tar HEAD" in workflow
+    dotnet_context = workflow.split("git archive --format=tar HEAD --", 1)[1]
+    dotnet_context = dotnet_context.split('tar -xf - -C "${DOTNET_CONTEXT}"', 1)[0]
+    for required in (
+        "UniversalBridges.Module",
+        "Common.Fabric",
+        "KoreBridge.Module",
+        "KoreNet.Common",
+        "src/KoreNet.Messaging",
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "Directory.Build.props",
+        "Directory.Build.targets",
+        "Directory.Packages.props",
+        "global.json",
+    ):
+        assert required in dotnet_context.split()
+    assert "Fabric.Data/Protos" not in dotnet_context
     assert 'pushd "${DOTNET_CONTEXT}"' in workflow
     assert 'pushd "${BITCOIN_CONTEXT}"' in workflow
     assert "git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode" in workflow

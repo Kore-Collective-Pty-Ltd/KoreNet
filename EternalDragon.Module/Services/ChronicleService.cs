@@ -1,4 +1,5 @@
 using Azure.Messaging.ServiceBus;
+using Common.Fabric.Messaging;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
@@ -106,7 +107,7 @@ public sealed class ChronicleService : IChronicleService
     {
         try
         {
-            var eventPayload = JsonSerializer.Serialize(new
+            var payload = new
             {
                 eventType = "CHRONICLE_APPENDED",
                 entryId = entry.EntryId,
@@ -116,7 +117,8 @@ public sealed class ChronicleService : IChronicleService
                 recordedAt = entry.RecordedAt,
                 severity = "INFO",
                 topic = "korenet-continuity-events"
-            });
+            };
+            var eventPayload = JsonSerializer.Serialize(payload);
 
             var message = new ServiceBusMessage(eventPayload)
             {
@@ -124,6 +126,7 @@ public sealed class ChronicleService : IChronicleService
                 MessageId = entry.EntryId.ToString(),
                 CorrelationId = entry.CorrelationId.ToString()
             };
+            EventEnvelopeStamping.Apply(message, payload, "service:eternal-dragon-module"); // PUB-05
 
             await _sender.SendMessageAsync(message, ct);
         }

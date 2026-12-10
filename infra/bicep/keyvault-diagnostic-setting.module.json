@@ -1,0 +1,70 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.43.8.12551",
+      "templateHash": "6672156143313566099"
+    }
+  },
+  "parameters": {
+    "vaultName": {
+      "type": "string",
+      "metadata": {
+        "description": "Name of the existing Key Vault in this resource group."
+      }
+    },
+    "workspaceResourceId": {
+      "type": "string",
+      "metadata": {
+        "description": "Log Analytics workspace resource ID that receives AuditEvent logs."
+      }
+    },
+    "diagnosticSettingName": {
+      "type": "string",
+      "defaultValue": "korenet-keyvault-audit",
+      "metadata": {
+        "description": "Name of the diagnostic setting."
+      }
+    },
+    "includePolicyEvaluationDetails": {
+      "type": "bool",
+      "defaultValue": true,
+      "metadata": {
+        "description": "Enable AzurePolicyEvaluationDetails alongside AuditEvent. True for vaults; Managed HSMs reject this category and use the HSM module instead."
+      }
+    }
+  },
+  "variables": {
+    "logCategories": "[concat(createArray(createObject('category', 'AuditEvent', 'enabled', true(), 'retentionPolicy', createObject('enabled', false(), 'days', 0))), if(parameters('includePolicyEvaluationDetails'), createArray(createObject('category', 'AzurePolicyEvaluationDetails', 'enabled', true(), 'retentionPolicy', createObject('enabled', false(), 'days', 0))), createArray()))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Insights/diagnosticSettings",
+      "apiVersion": "2021-05-01-preview",
+      "scope": "[resourceId('Microsoft.KeyVault/vaults', parameters('vaultName'))]",
+      "name": "[parameters('diagnosticSettingName')]",
+      "properties": {
+        "workspaceId": "[parameters('workspaceResourceId')]",
+        "logs": "[variables('logCategories')]",
+        "metrics": [
+          {
+            "category": "AllMetrics",
+            "enabled": false,
+            "retentionPolicy": {
+              "enabled": false,
+              "days": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "diagnosticSettingId": {
+      "type": "string",
+      "value": "[extensionResourceId(resourceId('Microsoft.KeyVault/vaults', parameters('vaultName')), 'Microsoft.Insights/diagnosticSettings', parameters('diagnosticSettingName'))]"
+    }
+  }
+}

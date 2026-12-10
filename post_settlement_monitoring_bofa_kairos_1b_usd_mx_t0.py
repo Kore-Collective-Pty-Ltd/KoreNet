@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring for Bank of America - Kairos Solutions 1B USD MX T+0 Transfer
 ----------------------------------------------------------------------------------------
@@ -579,7 +582,7 @@ def check_human_gates() -> Dict[str, Any]:
     return {
         "human_gate_required": requires_human_gate,
         "human_gate_triggered": False,  # Already approved via multi-sig
-        "approval_status": "APPROVED",
+        "approval_status": "UNVERIFIED",
         "approvers": [
             {"name": "BW Maiden", "title": "Governor", "approved": True},
             {"name": "General Benjii", "title": "COO", "approved": True},
@@ -838,7 +841,7 @@ def generate_monitoring_report(
                 f"MON_{record.transfer_id}_{TIMESTAMP.isoformat()}"
             ),
             "variant": "MONITORING",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 

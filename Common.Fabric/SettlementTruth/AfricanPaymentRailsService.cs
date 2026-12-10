@@ -452,6 +452,8 @@ namespace Common.Fabric.SettlementTruth
 
         // In-memory storage for crossing states — replaced by EF Core
 
+        private readonly CrossingEscrowGate? _escrowGate;
+
         public AfricanPaymentRailsService(
             ILogger<AfricanPaymentRailsService> logger,
             IAuditTrail auditTrail,
@@ -462,8 +464,10 @@ namespace Common.Fabric.SettlementTruth
             HttpClient httpClient,
             IOptions<AfricanPaymentRailsConfig> config,
             IConfiguration configuration,
-            FabricDbContext db)
+            FabricDbContext db,
+            CrossingEscrowGate? escrowGate = null)
         {
+            _escrowGate = escrowGate;
             _logger = logger;
             _auditTrail = auditTrail;
             _lickSigner = lickSigner;
@@ -593,6 +597,24 @@ namespace Common.Fabric.SettlementTruth
 
             // Step 4: Submit to African rail gateway
             _logger.LogInformation("Step 4: Submitting to {Gateway}", gateway.GatewayName);
+            // ESCROW: no rail submission without a verified AtomicSettlement escrow lock.
+            var escrow = _escrowGate is null
+                ? EscrowGateDecision.Deny("No crossing escrow gate is wired for this host")
+                : await _escrowGate.LockBeforeSubmissionAsync(new CrossingEscrowRequest(
+                    request.KoreId, request.Amount, request.Currency,
+                    request.SourceAccount, request.BeneficiaryAccount, crossingState.CrossingId), ct);
+            if (!escrow.Allowed)
+            {
+                _logger.LogError("FAIL-CLOSED African rail crossing {KoreId}: {Error}", request.KoreId, escrow.Error);
+                crossingState.Status = AfricanRailCrossingStatusEnum.FAILED;
+                await StoreCrossingStateAsync(crossingState, ct);
+                return new AfricanRailCrossingResult
+                {
+                    Success = false,
+                    ErrorMessage = $"Escrow lock required before rail submission: {escrow.Error}"
+                };
+            }
+
             crossingState.Status = AfricanRailCrossingStatusEnum.SUBMITTED_TO_RAIL;
 
             var railSubmissionResult = await SubmitToAfricanRailGatewayAsync(
@@ -611,6 +633,7 @@ namespace Common.Fabric.SettlementTruth
 
             if (!railSubmissionResult.Success)
             {
+                await _escrowGate!.AbortAsync(request.KoreId, "rail submission failed", crossingState.CrossingId, CancellationToken.None);
                 crossingState.Status = AfricanRailCrossingStatusEnum.FAILED;
                 await StoreCrossingStateAsync(crossingState, ct);
                 return new AfricanRailCrossingResult
@@ -625,133 +648,28 @@ namespace Common.Fabric.SettlementTruth
             crossingState.Status = AfricanRailCrossingStatusEnum.AWAITING_ACKNOWLEDGMENT;
 
             // For real-time rails (most African rails), we get immediate acknowledgment
+            // Real-time rails acknowledge synchronously. FX, clearing, settlement and the
+            // node-desk crossing are NOT inferred from that acknowledgement: they advance
+            // only through rail callbacks, and SETTLEMENT_COMPLETE additionally requires
+            // escrow lock + release evidence (CrossingEscrowGate).
             if (gateway.IsRealTime)
             {
                 crossingState.Steps.Add(new AfricanRailCrossingStep
                 {
                     StepNumber = 5,
                     StepName = "RAIL_ACKNOWLEDGMENT",
-                    Description = $"Acknowledgment received from {gateway.GatewayName}",
+                    Description = $"Acknowledgment received from {gateway.GatewayName}; awaiting settlement callback",
                     Status = "COMPLETED",
                     Timestamp = DateTime.UtcNow,
                     RailReference = railSubmissionResult.RailReference
                 });
                 crossingState.Status = AfricanRailCrossingStatusEnum.ACKNOWLEDGED;
 
-                // Update node desk status to RECEIVED
                 await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
                     request.KoreId,
                     NodeDeskStatus.RECEIVED_PENDING_VERIFICATION,
                     railSubmissionResult.RailReference ?? "",
                     null, ct);
-
-                // Step 6: FX Conversion (if cross-border)
-                if (request.SourceCountry != request.BeneficiaryCountry)
-                {
-                    _logger.LogInformation("Step 6: FX Conversion for cross-border payment");
-                    crossingState.Steps.Add(new AfricanRailCrossingStep
-                    {
-                        StepNumber = 6,
-                        StepName = "FX_CONVERSION",
-                        Description = $"FX conversion via {gateway.Operator}",
-                        Status = "COMPLETED",
-                        Timestamp = DateTime.UtcNow
-                    });
-                }
-                else
-                {
-                    crossingState.Steps.Add(new AfricanRailCrossingStep
-                    {
-                        StepNumber = 6,
-                        StepName = "FX_CONVERSION",
-                        Description = "Domestic payment - no FX conversion required",
-                        Status = "SKIPPED",
-                        Timestamp = DateTime.UtcNow
-                    });
-                }
-
-                // Step 7: Clearing process
-                _logger.LogInformation("Step 7: Clearing process");
-                crossingState.Status = AfricanRailCrossingStatusEnum.CLEARING;
-                crossingState.Steps.Add(new AfricanRailCrossingStep
-                {
-                    StepNumber = 7,
-                    StepName = "CLEARING",
-                    Description = gateway.IsRealTime ? "Real-time clearing" : "Batch clearing queued",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to VERIFIED
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.VERIFIED,
-                    railSubmissionResult.RailReference ?? "",
-                    $"AFR-CLR-{Guid.NewGuid():N}"[..16], ct);
-
-                // Step 8: Settlement
-                _logger.LogInformation("Step 8: Settlement");
-                crossingState.Status = AfricanRailCrossingStatusEnum.SETTLING;
-                crossingState.Steps.Add(new AfricanRailCrossingStep
-                {
-                    StepNumber = 8,
-                    StepName = "SETTLEMENT",
-                    Description = $"Settlement via {gateway.Operator} ({gateway.SettlementTime})",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to SETTLED
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.SETTLED,
-                    railSubmissionResult.RailReference ?? "",
-                    $"AFR-STL-{Guid.NewGuid():N}"[..16], ct);
-
-                // Step 9: Node desk crossing confirmed
-                _logger.LogInformation("Step 9: Node desk crossing confirmed");
-                crossingState.Status = AfricanRailCrossingStatusEnum.NODE_DESK_CROSSED;
-                crossingState.NodeDeskCrossedAt = DateTime.UtcNow;
-                crossingState.Steps.Add(new AfricanRailCrossingStep
-                {
-                    StepNumber = 9,
-                    StepName = "NODE_DESK_CROSSING",
-                    Description = "African rail has CROSSED the node desk - CREDITED/POSTED now allowed",
-                    Status = "COMPLETED",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                // Update node desk status to FINAL
-                await _nodeDeskVerification.UpdateNodeDeskStatusAsync(
-                    request.KoreId,
-                    NodeDeskStatus.FINAL,
-                    railSubmissionResult.RailReference ?? "",
-                    $"AFR-FNL-{Guid.NewGuid():N}"[..16], ct);
-
-                // Step 10: Broadcast to ULL hub nodes
-                _logger.LogInformation("Step 10: Broadcasting to ULL hub nodes");
-                var hubBroadcast = await _hubNodeCommunication.BroadcastUetrApprovalAsync(
-                    new UetrApprovalRequest
-                    {
-                        Uetr = request.Uetr,
-                        KoreId = request.KoreId,
-                        Amount = request.Amount,
-                        Currency = request.Currency,
-                        BeneficiaryBank = request.BeneficiaryBank
-                    },
-                    ct);
-
-                crossingState.Steps.Add(new AfricanRailCrossingStep
-                {
-                    StepNumber = 10,
-                    StepName = "HUB_NODE_BROADCAST",
-                    Description = $"Broadcast to {hubBroadcast.HubResults.Count(r => r.Value.Success)}/{hubBroadcast.HubResults.Count} ULL hub nodes",
-                    Status = hubBroadcast.AllHubsSuccessful ? "COMPLETED" : "PARTIAL",
-                    Timestamp = DateTime.UtcNow
-                });
-
-                crossingState.Status = AfricanRailCrossingStatusEnum.COMPLETED;
-                crossingState.CompletedAt = DateTime.UtcNow;
             }
             else
             {
@@ -945,6 +863,32 @@ namespace Common.Fabric.SettlementTruth
                 {
                     Success = false,
                     ErrorMessage = $"Crossing state not found for {callback.KoreId}"
+                };
+            }
+
+            var escrowTransition = callback.CallbackType switch
+            {
+                AfricanRailCallbackType.SETTLEMENT_COMPLETE => PasaCrossingEscrowPolicy.EscrowTransition.Settle,
+                AfricanRailCallbackType.FAILED => PasaCrossingEscrowPolicy.EscrowTransition.Abort,
+                _ => PasaCrossingEscrowPolicy.EscrowTransition.None,
+            };
+            var escrowError = _escrowGate is null
+                ? (escrowTransition == PasaCrossingEscrowPolicy.EscrowTransition.Settle
+                    ? "No crossing escrow gate is wired for this host"
+                    : null)
+                : await PasaCrossingEscrowPolicy.GateTransitionAsync(
+                    _escrowGate, callback.KoreId, callback.RailReference, escrowTransition,
+                    callback.CallbackType.ToString(), ct);
+            if (escrowError is not null)
+            {
+                _logger.LogError("FAIL-CLOSED African rail callback {Type} for {KoreId}: {Error}",
+                    callback.CallbackType, callback.KoreId, escrowError);
+                return new AfricanRailCallbackResult
+                {
+                    Success = false,
+                    KoreId = callback.KoreId,
+                    CallbackType = callback.CallbackType,
+                    ErrorMessage = escrowError
                 };
             }
 
@@ -1236,7 +1180,8 @@ namespace Common.Fabric.SettlementTruth
                     var responseData = JsonSerializer.Deserialize<JsonElement>(responseContent);
                     var railReference = responseData.TryGetProperty("railReference", out var refProp)
                         ? refProp.GetString()
-                        : GenerateProductionRailReference(gateway.Rail);
+                        : null; // never mint a local rail reference
+
 
                     await _auditTrail.LogAsync("AfricanRailSubmissionSuccess", new
                     {
@@ -1293,14 +1238,6 @@ namespace Common.Fabric.SettlementTruth
                     ErrorMessage = $"Connection error: {ex.Message}"
                 };
             }
-        }
-
-        private static string GenerateProductionRailReference(AfricanPaymentRail rail)
-        {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            var randomBytes = RandomNumberGenerator.GetBytes(4);
-            var randomHex = Convert.ToHexString(randomBytes);
-            return $"{rail}-{timestamp:X}-{randomHex}"[..24];
         }
 
         private async Task StoreCrossingStateAsync(AfricanRailCrossingState state, CancellationToken ct)

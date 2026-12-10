@@ -1386,7 +1386,10 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var client = _httpClientFactory.CreateClient();
         var ullEndpoint = "https://api.korenet.cloud";
         
-        var payload = new { koreId, settlementId, timestamp = DateTime.UtcNow, status = "SETTLED" };
+        // Broadcast execution state, not finality: settlementResult.Success means
+        // the rail transaction executed and broadcast targets were notified — it is
+        // not bank/network settlement evidence. Finality is asserted elsewhere.
+        var payload = new { koreId, settlementId, timestamp = DateTime.UtcNow, status = "SETTLEMENT_EXECUTED" };
         var response = await client.PostAsJsonAsync($"{ullEndpoint}/api/v1/ull/broadcast", payload, ct);
         
         if (response.IsSuccessStatusCode)
@@ -1438,7 +1441,10 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var client = _httpClientFactory.CreateClient();
         var visibilityEndpoint = "https://api.korenet.cloud";
         
-        var payload = new { koreId, settlementId, visibilityState = "AVAILABLE", apoState = "SPENDABLE" };
+        // W23-NONPY truthNote: escrow release / rail settlement is not
+        // beneficiary-credit evidence, so the visibility payload must not
+        // assert SPENDABLE. UNCONFIRMED is the fail-safe APO state here.
+        var payload = new { koreId, settlementId, visibilityState = "AVAILABLE", apoState = "UNCONFIRMED" };
         var response = await client.PostAsJsonAsync($"{visibilityEndpoint}/api/v1/visibility/update", payload, ct);
         
         await _auditTrail.LogAsync("VisibilityUpdated", new { koreId, settlementId, state = "AVAILABLE" });
@@ -1843,7 +1849,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         var sw = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     �");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     -");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
             orchId, entityId, actor, sovereignOverride, godMode);
@@ -1937,8 +1943,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         catch { /* EventHub publish best-effort */ }
 
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             �");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      �", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             -");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      -", completedPhases, sw.Elapsed);
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,

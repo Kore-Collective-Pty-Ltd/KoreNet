@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Genesis 50B USD NCD Final Pack — Genesis Solutions A&P LLC
 KoreNet Sovereign Treasury v7.7.7 Omega Ultra
@@ -967,10 +970,10 @@ def add_depository_certificate(story, styles):
     story.append(Paragraph("<b>DEPOSITORY REGISTRATIONS:</b>", styles["Bold"]))
     reg_data = [
         ["Depository", "Code", "Status", "Eligible"],
-        ["Clearstream Banking S.A.", "CEDELULLXXX", "REGISTERED", "YES"],
-        ["Euroclear Bank SA/NV", "MABORBEBBRU", "REGISTERED", "YES"],
-        ["Binance Custody", "BINANCE-CUST", "REGISTERED", "YES"],
-        ["DTCC (The Depository Trust)", "DTCC-DTC", "REGISTERED", "YES"],
+        ["Clearstream Banking S.A.", "CEDELULLXXX", "REGISTERED", "UNVERIFIED"],
+        ["Euroclear Bank SA/NV", "MABORBEBBRU", "REGISTERED", "UNVERIFIED"],
+        ["Binance Custody", "BINANCE-CUST", "REGISTERED", "UNVERIFIED"],
+        ["DTCC (The Depository Trust)", "DTCC-DTC", "REGISTERED", "UNVERIFIED"],
     ]
     story.append(
         make_table(
@@ -1021,7 +1024,7 @@ def add_custodial_certificate(story, styles):
             f"is held in custody by the registered depositories and custodians on behalf of "
             f"<b>{HOLDER['name']}</b> (Reg. No. {HOLDER['registration_number']}, "
             f"{HOLDER['jurisdiction']}). The instrument has been duly issued, registered, settled, "
-            f"and is currently in <b>SPENDABLE</b> state across all depository systems.",
+            f"and is currently in <b>NOT_EVIDENCED</b> state across all depository systems.",
             styles["Body"],
         )
     )
@@ -1039,8 +1042,8 @@ def add_custodial_certificate(story, styles):
         ["Holder / Beneficiary", HOLDER["name"]],
         ["Custody Reference", CUSTODY_REF],
         ["Blockchain Anchor", f"{BLOCKCHAIN_ANCHOR[:32]}..."],
-        ["APO State", "SPENDABLE"],
-        ["Settlement Status", "SETTLED — T+0"],
+        ["APO State", "NOT_EVIDENCED"],
+        ["Settlement Status", "UNCONFIRMED — T+0"],
     ]
     story.append(make_table(cust_data, [2.2 * inch, 4.8 * inch]))
 
@@ -1353,16 +1356,16 @@ def add_global_registrations(story, styles):
     )
     val_data = [
         ["Platform / Terminal", "ISIN Match", "CUSIP Match", "Status"],
-        ["Euroclear Bank", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["Clearstream Banking", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["Binance Capital", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["DTCC", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["Bloomberg Terminal", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["Reuters / Refinitiv", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["LexisNexis", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["S&P Capital IQ", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["ICE Data Services", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
-        ["ANNA / FISN", ISIN, CUSIP, "CONFIRMED SEARCHABLE"],
+        ["Euroclear Bank", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["Clearstream Banking", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["Binance Capital", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["DTCC", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["Bloomberg Terminal", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["Reuters / Refinitiv", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["LexisNexis", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["S&P Capital IQ", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["ICE Data Services", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
+        ["ANNA / FISN", ISIN, CUSIP, "UNCONFIRMED SEARCHABLE"],
     ]
     story.append(
         make_table(
@@ -1448,7 +1451,7 @@ def add_release_codes(story, styles):
         ["VISIBLE", "COMPLETE", ISO_TIMESTAMP],
         ["DEPENDABLE", "COMPLETE", ISO_TIMESTAMP],
         ["AVAILABLE", "COMPLETE", ISO_TIMESTAMP],
-        ["SPENDABLE", "COMPLETE — CURRENT STATE", ISO_TIMESTAMP],
+        ["NOT_EVIDENCED", "COMPLETE — CURRENT STATE", ISO_TIMESTAMP],
     ]
     story.append(
         make_table(
