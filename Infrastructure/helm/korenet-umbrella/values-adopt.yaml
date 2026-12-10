@@ -15008,8 +15008,6 @@ korecrm:
     value: /korenet-cfg
   - name: SweepWorkers__Enabled
     value: 'false'
-  - name: Teams__ApprovalPersistence__ExpectedDatabase
-    value: KoreNetProd
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
