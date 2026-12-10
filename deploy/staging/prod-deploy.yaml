@@ -1579,7 +1579,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORE_LICK_HMAC_KEY
             valueFrom:
@@ -1863,8 +1863,8 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
-                name: korenet-sql-secret
+                key: sql-connection-string
+                name: korenet-secrets
           - name: SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -3309,8 +3309,8 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
-                name: korenet-sql-secret
+                key: sql-connection-string
+                name: korenet-secrets
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
           image: korenetsacr.azurecr.io/bank-dashboard:77.7.7@sha256:bfbb46cd283a765c2d59cd0f7a7f8f04eb9b0c521ce972630af6b6380c000935
@@ -3927,7 +3927,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -5067,12 +5067,12 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
-                name: korenet-sql-secret
+                key: sql-connection-string
+                name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__ServiceBus
             valueFrom:
@@ -5729,7 +5729,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
@@ -9062,12 +9062,12 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__ReconcileDb
             valueFrom:
@@ -9573,7 +9573,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -11532,7 +11532,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -12494,8 +12494,8 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
-                name: korenet-sql-secret
+                key: sql-connection-string
+                name: korenet-secrets
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           envFrom:
@@ -13217,7 +13217,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -13758,7 +13758,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -14407,7 +14407,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           image: korenetsacr.azurecr.io/korenet/genesisblock07:77.7.7@sha256:f383bb4e91da76e013783d5cf4e90385de4903a8e8fea80f2a3201a2e4213b5b
           imagePullPolicy: IfNotPresent
@@ -18632,12 +18632,12 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: CONNECTIONSTRINGS__SENTINELDB
             valueFrom:
@@ -19312,7 +19312,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -23376,12 +23376,12 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -23817,7 +23817,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -24284,7 +24284,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -24681,7 +24681,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SNIFFSNIFF_BASE_URL
             valueFrom:
@@ -25927,7 +25927,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -27860,7 +27860,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -28785,7 +28785,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_REDIS_URL
             valueFrom:
@@ -30161,7 +30161,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -31045,7 +31045,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: Sentinel__TracerEndpoint
             value: http://sentinel.korenet.svc:80
@@ -31735,7 +31735,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: JWT_API_KEY
             valueFrom:
@@ -32025,7 +32025,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: Sentinel__TracerEndpoint
             value: http://sentinel.korenet.svc:80
@@ -32282,7 +32282,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: MicrosoftGraph__TenantId
             valueFrom:
@@ -33062,7 +33062,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: FABRIC_DATA_API_ENDPOINT
             value: https://api.korenet.cloud/api/v1
@@ -34153,7 +34153,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -34300,7 +34300,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -34660,7 +34660,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__FabricDb
             valueFrom:
@@ -35577,7 +35577,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -35974,7 +35974,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: SNIFFSNIFF_BASE_URL
             valueFrom:
@@ -37756,12 +37756,12 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: ConnectionStrings__SentinelDb
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ConnectionStrings__SqlConnection
             valueFrom:
@@ -38196,7 +38196,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -40326,7 +40326,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: KORE_LICK_HMAC_KEY
             valueFrom:
@@ -40836,7 +40836,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:
@@ -42524,7 +42524,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: DATABASE_CONNECTION_STRING
             valueFrom:
@@ -42610,7 +42610,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -43911,7 +43911,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -47582,7 +47582,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -48384,7 +48384,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -49742,7 +49742,7 @@ items:
           - name: ConnectionStrings__SentinelDb
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-sql-secret
           - name: AZURE_TENANT_ID
             value: c44685be-fd01-4433-a3b6-c46d3e11b82c
@@ -51748,7 +51748,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -52830,7 +52830,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
+                key: sql-connection-string
                 name: korenet-secrets
           - name: AZURE_SERVICEBUS_CONNECTION_STRING
             valueFrom:
@@ -55702,7 +55702,7 @@ items:
           - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
-                key: korenet-sql-connection-string
+                key: sql-connection-string
                 name: korenet-secrets
           - name: ENCRYPTION_KEY
             valueFrom:

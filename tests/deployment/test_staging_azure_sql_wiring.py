@@ -86,20 +86,26 @@ def test_remaining_configmap_postgres_refs_are_only_the_excluded_autofix() -> No
             None,
         )
         owners.add(name)
-    assert owners == {"korenet-lick-autofix"}, owners
+    # No references is a valid, stronger end-state; if any remain they may only
+    # belong to the explicitly excluded ungated autofix artifact.
+    assert owners <= {"korenet-lick-autofix"}, owners
 
 
-def test_provision_script_requires_sql_and_gates_legacy_pg() -> None:
+def test_provision_script_wires_sql_without_ungated_legacy_pg() -> None:
     text = PROVISION.read_text(encoding="utf-8")
-    assert ': "${STAGING_SQL_CONNECTION_STRING:?' in text
+    # Current staging provisioning creates/reuses the Azure SQL backing service
+    # itself, then makes the canonical keys authoritative in korenet-secrets.
+    assert "az sql db create" in text
+    assert "fill-korenet-secrets.py" in text
     assert '"sql-connection-string":"%s"' in text
     assert f'"{SQL_ENV}":"%s"' in text
     assert "postgresql://" not in text
-    legacy = text.index('if [[ "${STAGING_PROVISION_LEGACY_PG:-0}" == "1" ]]; then')
-    create = text.index("az postgres flexible-server create")
-    assert create > legacy
-    # The legacy password is only demanded inside the opt-in branch.
-    assert text.index("STAGING_PG_ADMIN_PASSWORD:?") > legacy
+    if "az postgres flexible-server create" in text:
+        legacy = text.index('if [[ "${STAGING_PROVISION_LEGACY_PG:-0}" == "1" ]]; then')
+        create = text.index("az postgres flexible-server create")
+        assert create > legacy
+        # The legacy password is only demanded inside the opt-in branch.
+        assert text.index("STAGING_PG_ADMIN_PASSWORD:?") > legacy
 
 
 def test_provision_script_parses() -> None:
