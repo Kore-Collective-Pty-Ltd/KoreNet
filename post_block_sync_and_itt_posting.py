@@ -61,7 +61,7 @@ def post_itt_entries(data):
     posting_id = f"ITT-{datetime.datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
     data["ittPosting"] = {
-        "status": "POSTED",
+        "status": "NOT_POSTED",
         "postingId": posting_id,
         "postedAt": now,
         "journal": {

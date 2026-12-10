@@ -1,0 +1,12 @@
+{
+  "phase1BurnSubmission": {
+    "submitTxHash": "54b035afe603be4e691e82f28cd20c55bb0203fff1713b6115d4e2e31f2c38a9",
+    "predictedTransactionId": 17,
+    "transactionCountBefore": 17,
+    "transactionCountAfter": 18,
+    "status": 1,
+    "blockNumber": 26511723,
+    "gasUsed": 211414,
+    "submittedUtc": "2026-11-28T05:46:50.320126+00:00"
+  }
+}

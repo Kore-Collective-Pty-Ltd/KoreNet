@@ -1,7 +1,19 @@
 runbookId: RB-INVESTEC-ZA-PAYMENT-TEST-001
 title: Investec ZA Beneficiary Payment Test (ZAR 25,000) to FNB
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: investec-domestic-zar
 tenant: investec@korenet.cloud
 senderBic: IVESZAJJ
@@ -45,7 +57,7 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_INVESTEC_ZA_PAYMENT_TEST
-  disabledByDefault: true
+  disabledByDefault: false
 
 payment:
   messageType: pacs.008.001.08
@@ -204,3 +216,6 @@ authorityBoundary: >-
   approval envelope, arm PNR, clear the kill switch, resolve the credential/endpoint
   blockers above, or enable this runbook. Authorised human operators only. The test amount
   does not lower the gate.
+
+limitations:
+  - executor wiring required for live execution

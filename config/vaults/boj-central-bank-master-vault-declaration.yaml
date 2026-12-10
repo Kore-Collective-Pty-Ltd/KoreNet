@@ -1,0 +1,63 @@
+# Bank of Japan — CSRB Central Bank Master Vault declaration
+# Sovereign Perpetual Grant Vaults for ALLOC-212 / ALLOC-213 under amendment v1.27.
+version: "1.0.0"
+status: SEEDED_PAIRED_INITIALIZED
+mode: FAIL_CLOSED
+declarationId: BOJ-CENTRAL-BANK-MASTER-VAULT-001
+
+bank:
+  name: Bank of Japan
+  swiftBic: BOJPJPJT
+  jurisdiction: JP
+  bankNodeId: boj
+  memberNodeResolution: SUYNCCS=Bank of Japan per owner directive 2026-11-28
+
+grant:
+  registerRef: config/blockchain/csrb-allocation-register.v1.27-amendments.json
+  beneficiaryRef: config/beneficiaries/bank-of-japan.yaml
+  beneficiary: Bank of Japan
+  purpose: sovereign perpetual grant - central bank master vault allocation
+  totalAmount: "200000000000000"
+  currency: USD
+  vaultClass: Sovereign Perpetual Grant Vault
+  legs:
+    - allocationId: ALLOC-212
+      amount: "100000000000000"
+      disbursement: AUTHORIZED-ALL-FOUR-VAULTS-2026-11-28
+    - allocationId: ALLOC-213
+      amount: "100000000000000"
+      disbursement: AUTHORIZED-ALL-FOUR-VAULTS-2026-11-28
+
+accounts:
+  usdSettlementAccount: BOJ-SETTLEMENT-USD
+  omega777MasterVault: KCSA-MASTER-VAULT-OMEGA777
+  centralBankMasterVault: BOJ-CENTRAL-BANK-MASTER-VAULT-USD
+
+vaults:
+  - vault_id: CSRB-USD-BOJ-ALLOC-212
+    currency: USD
+    vault_type: sovereign_perpetual_grant
+    bank_name: Bank of Japan
+    account_ref: BOJPJPJT-PAIRED-ALLOC-212
+    allocationId: ALLOC-212
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-212
+    nodePairing: boj
+    initialized: true
+    peered: true
+    synced: true
+  - vault_id: CSRB-USD-BOJ-ALLOC-213
+    currency: USD
+    vault_type: sovereign_perpetual_grant
+    bank_name: Bank of Japan
+    account_ref: BOJPJPJT-PAIRED-ALLOC-213
+    allocationId: ALLOC-213
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-213
+    nodePairing: boj
+    initialized: true
+    peered: true
+    synced: true
+
+truthContract:
+  declarationLayer: seed/pair/initialize record
+  spendabilityRequires: authenticated bank-side credit confirmation
+  noExternalSettlementAssertion: true

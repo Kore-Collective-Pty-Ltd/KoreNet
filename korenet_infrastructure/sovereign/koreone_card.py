@@ -1,12 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Deterministic KoreOne Black card generation - physical + virtual PAN, CVV, expiry."""
+"""Deterministic KoreOne Black card generation - physical + virtual PAN and expiry.
+
+CVVs are never generated, stored or returned here (PCI-DSS 3.3.2): card
+security codes may only come from the issuer processor and must not be
+retained after authorization.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import re
 from typing import Any, Dict, List, TypedDict
-
 
 KOREONE_BLACK_PREFIX = "4916"
 KOREONE_VIRTUAL_PREFIX = "4917"
@@ -18,7 +22,6 @@ CARD_FORM_VIRTUAL = "VIRTUAL"
 class KoreOneCard(TypedDict):
     card_form: str
     card_number: str
-    card_cvv: str
     card_expiry_mmyy: str
     card_expiry_display: str
     card_scheme: str
@@ -62,12 +65,6 @@ def generate_virtual_koreone_card_number(employee_id: str) -> str:
     return _pan_from_seed(KOREONE_VIRTUAL_PREFIX, "KOREONE-VIRTUAL", employee_id)
 
 
-def generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
-    seed = hashlib.sha256(f"CVV:{card_form}:{employee_id}:{pan}".encode()).digest()
-    val = int.from_bytes(seed[:2], "big") % 900 + 100
-    return f"{val:03d}"
-
-
 def generate_card_expiry(employee_id: str) -> Dict[str, str]:
     seed = hashlib.sha256(f"EXP:{employee_id}".encode()).digest()
     month = (seed[0] % 12) + 1
@@ -101,13 +98,6 @@ def _card_from_row(row: dict) -> KoreOneCard | None:
         display = f"{expiry[:2]}/{expiry[2:]}"
     else:
         display = str(row.get("card_expiry_display") or row.get("expiry_display") or "")
-    cvv = str(row.get("card_cvv") or row.get("cvv") or "")
-    if not cvv:
-        cvv = generate_card_cvv(
-            str(row.get("employee_id") or ""),
-            pan,
-            str(row.get("card_form") or CARD_FORM_PHYSICAL),
-        )
     if not display:
         exp = generate_card_expiry(str(row.get("employee_id") or pan))
         display = exp["display"]
@@ -115,7 +105,6 @@ def _card_from_row(row: dict) -> KoreOneCard | None:
     return KoreOneCard(
         card_form=str(row.get("card_form") or CARD_FORM_PHYSICAL).upper(),
         card_number=pan,
-        card_cvv=cvv,
         card_expiry_mmyy=expiry,
         card_expiry_display=display,
         card_scheme=str(row.get("card_scheme") or "KOREONE-BLACK"),
@@ -125,7 +114,9 @@ def _card_from_row(row: dict) -> KoreOneCard | None:
     )
 
 
-def build_koreone_card_pair(employee_id: str, *, amount_usd: float = KOREONE_BLACK_DEFAULT_CREDIT_USD) -> Dict[str, KoreOneCard]:
+def build_koreone_card_pair(
+    employee_id: str, *, amount_usd: float = KOREONE_BLACK_DEFAULT_CREDIT_USD
+) -> Dict[str, KoreOneCard]:
     """Build deterministic physical + virtual KoreOne Black card pair."""
     expiry = generate_card_expiry(employee_id)
     physical_pan = generate_koreone_card_number(employee_id)
@@ -135,7 +126,6 @@ def build_koreone_card_pair(employee_id: str, *, amount_usd: float = KOREONE_BLA
     physical: KoreOneCard = {
         "card_form": CARD_FORM_PHYSICAL,
         "card_number": physical_pan,
-        "card_cvv": generate_card_cvv(employee_id, physical_pan, CARD_FORM_PHYSICAL),
         "card_expiry_mmyy": expiry["mmyy"],
         "card_expiry_display": expiry["display"],
         "card_scheme": "KOREONE-BLACK",
@@ -146,7 +136,6 @@ def build_koreone_card_pair(employee_id: str, *, amount_usd: float = KOREONE_BLA
     virtual: KoreOneCard = {
         "card_form": CARD_FORM_VIRTUAL,
         "card_number": virtual_pan,
-        "card_cvv": generate_card_cvv(employee_id, virtual_pan, CARD_FORM_VIRTUAL),
         "card_expiry_mmyy": expiry["mmyy"],
         "card_expiry_display": expiry["display"],
         "card_scheme": "KOREONE-BLACK-VIRTUAL",
@@ -187,7 +176,9 @@ def resolve_employee_cards(profile: dict, employee_id: str) -> Dict[str, KoreOne
         physical = pair["physical"]
     if virtual is None:
         virtual = pair["virtual"]
-        virtual["parent_load_ref"] = physical.get("load_ref") or virtual["parent_load_ref"]
+        virtual["parent_load_ref"] = (
+            physical.get("load_ref") or virtual["parent_load_ref"]
+        )
     return {"physical": physical, "virtual": virtual}
 
 

@@ -26,7 +26,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using System.Text.Json;
@@ -72,7 +72,7 @@ services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>(
 await using var provider = services.BuildServiceProvider();
 await using var scope = provider.CreateAsyncScope();
 var fabric = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-var finalityDb = scope.ServiceProvider.GetRequiredService<PaymentFinalityDbContext>();
+var finalityDb = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 var projection = scope.ServiceProvider.GetRequiredService<IRtnFinalityProjectionService>();
 
 var ct = CancellationToken.None;

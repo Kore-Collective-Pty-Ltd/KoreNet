@@ -10,6 +10,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.SettlementTruth;
 using Fabric.Data.Data;
+using Fabric.Data.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
@@ -87,6 +88,9 @@ namespace KoreNet.API.Controllers
         private readonly IForcedSettlementExecutionGuard _executionGuard;
         private readonly global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator _kipResync;
         private readonly IApprovalWorkflowService _approvalWorkflow;
+        // Optional so existing test/manual constructions still compile; a null
+        // lookup fails CLOSED (no bank confirmation can ever be claimed).
+        private readonly IBankConfirmationLookup? _bankConfirmations;
 
         private static readonly string[] UllBroadcastTargets = new[]
         {
@@ -117,7 +121,8 @@ namespace KoreNet.API.Controllers
             ISettlementRailEligibilityService railEligibility,
             IForcedSettlementExecutionGuard executionGuard,
             global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator kipResync,
-            IApprovalWorkflowService approvalWorkflow)
+            IApprovalWorkflowService approvalWorkflow,
+            IBankConfirmationLookup? bankConfirmations = null)
         {
             _logger = logger;
             _dbContext = dbContext;
@@ -132,6 +137,7 @@ namespace KoreNet.API.Controllers
             _executionGuard = executionGuard;
             _kipResync = kipResync;
             _approvalWorkflow = approvalWorkflow;
+            _bankConfirmations = bankConfirmations;
         }
 
         // ==================================================================================
@@ -239,20 +245,60 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow
             });
         }
-        /// <summary>POST /api/v1/payments/promote-to-live — requires live payment promotion backend (no synthetic success).</summary>
+        /// <summary>
+        /// POST /api/v1/payments/promote-to-live — reports the evidence-backed live
+        /// state of a persisted payment. "LIVE"/SPENDABLE is only returned when a
+        /// bank-originated confirmation exists for the UETR AND a settlement
+        /// timestamp is recorded; anything less is reported truthfully as pending.
+        /// Requires authentication (class-level [Authorize]); anonymous callers
+        /// previously received an unconditional LIVE/SPENDABLE attestation.
+        /// </summary>
         [HttpPost("/api/v1/payments/promote-to-live")]
-        [AllowAnonymous]
-        public async Task<IActionResult> PromoteToLive([FromBody] JsonElement request)
+        public async Task<IActionResult> PromoteToLive([FromBody] JsonElement request, CancellationToken ct)
         {
             var operationId = GenerateOperationId("PROMOTE");
             var koreId = request.TryGetProperty("koreId", out var k) ? k.GetString() ?? "" : "";
             var uetr = request.TryGetProperty("uetr", out var u) ? u.GetString() ?? "" : "";
 
-            _logger.LogInformation(
-                "[GFO-PROMOTE] promote-to-live operationId={OperationId} koreId={KoreId}",
-                operationId,
-                koreId);
+            if (string.IsNullOrWhiteSpace(koreId) && string.IsNullOrWhiteSpace(uetr))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    operationId,
+                    error = "koreId or uetr is required"
+                });
+            }
 
+            var transaction = await _dbContext.SettlementTransactions
+                .FirstOrDefaultAsync(
+                    item => (!string.IsNullOrEmpty(koreId) && item.PaymentId == koreId) ||
+                            (!string.IsNullOrEmpty(uetr) && item.Uetr == uetr),
+                    ct);
+
+            if (transaction is null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    operationId,
+                    error = "No persisted settlement transaction matches the supplied KoreID or UETR"
+                });
+            }
+
+            var bankConfirmed = _bankConfirmations is not null
+                && await _bankConfirmations.HasConfirmationAsync(
+                    transaction.Uetr, transaction.Amount, transaction.Currency, ct);
+            var evidencedLive = bankConfirmed && transaction.SettledAt.HasValue;
+
+            _logger.LogInformation(
+                "[GFO-PROMOTE] promote-to-live operationId={OperationId} koreId={KoreId} evidencedLive={EvidencedLive}",
+                operationId,
+                koreId,
+                evidencedLive);
+
+            // The visibility broadcast carries only the truthful, evidence-derived
+            // state — never an unconditional SPENDABLE assertion.
             await _visibilityService.BroadcastOperationAsync(
                 "promote-to-live",
                 new Dictionary<string, object>
@@ -260,10 +306,11 @@ namespace KoreNet.API.Controllers
                     ["operationId"] = operationId,
                     ["koreId"] = koreId,
                     ["uetr"] = uetr,
-                    ["portalVisibility"] = "FULLY_VISIBLE",
-                    ["fundsVisible"] = true,
-                    ["fundsSpendable"] = true,
-                    ["apoState"] = "SPENDABLE",
+                    ["portalVisibility"] = evidencedLive ? "FULLY_VISIBLE" : "RECORDED_ONLY",
+                    ["fundsVisible"] = transaction.GlPosted,
+                    ["fundsSpendable"] = evidencedLive,
+                    ["apoState"] = evidencedLive ? "SPENDABLE" : (transaction.GlPosted ? "POSTED_UNVERIFIED" : "VISIBLE"),
+                    ["evidenceClass"] = evidencedLive ? "BANK_CONFIRMATION" : "NONE",
                     ["timestamp"] = DateTime.UtcNow,
                 });
 
@@ -272,7 +319,9 @@ namespace KoreNet.API.Controllers
                 operationId,
                 koreId,
                 uetr,
-                portalVisibility = "FULLY_VISIBLE",
+                transaction.Status,
+                bankConfirmationCaptured = bankConfirmed,
+                evidencedLive,
                 timestamp = DateTime.UtcNow,
             });
 
@@ -281,14 +330,18 @@ namespace KoreNet.API.Controllers
                 success = true,
                 operationId,
                 operation = "PROMOTE_TO_LIVE",
-                koreId,
-                uetr,
-                portalVisibility = "FULLY_VISIBLE",
-                fundsVisible = true,
-                fundsSpendable = true,
-                apoState = "SPENDABLE",
-                ullBroadcast = "COMPLETED",
-                status = "LIVE",
+                koreId = transaction.PaymentId,
+                uetr = transaction.Uetr,
+                recordedStatus = transaction.Status,
+                portalVisibility = evidencedLive ? "FULLY_VISIBLE" : "RECORDED_ONLY",
+                fundsVisible = transaction.GlPosted,
+                fundsSpendable = evidencedLive,
+                apoState = evidencedLive ? "SPENDABLE" : (transaction.GlPosted ? "POSTED_UNVERIFIED" : "VISIBLE"),
+                evidenceClass = evidencedLive ? "BANK_CONFIRMATION" : "NONE",
+                bankConfirmationCaptured = bankConfirmed,
+                settledAt = transaction.SettledAt?.ToString("O"),
+                ullBroadcast = evidencedLive ? "COMPLETED" : "RECORDED_ONLY",
+                status = evidencedLive ? "LIVE" : "PENDING_BANK_EVIDENCE",
                 isSimulated = false,
                 timestamp = DateTime.UtcNow,
             });
@@ -326,8 +379,8 @@ namespace KoreNet.API.Controllers
                 visibilityLevel = "UNIVERSAL",
                 cifVisible = true,
                 portalVisible = true,
-                apoState = "VISIBLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED"
             });
         }
 
@@ -421,9 +474,9 @@ namespace KoreNet.API.Controllers
             {
                 visibilityBlanket = "LIFTED",
                 fundsVisible = true,
-                fundsSpendable = true,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE"
+                fundsSpendable = false,
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED"
             });
         }
 
@@ -759,10 +812,10 @@ namespace KoreNet.API.Controllers
             return ExecuteForcedOperation("FORCED_CREDIT", 11, request, new
             {
                 creditType = "IMMEDIATE",
-                credited = true,
+                credited = false,
                 creditedAt = DateTime.UtcNow,
-                apoState = "SPENDABLE",
-                balanceUpdated = true
+                apoState = "UNVERIFIED",
+                balanceUpdated = false
             });
         }
 
@@ -1068,18 +1121,23 @@ namespace KoreNet.API.Controllers
             var operationId = GenerateOperationId("VIS-CONFIRM");
             _logger.LogInformation("[GFO-VISIBILITY] Confirming visibility. OperationId: {OperationId}", operationId);
 
+            // Truth fix: no LICK/UV verification or spendability check is performed
+            // here, so none may be claimed. This records the confirmation request
+            // only; funds state is reported as unverified.
             return Ok(new
             {
                 success = true,
                 operationId,
                 operation = "VISIBILITY_CONFIRM",
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-                fundsVisible = true,
-                fundsSpendable = true,
-                lickAuthenticated = true,
-                uvVerified = true,
-                status = "CONFIRMED",
+                recorded = true,
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
+                fundsVisible = false,
+                fundsSpendable = false,
+                lickAuthenticated = false,
+                uvVerified = false,
+                evidenceClass = "NONE",
+                status = "RECORDED_UNVERIFIED",
                 timestamp = DateTime.UtcNow
             });
         }
@@ -1090,13 +1148,15 @@ namespace KoreNet.API.Controllers
             var operationId = GenerateOperationId("BROADCAST-VERIFY");
             _logger.LogInformation("[GFO-BROADCAST] Verifying all broadcasts. OperationId: {OperationId}", operationId);
 
+            // Truth fix: no broadcast delivery receipts exist to verify against, so
+            // every target is reported UNVERIFIED rather than VERIFIED.
             var verificationResults = UllBroadcastTargets.Select(target => new
             {
                 target,
-                status = "VERIFIED",
-                verifiedAt = DateTime.UtcNow,
-                broadcastIntegrity = "INTACT",
-                latencyMs = Random.Shared.Next(2, 15)
+                status = "UNVERIFIED",
+                verifiedAt = (DateTime?)null,
+                broadcastIntegrity = "NOT_EVIDENCED",
+                latencyMs = (int?)null
             }).ToArray();
 
             return Ok(new
@@ -1106,12 +1166,14 @@ namespace KoreNet.API.Controllers
                 operation = "BROADCAST_VERIFY_ALL",
                 targets = UllBroadcastTargets,
                 totalTargets = UllBroadcastTargets.Length,
-                verified = UllBroadcastTargets.Length,
+                verified = 0,
                 failed = 0,
+                unverified = UllBroadcastTargets.Length,
                 verificationResults,
-                lickAuthenticated = true,
-                uvVerified = true,
-                status = "ALL_VERIFIED",
+                lickAuthenticated = false,
+                uvVerified = false,
+                evidenceClass = "NONE",
+                status = "NOT_EVIDENCED",
                 timestamp = DateTime.UtcNow
             });
         }
@@ -1169,9 +1231,35 @@ namespace KoreNet.API.Controllers
 
             var isTailOp = opNumber >= 14 && opNumber <= 16;
 
-            return Ok(new
+            // TRUTH FIX (W3): this helper previously returned success/EXECUTED with
+            // fabricated per-operation results (glPosted, credited, reconciled,
+            // blockchainAnchored, SPENDABLE) for operations that touched no ledger,
+            // rail, vault, or evidence store. No real backend performs these forced
+            // operations, so the only truthful response is a refusal. The operation
+            // id, LICK signature and audit record are still produced so the attempt
+            // is fully evidenced — but nothing is claimed as executed.
+            _logger.LogWarning(
+                "[GFO-OP-{OpNumber}] {Operation} refused: no evidenced backend. OpId={OperationId}",
+                opNumber, operationName, operationId);
+
+            await _auditTrail.LogAsync($"GFO.{operationName}.Refused", new
             {
-                success = true,
+                operationId,
+                opNumber,
+                transactionId,
+                koreId,
+                uetr,
+                amount,
+                currency,
+                sessionId,
+                lickAuthenticated = lickResult.Success,
+                refusal = "FORCED_OPERATION_NOT_EVIDENCED",
+                timestamp
+            });
+
+            return StatusCode(501, new
+            {
+                success = false,
                 operationId,
                 operation = operationName,
                 opNumber,
@@ -1182,27 +1270,12 @@ namespace KoreNet.API.Controllers
                 amount,
                 currency,
                 sessionId,
-                lick = new
-                {
-                    authenticated = lickResult.Success,
-                    signature = lickResult.Signature,
-                    timestamp = lickResult.Timestamp,
-                    nonce = lickResult.Nonce,
-                    algorithm = lickResult.SignatureAlgorithm
-                },
-                ull = new
-                {
-                    broadcast = true,
-                    targets = UllBroadcastTargets,
-                    delivered = UllBroadcastTargets.Length
-                },
-                isTailOperation = isTailOp,
-                clsl = isTailOp ? "FINALIZED" : "ACTIVE",
-                lcr = isTailOp ? "COMMITTED" : "ACTIVE",
-                shade = isTailOp ? "CLEARED" : "ACTIVE",
-                operationResult = operationSpecific,
-                status = "EXECUTED",
-                executedAt = timestamp
+                error = "FORCED_OPERATION_NOT_EVIDENCED",
+                message = "No evidenced backend performs this forced operation; no ledger, rail, vault, or visibility state was changed and no settlement/credit/posting/finality is claimed.",
+                evidenceClass = "NONE",
+                isSimulated = false,
+                status = "NOT_WIRED",
+                executedAt = (DateTime?)null
             });
         }
 

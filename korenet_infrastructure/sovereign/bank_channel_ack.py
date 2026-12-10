@@ -114,6 +114,55 @@ def is_valid_ack_reference(ack_reference: str) -> bool:
     return any(ref.startswith(p.upper()) for p in VALID_ACK_PREFIXES) or ref.startswith("ACK")
 
 
+# W19-MICRO truthNote — provenance fields a real rail dispatch response may
+# carry the bank ACK under. is_valid_ack_reference() alone only proves SYNTAX
+# (any "ACK*" string passes); ack_reference_in_dispatch_response() proves the
+# reference was actually returned by the dispatch API.
+_ACK_RESPONSE_FIELDS = (
+    "bankAck",
+    "bank_ack",
+    "ackReference",
+    "ack_reference",
+    "acknowledgement",
+    "acknowledgementReference",
+    "ackId",
+    "ack_id",
+    "messageAck",
+    "message_ack",
+)
+
+
+def ack_reference_in_dispatch_response(
+    ack_reference: str, dispatch_response: Any
+) -> bool:
+    """True only if ``ack_reference`` appears in a real dispatch response.
+
+    ``dispatch_response`` is the raw API ``data`` dict returned by the rail
+    call (the orchestrator's ``payload["api"]``). The reference must match a
+    known ack field at the top level or inside a nested ack object — a bare
+    "ACK*" string that never came back from the rail does NOT satisfy this.
+    """
+    ref = (ack_reference or "").strip()
+    if not ref or not isinstance(dispatch_response, dict):
+        return False
+
+    def _matches(container: Dict[str, Any]) -> bool:
+        for key in _ACK_RESPONSE_FIELDS:
+            val = container.get(key)
+            if isinstance(val, str) and val.strip() == ref:
+                return True
+        return False
+
+    if _matches(dispatch_response):
+        return True
+    # One level of nesting: {"ack": {"bankAck": "..."}} etc.
+    for nested_key in ("ack", "acknowledgement", "bankAck", "bank_ack", "response", "data"):
+        nested = dispatch_response.get(nested_key)
+        if isinstance(nested, dict) and _matches(nested):
+            return True
+    return False
+
+
 def load_corridor_bank_channel_ack(pack_dir: Path) -> Optional[CorridorBankChannelAck]:
     path = pack_dir / CORRIDOR_ACK_FILENAME
     if not path.exists():
@@ -255,7 +304,11 @@ def payment_bank_ack_required(env: Dict[str, str]) -> bool:
     return env.get("PAYROLL_REQUIRE_PAYMENT_BANK_ACK", "1").lower() in ("1", "true", "yes")
 
 
-def is_payment_bank_ack_satisfied(bank_ack: str, env: Dict[str, str]) -> bool:
+def is_payment_bank_ack_satisfied(
+    bank_ack: str,
+    env: Dict[str, str],
+    dispatch_response: Any = None,
+) -> bool:
     if not payment_bank_ack_required(env):
         return True
     ack = (bank_ack or "").strip()
@@ -273,5 +326,16 @@ def is_payment_bank_ack_satisfied(bank_ack: str, env: Dict[str, str]) -> bool:
             "yes",
         ):
             return True
+        return False
+    # W19-MICRO truthNote: when the caller can supply the dispatch API
+    # response, the ACK must be PROVENANCED from it — syntax alone is not
+    # evidence (any fabricated "ACK*" string used to pass this gate).
+    # W24: bypass CLOSED — a bank ACK is only satisfiable when it appears in
+    # a real dispatch response. dispatch_response=None means there is no
+    # provenance to verify, so the gate fails closed (was: legacy
+    # syntax-only pass for callers with no response object).
+    if dispatch_response is None:
+        return False
+    if not ack_reference_in_dispatch_response(ack, dispatch_response):
         return False
     return is_valid_ack_reference(ack)

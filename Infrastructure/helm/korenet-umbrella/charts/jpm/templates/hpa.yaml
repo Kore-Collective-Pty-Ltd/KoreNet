@@ -17,7 +17,7 @@ spec:
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:
-    {{- if .Values.autoscaling.targetCPUUtilizationPercentage }}
+    {{- if (.Values.autoscaling | default dict).targetCPUUtilizationPercentage }}
     - type: Resource
       resource:
         name: cpu
@@ -25,7 +25,7 @@ spec:
           type: Utilization
           averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
     {{- end }}
-    {{- if .Values.autoscaling.targetMemoryUtilizationPercentage }}
+    {{- if (.Values.autoscaling | default dict).targetMemoryUtilizationPercentage }}
     - type: Resource
       resource:
         name: memory

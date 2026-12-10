@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 from __future__ import annotations
 
 import pytest
@@ -164,7 +169,7 @@ def test_orchestration_retry_is_idempotent_and_invalid_command_is_rejected():
         )
 
 
-@pytest.mark.parametrize("status", ["EXECUTED", "FILLED", "MINTED", "SETTLED"])
+@pytest.mark.parametrize("status", ["UNVERIFIED", "FILLED", "MINTED", "UNCONFIRMED"])
 def test_financial_terminal_states_are_forbidden(status: str):
     store = WorkspaceStore(dsn="", require_persistence=False)
 

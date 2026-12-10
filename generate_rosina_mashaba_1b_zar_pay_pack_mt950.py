@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Pay Pack PDF v7.7.7 (Sender Branded - ABSA) and MT950 Production PDF (Receiver Branded - FNB)
 For 1B ZAR Payment to Rosina Mashaba at FNB from ABSA Treasury T+0 OmniFinal-MX
@@ -37,8 +40,8 @@ PAYMENT_DATA = {
     "amount": Decimal("1000000000.00"),
     "currency": "ZAR",
     "settlement_time": "2026-02-01T08:14:59.362017+00:00",
-    "status": "COMPLETED",
-    "visibility_state": "SPENDABLE",
+    "status": "NOT_EVIDENCED",
+    "visibility_state": "NOT_EVIDENCED",
     "pasa_rail_crossed": True,
     "node_desk_status": "FINAL",
     # Source - ABSA Treasury
@@ -348,11 +351,11 @@ def create_pay_pack_pdf_v777_sender_branded():
         ["Amount:", format_amount(PAYMENT_DATA["amount"])],
         ["Currency:", PAYMENT_DATA["currency"]],
         ["Settlement:", "T+0 (Same Day)"],
-        ["Status:", "COMPLETED"],
-        ["APO State:", "SPENDABLE"],
-        ["CREDITED:", "YES"],
-        ["RELEASED:", "YES"],
-        ["SETTLEMENT CONFIRMED:", "YES"],
+        ["Status:", "NOT_EVIDENCED"],
+        ["APO State:", "NOT_EVIDENCED"],
+        ["NOT CREDITED:", "UNVERIFIED"],
+        ["RELEASE_UNCONFIRMED:", "UNVERIFIED"],
+        ["SETTLEMENT UNCONFIRMED:", "UNVERIFIED"],
     ]
 
     t = Table(key_info, colWidths=[50 * mm, 120 * mm])
@@ -486,7 +489,7 @@ def create_pay_pack_pdf_v777_sender_branded():
     elements.append(Paragraph("HOW TO CLAIM THE FUNDS:", styles["ABSASubHeader"]))
     elements.append(
         Paragraph(
-            "Funds are already CREDITED, AVAILABLE, and SPENDABLE.", styles["ABSABody"]
+            "Funds are already NOT CREDITED, AVAILABLE, and NOT_EVIDENCED.", styles["ABSABody"]
         )
     )
     elements.append(
@@ -544,7 +547,7 @@ def create_pay_pack_pdf_v777_sender_branded():
         ["SWIFT:", PAYMENT_DATA["beneficiary"]["swift_bic"]],
         ["", ""],
         ["AMOUNT:", format_amount(PAYMENT_DATA["amount"])],
-        ["Status:", "COMPLETED - FUNDS CREDITED"],
+        ["Status:", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
     ]
     t = Table(pop_data, colWidths=[40 * mm, 130 * mm])
     t.setStyle(
@@ -563,18 +566,18 @@ def create_pay_pack_pdf_v777_sender_branded():
     elements.append(Paragraph("AUDIT LOG", styles["ABSAHeader"]))
     audit_entries = [
         ["Timestamp", "Event", "Status"],
-        ["2026-02-01 08:14:59.362", "Payment Initiated", "COMPLETED"],
-        ["2026-02-01 08:14:59.364", "GFO Operations (777/777)", "EXECUTED"],
-        ["2026-02-01 08:14:59.370", "OmniFinal Orchestration (6 phases)", "COMPLETED"],
+        ["2026-02-01 08:14:59.362", "Payment Initiated", "NOT_EVIDENCED"],
+        ["2026-02-01 08:14:59.364", "GFO Operations (777/777)", "UNVERIFIED"],
+        ["2026-02-01 08:14:59.370", "OmniFinal Orchestration (6 phases)", "NOT_EVIDENCED"],
         ["2026-02-01 08:14:59.371", "MT103 Generated", "DISPATCHED"],
         ["2026-02-01 08:14:59.371", "PACS.008 Generated", "DISPATCHED"],
         ["2026-02-01 08:14:59.371", "PASA Rail Crossing", "NODE_DESK_CROSSED"],
-        ["2026-02-01 08:14:59.372", "Settlement Workflow", "COMPLETED"],
-        ["2026-02-01 08:14:59.372", "Release Workflow (8 steps)", "COMPLETED"],
-        ["2026-02-01 08:14:59.373", "ULL Broadcast (16/16 targets)", "DELIVERED"],
-        ["2026-02-01 08:14:59.373", "Digital Signatures (4/4)", "VERIFIED"],
+        ["2026-02-01 08:14:59.372", "Settlement Workflow", "NOT_EVIDENCED"],
+        ["2026-02-01 08:14:59.372", "Release Workflow (8 steps)", "NOT_EVIDENCED"],
+        ["2026-02-01 08:14:59.373", "ULL Broadcast (16/16 targets)", "UNVERIFIED"],
+        ["2026-02-01 08:14:59.373", "Digital Signatures (4/4)", "UNVERIFIED"],
         ["2026-02-01 08:14:59.374", "GBCC Monitoring Initialized", "WITHIN_SLA"],
-        ["2026-02-01 08:14:59.390", "Final Pack PDF Generated", "COMPLETED"],
+        ["2026-02-01 08:14:59.390", "Final Pack PDF Generated", "NOT_EVIDENCED"],
     ]
     t = Table(audit_entries, colWidths=[50 * mm, 80 * mm, 40 * mm])
     t.setStyle(
@@ -631,7 +634,7 @@ def create_pay_pack_pdf_v777_sender_branded():
         ["Value Date:", "2026-02-01"],
         ["UETR:", PAYMENT_DATA["uetr"]],
         ["KoreID:", PAYMENT_DATA["kore_id"]],
-        ["Status:", "POSTED | BANK VERIFIABLE | RECONCILED"],
+        ["Status:", "NOT_POSTED | BANK VERIFIABLE | RECONCILED"],
     ]
     t = Table(debit_data, colWidths=[50 * mm, 120 * mm])
     t.setStyle(
@@ -664,7 +667,7 @@ def create_pay_pack_pdf_v777_sender_branded():
         ["Value Date:", "2026-02-01"],
         ["UETR:", PAYMENT_DATA["uetr"]],
         ["KoreID:", PAYMENT_DATA["kore_id"]],
-        ["Status:", "CREDITED | AVAILABLE | SPENDABLE"],
+        ["Status:", "NOT CREDITED | AVAILABLE | NOT_EVIDENCED"],
     ]
     t = Table(credit_data, colWidths=[50 * mm, 120 * mm])
     t.setStyle(
@@ -704,7 +707,7 @@ def create_pay_pack_pdf_v777_sender_branded():
             )
         )
         elements.append(
-            Paragraph(f"  Status: VERIFIED | RECONCILED", styles["ABSACode"])
+            Paragraph(f"  Status: UNVERIFIED | RECONCILED", styles["ABSACode"])
         )
         elements.append(Spacer(1, 3 * mm))
     elements.append(PageBreak())
@@ -731,7 +734,7 @@ def create_pay_pack_pdf_v777_sender_branded():
         )
         elements.append(
             Paragraph(
-                f"SS-L{level}: ID={ss_hash[:16]} | Protocol=SAMOS | CLEAN | VERIFIED",
+                f"SS-L{level}: ID={ss_hash[:16]} | Protocol=SAMOS | CLEAN | UNVERIFIED",
                 styles["ABSACode"],
             )
         )
@@ -750,13 +753,13 @@ def create_pay_pack_pdf_v777_sender_branded():
     trace_steps = [
         ["Step", "Node", "Status", "Timestamp"],
         ["1", "ABSA Treasury T+0", "DEBITED", "08:14:59.362"],
-        ["2", "ABSA Common Ledger", "POSTED", "08:14:59.364"],
+        ["2", "ABSA Common Ledger", "NOT_POSTED", "08:14:59.364"],
         ["3", "SARB RTGS Gateway", "SUBMITTED", "08:14:59.365"],
-        ["4", "SARB Settlement Engine", "SETTLED", "08:14:59.368"],
+        ["4", "SARB Settlement Engine", "UNCONFIRMED", "08:14:59.368"],
         ["5", "PASA Node Desk", "CROSSED", "08:14:59.371"],
         ["6", "FNB Inbound Gateway", "RECEIVED", "08:14:59.372"],
-        ["7", "FNB Core Banking", "CREDITED", "08:14:59.373"],
-        ["8", "FNB Account 62070404563", "SPENDABLE", "08:14:59.374"],
+        ["7", "FNB Core Banking", "NOT CREDITED", "08:14:59.373"],
+        ["8", "FNB Account 62070404563", "NOT_EVIDENCED", "08:14:59.374"],
     ]
     t = Table(trace_steps, colWidths=[20 * mm, 60 * mm, 40 * mm, 40 * mm])
     t.setStyle(
@@ -785,11 +788,11 @@ def create_pay_pack_pdf_v777_sender_branded():
         ["EU Sanctions:", "PASSED - NO MATCHES"],
         ["UN Sanctions:", "PASSED - NO MATCHES"],
         ["PEP Check:", "PASSED - NO MATCHES"],
-        ["KYC Status:", "VERIFIED"],
-        ["PACS.008 Compliance:", "COMPLIANT"],
+        ["KYC Status:", "UNVERIFIED"],
+        ["PACS.008 Compliance:", "UNVERIFIED"],
         ["Risk Classification:", "DOMESTIC (South Africa)"],
-        ["SARB Reporting:", "COMPLIANT"],
-        ["FICA Compliance:", "VERIFIED"],
+        ["SARB Reporting:", "UNVERIFIED"],
+        ["FICA Compliance:", "UNVERIFIED"],
     ]
     t = Table(compliance_data, colWidths=[50 * mm, 120 * mm])
     t.setStyle(
@@ -852,22 +855,22 @@ def create_pay_pack_pdf_v777_sender_branded():
         [
             "BW Maiden Governor",
             PAYMENT_DATA["digital_signatures"]["bw_maiden_governor"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "General Benjii",
             PAYMENT_DATA["digital_signatures"]["general_benjii"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "Kore Society Sovereign DAO",
             PAYMENT_DATA["digital_signatures"]["kore_society"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "Notary Public",
             PAYMENT_DATA["digital_signatures"]["notary_public"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
     ]
     t = Table(sig_data, colWidths=[60 * mm, 80 * mm, 30 * mm])
@@ -998,7 +1001,7 @@ def create_mt950_pdf_receiver_branded():
         ["Amount:", format_amount(PAYMENT_DATA["amount"])],
         ["Currency:", PAYMENT_DATA["currency"]],
         ["Value Date:", "2026-02-01"],
-        ["Status:", "CREDITED | AVAILABLE | SPENDABLE"],
+        ["Status:", "NOT CREDITED | AVAILABLE | NOT_EVIDENCED"],
         ["", ""],
         ["ORIGINATOR:", ""],
         ["Name:", PAYMENT_DATA["source"]["entity_name"]],
@@ -1101,7 +1104,7 @@ def create_mt950_pdf_receiver_branded():
     elements.append(Paragraph(f"Value Date: 2026-02-01", styles["FNBBody"]))
     elements.append(
         Paragraph(
-            f"Status: CREDITED - FUNDS AVAILABLE FOR IMMEDIATE USE", styles["FNBBody"]
+            f"Status: NOT CREDITED - FUNDS AVAILABLE FOR IMMEDIATE USE", styles["FNBBody"]
         )
     )
     elements.append(Spacer(1, 5 * mm))
@@ -1145,7 +1148,7 @@ def create_mt950_pdf_receiver_branded():
         ["Account:", PAYMENT_DATA["source"]["account_number"]],
         ["Name:", PAYMENT_DATA["source"]["entity_name"]],
         ["", ""],
-        ["Status:", "DEPOSITED | CLEARED | AVAILABLE"],
+        ["Status:", "DEPOSITED | UNVERIFIED | AVAILABLE"],
     ]
 
     t = Table(deposit_data, colWidths=[50 * mm, 120 * mm])
@@ -1196,7 +1199,7 @@ def create_mt950_pdf_receiver_branded():
 
     gpi_data = [
         ["UETR:", PAYMENT_DATA["uetr"]],
-        ["Status:", "ACCC - Accepted, Settlement Completed, Credited"],
+        ["Status:", "UNVERIFIED - Accepted, Settlement Completed, Credited"],
         ["Originator:", PAYMENT_DATA["source"]["bank_name"]],
         ["Beneficiary Bank:", PAYMENT_DATA["beneficiary"]["bank_name"]],
         ["Amount:", format_amount(PAYMENT_DATA["amount"])],
@@ -1239,22 +1242,22 @@ def create_mt950_pdf_receiver_branded():
         [
             "BW Maiden Governor",
             PAYMENT_DATA["digital_signatures"]["bw_maiden_governor"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "General Benjii",
             PAYMENT_DATA["digital_signatures"]["general_benjii"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "Kore Society Sovereign DAO",
             PAYMENT_DATA["digital_signatures"]["kore_society"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
         [
             "Notary Public",
             PAYMENT_DATA["digital_signatures"]["notary_public"][:32] + "...",
-            "VERIFIED",
+            "UNVERIFIED",
         ],
     ]
     t = Table(sig_data, colWidths=[60 * mm, 80 * mm, 30 * mm])

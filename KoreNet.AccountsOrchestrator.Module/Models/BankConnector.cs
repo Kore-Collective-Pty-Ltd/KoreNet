@@ -27,11 +27,11 @@ public class BankConnectorConfig
     public string BaseUrlSecretRef { get; set; } = string.Empty;
     public AuthConfig Auth { get; set; } = new();
     public CapabilityProbeConfig CapabilityProbe { get; set; } = new();
-    public List<SubmissionChannel> SubmissionChannelFallback { get; set; } = new() 
-    { 
-        SubmissionChannel.Portal, 
-        SubmissionChannel.RMEmail 
-    };
+    // Defaults intentionally NOT pre-populated: the configuration binder appends
+    // configured entries after pre-populated defaults instead of replacing them,
+    // which would shadow the configured fallback ordering. Consumers apply the
+    // Portal/RMEmail default when this list is empty.
+    public List<SubmissionChannel> SubmissionChannelFallback { get; set; } = new();
 }
 
 public class AuthConfig

@@ -110,15 +110,26 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     assert len(agents) == 56
     assert registry["counts"] == {
         "productionFleet": 56,
-        "stubManifests": 0,
+        "stubManifests": 1,
         "githubCopilotAgents": 56,
     }
+    # The separate communications service app is not a production agent.
+    service_apps = registry["stubManifests"]
+    assert {app["slug"] for app in service_apps} == {"koreops-comms"}
+    assert len(service_apps) == registry["counts"]["stubManifests"]
+    assert "koreops-comms" not in slugs
+    service_manifest = load_json(MANIFEST_ROOT / "koreops-comms" / "manifest.json")
+    assert not service_manifest.get("bots")
+    assert not service_manifest.get("copilotAgents")
     candidate_slugs = {
         agent["slug"] for agent in load_yaml(RUNTIME_CONTRACT)["candidateAgents"]
     }
     assert slugs | candidate_slugs == agent_files
     assert slugs.isdisjoint(candidate_slugs)
     assert {agent["folder"] for agent in fleet_json["agents"]} == slugs
+    assert {agent["folder"]: agent["botId"] for agent in fleet_json["agents"]} == {
+        agent["slug"]: agent["botId"] for agent in agents
+    }
     assert fleet_json["agentCount"] == 56
     assert mesh["fleet"]["count"] == 56
     assert benjii["fleet"]["discovery"]["expectedAgents"] == 56
@@ -319,7 +330,7 @@ def test_verification_suite_and_omegafinal_cover_requested_reports() -> None:
         "verify.getReceipt",
     }
     assert all(name in verification_source for name in operation_names)
-    assert all(name.replace(".", "_") in omegafinal for name in operation_names)
+    assert all(name in omegafinal for name in operation_names)
 
     requested_labels = {
         "Deployment Verification",

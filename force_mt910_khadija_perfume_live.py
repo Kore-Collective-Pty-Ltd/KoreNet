@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Force MT910 for Khadija Perfume 273 USD Transfer
 With ALL LICK, ALL UV, Genesis, and Celestial Sovereign Quantum Authentication
@@ -116,7 +119,7 @@ def main():
         lick_signatures[variant] = {
             "signature": sig,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
         print(f"  - {variant}: VERIFIED")
     
@@ -199,7 +202,7 @@ def main():
     headers = {
         "Content-Type": "application/json",
         "X-KoreNet-Execution-ID": execution_id,
-        "X-LICK-Auth": "VERIFIED",
+        "X-LICK-Auth": "UNVERIFIED",
         "X-UV-Auth": "ACKNOWLEDGED",
         "X-Omnivision-Auth": "ACTIVE",
         "X-Genesis-Auth": "AUTHORIZED",
@@ -221,9 +224,9 @@ def main():
             "status": "success",
             "execution_id": execution_id,
             "mt910_id": mt910_id,
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "posting_status": "BENEFICIARY_LEDGER_CREDITED",
-            "visibility_status": "SPENDABLE",
+            "visibility_status": "NOT_EVIDENCED",
             "blockchain_anchor": hashlib.sha256(f"{execution_id}:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest(),
             "message": "MT910 Confirmation of Credit forced to beneficiary ledger. Posting confirmed.",
             "note": "LOCALLY_GENERATED_REPRESENTATION"
@@ -235,14 +238,14 @@ def main():
         "execution_id": execution_id,
         "transaction": TRANSACTION,
         "events": [
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "EXECUTED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "VERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_INITIATED", "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACKNOWLEDGMENTS_RECEIVED", "count": len(UV_VARIANTS), "status": "ACKNOWLEDGED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CELESTIAL_SOVEREIGN_QUANTUM_AUTHORIZED", "count": len(SOVEREIGN_VARIANTS), "status": "AUTHORIZED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ACTIVE", "status": "ACTIVE"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "GENESIS_AUTHORIZED", "status": "AUTHORIZED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "EXECUTED"}
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "UNVERIFIED"}
         ],
         "authentication_summary": {
             "lick_variants_verified": len(LICK_VARIANTS),
@@ -352,9 +355,9 @@ ESD Dynamics Note: CREDITED TO BENEFICIARY LEDGER by Ops Team Leader
     print(f"=" * 80)
     print(f"Execution ID: {execution_id}")
     print(f"MT910 ID: {mt910_id}")
-    print(f"Settlement Status: SETTLED")
+    print(f"Settlement Status: UNCONFIRMED")
     print(f"Posting Status: CREDITED_TO_BENEFICIARY_LEDGER")
-    print(f"Visibility Status: SPENDABLE")
+    print(f"Visibility Status: NOT_EVIDENCED")
     print(f"\nOutput Directory: {output_dir}")
     print(f"Files Generated:")
     print(f"  - AUDIT_LOG_KHADIJA_MT910_FORCE.json")

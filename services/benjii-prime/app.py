@@ -282,6 +282,7 @@ _QUEST_OPEN_PATHS = {
     # probes + the canary smoke-check). State-changing endpoints
     # (/api/v1/runtime/command, /simulation/*, /release/*) remain Quest-enforced.
     "/metrics",
+    "/api/memory/health",
     "/api/v1/runtime/health",
     "/api/v1/runtime/metrics",
     "/api/v1/runtime/policy/actions",
@@ -434,7 +435,7 @@ FABRIC = fb.FabricBinding(source=SERVICE)
 # is unconfigured it reports not-wired (never a fabricated "bound").
 TEAMS = bo.TeamsWebhookNotifier()
 EVENTGRID = bo.EventGridPublisher()
-PGREAD = bo.PostgresMcpReader(source=SERVICE)
+PGREAD = bo.SqlMcpReader(source=SERVICE)
 
 
 # VectorMesh ingest gate — the KoreID-attested envelope contract (schema 1.0).
@@ -850,12 +851,12 @@ def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
         return {
             "ok": False,
             "correlationId": cid,
-            "reason": "POSTGRES_MCP_URL not configured",
+            "reason": "SQL_MCP_URL not configured",
         }
     try:
         res = PGREAD.ping(correlation_id=cid)
         return {"ok": True, "correlationId": cid, "postgres": res}
-    except bo.PostgresMcpError as exc:
+    except bo.SqlMcpError as exc:
         _event_sink(
             {
                 "eventType": "postgres.read_failed",
@@ -1686,6 +1687,27 @@ def mesh_stats() -> Dict[str, Any]:
     return MESH.stats()
 
 
+@app.get("/api/memory/health")
+def memory_health() -> Dict[str, Any]:
+    """Read-only VectorMesh health surface used by fleet service probes."""
+    persistence_error = _check_persistence()
+    stats = MESH.stats()
+    return {
+        "status": "healthy" if persistence_error is None else "degraded",
+        "service": SERVICE,
+        "memory": "vectormesh",
+        "durable": persistence_error is None,
+        "persistenceError": persistence_error,
+        "persistencePathConfigured": bool(_VECTORMESH_PATH),
+        "total": stats.get("total", 0),
+        "verified": stats.get("verified", 0),
+        "quarantined": stats.get("quarantined", 0),
+        "namespaces": stats.get("namespaces", {}),
+        "authority": PRIME.authority_kore_id,
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 # ---------------------------------------------------------------- shared memory + presence
 # Cross-instance shared memory + presence API consumed by the Benjii Prime
 # desktop orchestrator (electron/agent/memory.ts). Shared memory is backed by
@@ -2170,6 +2192,14 @@ def liquidity_activate(req: LiquidityReq) -> Dict[str, Any]:
 # ---------------------------------------------------------------- Q.U.E.S.T. Part 3 — Diagnostics
 
 
+# ── QUEST Liquidity providers (read-only, sql-mcp gate) ──────────────────────
+# Chain-vs-bank balance probes backed by exchange.verified_balances through the
+# sql-mcp SELECT-only gate (see qd.verified_balance_providers). The sentinel
+# account aggregates estate-wide; named accounts scope to custody_account_id.
+# Unconfigured reader / missing rows fail closed inside the Liquidity layer.
+_QUEST_CHAIN_BALANCE, _QUEST_BANK_BALANCE = qd.verified_balance_providers(PGREAD)
+
+
 class QuestDiagReq(BaseModel):
     account: str = "QUEST_DIAGNOSTIC"
     corridors: Optional[List[str]] = None
@@ -2203,6 +2233,8 @@ def quest_diagnose(req: QuestDiagReq) -> Dict[str, Any]:
         corridors=req.corridors,
         account=req.account,
         fail_fast=req.fail_fast,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     return result.to_dict()
 
@@ -2222,6 +2254,8 @@ def quest_diagnose_quick() -> Dict[str, Any]:
         notify_failure=_alert_diagnostic_failure,
         chain=CHAIN,
         mesh=MESH,
+        get_chain_balance=_QUEST_CHAIN_BALANCE,
+        get_bank_balance=_QUEST_BANK_BALANCE,
     )
     # return 503 if any layer failed so k8s probes can act on it
     if not result.passed:

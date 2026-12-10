@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<IPnrKillSwitchService, PnrKillSwitchService>();
         services.AddScoped<IPnrDay1AttestationService, PnrDay1AttestationService>();
         services.AddHttpClient<IPnrCrmGoLiveAnchoringClient, PnrCrmGoLiveAnchoringClient>();
+        services.AddHttpClient<IPnrOracleProofSource, KoreChainReserveAttestationProofSource>();
         services.AddScoped<IEmergencyPayrollRosterLoader, EmergencyPayrollRosterLoader>();
         services.AddScoped<IPnrEmergencyPayrollOrchestrator, PnrEmergencyPayrollOrchestrator>();
         services.AddHttpClient<IPnrEmergencyPayrollCrmClient, PnrEmergencyPayrollCrmClient>();

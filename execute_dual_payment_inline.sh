@@ -4,8 +4,9 @@ set -e
 # Generate JWT token inline
 KORENET_PROD_TOKEN=$(python3 << 'EOF'
 import jwt
+import os
 import time
-JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET = os.environ["KORENET_JWT_SECRET"]  # W26: env/Key Vault only — no literal
 payload = {
     "sub": "superadmin",
     "email": "bryan@korenet.cloud",

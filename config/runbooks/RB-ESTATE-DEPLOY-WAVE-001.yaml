@@ -93,8 +93,8 @@ units:
   - unit: payment-confirmation-fabric
     namespace: default
     manifest: services/payment-confirmation-fabric/k8s.yaml
-    deployment: payment-confirmation-fabric
-    image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:98dd054b94a62c2ff5b266932ee012a6dd3c8c2c74b1bda2a0dd897b7bb50e88
+    deployment: payment-confirmation-ledger-bridge
+    image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4
   - unit: swift-gpi-oracle
     namespace: korenet
     manifest: services/swift-gpi-oracle/k8s.yaml

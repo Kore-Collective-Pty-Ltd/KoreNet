@@ -14,7 +14,12 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("visibility-metrics")]
-    [AllowAnonymous]
+    // Live escrow/settlement/payment metrics and per-transaction flow tracing are
+    // financial observability data — authenticated. Same scheme pair as the other
+    // financial read surfaces (SettlementReporting, VaultBalance, NostroAccount,
+    // FnbIso20022). Resolves the prior TODO(owner): dashboard consumers must
+    // present a user JWT or agent API key; only the health probe stays anonymous.
+    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
     public class VisibilityMetricsApiController : ControllerBase
     {
         private readonly IVisibilityMetricsDataService _metrics;
@@ -37,6 +42,7 @@ namespace KoreNet.API.Controllers
         public Task<ActionResult<PaymentMetrics>> GetPaymentMetrics(CancellationToken ct) =>
             ExecuteAsync(() => _metrics.GetPaymentMetricsAsync(ct));
         [HttpGet("health")]
+        [AllowAnonymous]
         public Task<ActionResult<SystemHealthData>> GetVisibilityHealth(CancellationToken ct) =>
             ExecuteAsync(() => _metrics.GetSystemHealthAsync(ct));
         [HttpGet("alerts")]

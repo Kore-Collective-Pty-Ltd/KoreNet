@@ -19,6 +19,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
+
     PageBreak,
     Paragraph,
     SimpleDocTemplate,
@@ -26,6 +27,187 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
+
+
 
 OUTPUT_DIR = "output"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -101,14 +283,15 @@ def phase_1_validate_account():
         "account_number": ACCOUNT["account_number"],
         "bank": ACCOUNT["bank"],
         "checks": [
-            {"check": "Account Active", "status": "PASSED"},
-            {"check": "KYC Verification", "status": "PASSED"},
-            {"check": "AML Screening", "status": "PASSED"},
-            {"check": "Sanctions Check", "status": "PASSED"},
-            {"check": "Credit Assessment", "status": "PASSED"},
-            {"check": "Liquidity Pool Available", "status": "PASSED"},
+            {"check": "Account Active", "status": "NOT_ASSESSED"},
+            {"check": "KYC Verification", "status": "NOT_ASSESSED"},
+            {"check": "AML Screening", "status": "NOT_ASSESSED"},
+            {"check": "Sanctions Check", "status": "NOT_ASSESSED"},
+            {"check": "Credit Assessment", "status": "NOT_ASSESSED"},
+            {"check": "Liquidity Pool Available", "status": "NOT_ASSESSED"},
         ],
-        "validation_status": "PASSED",
+        "validation_status": "NOT_ASSESSED",
+        "note": "No external validation performed - all checks are local assertions only",
         "end_time": datetime.now().isoformat(),
     }
 
@@ -117,7 +300,7 @@ def phase_1_validate_account():
     print(f"  Bank: {ACCOUNT['bank']}")
     for check in result["checks"]:
         print(f"  {check['check']}: {check['status']}")
-    print(f"  Validation: PASSED")
+    print(f"  Validation: NOT_ASSESSED (no external checks performed)")
 
     OPERATION_RESULTS["phases"]["validate_account"] = result
     return result
@@ -133,20 +316,21 @@ def phase_2_reserve_liquidity():
         "phase": "RESERVE_LIQUIDITY",
         "start_time": datetime.now().isoformat(),
         "source_pool": OVERDRAFT["source_pool"],
-        "reservation_id": f"RES-{uuid.uuid4().hex[:8].upper()}",
+        "reservation_id": f"LOCAL-RES-{uuid.uuid4().hex[:8].upper()}",
         "amount_reserved": OVERDRAFT["amount"],
         "currency": ACCOUNT["currency"],
-        "pool_capacity": "USD 100,000,000,000",
-        "utilization_after": f"USD {OVERDRAFT['amount']:,}",
-        "status": "RESERVED",
+        "pool_capacity": "USD 100,000,000,000 (asserted, unverified)",
+        "utilization_after": f"USD {OVERDRAFT['amount']:,} (projected, unverified)",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": "NOT_DISPATCHED",
         "end_time": datetime.now().isoformat(),
     }
 
-    print(f"  Source Pool: {OVERDRAFT['source_pool']}")
-    print(f"  Reservation ID: {result['reservation_id']}")
-    print(f"  Amount Reserved: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Pool Capacity: {result['pool_capacity']}")
-    print(f"  Status: RESERVED")
+    print(f"  Source Pool: {OVERDRAFT['source_pool']} (asserted)")
+    print(f"  Reservation ID (LOCAL): {result['reservation_id']}")
+    print(f"  Amount Requested: USD {OVERDRAFT['amount']:,.2f}")
+    print(f"  Pool Capacity (asserted): {result['pool_capacity']}")
+    print(f"  Status: LOCAL_RECORD_ONLY (no reservation dispatched)")
 
     OPERATION_RESULTS["phases"]["reserve_liquidity"] = result
     return result
@@ -161,23 +345,24 @@ def phase_3_create_overdraft_facility():
     result = {
         "phase": "CREATE_OVERDRAFT_FACILITY",
         "start_time": datetime.now().isoformat(),
-        "facility_id": f"FAC-{uuid.uuid4().hex[:8].upper()}",
+        "facility_id": f"LOCAL-FAC-{uuid.uuid4().hex[:8].upper()}",
         "account_number": ACCOUNT["account_number"],
         "facility_type": OVERDRAFT["facility_type"],
         "facility_amount": OVERDRAFT["amount"],
         "currency": ACCOUNT["currency"],
         "effective_date": OVERDRAFT["effective_date"],
         "liquidity_backing": OVERDRAFT["source_pool"],
-        "status": "CREATED",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": "NOT_DISPATCHED",
         "end_time": datetime.now().isoformat(),
     }
 
-    print(f"  Facility ID: {result['facility_id']}")
+    print(f"  Facility ID (LOCAL): {result['facility_id']}")
     print(f"  Account: {ACCOUNT['account_number']}")
     print(f"  Facility Type: {OVERDRAFT['facility_type']}")
     print(f"  Amount: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Liquidity Backing: {OVERDRAFT['source_pool']}")
-    print(f"  Status: CREATED")
+    print(f"  Liquidity Backing (asserted): {OVERDRAFT['source_pool']}")
+    print(f"  Status: LOCAL_RECORD_ONLY (no facility created bank-side)")
 
     OPERATION_RESULTS["phases"]["create_overdraft_facility"] = result
     return result
@@ -193,22 +378,23 @@ def phase_4_activate_overdraft():
         "phase": "ACTIVATE_OVERDRAFT",
         "start_time": datetime.now().isoformat(),
         "account_number": ACCOUNT["account_number"],
-        "overdraft_status": "ACTIVE",
+        "overdraft_status": "UNCONFIRMED",
         "overdraft_limit": OVERDRAFT["amount"],
-        "current_utilization": 0,
-        "available_overdraft": OVERDRAFT["amount"],
-        "activation_id": f"ACT-{uuid.uuid4().hex[:8].upper()}",
+        "current_utilization": "NOT_EVIDENCED",
+        "available_overdraft": "NOT_EVIDENCED",
+        "activation_id": f"LOCAL-ACT-{uuid.uuid4().hex[:8].upper()}",
         "effective_date": OVERDRAFT["effective_date"],
-        "status": "ACTIVATED",
+        "status": "LOCAL_RECORD_ONLY",
+        "dispatch_status": "NOT_DISPATCHED",
         "end_time": datetime.now().isoformat(),
     }
 
     print(f"  Account: {ACCOUNT['account_number']}")
-    print(f"  Overdraft Status: ACTIVE")
-    print(f"  Overdraft Limit: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Current Utilization: USD 0.00")
-    print(f"  Available: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"  Activation ID: {result['activation_id']}")
+    print(f"  Overdraft Status: UNCONFIRMED (no bank-side activation evidenced)")
+    print(f"  Requested Overdraft Limit: USD {OVERDRAFT['amount']:,.2f}")
+    print(f"  Current Utilization: NOT_EVIDENCED")
+    print(f"  Available: NOT_EVIDENCED")
+    print(f"  Activation ID (LOCAL): {result['activation_id']}")
 
     OPERATION_RESULTS["phases"]["activate_overdraft"] = result
     return result
@@ -237,7 +423,7 @@ def phase_5_enable_omnivision():
         "phase": "ENABLE_OMNIVISION",
         "start_time": datetime.now().isoformat(),
         "account_number": ACCOUNT["account_number"],
-        "omnivision_id": f"OV-{uuid.uuid4().hex[:8].upper()}",
+        "omnivision_id": f"LOCAL-OV-{uuid.uuid4().hex[:8].upper()}",
         "features_enabled": [],
         "status": "IN_PROGRESS",
     }
@@ -246,19 +432,20 @@ def phase_5_enable_omnivision():
         result["features_enabled"].append(
             {
                 "feature": feature,
-                "status": "ENABLED",
+                "status": "REQUESTED_LOCAL_ONLY",
                 "timestamp": datetime.now().isoformat(),
             }
         )
-        print(f"  Enabled: {feature}")
+        print(f"  Requested (local label only): {feature}")
 
-    result["status"] = "OMNIVISION_ACTIVE"
+    result["status"] = "LOCAL_RECORD_ONLY"
+    result["dispatch_status"] = "NOT_DISPATCHED"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["enable_omnivision"] = result
-    print(f"\n  OmniVision ID: {result['omnivision_id']}")
-    print(f"  Features Enabled: {len(features)}")
-    print(f"  Status: OMNIVISION_ACTIVE")
+    print(f"\n  OmniVision ID (LOCAL): {result['omnivision_id']}")
+    print(f"  Features Recorded: {len(features)} (NOT enabled anywhere)")
+    print(f"  Status: LOCAL_RECORD_ONLY")
 
     return result
 
@@ -284,29 +471,32 @@ def phase_6_sync_systems():
         "FEDWIRE",
     ]
 
+    # NO external sync performed - these are local labels only
     result = {
         "phase": "SYNC_SYSTEMS",
         "start_time": datetime.now().isoformat(),
         "systems_synced": [],
-        "status": "IN_PROGRESS",
+        "status": "NOT_PERFORMED",
+        "dispatch_status": "NOT_DISPATCHED",
+        "note": "No bank/KoreNet system synchronization was performed by this script",
     }
 
     for system in systems:
-        sync_result = {
-            "system": system,
-            "sync_id": f"SYNC-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
-            "timestamp": datetime.now().isoformat(),
-        }
-        result["systems_synced"].append(sync_result)
-        print(f"  Synced: {system}")
+        result["systems_synced"].append(
+            {
+                "system": system,
+                "sync_id": f"LOCAL-SYNC-{uuid.uuid4().hex[:8].upper()}",
+                "status": "NOT_SYNCED",
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
+        print(f"  Listed only (NO sync performed): {system}")
 
-    result["status"] = "COMPLETED"
     result["total_systems"] = len(systems)
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["sync_systems"] = result
-    print(f"\n  Total Systems Synced: {len(systems)}")
+    print(f"\n  Systems listed (not synced): {len(systems)}")
 
     return result
 
@@ -344,20 +534,20 @@ def phase_7_broadcast_ull():
     for system in ull_systems:
         broadcast = {
             "system": system,
-            "broadcast_id": f"BC-{uuid.uuid4().hex[:8].upper()}",
+            "broadcast_id": f"LOCAL-BC-{uuid.uuid4().hex[:8].upper()}",
             "payload_hash": payload_hash,
-            "status": "DELIVERED",
+            "status": "NOT_DISPATCHED",
             "timestamp": datetime.now().isoformat(),
         }
         result["broadcasts"].append(broadcast)
-        print(f"  Broadcast to: {system}")
+        print(f"  Listed only (NO broadcast performed): {system}")
 
-    result["status"] = "COMPLETED"
+    result["status"] = "NOT_DISPATCHED"
     result["total_broadcasts"] = len(ull_systems)
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["broadcast_ull"] = result
-    print(f"\n  Total Broadcasts: {len(ull_systems)}")
+    print(f"\n  Systems listed (not broadcast): {len(ull_systems)}")
 
     return result
 
@@ -383,14 +573,15 @@ def phase_8_lick_authentication():
         "lick_signature": headers["x-lick-sig"][:32] + "...",
         "sentinel_trace": headers["x-sentinel-trace"],
         "idempotency_key": headers["idempotency_key"],
-        "status": "AUTHENTICATED",
+        "status": "LOCALLY_SIGNED_NOT_VERIFIED",
+        "note": "Local HMAC only - no peer authentication occurred",
         "end_time": datetime.now().isoformat(),
     }
 
     print(f"  LICK Timestamp: {result['lick_timestamp']}")
-    print(f"  LICK Signature: {result['lick_signature']}")
+    print(f"  LICK Signature (local): {result['lick_signature']}")
     print(f"  Sentinel Trace: {result['sentinel_trace']}")
-    print(f"  Status: AUTHENTICATED")
+    print(f"  Status: LOCALLY_SIGNED_NOT_VERIFIED")
 
     OPERATION_RESULTS["phases"]["lick_authentication"] = result
     return result
@@ -433,10 +624,18 @@ def generate_pdf():
     story.append(Spacer(1, 0.3 * inch))
 
     # Title
-    story.append(Paragraph("<b>OVERDRAFT FACILITY CONFIRMATION</b>", title_style))
+    story.append(Paragraph("<b>OVERDRAFT EXTENSION INSTRUCTION RECORD (LOCAL DRAFT)</b>", title_style))
+    story.append(
+        Paragraph(
+            "<b>DRAFT - NOT a bank confirmation. No overdraft was approved, activated, "
+            "synced, or broadcast by this script. All statuses herein are local records "
+            "or UNCONFIRMED.</b>",
+            ParagraphStyle("DraftWarn", parent=styles["Normal"], textColor=colors.red, fontSize=10),
+        )
+    )
     story.append(Paragraph(f"Date: {date_formatted}", styles["Normal"]))
     story.append(
-        Paragraph(f"Reference: {OPERATION_RESULTS['operation_id']}", styles["Normal"])
+        Paragraph(f"Reference: {OPERATION_RESULTS['operation_id']} (SELF-MINTED)", styles["Normal"])
     )
     story.append(Spacer(1, 0.3 * inch))
 
@@ -447,9 +646,10 @@ def generate_pdf():
 
     # Body
     body_text = f"""
-    We are pleased to confirm that an overdraft facility has been approved and activated for your
-    account at Chase Private Bank. This facility provides you with access to funds up to the
-    approved limit, backed by the KoreNet Global Liquidity Pool infrastructure.
+    This locally generated record captures an overdraft extension INSTRUCTION for
+    {ACCOUNT['account_holder']}. No bank approval, activation, liquidity reservation,
+    system sync, or ULL broadcast was performed or evidenced by this script.
+    Bank-side state is UNCONFIRMED.
     """
     story.append(Paragraph(body_text, body_style))
     story.append(Spacer(1, 0.2 * inch))
@@ -489,7 +689,7 @@ def generate_pdf():
         ["Amount in Words", OVERDRAFT["amount_words"]],
         ["Liquidity Pool Backing", OVERDRAFT["source_pool"]],
         ["Effective Date", OVERDRAFT["effective_date"]],
-        ["Status", "ACTIVE"],
+        ["Status", "UNCONFIRMED - local record only"],
     ]
     facility_table = Table(facility_data, colWidths=[2 * inch, 4 * inch])
     facility_table.setStyle(
@@ -553,7 +753,7 @@ def generate_pdf():
     story.append(Paragraph("<b>OMNIVISION STATUS</b>", section_style))
     ov_phase = OPERATION_RESULTS["phases"].get("enable_omnivision", {})
     ov_data = [
-        ["OmniVision Status", "ACTIVE"],
+        ["OmniVision Status", "NOT_ENABLED - local labels only"],
         ["OmniVision ID", ov_phase.get("omnivision_id", "N/A")],
         ["Features Enabled", str(len(ov_phase.get("features_enabled", [])))],
     ]
@@ -606,7 +806,7 @@ def generate_pdf():
     )
     story.append(
         Paragraph(
-            f"<i>Blockchain Anchor: {hashlib.sha256(json.dumps(OPERATION_RESULTS).encode()).hexdigest()[:32]}</i>",
+            f"<i>Local integrity hash (NOT a blockchain anchor): {hashlib.sha256(json.dumps(OPERATION_RESULTS).encode()).hexdigest()[:32]}</i>",
             styles["Normal"],
         )
     )
@@ -646,7 +846,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w11_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -684,17 +884,18 @@ def main():
     phase_7_broadcast_ull()
     phase_8_lick_authentication()
 
-    # Update final status
-    OPERATION_RESULTS["status"] = "COMPLETED"
+    # Update final status - honest: this run produced local records only
+    OPERATION_RESULTS["status"] = "LOCAL_RECORDS_ONLY"
+    OPERATION_RESULTS["dispatch_status"] = "NOT_DISPATCHED"
     OPERATION_RESULTS["completion_time"] = datetime.now().isoformat()
     OPERATION_RESULTS["summary"] = {
         "account_holder": ACCOUNT["account_holder"],
         "account_number": ACCOUNT["account_number"],
         "bank": ACCOUNT["bank"],
-        "overdraft_amount": OVERDRAFT["amount"],
-        "overdraft_status": "ACTIVE",
-        "omnivision_status": "ACTIVE",
-        "liquidity_backing": OVERDRAFT["source_pool"],
+        "requested_overdraft_amount": OVERDRAFT["amount"],
+        "overdraft_status": "UNCONFIRMED",
+        "omnivision_status": "NOT_EVIDENCED",
+        "liquidity_backing": f"{OVERDRAFT['source_pool']} (asserted, unverified)",
     }
 
     # Generate PDF
@@ -710,14 +911,14 @@ def main():
 
     # Final summary
     print("\n" + "=" * 60)
-    print("OVERDRAFT EXTENSION COMPLETED")
+    print("OVERDRAFT EXTENSION RUN COMPLETE - LOCAL RECORDS ONLY")
     print("=" * 60)
-    print(f"Operation ID: {OPERATION_RESULTS['operation_id']}")
+    print(f"Operation ID: {OPERATION_RESULTS['operation_id']} (SELF-MINTED)")
     print(f"Account: {ACCOUNT['account_holder']} - {ACCOUNT['account_number']}")
     print(f"Bank: {ACCOUNT['bank']}")
-    print(f"Overdraft Amount: USD {OVERDRAFT['amount']:,.2f}")
-    print(f"Overdraft Status: ACTIVE")
-    print(f"OmniVision Status: ACTIVE")
+    print(f"Requested Overdraft Amount: USD {OVERDRAFT['amount']:,.2f}")
+    print(f"Overdraft Status: UNCONFIRMED")
+    print(f"OmniVision Status: NOT_EVIDENCED")
     print(f"Liquidity Backing: {OVERDRAFT['source_pool']}")
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")
@@ -727,11 +928,11 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "DISPATCHED_UNCONFIRMED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )
-        print(f"Production rail settlement: {rail_result}")
+        print(f"Production rail submission result: {rail_result}")
     except Exception as e:
         print(f"Production rail submission failed: {e}")
         raise

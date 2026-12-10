@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet E2E Escrow Settlement API Endpoints
 Implements the 8-step escrow workflow for comprehensive payment orchestration
@@ -291,12 +297,12 @@ async def validate_transaction(
     )
 
     validation_results = {
-        "KYC_AML_CLEARANCE": "PASSED",
-        "OFAC_SANCTIONS_SCREENING": "PASSED",
-        "SOURCE_OF_FUNDS": "VERIFIED",
-        "TREASURY_BALANCE": "SUFFICIENT",
-        "BOARD_SIGNOFF": "APPROVED",
-        "CORRESPONDENT_BANK_CONFIRMATION": "CONFIRMED",
+        "KYC_AML_CLEARANCE": "UNVERIFIED",
+        "OFAC_SANCTIONS_SCREENING": "UNVERIFIED",
+        "SOURCE_OF_FUNDS": "UNVERIFIED",
+        "TREASURY_BALANCE": "NOT_ASSESSED",
+        "BOARD_SIGNOFF": "UNVERIFIED",
+        "CORRESPONDENT_BANK_CONFIRMATION": "UNVERIFIED",
     }
 
     return {
@@ -969,16 +975,11 @@ async def release_dispatch(
         signers = json.loads(signers)
     if releasedBy not in signers:
         raise HTTPException(status_code=403, detail=f"{releasedBy} is not a signer")
-    record["status"] = "TRANSMITTED"
+    record["status"] = "NOT_EVIDENCED"
     record["transmittedAt"] = datetime.now(timezone.utc).isoformat()
     record["releasedBy"] = releasedBy
     _record_dispatch(dispatchId, record)
-    return {
-        "success": True,
-        "dispatchId": dispatchId,
-        "status": "TRANSMITTED",
-        "releasedBy": releasedBy,
-    }
+    return {"success": True, "dispatchId": dispatchId, "status": "NOT_EVIDENCED", "releasedBy": releasedBy}
 
 
 @router.get("/payment/gpi-track/{uetr}")
@@ -1085,8 +1086,8 @@ async def multisig_release(
         "signers": request.signers,
         "releaseAmount": request.releaseAmount,
         "currency": request.currency,
-        "status": "RELEASED",
-        "clientPortalVisible": True,
+        "status": "NOT_EVIDENCED",
+        "clientPortalVisible": False,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -1112,11 +1113,11 @@ async def vault_release_workflow(
         "koreId": request.koreId,
         "workflowId": workflow_id,
         "steps": {
-            "release_funds": "COMPLETED",
-            "dissolve_pairings": "COMPLETED",
-            "sync_master_vault": "COMPLETED",
-            "broadcast_to_ull": "COMPLETED",
-            "reinstate_pairings": "COMPLETED",
+            "release_funds": "NOT_EVIDENCED",
+            "dissolve_pairings": "NOT_EVIDENCED",
+            "sync_master_vault": "NOT_EVIDENCED",
+            "broadcast_to_ull": "NOT_EVIDENCED",
+            "reinstate_pairings": "NOT_EVIDENCED",
         },
         "releaseAmount": request.releaseAmount,
         "currency": request.currency,
@@ -1147,14 +1148,14 @@ async def kip_resync(
         "transactionRef": request.transactionRef,
         "uetr": request.uetr,
         "sections": {
-            "transaction_core": "COMPLETED",
-            "messaging_evidence": "COMPLETED",
-            "vault_certificates": "COMPLETED",
-            "compliance_approvals": "COMPLETED",
-            "ledger_notifications": "COMPLETED",
-            "traces": "COMPLETED",
-            "confirmations": "COMPLETED",
-            "assurance_anchors": "COMPLETED",
+            "transaction_core": "NOT_EVIDENCED",
+            "messaging_evidence": "NOT_EVIDENCED",
+            "vault_certificates": "NOT_EVIDENCED",
+            "compliance_approvals": "NOT_EVIDENCED",
+            "ledger_notifications": "NOT_EVIDENCED",
+            "traces": "NOT_EVIDENCED",
+            "confirmations": "NOT_EVIDENCED",
+            "assurance_anchors": "NOT_EVIDENCED",
         },
         "includeTraces": request.includeTraces,
         "includeCompliance": request.includeCompliance,
@@ -1212,7 +1213,7 @@ async def mt199_nudge(
         "beneficiaryBank": request.beneficiaryBank,
         "beneficiarySwift": request.beneficiarySwift,
         "field79": request.field79,
-        "status": "TRANSMITTED",
+        "status": "NOT_EVIDENCED",
         "transmittedAt": datetime.now(timezone.utc).isoformat(),
         "acknowledgmentExpected": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),

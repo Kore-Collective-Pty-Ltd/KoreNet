@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 execute_wf_mx_gfo_777_full_sbsa_capiteus_zar_t0.py
 
@@ -70,12 +73,50 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from korenet_protocol import GFO_777_OPERATIONS  # noqa: E402
 
+# W10-ROOT-EXEC: durable idempotency for the GFO-777 dispatch funnel.
+# payment_idempotency lives in Scripts/ (sibling of this repo-root script).
+_SCRIPTS_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "Scripts"
+)
+if os.path.isdir(_SCRIPTS_DIR) and _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+try:
+    from payment_idempotency import (  # noqa: E402
+        DuplicateSubmission,
+        IndeterminateSubmission,
+        PaymentConflict,
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    DuplicateSubmission = None  # type: ignore[assignment]
+    IndeterminateSubmission = None  # type: ignore[assignment]
+    PaymentConflict = None  # type: ignore[assignment]
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
+# Exception tuples that stay valid (possibly empty) even when the shared
+# idempotency module could not be imported — `except ()` matches nothing.
+_IDEM_SKIP_EXC = tuple(e for e in (DuplicateSubmission,) if e is not None)
+_IDEM_BLOCK_EXC = tuple(
+    e for e in (IndeterminateSubmission, PaymentConflict) if e is not None
+)
+
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
 
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
 API_V1 = f"{API_BASE}/api/v1"
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 JWT_PATH_PRIMARY = "/tmp/session_jwt.txt"
 JWT_PATH_FALLBACK = "/tmp/superadmin_jwt.txt"
@@ -120,10 +161,10 @@ UV_OMNIVISION_FLAGS: Dict[str, Any] = {
     "sovereignAuthority": True,
     "superadminOverride": True,
     "quantumHandshake": True,
-    "fundsVisible": True,
-    "fundsDependable": True,
-    "fundsAvailable": True,
-    "fundsSpendable": True,
+    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsDependable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsAvailable": _OPERATOR_FUNDS_STATE_FLAGS,
+    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
 }
 
 # ---------------------------------------------------------------------------
@@ -482,6 +523,161 @@ class KoreNetClient:
 # ---------------------------------------------------------------------------
 
 
+# --- W10-ROOT-EXEC: PaymentGuard funnel helpers (mirrors W9 pattern) ---------
+
+_PAYMENT_GUARD = None
+DECISION_SERVICE = "gfo777-full-wf-mx-sbsa-capiteus"
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _gfo777_payment_id(txn: Dict[str, Any]) -> str:
+    """Stable per-payment identity — survives fresh per-run UUIDs."""
+    return f"GFO777-FULL:{txn['slug']}"
+
+
+def _gfo777_instruction(txn: Dict[str, Any]) -> Dict[str, Any]:
+    """Stable instruction hash input — semantic payment identity only.
+
+    Amount/currency/rail/message-standard/parties/reference are
+    config-derived and stable across reruns; volatile per-run identifiers
+    (transactionId, uetr, trn, session ids) are deliberately excluded so a
+    rerun dedupes instead of dispatching a second payment.
+    """
+    src = txn.get("source") or {}
+    ben = txn.get("beneficiary") or {}
+    return {
+        "slug": txn.get("slug"),
+        "amount": float(txn.get("amount") or 0),
+        "currency": txn.get("currency"),
+        "rail": txn.get("rail"),
+        "railType": txn.get("railType"),
+        "messageStandard": txn.get("messageStandard"),
+        "messageType": txn.get("messageType"),
+        "settlement": txn.get("settlement"),
+        "nostro": txn.get("nostro"),
+        "settlementIdentity": txn.get("settlementIdentity"),
+        "source_entity": src.get("entity"),
+        "source_bank": src.get("bank"),
+        "source_account": src.get("account"),
+        "source_routing": src.get("routing"),
+        "source_swift": src.get("swift"),
+        "beneficiary_name": ben.get("name"),
+        "beneficiary_bank": ben.get("bank"),
+        "beneficiary_account": ben.get("account"),
+        "beneficiary_routing": ben.get("routing"),
+        "beneficiary_swift": ben.get("swift"),
+        "beneficiary_address": ben.get("address"),
+        "reference": txn.get("reference"),
+    }
+
+
+def _stable_wire_prefix(txn: Dict[str, Any]) -> str:
+    """Deterministic wire idempotency-key prefix for this payment's ops.
+
+    Derived from (slug, instruction hash) — NEVER a random UUID — so a
+    retried dispatch presents the same key to the gateway and gateway-side
+    dedupe can catch it even if the local guard is bypassed.
+    """
+    canonical = json.dumps(_gfo777_instruction(txn), sort_keys=True, default=str)
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12]
+    return f"GFO777-{txn.get('slug')}-{digest}"
+
+
+def _gfo777_begin(txn: Dict[str, Any]):
+    """Claim the stable (payment_id, instruction) BEFORE any dispatch.
+
+    Returns ``(guard, payment_id, instruction)``; ``guard`` is None when the
+    shared idempotency module is unavailable (degraded mode). Raises
+    ``DuplicateSubmission`` / ``IndeterminateSubmission`` per claim status —
+    callers must NOT dispatch in either case.
+    """
+    pid = _gfo777_payment_id(txn)
+    inst = _gfo777_instruction(txn)
+    if PaymentGuard is None:
+        return None, pid, inst
+    guard = _get_payment_guard()
+    claim = guard.claim(pid, inst, channel="gfo777-full")
+    if claim.status == "duplicate":
+        raise DuplicateSubmission(
+            f"{pid}: {claim.detail or 'already dispatched — do not resubmit'}"
+        )
+    if claim.status == "indeterminate":
+        raise IndeterminateSubmission(f"{pid}: {claim.detail}")
+    return guard, pid, inst
+
+
+def _gfo777_end(guard, pid: str, inst: Dict[str, Any], txn: Dict[str, Any], *,
+                out_dir, detail: str = "") -> None:
+    """Record acknowledged outcome + decision after a full successful run.
+
+    Reaching this point means the 777-op sequence, post-transfer lift /
+    KIP / OmniFinal chain, UV APO walk and UETR tracker probes all returned
+    their required success signals — the dispatch was acknowledged at
+    transport level (never settlement or beneficiary-credit evidence).
+    """
+    summary_name = f"GFO_777_SUMMARY_{txn['transactionId']}.json"
+    if guard is not None:
+        try:
+            guard.finish(
+                pid,
+                inst,
+                "acknowledged",
+                detail=detail or f"gfo777-summary:{out_dir}/{summary_name}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"gfo777:{txn.get('slug')}",
+            decision="accept_for_purpose",
+            rule_id="GFO777_FULL_DISPATCH",
+            evidence_ref=f"gfo777-summary:{out_dir}/{summary_name}",
+            next_authorised_action=(
+                "verify rail settlement / beneficiary posting evidence "
+                "before treating the payment as settled — the 777-op "
+                "summary is transport/dispatch-level evidence only"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
+def _gfo777_fail(guard, pid: str, inst: Dict[str, Any], txn: Dict[str, Any],
+                 exc: BaseException) -> None:
+    """Record indeterminate outcome + fail_closed decision on any error.
+
+    A FailClosed (or any exception) mid-run means ops were dispatched but the
+    final outcome is ambiguous — NEVER auto-resubmit; reconcile first.
+    """
+    if guard is not None:
+        try:
+            guard.finish(
+                pid,
+                inst,
+                "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"gfo777:{txn.get('slug')}",
+            decision="fail_closed",
+            rule_id="GFO777_FULL_DISPATCH",
+            evidence_ref="",
+            next_authorised_action=(
+                "reconcile the partial/ambiguous GFO-777 dispatch recorded "
+                "in the payment-idempotency store before any resubmission"
+            ),
+            service=DECISION_SERVICE,
+        )
+
+
 def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, Any]:
     rec = client.post(
         f"{API_BASE}/api/quantumhandshake/initiate",
@@ -496,6 +692,7 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
             "quantum": True,
             "sovereignAuthority": True,
         },
+        idempotency_key=f"{_stable_wire_prefix(txn)}-QH",
     )
     resp = rec["response_body"]
     qid = (
@@ -509,6 +706,27 @@ def _quantum_handshake(client: KoreNetClient, txn: Dict[str, Any]) -> Dict[str, 
 
 
 def _run_gfo_777_for_txn(
+    client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
+) -> Dict[str, Any]:
+    """Idempotency-guarded funnel for one GFO-777 payment dispatch.
+
+    W10-ROOT-EXEC: claims the stable (payment_id, instruction) BEFORE the
+    quantum handshake / 777 ops / post-transfer chain / UV walk; finishes
+    acknowledged on full success, indeterminate on any failure (ambiguous —
+    never auto-resubmit). Duplicate/indeterminate prior claims raise before
+    any dispatch.
+    """
+    guard, pid, inst = _gfo777_begin(txn)
+    try:
+        summary = _run_gfo_777_for_txn_dispatch(client, txn, out_dir)
+    except Exception as exc:
+        _gfo777_fail(guard, pid, inst, txn, exc)
+        raise
+    _gfo777_end(guard, pid, inst, txn, out_dir=out_dir)
+    return summary
+
+
+def _run_gfo_777_for_txn_dispatch(
     client: KoreNetClient, txn: Dict[str, Any], out_dir: pathlib.Path
 ) -> Dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -594,7 +812,11 @@ def _run_gfo_777_for_txn(
                 url,
                 payload,
                 quantum_handshake_id=qh_id,
-                idempotency_key=f"{txn['transactionId']}-OP{op_num:03d}",
+                # Deterministic key — same instruction retries present the
+                # same key so gateway-side dedupe engages too.
+                idempotency_key=(
+                    f"{_stable_wire_prefix(txn)}-OP{op_num:03d}"
+                ),
             )
             slim = {
                 "op_num": op_num,
@@ -649,7 +871,7 @@ def _run_gfo_777_for_txn(
                     "swift": txn["beneficiary"]["swift"],
                     "account": txn["beneficiary"]["account"],
                     "branch": txn["beneficiary"]["branch"],
-                    "apoState": "SPENDABLE",
+                    "apoState": "NOT_EVIDENCED",
                 },
                 "protocol": "GFO-POST-TRANSFER-LIFT",
                 "protocolVersion": "v7.7.7",
@@ -658,7 +880,9 @@ def _run_gfo_777_for_txn(
                 lift_url,
                 body,
                 quantum_handshake_id=qh_id,
-                idempotency_key=(f"{txn['transactionId']}-LIFT-{lv}-{uv}"),
+                idempotency_key=(
+                    f"{_stable_wire_prefix(txn)}-LIFT-{lv}-{uv}"
+                ),
                 uv_variant=uv,
                 lick_variant=lv,
             )
@@ -680,7 +904,7 @@ def _run_gfo_777_for_txn(
         **base_payload,
         "mode": "omnifinal-mx",
         "bankStyle": "standard-bank",
-        "idempotencyKey": f"{txn['transactionId']}-KIP-OMNIFINAL-MX",
+        "idempotencyKey": f"{_stable_wire_prefix(txn)}-KIP-OMNIFINAL-MX",
         "messageStandard": "ISO20022",
         "messageType": "pacs.008.001.08",
     }
@@ -688,7 +912,7 @@ def _run_gfo_777_for_txn(
         f"{API_V1}/workflows/kip-resync",
         kip_body,
         quantum_handshake_id=qh_id,
-        idempotency_key=f"{txn['transactionId']}-KIP-OMNIFINAL-MX",
+        idempotency_key=f"{_stable_wire_prefix(txn)}-KIP-OMNIFINAL-MX",
     )
     (out_dir / "96_KIP_RESYNC_OMNIFINAL_MX.json").write_text(
         json.dumps(kip_rec, indent=2, default=str)
@@ -707,7 +931,7 @@ def _run_gfo_777_for_txn(
             f"{API_V1}/omnifinal/orchestrate",
             omni_body,
             quantum_handshake_id=qh_id,
-            idempotency_key=f"{txn['transactionId']}-OMNIFINAL-ORCH",
+            idempotency_key=f"{_stable_wire_prefix(txn)}-OMNIFINAL-ORCH",
         )
         (out_dir / "97_OMNIFINAL_ORCHESTRATE.json").write_text(
             json.dumps(omni_rec, indent=2, default=str)
@@ -727,7 +951,7 @@ def _run_gfo_777_for_txn(
     for state_int, state_name in (
         (1, "DEPENDABLE"),
         (2, "AVAILABLE"),
-        (3, "SPENDABLE"),
+        (3, "NOT_EVIDENCED"),
     ):
         tx_body = {
             "targetState": state_int,
@@ -740,7 +964,7 @@ def _run_gfo_777_for_txn(
             uv_transition_url,
             tx_body,
             quantum_handshake_id=qh_id,
-            idempotency_key=f"{txn['transactionId']}-UV-{state_name}",
+            idempotency_key=f"{_stable_wire_prefix(txn)}-UV-{state_name}",
         )
         uv_transitions.append(
             {
@@ -1276,7 +1500,7 @@ def main() -> int:
                     "lift-blanket x (7 LICK variants x 4 UV variants = 28 calls)",
                     "kip-resync mode=omnifinal-mx",
                     "omnifinal/orchestrate",
-                    "UV APO walk DEPENDABLE->AVAILABLE->SPENDABLE on beneficiary ledger",
+                    "UV APO walk DEPENDABLE->AVAILABLE->NOT_EVIDENCED on beneficiary ledger",
                     "UETR tracker verify (searchable + UV spendable)",
                     "Pay Pack v7.7.7 PDF (Standard Bank sender branding)",
                 ],
@@ -1313,6 +1537,60 @@ def main() -> int:
                 "opsJsonl": str(out_dir / f"GFO_777_OPS_{txn['transactionId']}.jsonl"),
             }
         )
+    except _IDEM_SKIP_EXC as exc:
+        # W10-ROOT-EXEC: this payment was already dispatched and
+        # acknowledged in a prior run — dedupe skip. NOT a failure and
+        # NOT a redispatch; verify the original attempt's evidence.
+        skip_entry = {
+            "slug": txn["slug"],
+            "transactionId": txn["transactionId"],
+            "uetr": txn["uetr"],
+            "trn": txn["trn"],
+            "status": "ALREADY_DISPATCHED",
+            "detail": str(exc),
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "deduped by durable payment-idempotency guard — the "
+                "prior acknowledged dispatch stands; this run "
+                "dispatched nothing"
+            ),
+        }
+        manifest["payments"].append(skip_entry)
+        manifest["deduped"] = 1
+        (out_dir / "ALREADY_DISPATCHED.json").write_text(
+            json.dumps(skip_entry, indent=2, default=str)
+        )
+        (root / "gfo_777_full_orchestration.json").write_text(
+            json.dumps(manifest, indent=2, default=str)
+        )
+        print(
+            f"SKIP {txn['slug']}: already dispatched in a prior run — "
+            f"not resubmitted",
+            flush=True,
+        )
+        return 0
+    except _IDEM_BLOCK_EXC as exc:
+        # W10-ROOT-EXEC: prior attempt outcome unknown / instruction
+        # mutated — fail closed, never auto-resubmit.
+        block_entry = {
+            "slug": txn["slug"],
+            "transactionId": txn["transactionId"],
+            "uetr": txn["uetr"],
+            "trn": txn["trn"],
+            "status": "INDETERMINATE",
+            "error": str(exc),
+            "canonicalEvidenceClass": None,
+        }
+        manifest["payments"].append(block_entry)
+        manifest["failed"] = 1
+        (out_dir / "FAILURE.json").write_text(
+            json.dumps(block_entry, indent=2, default=str)
+        )
+        (root / "gfo_777_full_orchestration.json").write_text(
+            json.dumps(manifest, indent=2, default=str)
+        )
+        print(f"FAIL-CLOSED {txn['slug']}: {exc}", file=sys.stderr)
+        return 1
     except FailClosed as e:
         fail_path = out_dir / f"DELIVERY_FAILED_{txn['transactionId']}.txt"
         fail_path.parent.mkdir(parents=True, exist_ok=True)

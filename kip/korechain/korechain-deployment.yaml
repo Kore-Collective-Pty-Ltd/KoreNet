@@ -26,7 +26,7 @@ spec:
         fsGroup: 2000
       containers:
       - name: korechain-api
-        image: korenetsacr.azurecr.io/korechain-api:77.7.7
+        image: korenetsacr.azurecr.io/korechain-api:zero-ee5a14451874-python-8d17c2a9-sealedfile1
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -34,6 +34,48 @@ spec:
         - containerPort: 8081
           name: metrics
         env:
+        - name: ALPHAOMEGA_ENABLED
+          value: "true"
+        - name: APEX_SOVEREIGN_MODE
+          value: "true"
+        - name: ENHANCED_INTEGRATION
+          value: "true"
+        - name: ENTERPRISE_MODE
+          value: "true"
+        - name: EXPERT_MODE
+          value: "true"
+        - name: GRANDMASTER_MODE
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: MILITARY_MODE
+          value: "true"
+        - name: MILITARY_SOVEREIGN_MODE
+          value: "true"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: "true"
+        - name: ORCHESTRATED_MODE
+          value: "true"
+        - name: PRIMEVAL_MODE
+          value: "true"
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: "true"
+        - name: QUANTUM_MODE
+          value: "true"
+        - name: SOVEREIGN_APEX_MODE
+          value: "true"
+        - name: WORLD_MODE
+          value: "true"
+        - name: ORCHESTRATION_LEVEL
+          value: "Military"
         - name: ASPNETCORE_ENVIRONMENT
           value: "Production"
         - name: ASPNETCORE_URLS

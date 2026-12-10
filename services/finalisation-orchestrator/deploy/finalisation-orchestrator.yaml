@@ -48,6 +48,10 @@ metadata:
     app.kubernetes.io/name: finalisation-orchestrator
     app.kubernetes.io/part-of: korenet-governance
 spec:
+  # requires: single-active-leader — the cycle signs Key Vault approval
+  # envelopes (convergence-executor). fencing.LeaderElector guards the loop;
+  # before scaling replicas configure a shared lease backend
+  # (KORENET_SQL_CONNECTION_STRING or a shared-volume KORENET_LEASE_DIR).
   replicas: 1
   strategy:
     type: Recreate

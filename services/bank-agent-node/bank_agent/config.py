@@ -30,6 +30,7 @@ class NodeConfig:
     sb_subscription: str
     universal_settlement_url: str
     rtn_evidence_path: str = "/api/settlement/callback/rtn"
+    rtn_registration_path: str = "/api/settlement/callback/rtn/transfers"
     rtn_callback_enabled: bool = True
     rtn_early_ack_enabled: bool = True
 
@@ -44,11 +45,27 @@ class NodeConfig:
             # universal-settlement — SB absence is a degraded capability,
             # reported not hidden.
             reqs.append("EDGE_INSTRUCTION_BUS_URL(serviceBusConnection)")
+        if not self.rtn_evidence_path.startswith("/"):
+            # A mangled path (e.g. MSYS-converted "C:/Program Files/...") must
+            # never be POSTed to — the callback is disabled at load time and
+            # the misconfiguration is surfaced, not hidden.
+            reqs.append("RTN_EVIDENCE_PATH(invalid)")
         return reqs
 
 
 def load_config() -> NodeConfig:
     bank_key = _env("KORENET_BANK_KEY").upper().replace("-", "_")
+    rtn_evidence_path = _env(
+        "RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn"
+    )
+    rtn_path_valid = rtn_evidence_path.startswith("/")
+    if not rtn_path_valid:
+        import logging
+        logging.getLogger("bank-agent.config").error(
+            "RTN_EVIDENCE_PATH %r is not an absolute URL path — "
+            "RTN callback disabled until corrected",
+            rtn_evidence_path,
+        )
     return NodeConfig(
         bank_key=bank_key or "UNKNOWN",
         bank_slug=_env("KORENET_BANK_SLUG", "unknown"),
@@ -69,11 +86,15 @@ def load_config() -> NodeConfig:
             "UNIVERSAL_SETTLEMENT_URL",
             "http://universal-settlement.korenet.svc.cluster.local",
         ).rstrip("/"),
-        rtn_evidence_path=_env(
-            "RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn"
+        rtn_evidence_path=rtn_evidence_path,
+        rtn_registration_path=_env(
+            "RTN_REGISTRATION_PATH",
+            rtn_evidence_path.rstrip("/") + "/transfers",
         ),
-        rtn_callback_enabled=_env("RTN_CALLBACK_ENABLED", "true").lower()
-        in ("1", "true", "yes"),
+        rtn_callback_enabled=(
+            _env("RTN_CALLBACK_ENABLED", "true").lower() in ("1", "true", "yes")
+            and rtn_path_valid
+        ),
         rtn_early_ack_enabled=_env("RTN_EARLY_ACK_ENABLED", "true").lower()
         in ("1", "true", "yes"),
     )

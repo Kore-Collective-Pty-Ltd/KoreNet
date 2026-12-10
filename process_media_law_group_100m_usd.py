@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Media Law Group Payment Processing: $100M USD Sovereign Surety Bond
 Processes payment via Chase Bank (CHASUS33) with comprehensive PDF documentation
@@ -235,10 +238,10 @@ Processing Details:
         story.append(Spacer(1, 10))
 
         compliance_data = [
-            ["Multi-signature Validation:", "✓ COMPLETED"],
+            ["Multi-signature Validation:", "✓ NOT_EVIDENCED"],
             ["Lloyd's Insurance Certificate:", "✓ ISSUED"],
             ["AML/KYC Screening:", "✓ PASSED"],
-            ["Sanctions Check:", "✓ CLEARED"],
+            ["Sanctions Check:", "✓ UNVERIFIED"],
             ["Risk Assessment:", "Ultra High-Value International"],
             ["Quantum Security:", "✓ ENABLED"],
             ["Audit Trail:", "✓ COMPLETE"],

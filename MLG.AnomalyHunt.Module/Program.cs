@@ -7,14 +7,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Fabric.Data;
 using MLG.AnomalyHunt.Module.CLI;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
 using MLG.AnomalyHunt.Module.Services;
 
+using KoreNet.Common.Persistence;
 namespace MLG.AnomalyHunt.Module
 {
     /// <summary>
@@ -26,24 +27,38 @@ namespace MLG.AnomalyHunt.Module
     {
                 public static async Task<int> Main(string[] args)
                 {
-                    // Enable legacy timestamp behavior for Npgsql to handle DateTime without UTC kind
-                    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-
                     var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
 
-            try
+            // Startup migration convoy fix (mirrors KoreNet.API): schema application is
+            // owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+            // migrate by default; the gate exists only for deliberately controlled,
+            // one-instance migration runs (e.g. a fresh database).
+            var startupMigrationsEnabled = string.Equals(
+                Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+            var startupLogger = services.GetRequiredService<ILogger<Program>>();
+            if (startupMigrationsEnabled)
             {
-                var dbContext = services.GetRequiredService<MLGAnomalyHuntDbContext>();
-                await dbContext.Database.MigrateAsync();
+                try
+                {
+                    var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+                    await dbContext.Database.MigrateAsync();
+                    startupLogger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+                }
+                catch (Exception migrationEx)
+                {
+                    startupLogger.LogError(migrationEx,
+                        "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+                }
             }
-            catch (Exception ex)
+            else
             {
-                var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogCritical(ex, "FATAL: Database migration failed. Refusing to start.");
-                throw;
+                startupLogger.LogInformation(
+                    "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
             }
 
             // If CLI args provided → run batch command and exit (e.g. kubectl exec or Job)
@@ -95,27 +110,10 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-                        var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
-                            ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
-
-                        // Append password from environment variable if not already in connection string
-                        var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")
-                            ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-                        if (!string.IsNullOrEmpty(dbPassword) && !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
-                        {
-                            connectionString = $"{connectionString};Password={dbPassword}";
-                        }
-
-            if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("[DB-CONNECTION] Azure PostgreSQL connection string is required for MLG AnomalyHunt.");
-
-            services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(3);
-                    npgsqlOptions.CommandTimeout(60);
-                }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+                        // Persistence — all data access via the shared Fabric data layer (SQL Server).
+            // AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+            // FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+            services.AddFabricData(configuration);
 
             services.AddScoped<CSVStatementAdapter>();
             services.AddScoped<SwiftGpiAdapter>();

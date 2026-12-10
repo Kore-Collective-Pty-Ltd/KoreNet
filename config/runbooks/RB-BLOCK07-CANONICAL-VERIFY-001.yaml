@@ -1,14 +1,14 @@
 runbookId: RB-BLOCK07-CANONICAL-VERIFY-001
 title: Block 07 Canonical Verification + Anchor
 version: "1.0.0"
-status: IMPLEMENTED
+status: BLOCKED
 risk: HIGH
 registration:
   registered: true
   executable: true
   disabledForExecution: false
   directExecutionSupported: true
-  implementationStatus: READY_IN_SOURCE
+  implementationStatus: BLOCKED_RETIRED_POSTGRES
   preparationApproved: true
   executionApproved: false
   blockedReason: >-

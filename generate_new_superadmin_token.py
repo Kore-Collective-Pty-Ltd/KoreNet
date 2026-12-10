@@ -7,8 +7,12 @@ With enhanced permissions for S2S IBAN transfers and vault operations
 import jwt
 from datetime import datetime, timedelta, timezone
 import uuid
+import os
 
-JWT_SECRET = "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0="
+# W26 credential scrub: JWT signing secret from env / Key Vault only.
+JWT_SECRET = os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("KORENET_JWT_SECRET (or JWT_SECRET) env var is required (W26 — no hardcoded fallback)")
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 

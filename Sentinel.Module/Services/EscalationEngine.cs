@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -17,12 +17,12 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class EscalationEngine : IEscalationEngine
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IIncidentPackService _incidentPackService;
     private readonly ILogger<EscalationEngine> _logger;
 
     public EscalationEngine(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IIncidentPackService incidentPackService,
         ILogger<EscalationEngine> logger)
     {
@@ -60,7 +60,7 @@ public class EscalationEngine : IEscalationEngine
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.EscalationTasks.Add(task);
+        _dbContext.SentinelEscalationTasks.Add(task);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
@@ -76,7 +76,7 @@ public class EscalationEngine : IEscalationEngine
     {
         var results = new List<EscalationTaskResult>();
 
-        var pendingTasks = await _dbContext.EscalationTasks
+        var pendingTasks = await _dbContext.SentinelEscalationTasks
             .Include(t => t.Transaction)
             .Where(t => t.Status == EscalationTaskStatus.PENDING)
             .OrderBy(t => t.CreatedAt)
@@ -200,7 +200,7 @@ public class EscalationEngine : IEscalationEngine
         string reason,
         CancellationToken cancellationToken = default)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -297,7 +297,7 @@ public class EscalationEngine : IEscalationEngine
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.EscalationTasks.Add(task);
+        _dbContext.SentinelEscalationTasks.Add(task);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -331,7 +331,7 @@ public class EscalationEngine : IEscalationEngine
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         return transaction?.EscalationTier ?? 0;
@@ -342,7 +342,7 @@ public class EscalationEngine : IEscalationEngine
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.EscalationTasks
+        return await _dbContext.SentinelEscalationTasks
             .Where(t => t.TransactionId == transactionId)
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -354,7 +354,7 @@ public class EscalationEngine : IEscalationEngine
         string completionNotes,
         CancellationToken cancellationToken = default)
     {
-        var task = await _dbContext.EscalationTasks
+        var task = await _dbContext.SentinelEscalationTasks
             .FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
 
         if (task == null)
@@ -380,7 +380,7 @@ public class EscalationEngine : IEscalationEngine
         string approvedBy,
         CancellationToken cancellationToken = default)
     {
-        var task = await _dbContext.EscalationTasks
+        var task = await _dbContext.SentinelEscalationTasks
             .FirstOrDefaultAsync(t => t.Id == taskId, cancellationToken);
 
         if (task == null)

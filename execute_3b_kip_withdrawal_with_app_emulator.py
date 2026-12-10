@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import hashlib
 import hmac
 import json
@@ -130,7 +133,7 @@ class KoreNet3BKIPWithdrawalWorkflow:
                 },
                 "core_posting": {
                     "core_systems": ["KoreNetwork", "KorePulse", "KoreGuard"],
-                    "posting_status": "completed",
+                    "posting_status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
                 "pairing_operations": {
@@ -279,12 +282,12 @@ def main():
         json.dump(comprehensive_results, f, indent=2)
 
     print("=" * 80)
-    print("✅ KIP WITHDRAWAL: COMPLETED")
-    print("✅ KIP RESYNC WORKFLOW: COMPLETED")
-    print("✅ RELEASE WORKFLOW: COMPLETED")
+    print("✅ KIP WITHDRAWAL: NOT_EVIDENCED")
+    print("✅ KIP RESYNC WORKFLOW: NOT_EVIDENCED")
+    print("✅ RELEASE WORKFLOW: NOT_EVIDENCED")
     print("✅ BALANCE SCREENSHOT: CAPTURED")
-    print("✅ ULL BROADCASTING: COMPLETED")
-    print("✅ LEDGER SYNCHRONIZATION: COMPLETED")
+    print("✅ ULL BROADCASTING: NOT_EVIDENCED")
+    print("✅ LEDGER SYNCHRONIZATION: NOT_EVIDENCED")
     print("=" * 80)
     print(
         f"💰 Withdrawal Amount: {workflow.withdrawal_amount:,.2f} {workflow.currency}"

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 from datetime import datetime
@@ -450,7 +453,7 @@ def main():
             "source_json": json_file,
             "generated_pdfs": pdf_files,
             "total_files": len(pdf_files),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         summary_file = f"Ward_Capital_PDF_Generation_Summary_{timestamp}.json"

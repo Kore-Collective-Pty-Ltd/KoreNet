@@ -5,6 +5,7 @@ using System.Net.Http;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.API.Auth;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -41,17 +42,20 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CryptoWithdrawalReadinessService> _logger;
+    private readonly FabricServiceTokenProvider _fabricTokens;
 
     public CryptoWithdrawalReadinessService(
         IProductionOperationalGuard guard,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
-        ILogger<CryptoWithdrawalReadinessService> logger)
+        ILogger<CryptoWithdrawalReadinessService> logger,
+        FabricServiceTokenProvider fabricTokens)
     {
         _guard = guard;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _logger = logger;
+        _fabricTokens = fabricTokens;
     }
 
     public async Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default)
@@ -86,7 +90,13 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
 
         var fabricBase = ResolveEnv("FABRIC_GRPC_URL", "Fabric:GrpcUrl")
             ?? "http://fabric-data.default.svc.cluster.local:8080";
-        await ProbeHttpAsync(checks, "fabricCryptoRelay", fabricBase, "/api/blockchain/readiness", cancellationToken);
+        // The Fabric host enforces a deny-by-default JWT policy — the readiness
+        // probe must authenticate with the read-only service identity or it
+        // will always report http_401 and falsely mark the relay unhealthy.
+        await ProbeHttpAsync(
+            checks, "fabricCryptoRelay", fabricBase, "/api/blockchain/readiness",
+            cancellationToken,
+            authHeader: () => _fabricTokens.ReaderHeader());
 
         var bitcoinService = ResolveEnv("BITCOIN_SERVICE_URL") ?? "http://bitcoin-service.korenet.svc:80";
         await ProbeHttpAsync(checks, "bitcoinService", bitcoinService, "/health", cancellationToken, optional: true);
@@ -309,7 +319,8 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         string baseUrl,
         string path,
         CancellationToken cancellationToken,
-        bool optional = false)
+        bool optional = false,
+        Func<System.Net.Http.Headers.AuthenticationHeaderValue>? authHeader = null)
     {
         if (string.IsNullOrWhiteSpace(baseUrl))
         {
@@ -321,7 +332,15 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
-            using var response = await client.GetAsync($"{baseUrl.TrimEnd('/')}{path}", cancellationToken);
+            // Token minting happens inside the try: a missing signing secret
+            // (fail-closed) surfaces as an unreachable check, not a crash.
+            using var request = new HttpRequestMessage(
+                HttpMethod.Get, $"{baseUrl.TrimEnd('/')}{path}");
+            if (authHeader != null)
+            {
+                request.Headers.Authorization = authHeader();
+            }
+            using var response = await client.SendAsync(request, cancellationToken);
             checks[name] = response.IsSuccessStatusCode ? "reachable" : $"http_{(int)response.StatusCode}";
         }
         catch (Exception ex)

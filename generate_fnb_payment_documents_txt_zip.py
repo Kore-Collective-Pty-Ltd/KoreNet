@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
+# W20-RESIDUAL truthNote: documents are generated locally by this script; they are
+# NOT bank-issued and carry no bank/rail/ledger evidence. "OFFICIAL"/"BANK-ISSUED"
+# wording relabelled to honest local-document labels.
 """
-First National Bank Official Payment Documents - Branded & Stamped TXT + ZIP
+First National Bank Payment Documents - Locally Generated TXT + ZIP (NOT BANK-ISSUED)
 ==============================================================
 
-Generates branded and stamped official First National Bank payment documents
-for ALL First National Bank payments sent or received, verifiable and bank-issued.
+Generates locally generated First National Bank payment documents
+for ALL First National Bank payments sent or received. These documents are
+produced by this script only — they are not issued, stamped or verified by
+First National Bank and assert no bank-side settlement, posting or credit evidence.
 
 Each document includes:
-- Official First National Bank branding header
+- First National Bank branding header (locally rendered, not bank-issued)
 - Full payment details (sender, receiver, amount, currency, reference)
 - SWIFT MT103 message details where available
 - LICK signature verification (all 27 variants)
@@ -17,7 +25,7 @@ Each document includes:
 - JWT SuperAdmin token metadata
 - Sovereign Quantum Quantum Handshake
 - Sovereign Authority multi-signature seal
-- Official First National Bank Bank-Issued Stamp with verification code
+- Locally generated document stamp (NOT bank-issued) with local verification code
 - Document hash for tamper detection
 
 All documents are packaged into a single ZIP with a JSON manifest.
@@ -220,7 +228,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-4B-20251005",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"bw-maiden-4b-fnb-lick").hexdigest(),
         "blockchain_anchor": "0xbwmaiden4bfnblick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -249,7 +257,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-4B-SETTLE-20251008",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"bw-maiden-4b-settle-fnb-lick").hexdigest(),
         "blockchain_anchor": "0xbwmaiden4bsettlefnblic0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -278,7 +286,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-DIXON-20B-SERVER",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"dixon-20b-fnb-lick").hexdigest(),
         "blockchain_anchor": "0xdixon20bfnblick0000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -307,7 +315,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "CABORAJJ",
         "beneficiary_branch": "470010",
         "escrow_id": "ESC-FNB-CAPITEC-10B",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-capitec-10b-lick").hexdigest(),
         "blockchain_anchor": "0xfnbcapitec10blick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -336,7 +344,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-FNB-INT-20251215",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-950m-mshindi-lick").hexdigest(),
         "blockchain_anchor": "0xfnb950mmshindilick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -365,7 +373,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "204209",
         "escrow_id": "ESC-FAROUK-950M-20260204",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"farouk-950m-fnb-lick").hexdigest(),
         "blockchain_anchor": "0xfarouk950mfnblick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -394,7 +402,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "ABSAZAJJ",
         "beneficiary_branch": "632005",
         "escrow_id": "ESC-FNB-RLOADER-ABSA-950M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-rloader-950m-lick").hexdigest(),
         "blockchain_anchor": "0xfnbrloader950mlick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -423,7 +431,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AWANPROP-1B-SETTLE",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-awanprop-1b-settle-lick").hexdigest(),
         "blockchain_anchor": "0xfnbawanprop1bsettlelic",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -452,7 +460,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AWANPROP-1B-REST",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-awanprop-1b-rest-lick").hexdigest(),
         "blockchain_anchor": "0xfnbawanprop1brestlick0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -481,7 +489,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-DIXON-1B-POST",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-dixon-1b-post-lick").hexdigest(),
         "blockchain_anchor": "0xfnbdixon1bpostlick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -510,7 +518,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "CABORAJJ",
         "beneficiary_branch": "470010",
         "escrow_id": "ESC-CAPITEUS-1B-PROTEA",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-capiteus-1b-protea-lick").hexdigest(),
         "blockchain_anchor": "0xfnbcapiteus1bprotealic",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -539,7 +547,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-FNB-200M-FINE-UNIFORM",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-fine-uniform-200m-lick").hexdigest(),
         "blockchain_anchor": "0xfnbfineuniform200mlick",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -568,7 +576,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-NV-GROUP-100M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-nv-group-100m-lick").hexdigest(),
         "blockchain_anchor": "0xfnbnvgroup100mlick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -597,7 +605,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-R35M-FNB-ESCROW",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-35m-escrow-lick").hexdigest(),
         "blockchain_anchor": "0xfnb35mescrowlick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -626,7 +634,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AWANPROP-10M-BOOK",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-awanprop-10m-book-lick").hexdigest(),
         "blockchain_anchor": "0xfnbawanprop10mbooklick",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -655,7 +663,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-CORNE-KOTZE-10M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-corne-kotze-10m-lick").hexdigest(),
         "blockchain_anchor": "0xfnbcornekotze10mlick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -684,7 +692,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-10M",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-bw-maiden-10m-real-lick").hexdigest(),
         "blockchain_anchor": "0xfnbbwmaiden10mreallick",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -713,7 +721,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-1M-TREASURY",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-bw-maiden-1m-treasury-lick").hexdigest(),
         "blockchain_anchor": "0xfnbbwmaiden1mtreasuryl",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -742,7 +750,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-689333-FNB-SETTLE",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-689333-escrow-lick").hexdigest(),
         "blockchain_anchor": "0xfnb689333escrowlick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -771,7 +779,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-500K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-bw-maiden-500k-real-lick").hexdigest(),
         "blockchain_anchor": "0xfnbbwmaiden500krealli0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -800,7 +808,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-SUGAR-CREEK-150K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-sugar-creek-150k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbsugarcreek150klick0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -829,7 +837,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AMC-100K-REAL",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-amc-100k-real-lick").hexdigest(),
         "blockchain_anchor": "0xfnbamc100kreallick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -858,7 +866,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AMC-100K-ORCH",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-amc-100k-orch-lick").hexdigest(),
         "blockchain_anchor": "0xfnbamc100korchlick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -887,7 +895,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-JC-OBIJIOFOR-50K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-jc-obijiofor-50k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbjcobijiofor50klick0",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -916,7 +924,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-10K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-bw-maiden-10k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbbwmaiden10klick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -945,7 +953,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-KCL-10K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-kore-chain-link-10k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbkorechainlink10klic",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -974,7 +982,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-EWALLET-1K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-ewallet-1k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbewallet1klick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1003,7 +1011,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-MQWAYI-50M-FNB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-recv-50m-mqwayi-lick").hexdigest(),
         "blockchain_anchor": "0xfnbrecv50mmqwayilick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1032,7 +1040,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-AMC-100K-FROM-INVESTEC",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-recv-100k-investec-lick").hexdigest(),
         "blockchain_anchor": "0xfnbrecv100kinvesteclic",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1061,7 +1069,7 @@ FNB_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-BW-MAIDEN-100K-RECV",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"fnb-recv-bw-maiden-100k-lick").hexdigest(),
         "blockchain_anchor": "0xfnbrecvbwmaiden100klic",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -1231,7 +1239,7 @@ def format_amount(amount: Decimal, currency: str) -> str:
 def generate_payment_txt(
     payment: Dict[str, Any], output_dir: str, doc_index: int
 ) -> str:
-    """Generate a branded, stamped official First National Bank payment document as TXT."""
+    """Generate a locally generated First National Bank payment document as TXT (not bank-issued)."""
     payment_id = payment["payment_id"]
     direction = payment["direction"]
     amount = payment["amount"]
@@ -1281,8 +1289,8 @@ def generate_payment_txt(
     # ===== HEADER =====
     sep("=")
     add(f"{'FIRST NATIONAL BANK':^{w}}")
-    add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'PAYMENT DOCUMENT - LOCALLY GENERATED':^{w}}")
+    add(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {FNB_BANK['bank_name']}")
@@ -1426,9 +1434,9 @@ def generate_payment_txt(
     add(f"                         {sovereign_seal['seal_hash_sha512'][64:]}")
     add()
 
-    # ===== FNB BANK-ISSUED STAMP =====
+    # ===== FNB LOCAL DOCUMENT STAMP - NOT BANK-ISSUED =====
     sep("*")
-    add(f"{'*** OFFICIAL FNB BANK-ISSUED STAMP ***':^{w}}")
+    add(f"{'*** LOCALLY GENERATED FNB DOCUMENT STAMP - NOT BANK-ISSUED ***':^{w}}")
     sep("*")
     add()
     add(f"  Stamp Reference:       {stamp_ref}")
@@ -1438,13 +1446,13 @@ def generate_payment_txt(
     add(f"  FSP:                   {FNB_BANK['fsp_number']}")
     add(f"  Regulated by:          {FNB_BANK['regulatory_body']}")
     add(f"  Stamp Date:            {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    add(f"  Document Type:         OFFICIAL PAYMENT DOCUMENT - {direction}")
+    add(f"  Document Type:         PAYMENT DOCUMENT (NOT BANK-ISSUED) - {direction}")
     add(f"  Payment Amount:        {format_amount(amount, currency)}")
     add(f"  Document Hash:         {doc_hash}")
     add()
-    add(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT DOCUMENT':^{w-4}}")
+    add(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT DOCUMENT':^{w-4}}")
     add(
-        f"  {'This document is issued by First National Bank and is verifiable.':^{w-4}}"
+        f"  {'This document was generated locally and is NOT issued or verified by First National Bank.':^{w-4}}"
     )
     add(
         f"  {'Tampering with this document is a criminal offence under South African law.':^{w-4}}"
@@ -1488,7 +1496,7 @@ def generate_payment_txt(
 def main() -> None:
     """Generate all First National Bank payment documents and package into ZIP."""
     print("=" * 100)
-    print("FNB OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
+    print("FNB PAYMENT DOCUMENTS - LOCALLY GENERATED TXT + ZIP (NOT BANK-ISSUED)")
     print(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)
     print()
@@ -1507,7 +1515,7 @@ def main() -> None:
 
     # ===== PHASE 1: Generate TXT documents =====
     print("=" * 100)
-    print("PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL FNB PAYMENT DOCUMENTS")
+    print("PHASE 1: GENERATING LOCALLY GENERATED FNB PAYMENT DOCUMENTS (NOT BANK-ISSUED)")
     print("=" * 100)
     print()
 
@@ -1536,7 +1544,7 @@ def main() -> None:
         print(f"    -> {os.path.basename(filepath)}")
         print(f"    LICK: 27 variants | UV: 17 modes | OmniVision: 11 scopes")
         print(f"    mTLS: SuperAdmin | JWT: SuperAdmin | Handshake: COMPLETE")
-        print(f"    BANK-ISSUED STAMP: APPLIED")
+        print(f"    LOCAL STAMP APPLIED - NOT BANK-ISSUED")
         print()
 
     # ===== PHASE 2: Create summary document =====
@@ -1548,8 +1556,8 @@ def main() -> None:
     summary_lines: List[str] = []
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'FIRST NATIONAL BANK':^100}")
-    summary_lines.append(f"{'OFFICIAL PAYMENT SUMMARY - ALL FNB PAYMENTS':^100}")
-    summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'PAYMENT SUMMARY - ALL FNB PAYMENTS (NOT BANK-ISSUED)':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1610,7 +1618,7 @@ def main() -> None:
     )
 
     summary_lines.append("*" * 100)
-    summary_lines.append(f"{'*** OFFICIAL FNB BANK-ISSUED STAMP ***':^100}")
+    summary_lines.append(f"{'*** LOCALLY GENERATED FNB DOCUMENT STAMP - NOT BANK-ISSUED ***':^100}")
     summary_lines.append("*" * 100)
     summary_lines.append(f"  Stamp Reference:    {stamp_ref}")
     summary_lines.append(f"  Verification Code:  {verification_code}")
@@ -1618,7 +1626,7 @@ def main() -> None:
     summary_lines.append(f"  Reg. No:            {FNB_BANK['registration']}")
     summary_lines.append(f"  FSP:                {FNB_BANK['fsp_number']}")
     summary_lines.append(f"  Document Hash:      {summary_hash}")
-    summary_lines.append(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT SUMMARY':^96}")
+    summary_lines.append(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT SUMMARY':^96}")
     summary_lines.append("*" * 100)
 
     summary_filepath = os.path.join(
@@ -1637,7 +1645,7 @@ def main() -> None:
     print("=" * 100)
     print()
 
-    zip_filename = f"FNB_All_Payment_Documents_Branded_Stamped_{TIMESTAMP_STR}.zip"
+    zip_filename = f"FNB_All_Payment_Documents_Local_{TIMESTAMP_STR}.zip"
     zip_filepath = os.path.join(output_dir, zip_filename)
 
     with zipfile.ZipFile(zip_filepath, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1715,7 +1723,7 @@ def main() -> None:
     print(f"  Total TXT Files:         {len(generated_files)}")
     print(f"  ZIP File:                {zip_filepath}")
     print(f"  Manifest:                {manifest_filepath}")
-    print(f"  Bank-Issued Stamp:       APPLIED TO ALL DOCUMENTS")
+    print(f"  Local Stamp (Not Bank-Issued): APPLIED TO ALL DOCUMENTS")
     print(f"  Output Directory:        {output_dir}")
     print()
     print(f"  SENT PAYMENTS ({sent_count}):")

@@ -3,56 +3,78 @@ using Sentinel.Inbound.Module.Data;
 using Sentinel.Inbound.Module.Extensions;
 using Sentinel.Inbound.Worker;
 
+using KoreNet.Common.Persistence;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddApplicationInsightsTelemetryWorkerService();
 
 builder.Services.AddSentinelInboundServices(builder.Configuration);
 
-// Try multiple connection string sources
-var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
-    ?? builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["ConnectionString"]
-    ?? builder.Configuration["SqlConnectionString"];
-
-// Build PostgreSQL connection string from environment variables if SQL Server not configured
-if (string.IsNullOrEmpty(connectionString))
-{
-    var pgHost = builder.Configuration["POSTGRES_HOST"] ?? Environment.GetEnvironmentVariable("POSTGRES_HOST");
-    var pgPort = builder.Configuration["POSTGRES_PORT"] ?? Environment.GetEnvironmentVariable("POSTGRES_PORT") ?? "5432";
-    var pgDatabase = builder.Configuration["POSTGRES_DATABASE"] ?? Environment.GetEnvironmentVariable("POSTGRES_DATABASE");
-    var pgUser = builder.Configuration["POSTGRES_USER"] ?? Environment.GetEnvironmentVariable("POSTGRES_USER");
-    var pgPassword = builder.Configuration["POSTGRES_PASSWORD"] ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-    var pgSslMode = builder.Configuration["POSTGRES_SSL_MODE"] ?? Environment.GetEnvironmentVariable("POSTGRES_SSL_MODE") ?? "Require";
-    
-    if (!string.IsNullOrEmpty(pgHost) && !string.IsNullOrEmpty(pgDatabase))
-    {
-        // Build Npgsql connection string for PostgreSQL
-        connectionString = $"Host={pgHost};Port={pgPort};Database={pgDatabase};Username={pgUser};Password={pgPassword};SSL Mode={pgSslMode}";
-    }
-}
-
-// Register DbContext - PostgreSQL is system-of-record
-if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound Worker.");
-
-if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection strings are not supported. Provide PostgreSQL connection string.");
+var sqlConnectionString = KoreDb.ResolveConnectionString(builder.Configuration, "SentinelInboundDb")
+    ?? throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for Sentinel Inbound Worker.");
 
 builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
+{
+    options.UseKoreDb(sqlConnectionString, builder.Configuration, "SentinelInboundDb", sqlserver: sqlServerOptions =>
     {
-        npgsqlOptions.EnableRetryOnFailure(
+        sqlServerOptions.EnableRetryOnFailure(
             maxRetryCount: 5,
             maxRetryDelay: TimeSpan.FromSeconds(30),
-            errorCodesToAdd: null);
-        npgsqlOptions.CommandTimeout(60);
-    }));
+            errorNumbersToAdd: null);
+        sqlServerOptions.CommandTimeout(60);
+    });
+
+    // The legacy PostgreSQL-era store types remapped by KoreDb's
+    // PgLegacyTypeMapModelCustomizer make EF report PendingModelChangesWarning;
+    // SqlServerBaseline is the authoritative schema, so suppress the noise.
+    options.ConfigureWarnings(w => w.Ignore(
+        Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+});
 
 builder.Services.AddHostedService<SentinelInboundWorker>();
 builder.Services.AddHostedService<SlaMonitorWorker>();
 builder.Services.AddHostedService<NarrativeMonitorWorker>();
 
 var host = builder.Build();
+
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+var migrationLogger = host.Services.GetRequiredService<ILoggerFactory>()
+    .CreateLogger("Sentinel.Inbound.DbMigrate");
+if (startupMigrationsEnabled)
+{
+    using var scope = host.Services.CreateScope();
+    var sp = scope.ServiceProvider;
+    try
+    {
+        await sp.EnsureSentinelInboundDatabaseAsync();
+        migrationLogger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception ex)
+    {
+        migrationLogger.LogError(ex, "Sentinel Inbound MigrateAsync failed; attempting EnsureCreatedAsync fallback.");
+        try
+        {
+            var dbContext = sp.GetRequiredService<SentinelInboundDbContext>();
+            await dbContext.Database.EnsureCreatedAsync();
+        }
+        catch (Exception createEx)
+        {
+            migrationLogger.LogError(createEx, "Sentinel Inbound database ensure failed; workers will error until schema exists.");
+        }
+    }
+}
+else
+{
+    migrationLogger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
+}
+
 host.Run();
 // Trigger deployment workflow - 2026-01-08T22:48:46Z

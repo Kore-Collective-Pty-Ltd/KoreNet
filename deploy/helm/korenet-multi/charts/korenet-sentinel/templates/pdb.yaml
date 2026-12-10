@@ -1,0 +1,23 @@
+{{- if .Values.enabled }}
+# HELM-SCALE: PodDisruptionBudget keeps at least 1 replica(s) available
+# during voluntary disruptions (drains, rollouts). Approved floor: 2.
+# Scale-down below the approved floor requires authenticated human instruction.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-sentinel
+  namespace: {{ .Values.global.namespace | default "korenet" }}
+  labels:
+    app: korenet-sentinel
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ (.Values.pdb | default dict).minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app: korenet-sentinel
+{{- end }}

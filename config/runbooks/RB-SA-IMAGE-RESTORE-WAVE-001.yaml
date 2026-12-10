@@ -1,5 +1,5 @@
 runbookId: RB-SA-IMAGE-RESTORE-WAVE-001
-version: "1.0.0"
+version: "1.1.0"
 title: SA Wave-1 Image Restore — lickcli, cryptohostservice-module, microsoftfabric-integration
 status: LOCAL_ACTIVATED_NOT_DEPLOYED
 risk: HIGH
@@ -52,7 +52,9 @@ governance:
   durableNonceRequired: true
   changeFreezeApplies: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 connection:
   implementation: Tools/runbook-executor/src/clusterWorkloadRepairRunbook.ts
   credentialMode: Existing federated workload identity; no administrator credential requests
@@ -102,9 +104,10 @@ implementation:
     imagePullSecrets support, server dry-run, template-equality rollback) which
     is the existing multi-target repair shape — one runbook covers the three
     restores as ordered per-target repairs. The handler's fixed target table
-    does not yet declare these deployments; sa-lickcli,
-    sa-cryptohostservice-module and sa-microsoftfabric-integration target
-    entries plus the runbookId binding must be registered before this artifact
-    is executable. This file is a proposal — it does not execute anything.
+    declares these deployments as sa-lickcli, sa-cryptohostservice-module and
+    sa-microsoftfabric-integration and accepts the public keys under
+    `targets:` above as aliases scoped to this runbook only. The South Africa
+    banks context is not reachable from the in-cluster executor pod; runs
+    there fail closed with KUBE_CONTEXT_UNAVAILABLE before any kubectl call.
 liveRegistrationVerified: true
 financialExecution: false

@@ -1,0 +1,644 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "KoreNet Release 777 Evidence-Gated Orchestrator",
+    "version": "1.0.0",
+    "description": "Validation, status, and runbook-handoff boundary for Release 777. This API never executes production deployment, site mutation, go-live, payment, settlement, or fund movement."
+  },
+  "servers": [
+    {
+      "url": "https://api.korenet.cloud"
+    }
+  ],
+  "paths": {
+    "/api/korenet/orchestrator/release777/health": {
+      "get": {
+        "operationId": "release777Health",
+        "summary": "Release 777 orchestrator health",
+        "responses": {
+          "200": {
+            "description": "Service health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/korenet/orchestrator/release777/card": {
+      "get": {
+        "operationId": "release777Card",
+        "summary": "Load the validated Adaptive Card contract",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Validated card contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/korenet/orchestrator/release777/sas/card": {
+      "get": {
+        "operationId": "release777SasCard",
+        "x-ms-visibility": "advanced",
+        "summary": "Load the validated Release 777 SAS Evidence PAC Adaptive Card",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "SAS card contract and receipt matrix metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SasCardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Card or receipt matrix contract is unavailable or invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/korenet/orchestrator/release777/receipt-dependencies/evaluate": {
+      "post": {
+        "operationId": "release777EvaluateReceiptDependencies",
+        "x-ms-visibility": "advanced",
+        "summary": "Evaluate signed SAS receipts without activation, publication, upload, or transaction execution",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptEvaluationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Receipt dependency evaluation or fail-closed HOLD result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptEvaluationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/korenet/orchestrator/release777/status": {
+      "post": {
+        "operationId": "release777Status",
+        "summary": "Evaluate Release 777 gates without mutation",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrchestrationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evidence-gated evaluation result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/korenet/orchestrator/release777/invoke": {
+      "post": {
+        "operationId": "release777Invoke",
+        "x-ms-visibility": "advanced",
+        "summary": "Evaluate a Teams Adaptive Card invoke and return an invoke response",
+        "security": [
+          {
+            "lickSignature": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-lick-ts",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-lick-sig",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-lick-variant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamsInvokeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Teams invoke response containing a status card or error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamsInvokeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "LICK authentication failed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "lickSignature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-lick-sig"
+      }
+    },
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "service"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "OPERATIONAL"
+          },
+          "service": {
+            "type": "string",
+            "example": "release777-orchestrator"
+          }
+        }
+      },
+      "CardResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "eventType",
+          "correlationId",
+          "timestampUtc",
+          "validation",
+          "executionBoundary",
+          "card"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validation": {
+            "type": "string",
+            "example": "PASS"
+          },
+          "refreshAudience": {
+            "type": "string",
+            "example": "NOT_CONFIGURED"
+          },
+          "executionBoundary": {
+            "type": "string"
+          },
+          "card": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "SasCardResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "eventType",
+          "correlationId",
+          "causationId",
+          "timestampUtc",
+          "matrixId",
+          "matrixVersion",
+          "releaseClass",
+          "executionBoundary",
+          "card"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "eventType": {
+            "type": "string",
+            "example": "release777.sas.card.loaded"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "matrixId": {
+            "type": "string",
+            "example": "korenet.sas.evidencepac.receipt-dependencies"
+          },
+          "matrixVersion": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "releaseClass": {
+            "type": "string",
+            "example": "777"
+          },
+          "executionBoundary": {
+            "type": "string",
+            "example": "evaluation_and_governed_handoff_only"
+          },
+          "card": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ReceiptEvaluationRequest": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "description": "Optional matrix function name. Omit to evaluate all configured functions."
+          },
+          "receipts": {
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": true
+              }
+            ]
+          },
+          "runtimeDigest": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          },
+          "configDigest": {
+            "type": "string",
+            "pattern": "^[A-Fa-f0-9]{64}$"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ReceiptEvaluationResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "decision",
+          "eventType",
+          "correlationId",
+          "causationId",
+          "timestampUtc",
+          "executionAuthorized",
+          "activationPerformed"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "HOLD"
+            ]
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "HOLD"
+            ]
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "causationId": {
+            "type": "string"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "blockingReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "executionAuthorized": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "activationPerformed": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
+      "OrchestrationRequest": {
+        "type": "object",
+        "required": [
+          "projectId"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "verb": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "validate",
+              "prepare",
+              "load",
+              "go_live_handoff"
+            ]
+          },
+          "environment": {
+            "type": "string",
+            "example": "production"
+          },
+          "modules": {
+            "type": "string",
+            "example": "korebank,wise,crm,ncd,kcm1"
+          },
+          "requireEvidence": {
+            "type": "boolean"
+          },
+          "includeLiveProbes": {
+            "type": "boolean"
+          },
+          "evidenceReferences": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "siteTargets": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "correlationId": {
+            "type": "string"
+          }
+        }
+      },
+      "EvaluationResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "decision",
+          "eventType",
+          "correlationId",
+          "timestampUtc",
+          "executionBoundary"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "HOLD",
+              "VALIDATED",
+              "PREPARED_NOT_DEPLOYED",
+              "READY_FOR_RUNBOOK_PROPOSAL_NOT_EXECUTED"
+            ]
+          },
+          "eventType": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "blockingReasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requiredActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "executionBoundary": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "TeamsInvokeRequest": {
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "value"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "invoke"
+          },
+          "name": {
+            "type": "string",
+            "example": "adaptiveCard/action"
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "TeamsInvokeResponse": {
+        "type": "object",
+        "required": [
+          "statusCode",
+          "type"
+        ],
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}
