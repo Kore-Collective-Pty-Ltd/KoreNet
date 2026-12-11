@@ -13150,10 +13150,20 @@ jpm-primeval-source:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 sentinel-live-monitor:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 topology:
   env:
   - name: VECTOR_ZULU_JWT_SECRET
