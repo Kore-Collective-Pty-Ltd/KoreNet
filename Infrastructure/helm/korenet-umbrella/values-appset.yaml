@@ -4380,16 +4380,7 @@ credit-reconciler:
         name: korenet-secrets
         key: azure-tenant-id
   - name: AZURE_CLIENT_ID
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: azure-client-id
-  - name: AZURE_CLIENT_SECRET
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: MicrosoftGraph__ClientSecret
-  - name: ConnectionStrings__FabricSqlDb
+    value: "6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1"
     valueFrom: *id004
 frontend-server:
   image:
