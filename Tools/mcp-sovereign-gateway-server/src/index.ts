@@ -3243,4 +3243,3 @@ main().catch((err: unknown) => {
   log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 });
-

@@ -23,4 +23,3 @@ The registry key runbook previously resolved to the nonexistent mcp-runbook Serv
 - Governed execution still requires applicable signed approvals, owner PNR and permitted runbook scope. No financial operation was executed during this audit.
 
 Correlation: fde1356a-69fa-452b-98cc-05e607461392.
-
