@@ -1849,7 +1849,7 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         var orchId = $"COMP-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid():N}"[..36];
         var sw = System.Diagnostics.Stopwatch.StartNew();
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     �");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE GLOBAL ORCHESTRATION INITIATED     -");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] OrchId={OrchId} Entity={Entity} Actor={Actor} Sovereign={SO} GodMode={GM}",
             orchId, entityId, actor, sovereignOverride, godMode);
@@ -1943,8 +1943,8 @@ public class SwiftUniversalSettlementOrchestrator : ISwiftUniversalSettlementOrc
         catch { /* EventHub publish best-effort */ }
 
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             �");
-        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      �", completedPhases, sw.Elapsed);
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  COMPREHENSIVE ORCHESTRATION COMPLETE             -");
+        _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] -  Phases: {Completed}/4  Duration: {Duration}      -", completedPhases, sw.Elapsed);
         _logger.LogWarning("[SwiftUniversalSettlementOrchestrator] +--------------------------------------------------+");
 
         return new ComprehensiveOrchestrationResult(orchId, entityId, actor, completedPhases, 4,

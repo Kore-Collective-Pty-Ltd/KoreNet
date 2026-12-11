@@ -6,14 +6,17 @@
  * inside an explicit transaction that is ALWAYS rolled back, so even a query
  * that slips past the validation layer cannot commit a write (defence in
  * depth). SQL Server has no READ-ONLY transaction mode, so the always-rollback
- * wrapper is the structural equivalent of the PostgreSQL server's
- * `BEGIN TRANSACTION READ ONLY`.
+ * wrapper is what guarantees nothing is ever committed.
  *
  * Auth: an explicit Azure SQL connection string (SQL_CONNECTION_STRING /
  * KORENET_SQL_CONNECTION_STRING) or Microsoft Entra Workload Identity via
  * DefaultAzureCredential when only SQL_SERVER/SQL_DATABASE are supplied.
  *
- * Replaces mcp-postgres-server for the consolidated KoreNetProd authority.
+ * Canonical tools: sql.query, sql.listSchemas, sql.listTables, sql.describeTable
+ * (plus dot-free sql_* names). The retired PostgreSQL MCP names (postgres.* /
+ * postgres_*) are kept only as documented read-only compatibility aliases for
+ * callers still reaching this server through the legacy mcp-postgres ingress
+ * (see legacyToolAliases.ts).
  */
 
 import { DefaultAzureCredential } from '@azure/identity';
@@ -27,6 +30,7 @@ import sql from 'mssql';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { buildLegacyAliasArgs, legacyAliasesFor } from './legacyToolAliases.js';
 
 type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -337,6 +341,19 @@ function createMcpServer(): McpServer {
       const registration = _rawTool(compliant, ...rest);
       if (compliant !== toolName) {
         try { _rawTool(toolName, ...rest); } catch { /* alias best-effort */ }
+      }
+      // Read-only compatibility aliases for the retired PostgreSQL MCP names.
+      // Same handler, same read-only guard; usage is logged so callers can be
+      // migrated and the aliases retired.
+      for (const alias of legacyAliasesFor(toolName)) {
+        try {
+          _rawTool(alias, ...buildLegacyAliasArgs(alias, toolName, rest, (usedAlias, canonical, args) => {
+            const corr = (args as { correlationId?: unknown } | undefined)?.correlationId;
+            log(typeof corr === 'string' ? corr : 'legacy-alias', 'LOW', 'Legacy PostgreSQL MCP tool alias invoked', { alias: usedAlias, canonical });
+          }));
+        } catch (err: unknown) {
+          log('startup', 'MEDIUM', 'Legacy tool alias registration failed', { alias, canonical: toolName, message: err instanceof Error ? err.message : String(err) });
+        }
       }
       return registration;
     };

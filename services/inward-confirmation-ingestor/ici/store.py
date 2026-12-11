@@ -5,7 +5,7 @@ tenant-scoped keys and changed-content replay rejection. Source money and dates
 remain exact strings. In-memory operation requires explicit development opt-in.
 
 This module NEVER creates or migrates schema at runtime and NEVER writes to any
-payment/settlement/ledger table â€” only to its own evidence table.
+payment/settlement/ledger table — only to its own evidence table.
 """
 
 from __future__ import annotations

@@ -17,5 +17,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
 </Project>

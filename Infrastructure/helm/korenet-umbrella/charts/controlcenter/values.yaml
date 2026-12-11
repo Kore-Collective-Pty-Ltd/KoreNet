@@ -48,39 +48,11 @@ ingress:
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
-  - host: control.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: command.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: ops.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
   - host: controlcentre.korenet.cloud
     paths:
     - path: /
       pathType: Prefix
   - host: koreops.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: partners.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: assets.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: entitires.korenet.cloud
-    paths:
-    - path: /
-      pathType: Prefix
-  - host: entities.korenet.cloud
     paths:
     - path: /
       pathType: Prefix

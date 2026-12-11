@@ -8,8 +8,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_nedszajj",
-    "pg_role_name": "r_bank_nedszajj",
     "kv_key_name": "bank-nedszajj-signing-key",
     "k8s_namespace": "bank-nedszajj",
     "corridors": [
@@ -38,8 +36,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_absazajj",
-    "pg_role_name": "r_bank_absazajj",
     "kv_key_name": "bank-absazajj-signing-key",
     "k8s_namespace": "bank-absazajj",
     "corridors": [
@@ -68,8 +64,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_cablzajj",
-    "pg_role_name": "r_bank_cablzajj",
     "kv_key_name": "bank-cablzajj-signing-key",
     "k8s_namespace": "bank-cablzajj",
     "corridors": [
@@ -98,8 +92,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_iveszajj",
-    "pg_role_name": "r_bank_iveszajj",
     "kv_key_name": "bank-iveszajj-signing-key",
     "k8s_namespace": "bank-iveszajj",
     "corridors": [
@@ -128,8 +120,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_afrczajj",
-    "pg_role_name": "r_bank_afrczajj",
     "kv_key_name": "bank-afrczajj-signing-key",
     "k8s_namespace": "bank-afrczajj",
     "corridors": [
@@ -152,14 +142,12 @@
   "HSBCZAJJ": {
     "index": 5,
     "institution_id": "HSBCZAJJ",
-    "institution_name": "HSBC Bank plc — Johannesburg Branch",
+    "institution_name": "HSBC Bank plc \u00e2\u20ac\u201d Johannesburg Branch",
     "swift_bic": "HSBCZAJJ",
     "country": "ZA",
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_hsbczajj",
-    "pg_role_name": "r_bank_hsbczajj",
     "kv_key_name": "bank-hsbczajj-signing-key",
     "k8s_namespace": "bank-hsbczajj",
     "corridors": [
@@ -187,8 +175,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_poskzajj",
-    "pg_role_name": "r_bank_poskzajj",
     "kv_key_name": "bank-poskzajj-signing-key",
     "k8s_namespace": "bank-poskzajj",
     "corridors": [
@@ -217,8 +203,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_disczajj",
-    "pg_role_name": "r_bank_disczajj",
     "kv_key_name": "bank-disczajj-signing-key",
     "k8s_namespace": "bank-disczajj",
     "corridors": [
@@ -247,8 +231,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_bidbzajj",
-    "pg_role_name": "r_bank_bidbzajj",
     "kv_key_name": "bank-bidbzajj-signing-key",
     "k8s_namespace": "bank-bidbzajj",
     "corridors": [
@@ -277,8 +259,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_sasfzajj",
-    "pg_role_name": "r_bank_sasfzajj",
     "kv_key_name": "bank-sasfzajj-signing-key",
     "k8s_namespace": "bank-sasfzajj",
     "corridors": [
@@ -300,14 +280,12 @@
   "SCBLZAJJ": {
     "index": 10,
     "institution_id": "SCBLZAJJ",
-    "institution_name": "Standard Chartered Bank — Johannesburg Branch",
+    "institution_name": "Standard Chartered Bank \u00e2\u20ac\u201d Johannesburg Branch",
     "swift_bic": "SCBLZAJJ",
     "country": "ZA",
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_scblzajj",
-    "pg_role_name": "r_bank_scblzajj",
     "kv_key_name": "bank-scblzajj-signing-key",
     "k8s_namespace": "bank-scblzajj",
     "corridors": [
@@ -335,8 +313,6 @@
     "region": "AF",
     "primary_currency": "ZAR",
     "azure_region": "southafricanorth",
-    "pg_database_name": "bank_sarbzajp",
-    "pg_role_name": "r_bank_sarbzajp",
     "kv_key_name": "bank-sarbzajp-signing-key",
     "k8s_namespace": "bank-sarbzajp",
     "corridors": [

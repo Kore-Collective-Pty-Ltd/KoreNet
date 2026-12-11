@@ -165,12 +165,67 @@ def test_rerun_is_no_change():
     assert not store.committed
 
 
-def test_fails_closed_when_new_vault_already_exists():
+def test_fails_closed_when_new_vault_already_exists(monkeypatch):
+    monkeypatch.setattr(rb, "MERGE_INTO_EXISTING_VAULTS", frozenset())
     store = legacy_store()
     store.vaults[NEW_VAULT] = (0, "ZAR")
     with pytest.raises(rb.RunbookFailure, match="already present"):
         rb.run(store, execute=True)
     assert store.mutations == 0 and not store.committed
+
+
+def _merge_store():
+    store = legacy_store()
+    store.vaults[NEW_VAULT] = (0, "ZAR", "kept")
+    return store
+
+
+def test_merge_keeps_existing_new_vault_and_drops_old_row():
+    store = _merge_store()
+    dry = rb.run(store, execute=False)
+    assert dry["status"] == "DRY_RUN" and store.mutations == 0
+    assert dry["vaultMerges"] == [{"old": OLD_VAULT, "new": NEW_VAULT}]
+    result = rb.run(store, execute=True)
+    assert result["status"] == "COMPLETED" and store.committed
+    assert OLD_VAULT not in store.vaults and store.vaults[NEW_VAULT] == (
+        0,
+        "ZAR",
+        "kept",
+    )
+    assert store.tables[BAL_VAULT.key] == [NEW_VAULT, "OTHER"]
+    assert store.tables[LEDGER_ACCOUNT.key] == [NEW_LEDGER, "VAULT-" + NEW_VAULT]
+    assert rb.run(store, execute=True)["status"] == "NO_CHANGE"
+
+
+@pytest.mark.parametrize(
+    "old_row,reason",
+    [((5, "ZAR"), "balance is not zero"), ((0, "USD"), "currency differs")],
+)
+def test_merge_refused_unless_old_vault_empty_and_same_currency(old_row, reason):
+    store = _merge_store()
+    store.vaults[OLD_VAULT] = old_row
+    with pytest.raises(rb.RunbookFailure, match="merge precondition") as err:
+        rb.run(store, execute=True)
+    assert reason in err.value.extra["blockers"][0]["reason"]
+    assert store.mutations == 0 and not store.committed
+
+
+def test_merge_still_fails_closed_on_other_unique_conflicts():
+    store = _merge_store()
+    store.tables[BAL_VAULT.key].append(NEW_VAULT)
+    with pytest.raises(rb.RunbookFailure, match="already present"):
+        rb.run(store, execute=True)
+    assert store.mutations == 0
+
+
+def test_owner_preserved_columns_are_reported_not_rewritten():
+    col = rb.Column("payments", "payment_instructions", "creditor_bic")
+    store = legacy_store()
+    store.columns = lambda: [*MemoryStore.columns(store), col]
+    store.tables[col.key] = ["ZERBZAJJ"]
+    result = rb.run(store, execute=True)
+    assert store.tables[col.key] == ["ZERBZAJJ"]
+    assert result["preservedHistoricalReferences"][col.key] == {"ZERBZAJJ": 1}
 
 
 def test_fails_closed_on_unexpected_schema():
@@ -225,6 +280,11 @@ def test_spec_binds_the_shipped_rename_map():
     assert spec["mappingSha256"] == rb.mapping_sha256()
     assert spec["renamePolicy"]["ids"] == rb.ID_RENAMES
     assert spec["renamePolicy"]["bareBics"] == rb.BIC_RENAMES
+    assert (
+        set(spec["renamePolicy"]["mergeIntoExistingVaults"])
+        == rb.MERGE_INTO_EXISTING_VAULTS
+    )
+    assert set(spec["renamePolicy"]["preservedColumns"]) == rb.PRESERVED_COLUMNS
     assert spec["executionIntent"]["requestedAction"] == rb.REQUESTED_ACTION
 
 

@@ -95,9 +95,8 @@ evidenceProduced:
   stage: DEPLOY_CARD_CONTROL
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- redeploy_mcp_runbook_executor_with_k777_handlers
-- apply_rbac_k777_release_rollout_yaml
-- 'CARD: confirm_cardportal_readiness_path (fails closed READINESS_PATH_NOT_MAPPED)'
+- redeploy_mcp_runbook_executor_from_main_via_bootstrap_rollout
+- apply_rbac_k777_release_rollout_yaml_via_runbook_executor_bootstrap_rollout
 implementation:
   handler: Tools/runbook-executor/src/k777Runbooks.ts
   approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
@@ -116,12 +115,13 @@ implementation:
     container: cardportal
     service: cardportal
     servicePort: 8080
-    readinessPath: null
-    imageRepository: korenetsacr.azurecr.io/korenet/cardportal
+    readinessPath: /health/live
+    imageRepository: korenetsacr.azurecr.io/korenet/kcm2-portal
     sharedWith:
     - KCM2
-    note: The cardportal container declares no readinessProbe; a readiness path must be confirmed before
-      this target can deploy.
+    note: 'Readiness confirmed 2026-12-06: GET https://card.korenet.cloud/health/live -> 200. The cardportal
+      container runs korenet/kcm2-portal (built by kcm2-portal-build.yml from CardManagementPortal.Module);
+      verified live 2026-12-07.'
   killSwitchEnv:
   - RUNBOOK_DISABLE_K777
   - RUNBOOK_DISABLE_K777_DEPLOY_CARD_CONTROL
