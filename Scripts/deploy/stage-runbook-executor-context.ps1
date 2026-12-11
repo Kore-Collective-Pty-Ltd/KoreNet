@@ -48,6 +48,12 @@ Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "Scripts" -Recurse
 Copy-RepoPath "runbooks" -Recurse
 Copy-RepoPath "config/runbooks" -Recurse
+Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.27-amendments.json"
+Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.28-amendments.json"
+Copy-RepoPath "config/usettl/pairing-manifests/smbc.json"
+Copy-RepoPath "config/vaults/smbc-koichi-joint-escrow-vault-pairing.yaml"
+Copy-RepoPath "config/accounts/beneficiaries/smbc-2265267429-koichi-tsuda.yaml"
+Copy-RepoPath "config/beneficiaries/koichi-tsuda-smbc.yaml"
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
@@ -246,6 +252,7 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
+    "Scripts/rb_cronjob_suspend_ungated_writer_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_crm_sql_schema_align_001.py",
     "Scripts/rb_pcf_state_schema_prepare_001.py",
@@ -516,6 +523,7 @@ Copy-RepoPath "config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRONJOB-SUSPEND-UNGATED-WRITER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml"
