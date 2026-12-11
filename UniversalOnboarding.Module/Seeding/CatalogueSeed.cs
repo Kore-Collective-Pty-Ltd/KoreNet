@@ -182,7 +182,7 @@ public static class CatalogueSeed
 
         // --- Layer 1: global base ---
         Add("global-base", "KoreNet Global Base", "base", "global_base", null,
-            new[] { "USER", "TENANT", "KINGDOM", "COUNTRY", "BANK", "VENDOR", "ENTITY", "BENEFICIARY", "REGULATOR", "KORENATION_ENTITY" },
+            new[] { "USER", "TENANT", "KINGDOM", "COUNTRY", "BANK", "VENDOR", "ENTITY", "BENEFICIARY", "REGULATOR", "KORENATION_ENTITY", "USETTL" },
             new[] { "identity", "audit-fabric", "observability", "messaging", "crm-integration", "document-factory", "credential-factory", "kore-academy", "policy-enforcement" },
             approvals: new[] { "operations", "final" },
             training: new[] { "admin" },
@@ -265,6 +265,31 @@ public static class CatalogueSeed
         Add("clearing-house", "Clearing House", "central_banking", "entity_type", "industry-central-banking", new[] { "ENTITY" }, Array.Empty<string>());
         Add("rtgs-operator", "RTGS Operator", "central_banking", "entity_type", "industry-central-banking", new[] { "ENTITY" }, Array.Empty<string>());
         Add("national-switch", "National Switch", "central_banking", "entity_type", "industry-central-banking", new[] { "ENTITY" }, Array.Empty<string>());
+
+        // USETTL consortium settlement
+        Add("industry-usettl-consortium", "USETTL Consortium Settlement Base", "consortium_settlement", "industry", "global-base",
+            new[] { "USETTL", "BANK", "REGULATOR" },
+            new[] { "settlement", "payments", "swift-messaging", "iso20022", "rtgs-connectivity",
+                    "ledger-management", "reconciliation", "beneficiary-management", "aml", "sanctions" },
+            topology: "dedicated", tier: "sovereign",
+            approvals: new[] { "compliance", "risk", "security", "treasury", "operations", "final" },
+            training: new[] { "admin", "treasury", "operations" },
+            definition: new
+            {
+                membership = new[] { new { name = "signed-pairing-manifest", type = "control" }, new { name = "member-only-crossings", type = "control" } },
+                nodeDesk = new { transport = "mcp-http", routes = new[] { "/tools/*", "/mcp" }, state = "pvc-durable" },
+                externalWizard = "https://usettl.korenet.cloud/wizard/"
+            });
+        Add("usettl-consortium", "USETTL Consortium", "consortium_settlement", "entity_type", "industry-usettl-consortium",
+            new[] { "USETTL" }, Array.Empty<string>(), golden: true,
+            definition: new { site = "https://usettl.korenet.cloud/", wizard = "https://usettl.korenet.cloud/wizard/", resources = "https://usettl.korenet.cloud/resources/" });
+        Add("usettl-member-bank", "USETTL Member Bank", "consortium_settlement", "entity_type", "industry-usettl-consortium",
+            new[] { "BANK", "USETTL" },
+            new[] { "node-desk-crossing" },
+            definition: new { requiresSignedManifest = true, admitPhrase = "CONFIRM USETTL ADMISSION: <bankNodeId>", crossingPhrase = "CONFIRM NODE DESK CROSSING: <reference>" });
+        Add("usettl-central-bank", "USETTL Central Bank", "consortium_settlement", "entity_type", "industry-usettl-consortium",
+            new[] { "REGULATOR", "USETTL" },
+            new[] { "rtgs-connectivity", "regulatory-reporting" });
 
         // Banking
         Add("universal-bank", "Universal Bank", "banking", "entity_type", "industry-banking",

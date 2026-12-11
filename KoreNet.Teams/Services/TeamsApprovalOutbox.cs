@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Fabric.Data.Data;
+using Fabric.Data.Entities.Teams;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
@@ -21,24 +23,51 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     private readonly ServiceBusSender _sender;
     private readonly ServiceBusSender _errors;
     private readonly IHttpClientFactory _http;
-    private readonly Uri _webhook;
+    private readonly Uri? _webhook;
 
     public TeamsApprovalNotificationSink(IConfiguration configuration, IHttpClientFactory http)
     {
-        var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
-            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
+        var connectionString = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ConnectionString"],
+            configuration["MessageBus:ServiceBusConnectionString"],
+            configuration["SERVICEBUS_CONNECTION_STRING"]);
+        var namespaceFqdn = FirstResolvedConfigurationValue(
+            configuration["Teams:ApprovalNotifications:ServiceBusNamespace"],
+            configuration["SERVICE_BUS_NAMESPACE_FQDN"],
+            configuration["MessageBus:Namespace"]);
         var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
-        if (string.IsNullOrWhiteSpace(namespaceFqdn) || !Uri.TryCreate(webhook, UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps)
-            throw new InvalidOperationException("Approval notification namespace and HTTPS Teams webhook must be configured");
-        _webhook = uri;
-        _http = http;
-        _bus = new ServiceBusClient(namespaceFqdn, new DefaultAzureCredential(), new ServiceBusClientOptions
+        var options = new ServiceBusClientOptions
         {
             RetryOptions = new ServiceBusRetryOptions { MaxRetries = 0, TryTimeout = TimeSpan.FromSeconds(10) }
-        });
+        };
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _bus = new ServiceBusClient(connectionString, options);
+        else if (!string.IsNullOrWhiteSpace(namespaceFqdn))
+            _bus = new ServiceBusClient(namespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create(), options);
+        else
+            throw new InvalidOperationException(
+                "Approval notification Service Bus is not configured: set MessageBus:ServiceBusConnectionString or a namespace FQDN");
+        // Direct webhook is optional: SendBusAsync publishes to korenet-infrastructure-events,
+        // which the msteams-notification dispatcher already fans out to Teams.
+        _webhook = Uri.TryCreate(webhook, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps ? uri : null;
+        _http = http;
         _sender = _bus.CreateSender("korenet-infrastructure-events");
         _errors = _bus.CreateSender("korenet-infrastructure-errors");
+    }
+
+    private static string? FirstResolvedConfigurationValue(params string?[] values)
+    {
+        foreach (var value in values)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                continue;
+            var trimmed = value.Trim();
+            if (trimmed.StartsWith("${", StringComparison.Ordinal)
+                || trimmed.StartsWith("#{", StringComparison.Ordinal))
+                continue;
+            return value;
+        }
+        return null;
     }
 
     public Task SendBusAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken) =>
@@ -51,6 +80,8 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
 
     public async Task SendTeamsAsync(TeamsApprovalOutboxEntry entry, CancellationToken cancellationToken)
     {
+        if (_webhook is null)
+            return;
         using var request = new HttpRequestMessage(HttpMethod.Post, _webhook)
         {
             Content = new StringContent(JsonSerializer.Serialize(new
@@ -70,14 +101,36 @@ public sealed class TeamsApprovalNotificationSink : ITeamsApprovalNotificationSi
     }
 }
 
-public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext database,
+public sealed class TeamsApprovalOutboxDispatcher(FabricDbContext database,
     ITeamsApprovalNotificationSink sink, ILogger<TeamsApprovalOutboxDispatcher> logger)
 {
     public async Task<bool> DispatchOneAsync(CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
-        var entries = await database.Outbox.FromSqlRaw("""
+        var isSqlServer = database.Database.IsSqlServer();
+        // SQL Server cannot use a filtered index for an OR predicate, so each pending flag
+        // is seeked separately (IX_teams_approval_outbox_{bus,teams}_pending) without update
+        // locks; only the earliest due row of the two is then claimed with UPDLOCK.
+        var entries = await database.TeamsApprovalOutbox.FromSqlRaw(isSqlServer ? """
+            WITH pick AS (
+                SELECT TOP 1 id FROM (
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE bus_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS bus_pending
+                    UNION ALL
+                    SELECT * FROM (
+                        SELECT TOP 1 id, next_attempt_at FROM teams.teams_approval_outbox WITH (READPAST)
+                        WHERE teams_delivered = 0 AND next_attempt_at <= SYSUTCDATETIME()
+                        ORDER BY next_attempt_at, id) AS teams_pending
+                ) AS pending
+                ORDER BY next_attempt_at, id)
+            SELECT outbox.* FROM teams.teams_approval_outbox AS outbox WITH (UPDLOCK, READPAST)
+            JOIN pick ON outbox.id = pick.id
+            WHERE (outbox.bus_delivered = 0 OR outbox.teams_delivered = 0)
+              AND outbox.next_attempt_at <= SYSUTCDATETIME()
+            """ : """
             SELECT * FROM teams.teams_approval_outbox
             WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
             ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
@@ -88,7 +141,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         entry.LastError = null;
         if (!entry.BusDelivered) entry.BusDelivered = await DeliverAsync("EventBus", sink.SendBusAsync, entry, cancellationToken);
         if (!entry.TeamsDelivered) entry.TeamsDelivered = await DeliverAsync("Teams", sink.SendTeamsAsync, entry, cancellationToken);
-        entry.NextAttemptAt = DateTime.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5));
+        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5)).UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
@@ -123,7 +176,9 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                using var scope = scopes.CreateScope();
+                // Async scope: TeamsApprovalNotificationSink is IAsyncDisposable-only;
+                // a sync Dispose() throws InvalidOperationException every cycle.
+                await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }

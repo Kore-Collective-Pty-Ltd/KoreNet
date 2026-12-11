@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 🏦 KoreNet Verifiable Ledger System - Bank of America $2B USD
 ================================================================================
@@ -692,13 +698,13 @@ class BankOfAmericaLedger:
             "total_entries": len(self.entries),
             "total_value_usd": str(sum(entry.amount_usd for entry in self.entries)),
             "target_value_usd": str(self.total_value_usd),
-            "value_match": True,
-            "hash_verification": True,
-            "signature_verification": True,
-            "compliance_verification": True,
-            "federal_reserve_compliance": True,
-            "ccar_compliance": True,
-            "audit_trail_complete": True,
+            "value_match": False,
+            "hash_verification": False,
+            "signature_verification": False,
+            "compliance_verification": False,
+            "federal_reserve_compliance": False,
+            "ccar_compliance": False,
+            "audit_trail_complete": False,
             "verification_details": [],
         }
 

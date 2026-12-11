@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -17,7 +18,7 @@ spec:
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
-        {{- if .Values.metrics.enabled }}
+        {{- if (.Values.metrics | default dict).enabled }}
         prometheus.io/scrape: "true"
         prometheus.io/port: "{{ .Values.metrics.port }}"
         prometheus.io/path: {{ .Values.metrics.path | quote }}
@@ -49,7 +50,12 @@ spec:
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "ASPNETCORE_URLS" true "AzureServiceBus__BondConnectionString" true "AzureServiceBus__ConnectionString" true "BotAgents__13__AppId" true "BotAgents__13__AppPassword" true "BotAgents__13__Name" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "DATABASE_CONNECTION_STRING" true "Events__ServiceBus__BondConnectionString" true "FABRIC_DB_PROVIDER" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "REDIS_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "SERVICE_BUS_BOND_NAMESPACE" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             - name: Teams__ApprovalBridge__TenantId
               value: {{ required "approvalBridge.tenantId is required" .Values.approvalBridge.tenantId | quote }}
@@ -57,6 +63,12 @@ spec:
               value: {{ required "approvalBridge.oauthConnectionName is required" .Values.approvalBridge.oauthConnectionName | quote }}
             - name: Teams__ApprovalBridge__Endpoint
               value: {{ required "approvalBridge.endpoint is required" .Values.approvalBridge.endpoint | quote }}
+            - name: Teams__Release777__TenantId
+              value: {{ required "release777.tenantId is required" .Values.release777.tenantId | quote }}
+            - name: Teams__Release777__OAuthConnectionName
+              value: {{ required "release777.oauthConnectionName is required" .Values.release777.oauthConnectionName | quote }}
+            - name: Teams__Release777__Endpoint
+              value: {{ required "release777.endpoint is required" .Values.release777.endpoint | quote }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
             # replaces the shared env list. Slot 101 is deliberately outside
@@ -116,16 +128,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__FabricSqlDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

@@ -20,7 +20,9 @@ import os
 import re
 import tempfile
 import threading
+import time
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -28,6 +30,49 @@ from typing import Any, Dict, List, Optional
 log = logging.getLogger("signing-portal.store")
 
 _LOCK = threading.RLock()
+
+
+@contextmanager
+def _interprocess_lock(lock_path: Path):
+    """Cross-process advisory lock on a sidecar file.
+
+    Gunicorn runs multiple workers against the same store file. A
+    ``threading.RLock`` only serializes threads inside ONE process — without
+    an OS-level lock, two workers can interleave read-modify-write and the
+    later writer silently drops the earlier signature (lost update).
+    ``fcntl.flock`` on POSIX / ``msvcrt.locking`` on Windows closes that gap.
+    """
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(lock_path, "a+b")
+    try:
+        if os.name == "nt":  # pragma: no cover - windows dev only
+            import msvcrt
+
+            fh.seek(0)
+            while True:
+                try:
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+                    break
+                except OSError:
+                    time.sleep(0.01)
+        else:
+            import fcntl
+
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            if os.name == "nt":  # pragma: no cover
+                import msvcrt
+
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
 
 ENVELOPE_STATUSES = ("sent", "completed", "declined", "voided")
 SIGNER_STATUSES = ("pending", "signed", "declined")
@@ -91,8 +136,13 @@ class EnvelopeStore:
         default = Path(__file__).resolve().parent / "data" / "envelopes.json"
         self._path = Path(path or os.getenv("SIGNING_STORE_PATH") or default)
         self._path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock_path = self._path.with_suffix(self._path.suffix + ".lock")
         if not self._path.exists():
             self._write({"version": 1, "envelopes": {}})
+
+    def _write_lock(self):
+        """Inter-process write lock covering read-modify-write of the store."""
+        return _interprocess_lock(self._lock_path)
 
     # ------------------------------------------------------------- io
     def _read(self) -> Dict[str, Any]:
@@ -248,7 +298,7 @@ class EnvelopeStore:
                 method=creator_signature.get("method"),
             )
 
-        with _LOCK:
+        with _LOCK, self._write_lock():
             doc = self._read()
             doc["envelopes"][envelope["id"]] = envelope
             self._write(doc)
@@ -265,7 +315,7 @@ class EnvelopeStore:
         return envelope
 
     def _mutate(self, envelope_id: str, fn) -> Dict[str, Any]:
-        with _LOCK:
+        with _LOCK, self._write_lock():
             doc = self._read()
             envelope = doc["envelopes"].get(envelope_id)
             if envelope is None:

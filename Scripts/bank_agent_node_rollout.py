@@ -18,9 +18,9 @@ import subprocess
 import sys
 
 NAMESPACE = "korenet"
-IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter"
+IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.4.0-forward-resilience"
 ICI_URL = "http://inward-confirmation-ingestor.default.svc.cluster.local"
-US_URL = "http://universal-settlement.korenet.svc.cluster.local"
+US_URL = "http://universal-settlement.korenet.svc.cluster.local:8080"
 
 # Banks whose ``{slug}-agent-node`` name is already occupied by a different
 # deployment (e.g. fnb-agent-node is a bespoke HTTP-intake/publish service,
@@ -57,6 +57,12 @@ def manifests(bank, image):
             "name": "ICI_WEBHOOK_SECRET",
             "valueFrom": {"secretKeyRef": {
                 "name": "edge-gateway-secrets", "key": "iciWebhookSecret",
+                "optional": True}},
+        },
+        {
+            "name": "RTN_CALLBACK_TOKEN",
+            "valueFrom": {"secretKeyRef": {
+                "name": "bank-ledger-sync-secrets", "key": "rtnCallbackToken",
                 "optional": True}},
         },
         {
@@ -99,11 +105,13 @@ def manifests(bank, image):
                     "env": env,
                     "ports": [{"containerPort": 8080, "name": "http"}],
                     "livenessProbe": {"httpGet": {"path": "/health", "port": "http"},
-                                      "initialDelaySeconds": 5, "periodSeconds": 30},
+                                      "initialDelaySeconds": 5, "periodSeconds": 30,
+                                      "timeoutSeconds": 5, "failureThreshold": 5},
                     "readinessProbe": {"httpGet": {"path": "/readyz", "port": "http"},
-                                       "initialDelaySeconds": 5, "periodSeconds": 10},
-                    "resources": {"limits": {"cpu": "250m", "memory": "192Mi"},
-                                  "requests": {"cpu": "50m", "memory": "96Mi"}},
+                                       "initialDelaySeconds": 5, "periodSeconds": 10,
+                                       "timeoutSeconds": 5},
+                    "resources": {"limits": {"cpu": "500m", "memory": "512Mi"},
+                                  "requests": {"cpu": "100m", "memory": "192Mi"}},
                 }]},
             },
         },

@@ -73,7 +73,7 @@ namespace KoreNet.API.Services
         {
             _logger     = logger;
             _http       = http;
-            _credential = new DefaultAzureCredential();
+            _credential = global::Common.Fabric.Security.AzureCredentialFactory.Create();
         }
 
         public string ResolveFolder(string docType)

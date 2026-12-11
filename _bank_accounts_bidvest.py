@@ -32,7 +32,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Johan van der Merwe",
         "bank_officer": "Ayanda Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -53,7 +53,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Johan van der Merwe",
         "bank_officer": "Ayanda Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "BIDVEST-OPS-002",
@@ -71,7 +71,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Johan van der Merwe",
         "bank_officer": "Ayanda Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

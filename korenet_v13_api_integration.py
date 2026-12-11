@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet v13.0 API Integration Service
 Integrates v13.0 features with existing KoreNet services
@@ -38,7 +43,7 @@ class KoreNetV13APIIntegration:
         upgrade_results["doctor"] = await self._upgrade_doctor_service()
 
         return {
-            "upgrade_status": "COMPLETED",
+            "upgrade_status": "NOT_EVIDENCED",
             "version": "13.0.0",
             "services_upgraded": upgrade_results,
             "global_banks_integrated": len(self.bank_registry.banks),
@@ -146,7 +151,7 @@ class KoreNetV13APIIntegration:
         result = await self.bank_registry.route_global_transaction(test_transaction)
 
         return {
-            "test_status": "SUCCESS",
+            "test_status": "NOT_EVIDENCED",
             "transaction_processed": True,
             "settlement_time": result["settlement_time"],
             "quantum_secured": result["quantum_secured"],

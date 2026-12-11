@@ -20,6 +20,14 @@ Design tenets (KoreNet doctrine):
 
 The builder has no third-party dependencies (stdlib only).
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -340,7 +348,7 @@ def field86_from_instrument(
     prefix: bool = True,
     value_date: Optional[str] = None,
     charges: str = "OUR",
-    settlement: str = "T+0 IRREVOCABLE CONFIRMED",
+    settlement: str = "UNCONFIRMED_NOT_EVIDENCED",
     custody: str = "EUROCLEAR-CLEARSTREAM",
 ) -> str:
     """Map a KoreNet instrument dict (NCD registry / euroclear shape) onto a

@@ -15,6 +15,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.Truist")
@@ -37,8 +38,10 @@ TRUIST_CHANNELS = {
 }
 
 
-class TruistConnector(InternationalConnector):
+class TruistConnector(H2HStatementMixin, InternationalConnector):
     """Truist Bank connector — Fedwire / ACH / CHIPS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "TRUIST"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(

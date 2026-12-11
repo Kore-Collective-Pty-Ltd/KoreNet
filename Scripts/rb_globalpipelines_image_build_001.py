@@ -176,18 +176,33 @@ def github_request(
     request.add_header("X-GitHub-Api-Version", GITHUB_API_VERSION)
     if body is not None:
         request.add_header("Content-Type", "application/json")
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            response_body = response.read()
-            if response.status not in expected_statuses:
-                raise RunbookError(
-                    f"GitHub API returned unexpected HTTP {response.status}", 12
-                )
-            return response.status, response_body
-    except urllib.error.HTTPError as error:
-        raise RunbookError(f"GitHub API returned HTTP {error.code}", 12) from error
-    except urllib.error.URLError as error:
-        raise RunbookError("GitHub API request failed", 12) from error
+    retryable_codes = {429, 500, 502, 503, 504}
+    last_error: Exception | None = None
+    for attempt in range(1, 7):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                response_body = response.read()
+                if response.status not in expected_statuses:
+                    if response.status in retryable_codes and attempt < 6:
+                        time.sleep(min(30 * attempt, 120))
+                        continue
+                    raise RunbookError(
+                        f"GitHub API returned unexpected HTTP {response.status}", 12
+                    )
+                return response.status, response_body
+        except urllib.error.HTTPError as error:
+            if error.code in retryable_codes and attempt < 6:
+                last_error = error
+                time.sleep(min(30 * attempt, 120))
+                continue
+            raise RunbookError(f"GitHub API returned HTTP {error.code}", 12) from error
+        except urllib.error.URLError as error:
+            if attempt < 6:
+                last_error = error
+                time.sleep(min(30 * attempt, 120))
+                continue
+            raise RunbookError("GitHub API request failed", 12) from error
+    raise RunbookError("GitHub API request failed", 12) from last_error
 
 
 def github_json(
@@ -300,36 +315,55 @@ def wait_for_workflow(
     raise RunbookError("Timed out waiting for the build workflow", 13)
 
 
+def wait_for_run_artifact_url(
+    token: str,
+    run_id: int,
+    artifact_name: str,
+    missing_message: str,
+    error_code: int = 14,
+    timeout_seconds: int = 300,
+) -> str:
+    """Return an artifact's archive_download_url, tolerating post-run upload lag."""
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        response = github_json(
+            "GET",
+            f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
+            token,
+        )
+        artifacts = response.get("artifacts") if isinstance(response, dict) else None
+        if not isinstance(artifacts, list):
+            raise RunbookError(
+                "GitHub workflow-artifacts response was malformed", error_code
+            )
+        artifact = next(
+            (
+                item
+                for item in artifacts
+                if isinstance(item, dict)
+                and item.get("name") == artifact_name
+                and item.get("expired") is False
+            ),
+            None,
+        )
+        if artifact is not None and isinstance(
+            artifact.get("archive_download_url"), str
+        ):
+            return artifact["archive_download_url"]
+        if time.monotonic() >= deadline:
+            raise RunbookError(missing_message, error_code)
+        time.sleep(10)
+
+
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github_json(
-        "GET", f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts", token
-    )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    if not isinstance(artifacts, list):
-        raise RunbookError("GitHub workflow-artifacts response was malformed", 14)
     expected_name = f"{RECEIPT_ARTIFACT_PREFIX}-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts
-            if isinstance(item, dict)
-            and item.get("name") == expected_name
-            and item.get("expired") is False
-        ),
-        None,
+    archive_url = wait_for_run_artifact_url(
+        token, run_id, expected_name, "Build workflow receipt artifact is missing"
     )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("Build workflow receipt artifact is missing", 14)
-    _, archive = github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
-    )
+    _, archive = github_request("GET", archive_url, token, expected_statuses=(200,))
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
-            receipt = json.loads(
-                receipt_zip.read(RECEIPT_FILENAME).decode(
-                    "utf-8"
-                )
-            )
+            receipt = json.loads(receipt_zip.read(RECEIPT_FILENAME).decode("utf-8"))
     except (
         KeyError,
         UnicodeDecodeError,

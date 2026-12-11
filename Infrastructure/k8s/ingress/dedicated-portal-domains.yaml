@@ -42,10 +42,24 @@ spec:
     - host: controlcenter.korenet.cloud
       http:
         paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-portal
+                port:
+                  number: 8080
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-portal
+                port:
+                  number: 8080
           - path: /
             pathType: Prefix
             backend:
               service:
-                name: controlcenter-frontend
+                name: korenet-admin-portal
                 port:
                   number: 80

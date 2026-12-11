@@ -125,10 +125,6 @@ def test_all_fastapi_plugin_routes_declare_auth_dependency():
         "/api/v1/cluster/runtime-access",
         "/api/v1/pipeline-project",
         "/api/v1/fabric/query",
-        "/api/v1/postgres/schemas",
-        "/api/v1/postgres/tables",
-        "/api/v1/postgres/table",
-        "/api/v1/postgres/query",
         "/api/v1/power-automate/approvals",
         "/api/v1/power-automate/board-quorum-approvals",
         "/api/v1/power-automate/sovereign-signatures",
@@ -146,15 +142,18 @@ def test_plugin_deployment_and_governance_ingress_are_wired():
     deployment = (
         root / "Infrastructure" / "k8s" / "korenet-infrastructure-fastapi-default.yaml"
     ).read_text(encoding="utf-8")
-    ingress = (
+    api_values = (
         root
         / "Infrastructure"
-        / "k8s"
-        / "ingress"
-        / "api-sovereign-gateway-routes.yaml"
+        / "helm"
+        / "korenet-umbrella"
+        / "charts"
+        / "korenet-api"
+        / "values.yaml"
     ).read_text(encoding="utf-8")
 
     assert "name: KORENET_AGENT_AUTH_KEY" in deployment
     assert "name: korenet-agent-auth-key" in deployment
     assert "key: KORENET_AGENT_AUTH_KEY" in deployment
-    assert "path: /api/v1/governance" in ingress
+    # /api/v1/governance now routes via the consolidated api ingress
+    assert '"/api/v1"' in api_values

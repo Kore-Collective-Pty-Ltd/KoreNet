@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Refresh RM/BO selection from Emirates Islamic Bank CIF system,
 sync with bank, and regenerate all account and credit line documents.
@@ -421,7 +424,7 @@ def generate_account_confirmation(
             "Facility Amount:",
             f"{account_info['credit_line_currency']} {account_info['credit_line_amount']} ({account_info['credit_line_description']})",
         ],
-        ["Facility Status:", "APPROVED AND ACTIVE"],
+        ["Facility Status:", "UNVERIFIED AND ACTIVE"],
         ["Effective Date:", ref_date],
         [
             "Facility Features:",

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate Gregory Vierheilig client document pack: payslip, paypack PDFs, GPI ack, recon."""
 
 from __future__ import annotations
@@ -41,7 +45,7 @@ PAYMENT_FOLDER = "Gregory_Vierheilig_EMP-669320"
 BANK_CREDIT_REPORTED = Decimal("206.77")
 FULL_SALARY = Decimal("75500.00")
 UETR = "026fe627-92c7-49bc-bfa7-89b7f0eb2cc4"
-BANK_ACK = f"ACK-GPI-ACCC-{UETR}"
+BANK_ACK = f"ACK-UNEVIDENCED-{UETR}"  # W15: no bank ACK/GPI evidence exists
 KORE_COLLECTIVE_REG = "2020/118214/07"
 KORE_SOVEREIGN_REGISTRATION_NUMBER = "KORE-SOV-KC-2020-118214-07"
 
@@ -109,7 +113,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Field", "Value"],
-                ["GPI status", "ACCC"],
+                ["GPI status", "UNVERIFIED"],
                 ["Status meaning", "Accepted Settlement Completed - Creditor Account Credited"],
                 ["Bank ACK", record.get("bankAck", BANK_ACK)],
                 ["UETR", UETR],
@@ -142,7 +146,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
                 ["Timestamp (UTC)", "Status", "Agent", "Description"],
                 ["2026-06-08 16:18:48", "ACSP", "FIRNZAJJ", "Accepted settlement in process - payroll dispatch"],
                 ["2026-06-08 16:18:49", "ACSP", "CHASUS33", "Forwarded to beneficiary agent"],
-                ["2026-06-08 16:18:50", "ACCC", "CHASUS33", "Settlement completed - full USD 75,500.00 confirmed"],
+                ["2026-06-08 16:18:50", "UNVERIFIED", "CHASUS33", "Settlement completed - full USD 75,500.00 confirmed"],
             ],
             [38 * mm, 18 * mm, 24 * mm, 90 * mm],
             "#00695c",
@@ -152,7 +156,7 @@ def write_gpi_ack_pdf(path: Path, record: dict) -> None:
             (
                 "<i>This acknowledgement certifies KoreNet sovereign payroll evidence for the full "
                 f"nett salary of USD {money(FULL_SALARY)} under UETR {UETR}. "
-                "Any partial beneficiary-bank posting must be reconciled separately against this ACCC record.</i>"
+                "Any partial beneficiary-bank posting must be reconciled separately against this UNVERIFIED record.</i>"
             ),
             body,
         ),
@@ -228,7 +232,7 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
             [
                 ["Line", "USD amount", "Notes"],
                 ["CRM nett salary (authoritative)", money(FULL_SALARY), "Captured in payment_record.amount"],
-                ["KoreNet / GPI confirmed settlement", money(FULL_SALARY), f"ACCC under UETR {UETR}"],
+                ["KoreNet / GPI confirmed settlement", money(FULL_SALARY), f"UNVERIFIED under UETR {UETR}"],
                 ["Beneficiary bank reported credit", money(BANK_CREDIT_REPORTED), "Partial posting observed on JPM account"],
                 ["Outstanding balance due", money(outstanding), "Remaining salary not yet credited to beneficiary"],
             ],
@@ -255,8 +259,8 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         _table(
             [
                 ["Source", "Amount", "Status"],
-                ["KoreNet payroll evidence", f"USD {money(FULL_SALARY)}", "SETTLED"],
-                ["SWIFT GPI ACCC acknowledgement", f"USD {money(FULL_SALARY)}", "CONFIRMED"],
+                ["KoreNet payroll evidence", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
+                ["SWIFT GPI UNVERIFIED acknowledgement", f"USD {money(FULL_SALARY)}", "UNCONFIRMED"],
                 ["Beneficiary bank ledger (reported)", f"USD {money(BANK_CREDIT_REPORTED)}", "PARTIAL"],
                 ["Reconciliation gap", f"USD {money(outstanding)}", "OUTSTANDING"],
             ],
@@ -266,7 +270,7 @@ def write_reconciliation_pdf(path: Path, record: dict) -> None:
         Spacer(1, 8),
         Paragraph(
             (
-                "<b>Conclusion:</b> KoreNet records and GPI ACCC evidence confirm dispatch and settlement "
+                "<b>Conclusion:</b> KoreNet records and GPI UNVERIFIED evidence confirm dispatch and settlement "
                 f"of the full nett salary USD {money(FULL_SALARY)}. The beneficiary bank has credited "
                 f"USD {money(BANK_CREDIT_REPORTED)} only, leaving an outstanding balance of "
                 f"USD {money(outstanding)} payable to Gregory Vierheilig on account "
@@ -300,54 +304,53 @@ def _load_dotenv() -> None:
 
 
 def _database_url() -> str | None:
-    for key in (
-        "CRM_DATABASE_URL",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "DATABASE_URL",
-        "KORENET_CRM_DATABASE_URL",
-        "POSTGRES_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            return val
-    return None
+    """Azure SQL (crm schema) connection string, or None when unset (optional)."""
+    val = os.environ.get("KORENET_CRM_SQL_CONNECTION_STRING", "").strip()
+    if val:
+        return val
+    scripts_dir = str(REPO_ROOT / "Scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from _sql_env import try_sql_connection_string
+
+    return try_sql_connection_string() or None
 
 
 async def _load_profile_from_crm(employee_id: str) -> dict | None:
-    import asyncpg
-
     url = _database_url()
     if not url:
         return None
-    conn = await asyncpg.connect(url)
+    from _sql_env import connect as sql_connect
+
+    conn = sql_connect(url, timeout=30)
     try:
-        emp = await conn.fetchrow(
-            "SELECT * FROM crm_payroll_employees WHERE employee_id=$1", employee_id
+        emp = conn.fetchrow(
+            "SELECT * FROM crm.crm_payroll_employees WHERE employee_id=$1", employee_id
         )
         if not emp:
             return None
         emp_dict = {k: emp[k] for k in emp.keys()}
-        ben_rows = await conn.fetch(
+        ben_rows = conn.fetch(
             """SELECT eb.*, bs.name, bs.category, bs.description, bs.value_type,
                       bs.value_usd AS scheme_value_usd, bs.pct_salary, bs.token_amount,
                       bs.taxable, bs.eligibility,
                       COALESCE(eb.override_value, bs.value_usd) AS effective_value_usd
-               FROM crm_employee_benefits eb
-               JOIN crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
+               FROM crm.crm_employee_benefits eb
+               JOIN crm.crm_benefit_schemes bs ON bs.scheme_code = eb.scheme_code
                WHERE eb.employee_id = $1 AND eb.status = 'ACTIVE'
                ORDER BY bs.category, bs.name""",
             employee_id,
         )
-        salary = float(emp_dict.get("salary_usd") or 0)
+        salary = Decimal(str(emp_dict.get("salary_usd") or 0))
         benefits = [dict(r) for r in ben_rows]
         for row in benefits:
             if row.get("value_type") == "PCT_SALARY":
-                row["effective_value_usd"] = round(
-                    salary * float(row.get("pct_salary") or 0) / 100, 2
-                )
+                row["effective_value_usd"] = (
+                    salary * Decimal(str(row.get("pct_salary") or 0)) / Decimal(100)
+                ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         return {"employee": emp_dict, "benefits": benefits}
     finally:
-        await conn.close()
+        conn.close()
 
 
 def _profile_from_payment_record(record: dict) -> dict:

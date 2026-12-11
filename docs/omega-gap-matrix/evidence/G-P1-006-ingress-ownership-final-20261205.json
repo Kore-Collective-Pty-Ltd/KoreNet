@@ -1,0 +1,51 @@
+{
+  "examinedUtc": "2026-12-05T09:21:37.840415+00:00",
+  "totalHosts": 803,
+  "totalIngresses": 701,
+  "pathCollisions": [
+    {
+      "host": "dex.korenet.cloud",
+      "path": "/",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "default",
+        "name": "dex-dashboard",
+        "created": "2026-05-08T02:05:03Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "dex-dashboard"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 1
+      },
+      "losers": []
+    },
+    {
+      "host": "fnb.korenet.cloud",
+      "path": "/api",
+      "pathType": "Prefix",
+      "winner": {
+        "ns": "korenet",
+        "name": "korenet-tenants-api",
+        "created": "2026-06-13T15:00:00Z",
+        "release": "",
+        "managedBy": "",
+        "svc": "korenet-akskoreneet-korenet-api"
+      },
+      "claimants": 2,
+      "backends": 1,
+      "flags": [
+        "SAME_BACKEND"
+      ],
+      "winnerEndpoints": {
+        "ready": 2
+      },
+      "losers": []
+    }
+  ]
+}

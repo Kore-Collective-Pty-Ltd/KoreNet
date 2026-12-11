@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Final Pack PDF for $200,000,000 USD payment from Citibank Treasury for NEM
 to Khadijah Perfume at Emirates Islamic Bank account 3708501517102
@@ -119,4 +122,4 @@ if __name__ == "__main__":
     print(f"To: {TX_200M_USD['beneficiary_name']} ({TX_200M_USD['beneficiary_account']})")
     print(f"Bank: {TX_200M_USD['beneficiary_bank']}")
     print(f"Settlement Type: {TX_200M_USD['settlement_type']}")
-    print(f"Status: COMPLETED - CREDITED - SPENDABLE")
+    print(f"Status: NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED")

@@ -25,10 +25,10 @@ from typing import Dict, Optional
 
 class LICKBiometricOverrideAuth:
     def __init__(self):
-        self.lick_secret = os.getenv(
-            "LICK_HMAC_SECRET",
-            "S29yZU5ldC1MSUNLLUhNQUMtU2VjcmV0LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ==",
-        )
+        # W26: no hardcoded fallback — fail closed.
+        self.lick_secret = os.getenv("LICK_HMAC_SECRET") or os.getenv("KORE_LICK_HMAC_KEY")
+        if not self.lick_secret:
+            raise RuntimeError("LICK_HMAC_SECRET / KORE_LICK_HMAC_KEY env var is required (W26)")
         self.base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 
         # Enhanced override tokens for biometric bypass

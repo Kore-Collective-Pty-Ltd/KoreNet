@@ -14,6 +14,10 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "1"
+    korenet.io/scale-down-requires: "human-instruction"
+    korenet.io/singleton: "mounts persistentVolumeClaim - not multi-instance safe"
   name: bitcoin-node-southafrica
   namespace: korenet-prod
   labels:
@@ -59,8 +63,8 @@ spec:
           - "-server=1"
           - "-rpcallowip=0.0.0.0/0"
           - "-rpcbind=0.0.0.0:8332"
-          - "-rpcuser=bryanadmin"
-          - "-rpcpassword=S!exy123!@#"
+          - "-rpcuser=$(KOREBTC_RPC_USER)"
+          - "-rpcpassword=$(KOREBTC_RPC_PASSWORD)"
           - "-wallet=kcsa-vault"
           - "-deprecatedrpc=create_bdb"
           - "-txindex=1"
@@ -73,6 +77,17 @@ spec:
           - "-par=32"
           - "-checkblocks=1"
           - "-checklevel=0"
+        env:
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_USER
+              name: bitcoin-node-rpc-credentials
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_PASSWORD
+              name: bitcoin-node-rpc-credentials
         ports:
         - containerPort: 8332
           name: rpc
@@ -93,10 +108,9 @@ spec:
         livenessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -rpcuser=bryanadmin
-            - -rpcpassword=S!exy123!@#
-            - getblockchaininfo
+            - /bin/sh
+            - -ec
+            - 'bitcoin-cli -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD" getblockchaininfo'
           initialDelaySeconds: 600
           periodSeconds: 120
           timeoutSeconds: 60
@@ -104,10 +118,9 @@ spec:
         readinessProbe:
           exec:
             command:
-            - bitcoin-cli
-            - -rpcuser=bryanadmin
-            - -rpcpassword=S!exy123!@#
-            - getblockchaininfo
+            - /bin/sh
+            - -ec
+            - 'bitcoin-cli -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD" getblockchaininfo'
           initialDelaySeconds: 600
           periodSeconds: 120
           timeoutSeconds: 60

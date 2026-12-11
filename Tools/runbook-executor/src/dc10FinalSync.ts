@@ -75,7 +75,7 @@ export function runDc10FinalSync(
     runbookId: 'RB-PG-TO-SQL-MIGRATION-001', requestedAction: 'MIGRATE_POSTGRES_TO_SQL',
     verificationOnly: false, movesMoney: false,
   } };
-  const result = runner(runtime.python, [resolve(runtime.repoRoot, 'Scripts/rb_pg_to_sql_migration_001.py')], {
+  const result = runner(runtime.python, [resolve(runtime.repoRoot, 'retired/pg-scripts/rb_pg_to_sql_migration_001.py')], {
     shell: false, encoding: 'utf8', timeout: 1800000, maxBuffer: 8 * 1024 * 1024,
     env: { ...runtime.env, KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
       KORENET_CORRELATION_ID: input.correlationId },

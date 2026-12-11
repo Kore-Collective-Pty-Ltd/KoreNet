@@ -50,13 +50,19 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost]
+        // Buffer before model binding so the HMAC is computed over the raw
+        // request body, not a re-serialised model.
+        [EnableRequestBodyBuffering]
         public async Task<IActionResult> HandleWebhook([FromBody] TreasuryWebhookPayload payload)
         {
             var signature = Request.Headers["X-Treasury-Signature"].ToString();
             if (string.IsNullOrEmpty(signature))
                 return Unauthorized(new { error = "Missing signature" });
 
-            var webhookSecret = _configuration["Treasury:WebhookSecret"] ?? Environment.GetEnvironmentVariable("TREASURY_WEBHOOK_SECRET") ?? "";
+            // env -> config -> Key Vault TREASURY-WEBHOOK-SECRET.
+            var webhookSecret = await KoreNet.API.Auth.WebhookSecretResolver.ResolveAsync(
+                "TREASURY_WEBHOOK_SECRET", "Treasury:WebhookSecret",
+                "TREASURY-WEBHOOK-SECRET", _configuration, _logger, HttpContext.RequestAborted) ?? "";
             if (string.IsNullOrWhiteSpace(webhookSecret))
             {
                 await _auditTrail.LogAsync("TreasuryWebhookSignatureInvalid", new
@@ -66,10 +72,24 @@ namespace KoreNet.API.Controllers
                 });
                 return Unauthorized(new { error = "Webhook authentication unavailable" });
             }
-            var payloadJson = JsonSerializer.Serialize(payload);
-            var expectedSignature = ComputeHmacSha256(payloadJson, webhookSecret);
-            if (!CryptographicOperations.FixedTimeEquals(
-                Encoding.UTF8.GetBytes(signature), Encoding.UTF8.GetBytes(expectedSignature)))
+
+            // HMAC-SHA256 over the RAW request body (Base64 or hex), matching
+            // the sender's signed bytes. Re-serialising the bound model would
+            // not reproduce the sender's canonical form.
+            var rawBody = await WebhookSignatureVerifier.ReadRawBodyAsync(Request);
+            var expectedSignature = ComputeHmacSha256(rawBody, webhookSecret);
+            var expectedHex = ComputeHmacSha256Hex(rawBody, webhookSecret);
+            var provided = signature.Trim();
+            if (provided.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase))
+                provided = provided["sha256=".Length..];
+
+            var signatureValid =
+                CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(provided), Encoding.UTF8.GetBytes(expectedSignature))
+                || CryptographicOperations.FixedTimeEquals(
+                    Encoding.UTF8.GetBytes(provided.ToLowerInvariant()), Encoding.UTF8.GetBytes(expectedHex));
+
+            if (!signatureValid)
             {
                 await _auditTrail.LogAsync("TreasuryWebhookSignatureInvalid", new
                 {
@@ -115,6 +135,13 @@ namespace KoreNet.API.Controllers
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
             var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
             return Convert.ToBase64String(hash);
+        }
+
+        private string ComputeHmacSha256Hex(string payload, string secret)
+        {
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
+            return Convert.ToHexString(hash).ToLowerInvariant();
         }
         /// <summary>
         /// Get Cross Integration Status.
@@ -206,8 +233,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

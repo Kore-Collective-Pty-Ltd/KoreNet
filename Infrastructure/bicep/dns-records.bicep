@@ -109,7 +109,6 @@ var namedSubdomains = [
   'trace'
   'kafka'
   'redis'
-  'postgres'
   'signalr'
   'cdn'
   'static'

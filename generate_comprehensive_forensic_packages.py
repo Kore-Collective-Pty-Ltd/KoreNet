@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import os
 import json
 from datetime import datetime
@@ -1059,7 +1062,7 @@ All evidence has been compiled for submission to the South African Police Servic
                     f"{withdrawal['amount']:,}",
                     withdrawal["currency"],
                     withdrawal["bank_officer"],
-                    "FRAUD CONFIRMED",
+                    "FRAUD UNCONFIRMED",
                 ]
             )
 

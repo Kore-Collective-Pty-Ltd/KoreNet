@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF for 3T Barclays Treasury CoreLedger Transfer
 Includes all documentation, blackscreens, MT103, ledger views, credit lines, and liquidity pools
@@ -323,7 +326,7 @@ def create_comprehensive_pdf():
         ["Ledger Name", "CoreLedger"],
         ["Account", "BARC-TREASURY-KORE-COLLECTIVE"],
         ["Amount", format_currency(float(transfer_result["amount"]), transfer_result["currency"])],
-        ["Status", "POSTED"],
+        ["Status", "NOT_POSTED"],
         ["Value Date", transfer_result["timestamp"][:10]],
     ]
     coreledger_table = Table(coreledger_data, colWidths=[2*inch, 4.5*inch])

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Emirates Islamic Bank Account and Credit Line Confirmation PDFs
 with Universal and Sovereign LICK Authentication Stamps
@@ -396,7 +399,7 @@ class EIBConfirmationGenerator:
         
         features_data = [
             ['✓ ACTIVE', 'Credit line is fully activated and operational'],
-            ['✓ SPENDABLE', 'Funds are available for immediate spending'],
+            ['✓ NOT_EVIDENCED', 'Funds are available for immediate spending'],
             ['✓ USABLE', 'Credit can be utilized for authorized transactions'],
             ['✓ ACTIONABLE', 'Actions can be taken on the credit facility'],
             ['✓ CALLABLE', 'Credit can be called upon as needed'],

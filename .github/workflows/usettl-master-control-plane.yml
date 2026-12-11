@@ -1,0 +1,111 @@
+name: USETTL Master Control Plane
+on:
+  pull_request:
+    paths:
+      - "services/usettl-control-plane/**"
+      - "config/onboarding/usettl-five-institution-prepared-pairings.v1.json"
+      - "config/onboarding/usettl-control-plane-bank-terms.v1.json"
+      - "tests/test_usettl_master_control_plane.py"
+      - "Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane/**"
+  push:
+    branches: [feat/usettl-three-route-preflight]
+    paths:
+      - "services/usettl-control-plane/**"
+      - "config/onboarding/usettl-five-institution-prepared-pairings.v1.json"
+      - "config/onboarding/usettl-control-plane-bank-terms.v1.json"
+      - "tests/test_usettl_master_control_plane.py"
+      - "Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane/**"
+      - ".github/workflows/usettl-master-control-plane.yml"
+  workflow_dispatch:
+    inputs:
+      release_internal:
+        type: boolean
+        description: "Deploy INTERNAL readiness policy API (no bank execution)"
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test bank-specific policy and endpoint security
+        run: python -m unittest discover -s tests -p "test_usettl_master_control_plane.py" -v
+      - name: Validate ten prepared pairing scopes and member-registry contract
+        run: python services/usettl-control-plane/server.py --check
+      - name: Build control-plane image
+        run: docker build -f services/usettl-control-plane/Dockerfile -t usettl-control-plane:ci .
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.15.4
+      - name: Validate internal-only Helm chart
+        run: |
+          set -euo pipefail
+          helm lint Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane
+          helm template usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane --set enabled=true --set image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --set apiTokenSecret.name=usettl-control-plane-token --set memberRegistrySecret.name=usettl-ksscp-member-registry > /tmp/usettl-rendered.yaml
+          grep -q "kind: Deployment" /tmp/usettl-rendered.yaml
+          grep -q "kind: NetworkPolicy" /tmp/usettl-rendered.yaml
+          ! grep -q "^kind: Ingress" /tmp/usettl-rendered.yaml
+  release-internal:
+    if: github.event_name == 'workflow_dispatch' && inputs.release_internal == true
+    needs: validate
+    environment: usettl-internal
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: docker/setup-buildx-action@v3
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.15.4
+      - name: Confirm cluster and pre-provisioned Secret
+        env:
+          RESOURCE_GROUP: ${{ vars.AKS_RESOURCE_GROUP }}
+          CLUSTER_NAME: ${{ vars.AKS_CLUSTER_NAME }}
+        run: |
+          set -euo pipefail
+          test -n "$RESOURCE_GROUP" && test -n "$CLUSTER_NAME"
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$CLUSTER_NAME" --overwrite-existing
+          kubectl -n korenet get secret usettl-control-plane-token -o jsonpath='{.data.token}' | grep -q .
+          kubectl -n korenet get secret usettl-ksscp-member-registry -o jsonpath='{.data.members\.json}' | grep -q .
+      - name: Build immutable internal-only image
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: |
+          set -euo pipefail
+          test -n "$ACR_NAME"
+          az acr login -n "$ACR_NAME"
+          docker buildx build --platform linux/amd64 --push -f services/usettl-control-plane/Dockerfile -t "$ACR_NAME.azurecr.io/usettl-control-plane:$GITHUB_SHA" --metadata-file /tmp/build.json .
+          python - <<'PY' >> "$GITHUB_ENV"
+          import json
+          digest=json.load(open('/tmp/build.json')).get('containerimage.digest','')
+          if not digest.startswith('sha256:') or len(digest)!=71:
+              raise SystemExit('No immutable image digest')
+          print('USETTL_IMAGE_DIGEST='+digest)
+          PY
+      - name: Install in AKS — no external bank connectors
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: |
+          set -euo pipefail
+          helm upgrade --install usettl-control-plane Infrastructure/helm/korenet-umbrella/charts/usettl-control-plane -n korenet --atomic --wait --timeout 10m --set enabled=true --set image.repository="$ACR_NAME.azurecr.io/usettl-control-plane" --set image.digest="$USETTL_IMAGE_DIGEST" --set apiTokenSecret.name=usettl-control-plane-token --set memberRegistrySecret.name=usettl-ksscp-member-registry
+          kubectl -n korenet rollout status deployment/usettl-control-plane --timeout=120s
+          test "$(kubectl -n korenet get deploy usettl-control-plane -o jsonpath='{.status.readyReplicas}')" -ge 2
+      - name: Report strict scope
+        run: echo 'Institution-wide registry view; only ten explicitly prepared pairings held. Pre-existing bank-authorised KSSCP execution routes are unchanged. No financial authorization is issued by this service.' >> "$GITHUB_STEP_SUMMARY"

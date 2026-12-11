@@ -30,7 +30,9 @@ namespace OmniView.Ingestion.Adapters.Chain
         {
             _logger = logger;
             _config = config.Value.KoreNetSources.KoreChain.ChainIndexers
-                .Find(c => c.Name == "BTC_INDEXER") ?? new ChainIndexerConfig { Enabled = false };
+                .Where(c => c.Name == "BTC_INDEXER")
+                .OrderByDescending(c => !string.IsNullOrEmpty(c.RpcUrl) || !string.IsNullOrEmpty(c.ExpectedChainId))
+                .FirstOrDefault() ?? new ChainIndexerConfig { Enabled = false };
             _httpClient = httpClientFactory.CreateClient("BitcoinChain");
         }
 

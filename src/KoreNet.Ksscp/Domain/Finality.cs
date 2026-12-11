@@ -111,7 +111,8 @@ public sealed record FinalityEvidence
     public long SequenceNumber { get; set; }
 
     /// <summary>External evidence is anything not produced inside KoreNet (classes A–F).</summary>
-    public bool IsExternal => AuthorityClass != EvidenceClass.H && AuthorityClass != EvidenceClass.G;
+    public bool IsExternal => AuthorityClass is EvidenceClass.A or EvidenceClass.B or EvidenceClass.C
+        or EvidenceClass.D or EvidenceClass.E or EvidenceClass.F;
 }
 
 /// <summary>

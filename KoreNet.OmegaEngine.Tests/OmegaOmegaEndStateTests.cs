@@ -70,13 +70,12 @@ public class OmegaOmegaEndStateTests
     }
 
     [Fact]
-    public void Catalogue_entries_with_no_implementation_are_honest_about_it()
+    public void Catalogue_entries_claim_only_registered_implementations()
     {
-        var unimplemented = OmegaCapabilityCatalogue.All()
-            .Where(e => e.ImplementedBy is null).ToList();
-
-        unimplemented.Should().NotBeEmpty(
-            "the catalogue must not represent proposed capabilities as deployed");
+        OmegaCapabilityCatalogue.All().Should().OnlyContain(
+            e => e.ImplementedBy != null,
+            "every catalogue entry must declare the service that backs it; " +
+            "a null ImplementedBy would mean an unbacked requirement");
         OmegaCapabilityCatalogue.All().Should().OnlyContain(
             e => !string.IsNullOrWhiteSpace(e.Scope),
             "every registered requirement must state what it covers");

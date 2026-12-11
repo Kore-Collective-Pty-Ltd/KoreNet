@@ -74,7 +74,7 @@ public sealed class FnbPortalCredentialsService : IFnbPortalCredentialsService
         var stored = new List<string>();
         try
         {
-            var client = new SecretClient(new Uri(vaultUrl), new DefaultAzureCredential());
+            var client = new SecretClient(new Uri(vaultUrl), global::Common.Fabric.Security.AzureCredentialFactory.Create());
             await client.SetSecretAsync("FNB-CLIENT-ID", request.ClientId.Trim(), cancellationToken);
             stored.Add("FNB-CLIENT-ID");
             await client.SetSecretAsync("FNB-CLIENT-SECRET", request.ClientSecret.Trim(), cancellationToken);

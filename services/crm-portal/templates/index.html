@@ -55,6 +55,11 @@ nav{flex:1;padding:8px 0}
 /* ── Cards / Grid ── */
 .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:20px}
 .kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi-link{color:inherit;font:inherit;text-align:left;cursor:pointer}
+.kpi-link:hover{border-color:var(--accent2)}
+.kpi-link:focus-visible,.grid-detail-trigger:focus-visible,.vault-tile-details:focus-visible{
+  outline:2px solid var(--accent2);outline-offset:2px
+}
 .kpi .label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
 .kpi .value{font-size:26px;font-weight:700;color:var(--heading)}
 .kpi .sub{font-size:11px;color:var(--accent3)}
@@ -117,6 +122,24 @@ textarea{resize:vertical;min-height:70px}
 .modal-close:hover{color:var(--text);background:var(--hover)}
 .modal-body{padding:20px}
 .modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* ── Record details ── */
+.grid-detail-row{cursor:pointer}
+.grid-detail-trigger{margin-left:6px;padding:0 5px;border:1px solid var(--border);
+  border-radius:4px;background:var(--card);color:var(--accent2);cursor:pointer}
+.grid-detail-trigger::before{content:'›';font-size:14px}
+#grid-record-dialog{width:min(560px,calc(100% - 24px));max-height:85vh;padding:0;
+  background:var(--sidebar);color:var(--text);border:1px solid var(--border);border-radius:12px}
+#grid-record-dialog::backdrop{background:rgba(0,0,0,.7)}
+#grid-record-fields{display:grid;grid-template-columns:minmax(90px,2fr) minmax(0,3fr);
+  gap:0 12px;margin:0;padding:6px 20px 16px}
+#grid-record-fields dt,#grid-record-fields dd{margin:0;padding:8px 0;border-bottom:1px solid var(--border);
+  overflow-wrap:anywhere;white-space:pre-wrap}
+#grid-record-fields dt{font-weight:600;color:var(--muted)}
+.vault-tile-details{position:absolute;inset:0;z-index:1;width:100%;border:0;border-radius:inherit;
+  background:transparent;cursor:pointer}
+.vault-tile-details:focus-visible{outline-offset:-3px}
+.vt-actions{position:relative;z-index:2}
 
 /* ── Tabs ── */
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
@@ -372,7 +395,7 @@ textarea{resize:vertical;min-height:70px}
 <div id="main">
   <div id="omega-ultra-host"></div>
   <div id="topbar">
-    <h1 id="page-title">Dashboard</h1>
+    <h1 id="page-title" tabindex="-1">Dashboard</h1>
     <div id="status-dot" title="Connected"></div>
     <span id="status-text" class="text-muted text-sm">korenet_crm</span>
     <button class="topbar-btn" onclick="refreshPage()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
@@ -397,6 +420,14 @@ textarea{resize:vertical;min-height:70px}
     </div>
   </div>
 </div>
+
+<dialog id="grid-record-dialog" aria-labelledby="grid-record-title">
+  <form method="dialog" class="modal-header">
+    <h2 id="grid-record-title">Record details</h2>
+    <button class="topbar-btn" autofocus>Close</button>
+  </form>
+  <dl id="grid-record-fields"></dl>
+</dialog>
 
 <div id="toast-container"></div>
 
@@ -696,21 +727,21 @@ async function renderDashboard() {
   </div>
   <div id="dash-search-results" style="display:none;margin-bottom:14px"></div>
   <div class="kpi-grid">
-    ${kpi('Contacts', d.contacts??0, 'fa-address-book', 'text-accent')}
-    ${kpi('Beneficiaries', d.beneficiaries??0, 'fa-users', 'badge-blue')}
-    ${kpi('Accounts', d.accounts??0, 'fa-wallet', 'badge-green')}
-    ${kpi('Banks', d.banks??0, 'fa-building-columns', 'badge-purple')}
-    ${kpi('Instruments', d.instruments??0, 'fa-file-invoice-dollar', 'badge-green')}
-    ${kpi('Vaults', vaults.length, 'fa-vault', 'badge-purple')}
-    ${kpi('Wallets', d.wallets??0, 'fa-wallet', 'badge-blue')}
-    ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow')}
-    ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue')}
-    ${kpi('Nostro Accts', d.nostro_accounts??nostros.length, 'fa-arrow-right-to-bracket', 'badge-green')}
-    ${kpi('Vostro Accts', d.vostro_accounts??vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue')}
-    ${kpi('Liquidity Pos.', d.liquidity_positions??0, 'fa-droplet', 'badge-yellow')}
-    ${kpi('Pipeline Deals', d.pipeline_deals??0, 'fa-filter', 'badge-purple')}
-    ${kpi('Revenue Records', d.revenue_records??0, 'fa-chart-line', 'badge-green')}
-    ${kpi('Users', d.users??0, 'fa-user-tie', 'badge-purple')}
+    ${kpi('Contacts', d.contacts??0, 'fa-address-book', 'text-accent', 'contacts')}
+    ${kpi('Beneficiaries', d.beneficiaries??0, 'fa-users', 'badge-blue', 'beneficiaries')}
+    ${kpi('Accounts', d.accounts??0, 'fa-wallet', 'badge-green', 'accounts')}
+    ${kpi('Banks', d.banks??0, 'fa-building-columns', 'badge-purple', 'banks')}
+    ${kpi('Instruments', d.instruments??0, 'fa-file-invoice-dollar', 'badge-green', 'instruments')}
+    ${kpi('Vaults', vaults.length, 'fa-vault', 'badge-purple', 'vaults')}
+    ${kpi('Wallets', d.wallets??0, 'fa-wallet', 'badge-blue', 'wallets')}
+    ${kpi('Payments', d.payments??0, 'fa-money-bill-transfer', 'badge-yellow', 'payments')}
+    ${kpi('ESSL Records', d.essl_records??0, 'fa-shield-halved', 'badge-blue', 'essl')}
+    ${kpi('Nostro Accts', d.nostro_accounts??nostros.length, 'fa-arrow-right-to-bracket', 'badge-green', 'nostros')}
+    ${kpi('Vostro Accts', d.vostro_accounts??vostros.length, 'fa-arrow-right-from-bracket', 'badge-blue', 'vostros')}
+    ${kpi('Liquidity Pos.', d.liquidity_positions??0, 'fa-droplet', 'badge-yellow', 'liquidity')}
+    ${kpi('Pipeline Deals', d.pipeline_deals??0, 'fa-filter', 'badge-purple', 'pipeline')}
+    ${kpi('Revenue Records', d.revenue_records??0, 'fa-chart-line', 'badge-green', 'revenue')}
+    ${kpi('Users', d.users??0, 'fa-user-tie', 'badge-purple', 'users')}
   </div>
 
   <!-- Global Treasury + Vaults + Recent Payments -->
@@ -808,8 +839,10 @@ async function renderDashboard() {
   </div>`;
 }
 
-function kpi(label, value, icon, cls) {
-  return `<div class="kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="flex items-center gap-4"><i class="fa-solid ${icon}" style="font-size:13px;color:var(--muted)"></i></div></div>`;
+function kpi(label, value, icon, cls, page) {
+  const contents = `<span class="label">${label}</span><span class="value">${value}</span><span class="flex items-center gap-4"><i class="fa-solid ${icon}" aria-hidden="true" style="font-size:13px;color:var(--muted)"></i></span>`;
+  if (!page) return `<div class="kpi">${contents}</div>`;
+  return `<button type="button" class="kpi kpi-link" onclick="navTo('${page}'); document.getElementById('page-title').focus()">${contents}</button>`;
 }
 function statusRow(label, val, color) {
   const map={green:'badge-green',yellow:'badge-yellow',red:'badge-red'};
@@ -4711,12 +4744,103 @@ function initSortableFilterGrid(tbl) {
   });
   thead.appendChild(filterRow);
 }
+const gridRecordDialog = document.getElementById('grid-record-dialog');
+let gridRecordOpener;
+const gridInteractive = 'a,button,input,select,textarea,label,summary,[role="button"],[contenteditable],[onclick]';
+
+gridRecordDialog.addEventListener('close', () => {
+  if (gridRecordOpener?.isConnected) gridRecordOpener.focus();
+  gridRecordOpener = null;
+});
+
+function gridRecordFields(row) {
+  const table = row.closest('table');
+  const headers = table?.tHead?.rows[0]?.cells;
+  if (!headers || row.cells.length !== headers.length) return [];
+  return [...row.cells].flatMap((cell, index) => {
+    const header = headers[index];
+    if (cell.colSpan !== 1 || _gridIsActionColumn(header, index, headers.length)
+        || !cell.getClientRects().length || !header.getClientRects().length) return [];
+    return [[_gridHeaderLabel(header), cell.innerText.trim() || '—']];
+  });
+}
+
+function showGridRecord(fields, opener) {
+  if (!fields.length || gridRecordDialog.open) return;
+  const list = document.getElementById('grid-record-fields');
+  list.replaceChildren();
+  for (const [label, value] of fields) {
+    const term = document.createElement('dt');
+    const definition = document.createElement('dd');
+    term.textContent = label;
+    definition.textContent = value;
+    list.append(term, definition);
+  }
+  gridRecordOpener = opener;
+  gridRecordDialog.showModal();
+}
+
+function openGridRecord(row, opener) {
+  showGridRecord(gridRecordFields(row), opener);
+}
+
+function enhanceGridRecordRows(table) {
+  const headers = table.tHead?.rows[0]?.cells;
+  if (!headers || headers.length < 2) return;
+  for (const body of table.tBodies) {
+    for (const row of body.rows) {
+      if (row.matches('.grid-detail-row,.group-header-row,[onclick],[data-grid-detail-skip]')
+          || row.cells.length !== headers.length) continue;
+      const cell = [...row.cells].find((entry, index) =>
+        entry.colSpan === 1 && !entry.hidden
+        && !_gridIsActionColumn(headers[index], index, headers.length));
+      if (!cell) continue;
+      const opener = document.createElement('button');
+      opener.type = 'button';
+      opener.className = 'grid-detail-trigger';
+      const name = cell.innerText.trim();
+      opener.setAttribute('aria-label', name ? 'View details: ' + name : 'View record details');
+      opener.setAttribute('aria-haspopup', 'dialog');
+      opener.addEventListener('click', () => openGridRecord(row, opener));
+      cell.append(opener);
+      row.classList.add('grid-detail-row');
+      row.addEventListener('click', event => {
+        const selection = window.getSelection();
+        if (!event.defaultPrevented && !event.target.closest(gridInteractive)
+            && !(selection && !selection.isCollapsed && row.contains(selection.anchorNode))) {
+          openGridRecord(row, opener);
+        }
+      });
+    }
+  }
+}
+
 function enhanceAllGrids(root) {
   if (!root) return;
   root.querySelectorAll('table').forEach(tbl => {
     if (tbl.classList.contains('reg-table') || tbl.dataset.gridSkip) return;
     initSortableFilterGrid(tbl);
+    enhanceGridRecordRows(tbl);
   });
+}
+
+function openVaultTile(opener) {
+  const table = document.getElementById('tbl-vaults');
+  const rows = table?.tBodies[0]?.rows || [];
+  const row = Array.from(rows).find(candidate => candidate.dataset.vaultId === opener.dataset.vaultId);
+  const fields = row ? gridRecordFields(row) : [];
+  const tile = opener.closest('.vault-tile');
+  if (fields.length) {
+    showGridRecord(fields, opener);
+  } else if (tile) {
+    const value = selector => tile.querySelector(selector)?.innerText.trim() || '—';
+    showGridRecord([
+      ['Vault', value('.vt-name')],
+      ['Balance', value('.vt-bal')],
+      ['Currency and type', value('.vt-ccy')],
+      ['Status', value('.vt-badges')]
+    ], opener);
+  }
 }
 function _updateVisibleCount(tblId) {
   const t = document.getElementById(tblId);
@@ -5282,7 +5406,10 @@ async function renderVaults() {
   </div>
 
   ${rows.length ? `<div class="vault-tiles-grid">
-    ${rows.map(r => `<div class="${vtClass(r)}" onclick="editVault('${r.vault_id||r.id}')">
+    ${rows.map(r => `<div class="${vtClass(r)}">
+      <button type="button" class="vault-tile-details" aria-haspopup="dialog"
+        aria-label="View vault: ${escAttr(r.name||'Unnamed Vault')}"
+        data-vault-id="${escAttr(r.vault_id||r.id||'')}" onclick="openVaultTile(this)"></button>
       <div class="vt-id">${(r.vault_id||r.id||'').slice(0,18)}…</div>
       <div class="vt-name">${esc(r.name||'Unnamed Vault')}</div>
       <div class="vt-bal">${fmtNum(r.balance)}</div>
@@ -5342,7 +5469,7 @@ async function renderVaults() {
     <table id="tbl-vaults">
       <thead><tr><th>Vault ID</th><th>Name</th><th>Type</th><th>CCY</th><th>Balance</th><th>Paired Vault</th><th>Instrument</th><th>Tokenised</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>
-        ${rows.length ? rows.map(r => `<tr>
+        ${rows.length ? rows.map(r => `<tr data-vault-id="${escAttr(r.vault_id||r.id||'')}">
           <td><code style="font-size:10px">${(r.vault_id||r.id||'').slice(0,12)}…</code></td>
           <td><strong>${esc(r.name||'')}</strong></td>
           <td><span class="badge ${r.vault_type==='VAULT_CRYPTO'?'badge-yellow':'badge-blue'}">${r.vault_type||''}</span></td>

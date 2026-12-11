@@ -23,6 +23,15 @@ from .security import lick_sign
 from .sources import Sources
 
 
+def is_same_bank_book_transfer(payment: PendingPayment) -> bool:
+    """True when sender and beneficiary institution are the same — an intra-
+    institution book transfer. No external rail message exists for such a
+    movement, so gpi/MT910-style network evidence can never arrive for it."""
+    sender = (payment.sender_bic or "").strip().upper()
+    beneficiary = (payment.beneficiary_bic or "").strip().upper()
+    return bool(sender) and sender == beneficiary
+
+
 def classify(
     payment: PendingPayment,
     evidence: Optional[ConfirmationEvidence],
@@ -31,6 +40,12 @@ def classify(
 ) -> ConfirmationStatus:
     """Decide the honest status of one payment. No fabrication."""
     if evidence is not None and evidence.bank_reference:
+        return ConfirmationStatus.CONFIRMED
+    # Owner-approved rule (2026-12-06): for a same-bank route the internal
+    # ledger posting is the authoritative destination-booking evidence — both
+    # legs book in the same institution's ledger. Until the posting exists the
+    # leg is genuinely incomplete and the payment remains pending/escalating.
+    if is_same_bank_book_transfer(payment) and payment.gl_posted:
         return ConfirmationStatus.CONFIRMED
     age = payment.age_minutes
     if age is not None and age >= escalate_after_minutes:
@@ -57,14 +72,42 @@ def build_outcome(
         "sourceQueue": payment.source,
     }
     data = {k: v for k, v in data.items() if v is not None}
+    internal_posting = (
+        evidence is None
+        and status == ConfirmationStatus.CONFIRMED
+        and is_same_bank_book_transfer(payment)
+        and payment.gl_posted
+    )
+    if internal_posting:
+        data["glPosted"] = True
+        if payment.posted_at:
+            data["postedAt"] = payment.posted_at
+        if payment.settlement_reference:
+            data["settlementReference"] = payment.settlement_reference
+        detail = detail or (
+            "Same-bank book transfer confirmed by internal ledger posting "
+            "(owner-approved rule 2026-12-06); no external rail message exists "
+            "for an intra-institution movement."
+        )
     outcome = RequestOutcome(
         request_type=RequestType.CONFIRMATION,
         uetr=payment.uetr,
         status=status,
         correlation_id=correlation_id,
         detail=detail,
-        bank_reference=evidence.bank_reference if evidence else None,
-        evidence_source=evidence.source if evidence else None,
+        bank_reference=(
+            None if internal_posting else (evidence.bank_reference if evidence else None)
+        ),
+        evidence_source=(
+            "INTERNAL_LEDGER_POSTING"
+            if internal_posting
+            else (evidence.source if evidence else None)
+        ),
+        canonical_evidence_class=(
+            "destination_posting"
+            if internal_posting
+            else (evidence.evidence_class if evidence else None)
+        ),
         data=data,
     )
     signature = lick_sign(outcome.to_dict(), key=lick_key)
@@ -78,6 +121,7 @@ def build_outcome(
         detail=outcome.detail,
         bank_reference=outcome.bank_reference,
         evidence_source=outcome.evidence_source,
+        canonical_evidence_class=outcome.canonical_evidence_class,
         data=outcome.data,
         lick_signature=signature,
         timestamp=outcome.timestamp,

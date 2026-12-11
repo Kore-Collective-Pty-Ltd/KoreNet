@@ -192,7 +192,7 @@ dataAndExecution:
       - audit_reference_required
   writes:
     source: fabric-proxy-mcp
-    endpoint: https://fabric-proxy-mcp.korenet.cloud
+    endpoint: https://mcp-fabric-proxy.korenet.cloud/mcp
     mode: controlled_gateway
     rules:
       - signed_requests_only
@@ -462,7 +462,7 @@ executionPlan:
 
 successCriteria:
   - benjii_prime_control_plane_bound
-  - postgres_reads_only_via_mcp
+  - sql_reads_only_via_mcp
   - writes_only_via_fabric_gateway
   - self_hosted_github_actions_only
   - fleet_discoverable_and_routable

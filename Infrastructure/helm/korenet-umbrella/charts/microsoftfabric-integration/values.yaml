@@ -2,13 +2,13 @@ enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
-  tag: "77.7.7"
+  tag: "sql-latest"
   digest: sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e
   pullPolicy: Always
 serviceAccount:
   create: true
   name: microsoftfabric-integration-sa
-  workloadIdentityClientId: ""
+  workloadIdentityClientId: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
 service:
   type: ClusterIP

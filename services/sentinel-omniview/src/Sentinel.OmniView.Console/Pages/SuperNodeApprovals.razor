@@ -1,0 +1,67 @@
+@page "/supernodes/approvals"
+@inject ISuperNodeCommandCenterService CommandCenter
+
+<PageTitle>SuperNode Approvals</PageTitle>
+<h1>Approval queue</h1>
+<SnapshotStatus Result="_result" />
+
+@if (_snapshot is not null)
+{
+    <div class="alert alert-info" role="note">
+        <strong>Approvals are not recorded here.</strong>
+        @_snapshot.Controls.ApprovalPath
+        Write gate: <code>@(_snapshot.Controls.WriteGate ?? "—")</code>. Kill switch: @_snapshot.Controls.KillSwitch
+    </div>
+
+    <section class="cards" aria-label="Approval states">
+        @foreach (var state in States)
+        {
+            <div class="card"><h3>@SuperNodeUi.Humanize(state)</h3><p class="metric">@(_snapshot.Summary.ByApprovalState.TryGetValue(state, out var c) ? c : 0)</p></div>
+        }
+    </section>
+
+    <div class="filters">
+        <label>State
+            <select @bind="_state">
+                <option value="">All</option>
+                @foreach (var s in States) { <option value="@s">@SuperNodeUi.Humanize(s)</option> }
+            </select>
+        </label>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th scope="col">SuperNode</th><th scope="col">State</th><th scope="col">Approvals outstanding</th><th scope="col">Dimensions to evidence first</th><th scope="col">Blockers</th></tr></thead>
+            <tbody>
+                @foreach (var a in _snapshot.Approvals.Where(a => _state == "" || a.State == _state))
+                {
+                    <tr>
+                        <td><a href="@SuperNodeUi.NodeHref(a.Node)">@a.DisplayName</a><br /><code>@a.Node</code></td>
+                        <td><span class="badge @SuperNodeUi.ApprovalClass(a.State)">@SuperNodeUi.Humanize(a.State)</span></td>
+                        <td>
+                            @foreach (var o in a.OutstandingApprovals)
+                            {
+                                <div>@o.Dimension: <code>@o.EvidenceKind</code> from @string.Join(" / ", o.AcceptedAuthorities)</div>
+                            }
+                        </td>
+                        <td>@(a.UpstreamDimensions.Count == 0 ? "None" : string.Join(", ", a.UpstreamDimensions))</td>
+                        <td>@a.OpenBlockers</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private static readonly string[] States = { "BLOCKED_UPSTREAM", "READY_FOR_HUMAN_REVIEW", "APPROVED" };
+    private SuperNodeSnapshotResult? _result;
+    private SuperNodeCommandCenterSnapshot? _snapshot;
+    private string _state = "";
+
+    protected override void OnInitialized()
+    {
+        _result = CommandCenter.Load();
+        _snapshot = _result.Snapshot;
+    }
+}

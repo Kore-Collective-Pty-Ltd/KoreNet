@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive PDF Report Generator
 Combines all transfers with GPI tracker and deep root traces
@@ -42,7 +45,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
             "node": "Vault Source Layer",
             "description": f"Source: {sender}",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "verification": "✅ VERIFIED",
+            "verification": "✅ UNVERIFIED",
             "details": f"Vault unlock and fund availability check for {amount}",
         }
     )
@@ -53,7 +56,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
             "node": "Authentication & Signature Layer",
             "description": "LICK HMAC-SHA256 dual signature verification",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "verification": "✅ VERIFIED",
+            "verification": "✅ UNVERIFIED",
             "details": "Signed by Bryan Maiden & General Benjii",
         }
     )
@@ -64,7 +67,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
             "node": "KoreNet Processing Layer",
             "description": f"Transfer type: {transfer_type}",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "verification": "✅ VERIFIED",
+            "verification": "✅ UNVERIFIED",
             "details": "Transaction validation, compliance checks, AML screening",
         }
     )
@@ -76,7 +79,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
                 "node": "ITT Routing Layer",
                 "description": "International Treasury Transfer routing",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                "verification": "✅ VERIFIED",
+                "verification": "✅ UNVERIFIED",
                 "details": "SWIFT/SEPA/FedWire routing determination",
             }
         )
@@ -87,7 +90,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
                 "node": "Bitcoin Network Layer",
                 "description": "Bitcoin mainnet broadcasting",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                "verification": "✅ VERIFIED",
+                "verification": "✅ UNVERIFIED",
                 "details": "Multi-signature construction and blockchain broadcast",
             }
         )
@@ -109,7 +112,7 @@ def generate_deep_root_trace(transfer_id, transfer_type, amount, sender, recipie
             "node": "Universal Ledger Layer (ULL) Sync",
             "description": "Cross-ledger synchronization",
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "verification": "✅ VERIFIED",
+            "verification": "✅ UNVERIFIED",
             "details": "KoreLedger, Master Vault, ULL broadcasting complete",
         }
     )
