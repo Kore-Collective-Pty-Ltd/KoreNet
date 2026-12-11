@@ -470,7 +470,6 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -483,6 +482,21 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kors-routing-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-card-manager-graph-repair.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-app-korenet-api-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-treasury-control-plane-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml
+          for check in "create deployments" "create services" "patch services/crm-portal" "patch services/cardportal" \
+            "delete deployments/crm-portal-k777" "delete services/kcm1-frontend-k777-candidate" "list pods" \
+            "list replicasets" "get statefulsets/ncd-portal"; do
+            # shellcheck disable=SC2086
+            test "$(kubectl auth can-i ${check} --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          done
+          test "$(kubectl auth can-i get deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/korenet-api --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i get deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i patch deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
+          test "$(kubectl auth can-i watch deployment/treasury-token-control-plane --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n default)" = "yes"
           for verb in get watch patch; do
             test "$(kubectl auth can-i "${verb}" deployments.apps/korenet-akskoreneet-korevirtualcardmanager \
               --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa -n korenet)" = "yes"
@@ -1171,8 +1185,8 @@ jobs:
               }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
-                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
-                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+                'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
               ];
               for (const runbookId of requiredSaBankRunbooks) {

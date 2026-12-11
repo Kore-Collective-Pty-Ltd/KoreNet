@@ -296,6 +296,35 @@ class TestEngineFlow(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("invalidated", reason)
 
+    def test_bound_field_changes_invalidate_authorization(self):
+        """NETWORK/ASSET/WALLET_CHANGE_INVALIDATES_AUTHORIZATION and peers."""
+        mutations = {
+            "rail": lambda ins: setattr(ins, "dlt_network_id", "ETH-ALT"),
+            "amount": lambda ins: setattr(ins, "expected_amount", "999.00"),
+            "currency": lambda ins: setattr(ins, "expected_currency_or_asset", "EUR"),
+            "asset": lambda ins: setattr(ins, "dlt_asset_id", "USDT"),
+            "network": lambda ins: setattr(ins, "dlt_network_id", "POLYGON"),
+            "beneficiary": lambda ins: setattr(ins.parties.settlement_beneficiary, "name", "Other Corp"),
+            "beneficiary_account": lambda ins: setattr(ins.parties.settlement_account, "account_id", "TOKENIZED-ACC-99"),
+            "wallet": lambda ins: setattr(ins, "wallet_address", "0xdeadbeef"),
+            "smart_contract": lambda ins: setattr(ins, "dlt_contract_address", "0xother"),
+        }
+        for field, mutate in mutations.items():
+            with self.subTest(field=field):
+                engine = _engine()
+                ins = _ingest(engine)
+                engine.verify_beneficiary(ins.payment_id)
+                engine.approve_compliance(ins.payment_id)
+                engine.select_route(ins.payment_id)
+                engine.request_authorization(ins.payment_id, maker="m1", checker="c1")
+                auth_id = engine._pending_auth_get(ins.payment_id)
+                mutate(engine.instructions[ins.payment_id])
+                ok, reason = engine.authorizations.validate(
+                    auth_id, engine._auth_fields(engine.instructions[ins.payment_id])
+                )
+                self.assertFalse(ok)
+                self.assertIn("invalidated", reason)
+
     def test_failed_route_does_not_switch_rails(self):
         """FAILED_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_RAILS."""
         engine = _engine()
@@ -310,6 +339,26 @@ class TestEngineFlow(unittest.TestCase):
         self.assertEqual(res.state, "REVIEW")
         # route stays unchanged — no automatic fallback
         self.assertEqual(engine.routes[ins.payment_id].route_type, "SWIFT")
+
+    def test_failed_dlt_route_does_not_switch_networks(self):
+        """FAILED_DLT_ROUTE_DOES_NOT_AUTOMATICALLY_SWITCH_NETWORKS."""
+        engine = _engine()
+        ins = SettlementInstruction(
+            origin="DLT", dlt_network_id="ETH-MAINNET",
+            dlt_transaction_hash="0xdeadbeef", dlt_asset_id="USDC",
+            dlt_amount="100", dlt_source_address="0xsrc",
+            dlt_destination_address="0xdst")
+        engine.ingest(ins)
+        engine.verify_beneficiary(ins.payment_id)
+        engine.approve_compliance(ins.payment_id)
+        engine.select_route(ins.payment_id)
+        engine.request_authorization(ins.payment_id, maker="m", checker="c")
+        engine.dlt_gateway = type("G", (), {"broadcast": lambda self, r, i: {
+            "transaction_hash": "", "network_id": "", "accepted": False}})()
+        res = engine.submit(ins.payment_id)
+        self.assertEqual(res.state, "REVIEW")
+        self.assertEqual(engine.routes[ins.payment_id].route_type, "DLT_NATIVE")
+        self.assertEqual(engine.instructions[ins.payment_id].dlt_network_id, "ETH-MAINNET")
 
     def test_tx_hash_alone_not_settled(self):
         """TRANSACTION_HASH_ALONE_DOES_NOT_CREATE_SETTLED_STATUS."""
@@ -779,7 +828,7 @@ class TestProductionWiring(unittest.TestCase):
         from korenet_infrastructure.api import unified_settlement_router as router
 
         engine = SimpleNamespace(ledger=SimpleNamespace(record_entry=lambda e: None))
-        connector = SimpleNamespace(sync=lambda retry_blocked=False: {
+        connector = SimpleNamespace(durable=True, sync=lambda retry_blocked=False: {
             "durable": True, "retry_blocked": retry_blocked})
         old_connector = router._connector
         try:

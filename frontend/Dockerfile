@@ -39,6 +39,8 @@ COPY --from=builder /app/build /usr/share/nginx/html
 RUN if [ "$PORTAL_VARIANT" = "kcm1" ]; then \
       grep -q 'KCM1 & KCM2 Payroll Readiness' /usr/share/nginx/html/static/js/main.*.js && \
       sed -i 's#<title>KoreNet VIP Portal</title>#<title>KCM1 | Monetary Operations Platform</title>#' /usr/share/nginx/html/index.html && \
+      sed -i 's#content="KoreNet VIP Portal - Secure vault management and user profiles for VIP users"#content="KCM1 monetary operations and payroll readiness platform"#' /usr/share/nginx/html/index.html && \
+      grep -q 'content="KCM1 monetary operations and payroll readiness platform"' /usr/share/nginx/html/index.html && \
       printf 'kcm1\n' > /usr/share/nginx/html/kcm1-build-identity; \
     fi
 

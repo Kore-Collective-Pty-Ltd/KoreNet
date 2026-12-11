@@ -31,6 +31,12 @@ from pydantic import BaseModel, Field
 _SHARED = os.path.join(os.path.dirname(__file__), "..", "shared")
 if _SHARED not in sys.path:
     sys.path.insert(0, _SHARED)
+# The service's own modules (life_fleet, life_sql) resolve when run as a
+# script because the script directory is auto-added to sys.path; mirror
+# that when the module is imported by path (tests, harnesses).
+_SELF_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SELF_DIR not in sys.path:
+    sys.path.insert(0, _SELF_DIR)
 
 from datetime import datetime, timedelta  # noqa: E402
 
@@ -59,6 +65,7 @@ import trust_registry as tr  # noqa: E402
 import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
+import life_fleet  # noqa: E402
 
 # Canonical payment-truth controls (same shared dir already on sys.path).
 # Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
@@ -186,6 +193,21 @@ class LifeState:
 
 
 STATE = LifeState()
+
+# L.I.F.E. specialist fleet + beneficiary onboarding workflows (W010).
+# Each step executes one real domain call, recorded as evidence; monetary
+# actions stay on their own gated endpoints.
+WORKFLOWS = life_fleet.BeneficiaryWorkflows(
+    koreid_mint=lambda ref: koreid.mint("PER", "BENEF", {"ref": ref}),
+    wallet_create=lambda ref, art: STATE.wallets.create(
+        art["KOREID_ISSUED"]["koreId"]
+    ).as_dict(STATE.ledger.balance(art["KOREID_ISSUED"]["koreId"])),
+    vc_issue=lambda ref, art: STATE.vc_issuer.issue(
+        art["KOREID_ISSUED"]["koreId"],
+        "beneficiary-v1",
+        {"ref": ref, "workflow": "onboarding"},
+    ).public_view(),
+)
 
 app = FastAPI(title="KoreNet LIFE OS", version=APP_VERSION)
 
@@ -321,9 +343,7 @@ def _get_transfer_dedupe() -> "Optional[Any]":
         return None
     try:
         path = (os.environ.get("LIFE_DEDUPE_PATH") or "").strip()
-        store = (
-            _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
-        )
+        store = _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
         _transfer_dedupe = _pt.PaymentDedupe(store)
     except Exception:  # noqa: BLE001 - degrade to no canonical dedupe
         _transfer_dedupe = None
@@ -417,9 +437,7 @@ def _record_transfer_leg(entry: Any, corr: str, kind: str) -> "Optional[str]":
             kind,
             details={"correlationId": corr, "unit": UNIT},
         )
-        ledger.transition(
-            leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id
-        )
+        ledger.transition(leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id)
         return leg.leg_id
     except Exception:  # noqa: BLE001 - leg bookkeeping never masks the transfer
         return None
@@ -1206,3 +1224,66 @@ def ratelimit_check(key: str) -> Dict[str, Any]:
         "allowed": allowed,
         "tokensRemaining": str(STATE.limiter.tokens_remaining(key)),
     }
+
+
+# --------------------------------------------------------------------------- #
+# L.I.F.E. specialist fleet + beneficiary workflows (OmegaPrime W010)
+# --------------------------------------------------------------------------- #
+
+
+class BeneficiaryCreateRequest(BaseModel):
+    beneficiaryRef: str = Field(..., min_length=1, max_length=128)
+    correlationId: Optional[str] = None
+
+
+@app.get("/api/v1/fleet/specialists")
+def fleet_specialists() -> Dict[str, Any]:
+    return life_fleet.fleet_overview()
+
+
+@app.post("/api/v1/beneficiaries", status_code=201)
+def beneficiary_create(req: BeneficiaryCreateRequest) -> Dict[str, Any]:
+    corr = _corr(req.correlationId)
+    wf = WORKFLOWS.create(
+        beneficiary_ref=req.beneficiaryRef,
+        created_by="api",
+        correlation_id=corr,
+    )
+    return {"workflow": wf, "correlationId": corr}
+
+
+@app.get("/api/v1/beneficiaries")
+def beneficiary_list(limit: int = 100) -> Dict[str, Any]:
+    return {"workflows": WORKFLOWS.list(limit=min(limit, 500))}
+
+
+@app.get("/api/v1/beneficiaries/{workflow_id}")
+def beneficiary_get(workflow_id: str) -> Dict[str, Any]:
+    wf = WORKFLOWS.get(workflow_id)
+    if wf is None:
+        raise _fail(404, "workflow_not_found", workflow_id, _corr(None))
+    return {"workflow": wf}
+
+
+@app.post("/api/v1/beneficiaries/{workflow_id}/advance")
+def beneficiary_advance(workflow_id: str) -> Dict[str, Any]:
+    corr = _corr(None)
+    try:
+        wf = WORKFLOWS.advance(workflow_id, actor="api")
+    except life_fleet.WorkflowError as exc:
+        status = 404 if exc.code == "not_found" else (
+            409 if exc.code in ("terminal", "step_failed") else 422)
+        raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
+    return {"workflow": wf, "correlationId": corr}
+
+
+@app.post("/api/v1/beneficiaries/{workflow_id}/reject")
+def beneficiary_reject(workflow_id: str,
+                       reason: str = "") -> Dict[str, Any]:
+    corr = _corr(None)
+    try:
+        wf = WORKFLOWS.reject(workflow_id, actor="api", reason=reason)
+    except life_fleet.WorkflowError as exc:
+        status = 404 if exc.code == "not_found" else 409
+        raise _fail(status, f"workflow_{exc.code}", str(exc), corr)
+    return {"workflow": wf, "correlationId": corr}

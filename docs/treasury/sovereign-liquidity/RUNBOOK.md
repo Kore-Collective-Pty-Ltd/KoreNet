@@ -1,4 +1,4 @@
-# Sovereign Multi-Chain Liquidity ù Preflight Runbook
+# Sovereign Multi-Chain Liquidity ¬ù Preflight Runbook
 
 **Runbook ID:** `sovereign-liquidity-preflight-v1`  
 **Class:** Read-only preflight and evidence scaffolding (no funds movement)  
@@ -42,7 +42,7 @@ Use when:
 
 ## Preflight steps (read-only)
 
-### Step 1 ù Documentation completeness
+### Step 1 ¬ù Documentation completeness
 
 Verify presence of:
 
@@ -58,15 +58,15 @@ Verify presence of:
 
 **Stop** if any file is missing.
 
-### Step 2 ù Cross-reference integrity
+### Step 2 ¬ù Cross-reference integrity
 
 Verify each core doc references at least one other pack document (no orphan docs).
 
 **Stop** if cross-references are broken.
 
-### Step 3 ù Evidence scaffold
+### Step 3 ¬ù Evidence scaffold
 
-Confirm directory tree exists under `evidence/sovereign-liquidity/` per AUDIT_EVIDENCE_PACK ù8.1:
+Confirm directory tree exists under `evidence/sovereign-liquidity/` per AUDIT_EVIDENCE_PACK ¬ù8.1:
 
 - `contracts/`, `pools/`, `bridges/`, `vaults/`, `signatures/`, `audit_hashes/`, `exchanges/`
 - Phase subfolders under `signatures/phase-a` through `phase-e`
@@ -74,26 +74,26 @@ Confirm directory tree exists under `evidence/sovereign-liquidity/` per AUDIT_EV
 
 **Stop** if scaffold is incomplete.
 
-### Step 4 ù Template manifest
+### Step 4 ¬ù Template manifest
 
 Verify `evidence/sovereign-liquidity/audit_hashes/manifest-template.json` exists and lists scaffold files.
 
-### Step 5 ù Threshold alignment
+### Step 5 ¬ù Threshold alignment
 
 Confirm `DELEGATED_AUTHORITY_ALIGNMENT.md` bands match:
 
-- `docs/treasury/Delegated-Authority-Policy-Production.md` B1ùB4 ZAR ranges
+- `docs/treasury/Delegated-Authority-Policy-Production.md` B1¬ùB4 ZAR ranges
 - Exchange withdrawal tiers in `EXCHANGE_INTEGRATION_PLAN.md`
 - Dashboard alert thresholds in `TREASURY_DASHBOARD_SPEC.md`
 
-### Step 6 ù Safety posture check
+### Step 6 ¬ù Safety posture check
 
 Confirm no file under `docs/treasury/sovereign-liquidity/` contains:
 
 - Literal private key material or API secret values (placeholder paths such as `<KV_SECRET_KRAKEN_API_SECRET>` are permitted)
 - Real production contract addresses matching `0x` + 40 hex chars (placeholders such as `<TREASURY_SAFE_ADDRESS>` are permitted)
 
-### Step 7 ù Preflight report
+### Step 7 ¬ù Preflight report
 
 Generate or update:
 
@@ -103,7 +103,7 @@ Report must include:
 
 - Timestamp (UTC)
 - `correlationId` placeholder for operator session
-- Pass/fail per step 1ù6
+- Pass/fail per step 1¬ù6
 - Open items for Phase A human sign-off
 - Explicit statement: **System is NOT SPENDABLE**
 

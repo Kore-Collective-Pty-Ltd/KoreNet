@@ -100,22 +100,26 @@ public sealed class StpOrchestrator
             return new StpResult { PaymentId = paymentId, State = record.State, Executed = false };
 
         var resolved = await _resolver.ResolveAsync(record.Transfer, ct);
-        if (resolved == "SETTLED")
+        if (resolved.Outcome.Outcome == AdapterOutcomeKind.Accepted)
         {
             // Original landed — continue from SUBMITTED semantics into settlement.
             record.State = StpStates.SUBMITTED;
             var result = await SettleAcceptedAsync(record.Transfer, ct);
             return result;
         }
-        if (resolved == "FAILED")
+        if (resolved.Outcome.Outcome == AdapterOutcomeKind.Rejected
+            || resolved.Outcome.Outcome == AdapterOutcomeKind.NetworkFailure)
         {
-            await _store.TransitionAsync(paymentId, StpExceptionStates.FAILED_EXTERNAL, ct);
+            var failedState = resolved.Outcome.Outcome == AdapterOutcomeKind.NetworkFailure
+                ? StpExceptionStates.FAILED_NETWORK
+                : StpExceptionStates.FAILED_EXTERNAL;
+            await _store.TransitionAsync(paymentId, failedState, ct);
             return new StpResult
             {
                 Executed = false, PaymentId = paymentId,
                 CorrelationId = record.Transfer.CorrelationId,
-                State = StpExceptionStates.FAILED_EXTERNAL,
-                ExceptionCode = StpExceptionStates.FAILED_EXTERNAL
+                State = failedState,
+                ExceptionCode = failedState
             };
         }
         return new StpResult { Executed = false, PaymentId = paymentId, State = StpExceptionStates.RECONCILING };
@@ -142,13 +146,20 @@ public sealed class StpOrchestrator
         await PublishTransitionAsync(t, StpStates.FUNDED, ct);
 
         // ROUTED + SUBMITTED — automatic route selection, idempotent submission.
-        var submission = await _routeEngine.RouteAndSubmitAsync(t, ct);
+        var execution = await _routeEngine.ExecuteAsync(t, (rail, provider) =>
+        {
+            t.RouteAttempts.Add(new RouteAttempt { Rail = rail, Provider = provider });
+            return Task.CompletedTask;
+        }, ct);
+        t.SelectedRail = execution.Rail;
+        t.SelectedProvider = execution.Provider;
+        var submission = execution.Submission;
         await _store.TransitionAsync(t.PaymentId, StpStates.ROUTED, ct);
         await PublishTransitionAsync(t, StpStates.ROUTED, ct);
         await _store.TransitionAsync(t.PaymentId, StpStates.SUBMITTED, ct);
         await PublishTransitionAsync(t, StpStates.SUBMITTED, ct);
 
-        if (submission.Outcome == AdapterOutcome.Unknown)
+        if (submission.Outcome == AdapterOutcomeKind.Unknown)
         {
             await _store.TransitionAsync(t.PaymentId, StpExceptionStates.RECONCILING, ct);
             await PublishTransitionAsync(t, StpExceptionStates.RECONCILING, ct);
@@ -157,7 +168,7 @@ public sealed class StpOrchestrator
                 Executed = false, PaymentId = t.PaymentId, CorrelationId = t.CorrelationId,
                 State = StpExceptionStates.RECONCILING,
                 SelectedRail = t.SelectedRail, SelectedProvider = t.SelectedProvider,
-                ExceptionDetail = submission.Error ?? "external outcome unknown; reconciling"
+                ExceptionDetail = submission.Detail ?? "external outcome unknown; reconciling"
             };
         }
 
@@ -360,7 +371,7 @@ public sealed class StpOrchestrator
                 CorrelationId = t.CorrelationId,
                 CausationId = $"stp-execute:{t.PaymentId}",
                 KoreId = t.BeneficialHolderKoreId,
-                ExceptionCode = ex.Code,
+                Code = ex.Code,
                 Detail = ex.Message
             }, ct);
         }

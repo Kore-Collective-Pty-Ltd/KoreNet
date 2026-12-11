@@ -36,16 +36,23 @@ def _audit_delivery_failure(
 def _publish(
     settings: Settings, topic: str, envelope: Dict[str, Any]
 ) -> Tuple[bool, str]:
-    if not settings.service_bus_fqdn:
-        return False, "SERVICE_BUS_NAMESPACE_FQDN not configured"
+    if not settings.service_bus_connection_string and not settings.service_bus_fqdn:
+        return False, "Service Bus connection or namespace not configured"
     try:
-        from azure.identity import DefaultAzureCredential
         from azure.servicebus import ServiceBusClient, ServiceBusMessage
 
-        credential = DefaultAzureCredential()
-        with ServiceBusClient(
-            fully_qualified_namespace=settings.service_bus_fqdn, credential=credential
-        ) as client:
+        if settings.service_bus_connection_string:
+            client_context = ServiceBusClient.from_connection_string(
+                settings.service_bus_connection_string
+            )
+        else:
+            from azure.identity import DefaultAzureCredential
+
+            client_context = ServiceBusClient(
+                fully_qualified_namespace=settings.service_bus_fqdn,
+                credential=DefaultAzureCredential(),
+            )
+        with client_context as client:
             with client.get_topic_sender(topic_name=topic) as sender:
                 sender.send_messages(
                     ServiceBusMessage(

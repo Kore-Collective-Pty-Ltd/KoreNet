@@ -164,6 +164,19 @@ describe('K777 approval bands', () => {
     });
   });
 
+  it('never accepts a checker-only authority as maker or sole approver, even above 5M', async () => {
+    const guy = authority('guy-vandal', false);
+    const checkerOnly = { ...guy.trusted, checkerOnly: true } as TrustedAuthority;
+    const registry = [owner.trusted, checkerOnly];
+    expect((await approve(RESERVE, '500000000.01', owner, { ...guy, trusted: checkerOnly }, registry)).allowed).toBe(true);
+    expect(await approve(RESERVE, '500000000.01', { ...guy, trusted: checkerOnly }, owner, registry)).toMatchObject({
+      allowed: false, reason: 'MAKER_APPROVAL_AUTHORITY_CHECKER_ONLY',
+    });
+    expect(await approve(RESERVE, '5000000.00', { ...guy, trusted: checkerOnly }, undefined, registry)).toMatchObject({
+      allowed: false, reason: 'APPROVAL_AUTHORITY_CHECKER_ONLY',
+    });
+  });
+
   it('accepts publication only when signed by the owner', async () => {
     expect(await approve(PUBLISH, undefined, human, undefined)).toMatchObject({ allowed: false, reason: 'K777_APPROVAL_BAND_UNMET' });
     expect((await approve(PUBLISH, undefined, owner, undefined)).allowed).toBe(true);
