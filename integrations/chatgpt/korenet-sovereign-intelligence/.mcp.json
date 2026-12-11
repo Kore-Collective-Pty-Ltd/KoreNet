@@ -3,6 +3,7 @@
     "korenet-sovereign": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -38,6 +39,7 @@
     "node-desk": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -73,6 +75,7 @@
     "payroll": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -108,6 +111,7 @@
     "sovereign-bridge": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -143,6 +147,7 @@
     "mcp-hub": {
       "type": "streamable-http",
       "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -178,6 +183,7 @@
     "microsoft-m365": {
       "type": "streamable-http",
       "url": "https://workiq.svc.cloud.microsoft/mcp",
+      "headers": {},
       "extensions": {
         "com.openai": {
           "auth": {
@@ -194,31 +200,38 @@
     },
     "golive-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-golive.korenet.cloud/mcp"
+      "url": "https://mcp-golive.korenet.cloud/mcp",
+      "headers": {}
     },
     "runbook-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-runbook-executor.korenet.cloud/mcp"
+      "url": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "headers": {}
     },
     "sovereign-signing-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-sovereign-signing.korenet.cloud/mcp"
+      "url": "https://mcp-sovereign-signing.korenet.cloud/mcp",
+      "headers": {}
     },
     "memory-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-memory.korenet.cloud/mcp"
+      "url": "https://mcp-memory.korenet.cloud/mcp",
+      "headers": {}
     },
     "presence-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-presence.korenet.cloud/mcp"
+      "url": "https://mcp-presence.korenet.cloud/mcp",
+      "headers": {}
     },
     "knowledge-graph-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-knowledge-graph.korenet.cloud/mcp"
+      "url": "https://mcp-knowledge-graph.korenet.cloud/mcp",
+      "headers": {}
     },
     "gbcc-mcp": {
       "type": "streamable-http",
-      "url": "https://mcp-gbcc.korenet.cloud/mcp"
+      "url": "https://mcp-gbcc.korenet.cloud/mcp",
+      "headers": {}
     }
   }
 }
