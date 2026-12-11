@@ -237,3 +237,9 @@ The earlier five-server v0.15 layout above is historical. The current package de
 
 ### Deployment acceptance
 The edge resource app is currently configured as `40509499-c09d-481f-ba4b-8e514efcad0f`. Provision `KORENET-ENTRA-EDGE-OBO-CLIENT-SECRET` in `koreconfigsa` only after verifying that the credential belongs to that resource application. Do not assume the separate ChatGPT OAuth client secret belongs to this app. The CSI provider mounts the secret read-only; grant the existing workload identity secret-specific access through authorized infrastructure governance. Confirm minimum required delegated Graph permissions and consent per operation; do not grant blanket roles. Build and scan the new immutable edge image, pin its digest in the deployment manifest, run canary tests using two different users and denied-access cases, then obtain independent release approval. A successful OBO /me check proves identity only, not all operation permissions or settlement. No legacy app-only fallback is permitted for m365.* through this edge.
+
+### Scoped inward evidence
+
+The settlement-evidence workflow reviews `finality.requirements` and `finality.overview`. Its institutional capture and cursor feed are backend candidates, scoped to tenant and reporting-bank BIC with separate capture/read credentials. Capture does not establish posting or finality. The SQL migration and institutional provisioning require reviewed deployment; this package performs neither.
+
+Build the complete portable package using `python integrations/chatgpt/korenet-sovereign-intelligence/package_plugin.py /tmp/korenet-plugin.zip`. This delegates to the bounded canonical packager and includes App binding, nested skill resources and connection documentation.
