@@ -43,7 +43,7 @@ benjii-allocation:
         name: korenet-sql-connection
         optional: true
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 benjii-commandcenter:
   env:
   - name: Azure__Storage__ConnectionString
@@ -79,7 +79,7 @@ benjii-commandcenter:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 binance:
   env:
   - name: Azure__Storage__ConnectionString
@@ -115,7 +115,7 @@ binance:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 bridge-deployment:
   env:
   - name: Azure__Storage__ConnectionString
@@ -151,7 +151,7 @@ bridge-deployment:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 chain-deployment:
   env:
   - name: Azure__Storage__ConnectionString
@@ -187,7 +187,7 @@ chain-deployment:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 clearing-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -424,7 +424,7 @@ clearing-sa:
         name: korenet-secrets
         key: sql-connection-string
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
@@ -468,7 +468,7 @@ compliance-dashboard:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 credit-settlement:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -775,7 +775,7 @@ credit-settlement:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     repository: korenetsacr.azurecr.io/korenet-api
 escrow:
   env:
@@ -1043,7 +1043,7 @@ flashloan-service:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 governance:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -1088,7 +1088,7 @@ governance:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 governance-dashboard:
   env:
   - name: Events__Redis__ConnectionString
@@ -1124,7 +1124,7 @@ governance-dashboard:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 gssc:
   env:
   - name: Events__Redis__ConnectionString
@@ -1657,7 +1657,7 @@ korechain-orchestration:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korecrm:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -1832,7 +1832,7 @@ korecrm:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koreone-card-issuance:
   azureIdentity:
     clientIdKey: MicrosoftGraph__ClientId
@@ -1854,7 +1854,7 @@ koreone-card-issuance:
         name: korenet-sql-connection
         optional: true
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
   env:
@@ -2131,7 +2131,7 @@ koresettlement:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koretradex:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2213,7 +2213,7 @@ kraken:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 nft:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2249,7 +2249,7 @@ nft:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 okx:
   env:
   - name: Azure__Storage__ConnectionString
@@ -2320,7 +2320,7 @@ okx:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 one-dashboard:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2363,7 +2363,7 @@ one-dashboard:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sentinel-dashboard:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2406,7 +2406,7 @@ sentinel-dashboard:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sentinel-persona:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2456,7 +2456,7 @@ sentinel-persona:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     repository: korenetsacr.azurecr.io/korenet-api
 settlement-authority:
   env:
@@ -2758,7 +2758,7 @@ settlement-authority:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 settlements-dashboard:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2801,7 +2801,7 @@ settlements-dashboard:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 smart-contract-deployment:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2880,7 +2880,7 @@ smart-contract-deployment:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sovereign-escrow:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2924,7 +2924,7 @@ sovereign-escrow:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 supersonic:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -2968,7 +2968,7 @@ supersonic:
   - *id003
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 token-launch:
   env:
   - name: Azure__Storage__ConnectionString
@@ -3004,7 +3004,7 @@ token-launch:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 universal-settlement:
   serviceAccountName: korenet-deploy
   pnrStatePersistence:
@@ -3380,7 +3380,7 @@ usa:
   - *id002
   - *id003
   image:
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 bank-onboarding:
   env:
   - name: Azure__Storage__ConnectionString
@@ -4043,7 +4043,7 @@ blockchain-monitor:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 configmap-governance:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4080,11 +4080,11 @@ configmap-governance:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 credit-reconciler:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4394,7 +4394,7 @@ credit-reconciler:
 frontend-server:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4632,7 +4632,7 @@ kore-jpm-simulator-multiverse:
   enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -4731,7 +4731,7 @@ korenet:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 apikoremesh:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4768,7 +4768,7 @@ apikoremesh:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 approvals:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4800,7 +4800,7 @@ approvals:
         key: ConnectionStrings__SentinelDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 azureeventgrid-integration:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4837,7 +4837,7 @@ azureeventgrid-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 balkc-ledger:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4874,7 +4874,7 @@ balkc-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 bankserv-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4911,7 +4911,7 @@ bankserv-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 blockchainswiftbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4948,7 +4948,7 @@ blockchainswiftbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 cases:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -4985,7 +4985,7 @@ cases:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 channel-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5022,7 +5022,7 @@ channel-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 compliance-policy:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5059,11 +5059,11 @@ compliance-policy:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 compliance-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -5305,7 +5305,7 @@ compliance-sa:
 corridor-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -5411,7 +5411,7 @@ devinai-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 fiatbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5448,7 +5448,7 @@ fiatbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 fx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5485,7 +5485,7 @@ fx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 glcontrol-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5522,7 +5522,7 @@ glcontrol-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 globalmesh:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5561,7 +5561,7 @@ globalmesh:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 governance-audit:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5598,7 +5598,7 @@ governance-audit:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 hummingbird:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5635,7 +5635,7 @@ hummingbird:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 keymanagement:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -5672,11 +5672,11 @@ keymanagement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 kore-orch:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -5972,7 +5972,7 @@ kore-reconcile:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koredoctor:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6009,7 +6009,7 @@ koredoctor:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koreguard:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6046,11 +6046,11 @@ koreguard:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koreops:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -6340,7 +6340,7 @@ korepay:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korepayx:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6377,11 +6377,11 @@ korepayx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korerouter:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -6679,7 +6679,7 @@ koresshdelivery:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korevalues:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6716,7 +6716,7 @@ korevalues:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korevault-ledger:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6753,7 +6753,7 @@ korevault-ledger:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korevault-master:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -6788,7 +6788,7 @@ korevault-master:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korevaultdao:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6825,7 +6825,7 @@ korevaultdao:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 ledger-core:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6862,7 +6862,7 @@ ledger-core:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 ledger-layers:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -6904,11 +6904,11 @@ ledger-layers:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 node-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7057,7 +7057,7 @@ omnifinal-mx:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 payment-diagnostics:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7094,7 +7094,7 @@ payment-diagnostics:
         key: ConnectionStrings__PostgresConnection
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 paymentreconciliation:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7131,7 +7131,7 @@ paymentreconciliation:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 payments:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7168,7 +7168,7 @@ payments:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 playbook-service:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7205,7 +7205,7 @@ playbook-service:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 quest:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7242,11 +7242,11 @@ quest:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 rails:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7345,7 +7345,7 @@ reconciliation-cron:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 risk-engine:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7382,7 +7382,7 @@ risk-engine:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 satellite-feed:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -7419,11 +7419,11 @@ satellite-feed:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 security:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -7687,7 +7687,7 @@ security-enforcement:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sentinel:
   image:
     repository: korenetsacr.azurecr.io/korenet/sentinel
@@ -7989,7 +7989,7 @@ sentinel-ledger-finality:
     value: http://fabric-data.korenet.svc.cluster.local:50051
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 shadow-balancing:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8026,7 +8026,7 @@ shadow-balancing:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 signalr-integration:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8063,11 +8063,11 @@ signalr-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 smartcontract:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -8333,7 +8333,7 @@ sniffsniff:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sovereignbridge:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8370,7 +8370,7 @@ sovereignbridge:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 teams-integration:
   env:
   - name: ConnectionStrings__KoreNetDb
@@ -8410,7 +8410,7 @@ teams-integration:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 unify:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8447,7 +8447,7 @@ unify:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 validation-gate:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8484,7 +8484,7 @@ validation-gate:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 visibility-engine-sa:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8521,7 +8521,7 @@ visibility-engine-sa:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 workflow-job:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8563,7 +8563,7 @@ workflow-job:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korenet-data:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8600,7 +8600,7 @@ korenet-data:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 koreswiftnet:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8632,11 +8632,11 @@ koreswiftnet:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 ledger-dashboard:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     digest: ''
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -8824,11 +8824,11 @@ module-registry:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 omegaomega-korenet-portal:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -9098,11 +9098,11 @@ onboarding-portal:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 orchestration:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
     digest: ''
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9402,7 +9402,7 @@ rail-maturity-scoring:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 rails-provisioning:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9439,11 +9439,11 @@ rails-provisioning:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 regulatory-gateway:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -9705,7 +9705,7 @@ reporting-platform:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sentinel-chat:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9742,7 +9742,7 @@ sentinel-chat:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sentinelcli:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9779,7 +9779,7 @@ sentinelcli:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 sre-monitoring:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9816,7 +9816,7 @@ sre-monitoring:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 tenant-identity:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9853,7 +9853,7 @@ tenant-identity:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 tenant-provisioning:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
@@ -9890,7 +9890,7 @@ tenant-provisioning:
         key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 kore-jpm-ledger-oracle:
   env:
   - name: Events__Redis__ConnectionString
@@ -10668,7 +10668,7 @@ sentinel-inbound-worker:
 treasury-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -10940,7 +10940,7 @@ microsoftfabric-integration:
 banks:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11009,7 +11009,7 @@ banks:
 koreid:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11274,7 +11274,7 @@ koreid:
 koretunnel:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11507,7 +11507,7 @@ koretunnel:
 nostro-management:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -11813,7 +11813,7 @@ quantum-handshake:
 sa-payment-visibility:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12052,7 +12052,7 @@ sa-payment-visibility:
 settlement-clearing:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12118,7 +12118,7 @@ settlement-clearing:
 threat-defense:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12347,7 +12347,7 @@ threat-defense:
 unified-account-view:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12413,7 +12413,7 @@ unified-account-view:
 uv:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -12644,7 +12644,7 @@ vip-portal:
     enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: ConnectionStrings__SqlServerConnection
     valueFrom:
@@ -12874,7 +12874,7 @@ vip-portal:
 global-restriction-revocation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -13112,26 +13112,26 @@ global-restriction-revocation:
 admin:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korenet-api-client:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 korevault-credit-reconciliation:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 paymentreconciliation:
   serviceAccountName: korenet-akskoreneet-korenet-api
   workloadIdentity:
     enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 payments-sa:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261210-oraclefix1"
+    tag: "20261210-oraclefix2"
 gbcc:
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
