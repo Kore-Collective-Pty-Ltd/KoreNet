@@ -54,6 +54,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: kcm1-frontend
   namespace: default
   labels:
@@ -167,3 +170,17 @@ spec:
       ports:
         - protocol: TCP
           port: 8081
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kcm1-frontend-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kcm1-frontend

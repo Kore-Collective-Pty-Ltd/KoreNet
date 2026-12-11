@@ -1,5 +1,5 @@
 /**
- * KoreNet Omega 20 — Data Residency & Sovereignty Intelligence MCP server.
+ * KoreNet Omega 20 â€” Data Residency & Sovereignty Intelligence MCP server.
  *
  * READ-ONLY over the residency-intelligence service. Exposes:
  *   - res_getReport : pull + score the upstream residency snapshot.
@@ -10,7 +10,7 @@
  * downstream service only PROPOSES gated runbooks; execution runs through the
  * runbook-executor after a human confirmation phrase + PNR preflight.
  */
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomUUID } from 'node:crypto';
 import express from 'express';
 import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -26,6 +26,32 @@ const RES_API_BASE_URL = (
 const ERROR_TOPIC = process.env.RES_ERROR_TOPIC || 'korenet-infrastructure-errors';
 const HTTP_PORT = Number.parseInt(process.env.MCP_HTTP_PORT || '8080', 10);
 const REQUEST_TIMEOUT_MS = Number.parseInt(process.env.RES_TIMEOUT_MS || '15000', 10);
+
+const RES_BEARER = process.env['RES_API_BEARER'];
+const RES_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const RES_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const RES_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const RES_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-residency-intelligence';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({ sub: RES_JWT_SUBJECT, iss: RES_JWT_ISSUER, aud: RES_JWT_AUDIENCE, role: 'observer', iat: now, nbf: now, exp: now + 300 }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+function getBearerToken(): string | undefined {
+  if (RES_BEARER) return RES_BEARER;
+  if (RES_JWT_SECRET) return mintKorenetJwt(RES_JWT_SECRET);
+  return undefined;
+}
 
 const dataAssetSchema = z.object({
   name: z.string().min(1),
@@ -61,12 +87,14 @@ async function callService(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
+    const bearer = getBearerToken();
     const resp = await fetch(`${RES_API_BASE_URL}${path}`, {
       method,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         'X-Correlation-Id': correlationId,
+        ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,

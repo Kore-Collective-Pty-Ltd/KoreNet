@@ -1,3 +1,4 @@
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -15,19 +16,27 @@ builder.Services.Configure<SAPaymentVisibilityConfig>(
 var config = builder.Configuration.GetSection(SAPaymentVisibilityConfig.SectionName)
     .Get<SAPaymentVisibilityConfig>() ?? new SAPaymentVisibilityConfig();
 
-var connectionString = config.DatabaseConnectionString;
+// SA Payment Visibility persistence — all data access via the shared Fabric
+// data layer (SQL Server). SAPaymentVisibilityDbContext is the module's facade
+// over FabricDbContext; its API surface is preserved for services and the
+// design-time factory. FabricDb is the canonical connection; the module's
+// historical SAPaymentVisibility-specific keys remain as overrides/fallbacks.
+var connectionString = DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration);
+if (string.IsNullOrEmpty(connectionString))
+    connectionString = config.DatabaseConnectionString;
 if (string.IsNullOrEmpty(connectionString))
     connectionString = builder.Configuration.GetConnectionString("SAPaymentVisibility");
 
 if (string.IsNullOrEmpty(connectionString))
-    throw new InvalidOperationException("Database connection string is required. Configure SAPaymentVisibility:DatabaseConnectionString or ConnectionStrings:SAPaymentVisibility.");
+    throw new InvalidOperationException("Database connection string is required. Configure ConnectionStrings:FabricDb (or FABRIC_DB_CONNECTION_STRING), or SAPaymentVisibility:DatabaseConnectionString / ConnectionStrings:SAPaymentVisibility.");
 
+builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
     options
-        .UseNpgsql(connectionString, npgsql =>
+        .UseSqlServer(connectionString, sql =>
         {
-            npgsql.EnableRetryOnFailure(3);
-            npgsql.CommandTimeout(30);
+            sql.EnableRetryOnFailure(3);
+            sql.CommandTimeout(30);
         })
         .AddInterceptors(new UpdatedAtInterceptor()));
 
@@ -100,20 +109,33 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-using (var scope = app.Services.CreateScope())
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    var db = scope.ServiceProvider.GetRequiredService<SAPaymentVisibilityDbContext>();
-    var logger = scope.ServiceProvider.GetRequiredService<ILogger<SAPaymentVisibilityDbContext>>();
     try
     {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SAPaymentVisibilityDbContext>();
         await db.Database.MigrateAsync();
-        logger.LogInformation("SA Payment Visibility database migration completed successfully");
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
-    catch (Exception ex)
+    catch (Exception migrationEx)
     {
-        logger.LogError(ex, "Database migration failed for SA Payment Visibility");
-        throw;
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
     }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 app.UseSwagger();

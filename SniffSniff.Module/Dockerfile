@@ -6,12 +6,8 @@ EXPOSE 50051
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-COPY ["SniffSniff.Module/SniffSniff.Module.csproj", "SniffSniff.Module/"]
-COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
-COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
-COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-RUN dotnet restore "SniffSniff.Module/SniffSniff.Module.csproj"
 COPY . .
+RUN dotnet restore "SniffSniff.Module/SniffSniff.Module.csproj"
 WORKDIR "/src/SniffSniff.Module"
 RUN dotnet build "SniffSniff.Module.csproj" -c Release -o /app/build
 

@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-24T17:05:40.510Z",
+  "results": [
+    {
+      "desc": "KUSDv2.approve(NPM, 100500000.0)",
+      "txId": "13",
+      "submitTx": "0xb0e5f443f4c2eedfe344294dec034b346ace4381d9e447078972843961c92fa5"
+    },
+    {
+      "desc": "USDT.approve(NPM, 100000000.0)",
+      "txId": "14",
+      "submitTx": "0x45df28b00bae89a73985a3cc0c92d9a1aa0d6fd75b2a615979c2c21c534d4250"
+    },
+    {
+      "desc": "NPM.mint V3 -100..0 fee=500 KUSDv2=100500000.0 USDT=100000000.0",
+      "txId": "15",
+      "submitTx": "0x822eb3a99436eb456a8c7c1062c885a7eba42bb25509a9e2c7f9f6b6ed0369f3"
+    }
+  ]
+}

@@ -24,6 +24,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-workiq-teams
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-workiq-teams, app.kubernetes.io/part-of: korenet-mcp }
@@ -88,6 +91,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-workiq-copilot
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-workiq-copilot, app.kubernetes.io/part-of: korenet-mcp }
@@ -152,6 +158,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-workiq-sharepoint
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-workiq-sharepoint, app.kubernetes.io/part-of: korenet-mcp }
@@ -216,6 +225,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-workiq-onedrive
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-workiq-onedrive, app.kubernetes.io/part-of: korenet-mcp }
@@ -275,3 +287,56 @@ spec:
   rules:
     - host: mcp-workiq-onedrive.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-workiq-onedrive, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-teams-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-teams
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-copilot-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-copilot
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-sharepoint-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-sharepoint
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-workiq-onedrive-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-workiq-onedrive

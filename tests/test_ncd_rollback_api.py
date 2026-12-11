@@ -181,18 +181,33 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
 
 def test_create_form_does_not_preselect_euroclear():
     source = (PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig")
-    boxes = re.findall(r'<input type="checkbox" name="include_euroclear"[^>]*>', source)
-    assert boxes == ['<input type="checkbox" name="include_euroclear">']
+    assert not re.findall(
+        r'<input type="checkbox" name="include_euroclear"[^>]*>', source
+    )
+    destination = re.search(
+        r'<select name="registration_destination">(.*?)</select>', source, re.S
+    )
+    assert destination is not None
+    selected_options = re.findall(
+        r'<option[^>]*selected[^>]*>', destination.group(1)
+    )
+    selected_values = [
+        re.search(r'value="([^"]+)"', option).group(1) for option in selected_options
+    ]
+    assert selected_values == ["OTHER_CSD"]
 
 
 @pytest.fixture
 def isolated_save_app():
+    import shutil
+
     from flask import Flask, g, jsonify, request
     from services.shared.custody_registration_guard import (
         CustodyRegistrationUnverifiedError,
     )
 
     sys.path.insert(0, str(PORTAL_DIR))
+    import euroclear_governance as ecgov
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
         save_failure_contract,
@@ -236,6 +251,13 @@ def isolated_save_app():
         "logging": logging,
         "_hashlib": hashlib,
         "_registry_lock": threading.RLock(),
+        "ecgov": ecgov,
+        "shutil": shutil,
+        "_governance_engine": lambda: SimpleNamespace(
+            store=SimpleNamespace(find=lambda *args, **kwargs: []),
+            create_registration=lambda **kwargs: {"status": "DRAFT"},
+        ),
+        "_gov_publish_error": lambda *args, **kwargs: None,
         "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
         "CustodyRegistrationUnverifiedError": CustodyRegistrationUnverifiedError,
         "save_failure_contract": save_failure_contract,

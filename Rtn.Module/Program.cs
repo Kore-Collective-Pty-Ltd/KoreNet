@@ -1,5 +1,6 @@
 using Common.Fabric;
 using Common.Fabric.Crypto;
+using Common.Fabric.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -185,7 +186,9 @@ if (!string.Equals(Environment.GetEnvironmentVariable("RTN_ACK_WATCHER_ONLY"), "
         StringComparison.Ordinal))
 {
     builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
+    builder.Services.AddSingleton<ILICKKeyService, LICKKeyService>();
     builder.Services.AddSingleton<IBridgeEvidenceSource, CompositeBridgeEvidenceSource>();
+    builder.Services.AddHostedService<RtnHealthEndpointService>();
     builder.Services.AddHostedService<RtnAgentService>();
 }
 builder.Services.AddHostedService<RtnAckWatcherService>();

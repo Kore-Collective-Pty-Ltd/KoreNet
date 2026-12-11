@@ -156,7 +156,8 @@ class Settings:
     # from Key Vault; never hardcoded. When unset, the DB path is simply skipped.
     pg_connection_string: str = field(
         default_factory=lambda: (
-            os.getenv("SQL_CONNECTION_STRING")
+            os.getenv("KORENET_SQL_CONNECTION_STRING_ODBC")
+            or os.getenv("SQL_CONNECTION_STRING")
             or os.getenv("KORENET_SQL_CONNECTION_STRING")
             or ""
         ).strip()
@@ -179,6 +180,15 @@ class Settings:
     # ---- Service Bus (inbound requests + outbound events) ---------------
     service_bus_fqdn: Optional[str] = field(
         default_factory=lambda: (os.getenv("SERVICE_BUS_NAMESPACE_FQDN") or "").strip()
+        or None
+    )
+    service_bus_connection_string: Optional[str] = field(
+        default_factory=lambda: (
+            os.getenv("SERVICEBUS_CONNECTION_STRING")
+            or os.getenv("SERVICE_BUS_CONNECTION_STRING")
+            or os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+            or ""
+        ).strip()
         or None
     )
     # The inbound Service Bus consumer only starts when explicitly enabled AND a
@@ -206,6 +216,24 @@ class Settings:
     )
     dedup_cache_size: int = field(
         default_factory=lambda: _get_int("PCR_DEDUP_CACHE_SIZE", 10000)
+    )
+    # Durable redelivery dedupe. Default is a JSONL store backed by
+    # payment_truth.JsonlDedupeStore (vendored into the image) so settled
+    # message ids survive restart and are shared across replicas on the same
+    # filesystem. Path: PCR_DEDUPE_PATH, else <PCR_DATA_DIR>/dedupe.jsonl.
+    # Opt out with PCR_DEDUP_STORE=memory (bounded per-replica LRU again).
+    dedup_store: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_DEDUP_STORE", "jsonl") or "jsonl"
+        ).strip().lower()
+    )
+    dedup_path: str = field(
+        default_factory=lambda: (
+            os.getenv("PCR_DEDUPE_PATH")
+            or os.path.join(
+                os.getenv("PCR_DATA_DIR", "/var/lib/pcr"), "dedupe.jsonl"
+            )
+        ).strip()
     )
     response_topic: str = field(
         default_factory=lambda: os.getenv(

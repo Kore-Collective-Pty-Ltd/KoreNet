@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """RB-VAULT-RECON-BACKFILL-001 — insert vaults missing from fabric.Vaults, zero balance, insert-only.
 
 The vault set is the sealed manifest config/vaults/vault-recon-backfill.v1.json (reconciled from
@@ -263,7 +270,7 @@ def run(
         )
     connection.commit()
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         **plan,
         "inserted": len(inserted),
         "insertedIds": inserted,
@@ -316,6 +323,7 @@ def main() -> int:
             "DRY_RUN": "backfill plan generated",
             "NO_CHANGE": "all manifest vaults already present",
             "COMPLETED": "vault backfill committed",
+            "COMPLETED_LOCAL": "vault backfill committed",
         }[status],
         **result,
     )

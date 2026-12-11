@@ -6,6 +6,7 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -16,6 +17,7 @@ spec:
       labels: {{ include "korecrm.selectorLabels" . | nindent 8 }}
         orchestration: military
         personas: enabled
+        azure.workload.identity/use: "true"
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
@@ -38,7 +40,12 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "ConnectionStrings__DefaultConnection" true "ConnectionStrings__ServiceBus" true "SERVICEBUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -49,21 +56,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
@@ -73,7 +65,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-postgresql-connection-string
+                key: aad-sql-connection-string
                 optional: true
         livenessProbe:
           httpGet:

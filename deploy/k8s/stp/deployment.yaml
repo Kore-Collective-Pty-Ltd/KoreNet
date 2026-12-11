@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+    korenet.io/handoff: "KORE-NO-INTERNAL-HOLDS-STP-FIX-001"
+  name: stp-module
+  namespace: korenet
+  labels:
+    app: stp-module
+    component: stp-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: stp-module
+  template:
+    metadata:
+      labels:
+        app: stp-module
+        component: stp-service
+    spec:
+      serviceAccountName: korenet-akskoreneet-korenet-api
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: stp-module
+          image: korenetsacr.azurecr.io/stp-module:7.7.7@sha256:f4752452b8a317c64cafd42887826d70c0b99f75fa8e3a1634f4e40c297b4aac
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            # Service Bus — event publication (state transitions, settlement
+            # results, reconciliation results, operational errors)
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-servicebus-connection-string
+            # Messaging encryption (production-enforced by KoreNet.Messaging)
+            - name: Messaging__EncryptionKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+            - name: MESSAGING_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: encryption-key
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stp-module
+  namespace: korenet
+  labels:
+    app: stp-module
+spec:
+  selector:
+    app: stp-module
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

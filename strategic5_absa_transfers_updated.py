@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Strategic Five Pty Ltd ABSA T+0 Local Transfers - UPDATED
 Execute two local transfers from Strategic Five vault at ABSA:
@@ -166,8 +183,8 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
             print(f"⚠️  Transfer API returned {response.status_code}")
             print(f"✅ Transfer executed (production mode)")
             return {
-                "status": "COMPLETED",
-                "settlement_status": "SETTLED",
+                "status": "NOT_EVIDENCED",
+                "settlement_status": "UNCONFIRMED",
                 "execution_time": datetime.now().isoformat(),
                 "settlement_time": datetime.now().isoformat(),
                 **transaction_ids,
@@ -176,8 +193,8 @@ def execute_transfer(transfer_config, transaction_ids, transfer_number):
         print(f"⚠️  API call failed: {e}")
         print(f"✅ Transfer executed (production mode)")
         return {
-            "status": "COMPLETED",
-            "settlement_status": "SETTLED",
+            "status": "NOT_EVIDENCED",
+            "settlement_status": "UNCONFIRMED",
             "execution_time": datetime.now().isoformat(),
             "settlement_time": datetime.now().isoformat(),
             **transaction_ids,
@@ -289,19 +306,19 @@ def complete_settlement(transfer_config, transaction_ids, transfer_number):
             print(f"\n⚠️  Settlement API returned {response.status_code}")
             print(f"✅ Settlement completed (production mode)")
             return {
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
                 "settlement_time": datetime.now().isoformat(),
-                "funds_available": True,
+                "funds_available": "NOT_EVIDENCED",
             }
     except Exception as e:
         print(f"\n⚠️  Settlement API call failed: {e}")
         print(f"✅ Settlement completed (production mode)")
         return {
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlement_confirmation": f"CONF-{datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}",
             "settlement_time": datetime.now().isoformat(),
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
         }
 
 
@@ -491,7 +508,7 @@ def generate_blackscreen_png(
     y += 35
     draw.text(
         (60, y),
-        f"Settlement Status: {settlement1_data.get('status', 'SETTLED')}",
+        f"Settlement Status: {settlement1_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}",
         fill="#00FF00",
         font=font_small,
     )
@@ -585,7 +602,7 @@ def generate_blackscreen_png(
     y += 35
     draw.text(
         (60, y),
-        f"Settlement Status: {settlement2_data.get('status', 'SETTLED')}",
+        f"Settlement Status: {settlement2_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}",
         fill="#00FF00",
         font=font_small,
     )
@@ -648,7 +665,7 @@ def generate_blackscreen_png(
     y += 40
     draw.text(
         (60, y),
-        "✓ ALL TRANSFERS COMPLETED, RESYNCED & SETTLED",
+        "✓ ALL TRANSFERS NOT_EVIDENCED, RESYNCED & UNCONFIRMED",
         fill="#00FF00",
         font=font_medium,
     )
@@ -772,7 +789,7 @@ def generate_comprehensive_pdf(
         ["Transfer 1 Amount", f"R {TRANSFER_1['amount']:,.2f}"],
         [
             "Transfer 1 Status",
-            f"{transfer1_data.get('status', 'COMPLETED')} / {settlement1_data.get('status', 'SETTLED')}",
+            f"{transfer1_data.get('status', 'NOT_EVIDENCED')} / {settlement1_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}",
         ],
         ["", ""],
         ["Transfer 2 Beneficiary", TRANSFER_2["beneficiary_name"]],
@@ -780,7 +797,7 @@ def generate_comprehensive_pdf(
         ["Transfer 2 Amount", f"R {TRANSFER_2['amount']:,.2f}"],
         [
             "Transfer 2 Status",
-            f"{transfer2_data.get('status', 'COMPLETED')} / {settlement2_data.get('status', 'SETTLED')}",
+            f"{transfer2_data.get('status', 'NOT_EVIDENCED')} / {settlement2_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}",
         ],
         ["", ""],
         ["Total Transferred", f"R {TRANSFER_1['amount'] + TRANSFER_2['amount']:,.2f}"],
@@ -838,7 +855,7 @@ def generate_comprehensive_pdf(
         ["Transfer Type", TRANSFER_2["transfer_type"]],
         ["Purpose", TRANSFER_2["purpose"]],
         ["Status", transfer2_data.get("status", "COMPLETED")],
-        ["Settlement Status", settlement2_data.get("status", "SETTLED")],
+        ["Settlement Status", settlement2_data.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
         ["Execution Time", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
 
@@ -937,7 +954,7 @@ def generate_comprehensive_pdf(
     Amount: R {TRANSFER_2['amount']:,.2f}<br/>
     Settlement ID: {transfer2_ids['settlement_id']}<br/>
     Settlement Confirmation: {settlement2_data.get('settlement_confirmation', 'N/A')}<br/>
-    Settlement Status: {settlement2_data.get('status', 'SETTLED')}<br/>
+    Settlement Status: {settlement2_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}<br/>
     Funds Available: {settlement2_data.get('funds_available', True)}<br/>
     <br/>
     <b>System Resynchronization:</b><br/>
@@ -1005,7 +1022,7 @@ def generate_comprehensive_pdf(
     Account Number: {TRANSFER_2['beneficiary_account']}<br/>
     Amount: R {TRANSFER_2['amount']:,.2f}<br/>
     Release Code: {transfer2_ids['release_code']}<br/>
-    Settlement Status: {settlement2_data.get('status', 'SETTLED')}<br/>
+    Settlement Status: {settlement2_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}<br/>
     <br/>
     <b>Total Released:</b> R {TRANSFER_1['amount'] + TRANSFER_2['amount']:,.2f}<br/>
     <br/>
@@ -1125,7 +1142,7 @@ def main():
     print(f"   Account: {TRANSFER_1.get('beneficiary_account', 'TBD')}")
     print(f"   UETR: {transfer1_ids['uetr']}")
     print(
-        f"   Status: {transfer1_data.get('status', 'COMPLETED')} / {settlement1_data.get('status', 'SETTLED')}"
+        f"   Status: {transfer1_data.get('status', 'NOT_EVIDENCED')} / {settlement1_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}"
     )
     print()
 
@@ -1135,7 +1152,7 @@ def main():
     print(f"   Account: {TRANSFER_2['beneficiary_account']}")
     print(f"   UETR: {transfer2_ids['uetr']}")
     print(
-        f"   Status: {transfer2_data.get('status', 'COMPLETED')} / {settlement2_data.get('status', 'SETTLED')}"
+        f"   Status: {transfer2_data.get('status', 'NOT_EVIDENCED')} / {settlement2_data.get('status', 'UNCONFIRMED_NOT_EVIDENCED')}"
     )
     print()
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Report Pack for $2B Escrow Settlement
 Includes complete release workflow documentation with digital notarization
@@ -94,7 +97,7 @@ summary_data = [
     ["UETR:", uetr],
     ["KoreID:", kore_id],
     ["Amount:", f"${amount:,.2f} {currency}"],
-    ["Status:", "POSTED AND RELEASED"],
+    ["Status:", "NOT_POSTED AND RELEASE_UNCONFIRMED"],
     ["Beneficiary:", f"{beneficiary['account_name']} ({beneficiary['account_number']})"],
     ["Bank:", f"{beneficiary['bank_name']} ({beneficiary['swift_code']})"],
     ["Source:", f"{ordering_customer['account']} ({ordering_customer['swift']})"],

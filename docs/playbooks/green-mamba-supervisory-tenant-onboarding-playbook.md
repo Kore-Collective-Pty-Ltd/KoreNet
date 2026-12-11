@@ -35,6 +35,11 @@ This playbook does not issue credentials, create privileged accounts, or fund va
 
 ## 3. Required Approval Chain
 
+*(Every row below is `mandatory: separation of duties + privileged-access
+grant — approver pairs cannot be collapsed to one, and an agent may not grant
+the access being scoped; role: the named approver pair per row; resume
+automation: never — the approvals ARE the control.)*
+
 | Request Area | Minimum Approvers | Blocking Evidence |
 |-------------|-------------------|-------------------|
 | Tenant creation (`MambaNo5`) | Identity Lead + Security Officer | Approved access request form |

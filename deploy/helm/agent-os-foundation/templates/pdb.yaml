@@ -1,0 +1,41 @@
+{{- /* HELM-SCALE: PodDisruptionBudgets for workloads with approved floor > 1.
+       Singleton kernels (korenet-prime, omegaprime api, floor 1) are exempt. */ -}}
+{{- if .Values.pdb.gadgetPortal.enabled | default true }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gadget-portal
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: gadget-portal
+    {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ .Values.pdb.gadgetPortal.minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app: gadget-portal
+{{- end }}
+{{- if and .Values.omegaprime (.Values.pdb.omegaprimeWorker.enabled | default true) }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omegaprime-worker
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: omegaprime
+    component: worker
+    {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ .Values.pdb.omegaprimeWorker.minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app: omegaprime
+      component: worker
+{{- end }}

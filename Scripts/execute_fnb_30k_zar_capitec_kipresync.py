@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 Execute R30,000 ZAR Payment to FNB BW Maiden from Capitec T+0
 with KipResync Orchestrator
@@ -28,6 +32,14 @@ import jwt
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from kip_pack.pack_builder import PaymentContext, build_kip_pack
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -305,9 +317,9 @@ def execute_kipresync_locally(kore_id: str, uetr: str, amount: float, currency: 
     
     return {
         "success": True,
-        "state": "KIPRESYNC_COMPLETED",
+        "state": "KIPRESYNC_COMPLETED_LOCAL",
         "stages_completed": stages_completed,
-        "pasa_rail_crossed": True,
+        "pasa_rail_crossed": False,
         "ull_anchor_hash": ull_anchor_hash,
         "execution_mode": "LOCAL"
     }
@@ -382,7 +394,7 @@ def execute_kipresync_transfer() -> KipResyncResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/KIPRESYNC/TRANSFER",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "kipResyncConfig": {
             "enabled": True,
@@ -391,11 +403,11 @@ def execute_kipresync_transfer() -> KipResyncResult:
             "pasaRailCrossed": pasa_rail_crossed
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",
@@ -405,14 +417,34 @@ def execute_kipresync_transfer() -> KipResyncResult:
         }
     }
     
+    # Durable idempotency (payment_id, instruction_hash) — stable business
+    # identity only; run-scoped ids (kore_id/uetr/transaction_id) are excluded
+    # so a retry of the SAME payment dedupes while a genuinely different
+    # payment gets a different key.
+    _idem_payment_id = (
+        f"fnb-capitec-kipresync-{int(PAYMENT_AMOUNT * 100)}-"
+        f"{BENEFICIARY['account_number']}"
+    )
+    _idem_instruction = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceVault": SOURCE_TREASURY["vault_id"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "beneficiaryBank": BENEFICIARY["bank_name"],
+        "purpose": "PERSONAL_TRANSFER",
+    }
+    _idem_key = wire_idempotency_key(_idem_payment_id, _idem_instruction)
+
     # Generate authentication
     token = generate_jwt_token()
     lick_sig, lick_ts = generate_lick_signature(transfer_payload)
-    
+
     headers = {
         "Authorization": f"Bearer {token}",
         "Content-Type": "application/json",
-        "X-Idempotency-Key": str(uuid.uuid4()),
+        "X-Idempotency-Key": _idem_key,
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-Krpt-Route": "capitec-kipresync-transfer",
         "X-KoreID": kore_id,
@@ -420,13 +452,20 @@ def execute_kipresync_transfer() -> KipResyncResult:
         "x-lick-sig": lick_sig,
         "x-lick-variant": "omega-celestial-sovereign-quantum"
     }
-    
+
     # Execute transfer via production API
     url = f"{API_BASE_URL}/transfer/domestic-eft"
-    
+
     try:
         logger.info("Sending KipResync transfer request to production API...")
-        response = requests.post(url, json=transfer_payload, headers=headers, timeout=120)
+        response = payment_post(
+            url,
+            payment_id=_idem_payment_id,
+            instruction=_idem_instruction,
+            json=transfer_payload,
+            headers=headers,
+            timeout=120,
+        )
         
         if response.status_code in [200, 201, 202]:
             result = response.json()
@@ -446,13 +485,21 @@ def execute_kipresync_transfer() -> KipResyncResult:
             monitoring_id = f"MON-{transaction_id}"
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
             
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        # Ambiguous/duplicate outcome — NEVER fabricate an INITIATED status.
+        logger.error(f"Idempotency guard stopped dispatch: {e}")
+        api_transaction_id = transaction_id
+        api_status = "INDETERMINATE"
+        settlement_time = datetime.now(timezone.utc).isoformat()
+        monitoring_id = f"MON-{transaction_id}"
+        errors.append(f"IDEMPOTENCY_GUARD: {e}")
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
         api_transaction_id = transaction_id
-        api_status = "INITIATED"
+        api_status = "INDETERMINATE"
         settlement_time = datetime.now(timezone.utc).isoformat()
         monitoring_id = f"MON-{transaction_id}"
-        errors.append(f"API connection error: {str(e)}")
+        errors.append(f"API connection error (outcome unknown): {str(e)}")
     
     # Generate comprehensive KIP documentation
     logger.info("Generating comprehensive KIP documentation...")

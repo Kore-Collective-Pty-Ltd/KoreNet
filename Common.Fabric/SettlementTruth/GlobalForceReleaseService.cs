@@ -815,7 +815,10 @@ namespace Common.Fabric.SettlementTruth
 
                 result.Success = response.IsSuccessStatusCode;
                 result.ResponseCode = (int)response.StatusCode;
-                result.ApoState = "SPENDABLE";
+                // W23-NONPY truthNote: only report SPENDABLE when the ledger
+                // service actually accepted the mark-spendable call; otherwise
+                // the outcome is unconfirmed, not spendable.
+                result.ApoState = result.Success ? "SPENDABLE" : "UNCONFIRMED";
                 result.CompletedAt = DateTime.UtcNow;
 
                 return result;

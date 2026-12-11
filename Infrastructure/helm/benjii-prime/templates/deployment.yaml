@@ -78,10 +78,17 @@ spec:
             {{- toYaml .Values.securityContext.container | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
+          {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret }}
           volumeMounts:
+            {{- if .Values.persistence.enabled }}
             - name: data
               mountPath: {{ .Values.persistence.mountPath }}
+            {{- end }}
+            {{- if .Values.fabricProxyClientTlsSecret }}
+            - name: fabric-proxy-client-tls
+              mountPath: /var/run/korenet/fabric-proxy
+              readOnly: true
+            {{- end }}
           {{- end }}
           startupProbe:
             httpGet:
@@ -102,9 +109,19 @@ spec:
               port: http
             initialDelaySeconds: {{ .Values.probes.readiness.initialDelaySeconds }}
             periodSeconds: {{ .Values.probes.readiness.periodSeconds }}
-      {{- if .Values.persistence.enabled }}
+      {{- if or .Values.persistence.enabled .Values.fabricProxyClientTlsSecret }}
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: data
           persistentVolumeClaim:
             claimName: {{ include "benjii-prime.fullname" . }}-data
+        {{- end }}
+        {{- if .Values.fabricProxyClientTlsSecret }}
+        - name: fabric-proxy-client-tls
+          secret:
+            secretName: {{ .Values.fabricProxyClientTlsSecret | quote }}
+            defaultMode: 0440
+            # Keep Prime available while Fabric writes fail closed without a cert.
+            optional: true
+        {{- end }}
       {{- end }}

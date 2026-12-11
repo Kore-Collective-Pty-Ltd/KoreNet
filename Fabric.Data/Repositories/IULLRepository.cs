@@ -12,5 +12,17 @@ namespace Fabric.Data.Repositories
         Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default);
     }
 
-    public record TamperLockCert(string KoreId, string Uetr, string Pid, string AnchorHash, string Network, string TxId, DateTimeOffset Timestamp, IReadOnlyDictionary<string, string> Signatures, string CertificateJson);
+    public record TamperLockCert(
+        string KoreId,
+        string Uetr,
+        string Pid,
+        string AnchorHash,
+        string Network,
+        string TxId,
+        DateTimeOffset Timestamp,
+        IReadOnlyDictionary<string, string> Signatures,
+        string CertificateJson,
+        string? AnchorType = null,
+        bool? ExternallyAnchored = null,
+        bool? Durable = null);
 }

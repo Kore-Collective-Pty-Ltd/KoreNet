@@ -34,6 +34,7 @@ namespace Common.Fabric.Services
 
     public class LedgerSyncStepResult
     {
+        public string? ErrorMessage { get; set; }
         public string LedgerType { get; set; } = string.Empty;
         public bool Success { get; set; }
         public long EntriesSynced { get; set; }
@@ -52,6 +53,7 @@ namespace Common.Fabric.Services
 
     public class VaultTypeSyncResult
     {
+        public string? ErrorMessage { get; set; }
         public string VaultType { get; set; } = string.Empty;
         public bool Success { get; set; }
         public int VaultCount { get; set; }
@@ -86,6 +88,7 @@ namespace Common.Fabric.Services
 
     public class LedgerMergeStepResult
     {
+        public string? ErrorMessage { get; set; }
         public string SourceLedger { get; set; } = string.Empty;
         public string TargetLedger { get; set; } = string.Empty;
         public bool Success { get; set; }
@@ -96,6 +99,7 @@ namespace Common.Fabric.Services
 
     public class LedgerReconciliationResult
     {
+        public string? ErrorMessage { get; set; }
         public bool Success { get; set; }
         public long MatchedEntries { get; set; }
         public long UnmatchedEntries { get; set; }
@@ -213,6 +217,7 @@ namespace Common.Fabric.Services
 
     public class HandoverResult
     {
+        public string? ErrorMessage { get; set; }
         public bool Success { get; set; }
         public string HandoverTarget { get; set; } = string.Empty;
         public DateTime HandoverTime { get; set; }

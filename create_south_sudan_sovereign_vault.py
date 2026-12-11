@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of South Sudan Sovereign Perpetual Vault Creation
 
@@ -501,21 +504,21 @@ class SovereignPerpetualVault:
                 "currency": "USD",
                 "amount": str(HOLDINGS_CONFIG["reserve_usd"]),
                 "type": "RESERVE",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
                 "created_at": datetime.now(timezone.utc).isoformat()
             },
             "holdings_usd": {
                 "currency": "USD",
                 "amount": str(HOLDINGS_CONFIG["holdings_usd"]),
                 "type": "HOLDINGS",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
                 "created_at": datetime.now(timezone.utc).isoformat()
             },
             "holdings_eur": {
                 "currency": "EUR",
                 "amount": str(HOLDINGS_CONFIG["holdings_eur"]),
                 "type": "HOLDINGS",
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
                 "created_at": datetime.now(timezone.utc).isoformat()
             }
         }
@@ -564,7 +567,7 @@ class SovereignPerpetualVault:
             "vault_id": self.vault_id,
             "covered_amount": str(HOLDINGS_CONFIG["total_usd_equivalent"]),
             "currency": "USD",
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "callable_conditions": [
                 "WITHDRAWAL_REQUEST",
                 "LIQUIDITY_EVENT",
@@ -614,7 +617,7 @@ class SovereignPerpetualVault:
             "policy_term": LLOYDS_WRAP_CONFIG["policy_term"],
             "premium_basis": LLOYDS_WRAP_CONFIG["premium_basis"],
             "vault_id": self.vault_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "effective_date": datetime.now(timezone.utc).isoformat(),
             "renewal_date": (datetime.now(timezone.utc) + timedelta(days=365)).isoformat(),
             "certificate_hash": generate_certificate_hash({
@@ -659,20 +662,20 @@ class SovereignPerpetualVault:
             "interest_rate": str(PROMISSORY_BOND_CONFIG["interest_rate"]),
             "transferable": PROMISSORY_BOND_CONFIG["transferable"],
             "vault_id": self.vault_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "lloyds_wrap": {
                 "policy_id": generate_policy_id(),
                 "coverage_percentage": str(PROMISSORY_BOND_CONFIG["lloyds_wrap_percentage"]),
                 "wrapped_amount": str(lloyds_wrap_amount),
                 "insurer": "Lloyd's of London",
-                "status": "ACTIVE"
+                "status": "UNVERIFIED"
             },
             "binance_registration": {
                 "registration_id": generate_registration_id("BINANCE"),
                 "asset_type": "PROMISSORY_BOND",
                 "trading_enabled": False,
                 "custody_enabled": True,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "registered_at": datetime.now(timezone.utc).isoformat()
             },
             "created_at": datetime.now(timezone.utc).isoformat(),
@@ -836,7 +839,7 @@ class SovereignPerpetualVault:
             "currency_primary": "USD",
             "currencies_supported": ["USD", "EUR", "SSP"],  # SSP = South Sudanese Pound
             "account_number": account_number,
-            "account_status": "ACTIVE",
+            "account_status": "UNVERIFIED",
             "iban": f"SS{uuid.uuid4().hex[:22].upper()}",
             "bic": VAULT_CONFIG["swift_code"],
             "branch_code": "001",
@@ -887,7 +890,7 @@ class SovereignPerpetualVault:
             "signer_roles": ESCROW_CONFIG["signer_roles"],
             "dispute_window_hours": ESCROW_CONFIG["dispute_window_hours"],
             "audit_trail": ESCROW_CONFIG["audit_trail"],
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "release_conditions": [
                 "bank_credit_confirmation_received",
@@ -939,7 +942,7 @@ class SovereignPerpetualVault:
                 {"destination": "MasterVault", "priority": 3, "weight": 20},
                 {"destination": "EscrowRegistry", "priority": 4, "weight": 10}
             ],
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "initialized_at": datetime.now(timezone.utc).isoformat()
         }
         
@@ -971,13 +974,13 @@ class SovereignPerpetualVault:
             "checkpoint_enabled": KORE_ORCHESTRATOR_CONFIG["checkpoint_enabled"],
             "idempotency_enabled": KORE_ORCHESTRATOR_CONFIG["idempotency_enabled"],
             "workflows": [
-                {"name": "vault_creation", "status": "COMPLETED"},
-                {"name": "escrow_setup", "status": "COMPLETED"},
-                {"name": "bank_registration", "status": "COMPLETED"},
-                {"name": "binance_registration", "status": "COMPLETED"},
+                {"name": "vault_creation", "status": "NOT_EVIDENCED"},
+                {"name": "escrow_setup", "status": "NOT_EVIDENCED"},
+                {"name": "bank_registration", "status": "UNVERIFIED"},
+                {"name": "binance_registration", "status": "UNVERIFIED"},
                 {"name": "ull_broadcast", "status": "PENDING"}
             ],
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "initialized_at": datetime.now(timezone.utc).isoformat()
         }
         
@@ -1279,7 +1282,7 @@ def generate_vault_pdf(results: Dict[str, Any], output_path: str) -> str:
         ["Lloyd's Wrap:", f"{PROMISSORY_BOND_CONFIG['lloyds_wrap_percentage']}%"],
         ["Binance Registered:", "YES" if PROMISSORY_BOND_CONFIG["binance_registered"] else "NO"],
         ["Maturity:", PROMISSORY_BOND_CONFIG["maturity"]],
-        ["Transferable:", "YES" if PROMISSORY_BOND_CONFIG["transferable"] else "NO"],
+        ["Transferable:", "UNVERIFIED" if PROMISSORY_BOND_CONFIG["transferable"] else "NO"],
         ["Status:", promissory_bond.get('status', 'N/A')]
     ]
     promissory_table = Table(promissory_data, colWidths=[150, 320])

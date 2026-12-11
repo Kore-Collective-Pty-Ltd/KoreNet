@@ -36,6 +36,7 @@ import sys as _sys_ae
 _shared_ae = _os_ae.path.join(_os_ae.path.dirname(__file__), "..", "shared")
 if _shared_ae not in _sys_ae.path:
     _sys_ae.path.insert(0, _shared_ae)
+import truth_panel  # noqa: E402
 
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
@@ -633,7 +634,7 @@ engine = AfricanAIEngine()
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "healthy", "engine": "african-ai-engine", "version": AI_ENGINE_VERSION})
+    return jsonify(truth_panel.process_health('african-ai-engine'))
 
 
 @app.route("/api/african-ai/status", methods=["GET"])

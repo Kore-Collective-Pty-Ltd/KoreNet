@@ -3,12 +3,14 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korechain-validators
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   generation: 77
   name: korechain-validators
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 3
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -441,3 +443,17 @@ spec:
           defaultMode: 420
           name: korenet-sentinel-yaml
         name: sentinel-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-validators-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korechain-validators

@@ -53,6 +53,24 @@ from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_con
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
+# W7-SCRIPTS-SWEEP: durable idempotency on the settlement/dispatch-bank-leg
+# POST — the actual money-moving release. Claim on the stable escrow_id;
+# fail closed on duplicate/indeterminate.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
 RUNBOOK_ID = "RB-OWNER-SETTLEMENT-DISPATCH-001"
 SETTLE_API = ("http://universal-settlement.korenet.svc.cluster.local:8080"
               "/api/universal/settlement")
@@ -224,8 +242,42 @@ def apply_treasury_owner_override(cur, escrow_id: str) -> None:
 
 
 def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
+    _guard = _get_payment_guard()
+    _pid = f"{RUNBOOK_ID}:dispatch-bank-leg:{escrow_id}"
+    _instruction = {"escrowId": escrow_id, "endpoint": "settlement/dispatch-bank-leg"}
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _instruction, channel="settlement-dispatch")
+        except Exception as exc:
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"}
+        if _claim.status == "duplicate":
+            return {"ok": True, "dispatched": False, "skipped": True,
+                    "status": 200, "reason": None,
+                    "error": None,
+                    "dedupe": "already_acknowledged",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "dispatch-bank-leg already acknowledged "
+                                 "on a prior run — not resubmitted"}
+        if _claim.status == "indeterminate":
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": ("IDEMPOTENCY_GUARD IndeterminateSubmission: "
+                              "prior attempt outcome unknown — reconcile, "
+                              "never auto-resubmit")}
     resp = _post(f"{OPS_API}/settlement/dispatch-bank-leg",
                  {"escrowId": escrow_id}, token, timeout=120)
+    if _guard is not None:
+        _code = resp.get("httpStatus") or 0
+        _outcome = ("acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500
+                    else "indeterminate")
+        try:
+            _guard.finish(_pid, _instruction, _outcome,
+                          detail=f"HTTP {_code}")
+        except Exception:
+            pass
     b = resp.get("body") or {}
     return {"ok": bool(b.get("dispatched")) or bool(b.get("skipped")),
             "status": resp.get("httpStatus"),
@@ -234,7 +286,18 @@ def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
 
 
 def main() -> int:
-    execute = "--execute" in sys.argv
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless --dry-run is passed explicitly. The flag flip removed the only
+    # opt-in, so the standard confirmation phrase now gates the live path.
+    execute = "--dry-run" not in sys.argv
+    if execute:
+        _expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE", "") != _expected:
+            print(
+                f"refusing live execution without KORENET_CONFIRMATION_PHRASE={_expected!r}",
+                flush=True,
+            )
+            return 2
     dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     # universal-settlement (korenet ns) validates against korenet-secrets/
     # jwt-secret — staged to /tmp/us_jwt, never printed. Fall back to the
@@ -257,8 +320,27 @@ def main() -> int:
                 "startedAt": datetime.now(timezone.utc).isoformat(),
                 "legs": [], "r50": {}, "outstanding": []}
 
+    # Idempotency guard (SCRIPTS remediation item C): each leg has a
+    # deterministic key — a leg whose marker exists is never re-initiated.
+    from payment_idempotency import PaymentIdempotency  # noqa: WPS433
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _leg_keys = {
+        leg["koreId"]: _idem.key(
+            leg["koreId"],
+            {"amount": leg["amount"], "currency": leg["currency"]},
+        )
+        for leg in NEW_LEGS
+    }
+
     # --- Step 1: locate-or-create the two 7.777M legs ------------------------
     for leg in NEW_LEGS:
+        if execute and _idem.existing_marker(_leg_keys[leg["koreId"]]) is not None:
+            evidence["legs"].append(
+                {"leg": leg["koreId"], "status": "ALREADY_EXECUTED",
+                 "idempotencyKey": _leg_keys[leg["koreId"]], "created": False}
+            )
+            continue
         cur.execute(
             '''SELECT TOP 1 "EscrowId","FinalStatus" FROM "EscrowSettlements"
                WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
@@ -339,6 +421,14 @@ def main() -> int:
               f"skipped={res['skipped']} {res.get('reason') or res.get('error') or ''}",
               flush=True)
         evidence.setdefault("dispatches", []).append({"escrowId": eid, **res})
+
+    # Record execution markers per leg that was newly initiated — a rerun sees
+    # ALREADY_EXECUTED and refuses to re-initiate or re-dispatch that leg.
+    for rec in evidence["legs"]:
+        if rec.get("created") and rec.get("escrowId"):
+            _idem.record_executed(
+                _leg_keys[rec["leg"]], {"escrowId": rec["escrowId"]}
+            )
 
     # --- Step 5: everything outstanding for Bryan/Lara -----------------------
     cur.execute(

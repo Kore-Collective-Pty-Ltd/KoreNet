@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -252,11 +253,13 @@ namespace Common.Fabric.Services
                 var response = await client.PostAsJsonAsync("/api/kors/route", payload, ct);
                 response.EnsureSuccessStatusCode();
 
-                var rng = new Random(node.GetHashCode() ^ (int)ts);
-                long routed = (long)(rng.NextDouble() * 5_000_000) + 1_000_000;
-                long failed = (long)(rng.NextDouble() * 1_000);
-                double successRate = (double)routed / (routed + failed) * 100.0;
-                double latency = rng.NextDouble() * 15.0 + 0.5;
+                var m = await ReadMetricsAsync(response, ct);
+                if (m is not { } metrics
+                    || !TryLong(metrics, "transactionsRouted", out var routed)
+                    || !TryLong(metrics, "transactionsFailed", out var failed)
+                    || !TryDouble(metrics, "averageLatencyMs", out var latency))
+                    throw new InvalidOperationException("KORS upstream returned no routing metrics");
+                double successRate = routed + failed == 0 ? 0 : (double)routed / (routed + failed) * 100.0;
 
                 await _auditTrail.LogAsync("KORS.RouteTransactions", new
                 {
@@ -293,6 +296,33 @@ namespace Common.Fabric.Services
             }
         }
 
+        private static async Task<JsonElement?> ReadMetricsAsync(HttpResponseMessage response, CancellationToken ct)
+        {
+            try
+            {
+                var doc = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken: ct);
+                return doc.ValueKind == JsonValueKind.Object ? doc : null;
+            }
+            catch (Exception ex) when (ex is JsonException or NotSupportedException)
+            {
+                return null;
+            }
+        }
+
+        private static bool TryProp(JsonElement e, string name, out JsonElement value)
+        {
+            foreach (var p in e.EnumerateObject())
+                if (string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)) { value = p.Value; return true; }
+            value = default;
+            return false;
+        }
+
+        private static bool TryLong(JsonElement e, string name, out long v) { v = 0; return TryProp(e, name, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt64(out v); }
+        private static bool TryInt(JsonElement e, string name, out int v) { v = 0; return TryProp(e, name, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetInt32(out v); }
+        private static bool TryDouble(JsonElement e, string name, out double v) { v = 0; return TryProp(e, name, out var p) && p.ValueKind == JsonValueKind.Number && p.TryGetDouble(out v); }
+        private static bool TryBool(JsonElement e, string name, out bool v) { v = false; if (!TryProp(e, name, out var p) || p.ValueKind is not (JsonValueKind.True or JsonValueKind.False)) return false; v = p.GetBoolean(); return true; }
+        private static bool TryString(JsonElement e, string name, out string v) { v = string.Empty; if (!TryProp(e, name, out var p) || p.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(p.GetString())) return false; v = p.GetString()!; return true; }
+
         public async Task<KORSRoutingOptimisationResult> OptimiseRoutingAsync(string node, CancellationToken ct = default)
         {
             var client = _httpClientFactory.CreateClient("FabricGateway");
@@ -313,11 +343,13 @@ namespace Common.Fabric.Services
                 var response = await client.PostAsJsonAsync("/api/kors/optimise", payload, ct);
                 response.EnsureSuccessStatusCode();
 
-                var rng = new Random(node.GetHashCode() ^ (int)(ts >> 8));
-                double optimisationScore = rng.NextDouble() * 40.0 + 60.0;
-                int pathsOptimised = rng.Next(100, 2000);
-                int redundantEliminated = rng.Next(10, 200);
-                long throughputGain = (long)(rng.NextDouble() * 500_000_000) + 100_000_000;
+                var m = await ReadMetricsAsync(response, ct);
+                if (m is not { } metrics
+                    || !TryDouble(metrics, "optimisationScore", out var optimisationScore)
+                    || !TryInt(metrics, "pathsOptimised", out var pathsOptimised)
+                    || !TryInt(metrics, "redundantPathsEliminated", out var redundantEliminated)
+                    || !TryLong(metrics, "throughputGainBytesPerSec", out var throughputGain))
+                    throw new InvalidOperationException("KORS upstream returned no optimisation metrics");
 
                 await _auditTrail.LogAsync("KORS.OptimiseRouting", new
                 {
@@ -374,11 +406,13 @@ namespace Common.Fabric.Services
                 var response = await client.PostAsJsonAsync("/api/kors/gateways", payload, ct);
                 response.EnsureSuccessStatusCode();
 
-                var rng = new Random(node.GetHashCode() ^ (int)(ts >> 16));
-                int gatewaysOnline = rng.Next(8, 32);
-                int gatewaysOffline = rng.Next(0, 3);
-                int reconfigured = rng.Next(0, gatewaysOnline / 2);
-                long aggregateCapacity = (long)(rng.NextDouble() * 10_000_000_000) + 1_000_000_000;
+                var m = await ReadMetricsAsync(response, ct);
+                if (m is not { } metrics
+                    || !TryInt(metrics, "gatewaysOnline", out var gatewaysOnline)
+                    || !TryInt(metrics, "gatewaysOffline", out var gatewaysOffline)
+                    || !TryInt(metrics, "gatewaysReconfigured", out var reconfigured)
+                    || !TryLong(metrics, "aggregateCapacityBytesPerSec", out var aggregateCapacity))
+                    throw new InvalidOperationException("KORS upstream returned no gateway metrics");
                 string health = gatewaysOffline == 0 ? "HEALTHY" : gatewaysOffline <= 2 ? "DEGRADED" : "CRITICAL";
 
                 await _auditTrail.LogAsync("KORS.ManageGateways", new
@@ -437,12 +471,14 @@ namespace Common.Fabric.Services
                 var response = await client.PostAsJsonAsync("/api/kors/throughput", payload, ct);
                 response.EnsureSuccessStatusCode();
 
-                var rng = new Random(node.GetHashCode() ^ (int)(ts >> 4));
-                long currentThroughput = (long)(rng.NextDouble() * 8_000_000_000) + 500_000_000;
-                long peakThroughput = currentThroughput + (long)(rng.NextDouble() * 2_000_000_000);
-                long totalBytes = (long)(rng.NextDouble() * 1_000_000_000_000L) + 100_000_000_000L;
-                double utilisation = (double)currentThroughput / peakThroughput * 100.0;
-                bool throttleActive = utilisation > 85.0;
+                var m = await ReadMetricsAsync(response, ct);
+                if (m is not { } metrics
+                    || !TryLong(metrics, "currentThroughputBytesPerSec", out var currentThroughput)
+                    || !TryLong(metrics, "peakThroughputBytesPerSec", out var peakThroughput)
+                    || !TryLong(metrics, "totalBytesProcessed", out var totalBytes)
+                    || !TryBool(metrics, "throttleActive", out var throttleActive))
+                    throw new InvalidOperationException("KORS upstream returned no throughput metrics");
+                double utilisation = peakThroughput <= 0 ? 0 : (double)currentThroughput / peakThroughput * 100.0;
 
                 await _auditTrail.LogAsync("KORS.MonitorThroughput", new
                 {
@@ -500,12 +536,14 @@ namespace Common.Fabric.Services
                 var response = await client.PostAsJsonAsync("/api/kors/integrity", payload, ct);
                 response.EnsureSuccessStatusCode();
 
-                var rng = new Random(node.GetHashCode() ^ (int)(ts >> 12));
-                int entriesChecked = rng.Next(10_000, 500_000);
-                int violationsDetected = rng.Next(0, 5);
-                int violationsRemediated = violationsDetected;
-                bool tableConsistent = violationsDetected == 0;
-                string integrityHash = $"KORS-SHA256-{node}-{ts:X16}";
+                var m = await ReadMetricsAsync(response, ct);
+                if (m is not { } metrics
+                    || !TryInt(metrics, "routingTableEntriesChecked", out var entriesChecked)
+                    || !TryInt(metrics, "routingViolationsDetected", out var violationsDetected)
+                    || !TryInt(metrics, "routingViolationsRemediated", out var violationsRemediated)
+                    || !TryBool(metrics, "routingTableConsistent", out var tableConsistent)
+                    || !TryString(metrics, "integrityHash", out var integrityHash))
+                    throw new InvalidOperationException("KORS upstream returned no integrity evidence");
 
                 await _auditTrail.LogAsync("KORS.ValidateRoutingIntegrity", new
                 {

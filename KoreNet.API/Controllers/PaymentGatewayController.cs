@@ -38,6 +38,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/gateway")]
 
+    [Authorize]
+
     public partial class PaymentGatewayController : ControllerBase
 
     {
@@ -108,7 +110,7 @@ namespace KoreNet.API.Controllers
 
             var escrowId = $"ESC-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
 
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
 
@@ -188,7 +190,7 @@ namespace KoreNet.API.Controllers
 
                     KoreId = koreId,
 
-                    Uetr = uetr,
+                    Uetr = !string.IsNullOrEmpty(escrowResult.Uetr) ? escrowResult.Uetr : (request.Uetr ?? string.Empty),
 
                     EscrowId = escrowId,
 
@@ -206,7 +208,9 @@ namespace KoreNet.API.Controllers
 
                     BeneficiaryName = request.Beneficiary?.AccountName ?? "",
 
-                    SettlementStatus = escrowResult.Success ? "EXECUTED" : "FAILED",
+                    SettlementStatus = !string.IsNullOrEmpty(escrowResult.FinalStatus)
+                        ? escrowResult.FinalStatus
+                        : (escrowResult.Success ? "INITIATED" : "FAILED"),
 
                     ProcessedAt = DateTime.UtcNow,
 
@@ -214,23 +218,11 @@ namespace KoreNet.API.Controllers
 
                     ForcedOperations = request.ForcedOperations ?? new Dictionary<string, bool>(),
 
-                    Compliance = new ComplianceResult
-
-                    {
-
-                        KycCleared = true,
-
-                        AmlCleared = true,
-
-                        SanctionsCleared = true,
-
-                        SourceOfFundsVerified = true,
-
-                        Ucc1FilingVerified = true,
-
-                        PidCodesValidated = true
-
-                    },
+                    // This surface performs no KYC/AML/sanctions evaluation itself;
+                    // reporting cleared=true here fabricated compliance evidence.
+                    // Null = not evaluated at this endpoint — consumers must source
+                    // compliance state from the compliance services, not this response.
+                    Compliance = null,
 
                     PidCodes = new PidCodesResult
 
@@ -252,11 +244,13 @@ namespace KoreNet.API.Controllers
 
                             System.Text.Encoding.UTF8.GetBytes($"{koreId}{uetr}{escrowId}"))).ToLower(),
 
-                        SettlementTxId = $"STX-{koreId}",
+                        // Real audit-trail reference from the settlement service; empty when none issued.
+                        SettlementTxId = escrowResult.AuditLogId,
 
                         ReleaseId = $"REL-{escrowId}",
 
-                        ComplianceCertificate = $"CERT-{koreId}-{DateTime.UtcNow:yyyyMMdd}",
+                        // No compliance certificate is issued by this endpoint.
+                        ComplianceCertificate = string.Empty,
 
                         VerificationHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
 
@@ -402,9 +396,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

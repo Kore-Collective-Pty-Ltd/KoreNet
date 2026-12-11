@@ -47,7 +47,9 @@ class EventPublisher:
     def _sender(self):
         return self._senders.get(_TOPIC)
 
-    def emit_nostro(self, report, prev_nostro: Optional[str]) -> bool:
+    def emit_nostro(
+        self, report, prev_nostro: Optional[str], account_id: Optional[str] = None
+    ) -> bool:
         """krpt.nostro.* event on a nostro-dimension transition."""
         sender = self._senders.get(_NOSTRO_TOPIC)
         if not sender:
@@ -63,6 +65,8 @@ class EventPublisher:
             ],
             "exceptions": report.exceptions,
         }
+        if account_id:
+            body["accountId"] = str(account_id)
         try:
             from azure.servicebus import ServiceBusMessage
 
@@ -82,7 +86,31 @@ class EventPublisher:
             logger.error("nostro emit failed for %s: %s", uetr, exc)
             return False
 
-    def emit_transition(self, payment: dict, prev_hash: Optional[str], report) -> bool:
+    @staticmethod
+    def _beneficiary_account(payment: dict) -> Optional[str]:
+        """Beneficiary-side account identity, only when the payment row
+        actually carries it — never fabricated.
+
+        ``payee_account`` is the explicit beneficiary account
+        (``nostro.destination_expectation``). ``receiving_account`` is the
+        nostro/receiving account on OUR side for outbound payments, so it is
+        only treated as the beneficiary account for inbound (CREDIT)
+        payments, where it is the account being credited."""
+        p = payment or {}
+        acct = p.get("payee_account") or p.get("beneficiary_account")
+        if acct:
+            return str(acct)
+        if str(p.get("direction") or "").upper() in ("IN", "INBOUND", "CREDIT"):
+            return str(p["receiving_account"]) if p.get("receiving_account") else None
+        return None
+
+    def emit_transition(
+        self,
+        payment: dict,
+        prev_hash: Optional[str],
+        report,
+        finality_vector=None,
+    ) -> bool:
         if not self._sender:
             return False
         dim_states = "|".join(
@@ -114,6 +142,26 @@ class EventPublisher:
             "evidenceIds": report.evidence_ids,
             "exceptions": report.exceptions,
         }
+        acct = self._beneficiary_account(payment)
+        if acct:
+            body["accountId"] = acct
+        payee_id = (payment or {}).get("payee_identifier")
+        if payee_id:
+            body["beneficiaryId"] = str(payee_id)
+        if finality_vector is not None:
+            # PaymentFinalityVector (object or as_dict()) — id + state only
+            # when a vector was actually evaluated; never synthesised.
+            if isinstance(finality_vector, dict):
+                vid = finality_vector.get("vectorId")
+                fstate = finality_vector.get("finalityState")
+            else:
+                vid = getattr(finality_vector, "vector_id", None)
+                fs = getattr(finality_vector, "finality_state", None)
+                fstate = getattr(fs, "value", fs)
+            if vid:
+                body["finalityVectorId"] = str(vid)
+            if fstate:
+                body["finalityState"] = str(fstate)
         try:
             from azure.servicebus import ServiceBusMessage
 

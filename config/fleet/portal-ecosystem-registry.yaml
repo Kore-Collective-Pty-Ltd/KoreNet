@@ -2,7 +2,7 @@
 version: "3.0.0"
 mode: FAIL_CLOSED
 tag: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
-updatedAt: 2026-06-27T00:00:00Z
+updatedAt: 2026-11-28T00:00:00Z
 apexEliteGrade: APEX_ELITE_MASTER_CONTROL_PLANE
 
 references:
@@ -345,6 +345,43 @@ portals:
     auth: korenet_auth
     peers: [banking, admin]
     apexElite: true
+
+  - key: wise
+    service: wise-portal
+    host: wise.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    apexElitePath: /api/apex-elite/master-dashboard
+    auth: korenet_auth
+    peers: [treasury, banking, admin]
+    apexElite: true
+    evidenceRefs:
+      - services/wise-portal/app.py
+      - config/runbooks/RB-WISE-PORTAL-ROLLOUT-001.yaml
+
+  - key: benjii
+    service: benjii-dashboard
+    host: benjii.korenet.cloud
+    healthPath: /health
+    integrationPath: /api/apex/integration-status
+    apexElitePath: /api/apex-elite/master-dashboard
+    auth: korenet_auth
+    peers: [admin, superadmin, one]
+    apexElite: true
+    evidenceRefs:
+      - services/benjii-dashboard/app.py
+      - config/runbooks/RB-BENJII-DASHBOARD-ROLLOUT-001.yaml
+
+  - key: kcm1
+    service: kcm1-frontend
+    host: kcm1.korenet.cloud
+    healthPath: /health
+    integrationPath: /health
+    peers: [crm, ncd, admin]
+    apexElite: false
+    evidenceRefs:
+      - deploy/k8s/kcm1-frontend/deployment.yaml
+      - deploy/k8s/ingress/korenet-kcm1.ingress.json
 
 externalHubs:
   - key: korehq

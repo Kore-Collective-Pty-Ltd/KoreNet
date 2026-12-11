@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Simple Trade KYC Document Generator for OKX Wallet Addresses
 Contains: Wallets, Company Info, CIPC Document, and Passport only.
@@ -439,7 +442,7 @@ class SimpleTradeKYCOKXGenerator:
             ["Date of Expiry", "20 APR 2033"],
             ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
             ["Document Status", "Valid"],
-            ["Verification Status", "VERIFIED"],
+            ["Verification Status", "UNVERIFIED"],
         ]
         
         passport_table = Table(passport_data, colWidths=[2.5*inch, 4*inch])
@@ -467,7 +470,7 @@ class SimpleTradeKYCOKXGenerator:
             ["Nationality", "South African"],
             ["ID Number", "8202060151085"],
             ["Document Status", "Valid"],
-            ["Verification Status", "VERIFIED"],
+            ["Verification Status", "UNVERIFIED"],
         ]
         
         director2_table = Table(director2_data, colWidths=[2.5*inch, 4*inch])

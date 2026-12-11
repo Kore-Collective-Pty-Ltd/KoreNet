@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Mercantile Bank Limited to uBank Limited Payment Corridor - SA domestic inter-bank payment routing.
 Production-grade, fully integrated with KoreNet infrastructure.
 """
@@ -21,7 +26,7 @@ class CorridorTransaction:
     to_bank: str = "uBank Limited"
     amount: float = 0.0
     currency: str = "ZAR"
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     rail: str = "EFT"
     settlement_time_ms: int = 850
     created_at: str = field(default_factory=_utcnow)

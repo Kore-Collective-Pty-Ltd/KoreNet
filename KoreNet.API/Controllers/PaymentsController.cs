@@ -58,42 +58,17 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> PostPaymentReport([FromBody] PostPaymentReportRequest request)
         {
-            try
+            // Truthful blocked: this legacy anonymous route previously fabricated
+            // lick/jwt "VERIFIED" and a PDF status without generating anything.
+            // Canonical implementation: PostPaymentReportController at
+            // api/postpaymentreport (authorized, SettlementCompletionService + PDF).
+            return StatusCode(501, new
             {
-                var reportResult = new
-                {
-                    success = true,
-                    message = "Post-payment report generated successfully",
-                    transferId = request.TransferId,
-                    reportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                    timestamp = DateTime.UtcNow,
-                    reportType = "COMPREHENSIVE_PDF",
-                    authentication = new
-                    {
-                        lick = "VERIFIED",
-                        jwt = "VERIFIED"
-                    },
-                    pdfGeneration = new
-                    {
-                        status = "COMPLETED",
-                        pages = 15,
-                        sections = new[] { "SWIFT_MT103", "COMPLIANCE", "AUDIT_TRAIL", "SIGNATURES" }
-                    },
-                    beneficiary = new
-                    {
-                        name = request.BeneficiaryName,
-                        account = request.AccountNumber,
-                        bank = request.BankName,
-                        swift = request.SwiftCode
-                    }
-                };
-
-                return Ok(reportResult);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(new { error = ex.Message, timestamp = DateTime.UtcNow });
-            }
+                success = false,
+                error = "Post-payment report generation is not available on this route.",
+                canonicalEndpoint = "api/postpaymentreport",
+                timestamp = DateTime.UtcNow
+            });
         }
         /// <summary>
         /// Health.
@@ -202,8 +177,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

@@ -6,7 +6,7 @@ namespace UniversalOnboarding.Module.Data;
 /// <summary>
 /// Universal Onboarding Factory persistence context.
 /// Provider: Microsoft SQL Server / Azure SQL ONLY (registered in Program.cs
-/// via UseSqlServer; no Npgsql reference exists in this assembly).
+/// via UseSqlServer; no PostgreSQL driver is referenced by this assembly).
 /// Schemas: registry, policy, onboarding, dsm, audit.
 /// </summary>
 public class OnboardingDbContext : DbContext

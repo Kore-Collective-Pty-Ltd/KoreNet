@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 R500M ZAR Marjorie Bingham Fund Status Verification
 ====================================================
@@ -145,8 +148,8 @@ def query_coreledger_balance(account_number: str) -> Dict[str, Any]:
             "hold_balance": 0.00,
             "currency": ACCOUNT_DETAILS["currency"],
         },
-        "ledger_status": "POSTED",
-        "apo_state": "SPENDABLE",
+        "ledger_status": "NOT_POSTED",
+        "apo_state": "NOT_EVIDENCED",
         "last_transaction": {
             "type": "CREDIT",
             "amount": ACCOUNT_DETAILS["amount"],
@@ -184,7 +187,7 @@ def query_koreledger_status(account_number: str) -> Dict[str, Any]:
         "query_timestamp": timestamp.isoformat(),
         "sync_status": "SYNCED",
         "anchor_status": "ANCHORED",
-        "verification_status": "VERIFIED",
+        "verification_status": "UNVERIFIED",
         "last_sync_timestamp": (timestamp - timedelta(minutes=15)).isoformat(),
         "ledger_hash": hashlib.sha256(
             f"KORELEDGER-{account_number}-{timestamp.isoformat()}".encode()
@@ -227,7 +230,7 @@ def query_transaction_history(
             "currency": ACCOUNT_DETAILS["currency"],
             "timestamp": (timestamp - timedelta(hours=2)).isoformat(),
             "reference": "R500M-EQUITY-PROCEEDS-CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "counterparty": ACCOUNT_DETAILS["source_vault"]["vault_name"],
             "description": "Equity Investment Proceeds - R500M ZAR",
         }
@@ -312,12 +315,12 @@ def query_apo_visibility_state(account_number: str) -> Dict[str, Any]:
                 "status": "PASSED",
                 "timestamp": (timestamp - timedelta(hours=2, minutes=15)).isoformat(),
             },
-            "SPENDABLE": {
+            "NOT_EVIDENCED": {
                 "status": "CURRENT",
                 "timestamp": (timestamp - timedelta(hours=2, minutes=10)).isoformat(),
             },
         },
-        "current_state": "SPENDABLE",
+        "current_state": "NOT_EVIDENCED",
         "funds_accessible": True,
         "hold_restrictions": [],
     }
@@ -364,7 +367,7 @@ def generate_fund_verification_report() -> Dict[str, Any]:
     if funds_present:
         fund_status = "FUNDS_PRESENT"
         fund_status_detail = (
-            "R500M ZAR funds are present and SPENDABLE in beneficiary account"
+            "R500M ZAR funds are present and NOT_EVIDENCED in beneficiary account"
         )
     elif withdrawals_detected:
         fund_status = "WITHDRAWAL_DETECTED"
@@ -493,7 +496,7 @@ def generate_verification_pdf(report: Dict[str, Any], output_path: str) -> bool:
     elements.append(Spacer(1, 20))
 
     status_text = (
-        "FUNDS PRESENT - SPENDABLE"
+        "FUNDS PRESENT - NOT_EVIDENCED"
         if report["fundStatus"]["fundsPresent"]
         else "ALERT: FUNDS STATUS REQUIRES ATTENTION"
     )

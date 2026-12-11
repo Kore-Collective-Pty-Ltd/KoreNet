@@ -143,6 +143,7 @@ public sealed class BenjiiWindowAuthenticationTests
         public Task PublishAsync<T>(string topic, T message) { Events.Add(topic); return Task.CompletedTask; }
         public Task<T?> RequestAsync<T>(string topic, object request) where T : class => throw new NotSupportedException();
         public Task SubscribeAsync<T>(string topic, Func<T, Task> handler) => throw new NotSupportedException();
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler) => SubscribeAsync(topic, handler);
         public Task PublishVaultOperationAsync(string vaultId, string operation, object data) => throw new NotSupportedException();
         public Task PublishSecurityEventAsync(string eventType, object data) => throw new NotSupportedException();
     }

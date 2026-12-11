@@ -22,9 +22,9 @@ class Card5456KCSAVaultComprehensive:
     def __init__(self):
         self.api_base_url = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
         self.kcsa_vault_id = "550e8400-e29b-41d4-a716-446655440000"
-        self.card_number = "4016000013075456"
+        self.card_number = os.environ["KCSA_CARD_5456_NUMBER"]
         self.card_expiry = "05/30"
-        self.card_cvv = "835"
+        self.card_cvv = os.environ["KCSA_CARD_5456_CVV"]
         self.cardholder_name = "Kore Collective"
         self.card_last_four = "5456"
 

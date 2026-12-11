@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/abnamro/iso20022")]
+[Authorize]
 public class AbnAmroIso20022Controller : ControllerBase
 {
     private readonly IAbnAmroApiService _apiService;

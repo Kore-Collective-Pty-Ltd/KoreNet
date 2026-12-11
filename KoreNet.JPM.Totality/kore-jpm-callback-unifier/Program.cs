@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using System.Text;
+using KoreNet.JPM.CallbackUnifier.Endpoints;
 using KoreNet.JPM.CallbackUnifier.Services;
 using StackExchange.Redis;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -73,12 +75,47 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
 builder.Services.AddSingleton<ICallbackUnifierService, CallbackUnifierService>();
 builder.Services.AddSingleton<IWebhookService, WebhookService>();
 builder.Services.AddSingleton<INotificationService, NotificationService>();
+
+// Counterparty callback signature verification (HMAC-SHA256 over the verbatim body).
+// The secret is Key Vault-sourced via Callbacks__SigningSecret (or CALLBACK_SIGNING_SECRET).
+// Deliberately NOT required at startup: an absent secret yields SignatureVerdict.SecretUnavailable
+// and the ingress fails closed with 503 rather than crash-looping or accept-and-drop.
+// A present-but-short secret is rejected by the verifier constructor.
+builder.Services.AddSingleton<ICallbackSignatureVerifier>(_ =>
+    new HmacCallbackSignatureVerifier(
+        builder.Configuration["Callbacks:SigningSecret"]
+        ?? Environment.GetEnvironmentVariable("CALLBACK_SIGNING_SECRET")));
+
 builder.Services.AddSingleton<ICallbackRouterService, CallbackRouterService>();
 builder.Services.AddSingleton<IRetryService, RetryService>();
+
+// Durable callback archive — Azure SQL (dbo.jpm_callback_archive). The estate's
+// system of record is SQL Server; every *ConnectionStrings* secret now resolves
+// to korenet-sql-san-prod. Fail closed: the service must not start half-durable.
+var archiveCs = builder.Configuration.GetConnectionString("FabricSqlDb")
+    ?? builder.Configuration.GetConnectionString("FabricDb")
+    ?? builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+    ?? throw new InvalidOperationException(
+        "Callback archive requires a SQL Server connection string " +
+        "(ConnectionStrings:FabricSqlDb/FabricDb/DefaultConnection or KORENET_SQL_CONNECTION_STRING).");
+builder.Services.AddSingleton<KoreNet.JPM.CallbackUnifier.Services.ICallbackArchive>(sp =>
+    new KoreNet.JPM.CallbackUnifier.Services.SqlCallbackArchive(
+        sp.GetRequiredService<ILogger<KoreNet.JPM.CallbackUnifier.Services.SqlCallbackArchive>>(),
+        archiveCs));
 
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
+
+using (var archiveScope = app.Services.CreateScope())
+{
+    await archiveScope.ServiceProvider
+        .GetRequiredService<KoreNet.JPM.CallbackUnifier.Services.ICallbackArchive>()
+        .InitializeAsync();
+}
 
 app.UseSwagger();
 app.UseSwaggerUI();
@@ -88,6 +125,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapCallbackIngress();
 app.MapGrpcService<CallbackUnifierGrpcService>();
 app.MapGrpcReflectionService();
 app.MapHealthChecks("/health");

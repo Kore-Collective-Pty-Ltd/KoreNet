@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank of South Africa — R500 Billion ZAR
 Infinity Vault → Standard Bank Account CoreLedger Deposit
@@ -147,7 +150,7 @@ SOURCE_VAULT = {
     "sovereign_backing": True,
     "account_number": "05100727463",
     "account_id": "STDBANK-TREASURY-001",
-    "apo_state": "SPENDABLE",
+    "apo_state": "NOT_EVIDENCED",
 }
 
 # Destination — Standard Bank Treasury Account (Kore Collective)
@@ -1024,8 +1027,8 @@ def generate_deposit_pdf(
                 ["Vault ID", SOURCE_VAULT["vault_id"]],
                 ["Vault Name", SOURCE_VAULT["vault_name"]],
                 ["Vault Type", SOURCE_VAULT["vault_type"]],
-                ["Unlimited Capacity", "YES — No upper limit on vault capacity"],
-                ["Sovereign Backing", "YES — Full sovereign mandate"],
+                ["Unlimited Capacity", "UNVERIFIED — No upper limit on vault capacity"],
+                ["Sovereign Backing", "UNVERIFIED — Full sovereign mandate"],
                 ["Source Account", SOURCE_VAULT["account_number"]],
                 ["Perpetual Vault Linkage", PERPETUAL_VAULT_ID],
                 ["APO State", SOURCE_VAULT["apo_state"]],

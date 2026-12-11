@@ -152,6 +152,38 @@ def test_receive_failure_clears_readiness_before_retry(tmp_path, monkeypatch):
     assert publisher_errors[0]["error_code"] == "FNB_SYNC_RECEIVE_LOOP_FAILED"
 
 
+def test_sustained_dependency_outage_exits_for_pod_restart(monkeypatch):
+    """An unready pod is never restarted by Kubernetes. A dependency gap that
+    outlasts DEPENDENCY_WAIT_LIMIT_S must exit non-zero so the kubelet replaces
+    the wedged process instead of leaving it unready forever."""
+    publisher_errors = []
+
+    class Publisher:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def publish_error(self, **kwargs):
+            publisher_errors.append(kwargs)
+
+    class Configuration:
+        service_bus_namespace = "synthetic.servicebus.windows.net"
+        service_bus_subscription = "fnb-ledger-sync"
+
+    monkeypatch.setattr(sync_worker, "EventPublisher", Publisher)
+    monkeypatch.setattr(
+        sync_worker, "_dependency_gaps", lambda *args: ["synthetic gap"]
+    )
+    monkeypatch.setattr(sync_worker, "DEPENDENCY_WAIT_LIMIT_S", 0)
+    monkeypatch.setattr(
+        sync_worker,
+        "_consume",
+        lambda *args: pytest.fail("must not consume while dependencies are unmet"),
+    )
+
+    assert sync_worker.run(Configuration()) == 1
+    assert publisher_errors[0]["error_code"].endswith("SYNC_DEPENDENCY_WAIT_EXCEEDED")
+
+
 def test_worker_manifest_uses_functional_readiness():
     from pathlib import Path
 

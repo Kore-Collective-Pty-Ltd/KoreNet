@@ -93,7 +93,13 @@ public static class CoreBankingReadPayloadValidator
         }
     }
 
-    internal static bool IsApprovedRoute(string relativePathAndQuery)
+    /// <summary>
+    /// Returns true when the relative path/query is an approved read route.
+    /// Public so upstream callers (e.g. KORS go-live discovery) can pre-flight
+    /// whether an identifier is expressible as a single safe path segment
+    /// before issuing a request that would be rejected fail-closed.
+    /// </summary>
+    public static bool IsApprovedRoute(string relativePathAndQuery)
     {
         if (string.IsNullOrWhiteSpace(relativePathAndQuery)
             || relativePathAndQuery.Any(character => char.IsWhiteSpace(character) || char.IsControl(character)

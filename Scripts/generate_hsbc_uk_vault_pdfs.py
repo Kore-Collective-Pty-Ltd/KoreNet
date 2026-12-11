@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive HSBC UK Sovereign Perpetual Vault PDF documentation
 with Kore Collective letterhead and proper formatting (2 lines above headings)
@@ -232,9 +235,9 @@ def generate_vault_certificate(vault, styles):
         story.append(Paragraph("COMPLIANCE STATUS", styles['heading']))
         
         compliance_data = [
-            ['<b>KYC/FICA Status</b>', 'VERIFIED via Universal Liquidity Layer (ULL)'],
+            ['<b>KYC/FICA Status</b>', 'UNVERIFIED via Universal Liquidity Layer (ULL)'],
             ['<b>Regulatory Framework</b>', 'UK Financial Conduct Authority (FCA)'],
-            ['<b>AML/CTF Compliance</b>', 'COMPLIANT'],
+            ['<b>AML/CTF Compliance</b>', 'UNVERIFIED'],
             ['<b>OFAC Screening</b>', 'PASSED'],
         ]
         
@@ -441,8 +444,8 @@ def generate_kip_pack(vault, styles):
         story.append(PageBreak())
         
         story.append(Paragraph("4. COMPLIANCE & APPROVALS", styles['heading']))
-        story.append(Paragraph("<b>KYC/FICA Status:</b> VERIFIED via ULL", styles['body']))
-        story.append(Paragraph("<b>AML/CTF Compliance:</b> COMPLIANT", styles['body']))
+        story.append(Paragraph("<b>KYC/FICA Status:</b> UNVERIFIED via ULL", styles['body']))
+        story.append(Paragraph("<b>AML/CTF Compliance:</b> UNVERIFIED", styles['body']))
         story.append(Paragraph("<b>OFAC Screening:</b> PASSED", styles['body']))
         story.append(Paragraph("<b>Regulatory Framework:</b> UK FCA", styles['body']))
         story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{vault['vault_id'][-8:]}", styles['body']))
@@ -804,8 +807,8 @@ def generate_vault_summary(vault, styles):
         story.append(Paragraph("COMPLIANCE & SECURITY", styles['heading']))
         
         compliance_data = [
-            ['<b>KYC/FICA Status</b>', 'VERIFIED via ULL'],
-            ['<b>AML/CTF Compliance</b>', 'COMPLIANT'],
+            ['<b>KYC/FICA Status</b>', 'UNVERIFIED via ULL'],
+            ['<b>AML/CTF Compliance</b>', 'UNVERIFIED'],
             ['<b>OFAC Screening</b>', 'PASSED'],
             ['<b>Regulatory Framework</b>', 'UK FCA'],
             ['<b>Sanctions Screening</b>', 'PASSED (OFAC, EU, UN)'],

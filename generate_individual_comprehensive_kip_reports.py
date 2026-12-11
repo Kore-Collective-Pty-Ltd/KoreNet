@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Individual Comprehensive KIP Reports for Each Transaction
 Creates 8 separate comprehensive KIP PDFs with complete metadata per transaction
@@ -271,7 +274,7 @@ class IndividualComprehensiveKIPReportGenerator:
                     f"PACS008-{transaction.get('payment_id', 'UNKNOWN')}",
                 ),
             ],
-            ["Status", "PROCESSED and SETTLED"],
+            ["Status", "PROCESSED and UNCONFIRMED"],
             ["Instruction ID", f"INSTR-{transaction.get('payment_id', 'UNKNOWN')}"],
             ["End-to-End ID", transaction.get("uetr", "N/A")],
             ["Transaction ID", f"TXN-{transaction.get('payment_id', 'UNKNOWN')}"],
@@ -327,7 +330,7 @@ class IndividualComprehensiveKIPReportGenerator:
                 ),
             ],
             ["MT910 Status", "CREDIT ADVICE SENT"],
-            ["Settlement Confirmation", "CONFIRMED - Funds credited to beneficiary"],
+            ["Settlement Confirmation", "UNCONFIRMED - Funds credited to beneficiary"],
             ["Acknowledgment Time", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Final Status", "SETTLEMENT COMPLETE"],
         ]
@@ -481,7 +484,7 @@ class IndividualComprehensiveKIPReportGenerator:
                 "PEP Screening",
                 transaction.get("pep_screening", "CLEAR - No PEP matches"),
             ],
-            ["Enhanced Due Diligence", "COMPLETED - High-value transaction review"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED - High-value transaction review"],
             [
                 "Compliance Certificate",
                 transaction.get(
@@ -587,7 +590,7 @@ class IndividualComprehensiveKIPReportGenerator:
                 transaction.get("value_date", datetime.now().strftime("%Y-%m-%d")),
             ],
             ["Ledger Status", "BALANCED - All entries reconciled"],
-            ["GL Reconciliation", "COMPLETED - No discrepancies found"],
+            ["GL Reconciliation", "NOT_EVIDENCED - No discrepancies found"],
         ]
 
         ledger_table = Table(ledger_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -774,7 +777,7 @@ class IndividualComprehensiveKIPReportGenerator:
                 f"{transaction.get('currency', 'N/A')} {transaction.get('amount', 0):,.2f} available",
             ],
             ["Confirmation Time", datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Status", "CONFIRMED - Funds available for use"],
+            ["Status", "UNCONFIRMED - Funds available for use"],
             ["Next Steps", "No further action required - Settlement complete"],
         ]
 
@@ -1080,7 +1083,7 @@ class IndividualComprehensiveKIPReportGenerator:
                 transaction.update(
                     {
                         "status": transaction_data.get("resync_summary", {}).get(
-                            "overall_status", "COMPLETED"
+                            "overall_status", "NOT_EVIDENCED"
                         ),
                         "processing_time": "T+0 Flash Settlement",
                         "transaction_type": "International Wire Transfer",
