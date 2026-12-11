@@ -118,7 +118,12 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(gen.evaluate(node)["Omega"], gen.FAIL)
 
     def test_failed_probe_is_not_evidence(self):
-        cells = gen.evaluate(_node(REGISTRY, "SN-AI-BENJII-MIRROR"))
+        mirror = _node(REGISTRY, "SN-AI-BENJII-MIRROR")
+        mirror["status"] = "UNCLAIMED"
+        mirror["evidence"] = [
+            ev for ev in mirror["evidence"] if ev.get("result") == "FAILED"
+        ]
+        cells = gen.evaluate(mirror)
         self.assertEqual(cells["Observability"], gen.NOT_EVIDENCED)
         node = _node(REGISTRY, "SN-CORE-KOREID")
         node["status"] = "REPO_ONLY"

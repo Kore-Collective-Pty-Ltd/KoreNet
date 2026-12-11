@@ -1,5 +1,5 @@
 runbookId: RB-WF-MLG-IOLTA-ACH-USD7777777-001
-version: "1.0.0"
+version: "1.1.0"
 status: SUPERSEDED
 supersededBy: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
 # Never carried a source account, and its ACH path could not have originated
@@ -19,6 +19,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   destinationVaultId: WFBIUS6S_MLG_IOLTA_TRUST
   beneficiaryName: Media Law Group Inc. IOLTA Trust
@@ -118,3 +124,6 @@ idempotency:
   # window has passed.
   returnWindowDays: 5
   note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+limitations:
+  - executor wiring required for live execution

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Proof of Funds System Ledger
 Creates a comprehensive system ledger verifiable at the vault on the account number
@@ -151,7 +154,7 @@ class ProofOfFundsSystemLedger:
                 "source_vault_name": "KCSA Sovereign Treasury Vault",
                 "transfer_amount": str(self.current_balance_usd),
                 "settlement_type": "T+0 IMMEDIATE",
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
             },
             
             "custodians": {
@@ -208,9 +211,9 @@ class ProofOfFundsSystemLedger:
             ],
             
             "compliance": {
-                "aml_status": "CLEARED",
+                "aml_status": "UNVERIFIED",
                 "aml_screening_date": self.timestamp.strftime("%Y-%m-%d"),
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "kyc_verification_date": self.timestamp.strftime("%Y-%m-%d"),
                 "regulatory_approval": "GRANTED",
                 "regulatory_authority": "Federal Reserve, OCC",
@@ -235,7 +238,7 @@ class ProofOfFundsSystemLedger:
                     "signatory": "Kore Society Sovereign DAO",
                     "role": "Cooperative Authority",
                     "signature_date": self.timestamp.strftime("%Y-%m-%d"),
-                    "signature_status": "VERIFIED",
+                    "signature_status": "UNVERIFIED",
                 },
                 "notary_public": {
                     "signatory": "Notary Public",
@@ -382,7 +385,7 @@ class ProofOfFundsSystemLedger:
             ["Source Vault", "kcsa_vault (KCSA Sovereign Treasury Vault)"],
             ["Transfer Amount", f"${self.current_balance_usd:,.2f}"],
             ["Settlement Type", "T+0 IMMEDIATE"],
-            ["Settlement Status", "COMPLETED"],
+            ["Settlement Status", "NOT_EVIDENCED"],
         ]
         
         transfer_table = Table(transfer_data, colWidths=[60 * mm, 110 * mm])
@@ -450,8 +453,8 @@ class ProofOfFundsSystemLedger:
         
         compliance_data = [
             ["Compliance Item", "Status", "Date"],
-            ["AML Screening", "CLEARED", self.timestamp.strftime("%Y-%m-%d")],
-            ["KYC Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["AML Screening", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["KYC Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             ["Regulatory Approval", "GRANTED", self.timestamp.strftime("%Y-%m-%d")],
             ["Lloyd's Insurance", "ACTIVE", "Full Coverage"],
         ]
@@ -494,7 +497,7 @@ class ProofOfFundsSystemLedger:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Notary Public",

@@ -9,8 +9,8 @@
 # (removed — wrong source assumption).
 
 runbookId: RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: FNB ZAR Nostro to Same Nostro FFC Landhouse Agricultural Pty Ltd ZAR 50,000.00 (internal book transfer)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001"
@@ -26,6 +26,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source and settlement nostro are the same account: the FNB ZAR nostro
   # position (NOSTRO-FNB-ZAR-001) held in the OMEGA777 nostro vault

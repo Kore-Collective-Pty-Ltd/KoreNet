@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive SWIFT documentation for transfers:
 - Deep root trace
@@ -245,8 +248,8 @@ def generate_gpi_tracker_screenshot(transfer_data, output_filename):
     y += 40
 
     events = [
-        ("Payment Initiated", "KoreNet", "COMPLETED", "#00aa00"),
-        ("SWIFT Message Sent", f"Ref: {swift_ref}", "COMPLETED", "#00aa00"),
+        ("Payment Initiated", "KoreNet", "NOT_EVIDENCED", "#00aa00"),
+        ("SWIFT Message Sent", f"Ref: {swift_ref}", "NOT_EVIDENCED", "#00aa00"),
         ("In Transit", "SWIFTNet FIN", "IN PROGRESS", "#ff9900"),
         ("Beneficiary Bank", ben.get("swift"), "PENDING", "#666666"),
     ]

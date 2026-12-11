@@ -3,6 +3,8 @@ import {
   bobReadinessRunner,
   dispatchOmegaFinalRolloutRunbook,
   FASTAPI_AUTONOMY_OMEGAFINAL_ROLLOUT_RUNBOOK_ID,
+  KORENET_API_ROLLOUT_RUNBOOK_ID,
+  KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID,
   MCP_BOB_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
@@ -35,7 +37,11 @@ function parameters(runbookId: string, image: string, rollbackImage: string) {
               ? 'ROLLOUT_WATCHDOG'
               : runbookId === WISE_PORTAL_ROLLOUT_RUNBOOK_ID
                 ? 'ROLLOUT_WISE_PORTAL'
-                : 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
+                : runbookId === KORENET_API_ROLLOUT_RUNBOOK_ID
+                  ? 'ROLLOUT_KORENET_API'
+                  : runbookId === KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID
+                    ? 'ROLLOUT_KORENET_AKSKORNEET_WISE'
+                    : 'ROLLOUT_MCP_GOLIVE_SCOPE_REPAIR',
       verificationOnly: false,
       movesMoney: false,
     },
@@ -248,6 +254,8 @@ describe('OmegaFinal exact-target rollouts', () => {
     [MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID, 'mcp/settlement', 'mcp-settlement'],
     [WATCHDOG_ROLLOUT_RUNBOOK_ID, 'watchdog', 'watchdog'],
     [WISE_PORTAL_ROLLOUT_RUNBOOK_ID, 'wise-portal', 'wise'],
+    [KORENET_API_ROLLOUT_RUNBOOK_ID, 'korenet-api', 'korenet-api'],
+    [KORENET_AKSKORNEET_WISE_ROLLOUT_RUNBOOK_ID, 'wise-portal', 'wise'],
   ])('accepts a valid immutable dry-run for %s', (runbookId, repo, container) => {
     const image = digest(repo, 'a');
     const rollbackImage = digest(repo, 'b');

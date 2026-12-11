@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Payment Flow Visualizer - Round 14 Feature 5.
 Visual representation of payment lifecycle stages.
@@ -62,7 +67,7 @@ class PaymentFlowVisualizer:
         now = datetime.now(timezone.utc).isoformat()
         for i, node in enumerate(flow.nodes):
             if node.status == "ACTIVE":
-                node.status = "COMPLETED"
+                node.status = "NOT_EVIDENCED"
                 node.exited_at = now
                 node.duration_ms = duration_ms
                 node.metadata = metadata or {}

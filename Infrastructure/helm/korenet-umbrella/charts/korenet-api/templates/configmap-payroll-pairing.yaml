@@ -1,4 +1,4 @@
-{{- if .Values.emergencyPayrollPairing.enabled }}
+{{- if (.Values.emergencyPayrollPairing | default dict).enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:

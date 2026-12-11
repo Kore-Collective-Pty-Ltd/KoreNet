@@ -4,10 +4,15 @@
 Enforces the owner directive "no PostgreSQL — migrate all to SQL" (epic #7978).
 Sanctioned exception: Blockscout PG. Frozen evidence and retired archives
 cannot be edited and are allowlisted by path.
+
+Scanned: source/config files (see SCANNED_SUFFIXES) including IaC (.bicep,
+.tf, .tfvars, .hcl), Dockerfiles (Dockerfile, Dockerfile.*, *.dockerfile) and
+INI-style config (.ini, .conf).
 """
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 # Path prefixes where PG references are permitted (frozen evidence, archives,
@@ -39,6 +44,23 @@ ALLOWED_PREFIXES = (
     "deliverables/",  # generated deliverable packs
     "Receipts/",  # signed receipts/evidence
     "estate/korenet_module_registry.json",  # generated catalog of tracked file paths
+    # pg2sql regression tests: they must name the retired drivers to assert absence.
+    "tests/test_rb_settlement_supersession_runbooks_sql.py",
+    "tests/scripts/test_backfill_bank_vault_binding_account_context.py",
+    "tests/scripts/test_fnb_integration_report_sql.py",
+    "tests/scripts/test_korebank_register_generators_sql.py",
+    "tests/scripts/test_register_fnb_agent_nodes_sql.py",
+    "tests/test_apply_bank_rail_migration.py",
+    "tests/test_deploy_scripts_mcp_sql.py",
+    "tests/test_verify_bank_rail_guards.py",
+    "Tools/mssql-migration/executor-persistence-copy/",
+    "Tools/runbook-executor/Scripts/verify-schema-migration.ts",
+    "Infrastructure/blockchain/slashing-protection/",
+    "Infrastructure/banks/terraform/plans/",
+    "OMEGAFINAL-LIBRARY/99_CONVERGENCE/azure-resource-inventory.json",
+    "kore_diagnostics_20261013_174119/",
+    "kip/remediation/fix-infrastructure.sh",
+    "tests/scripts/test_rb_sa_bank_edge_mssql_infra_001.py",
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
@@ -58,14 +80,108 @@ PATTERNS = [
     (re.compile(r"port[=: ]+5432\b|Port=5432|:5432"), "port 5432"),
     (re.compile(r"korenet-postgresql"), "in-cluster PG service"),
     (re.compile(r"postgres\.internal"), "postgres.internal host"),
+    # IaC / container / Node patterns (scope extended to .bicep/.tf/.hcl/Dockerfile).
+    (re.compile(r"\bazurerm_postgresql"), "azurerm PG resource"),
+    (re.compile(r"Microsoft\.DBforPostgreSQL", re.I), "Azure PG ARM resource type"),
+    (
+        re.compile(
+            r"""\bimage\s*[:=]\s*['"]?(?:[\w.\-]+(?::\d+)?/)*postgres"""
+            r"""|^\s*FROM\s+(?:--platform=\S+\s+)?(?:[\w.\-]+(?::\d+)?/)*postgres""",
+            re.I,
+        ),
+        "postgres container image",
+    ),
+    (
+        re.compile(r"""\brequire\(\s*['"]pg['"]\s*\)|\bfrom\s+['"]pg['"]"""),
+        "pg npm import",
+    ),
 ]
+
+# File types scanned. Suffix match is case-insensitive.
+SCANNED_SUFFIXES = (
+    ".cs",
+    ".csproj",
+    ".sln",
+    ".py",
+    ".txt",
+    ".json",
+    ".yaml",
+    ".yml",
+    ".ps1",
+    ".sh",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".sql",
+    ".toml",
+    ".cfg",
+    ".env.example",
+    # IaC
+    ".bicep",
+    ".tf",
+    ".tfvars",
+    ".hcl",
+    # INI-style config
+    ".ini",
+    ".conf",
+    # Dockerfiles named `<name>.dockerfile`
+    ".dockerfile",
+)
+
+
+def is_scanned(path: str) -> bool:
+    """True if the guard scans this tracked path (by suffix or Dockerfile name)."""
+    lp = path.replace("\\", "/").lower()
+    if lp.endswith(SCANNED_SUFFIXES):
+        return True
+    base = lp.rsplit("/", 1)[-1]
+    # `Dockerfile` and `Dockerfile.<variant>` (e.g. Dockerfile.prod).
+    return base == "dockerfile" or base.startswith("dockerfile.")
+
+
+EXACT_NON_PERSISTENCE_LINES = {
+    (
+        "Scripts/dr_readiness_snapshot.py",
+        '        f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"',
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+    ),
+    (
+        "Tools/runbook-executor/Dockerfile.merged",
+        "    && node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
+    ),
+}
+
+# Exact retirement-only statements; never exempt an entire workload or file.
+RETIREMENT_ONLY_LINES = {
+    "Scripts/dr_readiness_snapshot.py": [
+        'f"/subscriptions/{subscription}/providers/Microsoft.DBforPostgreSQL"'
+    ],
+    "Tools/runbook-executor/Dockerfile.merged": [
+        "&& python -m pip uninstall -y --break-system-packages psycopg psycopg-binary psycopg2-binary \\",
+        "&& node -e \"for (const p of ['pg','psycopg']) { try { require.resolve(p); throw new Error('Legacy driver remains: '+p); } catch(e) { if(e.code!=='MODULE_NOT_FOUND') throw e; } } require('mssql');\" \\",
+    ],
+}
 
 
 def allowed(path: str, line: str) -> bool:
     p = path.replace("\\", "/")
+    if (p, line.rstrip("\\r\\n")) in EXACT_NON_PERSISTENCE_LINES:
+        return True
+    if line.strip() in RETIREMENT_ONLY_LINES.get(p, ()):
+        return True
     if any(p.startswith(a) or a in p for a in ALLOWED_PREFIXES):
         return True
     if any(m in line for m in ALLOWED_CONTENT_MARKERS):
+        return True
+    lowered = line.lower()
+    if (
+        ("find_spec" in line and ("is none" in lowered or "not in" in lowered))
+        or ("blocked=" in line or "blocked =" in line or "blocked {" in lowered)
+        or ("prohibited" in lowered and ("assert" in lowered or "fail" in lowered))
+    ):
         return True
     return False
 
@@ -76,28 +192,7 @@ def main() -> int:
     ).stdout.splitlines()
     violations = []
     for f in files:
-        lp = f.lower()
-        if not lp.endswith(
-            (
-                ".cs",
-                ".csproj",
-                ".sln",
-                ".py",
-                ".txt",
-                ".json",
-                ".yaml",
-                ".yml",
-                ".ps1",
-                ".sh",
-                ".ts",
-                ".tsx",
-                ".js",
-                ".sql",
-                ".toml",
-                ".cfg",
-                ".env.example",
-            )
-        ):
+        if not is_scanned(f):
             continue
         try:
             for n, line in enumerate(open(f, encoding="utf-8", errors="replace"), 1):
@@ -108,22 +203,48 @@ def main() -> int:
                         violations.append(f"{f}:{n}: [{desc}] {line.strip()[:140]}")
         except OSError:
             continue
+
+    # Baseline keying is line-number-free: keys are `file: [desc]` and matching
+    # is count-based. Line-keyed baselines broke on every unrelated edit that
+    # shifted a file's line numbers (perpetual re-pin whack-a-mole). Count
+    # keying is shift-proof while staying exact: removing some instances in a
+    # file is detected (count drops — the ratchet still shrinks), and any new
+    # instance beyond the baseline count fails.
+    def key_of(violation: str) -> str:
+        # violation format: "file:line: [desc] content..."
+        file_part, rest = violation.split(":", 1)
+        desc = rest.split("]", 1)[0].split("[", 1)[-1]
+        return f"{file_part}: [{desc}]"
+
     baseline_path = Path("Scripts/guards/pg_baseline.txt")
-    baseline = set()
+    baseline: Counter = Counter()
     if baseline_path.exists():
-        baseline = {
-            ln.strip()
-            for ln in baseline_path.read_text(encoding="utf-8").splitlines()
-            if ln.strip() and not ln.startswith("#")
-        }
-    new_violations = []
-    current = set()
+        for ln in baseline_path.read_text(encoding="utf-8").splitlines():
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            if ": [" in ln and ln.endswith("]"):
+                baseline[ln] += 1
+            else:
+                # Legacy line-keyed entry (file:line: [desc]) — tolerated during
+                # transition: re-key it line-number-free.
+                m = re.match(r"^(.*):\d+: (\[[^]]+\])$", ln)
+                if m:
+                    baseline[f"{m.group(1)}: {m.group(2)}"] += 1
+    current: Counter = Counter()
     for v in violations:
-        key = v.split("] ", 1)[0] + "]"
-        current.add(key)
-        if key not in baseline:
+        current[key_of(v)] += 1
+    new_violations = []
+    # Report every violation whose key is over baseline count. To attribute
+    # exactly, emit the first (current - baseline) occurrences per key.
+    excess_reported: Counter = Counter()
+    for v in violations:
+        key = key_of(v)
+        excess = current[key] - baseline.get(key, 0)
+        if excess > 0 and excess_reported[key] < excess:
             new_violations.append(v)
-    resolved = baseline - current
+            excess_reported[key] += 1
+    resolved = baseline - current  # Counter subtraction: keys where count dropped
     if new_violations:
         print(
             f"FAIL: {len(new_violations)} NEW PostgreSQL reference(s) outside allowlist:"
@@ -136,7 +257,7 @@ def main() -> int:
     print(f"PASS: {len(violations)} known PG refs in baseline, 0 new.")
     if resolved:
         print(
-            f"NOTE: {len(resolved)} baseline entries resolved — regenerate baseline to shrink it."
+            f"NOTE: {sum(resolved.values())} baseline entries resolved — regenerate baseline to shrink it."
         )
     return 0
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Branded ISDO Whitepaper/Guide PDF
 ================================================
@@ -419,7 +422,7 @@ def generate_isdo_whitepaper():
         Paragraph(
             "The Settlement Engine is the heart of ISDO, responsible for executing financial transactions across "
             "multiple payment rails. It implements a sophisticated state machine that tracks transactions through "
-            "their complete lifecycle: INITIATED → VALIDATED → RESERVED → DISPATCHED → SETTLED → POSTED.",
+            "their complete lifecycle: INITIATED → VALIDATED → RESERVED → DISPATCHED → UNCONFIRMED → NOT_POSTED.",
             styles["KoreBodyText"],
         )
     )
@@ -524,7 +527,7 @@ def generate_isdo_whitepaper():
         ["VISIBLE", "Transaction appears in account history", "Immediate"],
         ["DEPENDABLE", "Funds reserved, pending compliance", "< 1 minute"],
         ["AVAILABLE", "Funds cleared, available for use", "< 5 minutes"],
-        ["SPENDABLE", "Funds fully settled, immediately spendable", "< 15 minutes"],
+        ["NOT_EVIDENCED", "Funds fully settled, immediately spendable", "< 15 minutes"],
     ]
 
     apo_table = Table(apo_data, colWidths=[1.5 * inch, 3 * inch, 1.5 * inch])

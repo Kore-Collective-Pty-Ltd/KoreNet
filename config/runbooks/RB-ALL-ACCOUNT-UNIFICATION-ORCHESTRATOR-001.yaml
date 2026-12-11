@@ -1,6 +1,6 @@
 runbookId: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001
-version: "1.1.0"
-status: ACTIVE
+version: "1.2.0"
+status: BLOCKED
 title: All Onboarded Account Unification Orchestrator
 risk: MEDIUM
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ALL-ACCOUNT-UNIFICATION-ORCHESTRATOR-001"
@@ -12,10 +12,12 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: blocked-retired-bound-script
   failClosed: true
 scope:
-  authoritativeAccountTable: public.linked_bank_accounts
+  authoritativeAccountTable: dbo.linked_bank_accounts
   inclusionRule: linked_at and id, vault_id, kore_id, account_number are present
   orchestrationSource: Fabric Gateway /api/accounts/entities
   endpoint: http://korenet-api.default.svc.cluster.local/api/Unify/orchestrator/execute
@@ -27,7 +29,7 @@ implementation:
   executionPath: global-fabric-account-unification
   scriptPath: Scripts/rb_all_account_unification_orchestrator_001.py
   registrationStatus: ACTIVE
-  implementationStatus: READY
+  implementationStatus: BLOCKED
   disableEnv: RUNBOOK_DISABLE_ALL_ACCOUNT_UNIFICATION_ORCHESTRATOR
 acceptance:
   - authoritative onboarded account count is greater than zero

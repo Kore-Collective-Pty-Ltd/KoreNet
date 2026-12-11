@@ -219,6 +219,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -353,6 +355,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -487,6 +491,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -621,6 +627,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -755,6 +763,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -889,6 +899,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -1023,6 +1035,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -1157,6 +1171,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -1291,6 +1307,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -1425,6 +1443,8 @@ metadata:
     azure.workload.identity/use: 'true'
     korenet.cloud/signing-quorum: planned
   annotations: &id002
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
     korenet.cloud/signing-gate: config/blockchain/supersonic-validator-fleet.v1.yaml
 spec:
   replicas: 3
@@ -1557,9 +1577,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -1682,9 +1704,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -1807,9 +1831,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -1932,9 +1958,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2057,9 +2085,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2182,9 +2212,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2307,9 +2339,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2432,9 +2466,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2557,9 +2593,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2682,9 +2720,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2807,9 +2847,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -2932,9 +2974,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3057,9 +3101,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3182,9 +3228,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3307,9 +3355,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3432,9 +3482,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3557,9 +3609,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3682,9 +3736,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3807,9 +3863,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -3932,9 +3990,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4057,9 +4117,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4182,9 +4244,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4307,9 +4371,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4432,9 +4498,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4557,9 +4625,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4682,9 +4752,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4807,9 +4879,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -4932,9 +5006,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5057,9 +5133,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5182,9 +5260,11 @@ metadata:
     korenet.cloud/tier: tier2
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 2
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5307,9 +5387,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5432,9 +5514,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5557,9 +5641,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5682,9 +5768,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5807,9 +5895,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -5932,9 +6022,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6057,9 +6149,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6182,9 +6276,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6307,9 +6403,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6432,9 +6530,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6557,9 +6657,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6682,9 +6784,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6807,9 +6911,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -6932,9 +7038,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7057,9 +7165,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7182,9 +7292,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7307,9 +7419,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7432,9 +7546,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7557,9 +7673,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7682,9 +7800,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7807,9 +7927,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -7932,9 +8054,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8057,9 +8181,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8182,9 +8308,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8307,9 +8435,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8432,9 +8562,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8557,9 +8689,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8682,9 +8816,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8807,9 +8943,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -8932,9 +9070,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9057,9 +9197,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9182,9 +9324,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9307,9 +9451,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9432,9 +9578,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9557,9 +9705,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9682,9 +9832,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9807,9 +9959,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -9932,9 +10086,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10057,9 +10213,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10182,9 +10340,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10307,9 +10467,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10432,9 +10594,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10557,9 +10721,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10682,9 +10848,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10807,9 +10975,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -10932,9 +11102,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11057,9 +11229,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11182,9 +11356,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11307,9 +11483,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11432,9 +11610,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11557,9 +11737,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11682,9 +11864,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11807,9 +11991,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -11932,9 +12118,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12057,9 +12245,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12182,9 +12372,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12307,9 +12499,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12432,9 +12626,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12557,9 +12753,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12682,9 +12880,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12807,9 +13007,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -12932,9 +13134,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13057,9 +13261,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13182,9 +13388,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13307,9 +13515,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13432,9 +13642,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13557,9 +13769,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13682,9 +13896,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -13807,9 +14023,11 @@ metadata:
     korenet.cloud/tier: tier3
     korenet.cloud/region: eastus2
     azure.workload.identity/use: 'true'
-  annotations: &id002 {}
+  annotations: &id002 
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: 1
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:

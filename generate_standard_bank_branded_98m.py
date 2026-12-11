@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Generate Standard Bank corporate branded comprehensive final pack PDF for R98.7M ZAR transfer to Royal Sikhomo Group"""
 
 import fitz
@@ -97,7 +100,7 @@ add_standard_bank_page("PAYMENT CONFIRMATION", p1, 1, 12)
 p2 = f"""SWIFT MT103 - SINGLE CUSTOMER CREDIT TRANSFER
 
 Message Details
-Type: MT103 | Network: SWIFT FIN | Direction: Internal | Status: DELIVERED
+Type: MT103 | Network: SWIFT FIN | Direction: Internal | Status: UNVERIFIED
 
 Header Block
 Basic Header: {{1:F01SBZAZAJJXXXX0000000000}}
@@ -364,7 +367,7 @@ After: {c['currency']} {c['balanceAfter']:,.2f}
 
 Narrative: {c['narrative']}
 
-Verification: POSTED | VERIFIED | SPENDABLE | ANCHORED"""
+Verification: NOT_POSTED | UNVERIFIED | NOT_EVIDENCED | ANCHORED"""
 add_standard_bank_page("RECEIVER LEDGER", p9, 9, 12)
 
 # Page 10 - Compliance

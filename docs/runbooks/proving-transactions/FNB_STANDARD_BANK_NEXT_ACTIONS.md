@@ -58,6 +58,11 @@ values or unmasked account details.
 
 ## Request to FNB
 
+*(All bank-channel requests below are `mandatory: external bank confirmation —
+only the bank can assert account state/fields/fees; role: operator via the
+authenticated relationship channel; resume automation: only when a bank API
+exposes these confirmations.)*
+
 Ask the FNB relationship manager or authenticated support channel to confirm:
 
 1. The controlled account ending `6273` is open and can receive domestic ZAR.
@@ -81,7 +86,8 @@ For a human bank-channel proving transaction, ask Standard Bank to confirm:
 
 No payment should be submitted until the FNB and Standard Bank verification
 items above are complete and the two human reviewers have signed the operator
-handover.
+handover. *(mandatory: dual-control signoff — two reviewers, not one; role:
+authorized reviewers; resume automation: never.)*
 
 ## Request to RMB for the ZAR 1.00 Test
 

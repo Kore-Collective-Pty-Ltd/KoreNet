@@ -6,9 +6,12 @@ metadata:
   labels:
     {{- include "bank-overlays.labels" . | nindent 4 }}
     app.kubernetes.io/component: s2siban
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.s2siban.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
   {{- if not .Values.s2siban.autoscaling.enabled }}
-  replicas: {{ .Values.s2siban.replicaCount }}
+  replicas: {{ max 2 (.Values.s2siban.replicaCount | default 2) }}
   {{- end }}
   selector:
     matchLabels:

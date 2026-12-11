@@ -23,6 +23,24 @@ try:
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
 
+# Canonical payment-truth posture: netting produces PROPOSED net transfers
+# only — it never dispatches or settles. Every emitted transfer/result
+# therefore carries canonicalEvidenceClass=None with an explicit truth note;
+# a netted instruction is never rail-settlement, destination-posting, or
+# beneficiary-credit evidence.
+try:
+    import truth_wiring as _tw  # noqa: F401  (canonical vocabulary, optional)
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]  # noqa: F401
+    except ImportError:
+        _tw = None
+
+_NETTING_TRUTH_NOTE = (
+    "netted transfer proposal — internal computation only; not "
+    "rail-settlement, destination-posting, or beneficiary-credit evidence"
+)
+
 __all__ = [
     "NettingError",
     "Obligation",
@@ -61,7 +79,13 @@ class NetTransfer:
     amount: Decimal
 
     def as_dict(self) -> Dict[str, Any]:
-        return {"payer": self.payer, "payee": self.payee, "amount": str(self.amount)}
+        return {
+            "payer": self.payer,
+            "payee": self.payee,
+            "amount": str(self.amount),
+            "canonicalEvidenceClass": None,
+            "truthNote": _NETTING_TRUTH_NOTE,
+        }
 
 
 @dataclass(frozen=True)
@@ -86,6 +110,8 @@ class NettingResult:
                 if self.gross_total > 0
                 else "0"
             ),
+            "canonicalEvidenceClass": None,
+            "truthNote": _NETTING_TRUTH_NOTE,
         }
 
 

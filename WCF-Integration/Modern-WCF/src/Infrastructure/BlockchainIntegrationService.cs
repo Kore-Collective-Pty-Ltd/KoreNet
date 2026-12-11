@@ -169,7 +169,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
                     {
                         from = request.FromAddress,
                         to = request.ToAddress,
-                        value = $"0x{((long)(request.Amount * 1e18)):X}"
+                        value = $"0x{((long)(request.Amount * 1e18m)):X}"
                     }
                 }
             };
@@ -228,7 +228,7 @@ public class BlockchainIntegrationService : IBlockchainIntegrationService
             {
                 owner_address = request.FromAddress,
                 to_address = request.ToAddress,
-                amount = (long)(request.Amount * 1e6)
+                amount = (long)(request.Amount * 1e6m)
             };
             
             var response = await client.PostAsJsonAsync($"{tronApiUrl}/wallet/createtransaction", transferRequest);

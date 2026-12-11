@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Controllers;
 
 /// <summary>
-/// KoreNation GoLive orchestrator API � phases 1�24 (REV 7.7.7).
+/// KoreNation GoLive orchestrator API — phases 1–24 (REV 7.7.7).
 /// Phase 23 (ETERNAL_GOLIVE_SEAL) is irreversible; callers must opt in explicitly.
 /// </summary>
 [ApiController]
@@ -100,7 +100,7 @@ public sealed class KoreNationGoLiveController : ControllerBase
             return BadRequest(new
             {
                 success = false,
-                error = "Phases 23�24 require includeEternalSeal=true (irreversible eternal seal).",
+                error = "Phases 23–24 require includeEternalSeal=true (irreversible eternal seal).",
             });
         }
 

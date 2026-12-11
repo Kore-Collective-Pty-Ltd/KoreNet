@@ -23,7 +23,7 @@ namespace KoreNet.Posting.Services;
 /// <summary>
 /// Posting engine implementation for Phase 2 ledger posting operations
 /// Version: 7.7.7 - Bank-Grade Ledger Posting Logic
-/// 
+///
 /// Posting only allowed in ACTIVE state
 /// All postings auditable with hash chaining
 /// Supports currencies: EUR, USD, ZAR, USDT, USDC, BTC, ETH, BNB, SOL
@@ -166,6 +166,9 @@ public class PostingEngine : IPostingEngine
             };
 
             await _repository.InsertPostingAsync(postingEntry, ct);
+
+            await _repository.UpdateBalanceSnapshotAsync(
+                request.VaultId, request.EpochId, newBalance, postingId, request.Currency, postingHash, ct);
 
             await _auditTrail.LogAsync("Posting.Applied", new
             {
@@ -321,7 +324,7 @@ public class PostingEngine : IPostingEngine
         try
         {
             var snapshot = await _repository.GetBalanceSnapshotAsync(vaultId, epochId, ct);
-            
+
             // Get posting history to calculate posting count
             var postingHistory = await _repository.GetPostingHistoryAsync(vaultId, epochId, 10000, ct);
             var postingCount = postingHistory?.Count ?? 0;
@@ -391,7 +394,7 @@ public class PostingEngine : IPostingEngine
                 request.VaultId, request.ExpectedBalance, request.Currency);
 
             var snapshot = await _repository.GetBalanceSnapshotAsync(request.VaultId, request.EpochId, ct);
-            
+
             // Calculate posting stats from posting history since GetPostingStatsAsync doesn't exist
             var postingHistory = await _repository.GetPostingHistoryAsync(request.VaultId, request.EpochId, 10000, ct);
             var totalDebits = postingHistory?.Count(p => p.Type == FabricPostingType.DEBIT) ?? 0;
@@ -519,13 +522,13 @@ public class PostingEngine : IPostingEngine
 
             // Apply filters in-memory
             var filteredEntries = allEntries.AsEnumerable();
-            
+
             if (request.FromDate.HasValue)
                 filteredEntries = filteredEntries.Where(e => e.PostedAtUtc >= request.FromDate.Value);
-            
+
             if (request.ToDate.HasValue)
                 filteredEntries = filteredEntries.Where(e => e.PostedAtUtc <= request.ToDate.Value);
-            
+
             if (request.Type.HasValue)
                 filteredEntries = filteredEntries.Where(e => e.Type == MapToFabricPostingType(request.Type.Value));
 
@@ -559,7 +562,7 @@ public class PostingEngine : IPostingEngine
             // We need to search through posting history to find the entry by ID
             // This is inefficient but necessary given the interface constraints
             _logger.LogWarning("POSTING: GetPostingByIdAsync requires searching all vaults - consider caching or extending repository interface");
-            
+
             // Since we don't have a direct lookup, return null
             // In production, this should be extended to search across known vaults or use a separate index
             return null;
@@ -585,10 +588,14 @@ public class PostingEngine : IPostingEngine
                 return true;
             }
 
-            for (int i = 1; i < entries.Count; i++)
+            // GetPostingHistoryAsync returns newest-first (descending PostedAtUtc);
+            // chain links must be walked oldest-first.
+            var ordered = entries.OrderBy(e => e.PostedAtUtc).ToList();
+
+            for (int i = 1; i < ordered.Count; i++)
             {
-                var current = entries[i];
-                var previous = entries[i - 1];
+                var current = ordered[i];
+                var previous = ordered[i - 1];
 
                 if (current.PreviousPostingHash != previous.Hash)
                 {

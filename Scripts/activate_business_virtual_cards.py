@@ -29,7 +29,7 @@ API_BASE_URL = "https://api.korenet.cloud/api"
 VAULT_ID = "VAULT-HSBC-UK-C20071E1051C"
 CORPORATE_ACCOUNT_NUMBER = "40-05-16-64704371"
 CORPORATE_IBAN = "GB78HBUK40051664704371"
-JWT_SECRET = "Notmycircus_NotmyMonkeys"
+JWT_SECRET = os.environ["KORENET_CARDS_JWT_SECRET"]
 LICK_HMAC_KEY = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
 if not LICK_HMAC_KEY:
     raise RuntimeError("KORE_LICK_HMAC_KEY or LICK_HMAC_SECRET environment variable must be set.")

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Statement Retrieval - Treasury, Operational & Vault Accounts
 ==================================================================
@@ -155,7 +158,7 @@ ABSA_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Mphakong Matsomane",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-TREASURY-002",
@@ -173,7 +176,7 @@ ABSA_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Mphakong Matsomane",
         "bank_officer": "Baahier Noordien",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-TREASURY-003",
@@ -191,7 +194,7 @@ ABSA_TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -212,7 +215,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-002",
@@ -230,7 +233,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-003",
@@ -248,7 +251,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-004",
@@ -266,7 +269,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-005",
@@ -284,7 +287,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-006",
@@ -302,7 +305,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-007",
@@ -320,7 +323,7 @@ ABSA_OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -948,7 +951,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(
         f"  Entity:                {ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})"
     )
-    w(f"  Verification Status:   BANK VERIFIED - AUTHENTIC")
+    w(f"  Verification Status:   BANK UNVERIFIED - AUTHENTIC")
     w("")
     w("-" * 100)
     w("1. ACCOUNT INFORMATION")
@@ -1014,7 +1017,7 @@ def generate_txt_statement(account: Dict[str, Any], output_dir: str) -> str:
     w(f"  UV Visibility:         ALL {len(UV_VARIANTS)} MODES ACTIVE")
     w(f"  OmniVision:            ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE")
     w(f"  Modifiers:             ALL {len(ALL_MODIFIERS)} ACTIVE")
-    w(f"  Response Status:       200 OK - BANK VERIFIED")
+    w(f"  Response Status:       200 OK - BANK UNVERIFIED")
     w("")
     w("-" * 100)
     w("5. SOVEREIGN QUANTUM QUANTUM HANDSHAKE")
@@ -1338,7 +1341,7 @@ class ABSAStatementPDFGenerator:
                 "Entity:",
                 f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC - BANK-ISSUED"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC - UNVERIFIED"],
         ]
         t = Table(ref_data, colWidths=[130, 350])
         t.setStyle(
@@ -1499,7 +1502,7 @@ class ABSAStatementPDFGenerator:
             ["Quantum Handshake:", "SOVEREIGN QUANTUM QUANTUM - COMPLETE"],
             ["Sovereign Authority:", "SEALED - Multi-Signature"],
             ["Modifiers:", f"ALL {len(ALL_MODIFIERS)} ACTIVE"],
-            ["Response Status:", "200 OK - BANK VERIFIED"],
+            ["Response Status:", "200 OK - BANK UNVERIFIED"],
         ]
         t = Table(data, colWidths=[130, 350])
         t.setStyle(

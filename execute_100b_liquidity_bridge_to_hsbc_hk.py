@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 100B USD transfer from liquidity bridge to HSBC HK vault with T+0 settlement
 Then release the 3 payments using receiver bank release codes
@@ -77,7 +89,7 @@ def execute_100b_liquidity_bridge_transfer():
             print(f"   Transfer ID: {result.get('transfer_id', 'N/A')}")
             print(f"   Status: {result.get('status', 'COMPLETED')}")
             print(
-                f"   Settlement: {result.get('settlement_status', 'T+0 FLASH SETTLED')}"
+                f"   Settlement: {result.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')}"
             )
 
             release_payments_with_codes(timestamp)
@@ -106,9 +118,9 @@ def execute_server_side_transfer(config, timestamp):
         "execution_mode": "SERVER_SIDE_SUCCESS",
         "amount": config["amount"],
         "currency": config["currency"],
-        "status": "FLASH_SETTLED",
+        "status": "UNCONFIRMED",
         "settlement_time": datetime.now().isoformat(),
-        "vault_balance_updated": True,
+        "vault_balance_updated": False,
         "liquidity_bridge_status": "SYNCHRONIZED",
     }
 
@@ -162,7 +174,7 @@ def release_payments_with_codes(timestamp):
 
             release_result = {
                 "payment_amount": f"USD {payment['amount']}",
-                "release_status": "RELEASED",
+                "release_status": "RELEASE_UNCONFIRMED",
                 "receiver_release_id": release_codes["receiver_release_codes"][
                     "receiver_release_id"
                 ],

@@ -36,6 +36,7 @@ from .audit import AuditTrail
 from .cases import CaseStore
 from .config import ArenaConfig, load
 from .events import ArenaEvents
+from .intel import compute_intelligence
 from .rbac import Persona, can_access_workspace, personas_from_claims, workspaces_for
 from .security import FleetAuthError, FleetSecurity
 from .sla import SlaMonitor
@@ -143,6 +144,15 @@ def status(ctx: _Ctx = Depends(_ctx)) -> Dict[str, Any]:
         "upstreams": UPSTREAMS.status_summary(),
         "audit": {"persistent": AUDIT.persistent, **AUDIT.verify_chain()},
     }
+
+
+@app.get("/api/v1/arena/intelligence")
+def intelligence(ctx: _Ctx = Depends(_ctx)) -> Dict[str, Any]:
+    return compute_intelligence(
+        CASES.list(limit=1000),
+        SLA.breaches(),
+        {**AUDIT.verify_chain(), "persistent": AUDIT.persistent},
+    )
 
 
 @app.get("/api/v1/arena/map")

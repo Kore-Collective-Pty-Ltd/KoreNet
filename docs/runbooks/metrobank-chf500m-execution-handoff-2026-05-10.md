@@ -48,7 +48,16 @@ executed runbook from chat.
 
 ## Operator preflight checklist
 
+*(mandatory: governed execution on the operator workstation — steps 2–7 load
+production credentials and verify live health; role: authorized operator;
+resume automation: none for credential load — secrets never transit an agent.
+Item 1 carries an automation-gap noted below.)*
+
 1. Verify the four evidence files above all match the same Kore ID, UETR, transaction reference, amount, and beneficiary account.
+   *(automation-gap: evidence-consistency checker — a read-only script that
+   parses the four evidence artifacts and asserts identical Kore ID / UETR /
+   transaction reference / amount / beneficiary — blocked on authoring that
+   checker; until then the operator performs the cross-check.)*
 2. Load live `KORENET_JWT_SECRET` or `JWT_SECRET`.
 3. Load live `LICK_HMAC_SECRET` or `KORE_LICK_HMAC_KEY`.
 4. Confirm KIP API health is green.

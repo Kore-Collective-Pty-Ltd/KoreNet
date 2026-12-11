@@ -1,6 +1,9 @@
 image:
   repository: korenetsacr.azurecr.io/lick
   tag: "77.7.7"
+  # Digest of the image the estate runs today (zero runtime change);
+  # digest wins over tag when set - the estate immutable-pin pattern.
+  digest: "sha256:dbb77aae047f0f97a30bf642caa19214a607448555c68b25b352074bb4aa8135"
   pullPolicy: Always
 replicaCount: 1
 service:
@@ -274,6 +277,8 @@ serviceAccount:
   name: ''
 autoRecovery:
   enabled: true
+  # Suspended: the autofix requeues settlements without a runbook gate.
+  suspend: true
   schedule: '*/15 * * * *'
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5
@@ -281,13 +286,17 @@ autoRecovery:
   image:
     repository: korenetsacr.azurecr.io/lick-autofix
     tag: "77.7.7"
+    # Digest of the image the estate runs today (zero runtime change);
+    # digest wins over tag when set - the estate immutable-pin pattern.
+    digest: "sha256:051cd4b23a0816f1face6951b673441f11b098be69b3e93c776154198a5d9fa4"
     pullPolicy: Always
-  postgres:
-    host: korenetprog.postgres.database.azure.com
-    port: '5432'
-    database: lickdb
+  # Postgres retired — Azure SQL (KoreNetProd) is the only persistence target.
+  # Connection supplied via secret korenet-secrets key database-connection-string
+  # (env ConnectionStrings__FabricSqlDb / POSTGRES_CONNECTION_STRING alias).
+  sql:
+    provider: sqlserver
     secretName: korenet-secrets
-    sslMode: require
+    connectionStringKey: database-connection-string
   redis:
     host: korenet-redis.redis.cache.windows.net
     port: '6380'

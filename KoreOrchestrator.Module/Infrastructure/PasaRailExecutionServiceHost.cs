@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using Common.Fabric.SettlementTruth;
+using KoreOrchestrator.Module.Services;
 
 namespace KoreOrchestrator.Module.Infrastructure;
 
@@ -18,24 +19,61 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
     private readonly ILogger<PasaRailExecutionServiceHost> _logger;
+    private readonly CrossingEscrowGate _escrowGate;
 
     public PasaRailExecutionServiceHost(
         HttpClient httpClient,
         IConfiguration configuration,
-        ILogger<PasaRailExecutionServiceHost> logger)
+        ILogger<PasaRailExecutionServiceHost> logger,
+        CrossingEscrowGate escrowGate)
     {
         _httpClient = httpClient;
         _configuration = configuration;
         _logger = logger;
+        _escrowGate = escrowGate;
     }
 
     public async Task<PasaRailCrossingResult> ExecuteRailCrossingAsync(
         PasaRailCrossingRequest request,
         CancellationToken ct = default)
     {
+        // TRUTH CONTROL: payment-identity dedupe on KoreId/UETR + instruction
+        // hash binding rail, amount, currency, source/beneficiary accounts,
+        // banks and beneficiary — the same rail crossing can never be
+        // submitted twice across retries, concurrent callers, delayed
+        // callbacks or failover. Ambiguous outcomes are marked indeterminate
+        // and block resubmission until resolved with evidence.
+        var crossingIdentity = string.IsNullOrWhiteSpace(request.KoreId)
+            ? $"PASA|{request.Uetr}|{request.Rail}"
+            : request.KoreId;
+        var crossingHash = KoreOrchestratorTruthGuards.InstructionHash(
+            $"pasa-crossing|{request.Rail}|{request.Amount}|{request.Currency}|" +
+            $"{request.SourceBank}|{request.SourceAccount}|{request.BeneficiaryBank}|" +
+            $"{request.BeneficiaryAccount}|{request.BeneficiaryName}");
+        var crossingGate = await KoreOrchestratorTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(crossingIdentity, crossingHash),
+            $"PASA-CROSS-{Guid.NewGuid():N}", "KOREORCH-PASA-HOST", ct);
+        if (!crossingGate.Granted)
+        {
+            _logger.LogWarning(
+                "PASA rail crossing blocked for {KoreId} by duplicate-execution guard: {Code} — {Detail}",
+                request.KoreId, crossingGate.Code, crossingGate.Detail);
+            return new PasaRailCrossingResult
+            {
+                Success = false,
+                KoreId = request.KoreId,
+                Rail = request.Rail,
+                Status = PasaRailCrossingStatusEnum.FAILED,
+                ErrorMessage = $"Duplicate execution blocked: {crossingGate.Code}"
+            };
+        }
+        var crossingExecutionId = crossingGate.ExecutionId!;
+
         var gatewayUrl = ResolveGatewayUrl(request.Rail);
         if (string.IsNullOrWhiteSpace(gatewayUrl))
         {
+            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                crossingExecutionId, ct);
             return new PasaRailCrossingResult
             {
                 Success = false,
@@ -46,6 +84,26 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
         }
 
         var crossingId = $"PASA-{request.KoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+
+        // ESCROW: no rail submission without a verified AtomicSettlement escrow lock.
+        var escrow = await _escrowGate.LockBeforeSubmissionAsync(new CrossingEscrowRequest(
+            crossingIdentity, request.Amount, request.Currency,
+            request.SourceAccount, request.BeneficiaryAccount, crossingId), ct);
+        if (!escrow.Allowed)
+        {
+            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                crossingExecutionId, ct);
+            return new PasaRailCrossingResult
+            {
+                Success = false,
+                CrossingId = crossingId,
+                KoreId = request.KoreId,
+                Rail = request.Rail,
+                Status = PasaRailCrossingStatusEnum.FAILED,
+                ErrorMessage = $"Escrow lock required before rail submission: {escrow.Error}"
+            };
+        }
+
         var payload = new
         {
             koreId = request.KoreId,
@@ -59,6 +117,7 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
             beneficiaryAccount = request.BeneficiaryAccount,
             beneficiaryName = request.BeneficiaryName,
             crossingId,
+            escrowLockId = escrow.Lock!.LockId,
             callbackUrl = _configuration[$"PasaRails:{request.Rail}:CallbackUrl"]
                 ?? $"https://api.korenet.cloud/v1/pasa/callback/{request.Rail.ToString().ToLowerInvariant()}"
         };
@@ -70,6 +129,10 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
 
             if (!response.IsSuccessStatusCode)
             {
+                await _escrowGate.AbortAsync(crossingIdentity,
+                    $"rail gateway rejected with {(int)response.StatusCode}", crossingId, CancellationToken.None);
+                await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                    crossingExecutionId, ct);
                 return new PasaRailCrossingResult
                 {
                     Success = false,
@@ -95,6 +158,18 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
                 // non-json ack is acceptable
             }
 
+            // TRUTH CONTROL: rail-gateway acceptance is TransportAck
+            // evidence only — never rail settlement, beneficiary credit or
+            // end-to-end completion. SUBMITTED_TO_RAIL is a non-terminal
+            // status.
+            await KoreOrchestratorTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, crossingIdentity, request.Amount,
+                request.Currency, "KOREORCH-PASA-GATEWAY",
+                railRef ?? crossingId, crossingId,
+                request.Uetr, ct);
+            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                crossingExecutionId, railRef ?? crossingId, ct);
+
             return new PasaRailCrossingResult
             {
                 Success = true,
@@ -109,6 +184,11 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
         catch (Exception ex)
         {
             _logger.LogError(ex, "PASA rail crossing transport error for {KoreId}", request.KoreId);
+            // TRUTH CONTROL: a transport exception after submission may be an
+            // ambiguous outcome — mark indeterminate so resubmission is
+            // blocked until resolved with evidence. The escrow lock is retained.
+            await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                crossingExecutionId, CancellationToken.None);
             return new PasaRailCrossingResult
             {
                 Success = false,
@@ -137,20 +217,45 @@ public sealed class PasaRailExecutionServiceHost : IPasaRailExecutionService
         return GetStatusFromGatewayAsync(koreId, statusUrl, ct);
     }
 
-    public Task<PasaRailCallbackResult> HandleRailCallbackAsync(PasaRailCallback callback, CancellationToken ct = default)
+    public async Task<PasaRailCallbackResult> HandleRailCallbackAsync(PasaRailCallback callback, CancellationToken ct = default)
     {
+        var escrowDenial = await PasaCrossingEscrowPolicy.ApplyCallbackAsync(_escrowGate, callback, ct);
+        if (escrowDenial is not null)
+            return escrowDenial;
+
         var crossed = callback.CallbackType is PasaRailCallbackType.NODE_DESK_CROSSED
             or PasaRailCallbackType.COMPLETED
             or PasaRailCallbackType.SETTLED;
 
-        return Task.FromResult(new PasaRailCallbackResult
+        // TRUTH CONTROL: rail callbacks are independent settlement-evidence
+        // observations. SETTLED maps to RailSettlement (rail-reported
+        // finality); COMPLETED/NODE_DESK_CROSSED map to DestinationPosting
+        // (a posting observed past the node desk). Beneficiary credit and
+        // end-to-end completion are NEVER minted from a callback.
+        if (!string.IsNullOrWhiteSpace(callback.KoreId) &&
+            callback.CallbackType == PasaRailCallbackType.SETTLED)
+        {
+            await KoreOrchestratorTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, callback.KoreId, 0m, string.Empty,
+                "KOREORCH-PASA-CALLBACK", callback.RailReference, callback.KoreId, null, ct);
+        }
+        else if (!string.IsNullOrWhiteSpace(callback.KoreId) &&
+                 callback.CallbackType is PasaRailCallbackType.COMPLETED
+                 or PasaRailCallbackType.NODE_DESK_CROSSED)
+        {
+            await KoreOrchestratorTruthGuards.RecordEvidenceAsync(
+                SettlementEvidenceClass.DestinationPosting, callback.KoreId, 0m, string.Empty,
+                "KOREORCH-PASA-CALLBACK", callback.RailReference, callback.KoreId, null, ct);
+        }
+
+        return new PasaRailCallbackResult
         {
             Success = callback.CallbackType != PasaRailCallbackType.FAILED
                       && callback.CallbackType != PasaRailCallbackType.REJECTED,
             KoreId = callback.KoreId,
             NewStatus = MapCallbackStatus(callback.CallbackType),
             NodeDeskCrossed = crossed
-        });
+        };
     }
 
     private async Task<PasaRailCrossingStatus> GetStatusFromGatewayAsync(

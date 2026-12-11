@@ -1,6 +1,6 @@
 runbookId: RB-MCP-VERIFICATION-ROLLOUT-001
 title: Verification MCP Scoped Immutable Image Rollout
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MCP-VERIFICATION-ROLLOUT-001"
@@ -14,7 +14,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
 target:
   context: akskoreneet

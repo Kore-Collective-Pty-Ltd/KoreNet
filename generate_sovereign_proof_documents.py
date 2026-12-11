@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Sovereign Proof Documents with LICK Notarization
 ==========================================================
@@ -360,7 +363,7 @@ def add_lick_certification(story, styles, document_id, payload):
         lick_data.append([
             variant.upper(),
             sig_info["signature"][:24] + "...",
-            "VERIFIED"
+            "UNVERIFIED"
         ])
     
     table = Table(lick_data, colWidths=[2.5*inch, 2.5*inch, 1.5*inch])
@@ -516,14 +519,14 @@ def generate_proof_of_funds_pdf():
     compliance_data = [
         ["Compliance Check", "Status", "Authority"],
         ["KYC Verification", "PASSED", "KoreNet Compliance Engine"],
-        ["AML Screening", "CLEARED", "FATF/Wolfsberg Standards"],
-        ["Sanctions Check (OFAC)", "CLEARED", "US Treasury OFAC"],
-        ["Sanctions Check (UN)", "CLEARED", "United Nations"],
-        ["Sanctions Check (EU)", "CLEARED", "European Union"],
-        ["PEP Screening", "CLEARED", "Global PEP Database"],
-        ["SARB Compliance", "APPROVED", "South African Reserve Bank"],
-        ["Basel III Capital Requirements", "COMPLIANT", "BIS Standards"],
-        ["Source of Funds Verification", "VERIFIED", "KoreNet Audit System"],
+        ["AML Screening", "UNVERIFIED", "FATF/Wolfsberg Standards"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED", "US Treasury OFAC"],
+        ["Sanctions Check (UN)", "UNVERIFIED", "United Nations"],
+        ["Sanctions Check (EU)", "UNVERIFIED", "European Union"],
+        ["PEP Screening", "UNVERIFIED", "Global PEP Database"],
+        ["SARB Compliance", "UNVERIFIED", "South African Reserve Bank"],
+        ["Basel III Capital Requirements", "UNVERIFIED", "BIS Standards"],
+        ["Source of Funds Verification", "UNVERIFIED", "KoreNet Audit System"],
     ]
     table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     table.setStyle(create_table_style())
@@ -593,7 +596,7 @@ def generate_proof_of_reserves_pdf():
         ["Operator", KORENET["operator"]],
         ["Certificate Date", DOCUMENT_DATE],
         ["Verification Method", "Sovereign LICK + OmniVision UV"],
-        ["Audit Status", "VERIFIED"],
+        ["Audit Status", "UNVERIFIED"],
     ]
     table = Table(summary_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -706,7 +709,7 @@ def generate_proof_of_reserves_pdf():
         ["Compliance Framework Audit", "PASSED", DOCUMENT_DATE],
         ["Security Penetration Test", "PASSED", "2026-01-15"],
         ["Regulatory Compliance Review", "PASSED", "2026-01-01"],
-        ["Third-Party Attestation", "VERIFIED", DOCUMENT_DATE],
+        ["Third-Party Attestation", "UNVERIFIED", DOCUMENT_DATE],
     ]
     table = Table(audit_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     table.setStyle(create_table_style())

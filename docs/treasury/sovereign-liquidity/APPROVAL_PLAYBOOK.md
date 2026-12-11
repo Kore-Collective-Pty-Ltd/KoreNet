@@ -1,7 +1,7 @@
-# Sovereign Multi-Chain Liquidity ù Approval Playbook
+# Sovereign Multi-Chain Liquidity ¬ù Approval Playbook
 
 **Document class:** Governance control pack (non-executable)  
-**System:** Treasury-controlled multi-chain liquidity (Vaults VIIùX)  
+**System:** Treasury-controlled multi-chain liquidity (Vaults VII¬ùX)  
 **Governance model:** 2-of-3 multisig with role-segregated sign-off  
 **Status:** Draft for engineering review and human approval  
 
@@ -34,7 +34,7 @@ No engineering deployment, liquidity movement, bridge operation, or exchange all
 | Rule | Requirement |
 | --- | --- |
 | Quorum | Minimum **2 distinct roles** on every state-changing approval |
-| Same-role double-sign | **Prohibited** ù two signatures from the same role do not satisfy quorum |
+| Same-role double-sign | **Prohibited** ¬ù two signatures from the same role do not satisfy quorum |
 | Time binding | Approvals reference a `correlationId`, `approvalWindow`, and `policyVersion` |
 | Revocation | Any superseding approval invalidates prior unsigned or in-window pending actions |
 | Evidence | Every approval produces a LICK-attested record in `/evidence/signatures/` |
@@ -51,7 +51,7 @@ approval     authorisation authorisation  activation    sign-off
      ??????????????????????????????????????????????????????????
                     All complete + risk gates green
                               ?
-                    State: SPENDABLE (see ù8)
+                    State: SPENDABLE (see ¬ù8)
 ```
 
 | Phase | Name | Primary objective | Minimum quorum |
@@ -64,17 +64,17 @@ approval     authorisation authorisation  activation    sign-off
 
 ---
 
-## 4. Phase A ù Pre-Deployment Approval
+## 4. Phase A ¬ù Pre-Deployment Approval
 
 ### 4.1 Objective
 
-Freeze the institutional design: vault roles, asset corridors, pool catalogue, bridge topology, exchange integration envelope, and audit evidence plan ù before any contract address is treated as production.
+Freeze the institutional design: vault roles, asset corridors, pool catalogue, bridge topology, exchange integration envelope, and audit evidence plan ¬ù before any contract address is treated as production.
 
 ### 4.2 Approval checkpoints
 
 | # | Checkpoint | Evidence artifact | Sign-off |
 | --- | --- | --- | --- |
-| A1 | Vault charter (VIIùX) ratified | `vault-charter-vii-x.pdf` + hash | Commander |
+| A1 | Vault charter (VII¬ùX) ratified | `vault-charter-vii-x.pdf` + hash | Commander |
 | A2 | Asset and corridor register approved | `corridor-register-v1.json` + hash | Commander |
 | A3 | Pool catalogue and initial pricing assumptions | `pool-catalogue-v1.json` + hash | Treasurer |
 | A4 | Bridge escrow design and failure modes | `bridge-escrow-design-v1.pdf` + hash | Operator |
@@ -99,21 +99,21 @@ Freeze the institutional design: vault roles, asset corridors, pool catalogue, b
 
 | Gate | Condition | On failure |
 | --- | --- | --- |
-| RG-A1 Exposure envelope | Aggregate deployable liquidity ? approved treasury envelope | HOLD ù Treasurer review |
-| RG-A2 Counterparty | Kraken and Bybit legal/onboarding status = cleared | HOLD ù compliance |
-| RG-A3 Key ceremony | Multisig participants and backup procedures attested | BLOCK ù no Phase B |
-| RG-A4 Insurance / custody | Custody agreements for BTC and ETH reserves documented | HOLD ù Commander |
-| RG-A5 Single-venue concentration | No single exchange > max allocation % in envelope | HOLD ù Treasurer |
+| RG-A1 Exposure envelope | Aggregate deployable liquidity ? approved treasury envelope | HOLD ¬ù Treasurer review |
+| RG-A2 Counterparty | Kraken and Bybit legal/onboarding status = cleared | HOLD ¬ù compliance |
+| RG-A3 Key ceremony | Multisig participants and backup procedures attested | BLOCK ¬ù no Phase B |
+| RG-A4 Insurance / custody | Custody agreements for BTC and ETH reserves documented | HOLD ¬ù Commander |
+| RG-A5 Single-venue concentration | No single exchange > max allocation % in envelope | HOLD ¬ù Treasurer |
 
-**Phase A complete when:** A1ùA8 checkpoints signed; all RG-A gates green; multisig record filed under `/evidence/signatures/phase-a/`.
+**Phase A complete when:** A1¬ùA8 checkpoints signed; all RG-A gates green; multisig record filed under `/evidence/signatures/phase-a/`.
 
 ---
 
-## 5. Phase B ù Contract Authorisation
+## 5. Phase B ¬ù Contract Authorisation
 
 ### 5.1 Objective
 
-Authorise the on-chain and orchestration surface: pool contracts, KBTC wrapper, bridge escrow, governance timelock bindings ù verified against the approved manifest from Phase A.
+Authorise the on-chain and orchestration surface: pool contracts, KBTC wrapper, bridge escrow, governance timelock bindings ¬ù verified against the approved manifest from Phase A.
 
 ### 5.2 Approval checkpoints
 
@@ -160,15 +160,15 @@ Authorise the on-chain and orchestration surface: pool contracts, KBTC wrapper, 
 | RG-B4 KBTC ratio | Mint cap tied to attested BTC reserve policy | HOLD |
 | RG-B5 Testnet parity | Testnet rehearsal evidence filed (if policy requires) | HOLD |
 
-**Phase B complete when:** B1ùB8 signed; address registry populated with placeholders replaced by attested values; RG-B gates green.
+**Phase B complete when:** B1¬ùB8 signed; address registry populated with placeholders replaced by attested values; RG-B gates green.
 
 ---
 
-## 6. Phase C ù Liquidity Authorisation
+## 6. Phase C ¬ù Liquidity Authorisation
 
 ### 6.1 Objective
 
-Authorise movement from vault **reserved** balances into **deployed** pool liquidity and internal inventory positions ù still not SPENDABLE until Phases D and E complete.
+Authorise movement from vault **reserved** balances into **deployed** pool liquidity and internal inventory positions ¬ù still not SPENDABLE until Phases D and E complete.
 
 ### 6.2 Pool catalogue (authorised set)
 
@@ -200,7 +200,7 @@ Authorise movement from vault **reserved** balances into **deployed** pool liqui
 | Reserve attestation | Vault VII BTC and Vault VIII ETH attestations ? 24h old |
 | Stable inventory | Vault IX balances match seed authorisation |
 | Pool initialization | Pool state = seeded but `bridgeActive = false` |
-| KBTC backing | Minted KBTC ? attested BTC reserve ù policy ratio |
+| KBTC backing | Minted KBTC ? attested BTC reserve ¬ù policy ratio |
 
 ### 6.5 Risk gates (Phase C)
 
@@ -209,14 +209,14 @@ Authorise movement from vault **reserved** balances into **deployed** pool liqui
 | RG-C1 Concentration | No pool > max % of total deployable liquidity | HOLD |
 | RG-C2 Stable depeg | USDC/USDT deviation beyond band ? freeze stable pools | FREEZE |
 | RG-C3 KBTC backing | Reserve ratio ? policy floor | BLOCK mint / HOLD |
-| RG-C4 Pricing | Initial price outside approved band | HOLD ù Treasurer |
+| RG-C4 Pricing | Initial price outside approved band | HOLD ¬ù Treasurer |
 | RG-C5 Reconciliation | Vault ledger = on-chain pool custody (within tolerance) | HOLD |
 
-**Phase C complete when:** C1ùC7 signed; pools seeded; state advances to **AVAILABLE** (not SPENDABLE).
+**Phase C complete when:** C1¬ùC7 signed; pools seeded; state advances to **AVAILABLE** (not SPENDABLE).
 
 ---
 
-## 7. Phase D ù Bridge Activation
+## 7. Phase D ¬ù Bridge Activation
 
 ### 7.1 Objective
 
@@ -264,11 +264,11 @@ Arm cross-chain bridge operations: BTC ? ETH ? stables via Vault X escrow, with 
 | RG-D4 Oracle staleness | Feed older than staleness cap | HOLD new quotes |
 | RG-D5 Reorg policy | Reorg depth triggers automatic HOLD | HOLD |
 
-**Phase D complete when:** D1ùD7 signed; `bridgeActive = true`; bridge state **ARMED** (still requires Phase E for SPENDABLE).
+**Phase D complete when:** D1¬ùD7 signed; `bridgeActive = true`; bridge state **ARMED** (still requires Phase E for SPENDABLE).
 
 ---
 
-## 8. Phase E ù Go-Live Sign-Off
+## 8. Phase E ¬ù Go-Live Sign-Off
 
 ### 8.1 Objective
 
@@ -290,7 +290,7 @@ Formal production arming: sovereign liquidity system may accept external swap, b
 
 | Gate | Condition |
 | --- | --- |
-| RG-E1 | Phases AùD complete with no open HOLD |
+| RG-E1 | Phases A¬ùD complete with no open HOLD |
 | RG-E2 | No critical Sentinel or infrastructure alerts |
 | RG-E3 | Audit hash manifest published to `/evidence/audit_hashes/` |
 | RG-E4 | 2-of-3 multisig on E7 from Commander + Treasurer (distinct roles) |
@@ -312,17 +312,17 @@ Formal production arming: sovereign liquidity system may accept external swap, b
 
 The system becomes **SPENDABLE** only when **all** of the following are true:
 
-1. **Phases AùE complete** with signed evidence for every checkpoint in ù4ùù8.
+1. **Phases A¬ùE complete** with signed evidence for every checkpoint in ¬ù4¬ù¬ù8.
 2. **Multisig go-live record (E7)** signed by **Commander + Treasurer** (2-of-3, distinct roles).
 3. **Operator attestation (E2, E3)** confirms dashboard and exchange health surfaces are live.
 4. **Reconciliation (E6):** `deployed + reserved + in-flight + escrow = attested vault totals` within documented tolerance.
-5. **KBTC backing:** `KBTC_supply ? BTC_reserve ù policy_ratio`.
+5. **KBTC backing:** `KBTC_supply ? BTC_reserve ¬ù policy_ratio`.
 6. **Bridge state:** `bridgeActive = true` and all authorised paths have remaining corridor budget.
 7. **Risk gates:** RG-E1 through RG-E5 green; no active FREEZE or KILL on any pool or path.
 8. **PNR / kill-switch:** `state = Armed` and `killSwitchArmed = false` (fail-closed if unreachable).
 9. **Audit manifest:** SHA-256 manifest of `/evidence/` published and LICK-signed.
 
-Until condition 1ù9 hold, production swaps, bridge releases, and exchange withdrawals remain **prohibited** regardless of technical capability.
+Until condition 1¬ù9 hold, production swaps, bridge releases, and exchange withdrawals remain **prohibited** regardless of technical capability.
 
 ### 9.3 De-arming (SPENDABLE ? AVAILABLE or HOLD)
 

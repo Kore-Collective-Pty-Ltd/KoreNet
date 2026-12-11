@@ -1,0 +1,78 @@
+{
+  "schemaVersion": "1.0",
+  "artifactType": "release777-go-live-registration",
+  "releaseClass": "777",
+  "registration": {
+    "cardContract": "config/releases/777-auto-orchestration-card.v1.json",
+    "fastapiRouter": "korenet_infrastructure/api/release777_router.py",
+    "fastapiRegistration": "korenet_infrastructure/api/app.py",
+    "teamsBridge": "MSTeamsNotification.Module/Services/TeamsRelease777InvokeHandler.cs",
+    "invokeRoute": "/api/korenet/orchestrator/release777/invoke",
+    "statusRoute": "/api/korenet/orchestrator/release777/status",
+    "cardRoute": "/api/korenet/orchestrator/release777/card",
+    "healthRoute": "/api/korenet/orchestrator/release777/health"
+  },
+  "lifecycle": [
+    {
+      "step": 1,
+      "name": "load",
+      "boundary": "load project, card, registry, artifact, and module-evidence context without mutation"
+    },
+    {
+      "step": 2,
+      "name": "validate",
+      "boundary": "evaluate all gates and return PASS/HOLD evidence without mutation"
+    },
+    {
+      "step": 3,
+      "name": "prepare",
+      "boundary": "prepare deployment context only; no deployment or site update"
+    },
+    {
+      "step": 4,
+      "name": "go-live-handoff",
+      "boundary": "if every gate passes, return READY_FOR_RUNBOOK_PROPOSAL_NOT_EXECUTED"
+    },
+    {
+      "step": 5,
+      "name": "runbook-proposal",
+      "boundary": "outside this surface; create a service-specific registered runbook proposal with rollback"
+    },
+    {
+      "step": 6,
+      "name": "human-confirmation",
+      "boundary": "outside this surface; exact CONFIRM RUNBOOK EXECUTION phrase required"
+    },
+    {
+      "step": 7,
+      "name": "pnr-preflight",
+      "boundary": "outside this surface; runbook executor must pass PNR preflight fail-closed"
+    },
+    {
+      "step": 8,
+      "name": "execute-and-verify",
+      "boundary": "outside this surface; governed executor performs approved work and stores completion evidence"
+    }
+  ],
+  "goLive": {
+    "certifiedByThisArtifact": false,
+    "evidenceSatisfiedByThisArtifact": false,
+    "executionSurface": "registered runbook-executor only",
+    "directCardExecutionPermitted": false,
+    "directApiExecutionPermitted": false,
+    "fundMovementPermitted": false
+  },
+  "registeredTargets": {
+    "benjii": "https://benjii.korenet.cloud/",
+    "crm": "https://crm.korenet.cloud/",
+    "kcm1": "https://kcm1.korenet.cloud/",
+    "ncd": "https://ncd.korenet.cloud/",
+    "wise": "https://wise.korenet.cloud/"
+  },
+  "evidence": {
+    "moduleReceiptsRequired": true,
+    "orchestrationReceiptRequired": true,
+    "noSyntheticPass": true,
+    "missingEvidence": "hold_not_pass"
+  }
+}

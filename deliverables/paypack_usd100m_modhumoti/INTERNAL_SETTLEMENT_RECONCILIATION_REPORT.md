@@ -423,3 +423,101 @@ prior exceptions. `TeamsApprovalOutboxWorker` — previously failing HIGH every
   and korenet-korenet-api-client 1/1 (were on Nov-17 digest `d37d6058`).
 - Note: the leg-cancel audit predates persistence registration — it survives in
   pod logs (TraceId `ID-20261121121657-…`); all subsequent entries are durable.
+
+## Session 9 addendum — 2026-11-22/23 (Postgres decommission wave 1: Sentinel anomaly repo)
+
+- **KoreDb already declares Postgres dead** (`NormalizeProvider` throws on
+  `postgres`); the migration direction is fixed: all stores → Azure SQL
+  (`korenet-sql-san-prod`). Recommendation logged: stay on Azure SQL Database,
+  do NOT move to Managed Instance (no instance-level features needed, 10-30x cost).
+- **`IAnomalyRepository` migrated in korenet-api.** The shared
+  `SqlAnomalyRepository` (KoreDb dialect-aware, SQL Server twin of
+  PostgresAnomalyRepository) was already built — the standalone Sentinel host
+  used it; only KoreNet.API still wired the PG repo via
+  `PostgresManagedServicePolicy.ValidateOrNull` (the startup gate forcing
+  `FabricDb`=managed-PG). Swapped to `SqlAnomalyRepository` bound via
+  `ResolveFabricDbConnectionString(cfg,"sqlserver")`; table names qualified to
+  `fabric.sentinel_*` matching `db/azure-sql/002_fabric_api_parity.sql` DDL.
+  The API **no longer requires any PG connection string to boot.**
+- Deployed `korenet-api@sha256:9f80cdcb` (commit `4bd81ea0cc`) to all 4 API
+  surfaces; 8-11h stable, zero PG-enforcement / Npgsql / anomaly errors.
+- Remaining PG surface (phase 2+): ~40 `*UetrSearchService` clones,
+  `PostgresKoreIdEntanglementStore` (KoreID host), EdgeNode
+  `PostgresObservationStore`, OmniView adapters, Krpt `NpgsqlDataSource` binding,
+  KoreEcoSystem subrepos, then data migration via `KoreNet.Data.Migrator` and
+  server decommission. `korenetprog` still shows ~211 active connections.
+
+## Session 9 addendum — 2026-11-23/24 (Postgres→SQL migration, first store ported)
+
+**Scope decision:** Postgres (`korenetprog`) is live — ~211 active connections
+(Azure metric). Target is **Azure SQL Database** (`korenet-sql-san-prod`), not
+Managed Instance — FabricDb/audit/settlement already consolidated there;
+no instance-level features are needed.
+
+- **First port landed:** `IAnomalyRepository` in `KoreNet.API` swapped from
+  `PostgresAnomalyRepository` → `SqlAnomalyRepository` (already existed,
+  KoreDb dialect-aware). Queries schema-qualified to `fabric.sentinel_*`
+  matching `db/azure-sql/002_fabric_api_parity.sql`. The startup
+  `PostgresManagedServicePolicy` enforcement at Program.cs is removed — the
+  API no longer requires a managed-PG `FabricDb` string to boot.
+- Deployed `korenet-api:20261122-4bd81ea0cc` → digest `sha256:9f80cdcb` on
+  all 4 surfaces (korenet-api, korenet-korenet-api, + both api-clients).
+  Verified 8h+: all pods Ready, zero 28P01 / PRODUCTION-ENFORCEMENT /
+  sentinel_anomalies errors.
+- **Remaining PG surface** (~100 files): ~40 *UetrSearchService clones,
+  dedicated stores (KoreIdEntanglement, EdgeNode ObservationStore,
+  PaymentMirror Tranche, RTGS Ledger, JPM CallbackArchive, OracleProvenance,
+  KoreOps, OmniView adapters), Krpt outbox binding, KoreEcoSystem subrepos.
+  SQL twins already exist for the Krpt stores — pattern established.
+- Data migration of `korenetprog` tables still pending (KoreNet.Data.Migrator
+  is verify-only today); secrets/env/decommission after consumers drain.
+
+## Session 10 addendum — 2026-11-25 (PG→SQL migration: 4 more stores live, direct SQL access established)
+
+**SQL access breakthrough:** ephemeral sqlcmd failed on AAD SPN auth; resolved
+by driving queries locally via pyodbc + ODBC 17 with
+`Authentication=ActiveDirectoryServicePrincipal` (UID/PWD = SP client
+id/secret from `korenet-sql-connection`). Helper: `sqlq.py` (repo root).
+
+**Ports deployed this session (all verified Ready, zero PG errors):**
+
+| Store | Module | SQL target | Image / deploy |
+|---|---|---|---|
+| `ForcedSettlementAttemptStore` | KoreIdBankSettlement.Module | `koreid_control.forced_settlement_attempts` | `koreid-bank-settlement-control@sha256:21de051d` — 2/2 |
+| `SqlRtgsLedger` (pre-existing, was Compile-Removed) | RTGSConnector.Module | `dbo.rtgs_settlement` | `rtgs-connector@sha256:055e3b60` — 1/1 |
+| `SqlTrancheRepository` (new) | KorePaymentMirror.Module | `dbo.payment_mirror_tranches` | `korepaymentmirror@sha256:0fb262ec` — 1/1 |
+| `SqlKoreIdEntanglementStore` + outbox (new) | KoreID.Module | `koreid.entanglements`/`_audit`/`_outbox` | `koreid@sha256:1b882333` — default/koreid, default/korenet-koreid, bitcoin-core/koreid all rolled out |
+
+- KoreID entanglement: **zero-DDL** — `koreid.*` tables AND guard triggers
+  (`koreid_entanglement_mutation_guard`, `koreid_entanglement_audit_guard`:
+  append-only audit, revocation-only updates) already exist in KoreNetProd.
+  Outbox claim translated to T-SQL UPDLOCK/READPAST + UPDATE...OUTPUT.
+  Live bug found+fixed: SqlClient rejects RollbackAsync with open DataReader
+  (commit `6296a0741a`) — verified zero `outbox polling failed` post-rollout.
+- `KoreOps.Module` PG stores ported earlier (dormant code path).
+- Build infra: ACR repo-root context kept timing out (193MB); switched to
+  trimmed per-module contexts (`.acr-*-ctx`, ~4.5MB packed) + fixed two
+  Dockerfiles missing the Common.Fabric dependency closure and
+  Directory.Build.props (ImplicitUsings) — RTGSConnector.Module/Dockerfile.
+- Preemptive NU1605 fixes: Azure.Identity 1.14.1→1.14.2 wherever
+  Microsoft.Data.SqlClient 6.1.3 is referenced (KoreIdBankSettlement,
+  KorePaymentMirror, KoreID modules).
+
+**Remaining PG surface:**
+- `KoreNet.API` internal services (~1940 lines, 6 files):
+  BitcoinTransferReleaseService (786), EventSourcingService,
+  FabricExecutionService, InsuranceEvidenceService, KipPaymentService,
+  KrptUetrOutboxRegistration — target tables exist (`fabric.event_store`,
+  `fabric|sovereign.insurance_*`, `dbo.payments`) but dedicated conn-string
+  keys are NOT configured in prod → dormant/fail-closed today.
+- ~40 `*UetrSearchService` clones (uniform Npgsql pattern — scriptable next).
+- EdgeNode `PostgresObservationStore` (`observer.observation_events` — needs
+  DDL; EntriA AAD auth pattern; edge-gateway fleet is a different codebase).
+- JPM `PostgresCallbackArchive` (`jpm_callback_archive` — needs DDL).
+- `PostgresManagedServicePolicy`, `KoreNet.Persistence.Postgres` infra,
+  health probes, secrets/env cleanup, `KoreNet.Data.Migrator` data move,
+  PG server decommission (~211 conns still attached).
+
+Commits this session: `7c44381867`, `51a1cea64c`, `4bd81ea0cc`(prior),
+`1e7851d33d`, `59d8387f41`, `dd5c5923e2`, `6296a0741a`, `a5102e0960`,
+`f35b9d97d1`.

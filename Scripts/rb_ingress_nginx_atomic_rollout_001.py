@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Fixed-target shared ingress image rollout, for the approved executor only."""
 
 from __future__ import annotations
@@ -65,6 +72,7 @@ def deployment() -> dict[str, Any]:
 
 
 def assert_permissions() -> None:
+    # `can-i get pods/log` would check a pod NAMED "log"; subresources need --subresource.
     required = (
         ("get", f"deployments.apps/{DEPLOYMENT}"),
         ("watch", f"deployments.apps/{DEPLOYMENT}"),
@@ -72,19 +80,21 @@ def assert_permissions() -> None:
         ("list", "replicasets.apps"),
         ("list", "pods"),
         ("get", "pods"),
-        ("get", "pods/log"),
-        ("get", "pods/proxy"),
+        ("get", "pods", "--subresource=log"),
+        ("get", "pods", "--subresource=proxy"),
     )
-    for verb, resource in required:
+    for verb, resource, *subresource in required:
         try:
-            result = command("auth", "can-i", verb, resource, "-n", NAMESPACE)
+            result = command(
+                "auth", "can-i", verb, resource, *subresource, "-n", NAMESPACE
+            )
         except RuntimeError:
             raise ValueError(
-                f"Ingress permission not established: {verb} {resource}; platform review required"
+                f"Ingress permission not established: {verb} {resource} {' '.join(subresource)}; platform review required"
             ) from None
         if result.strip().lower() != "yes":
             raise ValueError(
-                f"Ingress permission denied: {verb} {resource}; platform review required"
+                f"Ingress permission denied: {verb} {resource} {' '.join(subresource)}; platform review required"
             )
 
 
@@ -374,7 +384,7 @@ def execute(parameters: dict[str, Any]) -> dict[str, Any]:
             "rollback": rollback,
         }
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "rollout": evidence,
         "routeRepairExecuted": False,
         "productionConfigAcceptanceFullyEstablished": False,

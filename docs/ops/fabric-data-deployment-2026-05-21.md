@@ -19,7 +19,9 @@
 ./Scripts/ops/ensure-fabric-data-deployment.ps1
 ```
 
-Manual steps performed:
+Manual steps performed *(historical record — superseded by
+`./Scripts/ops/ensure-fabric-data-deployment.ps1` above, which is the scripted
+path for this fix; retained below as the exact commands the script wraps)*:
 
 ```powershell
 kubectl set image deployment/fabric-data fabric-data=korenetsacr.azurecr.io/korenet/fabric-data:livefix-20260506-1045 -n default

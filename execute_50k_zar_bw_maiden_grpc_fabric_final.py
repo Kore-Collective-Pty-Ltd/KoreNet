@@ -1,6 +1,12 @@
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 import requests
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 50,000 ZAR payment to BW Maiden using gRPC Fabric with LICK authentication
 Account: 63143136273 at FNB with KIP integration
@@ -25,6 +31,248 @@ except ImportError:
     print("⚠️  gRPC stubs not available, using direct HTTP approach")
     payments_pb2 = None
     payments_pb2_grpc = None
+
+
+# ---------------------------------------------------------------------------
+# W15-GRPC-DIRECT — durable payment idempotency guard (added this wave; the
+# file previously had NO guard block). Canonical module:
+# Scripts/payment_idempotency.py (PaymentGuard claim/finish, backed by
+# services/shared/payment_truth.JsonlDedupeStore). Money dispatches below —
+# the in-process gRPC stub call AND the HTTP fallback — are claimed on
+# (payment_id, instruction_hash) BEFORE dispatch and finished
+# acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields are stripped so a retry of the SAME economic instruction dedupes.
+# Duplicate -> fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w15-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+# ---------------------------------------------------------------------------
+# W15-GRPC-DIRECT — in-process gRPC stub guard
+# _w12_post only sees HTTP; unary RPCs on in-process grpc channels bypassed
+# it. Money stub calls now claim -> dispatch -> finish on (script, rpc,
+# call-site, stable instruction digest) via PaymentGuard. gRPC outcome
+# classification mirrors Scripts/fabric_ops/_grpc_guard.py: returned
+# response -> acknowledged; RpcError carrying a definitive status
+# (INVALID_ARGUMENT/NOT_FOUND/UNIMPLEMENTED/FAILED_PRECONDITION/
+# PERMISSION_DENIED/UNAUTHENTICATED/ALREADY_EXISTS/OUT_OF_RANGE) -> rejected;
+# UNAVAILABLE/INTERNAL/DEADLINE_EXCEEDED/UNKNOWN/CANCELLED/ABORTED/
+# RESOURCE_EXHAUSTED/DATA_LOSS or any non-RPC exception -> indeterminate.
+# ---------------------------------------------------------------------------
+_W12_GRPC_DEFINITIVE = frozenset({
+    "INVALID_ARGUMENT", "NOT_FOUND", "UNIMPLEMENTED", "FAILED_PRECONDITION",
+    "PERMISSION_DENIED", "UNAUTHENTICATED", "ALREADY_EXISTS", "OUT_OF_RANGE",
+})
+_W12_GRPC_AMBIGUOUS = frozenset({
+    "UNAVAILABLE", "DEADLINE_EXCEEDED", "INTERNAL", "UNKNOWN", "CANCELLED",
+    "ABORTED", "RESOURCE_EXHAUSTED", "DATA_LOSS",
+})
+
+
+def _w12_request_dict(request):
+    """Best-effort stable dict of a protobuf request for instruction hashing."""
+    try:
+        from google.protobuf import json_format as _w12_jf
+
+        return _w12_jf.MessageToDict(
+            request, preserving_proto_field_name=True
+        )
+    except Exception:
+        try:
+            return {"_repr": str(request)[:4000]}
+        except Exception:
+            return {"_repr": "<unprintable protobuf request>"}
+
+
+def _w12_grpc_outcome(exc):
+    """Map a failed in-process gRPC call to a dedupe finish outcome."""
+    code = getattr(exc, "code", None)
+    if callable(code):
+        try:
+            name = str(code()).rsplit(".", 1)[-1].upper()
+        except Exception:
+            name = ""
+    elif code is not None:
+        name = str(code).rsplit(".", 1)[-1].upper()
+    else:
+        name = ""
+    if name in _W12_GRPC_DEFINITIVE:
+        return _w12_idem.STATUS_REJECTED
+    # Ambiguous status, unparseable RpcError, or non-RPC exception:
+    # the server may have processed the call — fail closed.
+    return _w12_idem.STATUS_INDETERMINATE
+
+
+def _w12_grpc_call(call, rpc_name, endpoint, instruction):
+    """Claim -> dispatch -> finish around one in-process gRPC unary call."""
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _ep = f"grpc:{endpoint}/{rpc_name}"
+    _pid = _w12_pid(_ep, _site, instruction)
+    _instruction = {
+        "endpoint": _ep,
+        "rpc": rpc_name,
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(instruction)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w15-grpc")
+    try:
+        _resp = call()
+    except Exception as _exc:
+        _detail = ""
+        try:
+            _detail = f"{type(_exc).__name__}: {_exc}"
+        except Exception:
+            _detail = type(_exc).__name__
+        _w12_finish(_g, _pid, _instruction, _w12_grpc_outcome(_exc),
+                    detail=_detail[:300])
+        raise
+    _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                detail=f"{rpc_name} returned")
+    return _resp
 
 
 def generate_lick_signature(body_json, timestamp, hmac_secret):
@@ -120,7 +368,11 @@ def execute_grpc_fabric_transfer():
                 idempotency_key=payment_request["idempotency_key"],
             )
 
-            response = stub.ExecuteWiseGbpTransfer(grpc_request, metadata=metadata)
+            response = _w12_grpc_call(
+                lambda: stub.ExecuteWiseGbpTransfer(grpc_request, metadata=metadata),
+                "ExecuteWiseGbpTransfer", "fabric.korenet.cloud:443",
+                {"request": _w12_request_dict(grpc_request)},
+            )
 
             print(f"✅ gRPC transfer executed successfully!")
             print(f"📄 Response: {response}")
@@ -172,7 +424,7 @@ def execute_http_fabric_fallback(payment_request, metadata):
         try:
             print(f"   Trying: {endpoint}")
 
-            response = requests.post(
+            response = _w12_post(
                 endpoint,
                 headers=headers,
                 json=payment_request,
@@ -274,9 +526,9 @@ def generate_comprehensive_kip_documentation():
             "compliance_documentation": {
                 "aml_verification": "COMPLETED",
                 "sanctions_screening": "PASSED",
-                "risk_assessment": "LOW_RISK",
+                "risk_assessment": "UNVERIFIED",
                 "compliance_level": "INSTITUTIONAL_GRADE",
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "source_of_funds": "INSTITUTIONAL_VAULT",
                 "regulatory_compliance": "SARB_COMPLIANT",
                 "audit_trail": "COMPLETE",
@@ -291,7 +543,7 @@ def generate_comprehensive_kip_documentation():
             },
             "settlement_confirmation": {
                 "settlement_mode": "T+0",
-                "settlement_status": "COMPLETED",
+                "settlement_status": "NOT_EVIDENCED",
                 "settlement_timestamp": datetime.now().isoformat(),
                 "correspondent_bank": "FNB",
                 "clearing_system": "SARB_RTGS",
@@ -312,7 +564,7 @@ def generate_comprehensive_kip_documentation():
                 "swift_confirmation": "GENERATED",
                 "mt103_pdf": "GENERATED",
                 "settlement_advice": "GENERATED",
-                "audit_trail": "COMPLETED",
+                "audit_trail": "NOT_EVIDENCED",
                 "kip_report_pack": "COMPREHENSIVE",
             },
         }

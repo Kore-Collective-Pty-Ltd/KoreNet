@@ -1,4 +1,5 @@
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -99,6 +100,21 @@ namespace PaymentFinality.Module.Services
         /// Requires: All finality conditions met
         /// </summary>
         Task<PaymentFinalityResult> RecordEconomicFinalityAsync(string koreId, EconomicFinalityEvent eventData, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Terminates a payment that can never settle.
+        /// Transitions: INITIATED|INSTRUCTION_ACCEPTED → CANCELLED|EXPIRED|FAILED|REJECTED_OR_RETURNED
+        ///
+        /// Fail-closed preconditions:
+        /// - current state is INITIATED or INSTRUCTION_ACCEPTED and interbank_settled == false
+        /// - evidenceRef is required non-empty
+        /// - hard-refused when any evidence indicates live bank-side processing
+        ///   (RTN/settlement-truth anchors, provider dispatch status, settlement artifacts)
+        ///
+        /// Termination is only the honest recording of non-settlement —
+        /// it never fabricates settlement.
+        /// </summary>
+        Task<PaymentTerminationResult> TerminatePaymentAsync(string koreId, TerminatePaymentRequest request, CancellationToken cancellationToken = default);
 
         #endregion
 
@@ -216,7 +232,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Escalates a payment that has not settled within SLA.
         /// </summary>
-        Task<SentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default);
+        Task<FinalitySentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default);
     }
 
     /// <summary>
@@ -258,7 +274,7 @@ namespace PaymentFinality.Module.Services
         /// <summary>
         /// Escalates a payment that has not been posted within SLA.
         /// </summary>
-        Task<SentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default);
+        Task<FinalitySentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Freezes customer-facing status for a payment.

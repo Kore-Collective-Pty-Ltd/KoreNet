@@ -19,8 +19,8 @@
 # funding this vault is a governed gate, not an improvised one.
 
 runbookId: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001
-version: "0.1.0"
-status: PENDING_IMPLEMENTATION
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 title: Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001"
@@ -39,11 +39,17 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
   # Hard invariant — the failure mode this runbook exists to prevent.
   internalMintProhibited: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Debtor bound per owner instruction 2026-10-27: the FNB nostro held at
   # Investec (account 50023258486, sovereign-activated pairing

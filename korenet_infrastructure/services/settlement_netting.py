@@ -20,6 +20,25 @@ logger = logging.getLogger("KoreNet.SettlementNetting")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
 
 class NettingStatus(Enum):
     PENDING = "PENDING"
@@ -137,12 +156,18 @@ class SettlementNettingEngine:
         session.status = NettingStatus.CALCULATED
         return session
 
-    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _post(
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Execute a production POST request with idempotency."""
         url = f"{API_BASE_URL}/settlement/netting/{path}"
         headers = {
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
+            # Deterministic key when supplied so server-side dedupe works.
+            "X-Idempotency-Key": idempotency_key or str(uuid.uuid4()),
             "X-KoreNet-Service": "SettlementNettingEngine",
         }
         resp = requests.post(url, json=payload, headers=headers, timeout=15)
@@ -167,7 +192,54 @@ class SettlementNettingEngine:
             "net_total_zar": round(session.net_total_zar, 2),
             "settlement_count": session.settlement_count,
         }
-        result = self._post("execute", payload)
+
+        # Durable PaymentGuard claim BEFORE transport (W10-INFRA-ORCH).
+        # session_id is the stable obligation identity; payload is the full
+        # economic instruction.
+        idem = _idem()
+        if idem is None:
+            raise RuntimeError(
+                "payment idempotency guard unavailable — refusing netting settlement"
+            )
+        leg_payment_id = f"NET-SETTLE:{session.session_id}"
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, dict(payload), channel="settlement_netting")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = (
+                getattr(claim, "status", "error") if claim is not None else "error"
+            )
+            raise RuntimeError(
+                f"idempotency claim {cstatus} for {leg_payment_id}: "
+                f"{getattr(claim, 'detail', '') or claim_err}"
+            )
+
+        try:
+            result = self._post(
+                "execute", payload, idempotency_key=leg_payment_id
+            )
+        except Exception as exc:
+            idem.finish_leg(
+                guard, leg_payment_id, dict(payload),
+                idem.leg_failure_outcome(str(exc)),
+                detail=f"netting settle failed: {exc}",
+            )
+            raise
+
+        _rs = str(result.get("status") or "").upper()
+        if _rs in {"SETTLED", "COMPLETED", "SUCCESS", "SUCCEEDED",
+                   "ACKNOWLEDGED", "ACCEPTED", "ACSC", "ACSP"} or result.get(
+                "settled_at"):
+            leg_outcome = idem.STATUS_ACKNOWLEDGED
+        elif _rs in {"FAILED", "REJECTED", "RJCT", "CANCELLED"}:
+            leg_outcome = idem.STATUS_REJECTED
+        else:
+            leg_outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(
+            guard, leg_payment_id, dict(payload), leg_outcome,
+            detail=f"netting result status={_rs or 'none'}",
+        )
+
         session.status = NettingStatus.SETTLED
         session.settled_at = result["settled_at"]
         logger.info(

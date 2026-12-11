@@ -13,10 +13,12 @@
 
 runbookId: RB-DISASTER-RECOVERY-RESTORE-001
 title: Sovereign Stack Disaster Recovery and Point-in-Time Restore
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001"
-defaultDryRun: true
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
 
 purpose: >-
   Recover the KoreNet sovereign stack after data loss, region failure, or
@@ -31,8 +33,8 @@ purpose: >-
 # RTO = max tolerable time to restore. These bind the backup cadence below.
 # ---------------------------------------------------------------------------
 objectives:
-  postgres:
-    rpoMinutes: 5          # PITR via WAL / continuous backup
+  azureSql:
+    rpoMinutes: 5          # PITR via continuous backup
     rtoMinutes: 60
   serviceBus:
     rpoMinutes: 0          # Geo-DR paired namespace (metadata); in-flight msgs best-effort
@@ -58,7 +60,7 @@ safetyBoundary:
   guard: >-
     The executor MUST keep PNR armed=false and the kill-switch armed=true for the
     entire recovery window, so no runbook that moves value can execute mid-restore.
-    Restore targets are matched against the recovery allowlist (postgres,
+    Restore targets are matched against the recovery allowlist (azureSql,
     servicebus, keyvault, evidence-store, aks-workloads). Any target outside the
     allowlist, or any request to run a money-movement action, is REFUSED. Secret
     material is never written to logs, stdout, EventBus payloads, or the evidence
@@ -69,11 +71,11 @@ safetyBoundary:
 # geo-redundant and encrypted at rest with a Key Vault CMK.
 # ---------------------------------------------------------------------------
 backupInventory:
-  postgres:
-    kind: azure-postgres-flexible-server
-    method: continuous-pitr           # automated backups + WAL, retention >= 35 days
+  azureSql:
+    kind: azure-sql-database
+    method: continuous-pitr           # automated full/diff/log backups, retention >= 35 days
     location: geo-redundant
-    restoreUnit: new-server-from-pitr # never restore in place; restore to a NEW server
+    restoreUnit: new-database-from-pitr # never restore in place; PITR creates a NEW database on the same logical server
   serviceBus:
     kind: azure-service-bus-premium
     method: geo-dr-alias              # paired namespace + alias failover
@@ -85,7 +87,7 @@ backupInventory:
     location: same-region-recoverable
     restoreUnit: recover-deleted-vault-or-secret
   evidenceStore:
-    kind: azure-blob-immutable + postgres-audit-tables
+    kind: azure-blob-immutable + sql-audit-tables
     method: versioned + WORM-immutability-policy
     location: geo-redundant
     note: append-only; restore reconstructs the audit hash-chain and re-verifies it
@@ -127,7 +129,7 @@ phases:
       # Dependency order: secrets first (everything needs them), then the ledger
       # database, then the evidence store, then the event bus, then workloads.
       - keyVault
-      - postgres
+      - azureSql
       - evidenceStore
       - serviceBus
       - aksWorkloads
@@ -138,7 +140,7 @@ phases:
     requires:
       - all_phase2_systems_restored
     gates:
-      - postgres_pitr_consistent             # restored server reaches a consistent LSN
+      - azureSql_pitr_consistent             # restored database reaches a consistent recovery point
       - audit_hashchain_verifies             # AuditStore / evidence hash-chain re-verifies end-to-end
       - approval_chain_verifies              # ApprovalMatrix.verify_chain() == true
       - event_causal_integrity               # EventBus.verify_causal_integrity() == true (no orphans)
@@ -171,13 +173,13 @@ restoreProcedures:
     verify:
       - each consumer can resolve its required secret via Workload Identity (no static creds)
 
-  postgres:
+  azureSql:
     steps:
-      - restore a NEW flexible server from PITR at targetRecoveryPointUtc (never in place)
+      - restore a NEW database from PITR at targetRecoveryPointUtc (never in place; PITR lands on the same logical server as a new database)
       - run schema migrations to the exact version pinned for the recovery point
-      - repoint services to the restored server via config (no data copied by hand)
+      - repoint services to the restored database via config (no data copied by hand)
     verify:
-      - server reaches a consistent recovery LSN
+      - database reaches a consistent recovery point
       - row counts / latest KoreID anchors match the expected recovery point
       - KoreID hash-chains in audit + approval tables verify end-to-end
 

@@ -1,6 +1,6 @@
-using KoreNet.Sovereign.Core.Data;
-using KoreNet.Sovereign.Core.Domain;
-using KoreNet.Sovereign.Core.Enums;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models.Sovereign;
+
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -9,10 +9,10 @@ namespace KoreNet.Sovereign.Core.Services;
 
 public class ArbitrationCourtService : IArbitrationCourtService
 {
-    private readonly SovereignDbContext _context;
+    private readonly FabricDbContext _context;
     private readonly IConstitutionalEnforcementService _constitutionalService;
 
-    public ArbitrationCourtService(SovereignDbContext context, IConstitutionalEnforcementService constitutionalService)
+    public ArbitrationCourtService(FabricDbContext context, IConstitutionalEnforcementService constitutionalService)
     {
         _context = context;
         _constitutionalService = constitutionalService;
@@ -81,7 +81,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<Dispute> GetDisputeAsync(Guid id, CancellationToken ct = default)
     {
-        return await _context.Disputes.FindAsync(new object[] { id }, ct)
+        return await _context.SovereignDisputes.FindAsync(new object[] { id }, ct)
             ?? throw new InvalidOperationException($"Dispute with ID {id} not found");
     }
 
@@ -91,7 +91,7 @@ public class ArbitrationCourtService : IArbitrationCourtService
         dispute.FiledAtUtc = DateTime.UtcNow;
         dispute.CreatedAtUtc = DateTime.UtcNow;
         dispute.ModifiedAtUtc = DateTime.UtcNow;
-        _context.Disputes.Add(dispute);
+        _context.SovereignDisputes.Add(dispute);
         await _context.SaveChangesAsync(ct);
         return dispute;
     }
@@ -127,12 +127,12 @@ public class ArbitrationCourtService : IArbitrationCourtService
 
     public async Task<IEnumerable<Dispute>> GetDisputesByStatusAsync(DisputeStatus status, CancellationToken ct = default)
     {
-        return await _context.Disputes.Where(d => d.Status == status).ToListAsync(ct);
+        return await _context.SovereignDisputes.Where(d => d.Status == status).ToListAsync(ct);
     }
 
     public async Task<IEnumerable<Dispute>> GetDisputesByArbitratorAsync(Guid arbitratorId, CancellationToken ct = default)
     {
-        return await _context.Disputes
+        return await _context.SovereignDisputes
             .Where(d => d.AssignedArbitratorIds != null && d.AssignedArbitratorIds.Contains(arbitratorId))
             .ToListAsync(ct);
     }

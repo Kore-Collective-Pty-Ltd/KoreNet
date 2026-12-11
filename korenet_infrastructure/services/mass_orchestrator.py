@@ -1,3 +1,15 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 MASS Agent Orchestrator
 
@@ -426,7 +438,7 @@ def _run_korenation(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "KORENATION", "phases": results, "status": "COMPLETED"}
+    return {"agent": "KORENATION", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_acb(execution_id: str) -> Dict[str, Any]:
@@ -451,7 +463,7 @@ def _run_acb(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "ACB", "phases": results, "status": "COMPLETED"}
+    return {"agent": "ACB", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_afra(execution_id: str) -> Dict[str, Any]:
@@ -474,7 +486,7 @@ def _run_afra(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "AFRA", "phases": results, "status": "COMPLETED"}
+    return {"agent": "AFRA", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_uak(execution_id: str) -> Dict[str, Any]:
@@ -505,7 +517,7 @@ def _run_uak(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "UAK", "phases": results, "status": "COMPLETED"}
+    return {"agent": "UAK", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_korenow(execution_id: str) -> Dict[str, Any]:
@@ -530,7 +542,7 @@ def _run_korenow(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "KORENOW", "phases": results, "status": "COMPLETED"}
+    return {"agent": "KORENOW", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_omega(execution_id: str) -> Dict[str, Any]:
@@ -556,7 +568,7 @@ def _run_omega(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "OMEGA", "phases": results, "status": "COMPLETED"}
+    return {"agent": "OMEGA", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_infinity(execution_id: str) -> Dict[str, Any]:
@@ -582,7 +594,7 @@ def _run_infinity(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "INFINITY", "phases": results, "status": "COMPLETED"}
+    return {"agent": "INFINITY", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_vault_global(execution_id: str) -> Dict[str, Any]:
@@ -613,7 +625,7 @@ def _run_vault_global(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "VAULT", "phases": results, "status": "COMPLETED"}
+    return {"agent": "VAULT", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_topology(execution_id: str) -> Dict[str, Any]:
@@ -637,7 +649,7 @@ def _run_topology(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "TOPOLOGY", "phases": results, "status": "COMPLETED"}
+    return {"agent": "TOPOLOGY", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_ledger_global(execution_id: str) -> Dict[str, Any]:
@@ -663,7 +675,7 @@ def _run_ledger_global(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "LEDGER", "phases": results, "status": "COMPLETED"}
+    return {"agent": "LEDGER", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 def _run_unified_account(execution_id: str) -> Dict[str, Any]:
@@ -689,7 +701,7 @@ def _run_unified_account(execution_id: str) -> Dict[str, Any]:
                 "http": status,
             }
         )
-    return {"agent": "UNIFIED_ACCOUNT", "phases": results, "status": "COMPLETED"}
+    return {"agent": "UNIFIED_ACCOUNT", "phases": results, "status": "COMPLETED_LOCAL"}
 
 
 # ---------------------------------------------------------------------------
@@ -784,7 +796,7 @@ class MASSOrchestrator:
         # -- Finalise result -----------------------------------------------
         self.result.completed_at = datetime.now(timezone.utc).isoformat()
         self.result.fleet_status = (
-            "COMPLETED" if not self.result.errors else "COMPLETED_WITH_WARNINGS"
+            "NOT_EVIDENCED" if not self.result.errors else "NOT_EVIDENCED"
         )
 
         logger.info(

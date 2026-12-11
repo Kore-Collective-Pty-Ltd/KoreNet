@@ -5,8 +5,9 @@ namespace KoreNet.Teams.Services;
 public static class TeamsApprovalDatabaseTarget
 {
     /// <summary>
-    /// Detects a SqlClient-format connection string (Azure SQL / MSSQL), which
-    /// uses Server=/Initial Catalog=/User ID= keywords that Npgsql cannot parse.
+    /// Detects a SqlClient-format connection string (Azure SQL / MSSQL). Postgres
+    /// is no longer a valid target — anything that is not SqlClient format fails
+    /// closed rather than being routed to a provider that is not configured.
     /// </summary>
     public static bool IsSqlServerFormat(string connectionString)
         => connectionString.Contains("Initial Catalog", StringComparison.OrdinalIgnoreCase)
@@ -18,12 +19,9 @@ public static class TeamsApprovalDatabaseTarget
     {
         if (string.IsNullOrWhiteSpace(expectedDatabase))
             throw new InvalidOperationException("An explicitly approved Teams database name is required");
-        if (IsSqlServerFormat(connectionString))
-        {
-            ValidateSqlServer(connectionString, expectedDatabase);
-            return;
-        }
-        throw new InvalidOperationException("Teams approval persistence requires a SQL Server connection string; PostgreSQL is not a supported provider");
+        if (!IsSqlServerFormat(connectionString))
+            throw new InvalidOperationException("Teams persistence requires a SqlClient-format (Azure SQL / SQL Server) connection string");
+        ValidateSqlServer(connectionString, expectedDatabase);
     }
 
     private static void ValidateSqlServer(string connectionString, string expectedDatabase)
@@ -33,7 +31,7 @@ public static class TeamsApprovalDatabaseTarget
         catch (ArgumentException) { throw new InvalidOperationException("Invalid Teams database configuration; contents withheld"); }
         if (!string.Equals(connection.InitialCatalog, expectedDatabase, StringComparison.Ordinal))
             throw new InvalidOperationException("Teams database does not match the approved migration target");
-        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt)
-            throw new InvalidOperationException("Teams persistence requires an explicit server and encrypted transport");
+        if (string.IsNullOrWhiteSpace(connection.DataSource) || !connection.Encrypt || connection.TrustServerCertificate)
+            throw new InvalidOperationException("Teams persistence requires an explicit server and verified encrypted transport");
     }
 }

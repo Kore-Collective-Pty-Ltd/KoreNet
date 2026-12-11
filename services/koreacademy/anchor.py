@@ -64,7 +64,9 @@ _ANCHOR_TYPE = "KoreAcademyCredentialAnchor"
 _ANCHOR_PREFIX = "KA-ANCHOR-"
 _ULL_NS = "ull:kore:academy"
 _HTTP_TIMEOUT_S = 8
-_DEV_KEY = "koreacademy-dev-lick-key"
+# W26 credential scrub: no literal dev key committed. Dev mode must supply
+# KOREACADEMY_DEV_LICK_KEY explicitly; production uses the LICK env chain.
+_DEV_KEY = os.environ.get("KOREACADEMY_DEV_LICK_KEY")
 
 # Retained map of issued anchors so the proof can be re-verified and the
 # provenance chain reconstructed. Keyed by ``anchor_id``. Holds no PII.
@@ -86,9 +88,16 @@ def _lick_env_key() -> Optional[str]:
 
 
 def _lick_key() -> bytes:
-    """Resolve the LICK HMAC key, mirroring app.py precedence. Falls back to a
-    non-secret development key so the anchor works with zero required env."""
-    return (_lick_env_key() or _DEV_KEY).encode("utf-8")
+    """Resolve the LICK HMAC key, mirroring app.py precedence. Fail closed:
+    raises when neither a real LICK key nor an explicit dev key is configured."""
+    key = _lick_env_key() or _DEV_KEY
+    if not key:
+        raise RuntimeError(
+            "LICK HMAC key not configured — set KORENET_LICK_HMAC_KEY / "
+            "UNIVERSAL_LICK_HMAC_KEY / KORENET_SIGNING_KEY (or "
+            "KOREACADEMY_DEV_LICK_KEY for local dev). No literal fallback (W26)."
+        )
+    return key.encode("utf-8")
 
 
 def _korechain_url() -> Optional[str]:

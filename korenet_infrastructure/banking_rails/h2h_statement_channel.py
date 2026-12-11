@@ -317,8 +317,17 @@ def collect_statement(
                     f"{bank_label}: statement {statement.statement_id} currency "
                     f"{statement.currency} is not the expected {config.currency}"
                 )
-            if statement.account != account:
-                statement = dataclasses.replace(statement, account=account)
+            # Provenance for the statement-store bridge (G-P0-007): the SFTP
+            # file name + content hash + negotiated format are the evidence of
+            # where this statement came from.
+            statement = dataclasses.replace(
+                statement,
+                account=account,
+                source_channel=f"h2h-statement:{config.prefix.lower()}",
+                source_format=config.statement_format,
+                source_file_name=collected.name,
+                source_sha256=collected.sha256,
+            )
             logger.info(
                 json.dumps(
                     {
