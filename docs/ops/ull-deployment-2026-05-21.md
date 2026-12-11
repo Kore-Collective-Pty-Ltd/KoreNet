@@ -7,9 +7,9 @@
 
 ## Root cause
 
-1. **`default/ull` and `default/korenet-ull` at `replicas: 0`** — ClusterIP `ull` existed but no endpoints.
-2. **Bad image** — Live deployment used `korenetsacr.azurecr.io/korenet/ull:latest` (not in ACR).
-3. **Missing runtime config** — Stripped env/volume mounts (Service Bus, Sentinel config at `/app/config`).
+1. **`default/ull` and `default/korenet-ull` at `replicas: 0`** Â— ClusterIP `ull` existed but no endpoints.
+2. **Bad image** Â— Live deployment used `korenetsacr.azurecr.io/korenet/ull:latest` (not in ACR).
+3. **Missing runtime config** Â— Stripped env/volume mounts (Service Bus, Sentinel config at `/app/config`).
 
 Health probe path `/health/ready` in `appsettings` and `UniversalLedger:HealthPath` was already correct.
 

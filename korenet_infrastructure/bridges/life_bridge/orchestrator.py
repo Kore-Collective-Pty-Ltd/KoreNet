@@ -41,6 +41,7 @@ from .settlement import SixLayerSettlement
 from .exchange import ValeExchangeExecutor
 from .governance import enforce_bridge_governance
 from . import metrics as bridge_metrics
+from .finality_bridge import record_bridge_settled
 from .sovereign_stack_integration import record_settlement_cross_integration
 from .vale import BridgeValeAdapter
 
@@ -175,6 +176,12 @@ class LifeBridgeOrchestrator:
                 request, asset=asset, corridor=corridor, lane=lane
             )
             record_settlement_cross_integration(receipt, request)
+            # Unified settlement boundary: project the settled bridge transfer
+            # into PaymentFinality (Rail=CRYPTO, walked to INTERBANK_SETTLED
+            # with authenticated evidence) so bank and DLT transfers share the
+            # same final-settlement surface. Best-effort — failures route to
+            # the outbox/Service Bus/Teams, never to a silent drop.
+            record_bridge_settled(receipt, request)
             bridge_metrics.record_completed(lane.value, time.monotonic() - start)
             return receipt
         except BridgeError as exc:

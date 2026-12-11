@@ -96,7 +96,42 @@ public class PromotionEngine : IPromotionEngine
                 ErrorMessage = $"No valid next state from {previousState}"
             };
         }
-        
+
+        // TRUTH CONTROL: SETTLED and IMMUTABLE are internal ledger outcomes.
+        // Under the settlement-truth contract no internal "settled" or
+        // "finalised" outcome may advance the workflow without a durable
+        // internal-outcome decision naming the next authorised action.
+        // Absent, conflicting or ambiguous authority fails closed — the
+        // entry is not mutated.
+        if (nextState.Value is PromotionState.SETTLED or PromotionState.IMMUTABLE)
+        {
+            var paymentId = LedgerTruthGuards.PaymentIdentityFor(entry.KoreId, entry.Uetr, entry.Id);
+            var scope = $"LedgerPromotion:{nextState.Value}";
+            var action = $"PROMOTE_{nextState.Value}";
+            var truthVerdict = await LedgerTruthGuards.AuthorizePromotionAsync(
+                paymentId, scope, action,
+                string.IsNullOrEmpty(entry.EntryHash) ? entry.Id.ToString() : entry.EntryHash,
+                promotedBy, CancellationToken.None);
+
+            if (!truthVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Settlement-truth guard denied promotion of entry {EntryId} to {NewState}: {Code} — {Detail}",
+                    entryId, nextState.Value, truthVerdict.Code, truthVerdict.Detail);
+
+                return new PromotionResult
+                {
+                    Success = false,
+                    EntryId = entryId,
+                    PreviousState = previousState,
+                    NewState = previousState,
+                    ErrorCode = "TRUTH_GUARD_DENIED",
+                    ErrorMessage = $"Settlement-truth guard denied promotion to {nextState.Value}: {truthVerdict.Code} — {truthVerdict.Detail}",
+                    Warnings = validation.Warnings
+                };
+            }
+        }
+
         entry.PromotionState = nextState.Value;
         entry.ModifiedAtUtc = DateTime.UtcNow;
         entry.ModifiedBy = promotedBy;
@@ -201,7 +236,7 @@ public class PromotionEngine : IPromotionEngine
                 await ValidateLegallyPendingToPromoted(entry, result);
                 break;
             case PromotionState.PROMOTED:
-                ValidatePromotedToSettled(entry, result);
+                await ValidatePromotedToSettledAsync(entry, result);
                 break;
             case PromotionState.SETTLED:
                 ValidateSettledToImmutable(entry, result);
@@ -705,16 +740,30 @@ public class PromotionEngine : IPromotionEngine
         }
     }
     
-    private void ValidatePromotedToSettled(LedgerEntry entry, PromotionValidationResult result)
+    private async Task ValidatePromotedToSettledAsync(LedgerEntry entry, PromotionValidationResult result)
     {
         if (entry.Layer != LedgerLayer.RECOGNITION)
         {
             result.Warnings.Add($"Entry should be in Recognition layer for settlement. Current: {entry.Layer}");
         }
-        
+
         if (string.IsNullOrEmpty(entry.EntryHash))
         {
             result.BlockingReasons.Add("Entry hash is required for settlement");
+        }
+
+        // TRUTH CONTROL: SETTLED is a settlement claim. Under the
+        // settlement-truth contract it requires an independently recorded
+        // settlement evidence fact (RailSettlement or DestinationPosting)
+        // for the payment identity — transport acks, internal postings and
+        // bare assertions never satisfy it. Absent evidence fails closed:
+        // the entry stays PROMOTED and keeps reconciling.
+        var paymentId = LedgerTruthGuards.PaymentIdentityFor(entry.KoreId, entry.Uetr, entry.Id);
+        if (!await LedgerTruthGuards.HasSettlementEvidenceAsync(paymentId))
+        {
+            result.BlockingReasons.Add(
+                $"No settlement evidence fact (RailSettlement/DestinationPosting) recorded for payment '{paymentId}'; " +
+                "promotion to SETTLED fails closed under the settlement-truth contract");
         }
     }
     

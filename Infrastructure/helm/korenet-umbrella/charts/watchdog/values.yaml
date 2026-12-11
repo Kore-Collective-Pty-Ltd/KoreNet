@@ -2,8 +2,8 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/watchdog
   pullPolicy: Always
-  tag: "77.7.7"
-  digest: sha256:92125ac9a108efca0798900c49044e02cfe45e5cf7887f2272951a309a4119ac
+  tag: "20261130-seedfix"
+  digest: sha256:32d37d36fd86604e08dc9bec7599293c8ac6a0fc424b332e0234132c10675760
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

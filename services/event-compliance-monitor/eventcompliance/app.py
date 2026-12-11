@@ -26,6 +26,7 @@ from .models import ControlCheck, ObservedEvent, Verdict
 from .predictive import GapForecast, GapForecaster, RiskLevel, build_forecast_envelope
 from .rules import default_rules
 from .silence import SilenceDetector, build_silence_envelope
+from . import truth_decisions
 
 VERSION = "1.0.0"
 SERVICE = "event-compliance-monitor"
@@ -62,6 +63,10 @@ def _record_check(check: ControlCheck) -> None:
     """Callback so consumer-driven checks appear in /status and /gaps too, and
     drive the Phase 4 signals (stream-liveness + money-workflow hold)."""
     _checks.append(check)
+    # Durable internal-outcome decision for verdicts that can advance
+    # workflow (PASS/GAP/STALE). Internal opinion only — never payment
+    # settlement evidence. Fail-open audit: never blocks the check path.
+    truth_decisions.record_verdict(check)
     # Silence detection: any activity on a workflow stream refreshes its heartbeat.
     _silence.record(check.workflow_type, check.at)
     # Auto-hold: a confirmed GAP on a money workflow yields a gated hold proposal.

@@ -32,7 +32,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thulani Mkhize",
         "bank_officer": "Nompumelelo Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -53,7 +53,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thulani Mkhize",
         "bank_officer": "Nompumelelo Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ITHALA-OPS-002",
@@ -71,7 +71,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Thulani Mkhize",
         "bank_officer": "Nompumelelo Zulu",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

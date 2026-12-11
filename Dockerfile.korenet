@@ -3,7 +3,7 @@ WORKDIR /app
 EXPOSE 80
 EXPOSE 443
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Copy project files
@@ -22,7 +22,7 @@ COPY Fabric.Data/. Fabric.Data/
 WORKDIR "/src/Common.Fabric"
 RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
 
-# Build Fabric.Data  
+# Build Fabric.Data
 WORKDIR "/src/Fabric.Data"
 RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
 

@@ -50,7 +50,14 @@ def test_build_employee_document_pack_generates_pdfs_and_zip(tmp_path: Path):
     assert any("Proof_of_Credit_Line_Issued" in n for n in out.pdf_files)
     assert any("Credit_Line_Bank_Confirmation" in n for n in out.pdf_files)
     assert (out.compliance or {}).get("bankConfirmation", {}).get("bankReference", "").startswith("BK-REF-")
-    assert (out.compliance or {}).get("finalitySettled") is True
+    # Fail-closed (W15-DEFAB-RESIDUAL): without bank finality evidence the
+    # payroll finality record is UNCONFIRMED and must not report settled.
+    compliance = out.compliance or {}
+    assert compliance.get("finalitySettled") is False
+    finality = compliance.get("finality") or {}
+    assert finality.get("status") == "UNCONFIRMED"
+    assert finality.get("settlementFinality") == "UNCONFIRMED"
+    assert finality.get("isFinal") is False
     for name in out.pdf_files:
         assert (out.folder / name).is_file()
     assert out.zip_path.is_file()
@@ -77,8 +84,17 @@ def test_generate_new_employee_document_packs_index(tmp_path: Path):
         run_id="NEP-UNIT",
         correlation_id="corr-unit",
     )
-    assert index["ok"] is True
+    # Pack generation succeeds, but index["ok"] stays False until every
+    # payment has bank-evidenced finality (fail-closed, W15-DEFAB-RESIDUAL).
+    assert index["ok"] is False
     assert index["employeeCount"] == 1
+    assert index["okCount"] == 1
+    assert index["packs"][0]["ok"] is True
+    assert index["packs"][0]["finalitySettled"] is False
+    finality_summary = index["finalitySettlement"]
+    assert finality_summary["ok"] is False
+    assert finality_summary["settledCount"] == 0
+    assert finality_summary["total"] == 1
     assert (tmp_path / "packs" / "NEW_EMPLOYEE_PACK_INDEX.json").is_file()
 
 

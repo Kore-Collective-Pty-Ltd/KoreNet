@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Generate Deep Root Trace PDFs for ABSA Uganda Payments
 -------------------------------------------------------
@@ -133,8 +138,8 @@ ABSA_150K = {
     "named_ledger": "NAMED_LEDGER_JOEL_COX_ADVOCATES",
     "common_ledger": "ABSA-UG-COMMON-INTERNATIONAL",
     "vault_id": "ABSA-UG-USD-VAULT-150K",
-    "settlement_status": "EXECUTED - Forced ACK and Forced Release Complete",
-    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | SPENDABLE",
+    "settlement_status": "UNVERIFIED - Forced ACK and Forced Release Complete",
+    "funds_status": "VISIBLE | DEPENDABLE | AVAILABLE | NOT_EVIDENCED",
     "core_banking_system": "Standard Bank Treasury / ABSA Uganda Core Banking",
     "department": "Standard Bank Treasury Operations - Johannesburg",
     "contact_person": "Standard Bank International Payments",
@@ -143,7 +148,7 @@ ABSA_150K = {
     "secondary_contact": "ABSA Uganda - Farouk Kasamba (Relationship Manager)",
     "secondary_phone": "+256 417 122000",
     "inquiry_reference": "UETR: I9J0K1L2-M3N4-5678-IJKL-901234567890",
-    "gpi_status": "ACCC (Accepted Settlement Completed)",
+    "gpi_status": "UNVERIFIED (Accepted Settlement Completed)",
 }
 
 # Payment 3: ABSA Uganda 26B EUR NCD (5-Year 5% Coupon)
@@ -391,7 +396,7 @@ def generate_deep_root_trace_pdf(payment_data: dict, is_ncd: bool = False, is_pe
     if is_pending:
         l3_status = "PENDING"
     else:
-        l3_status = "COMPLETED"
+        l3_status = "UNVERIFIED"
     
     l3_data = [
         ["Trace Point", "System", "Status", "Timestamp"],
@@ -400,7 +405,7 @@ def generate_deep_root_trace_pdf(payment_data: dict, is_ncd: bool = False, is_pe
         ["Kore Orchestrator", "Workflow Coordination", "COORDINATED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.378"],
         ["Escrow Lock", "Escrow Smart Contract", "LOCKED" if not is_pending else "PENDING", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.412"],
         ["Kore Router", "Payment Routing", "ROUTED" if not is_pending else "PENDING", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.456"],
-        ["Compliance Check", "Compliance Engine", "CLEARED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.512"],
+        ["Compliance Check", "Compliance Engine", "UNVERIFIED", f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.512"],
         ["SWIFT Dispatch", "SWIFT gpi Gateway", l3_status, f"{datetime.now().strftime('%Y-%m-%d')} 09:15:22.567"],
         ["Bank Receipt", "ABSA Uganda", l3_status, f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.112"],
         ["Settlement", "Settlement Engine", l3_status, f"{datetime.now().strftime('%Y-%m-%d')} 09:15:23.456"],
@@ -446,7 +451,7 @@ def generate_deep_root_trace_pdf(payment_data: dict, is_ncd: bool = False, is_pe
         ["Escrow Lock", "KoreChain", hashlib.sha256(f"ESCROW:{payment_data['kore_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED" if not is_pending else "PENDING"],
         ["Settlement Proof", "KoreChain", hashlib.sha256(f"SETTLE:{payment_data['kore_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED" if not is_pending else "PENDING"],
         ["Credit Proof", "KoreChain", hashlib.sha256(f"CREDIT:{payment_data['kore_id']}".encode()).hexdigest()[:40] + "...", "ANCHORED" if not is_pending else "PENDING"],
-        ["ULL Broadcast", "ULL Network", f"ULLB-{uuid.uuid4().hex[:12].upper()}", "CONFIRMED" if not is_pending else "PENDING"],
+        ["ULL Broadcast", "ULL Network", f"ULLB-{uuid.uuid4().hex[:12].upper()}", "UNCONFIRMED" if not is_pending else "PENDING"],
     ]
     if is_ncd:
         l5_data.append(["Clearstream Reg", "Clearstream", f"CLR-{uuid.uuid4().hex[:12].upper()}", "REGISTERED"])

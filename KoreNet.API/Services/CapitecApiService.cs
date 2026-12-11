@@ -165,9 +165,15 @@ namespace KoreNet.API.Services
 
         {
 
-            var clientId = _configuration["CapitecApi:ClientId"];
+            // Fail closed: rail credentials must be bank-issued values in
+            // Key Vault — never placeholders, never absent. Transport must be
+            // either the bank-issued certificate or an admitted trusted
+            // topology. Mirrors FnbApiService / StandardBankApiService.
+            CapitecApiCredentialResolver.EnsureOAuthConfigured(_configuration, CapitecRail.Production);
+            CapitecApiCredentialResolver.EnsureTransportSecurityConfigured(_configuration);
 
-            var clientSecret = _configuration["CapitecApi:ClientSecret"];
+            var clientId = CapitecApiCredentialResolver.ResolveClientId(_configuration, CapitecRail.Production);
+            var clientSecret = CapitecApiCredentialResolver.ResolveClientSecret(_configuration, CapitecRail.Production);
 
 
 
@@ -177,9 +183,9 @@ namespace KoreNet.API.Services
 
                 new KeyValuePair<string, string>("grant_type", "client_credentials"),
 
-                new KeyValuePair<string, string>("client_id", clientId),
+                new KeyValuePair<string, string>("client_id", clientId!),
 
-                new KeyValuePair<string, string>("client_secret", clientSecret),
+                new KeyValuePair<string, string>("client_secret", clientSecret!),
 
                 new KeyValuePair<string, string>("scope", "internal_transfer")
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Sentinel.LedgerFinality;
 using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
@@ -31,8 +32,15 @@ else
     builder.Services.AddSentinelLedgerFinalityWorkers();
 }
 
-builder.Services.AddHealthChecks()
-    .AddDbContextCheck<LedgerFinalityDbContext>("database");
+var healthChecks = builder.Services.AddHealthChecks();
+if (recoveryStartup)
+{
+    healthChecks.AddDbContextCheck<FabricDbContext>("database");
+}
+else
+{
+    healthChecks.AddDbContextCheck<LedgerFinalityDbContext>("database");
+}
 
 if (recoveryStartup)
 {
@@ -76,9 +84,31 @@ app.MapHealthChecks("/health");
 app.MapHealthChecks("/health/ready");
 app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
 
-if (!recoveryStartup)
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (!recoveryStartup && startupMigrationsEnabled)
 {
-    await app.Services.EnsureLedgerFinalityDatabaseAsync();
+    try
+    {
+        await app.Services.EnsureLedgerFinalityDatabaseAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
+}
+else if (!recoveryStartup)
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 var startupCorrelationId = Guid.NewGuid().ToString();

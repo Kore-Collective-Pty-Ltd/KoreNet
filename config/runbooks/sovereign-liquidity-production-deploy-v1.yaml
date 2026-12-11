@@ -4,9 +4,21 @@
 
 runbookId: sovereign-liquidity-production-deploy-v1
 title: Sovereign Liquidity Production Deploy and Phase Closure
-version: "1.1.0"
+version: "1.2.0"
 risk: CRITICAL
+status: EXECUTABLE
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: sovereign-liquidity-production-deploy-v1"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 
 phases:
   phase0:

@@ -239,6 +239,11 @@ Minimum preflight checks:
 ### Step 2 — Resolve transaction anchors before execution
 
 Before any payment dispatch, freeze these values in the production shell or signed operator worksheet:
+*(mandatory: parameter freeze is the signer's binding act — the worksheet is
+what the approval signature covers; role: authorized signer; resume
+automation: only via an executor that binds parameters into the signed
+envelope automatically — automation-gap: same executor-registration
+dependency as the deutsche-bank runbook.)*
 
 ```text
 BENEFICIARY_NAME=Elaine D. Papas, Attorney at Law, Escrow Account for US Energy Group Inc.
@@ -255,7 +260,10 @@ If signed SSI uses the shorter legal form `Elaine D Papa Attorney at Law`, recor
 
 ### Step 3 — Authorized approval generation
 
-Only the authorized signer may create the approval payload. Validate:
+Only the authorized signer may create the approval payload. *(mandatory:
+eyes-on approval — the payload review IS the approval act, identical to the
+standalone Standard Bank signer runbook; role: authorized signer; resume
+automation: never.)* Validate:
 
 1. Amount is exactly `USD 1,000,000,000.00 ($1 billion)`.
 2. Message type is `pacs.008.001.08`.
@@ -307,6 +315,9 @@ Execution rule:
 2. Record all `777` operations in the execution log.
 3. Do not compress, skip, or summarize missing operations.
 4. If execution stops early, mark the payment `PARTIAL_GFO777_COMPLETION` and escalate for operator review.
+   *(mandatory: partial-completion disposition is a judgement call on which
+   operations remain; role: operator; resume automation: none — this runbook
+   must never auto-mark full completion.)*
 
 ### Step 7 — Payment document retrieval
 

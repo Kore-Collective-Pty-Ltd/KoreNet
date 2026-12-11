@@ -133,7 +133,7 @@ namespace KoreNet.API.Services.Fleet
                 _logger.LogInformation(
                     "Fleet heartbeat bus consumer: connecting to namespace FQDN {Fqdn} via Workload Identity",
                     _options.ServiceBusNamespaceFqdn);
-                return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, new DefaultAzureCredential());
+                return new ServiceBusClient(_options.ServiceBusNamespaceFqdn, global::Common.Fabric.Security.AzureCredentialFactory.Create());
             }
 
             if (!string.IsNullOrWhiteSpace(_options.ServiceBusConnectionString))

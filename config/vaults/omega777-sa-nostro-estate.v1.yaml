@@ -10,9 +10,9 @@
 version: "1.0.1"   # refreshed 2026-10-21: owner corrected CITIUS33 -> FIRNZAJJ per owner instruction 2026-10-06
 estateId: OMEGA777-SA-NOSTRO-ESTATE
 mode: FAIL_CLOSED
-governance: Internal ledger + node registration only. Bank-side onboarding,
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
   credential issuance and settlement authority remain external approvals.
-
 masterVault:
   vaultId: OMEGA777-NOSTRO-IVESZAJJ-ZAR
   role: master_vault_nostro

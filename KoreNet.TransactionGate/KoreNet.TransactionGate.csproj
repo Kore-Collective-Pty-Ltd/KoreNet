@@ -14,11 +14,15 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.3" />
     <PackageReference Include="OpenTelemetry.Api" Version="1.15.3" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
     <ProjectReference Include="..\KoreNet.BankingLayers\KoreNet.BankingLayers.csproj" />
     <ProjectReference Include="..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
+    <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 </Project>

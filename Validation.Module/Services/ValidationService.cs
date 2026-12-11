@@ -52,6 +52,15 @@ public class ValidationService : IValidationService
         details["validatedFields"] = new[] { "transactionId", "amount", "currency", "accounts", "koreId" };
         details["riskScore"] = CalculateRiskScore(request);
 
+        // TRUTH CONTROL (destination preservation): emit the canonical
+        // beneficiary-identity fingerprint so downstream hops/adapters can
+        // pin and re-verify the authenticated destination via
+        // PaymentTruthControls.VerifyBeneficiaryIdentity. Validation is
+        // syntax/rule checking only — a pass here is never settlement truth
+        // and mints no evidence facts.
+        details["beneficiaryIdentityHash"] = Common.Fabric.SettlementTruth.PaymentTruthControls
+            .HashBeneficiaryIdentity(request.BeneficiaryName, request.BeneficiaryAccount, request.SwiftCode, request.Currency);
+
         return Task.FromResult(new ValidationResult(
             !errors.Any(),
             errors.ToArray(),

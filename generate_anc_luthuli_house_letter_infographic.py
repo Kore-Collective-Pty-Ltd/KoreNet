@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Coffee-table, infographic-loaded letter to the ANC offering to settle the
 outstanding Luthuli House obligations in full."""
 
@@ -80,7 +83,7 @@ def infographic_settlement_flow(path):
            "The full verified outstanding balance", _font(20), WHITE)
     _arrow(d, cx, 450, 520)
     _box(d, [cx - 340, 550, cx + 340, 660], ACCENT,
-         "VERIFIED CREDITOR(S)", _font(28, True))
+         "UNVERIFIED CREDITOR(S)", _font(28, True))
     _ctext(d, (cx - 340, 614, cx + 340, 652),
            "Direct settlement \u2014 no intermediaries", _font(18), GOLD_L)
     _arrow(d, cx, 660, 730)
@@ -138,7 +141,7 @@ def infographic_process(path):
                        (bx + cw + 4, y0 + ch // 2 + 14),
                        (bx + cw + gx - 4, y0 + ch // 2)], fill=GOLD)
     _ctext(d, (0, y0 + ch + 30, W, y0 + ch + 76),
-           "SETTLED IN FULL \u2022 DIRECT TO CREDITOR \u2022 NO CONDITIONS BEYOND "
+           "UNCONFIRMED IN FULL \u2022 DIRECT TO CREDITOR \u2022 NO CONDITIONS BEYOND "
            "VERIFICATION", _font(22, True), GREEN)
     d.rectangle([0, H - 56, W, H], fill=NAVY)
     _ctext(d, (0, H - 54, W, H), "Luthuli House Settlement \u2014 " + B.OMEGA_CLASS,

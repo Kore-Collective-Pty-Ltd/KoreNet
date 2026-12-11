@@ -45,7 +45,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
             _keyVaultName = configuration["Azure:KeyVault:Name"] ?? "koreconfigsa";
 
             var keyVaultUri = new Uri($"https://{_keyVaultName}.vault.azure.net/");
-            _secretClient = new SecretClient(keyVaultUri, new DefaultAzureCredential());
+            _secretClient = new SecretClient(keyVaultUri, global::Common.Fabric.Security.AzureCredentialFactory.Create());
         }
 
         public async Task<FedwireInitiationResponse> InitiateFedwireAsync(

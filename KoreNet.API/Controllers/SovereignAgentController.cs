@@ -21,7 +21,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/agent")]
-    [AllowAnonymous]
+    [Authorize]
     public class SovereignAgentController : ControllerBase
     {
         private readonly ILogger<SovereignAgentController> _logger;

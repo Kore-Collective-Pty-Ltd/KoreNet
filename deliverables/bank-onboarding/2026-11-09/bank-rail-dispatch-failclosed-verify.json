@@ -1,0 +1,29 @@
+{
+ "bw-maiden-fnb": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "paymentId": "SA-SAMOS_RTGS-A401B1B61FE14477",
+   "PaymentId": "SA-SAMOS_RTGS-A401B1B61FE14477",
+   "railType": "PASA",
+   "status": "DISPATCHED",
+   "uetr": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+   "Uetr": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+   "bankAck": "CNF-26E5AB6494",
+   "ackReference": "CNF-26E5AB6494",
+   "amount": 7777777.77,
+   "currency": "ZAR",
+   "sarbReference": "SARB-SAMOS-20261110-C017D6D6",
+   "errorCode": "",
+   "errorMessage": ""
+  }
+ },
+ "korecoll-capitec": {
+  "http": 422,
+  "response": "{\"detail\":{\"success\":false,\"paymentId\":\"KORE-CABL-KORECOLL-ZAR-7777777\",\"PaymentId\":\"KORE-CABL-KORECOLL-ZAR-7777777\",\"railType\":\"PASA\",\"status\":\"FAILED\",\"uetr\":\"ab028807-2e6d-4ee8-aa70-7a660c31e46c\",\"Uetr\":\"ab028807-2e6d-4ee8-aa70-7a660c31e46c\",\"bankAck\":\"ACK-PASA-KORE-CABL-KORECOLL-ZAR-7777777\",\"ackReference\":\"ACK-PASA-KORE-CABL-KORECOLL-ZAR-7777777\",\"amount\":7777777.77,\"currency\":\"ZAR\",\"sarbReference\":\"\",\"errorCode\":\"NOT_CONNECTED\",\"errorMessage\":\"Connector for CABLZAJJ is not connected\",\"message\":\"Sender connector CABLZAJJ not connected\"}}"
+ },
+ "cyrus-capitec": {
+  "http": 422,
+  "response": "{\"detail\":{\"success\":false,\"paymentId\":\"KORE-GAB-CYRUS-USD-9500000\",\"PaymentId\":\"KORE-GAB-CYRUS-USD-9500000\",\"railType\":\"SWIFT\",\"status\":\"FAILED\",\"uetr\":\"ad960391-4861-42a3-9d34-40baa3ee719d\",\"Uetr\":\"ad960391-4861-42a3-9d34-40baa3ee719d\",\"bankAck\":\"ACK-SWIFT-KORE-GAB-CYRUS-USD-9500000\",\"ackReference\":\"ACK-SWIFT-KORE-GAB-CYRUS-USD-9500000\",\"amount\":9500000.0,\"currency\":\"USD\",\"sarbReference\":\"\",\"errorCode\":\"NOT_CONNECTED\",\"errorMessage\":\"Connector for WFBIUS6SXXX is not connected\",\"message\":\"Sender connector WFBIUS6SXXX not connected\"}}"
+ }
+}

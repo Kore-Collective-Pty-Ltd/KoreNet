@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Consolidated Redirection Pack for All 4 HSBC HK Linglan to XinHao Payments
 Creates a single comprehensive PDF with master cover page, table of contents, and all payment details
@@ -230,7 +233,7 @@ class ConsolidatedRedirectionPackGenerator:
             )
 
         payment_data.append(
-            ["TOTAL", f"${total_amount:,.2f}", "4 Transactions", "ALL SETTLED"]
+            ["TOTAL", f"${total_amount:,.2f}", "4 Transactions", "ALL UNCONFIRMED"]
         )
 
         payment_table = Table(

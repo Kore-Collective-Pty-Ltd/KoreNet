@@ -7,6 +7,18 @@ acquisition-bond:
 afri-commodity-nexus:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -263,7 +275,7 @@ afri-commodity-nexus:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -275,6 +287,18 @@ afri-commodity-nexus:
 afri-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -531,7 +555,7 @@ afri-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -806,6 +830,18 @@ africa-dashboard:
 alie:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -1092,7 +1128,7 @@ alie:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '2'
@@ -1488,27 +1524,27 @@ banking-module:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: database-connection-string
+        key: ConnectionStrings__FabricDb
         name: korenet-secrets
   - name: BRYAN_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ETERNAL_DRAGON_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: ETERNAL_GATEWAY_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: FASTPASS_DB_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: postgres-connection-string
+        key: database-connection-string
         name: korenet-secrets
   - name: LICK__HmacKey
     valueFrom:
@@ -1570,6 +1606,18 @@ banking-module:
 benjii-allocation:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -1681,10 +1729,22 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 benjii-commandcenter:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -1796,7 +1856,7 @@ benjii-commandcenter:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 benjii-dashboard:
   enabled: true
   env:
@@ -2121,6 +2181,18 @@ benjii-frontend:
 binance:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2232,12 +2304,24 @@ binance:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 bitcoin-service:
   enabled: true
 bitcoinservice:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2504,7 +2588,7 @@ bitcoinservice:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '2'
@@ -2515,6 +2599,18 @@ bitcoinservice:
 bonds:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -2777,7 +2873,7 @@ bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -2788,6 +2884,11 @@ bonds:
 bridge-bsc-polygon:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3051,6 +3152,18 @@ bridge-bsc-polygon:
 bridge-deployment:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3162,10 +3275,22 @@ bridge-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 bridge-eth-btc:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3422,7 +3547,7 @@ bridge-eth-btc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -3434,6 +3559,18 @@ bridge-eth-btc:
 bridge-tron-eth:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3690,7 +3827,7 @@ bridge-tron-eth:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -3701,7 +3838,21 @@ bridge-tron-eth:
       memory: 256Mi
 bullion-backed-carbon:
   enabled: true
+  ingress:
+    enabled: false
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -3958,7 +4109,7 @@ bullion-backed-carbon:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -3969,7 +4120,21 @@ bullion-backed-carbon:
       memory: 256Mi
 carbon-credits:
   enabled: true
+  ingress:
+    enabled: false
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4226,7 +4391,7 @@ carbon-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -4238,6 +4403,18 @@ carbon-credits:
 cardcorrespondence:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4479,11 +4656,23 @@ cardcorrespondence:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
 cardprocessor:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -4744,7 +4933,7 @@ cardprocessor:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -4756,6 +4945,18 @@ cardprocessor:
 cardtokenvault:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5016,7 +5217,7 @@ cardtokenvault:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -5028,6 +5229,18 @@ cardtokenvault:
 certifications:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5290,7 +5503,7 @@ certifications:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -5301,6 +5514,18 @@ certifications:
 chain-deployment:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5412,10 +5637,15 @@ chain-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 command-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5682,6 +5912,18 @@ command-dashboard:
 community-projects-tax:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -5938,7 +6180,7 @@ community-projects-tax:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -5950,6 +6192,18 @@ community-projects-tax:
 deploy-job:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6206,7 +6460,7 @@ deploy-job:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -6218,6 +6472,11 @@ deploy-job:
 dex-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6344,6 +6603,18 @@ dex2:
 diamond-certification:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6600,7 +6871,7 @@ diamond-certification:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -6612,6 +6883,18 @@ diamond-certification:
 digitalbridge:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -6874,7 +7157,7 @@ digitalbridge:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -6885,6 +7168,18 @@ digitalbridge:
 emirates-islamic-bank-module:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -7146,10 +7441,22 @@ emirates-islamic-bank-module:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 energy-credits:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -7405,7 +7712,7 @@ energy-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -7424,6 +7731,18 @@ ethereum-node:
 ethereum-node-api:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__FabricSqlDb
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -7702,7 +8021,7 @@ ethereum-node-api:
   fullnameOverride: korenet-akskoreneet-ethereum-node
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   ingress:
     backendProtocol: HTTP
     enabled: true
@@ -7981,6 +8300,13 @@ extensions:
 flashloan-service:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8092,11 +8418,23 @@ flashloan-service:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 0
 flashmint:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8336,7 +8674,7 @@ flashmint:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   service:
     http:
       targetPort: 80
@@ -8344,6 +8682,18 @@ flashmint:
 form-43-101:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8600,7 +8950,7 @@ form-43-101:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -8612,6 +8962,18 @@ form-43-101:
 frontliners:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -8874,7 +9236,7 @@ frontliners:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -8885,6 +9247,18 @@ frontliners:
 fux-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9141,7 +9515,7 @@ fux-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -9157,6 +9531,18 @@ genesis-reconcile:
 gfv-tokens:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9413,7 +9799,7 @@ gfv-tokens:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -9425,10 +9811,22 @@ gfv-tokens:
 globalmesh:
   enabled: true
   ingress:
-    enabled: true
+    enabled: false
 globalmesh-dashboard:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9662,7 +10060,7 @@ globalmesh-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -9673,6 +10071,18 @@ globalmesh-dashboard:
 globalpassport:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -9935,7 +10345,7 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -9946,6 +10356,18 @@ globalpassport:
 gold-tourism:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10202,7 +10624,7 @@ gold-tourism:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -10214,6 +10636,18 @@ gold-tourism:
 governance-dashboard:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10310,10 +10744,22 @@ governance-dashboard:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 grafana-dashboard:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10570,7 +11016,7 @@ grafana-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -10588,6 +11034,18 @@ grandmaster:
 green-bonds:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -10859,7 +11317,7 @@ green-bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -10974,6 +11432,18 @@ gssc:
 help-token:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -11230,7 +11700,7 @@ help-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -11480,6 +11950,11 @@ ifich:
 inspectorgadget:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -11767,6 +12242,18 @@ inspectorgadget:
 iot-rfid-tracking:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12023,7 +12510,7 @@ iot-rfid-tracking:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -12035,6 +12522,18 @@ iot-rfid-tracking:
 itt:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12297,7 +12796,7 @@ itt:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -12308,6 +12807,16 @@ itt:
 itt-dashboard:
   enabled: true
   env:
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -12575,6 +13084,18 @@ itt-dashboard:
 jurist:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -12837,7 +13358,7 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -12848,6 +13369,18 @@ jurist:
 kcsa:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13128,7 +13661,7 @@ kcsa:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -13140,6 +13673,11 @@ kcsa:
 kesf:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13378,6 +13916,18 @@ kesf:
 kip:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -13640,7 +14190,7 @@ kip:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -13800,6 +14350,13 @@ kore-jpm-simulator-multiverse:
   # pinned to the live string to avoid a cosmetic OutOfSync restart).
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -13870,7 +14427,6 @@ kore-jpm-simulator-multiverse:
     periodSeconds: 30
     successThreshold: 1
     timeoutSeconds: 1
-  nameOverride: praetor
   readinessProbe:
     failureThreshold: 3
     httpGet:
@@ -13964,6 +14520,18 @@ kbtcnode:
 korecardgateway:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14205,7 +14773,7 @@ korecardgateway:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -14228,6 +14796,18 @@ korechain-besu:
 korecrm:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: aad-sql-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: aad-sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14269,9 +14849,8 @@ korecrm:
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__SentinelDb
+        key: aad-sql-connection-string
         name: korenet-secrets
-        optional: true
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -14362,12 +14941,12 @@ korecrm:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
+        key: fabric-pg-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricDb
+        key: aad-sql-connection-string
         name: korenet-secrets
   - name: Azure__Storage__ConnectionString
     valueFrom:
@@ -14401,9 +14980,8 @@ korecrm:
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
+        key: aad-sql-connection-string
+        name: korenet-secrets
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -14424,11 +15002,14 @@ korecrm:
   - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
+        key: sql-connection-string
+        name: korenet-secrets
   - name: AZURE_CLIENT_ID
     value: 3341be5d-c099-4d9d-8649-019164ec667f
+  - name: Sentinel__ConfigBasePath
+    value: /korenet-cfg
+  - name: SweepWorkers__Enabled
+    value: 'false'
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -14455,6 +15036,18 @@ korecrm:
 koredex:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14728,7 +15321,7 @@ koredex:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -14739,6 +15332,18 @@ koredex:
 koreexchange:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15001,7 +15606,7 @@ koreexchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -15012,6 +15617,18 @@ koreexchange:
 korefleet:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15274,7 +15891,7 @@ korefleet:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -15285,6 +15902,21 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
+  - name: ConnectionStrings__MirrorDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:
@@ -15525,11 +16157,23 @@ korepaymentmirror:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: sha256:cacd60a8682a041f6b60978f6be72b7ddb53628ebf56a03662e367a9069f63fd
     repository: korenetsacr.azurecr.io/korepaymentmirror
+    tag: "sql-latest"
 korevirtualcardmanager:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15771,11 +16415,23 @@ korevirtualcardmanager:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
 kraken:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -15887,10 +16543,22 @@ kraken:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 morrison:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16147,7 +16815,7 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -16159,6 +16827,11 @@ morrison:
 network-token-service:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16300,6 +16973,18 @@ network-token-service:
 nft:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16411,10 +17096,22 @@ nft:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 nomfc-community:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16670,7 +17367,7 @@ nomfc-community:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -16682,6 +17379,18 @@ nomfc-community:
 nvidiaaifoundry-integration:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -16947,7 +17656,7 @@ nvidiaaifoundry-integration:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -16958,6 +17667,18 @@ nvidiaaifoundry-integration:
 okx:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17068,10 +17789,15 @@ okx:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 onofframp:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17330,6 +18056,18 @@ onofframp:
 payblockx:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -17592,7 +18330,7 @@ payblockx:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -17841,6 +18579,18 @@ paylocksx:
 paystack:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18103,7 +18853,7 @@ paystack:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -18114,6 +18864,18 @@ paystack:
 physical-storage-network:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18370,7 +19132,7 @@ physical-storage-network:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -18382,6 +19144,18 @@ physical-storage-network:
 rememberme:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18644,7 +19418,7 @@ rememberme:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -18655,6 +19429,18 @@ rememberme:
 revolut:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -18917,7 +19703,7 @@ revolut:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -18928,6 +19714,18 @@ revolut:
 rrr:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19201,7 +19999,7 @@ rrr:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -19212,6 +20010,18 @@ rrr:
 sahara:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19474,7 +20284,7 @@ sahara:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -19485,6 +20295,18 @@ sahara:
 skr-issuance:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -19740,7 +20562,7 @@ skr-issuance:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -19752,6 +20574,18 @@ skr-issuance:
 smartcity:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20013,7 +20847,7 @@ smartcity:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   resources:
     limits:
       cpu: '1'
@@ -20024,6 +20858,18 @@ smartcity:
 spot-commodity-exchange:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20280,7 +21126,7 @@ spot-commodity-exchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -20292,6 +21138,18 @@ spot-commodity-exchange:
 stablecoin:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20556,7 +21414,7 @@ stablecoin:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -20572,6 +21430,18 @@ stripehook:
 sustainable-gold:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20828,7 +21698,7 @@ sustainable-gold:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 1
   resources:
     limits:
@@ -20840,6 +21710,18 @@ sustainable-gold:
 toggle-management:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -20924,10 +21806,22 @@ toggle-management:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 token-launch:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21039,10 +21933,22 @@ token-launch:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 tokenization:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21309,7 +22215,7 @@ tokenization:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -21321,6 +22227,11 @@ tokenization:
 ual:
   enabled: true
   env:
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21428,6 +22339,18 @@ ual:
 ucc:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21694,7 +22617,7 @@ ucc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -21706,6 +22629,18 @@ ucc:
 ufg:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -21972,7 +22907,7 @@ ufg:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
   replicaCount: 10
   resources:
     limits:
@@ -21984,6 +22919,18 @@ ufg:
 usa:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -22095,10 +23042,17 @@ usa:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "20261121-6da4594dbf"
+    tag: "20261210-oraclefix1"
 vale:
   enabled: true
   env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -22437,6 +23391,19 @@ vale:
       cpu: 100m
       memory: 256Mi
 vip-portal:
+  env:
+    - name: Teams__ApprovalPersistence__ExpectedDatabase
+      value: KoreNetProd
+    - name: ConnectionStrings__KoreNetDb
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: database-connection-string
+    - name: ConnectionStrings__SqlServerConnection
+      valueFrom:
+        secretKeyRef:
+          name: korenet-secrets
+          key: sql-connection-string
   enabled: true
   ingress:
     enabled: true
@@ -22741,7 +23708,7 @@ wise:
   - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
     value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:c6b17440f329907398c54e31313a5953b250be63bbef683947a8901953f264e9
+    digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
     repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3

@@ -5,14 +5,16 @@ Generate JWT token using the user-provided base64 secret key
 
 import base64
 import jwt
+import os
 import datetime
 import json
 
 
 def main():
-    secret_b64 = (
-        "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
-    )
+    # W26: JWT signing secret from env / Key Vault only.
+    secret_b64 = os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT_SECRET")
+    if not secret_b64:
+        raise RuntimeError("KORENET_JWT_SECRET (or JWT_SECRET) env var is required (W26)")
     secret_bytes = base64.b64decode(secret_b64)
 
     print("🔧 Generating JWT token with user-provided secret...")

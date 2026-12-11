@@ -2,9 +2,12 @@ global:
   imageRegistry: korenetsacr.azurecr.io
   imagePullSecrets: []
 
+# ─── HELM-SCALE policy ───────────────────────────────────────────────────────
+# Scaled up by default, human-only scale-down. Approved floor for every
+# stateless component: replicaCount >= 2 (raised from 1; clamped in templates).
 quantumV13Router:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   secretName: korenet-secrets
   image:
     repository: korenet/quantum-v13-router
@@ -31,7 +34,7 @@ quantumV13Router:
 
 dashboard:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korenet/quantum-v13-dashboard
     tag: "13.0.3"
@@ -46,7 +49,7 @@ dashboard:
 
 mcpServer:
   enabled: true
-  replicaCount: 1
+  replicaCount: 2
   image:
     repository: korenet/mcp-quantum-v13-server
     tag: "1.0.0"

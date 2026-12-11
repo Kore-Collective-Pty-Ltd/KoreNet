@@ -164,6 +164,10 @@ jobs:
             "${GLOBALPIPELINES_CONTEXT}/config/treasury/treasury-accounts-global.yaml"
           cp deploy/globalpipelines/Dockerfile \
             "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/Dockerfile"
+          cp deploy/globalpipelines/requirements.txt \
+            "${GLOBALPIPELINES_CONTEXT}/deploy/globalpipelines/requirements.txt"
+          cp korenet_mtls_config.py \
+            "${GLOBALPIPELINES_CONTEXT}/korenet_mtls_config.py"
           cp artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json \
             "${GLOBALPIPELINES_CONTEXT}/artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json"
 
@@ -209,12 +213,27 @@ jobs:
           AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
         run: |
           set -euo pipefail
-          az acr build \
-            --registry "${ACR_NAME}" \
-            --image "mcp/runbook-executor:${SOURCE_SHA}" \
-            --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
-            --file Tools/runbook-executor/Dockerfile \
-            "${EXECUTOR_CONTEXT}"
+          # ACR can fail while exporting a layer even after a successful compile.
+          # Retry only this exact transient signature; all other failures remain fatal.
+          build_log="$(mktemp "${RUNNER_TEMP}/executor-acr-build.XXXXXX")"
+          trap 'rm -f "${build_log}"' EXIT
+          for attempt in 1 2 3; do
+            if az acr build \
+              --registry "${ACR_NAME}" \
+              --image "mcp/runbook-executor:${SOURCE_SHA}" \
+              --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
+              --file Tools/runbook-executor/Dockerfile \
+              "${EXECUTOR_CONTEXT}" 2>&1 | tee "${build_log}"; then
+              break
+            else
+              rc=$?
+              if [ "${attempt}" -eq 3 ] || ! grep -Eq 'failed to get layer sha256:[a-f0-9]{64}: layer does not exist' "${build_log}"; then
+                exit "${rc}"
+              fi
+              echo "::warning::ACR image layer export failed; retrying exact source/context (attempt ${attempt}/3)."
+              sleep "$((attempt * 15))"
+            fi
+          done
 
       - name: Refresh Azure login before digest resolution
         uses: azure/login@v2

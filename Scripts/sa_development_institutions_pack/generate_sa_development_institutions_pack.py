@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - South African Development Institutions KYC Pack Generator
 ====================================================================================
@@ -372,7 +375,7 @@ class BlackscreenGenerator:
                   fill=self.green, font=self.font_medium);                        y += 18
         draw.text((20, y), f"  Callable:        {fmt_amount(inst_cfg['vault_callable'], 'EUR')}",
                   fill=self.amber, font=self.font_medium);                        y += 18
-        draw.text((20, y), "  Status:          ACTIVE - SPENDABLE",
+        draw.text((20, y), "  Status:          ACTIVE - NOT_EVIDENCED",
                   fill=self.green, font=self.font_medium);                        y += 22
 
         draw.text((20, y), "-" * 95, fill=self.green, font=self.font_medium);   y += 18
@@ -380,7 +383,7 @@ class BlackscreenGenerator:
                   fill=self.yellow, font=self.font_large);                        y += 22
         draw.text((20, y), f"  Signatory: {DIRECTOR_PRIMARY['full_name']} | {DIRECTOR_PRIMARY['position']}",
                   fill=self.white, font=self.font_medium);                        y += 18
-        draw.text((20, y), "  Status:          100% SPENDABLE | KoreNetwork ACTIVE",
+        draw.text((20, y), "  Status:          100% NOT_EVIDENCED | KoreNetwork ACTIVE",
                   fill=self.green, font=self.font_medium);
 
         img.save(output_path, format="PNG")
@@ -583,13 +586,13 @@ class SADevInstitutionKYCPackGenerator:
         elements.append(Paragraph("LICK VERIFICATION", self.header_style))
         lick_data = [
             ["Verification Type", "Status", "Reference"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{lick_sig[:8].upper()}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{lick_sig[8:16].upper()}"],
+            ["Universal LICK Authentication", "UNVERIFIED", f"LICK-{lick_sig[:8].upper()}"],
+            ["UV OpenBanking Verification", "100% NOT_EVIDENCED", f"UV-{lick_sig[8:16].upper()}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
             ["OFAC/SDN Screening", "CLEAR", f"OFAC-{ver_hash[12:20].upper()}"],
-            ["SARB Regulatory Compliance", "COMPLIANT", f"SARB-{ver_hash[20:28].upper()}"],
-            ["FSCA Compliance", "COMPLIANT", f"FSCA-{ver_hash[28:36].upper()}"],
+            ["SARB Regulatory Compliance", "UNVERIFIED", f"SARB-{ver_hash[20:28].upper()}"],
+            ["FSCA Compliance", "UNVERIFIED", f"FSCA-{ver_hash[28:36].upper()}"],
         ]
         lick_table = Table(lick_data, colWidths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
         lick_table.setStyle(TableStyle([
@@ -756,7 +759,7 @@ class SADevInstitutionKYCPackGenerator:
             ["Current Balance", fmt_amount(self.inst["operational_balance"], self.inst["currency"])],
             ["Account Status", "ACTIVE"],
             ["Fund Visibility", "VISIBLE"],
-            ["Spendability", "CONFIRMED - 100% SPENDABLE"],
+            ["Spendability", "UNCONFIRMED - 100% NOT_EVIDENCED"],
             ["KoreRouter Status", "ACTIVE"],
         ]))
         elements.append(Spacer(1, 10))
@@ -765,7 +768,7 @@ class SADevInstitutionKYCPackGenerator:
             ["Field", "Details"],
             ["SSI Number", self.inst["ssi_number"]],
             ["SSI Account", self.inst["ssi_account"]],
-            ["Status", "ACTIVE - APPROVED"],
+            ["Status", "ACTIVE - UNVERIFIED"],
         ]))
 
         # --- Page 5: Sovereign Vault ---
@@ -786,7 +789,7 @@ class SADevInstitutionKYCPackGenerator:
             ["Reserve BTC", fmt_amount(self.inst["vault_reserve_btc"], "BTC")],
             ["Reserve USDT", fmt_amount(self.inst["vault_reserve_usdt"], "USDT")],
             ["Callable Amount", fmt_amount(self.inst["vault_callable"], "EUR")],
-            ["Vault Status", "ACTIVE - SPENDABLE"],
+            ["Vault Status", "ACTIVE - NOT_EVIDENCED"],
             ["Security Level", "MILITARY_GRADE"],
             ["Encryption", "CRYSTALS-Kyber-1024 (Quantum Resistant)"],
             ["Multi-Signature", "2 of 4 Required"],
@@ -838,15 +841,15 @@ class SADevInstitutionKYCPackGenerator:
         elements.append(Paragraph("9. COMPLIANCE & REGULATORY INFORMATION", self.header_style))
         elements.append(self._make_table([
             ["Compliance Framework", "Status"],
-            ["South African Reserve Bank (SARB)", "COMPLIANT"],
-            ["Prudential Authority", "COMPLIANT"],
-            ["Financial Sector Conduct Authority (FSCA)", "COMPLIANT"],
-            ["Financial Intelligence Centre Act (FICA)", "COMPLIANT"],
-            ["Prevention of Organised Crime Act (POCA)", "COMPLIANT"],
-            ["National Payment System Act", "COMPLIANT"],
-            ["National Treasury Guidelines", "COMPLIANT"],
-            ["Development Finance Institution Act", "COMPLIANT"],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["South African Reserve Bank (SARB)", "UNVERIFIED"],
+            ["Prudential Authority", "UNVERIFIED"],
+            ["Financial Sector Conduct Authority (FSCA)", "UNVERIFIED"],
+            ["Financial Intelligence Centre Act (FICA)", "UNVERIFIED"],
+            ["Prevention of Organised Crime Act (POCA)", "UNVERIFIED"],
+            ["National Payment System Act", "UNVERIFIED"],
+            ["National Treasury Guidelines", "UNVERIFIED"],
+            ["Development Finance Institution Act", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
             ["ISO 20022", "IMPLEMENTED"],
             ["SWIFT GPI", "ENABLED"],
             ["PAPSS", "CONNECTED"],

@@ -1,0 +1,50 @@
+{
+  "pack": "payment-pack-mdurr-20261203",
+  "generated_by": "korenet-operations-automation",
+  "classification": "INTERNAL CONNECTOR-LEDGER EVIDENCE — no bank-issued documents included; no external beneficiary credit evidence exists",
+  "payment": {
+    "uetr": "7a14f21c-8f0d-4b42-a1ef-41f77d2a62d3",
+    "canonical_payment_id": "faba0b9f-bc26-4b71-9012-e23899b89997",
+    "sepa_crossing": "XNG-MX78RP6U-DBBFA1DF",
+    "treasury_crossing": "XNG-MX78RE0M-2862BDA0",
+    "amount": "3364560.64",
+    "currency": "EUR",
+    "source_amount_zar": "64000000.00",
+    "invoice_amount_zar": "54000000.00",
+    "overpayment_zar": "10000000.00",
+    "overpayment_authorized_by": "owner (Bryan Maiden) in-chat 2026-12-03",
+    "fx_rate": "0.05257126",
+    "value_date": "2026-12-03",
+    "beneficiary": {
+      "name": "Michael Duerr",
+      "iban": "DE76701695980000635022",
+      "bic": "GENODEF1MIB",
+      "bank": "Raiffeisenbank im Oberland eG",
+      "usettn_member": false
+    }
+  },
+  "internal_postings": [
+    {"posting_id": "POST-20261203104147-323223BD", "type": "treasury hydration credit", "amount": "50000000000.00", "currency": "EUR", "account": "SOV-DEUTDEFF-M-TREASURY"},
+    {"posting_id": "POST-20261203104149-C4B772F6", "type": "treasury debit", "amount": "3364560.64", "currency": "EUR", "account": "SOV-DEUTDEFF-M-TREASURY"},
+    {"posting_id": "POST-20261203092338-E80026B6", "type": "nostro debit SEPA", "amount": "3364560.64", "currency": "EUR", "account": "SOV-DEUTDEFF-1002050012345678"},
+    {"posting_id": "POST-20261203103628-3B8D7A54", "type": "bundesbank settlement credit", "amount": "3364560.64", "currency": "EUR", "account": "DEUTSCHEBUNDESBANK-SETTLEMENT-EUR"}
+  ],
+  "dispatch_replay": [
+    {"leg": "treasury debit", "correlation_id": "0a97b004-2ea1-46c1-95a7-48dd231e9a7f", "agent_http": 200, "ingestor_http": 201, "statement_reference": "REPLAY-XNG-MX78RE0M-2862BDA0-DEBIT"},
+    {"leg": "treasury credit", "correlation_id": "52b18ea6-c2dc-460b-9ef0-8db47ee9a178", "agent_http": 200, "ingestor_http": 201, "statement_reference": "REPLAY-XNG-MX78RE0M-2862BDA0-CREDIT"},
+    {"leg": "sepa debit", "correlation_id": "d70f89a2-540a-448b-ba96-95c06b243aef", "agent_http": 200, "ingestor_http": 201, "statement_reference": "REPLAY-XNG-MX78RP6U-DBBFA1DF-DEBIT"},
+    {"leg": "sepa credit bundesbank", "correlation_id": "24ddf433-7859-40b4-8a5d-d2613f751ab1", "agent_http": 200, "ingestor_http": 201, "statement_reference": "REPLAY-XNG-MX78RP6U-DBBFA1DF-CREDIT"}
+  ],
+  "external_evidence": {
+    "beneficiary_credit": "ABSENT",
+    "rtn_scan_24h": {"bank_ack": 0, "inward_confirmations": 0, "settlement_confirmation": 0},
+    "note": "No pacs.002/camt.054/MT103/MT910/RTN received from any external bank. Delivery to Raiffeisenbank im Oberland eG is NOT proven."
+  },
+  "repairs": [
+    {"id": "treasury-vault-mapping", "desc": "SOV-DEUTDEFF-M-TREASURY provisioned in bank-core-gateway institutions.json"},
+    {"id": "credit-leg-routing", "desc": "nodedesk credit legs resolve to member posting account not beneficiary IBAN"},
+    {"id": "decimal-serialization", "desc": "bank-agent exact decimal string amounts — 502 root cause"},
+    {"id": "pcf-inward-tables", "desc": "PCF rebuilt to read live settlement.inward_statements/inward_statement_entries instead of dead bank_statement* tables"},
+    {"id": "sql-connect-retry", "desc": "PCF bounded connect retry + 45s timeout for SAN SQL latency"}
+  ]
+}

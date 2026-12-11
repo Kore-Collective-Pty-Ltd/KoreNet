@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Ultra Genesis - Omega-Omega-Prime-Infinity+++ Celestial Sovereign Orchestrator
 Version: 7.7.7-ULTRA-GENESIS
@@ -31,19 +41,19 @@ Execution Pattern: Run 2 times initially, then 100 times in parallel with 10 con
 """
 
 import asyncio
+import hashlib
+import hmac
 import json
 import logging
 import os
 import sys
 import time
 import uuid
-import hashlib
-import hmac
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional, Tuple
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 try:
     import aiohttp
@@ -268,7 +278,6 @@ class UltraGenesisOrchestrator:
             ("redis", "redis", "https://redis.korenet.cloud", 6379),
             ("rabbitmq", "rabbitmq", "https://rabbitmq.korenet.cloud", 5672),
             ("kafka", "kafka", "https://kafka.korenet.cloud", 9092),
-            ("postgres", "postgres", "https://postgres.korenet.cloud", 5432),
         ],
         UltraModuleCategory.IDENTITY: [
             ("koreid", "koreid", "https://koreid.korenet.cloud", 5003),
@@ -1274,7 +1283,7 @@ class UltraGenesisOrchestrator:
                 "operation_number": i,
                 "operation_name": op_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": op_timestamp.isoformat(),
                 "hash": self._generate_hash(
                     {"op": op_name, "ts": op_timestamp.isoformat()}
@@ -1307,7 +1316,7 @@ class UltraGenesisOrchestrator:
             broadcast_results.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                     "ack_received": True,
                 }
@@ -1440,7 +1449,7 @@ class UltraGenesisOrchestrator:
                 "step_number": i,
                 "step_id": step_id,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "escrow_id": context.escrow_id,
                 "treasury_hold_id": context.treasury_hold_id,
                 "timestamp": step_timestamp.isoformat(),
@@ -1505,11 +1514,11 @@ class UltraGenesisOrchestrator:
         logger.info(f"[{context.run_id[:8]}] Executing treasury operations")
 
         treasury_ops = [
-            {"operation": "RESERVE_FUNDS", "status": "COMPLETED"},
-            {"operation": "MULTISIG_APPROVAL", "status": "COMPLETED", "signers": 2},
-            {"operation": "LEDGER_UPDATE", "status": "COMPLETED"},
-            {"operation": "RECONCILIATION", "status": "COMPLETED"},
-            {"operation": "AUDIT_TRAIL", "status": "COMPLETED"},
+            {"operation": "RESERVE_FUNDS", "status": "NOT_EVIDENCED"},
+            {"operation": "MULTISIG_APPROVAL", "status": "NOT_EVIDENCED", "signers": 2},
+            {"operation": "LEDGER_UPDATE", "status": "NOT_EVIDENCED"},
+            {"operation": "RECONCILIATION", "status": "UNCONFIRMED"},
+            {"operation": "AUDIT_TRAIL", "status": "NOT_EVIDENCED"},
         ]
 
         for op in treasury_ops:

@@ -75,6 +75,18 @@ public class Wave6Tests : IClassFixture<KsscpFixture>
     }
 
     [Fact]
+    public void Evaluator_treats_revoked_manifest_as_unpaired()
+    {
+        var revoked = Manifest() with { RevocationState = "Revoked" };
+        ManifestPairingEvaluator.State(revoked, false, DateTimeOffset.UtcNow).Should().Be("revoked");
+        var treasury = ManifestPairingEvaluator.Check(revoked, false, "BN-1", messageClass: "PAYMENT");
+        treasury.Allowed.Should().BeFalse();
+        var observation = ManifestPairingEvaluator.Check(revoked, false, "BN-1", operation: "payment_receive");
+        observation.Allowed.Should().BeTrue();
+        observation.Trusted.Should().BeFalse();
+    }
+
+    [Fact]
     public void Evaluator_grants_in_scope()
     {
         var m = Manifest(commScopes: ["ops", "treasury"]);

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective (Pty) Ltd - Comprehensive KYC Document Generator
 For 2T USD Ledger Trade Backed by JP Morgan Corporate Private Account
@@ -231,12 +234,12 @@ CORPORATE_OFFICERS = [
 # COMPLIANCE CERTIFICATIONS
 # ============================================================================
 COMPLIANCE_STATUS = {
-    "kyc_status": "VERIFIED",
+    "kyc_status": "UNVERIFIED",
     "kyc_level": "Enhanced Due Diligence (EDD)",
-    "aml_status": "CLEARED",
+    "aml_status": "UNVERIFIED",
     "aml_screening_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "ofac_status": "CLEAR",
-    "fatf_compliance": "COMPLIANT",
+    "fatf_compliance": "UNVERIFIED",
     "pep_screening": "CLEAR",
     "sanctions_screening": "CLEAR",
     "risk_level": "LOW",

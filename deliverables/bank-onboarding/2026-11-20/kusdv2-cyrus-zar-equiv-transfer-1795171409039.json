@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-20T10:43:07.312Z",
+  "dryRun": false,
+  "leg": "DLT-INTERNAL",
+  "counterpartRunbook": "RB-GAB-CYRUS-ZAR-4000000-001",
+  "gabInstructionId": "GFS-09406eac-0e50-4397-9832-ce6efb8a6f76",
+  "chainHead": 26455784,
+  "transfer": {
+    "token": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+    "from": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "to": "0xaAC15c77540e62dB653AbEBEe2852E2f4C00567f",
+    "amountUnits": "229758017133",
+    "amountFormatted": "229758.017133",
+    "zarEquivalent": "4000000.00 ZAR @ USD/ZAR 17.409621 (2026-11-20)"
+  },
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2,
+    "transactionCount": 9
+  },
+  "balances": {
+    "multisigKusdv2Before": "9949994400.0",
+    "destKusdv2Before": "600.0",
+    "multisigKusdv2After": "9949764641.982867",
+    "destKusdv2After": "230358.017133",
+    "destDelta": "229758.017133"
+  },
+  "gas": {
+    "gasPriceGwei": "0.139363917",
+    "maxFeePerGasGwei": "0.278717834"
+  },
+  "exec": {
+    "submitter": {
+      "address": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "eth": "0.000438200926550479"
+    },
+    "confirmer": {
+      "address": "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "eth": "0.000751181263170806"
+    },
+    "gasPayer": {
+      "address": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "eth": "0.017320871444711408"
+    },
+    "submitTx": "0xed4e0c3a8796f0fd2687f770425e749630c0cdfad2f65da0cfa6060b42956d91",
+    "txId": 9,
+    "confirmTx": "0x07f0b182d0a275caaf04d4fb7acd4d3c0fbadddf0baf714e45a45f17737ed447"
+  },
+  "calldata": "0xa9059cbb000000000000000000000000aac15c77540e62db653abebee2852e2f4c00567f000000000000000000000000000000000000000000000000000000357ea51e6d"
+}

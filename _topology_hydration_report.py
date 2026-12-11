@@ -32,7 +32,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 # ── environment defaults ────────────────────────────────────────────────────
 os.environ.setdefault("JWT_SECRET",          "NotMyCircus-NotMyMonkeys")
 os.environ.setdefault("GODMODE_JWT_SECRET",  os.environ["JWT_SECRET"])
-os.environ.setdefault("KORE_LICK_HMAC_KEY", "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=")
+os.environ.setdefault("KORE_LICK_HMAC_KEY", os.environ.get("UNIVERSAL_LICK_HMAC_KEY", ""))
+if not os.environ.get("KORE_LICK_HMAC_KEY"):
+    raise RuntimeError("KORE_LICK_HMAC_KEY (or UNIVERSAL_LICK_HMAC_KEY) env var is required (W26 — no hardcoded fallback)")
 os.environ.setdefault("LICK_HMAC_KEY",       os.environ["KORE_LICK_HMAC_KEY"])
 os.environ.setdefault("KORENET_API_URL",     "https://api.korenet.cloud/api/v1")
 

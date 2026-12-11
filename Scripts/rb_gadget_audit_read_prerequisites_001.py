@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Fixed-scope Gadget read grants through the independently authorized OIDC workflow."""
 
 from __future__ import annotations
@@ -330,7 +337,7 @@ def apply_grants(documents, preflight, run=kubectl, requested=None, *, checkpoin
         if status.get("evaluationError") or status.get("allowed") is not True:
             raise ValueError("Named read authorization not verified")
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "createdObjects": requested,
         "namedReadsVerified": True,
     }
@@ -525,7 +532,7 @@ def main():
     event["timestampUtc"] = datetime.now(timezone.utc).isoformat()
     print(json.dumps(event), flush=True)
     save_receipt(event)
-    return 0 if event["status"] in ("COMPLETED", "ACCEPTED", "DRY_RUN_VALIDATED") else 1
+    return 0 if event["status"] in ("COMPLETED", "COMPLETED_LOCAL", "ACCEPTED", "DRY_RUN_VALIDATED") else 1
 
 
 if __name__ == "__main__":

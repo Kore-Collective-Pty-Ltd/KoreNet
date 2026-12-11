@@ -255,7 +255,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     assert teams_image["digest"] == (
         "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
     )
-    assert teams_image["tag"] == "77.7.7"
+    assert teams_image["tag"] == "9ccc3f589e95f527a12015664fd9cd19074893d9"
 
     teams_chart = yaml.safe_load(
         (
@@ -270,7 +270,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     )
     assert teams_chart["image"]["repository"] == teams_image["repository"]
     assert teams_chart["image"]["digest"] == teams_image["digest"]
-    assert teams_chart["image"]["tag"] == "77.7.7"
+    assert teams_chart["image"]["tag"] == "9ccc3f589e95f527a12015664fd9cd19074893d9"
     assert teams_chart["image"]["pullPolicy"] == teams_image["pullPolicy"]
     assert teams_chart["ingress"] == {
         "enabled": False,
@@ -540,8 +540,6 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
     expected = {
         "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
         "sentinel-omniview": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",
-        # Repinned by #8015: the earlier 11ef59c9 digest does not exist in ACR.
-        "banking": "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703",
     }
     for chart, digest in expected.items():
         values = yaml.safe_load(
@@ -552,3 +550,14 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
         )
         assert values["image"]["digest"] == digest
         assert ".Values.image.digest" in deployment
+
+    # banking rolls by tag now (its pinned digest churned out of ACR); the
+    # template still honours a digest when one is set.
+    banking = yaml.safe_load(
+        (charts / "banking" / "values.yaml").read_text(encoding="utf-8")
+    )
+    assert banking["image"].get("digest") in (None, "")
+    assert banking["image"]["tag"] not in ("", "77.7.7")
+    assert ".Values.image.digest" in (
+        charts / "banking" / "templates" / "deployment.yaml"
+    ).read_text(encoding="utf-8")

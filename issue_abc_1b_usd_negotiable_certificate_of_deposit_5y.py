@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Issue 1B USD Negotiable Certificate of Deposit (NCD) from African Banking Corporation
 5-Year Term - Issued against ABC Treasury Account
@@ -225,11 +228,11 @@ class ABCNCDIssuanceOrchestrator:
         
         validations = {
             "kyc_aml_clearance": "PASSED",
-            "sanctions_screening": "CLEARED",
+            "sanctions_screening": "UNVERIFIED",
             "source_of_funds": "ABC_TREASURY_VERIFIED",
             "treasury_balance_check": "SUFFICIENT",
             "regulatory_approval": "CBK_APPROVED",
-            "board_authorization": "APPROVED",
+            "board_authorization": "UNVERIFIED",
             "compliance_review": "PASSED"
         }
         
@@ -290,7 +293,7 @@ class ABCNCDIssuanceOrchestrator:
             "purpose": "NCD_ISSUANCE",
             "ncd_reference": self.ncd_id,
             "status": "LOCKED_FOR_NCD",
-            "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+            "apo_state_transition": "NOT_EVIDENCED -> HELD_IN_NCD"
         }
         
         phase_result = {
@@ -435,25 +438,25 @@ class ABCNCDIssuanceOrchestrator:
             "compliance_id": f"COMP-NCD-{uuid.uuid4().hex[:12].upper()}",
             "ncd_reference": self.ncd_id,
             "kyc_status": {
-                "issuer_kyc": "VERIFIED",
-                "holder_kyc": "VERIFIED",
+                "issuer_kyc": "UNVERIFIED",
+                "holder_kyc": "UNVERIFIED",
                 "verification_level": "ENHANCED_DUE_DILIGENCE"
             },
             "aml_status": {
-                "screening_status": "CLEARED",
+                "screening_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
                 "pep_check": "PASSED",
                 "adverse_media": "NONE"
             },
             "regulatory_compliance": {
-                "cbk_approval": "APPROVED",
-                "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED"
+                "cbk_approval": "UNVERIFIED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED"
             },
             "source_of_funds": {
                 "source": "ABC_TREASURY_ACCOUNT",
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_rating": "LOW"
@@ -489,9 +492,9 @@ class ABCNCDIssuanceOrchestrator:
         self.phases.append(phase_result)
         
         print(f"Compliance ID: {compliance_record['compliance_id']}")
-        print(f"KYC Status: VERIFIED")
-        print(f"AML Status: CLEARED")
-        print(f"Regulatory Compliance: APPROVED")
+        print(f"KYC Status: UNVERIFIED")
+        print(f"AML Status: UNVERIFIED")
+        print(f"Regulatory Compliance: UNVERIFIED")
         print(f"Risk Rating: LOW")
         
         return phase_result
@@ -715,7 +718,7 @@ class ABCNCDIssuanceOrchestrator:
                 "status": "LOCKED_FOR_NCD"
             },
             "apo_state_transition": {
-                "from": "SPENDABLE",
+                "from": "NOT_EVIDENCED",
                 "to": "HELD_IN_NCD",
                 "amount": float(self.principal)
             },
@@ -799,19 +802,19 @@ class ABCNCDIssuanceOrchestrator:
             "holder_compliance": {
                 "entity_name": HOLDER_CONFIG['entity_name'],
                 "registration_number": HOLDER_CONFIG['registration_number'],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED"
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED"
             },
             "instrument_compliance": {
-                "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
                 "sanctions_screening": "PASSED"
             },
             "source_of_funds": {
                 "source": "ABC_TREASURY_ACCOUNT",
                 "account": ABC_TREASURY_CONFIG['account_number'],
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_assessment": {

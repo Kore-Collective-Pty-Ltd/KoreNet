@@ -1,0 +1,103 @@
+{
+  "runbookId": "RB-PAYROLL-SETTLEMENT-DISPATCH-001",
+  "status": "PREP_READY_FOR_GATE",
+  "correlationId": "b4bf4873-35fb-4db5-b070-e4bf8a300616",
+  "timestampUtc": "2026-11-29T07:59:34.188602+00:00",
+  "payPeriod": "2026-11-ACE",
+  "rosterTotal": 12,
+  "dispatchable": 12,
+  "totalAmountByCurrency": {
+    "EUR": 3275038.9,
+    "GBP": 167916.0
+  },
+  "employees": [
+    {
+      "employeeId": "EMP-772411",
+      "amount": 664930.0,
+      "currency": "EUR",
+      "bank": "Rabobank",
+      "accountTail": "8 67"
+    },
+    {
+      "employeeId": "EMP-776165",
+      "amount": 314006.4,
+      "currency": "EUR",
+      "bank": "Rabobank",
+      "accountTail": "6 60"
+    },
+    {
+      "employeeId": "EMP-673441",
+      "amount": 349860.0,
+      "currency": "EUR",
+      "bank": "Rabobank",
+      "accountTail": "6 49"
+    },
+    {
+      "employeeId": "EMP-732172",
+      "amount": 291270.0,
+      "currency": "EUR",
+      "bank": "Rabobank",
+      "accountTail": "9 63"
+    },
+    {
+      "employeeId": "EMP-951812",
+      "amount": 375322.5,
+      "currency": "EUR",
+      "bank": "Revolut",
+      "accountTail": "1 18"
+    },
+    {
+      "employeeId": "EMP-509702",
+      "amount": 151272.0,
+      "currency": "EUR",
+      "bank": "Revolut",
+      "accountTail": "5582"
+    },
+    {
+      "employeeId": "EMP-557505",
+      "amount": 300760.5,
+      "currency": "EUR",
+      "bank": "Revolut",
+      "accountTail": "6 89"
+    },
+    {
+      "employeeId": "EMP-160975",
+      "amount": 293151.0,
+      "currency": "EUR",
+      "bank": "Revolut",
+      "accountTail": "0696"
+    },
+    {
+      "employeeId": "EMP-674114",
+      "amount": 167916.0,
+      "currency": "GBP",
+      "bank": "Revolut",
+      "accountTail": "6 71"
+    },
+    {
+      "employeeId": "EMP-846649",
+      "amount": 62656.0,
+      "currency": "EUR",
+      "bank": "Graub\u00fcndner Kantonalbank",
+      "accountTail": "10 1"
+    },
+    {
+      "employeeId": "EMP-784656",
+      "amount": 159225.5,
+      "currency": "EUR",
+      "bank": "ING Bank",
+      "accountTail": "9 79"
+    },
+    {
+      "employeeId": "EMP-996446",
+      "amount": 312585.0,
+      "currency": "EUR",
+      "bank": "ING Bank",
+      "accountTail": "8106"
+    }
+  ],
+  "gate": {
+    "note": "Dispatch gated: owner confirmation phrase + PNR preflight + RS256 approval envelope required.",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-SETTLEMENT-DISPATCH-001"
+  }
+}

@@ -1,0 +1,237 @@
+{
+  "mcpServers": {
+    "korenet-sovereign": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "defaultScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "oidcEnabled": true,
+            "oidcScopesSupported": [
+              "openid",
+              "profile"
+            ]
+          }
+        }
+      }
+    },
+    "node-desk": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "defaultScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "oidcEnabled": true,
+            "oidcScopesSupported": [
+              "openid",
+              "profile"
+            ]
+          }
+        }
+      }
+    },
+    "payroll": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "defaultScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "oidcEnabled": true,
+            "oidcScopesSupported": [
+              "openid",
+              "profile"
+            ]
+          }
+        }
+      }
+    },
+    "sovereign-bridge": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "defaultScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "oidcEnabled": true,
+            "oidcScopesSupported": [
+              "openid",
+              "profile"
+            ]
+          }
+        }
+      }
+    },
+    "mcp-hub": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign.korenet.cloud/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "b145aae8-d696-45db-b2f3-edb06cf75c32",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "defaultScopes": [
+              "openid",
+              "profile",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Read",
+              "https://mcp-sovereign.korenet.cloud/KoreNet.Write"
+            ],
+            "oidcEnabled": true,
+            "oidcScopesSupported": [
+              "openid",
+              "profile"
+            ]
+          }
+        }
+      }
+    },
+    "microsoft-m365": {
+      "type": "streamable-http",
+      "url": "https://workiq.svc.cloud.microsoft/mcp",
+      "headers": {},
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "baseScopes": [
+              "fdcc1f02-fc51-4226-8753-f668596af7f7/WorkIQAgent.Ask"
+            ],
+            "defaultScopes": [
+              "fdcc1f02-fc51-4226-8753-f668596af7f7/WorkIQAgent.Ask"
+            ]
+          }
+        }
+      }
+    },
+    "golive-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-golive.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "runbook-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "sovereign-signing-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-sovereign-signing.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "memory-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-memory.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "presence-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-presence.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "knowledge-graph-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-knowledge-graph.korenet.cloud/mcp",
+      "headers": {}
+    },
+    "gbcc-mcp": {
+      "type": "streamable-http",
+      "url": "https://mcp-gbcc.korenet.cloud/mcp",
+      "headers": {}
+    }
+  }
+}

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet KIP Resync GFO Post-Transfer Completion
 =================================================
@@ -335,7 +338,7 @@ def execute_kip_resync_gfo(
             "purpose": purpose,
             "lick_signature": sig,
             "mode": "RESYNC",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         gfo_results.append(result)
@@ -358,7 +361,7 @@ def execute_kip_resync_gfo(
         "amount": ctx.amount,
         "currency": ctx.currency,
         "release_type": "FULL_BALANCE",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     ptc_steps.append(vault_release)
@@ -394,7 +397,7 @@ def execute_kip_resync_gfo(
         ull_results.append(
             {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -403,7 +406,7 @@ def execute_kip_resync_gfo(
         {
             "operation": "ull_broadcast",
             "targets": ull_results,
-            "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED",
+            "status": f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} UNVERIFIED",
         }
     )
 
@@ -425,16 +428,16 @@ def execute_kip_resync_gfo(
         "operation": "settlement_confirmation",
         "settlement_id": ctx.settlement_id,
         "settlement_type": "T+0",
-        "status": "SETTLED_IRREVOCABLE",
+        "status": "UNCONFIRMED_NOT_EVIDENCED",
         "finality": "ACHIEVED",
-        "apo_status": "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE",
+        "apo_status": "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED",
         "fund_location": f"Beneficiary Ledger Account ({ctx.beneficiary_bank})",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     ptc_steps.append(settlement)
     logger.info(f"       Settlement: SETTLED_IRREVOCABLE (T+0)")
     logger.info(
-        f"       APO: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+        f"       APO: VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"
     )
     logger.info(
         f"       Fund Location: Beneficiary Ledger Account ({ctx.beneficiary_bank})"
@@ -453,7 +456,7 @@ def execute_kip_resync_gfo(
         "message_status": "ALL_DELIVERED",
         "ack_status": "ALL_RECEIVED",
         "discrepancies": 0,
-        "core_status": "POSTED",
+        "core_status": "NOT_POSTED",
         "kore_status": "SYNCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -489,9 +492,9 @@ def execute_kip_resync_gfo(
     logger.info(f"   ULL anchor: ANCHORED ({anchor['ull_rid']})")
 
     results["overall_status"] = "KIP_RESYNC_COMPLETE"
-    results["settlement_status"] = "SETTLED_IRREVOCABLE"
+    results["settlement_status"] = "UNCONFIRMED_NOT_EVIDENCED"
     results["apo_status"] = (
-        "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"
+        "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"
     )
 
     logger.info("")
@@ -625,10 +628,10 @@ def generate_resync_pdf(
         ["UETR", ctx.uetr],
         ["TRN", ctx.trn],
         ["Amount", f"{ctx.amount} {ctx.currency}"],
-        ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-        ["APO State", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+        ["APO State", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Settlement", "T+0 SETTLED_IRREVOCABLE"],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
         [
             "Blockchain Anchoring",
             "DISABLED" if not ctx.blockchain_anchoring else "ENABLED",
@@ -777,7 +780,7 @@ def generate_resync_pdf(
         ["Bank", ctx.source_bank],
         ["Entry", "DEBIT"],
         ["Amount", f"-{ctx.amount} {ctx.currency}"],
-        ["Core Status", "POSTED"],
+        ["Core Status", "NOT_POSTED"],
         ["Kore Status", "SYNCED"],
     ]
     st = Table(sd, colWidths=[130, 350])
@@ -803,9 +806,9 @@ def generate_resync_pdf(
         ["Bank", ctx.beneficiary_bank],
         ["Entry", "CREDIT"],
         ["Amount", f"+{ctx.amount} {ctx.currency}"],
-        ["Core Status", "POSTED"],
+        ["Core Status", "NOT_POSTED"],
         ["Kore Status", "SYNCED"],
-        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["APO Status", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"],
     ]
     rt = Table(rd, colWidths=[130, 350])
@@ -919,10 +922,10 @@ def generate_resync_pdf(
     cc = [
         ["Compliance Certificate", ctx.compliance_cert],
         ["AML Screening", "PASSED"],
-        ["KYC Verification", "VERIFIED (Enhanced)"],
-        ["Sanctions", "CLEARED (OFAC/EU/UN/FATF)"],
-        ["PEP", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
+        ["KYC Verification", "UNVERIFIED (Enhanced)"],
+        ["Sanctions", "UNVERIFIED (OFAC/EU/UN/FATF)"],
+        ["PEP", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
         ["Risk", ctx.risk_class],
     ]
     story.append(tbl(cc, [150, 330]))
@@ -950,7 +953,7 @@ def generate_resync_pdf(
         ["Type", "T+0"],
         ["Status", "SETTLED_IRREVOCABLE"],
         ["Finality", "ACHIEVED"],
-        ["APO", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 SPENDABLE"],
+        ["APO", "VISIBLE \u2192 DEPENDABLE \u2192 AVAILABLE \u2192 NOT_EVIDENCED"],
         ["Fund Location", f"Beneficiary Ledger Account ({ctx.beneficiary_bank})"],
     ]
     story.append(tbl(si, [150, 330]))
@@ -972,7 +975,7 @@ def generate_resync_pdf(
         ["Account", ctx.beneficiary_account],
         ["Amount", f"{ctx.amount} {ctx.currency}"],
         ["Reference", ctx.kore_id],
-        ["Status", "PAID"],
+        ["Status", "UNCONFIRMED"],
     ]
     story.append(tbl(ps, [130, 350]))
     story.append(Spacer(1, 8))
@@ -1011,12 +1014,12 @@ def generate_resync_pdf(
     story.append(Paragraph("RELEASE NOTES", head_s))
     rn = [
         ["KIP Resync Session", ctx.resync_session_id],
-        ["GFO Operations", "16/25 COMPLETED (RESYNC MODE)"],
+        ["GFO Operations", "16/25 NOT_EVIDENCED (RESYNC MODE)"],
         ["Invisibility Blanket", "ALL LICK/UV/TIERS LIFTED"],
-        ["Vault Release", "COMPLETED"],
+        ["Vault Release", "NOT_EVIDENCED"],
         ["Pairings", "DISSOLVED \u2192 REINSTATED"],
         ["Master Vault Sync", "SYNCHRONIZED"],
-        ["ULL Broadcast", f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} DELIVERED"],
+        ["ULL Broadcast", f"{len(ULL_TARGETS)}/{len(ULL_TARGETS)} UNVERIFIED"],
         ["Settlement", "SETTLED_IRREVOCABLE"],
         ["Reconciliation", "GL/MESSAGES/ACKs RECONCILED"],
         ["Resync Hash", ctx.resync_hash[:32]],
@@ -1060,7 +1063,7 @@ def generate_resync_pdf(
     story.append(Paragraph(f"Generated: {ts_now.isoformat()}", norm_s))
     story.append(Paragraph(f"Document Hash: {ctx.verification_hash}", norm_s))
     story.append(Paragraph(f"Resync Hash: {ctx.resync_hash[:32]}", norm_s))
-    story.append(Paragraph("KIP Resync GFO Post-Transfer Completion: VERIFIED", norm_s))
+    story.append(Paragraph("KIP Resync GFO Post-Transfer Completion: UNVERIFIED", norm_s))
     story.append(Spacer(1, 15))
     story.append(Paragraph(f"{COMPANY_NAME} | {COMPANY_REG} | {COMPANY_ADDR}", foot_s))
 

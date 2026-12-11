@@ -1,0 +1,62 @@
+{
+ "cyrus-9.5m": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-60550234-202611071823336415",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:06.7910739Z"
+  }
+ },
+ "khadija-eib": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-10007A5C-202611092142113475",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:07.1213918Z"
+  }
+ },
+ "bw-maiden-fnb": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-E166350F-202611092142462245",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:07.4697694Z"
+  }
+ },
+ "korechain-fnb": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-987124A2-202611092144346108",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:07.780788Z"
+  }
+ },
+ "korecoll-fnb": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:08.1830871Z"
+  }
+ },
+ "korecoll-capitec": {
+  "http": 200,
+  "response": {
+   "success": true,
+   "ledgerId": "LEDGER-SETTLEMENTS",
+   "correlationId": "KORE-INT-UETR-11EB55CD-202611092145417152",
+   "status": "SYNCED",
+   "timestamp": "2026-11-10T22:35:08.4753692Z"
+  }
+ }
+}

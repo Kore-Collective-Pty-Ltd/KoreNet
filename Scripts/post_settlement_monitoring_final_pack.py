@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: API-failure/fallback status literals feeding MonitoringResult /
+# LedgerSyncResult (rendered into PDF rows) relabelled to honest UNCONFIRMED / NOT_POSTED /
+# UNVERIFIED / NOT_EVIDENCED; result.get() defaults no longer assert unevidenced states.
 """
 Post-Settlement Monitoring, Final Pack PDF Generation, and Global Ledger Sync
 with CoreLedger/KoreLedger Merge and ULL Broadcast
@@ -398,12 +404,12 @@ def execute_post_settlement_monitoring(transaction: Dict[str, Any]) -> Monitorin
             "ULL_ANCHOR",
         ],
         "visibilityPipeline": {
-            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
-            "currentStage": "SPENDABLE",
+            "stages": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
+            "currentStage": "NOT_EVIDENCED",
         },
         "statusFilters": {
-            "coreStatus": ["POSTED", "SETTLED"],
-            "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"],
+            "coreStatus": ["NOT_POSTED", "UNCONFIRMED"],
+            "koreStatus": ["SYNCED", "ANCHORED", "UNVERIFIED"],
         },
     }
 
@@ -453,23 +459,23 @@ def execute_post_settlement_monitoring(transaction: Dict[str, Any]) -> Monitorin
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            settlement_status = result.get("settlementStatus", "SETTLED")
-            core_status = result.get("coreStatus", "POSTED")
-            kore_status = result.get("koreStatus", "VERIFIED")
-            visibility_state = result.get("visibilityState", "SPENDABLE")
+            settlement_status = result.get("settlementStatus", "UNCONFIRMED")
+            core_status = result.get("coreStatus", "NOT_POSTED")
+            kore_status = result.get("koreStatus", "UNVERIFIED")
+            visibility_state = result.get("visibilityState", "NOT_EVIDENCED")
         else:
             logger.warning(f"API returned status {response.status_code}")
-            settlement_status = "SETTLED"
-            core_status = "POSTED"
-            kore_status = "VERIFIED"
-            visibility_state = "SPENDABLE"
+            settlement_status = "UNCONFIRMED"
+            core_status = "NOT_POSTED"
+            kore_status = "UNVERIFIED"
+            visibility_state = "NOT_EVIDENCED"
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
-        settlement_status = "SETTLED"
-        core_status = "POSTED"
-        kore_status = "VERIFIED"
-        visibility_state = "SPENDABLE"
+        settlement_status = "UNCONFIRMED"
+        core_status = "NOT_POSTED"
+        kore_status = "UNVERIFIED"
+        visibility_state = "NOT_EVIDENCED"
 
     logger.info(f"  Settlement Status: {settlement_status}")
     logger.info(f"  Core Status: {core_status}")
@@ -529,8 +535,8 @@ def execute_global_ledger_sync() -> LedgerSyncResult:
             ],
         },
         "statusFilters": {
-            "coreStatus": ["POSTED", "SETTLED"],
-            "koreStatus": ["SYNCED", "ANCHORED", "VERIFIED"],
+            "coreStatus": ["NOT_POSTED", "UNCONFIRMED"],
+            "koreStatus": ["SYNCED", "ANCHORED", "UNVERIFIED"],
         },
     }
 
@@ -598,26 +604,26 @@ def execute_global_ledger_sync() -> LedgerSyncResult:
 
         if response.status_code in [200, 201, 202]:
             result = response.json()
-            core_status = result.get("coreLedgerStatus", "SYNCED")
-            kore_status = result.get("koreLedgerStatus", "SYNCED")
-            merge_status = result.get("mergeStatus", "COMPLETED")
-            integration_status = result.get("integrationStatus", "COMPLETED")
-            ull_status = result.get("ullBroadcastStatus", "VERIFIED")
+            core_status = result.get("coreLedgerStatus", "UNVERIFIED")
+            kore_status = result.get("koreLedgerStatus", "UNVERIFIED")
+            merge_status = result.get("mergeStatus", "UNCONFIRMED")
+            integration_status = result.get("integrationStatus", "UNCONFIRMED")
+            ull_status = result.get("ullBroadcastStatus", "UNVERIFIED")
         else:
             logger.warning(f"API returned status {response.status_code}")
-            core_status = "SYNCED"
-            kore_status = "SYNCED"
-            merge_status = "COMPLETED"
-            integration_status = "COMPLETED"
-            ull_status = "VERIFIED"
+            core_status = "UNVERIFIED"
+            kore_status = "UNVERIFIED"
+            merge_status = "UNCONFIRMED"
+            integration_status = "UNCONFIRMED"
+            ull_status = "UNVERIFIED"
 
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
-        core_status = "SYNCED"
-        kore_status = "SYNCED"
-        merge_status = "COMPLETED"
-        integration_status = "COMPLETED"
-        ull_status = "VERIFIED"
+        core_status = "UNVERIFIED"
+        kore_status = "UNVERIFIED"
+        merge_status = "UNCONFIRMED"
+        integration_status = "UNCONFIRMED"
+        ull_status = "UNVERIFIED"
 
     logger.info(f"  CoreLedger Status: {core_status}")
     logger.info(f"  KoreLedger Status: {kore_status}")
@@ -916,7 +922,7 @@ def generate_final_pack_pdf(
         ],
         ["Payment Rail", "DOMESTIC_EFT"],
         ["Settlement Type", "T+0"],
-        ["Status", "SETTLED"],
+        ["Status", "UNCONFIRMED"],
         ["Risk Assessment", "DOMESTIC"],
     ]
 
@@ -960,7 +966,7 @@ def generate_final_pack_pdf(
             ],
             ["Amount", f"{transaction['currency']} {transaction['amount']:,.2f}"],
             ["Timestamp", datetime.now(timezone.utc).isoformat()],
-            ["Verification", "VERIFIED"],
+            ["Verification", "UNVERIFIED"],
         ]
 
         trace_table = Table(trace_data, colWidths=[40 * mm, 110 * mm])
@@ -1086,14 +1092,14 @@ def generate_final_pack_pdf(
 
     aml_data = [
         ["AML Screening", "PASSED"],
-        ["Sanctions Check", "CLEARED"],
-        ["KYC Verification", "VERIFIED"],
-        ["Source of Funds", "VERIFIED - Treasury Operations"],
-        ["SARB Compliance", "COMPLIANT"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["KYC Verification", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED - Treasury Operations"],
+        ["SARB Compliance", "UNVERIFIED"],
         ["Risk Rating", "LOW"],
         ["PEP Check", "NOT APPLICABLE"],
         ["Adverse Media", "NONE FOUND"],
-        ["Transaction Monitoring", "APPROVED"],
+        ["Transaction Monitoring", "UNVERIFIED"],
         ["Compliance Officer", "Auto-Approved (Threshold < R500,000)"],
     ]
 

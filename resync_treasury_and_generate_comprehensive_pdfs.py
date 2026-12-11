@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Resync All Treasury Accounts with UV/LICK
 Generate Comprehensive PDF with Embedded Blackscreens
@@ -176,7 +179,7 @@ ALL_ACCOUNTS = {
             "platform": "ABSA Online Business Banking",
             "url": "https://corporate.absa.co.za",
             "username": "Pending bank onboarding",
-            "combi_number": "4074204327",  # Retrieved via LICK Registry - CONFIRMED
+            "combi_number": "4074204327",  # Retrieved via LICK Registry - UNCONFIRMED
             "mobile_app": "ABSA Banking App",
             "api_access": "ENABLED",
             "status": "PARTIAL_ACTIVE",  # Combi confirmed, username pending
@@ -991,7 +994,7 @@ def generate_blackscreen_png(bank_key, account_data, output_dir="."):
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     draw.text(
         (width // 2, y),
-        f"LICK AUTHENTICATED | UV VERIFIED | {timestamp}",
+        f"LICK AUTHENTICATED | UV UNVERIFIED | {timestamp}",
         font=small_font,
         fill=cyan,
         anchor="mt",

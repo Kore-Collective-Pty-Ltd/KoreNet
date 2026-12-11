@@ -97,8 +97,8 @@ def generate_token(
 if __name__ == "__main__":
     # Test multiple secret variations
     secrets_to_try = [
-        "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade",
-        "korenet-JWT-Secret-Key-2024-Production-Grade",
+        os.environ["KORENET_JWT_SECRET"],
+        os.environ["KORENET_JWT_SECRET"],
         os.getenv("KORENET_SECRET_KEY"),
     ]
 
