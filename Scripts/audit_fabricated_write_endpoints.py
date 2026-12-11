@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else r"C:\Code\korenetnew")
+ROOT = Path(__file__).resolve().parents[1]
 SCAN_DIRS = ["services", "api", "apps", "portals"]
 
 WRITE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
@@ -155,6 +155,21 @@ def audit_file(path: Path) -> list[dict]:
 
 
 def main() -> int:
+    global ROOT
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("root", nargs="?", default=str(ROOT))
+    ap.add_argument(
+        "--baseline",
+        default=None,
+        help="JSON file {\"maxFindings\": N}; exit 1 when count exceeds it. "
+        "The baseline may only shrink — lowering it is the remediation path.",
+    )
+    args = ap.parse_args()
+
+    ROOT = Path(args.root)
+
     all_findings: list[dict] = []
     for scan_dir in SCAN_DIRS:
         base = ROOT / scan_dir
@@ -166,17 +181,35 @@ def main() -> int:
             all_findings.extend(audit_file(path))
 
     all_findings.sort(key=lambda f: (not f["fabricatesId"], f["file"], f["line"]))
-    print(
-        json.dumps(
-            {
-                "count": len(all_findings),
-                "findings": all_findings,
-                "skippedCount": len(SKIPPED),
-                "skipped": SKIPPED,
-            },
-            indent=2,
-        )
-    )
+    report = {
+        "count": len(all_findings),
+        "findings": all_findings,
+        "skippedCount": len(SKIPPED),
+        "skipped": SKIPPED,
+    }
+    print(json.dumps(report, indent=2))
+
+    if args.baseline:
+        baseline_path = Path(args.baseline)
+        try:
+            baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            max_findings = int(baseline["maxFindings"])
+        except Exception as exc:
+            print(f"audit: FATAL: baseline unreadable: {exc}", file=sys.stderr)
+            return 2
+        if report["count"] > max_findings:
+            print(
+                f"audit: FAIL: {report['count']} findings exceed baseline "
+                f"{max_findings} ({baseline_path})",
+                file=sys.stderr,
+            )
+            return 1
+        if report["count"] < max_findings:
+            print(
+                f"audit: NOTE: {report['count']} findings below baseline "
+                f"{max_findings} — shrink the baseline to lock in the gain",
+                file=sys.stderr,
+            )
     return 0
 
 

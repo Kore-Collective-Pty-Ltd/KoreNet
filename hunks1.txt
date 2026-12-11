@@ -63,51 +63,51 @@ else
 >>>>>>> C:\Code\KoreNetFinal\mergework\016\theirs
 ============================== KoreNet.API.Tests/KoreNet.API.Tests.csproj
 <<<<<<< C:\Code\KoreNetFinal\mergework\022\ours
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
-    <NoWarn>$(NoWarn);CS8892</NoWarn>
-  </PropertyGroup>
-
-  <ItemGroup>
-    <!-- Stale contract tests for unimplemented approval-gate surfaces; excluded
-         until their production APIs land (same pattern as KoreNet.API/Tests). -->
-    <Compile Remove="SpectraCoinWithdrawalApprovalTests.cs" />
-    <Compile Remove="CryptoWithdrawalApprovalGateTests.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
-    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
-    <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
-    <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
-    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
-    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CS8892</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Stale contract tests for unimplemented approval-gate surfaces; excluded
+         until their production APIs land (same pattern as KoreNet.API/Tests). -->
+    <Compile Remove="SpectraCoinWithdrawalApprovalTests.cs" />
+    <Compile Remove="CryptoWithdrawalApprovalGateTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KoreNet.API\KoreNet.API.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\KoreNet.API.HealthProbe\Program.cs" Link="HealthProbe\Program.cs" />
+    <Compile Include="..\umbrella-services\api\ReadBackend.cs" Link="Umbrella\ReadBackend.cs" />
+    <Compile Include="..\umbrella-services\api\FailureAudit.cs" Link="Umbrella\FailureAudit.cs" />
+    <Compile Include="..\KoreNet.API\Tests\SettlementCallbacksRtnTests.cs" Link="Tests\SettlementCallbacksRtnTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\BitcoinOnchainRailProviderTests.cs" Link="Tests\BitcoinOnchainRailProviderTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\CapitecApiCredentialResolverTests.cs" Link="Tests\CapitecApiCredentialResolverTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\LazyUniversalVisibilityServiceTests.cs" Link="Tests\LazyUniversalVisibilityServiceTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsBridgeServiceTests.cs" Link="Tests\GbccTeamsBridgeServiceTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsCommandsControllerTests.cs" Link="Tests\GbccTeamsCommandsControllerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\GbccTeamsEventMapperTests.cs" Link="Tests\GbccTeamsEventMapperTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022Tests.cs" Link="Tests\StandardBankIso20022Tests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ControllerTests.cs" Link="Tests\FnbIso20022ControllerTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022LedgerAckStoreTests.cs" Link="Tests\FnbIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\StandardBankIso20022LedgerAckStoreTests.cs" Link="Tests\StandardBankIso20022LedgerAckStoreTests.cs" />
+    <Compile Include="..\KoreNet.API\Tests\FnbIso20022ReservationTests.cs" Link="Tests\FnbIso20022ReservationTests.cs" />
     <Compile Include="..\KoreNet.API\
 ============================== KoreNet.API/Controllers/AcquisitionBondController.cs
 <<<<<<< C:\Code\KoreNetFinal\mergework\024\ours
@@ -1148,7 +1148,7 @@ namespace KoreNet.API.Controllers
         var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<FabricDbContext>()
             .UseSqlServer(cs)
             .Options;
@@ -1165,7 +1165,7 @@ namespace KoreNet.API.Controllers
         var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<FabricDbContext>()
             .UseSqlServer(cs)
             .Options;
@@ -1228,7 +1228,7 @@ namespace KoreNet.API.Controllers
         var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<FabricDbContext>()
             .UseSqlServer(cs)
             .Options;
@@ -1374,7 +1374,7 @@ builder.Services.AddDbContext<SentinelInboundDbContext>(options =>
         var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<FabricDbContext>()
             .UseSqlServer(cs)
             .Options;
@@ -1411,7 +1411,7 @@ builder.Services.AddDbContext<SentinelDbContext>(options =>
         var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
                  ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
                  ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
+                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=REDACTED_ROTATE;Encrypt=False;TrustServerCertificate=True";
         var opts = new DbContextOptionsBuilder<FabricDbContext>()
             .UseSqlServer(cs)
             .Options;

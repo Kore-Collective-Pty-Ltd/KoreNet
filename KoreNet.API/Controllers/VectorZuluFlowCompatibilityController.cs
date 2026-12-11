@@ -10,7 +10,12 @@ using System.Text;
 namespace KoreNet.API.Controllers;
 
 [ApiController]
-[AllowAnonymous]
+// UETR-keyed transaction status, settlement tracking and proposal-approval
+// surfaces expose financial state — authenticated. Schemes cover the portal
+// user JWT, fleet agent key and the vector-zulu tenant JWT used by the
+// authorize flow below. Method-level [AllowAnonymous] is retained only on the
+// self-authenticating authorize action and the two health probes.
+[Authorize(AuthenticationSchemes = "Bearer,AgentApiKey,VectorZulu")]
 public sealed class VectorZuluFlowCompatibilityController : ControllerBase
 {
     private readonly FabricDbContext _db;
@@ -79,7 +84,11 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
         });
     }
 
+    // Self-authenticating: validates the VectorZulu-scheme JWT + tenant claim
+    // and canonical LICK signature in-code and returns its own 401 envelope.
+    // Must stay anonymous at the MVC layer so that custom rejection path runs.
     [HttpPost("/api/v1/vector-zulu/proposals/{transferId}/authorize", Order = -100)]
+    [AllowAnonymous]
     public async Task<IActionResult> AuthorizeProposal(
         string transferId,
         CancellationToken cancellationToken)
@@ -219,6 +228,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     }
 
     [HttpGet("/api/v1/insurance/health")]
+    [AllowAnonymous]
     public IActionResult GetInsuranceHealth() => Ok(new
     {
         success = true,
@@ -229,6 +239,7 @@ public sealed class VectorZuluFlowCompatibilityController : ControllerBase
     });
 
     [HttpGet("/api/v1/claims/health")]
+    [AllowAnonymous]
     public IActionResult GetClaimsHealth() => Ok(new
     {
         success = true,
