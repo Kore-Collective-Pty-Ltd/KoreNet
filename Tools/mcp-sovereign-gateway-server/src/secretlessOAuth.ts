@@ -53,8 +53,8 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
   const callbacks = new Set(parseRedirectUris(JSON.stringify(options.redirectUris)));
   const callback = `${base}/auth/callback`;
   const authority = `https://login.microsoftonline.com/${options.tenantId}/oauth2/v2.0`;
-  const scopes = ['openid', 'profile', 'email', 'offline_access', `${base}/KoreNet.Read`, `${base}/KoreNet.Write`];
-  const allowedScopes = new Set([...scopes, `api://${options.clientId}/KoreNet.Read`, `api://${options.clientId}/KoreNet.Write`]);
+  const scopes = ['openid', 'profile', 'email', 'offline_access', `api://${options.clientId}/KoreNet.Read`, `api://${options.clientId}/KoreNet.Write`];
+  const allowedScopes = new Set([...scopes, `${base}/KoreNet.Read`, `${base}/KoreNet.Write`]);
   const readAssertion = options.readAssertion ?? (async () => {
     if (!options.tokenFile) throw new Error('Workload identity token file is not configured');
     // Re-read on every exchange: the AKS webhook rotates the projected token.
@@ -66,7 +66,8 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
   function scope(value: unknown): string {
     const requested = field(value) || scopes.join(' ');
     if (requested.split(/\s+/).some(item => !allowedScopes.has(item))) throw new Error('invalid_scope');
-    return requested;
+    // Existing HTTPS aliases are accepted locally, but Entra exposes only the app URI.
+    return [...new Set(requested.split(/\s+/).map(item => item.replace(`${base}/KoreNet.`, `api://${options.clientId}/KoreNet.`)))].join(' ');
   }
   function fail(res: Response, status: number, error: string): void {
     res.status(status).json({ error });
@@ -110,14 +111,15 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
   router.use(['/oauth', '/auth'], (_req, res, next) => {
     res.set({ 'Cache-Control': 'no-store', Pragma: 'no-cache', 'Referrer-Policy': 'no-referrer' }); next();
   });
-  router.get('/.well-known/oauth-protected-resource', (_req, res) => res.json({
+  router.get(['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'], (_req, res) => res.json({
     resource: base, authorization_servers: [base], scopes_supported: scopes.slice(4), bearer_methods_supported: ['header'],
     resource_name: 'KoreNet Sovereign Intelligence',
   }));
   router.get('/.well-known/oauth-authorization-server', (_req, res) => res.json({
-    issuer: `https://login.microsoftonline.com/${options.tenantId}/v2.0`,
+    issuer: base,
     authorization_endpoint: `${base}/oauth/authorize`, token_endpoint: `${base}/oauth/token`,
-    registration_endpoint: `${base}/oauth/register`, scopes_supported: scopes,
+    // Clients use the existing app explicitly; do not imply open dynamic registration.
+    scopes_supported: scopes,
     response_types_supported: ['code'], grant_types_supported: ['authorization_code', 'refresh_token'],
     code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
   }));
@@ -198,3 +200,4 @@ export function createSecretlessOAuthRouter(options: SecretlessOAuthOptions): ex
   });
   return router;
 }
+

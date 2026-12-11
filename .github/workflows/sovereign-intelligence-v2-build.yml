@@ -67,8 +67,8 @@ jobs:
               assert auth['client']['clientId'] == 'b145aae8-d696-45db-b2f3-edb06cf75c32'
               assert auth['client']['tokenEndpointAuthMethod'] == 'client_secret_post'
               assert 'clientSecret' not in auth['client']
-              assert 'https://mcp-sovereign.korenet.cloud/KoreNet.Read' in auth['baseScopes']
-              assert 'https://mcp-sovereign.korenet.cloud/KoreNet.Write' in auth['baseScopes']
+              assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read' in auth['baseScopes']
+              assert 'api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write' in auth['baseScopes']
           app = json.loads((root / '.app.json').read_text())
           assert app['apps']['sovereign-gateway']['id'] == 'asdk_app_6b18fad520d88191b6c69ddaedb7a70a'
           for key in ('composerIcon', 'logo'):
@@ -131,3 +131,4 @@ jobs:
           PYTHONPATH: '.'
         run: python -m pytest -q tests/test_scoped_evidence.py
 # Package creation only; no environment mutation, plugin publication, or deploy.
+
