@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -62,11 +62,6 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: ConnectionStrings__FabricSqlDb
     valueFrom:
       secretKeyRef:

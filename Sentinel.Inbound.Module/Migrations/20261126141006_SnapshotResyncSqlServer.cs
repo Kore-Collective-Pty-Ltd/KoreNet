@@ -11,7 +11,7 @@ namespace Sentinel.Inbound.Module.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            // Snapshot resync only: the previous model snapshot carried Npgsql/PostgreSQL
+            // Snapshot resync only: the previous model snapshot carried legacy PostgreSQL-provider
             // store-type annotations while KoreDb.UseKoreDb() now binds SQL Server.
             // The scaffolded diff is exclusively column store-type rewrites
             // (uuid/text/timestamptz -> uniqueidentifier/nvarchar/datetime2) and
@@ -25,7 +25,7 @@ namespace Sentinel.Inbound.Module.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
 
-            // Snapshot resync only: the previous model snapshot carried Npgsql/PostgreSQL
+            // Snapshot resync only: the previous model snapshot carried legacy PostgreSQL-provider
             // store-type annotations while KoreDb.UseKoreDb() now binds SQL Server.
             // The scaffolded diff is exclusively column store-type rewrites
             // (uuid/text/timestamptz -> uniqueidentifier/nvarchar/datetime2) and

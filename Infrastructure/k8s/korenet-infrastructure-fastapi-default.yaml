@@ -132,7 +132,7 @@ spec:
           readOnly: true
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet-infrastructure-fastapi@sha256:67a11e24b3da72119223966da8b89e0af3d819470bdbae1c414bf5f6b9923da8
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:baf310a478975699c6fba96d85790043bb33736808bd12f5ac8bd4a542168ba8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -483,11 +483,6 @@ spec:
           value: fa3e9230-7400-47f2-8026-4588331f4689,ec1afaf7-4fd5-4fb3-95e4-4d1fada2ab72,0494b66a-82dc-4ead-a876-d0701cf4e027
         - name: UNIFIED_SETTLEMENT_RAIL_DISPATCHER
           value: "true"
-        - name: KORENET_PG_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
-              name: korenet-secrets
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
@@ -506,8 +501,6 @@ spec:
               key: REDIS_CONNECTION_STRING
               name: korenet-secrets
               optional: true
-        - name: KORENET_SKIP_PG_SCHEMA_ON_BOOT
-          value: "true"
         - name: KORENET_PRODUCTION
           value: '1'
         - name: NO_STUBS
@@ -657,10 +650,6 @@ spec:
               name: omegafinal-read-token
               key: token
               optional: true
-        - name: OMEGAFINAL_SQL_SERVER
-          value: koresql0001.database.windows.net
-        - name: OMEGAFINAL_SQL_DATABASE
-          value: KoreNetLedgerDb
         - name: TRUELAYER_CLIENT_ID
           valueFrom:
             secretKeyRef:

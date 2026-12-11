@@ -40,7 +40,7 @@ public class KoreChainAnchorService : IKoreChainAnchorService
         _httpClient = httpClientFactory.CreateClient("KoreChain");
 
         var keyVaultUri = configuration["Azure:VaultUri"] ?? "https://koreconfigsa.vault.azure.net";
-        _secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
+        _secretClient = new SecretClient(new Uri(keyVaultUri), global::Common.Fabric.Security.AzureCredentialFactory.Create());
     }
 
     public Task<bool> CanAnchorAsync(BankCase bankCase, CancellationToken cancellationToken = default)

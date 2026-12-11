@@ -65,6 +65,6 @@
     "AllPersonas",
     "AllModules"
   ],
-  "pfxPassword": "stored-in-azure-keyvault:koreconfigsa/identities-superman-pfx-password",
+  "pfxPassword": "REDACTED_ROTATE",
   "generatedAt": "2025-10-18T22:30:00Z"
 }
