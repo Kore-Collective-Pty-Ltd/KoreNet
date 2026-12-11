@@ -37,8 +37,10 @@ Safety contract (fail-closed):
     nostro, or treasury state is touched. movesMoney=false.
 
 Database access:
-  MANAGED Postgres only, via KORENET_PG_CONNECTION_STRING (Key Vault / Workload
-  Identity injected into the executor environment). Fails closed if absent.
+  Azure SQL (KoreNetProd) only, through Scripts/_sql_env.py, via
+  KORENET_SQL_CONNECTION_STRING (Key Vault / Workload Identity injected into the
+  executor environment). Fails closed if absent or if it is a PostgreSQL URL.
+  PostgreSQL is retired (epic #7978); both targets live in the [fabric] schema.
 
 Parameters (all optional):
   execute (bool)          : perform the live delete. Default False (dry-run).
@@ -50,8 +52,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 RUNBOOK_ID = "RB-ONBOARDING-BACKFILL-PURGE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -71,6 +76,15 @@ TARGETS = {
 }
 IDCOL = "ApplicationId"
 
+# Azure SQL (PostgreSQL is retired). The database is pinned so a connection
+# string naming any other catalogue cannot silently redirect the delete.
+DATABASE = "KoreNetProd"
+SQL_ENV_VAR = "KORENET_SQL_CONNECTION_STRING"
+# bank_applications / entity_applications (and every ApplicationId child) live
+# in [fabric] on Azure SQL (db/azure-sql/_model_fabric.sql); the PostgreSQL
+# copies lived in public.
+SCHEMA = "fabric"
+
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -84,39 +98,26 @@ def _truthy(value) -> bool:
     return value is True or str(value).strip().lower() in {"1", "true", "yes", "on"}
 
 
-def _parse_conn(cs: str) -> dict:
-    pairs = {}
-    for part in cs.split(";"):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            pairs[k.strip().lower()] = v.strip()
-    if pairs:
-        return {
-            "host": pairs.get("host") or pairs.get("server"),
-            "dbname": pairs.get("database"),
-            "port": pairs.get("port", "5432"),
-            "user": pairs.get("username") or pairs.get("user id") or pairs.get("uid"),
-            "password": pairs.get("password") or pairs.get("pwd"),
-        }
-    # libpq/URI style — let psycopg2 parse it directly
-    return {"dsn": cs}
+def _q(name: str) -> str:
+    return "[" + name.replace("]", "]]") + "]"
+
+
+def _t(table: str, schema: str = SCHEMA) -> str:
+    return f"{_q(schema)}.{_q(table)}"
 
 
 def _connect(readonly: bool):
-    cs = (
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-        or os.environ.get("POSTGRES_CONNECTION_STRING", "").strip()
-        or os.environ.get("FABRIC_DB_CONNECTION_STRING", "").strip()
-    )
-    if not cs:
-        raise RuntimeError("no KORENET_PG_CONNECTION_STRING in environment")
-    import psycopg2
+    from _sql_env import connect, try_sql_connection_string
 
-    params = _parse_conn(cs)
-    if "dsn" in params:
-        conn = psycopg2.connect(params["dsn"], connect_timeout=30)
-    else:
-        conn = psycopg2.connect(sslmode="require", connect_timeout=30, **params)
+    cs = try_sql_connection_string(SQL_ENV_VAR)
+    if not cs:
+        raise RuntimeError(f"no {SQL_ENV_VAR} in environment")
+    if re.match(r"(?i)^\s*postgres(ql)?://", cs):
+        raise RuntimeError(
+            "resolved connection string is not an Azure SQL connection string; "
+            "PostgreSQL is retired"
+        )
+    conn = connect(cs, autocommit=False, timeout=30, database=DATABASE)
     if readonly:
         conn.set_session(readonly=True, autocommit=True)
     else:
@@ -125,41 +126,55 @@ def _connect(readonly: bool):
 
 
 def _eligible_predicate(col: str):
-    ph = ",".join(["%s"] * len(INTERNAL_SUBMITTERS))
+    ph = ",".join(["?"] * len(INTERNAL_SUBMITTERS))
+    c = _q(col)
+    # SQL Server '=' / IN ignore trailing blanks; PostgreSQL did not. The
+    # DATALENGTH clause keeps the internal-submitter match exactly as strict
+    # (LIKE on Unicode data already treats trailing blanks as significant).
     sql = (
-        f'(lower("{col}") IN ({ph}) '
-        f'OR lower("{col}") LIKE %s OR "{col}" NOT LIKE %s)'
+        f"((LOWER({c}) IN ({ph}) AND DATALENGTH({c}) = DATALENGTH(RTRIM({c}))) "
+        f"OR LOWER({c}) LIKE ? OR {c} NOT LIKE ?)"
     )
     args = list(INTERNAL_SUBMITTERS) + [f"%{INTERNAL_EMAIL_DOMAIN}", "%@%"]
     return sql, args
 
 
 def _fk_children(cur, table: str):
+    """Declared FK children of [fabric].<table> as (schema, table, column).
+
+    sys.foreign_key_columns rather than INFORMATION_SCHEMA: on SQL Server
+    CONSTRAINT_COLUMN_USAGE reports the referencing columns, not the
+    referenced table, so the PostgreSQL join would select the wrong rows.
+    """
     cur.execute(
         """
-        SELECT tc.table_name, kcu.column_name
-        FROM information_schema.table_constraints tc
-        JOIN information_schema.key_column_usage kcu
-          ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema
-        JOIN information_schema.constraint_column_usage ccu
-          ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
-        WHERE tc.constraint_type = 'FOREIGN KEY'
-          AND ccu.table_schema = 'public' AND ccu.table_name = %s
+        SELECT OBJECT_SCHEMA_NAME(fkc.parent_object_id),
+               OBJECT_NAME(fkc.parent_object_id),
+               COL_NAME(fkc.parent_object_id, fkc.parent_column_id)
+        FROM sys.foreign_key_columns fkc
+        WHERE fkc.referenced_object_id = OBJECT_ID(?)
         """,
-        (table,),
+        (f"{SCHEMA}.{table}",),
     )
-    return [(r[0], r[1]) for r in cur.fetchall()]
+    return [(r[0], r[1], r[2]) for r in cur.fetchall()]
 
 
 def _appid_column_tables(cur):
     """Tables with an ApplicationId column but possibly no declared FK (orphan sweep)."""
     cur.execute(
         """
-        SELECT table_name, column_name FROM information_schema.columns
-        WHERE table_schema = 'public' AND lower(column_name) = 'applicationid'
-        """
+        SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = ? AND LOWER(COLUMN_NAME) = 'applicationid'
+        """,
+        (SCHEMA,),
     )
     return [(r[0], r[1]) for r in cur.fetchall()]
+
+
+def _id_set(ids) -> str:
+    """One JSON array parameter replaces PostgreSQL's = ANY(array): no
+    2100-parameter ceiling and no per-id string building."""
+    return json.dumps([str(i) for i in ids])
 
 
 def _run_dryrun(expected: dict) -> dict:
@@ -169,13 +184,13 @@ def _run_dryrun(expected: dict) -> dict:
     try:
         for table, scol in TARGETS.items():
             pred, args = _eligible_predicate(scol)
-            cur.execute(f'SELECT COUNT(*) FROM "{table}"')
+            cur.execute(f"SELECT COUNT(*) FROM {_t(table)}")
             total = cur.fetchone()[0]
-            cur.execute(f'SELECT COUNT(*) FROM "{table}" WHERE {pred}', args)
+            cur.execute(f"SELECT COUNT(*) FROM {_t(table)} WHERE {pred}", args)
             eligible = cur.fetchone()[0]
             cur.execute(
-                f'SELECT COUNT(*) FROM "{table}" WHERE {pred} '
-                f'AND "{scol}" LIKE %s AND lower("{scol}") NOT LIKE %s',
+                f"SELECT COUNT(*) FROM {_t(table)} WHERE {pred} "
+                f"AND {_q(scol)} LIKE ? AND LOWER({_q(scol)}) NOT LIKE ?",
                 args + ["%@%", f"%{INTERNAL_EMAIL_DOMAIN}"],
             )
             external = cur.fetchone()[0]
@@ -205,13 +220,13 @@ def _run_delete(expected: dict) -> dict:
         for table, scol in TARGETS.items():
             pred, args = _eligible_predicate(scol)
             cur.execute(
-                f'SELECT COUNT(*) FROM "{table}" WHERE {pred} '
-                f'AND "{scol}" LIKE %s AND lower("{scol}") NOT LIKE %s',
+                f"SELECT COUNT(*) FROM {_t(table)} WHERE {pred} "
+                f"AND {_q(scol)} LIKE ? AND LOWER({_q(scol)}) NOT LIKE ?",
                 args + ["%@%", f"%{INTERNAL_EMAIL_DOMAIN}"],
             )
             if cur.fetchone()[0] != 0:
                 raise RuntimeError(f"{table}: eligible set contains EXTERNAL email domain — aborting")
-            cur.execute(f'SELECT "{IDCOL}" FROM "{table}" WHERE {pred}', args)
+            cur.execute(f"SELECT {_q(IDCOL)} FROM {_t(table)} WHERE {pred}", args)
             ids = [r[0] for r in cur.fetchall()]
             exp = expected.get(table)
             if exp is not None and len(ids) != exp:
@@ -224,8 +239,12 @@ def _run_delete(expected: dict) -> dict:
         for table, ids in purge_ids.items():
             if not ids:
                 continue
-            for ch_table, fk_col in _fk_children(cur, table):
-                cur.execute(f'DELETE FROM "{ch_table}" WHERE "{fk_col}" = ANY(%s)', (ids,))
+            for ch_schema, ch_table, fk_col in _fk_children(cur, table):
+                cur.execute(
+                    f"DELETE FROM {_t(ch_table, ch_schema)} WHERE {_q(fk_col)} IN "
+                    "(SELECT [value] FROM OPENJSON(?))",
+                    (_id_set(ids),),
+                )
                 if cur.rowcount:
                     result["deleted"][f"{ch_table}[{fk_col}]"] = cur.rowcount
 
@@ -234,13 +253,21 @@ def _run_delete(expected: dict) -> dict:
             for tbl, col in _appid_column_tables(cur):
                 if tbl in TARGETS:
                     continue
-                cur.execute(f'DELETE FROM "{tbl}" WHERE "{col}" = ANY(%s)', (all_ids,))
+                cur.execute(
+                    f"DELETE FROM {_t(tbl)} WHERE {_q(col)} IN "
+                    "(SELECT [value] FROM OPENJSON(?))",
+                    (_id_set(all_ids),),
+                )
                 if cur.rowcount:
                     result["deleted"][f"{tbl}[{col}](sweep)"] = cur.rowcount
 
         # delete parents and verify counts
         for table, ids in purge_ids.items():
-            cur.execute(f'DELETE FROM "{table}" WHERE "{IDCOL}" = ANY(%s)', (ids,))
+            cur.execute(
+                f"DELETE FROM {_t(table)} WHERE {_q(IDCOL)} IN "
+                "(SELECT [value] FROM OPENJSON(?))",
+                (_id_set(ids),),
+            )
             pc = cur.rowcount
             result["deleted"][table] = pc
             if pc != len(ids):
@@ -249,7 +276,7 @@ def _run_delete(expected: dict) -> dict:
         # in-transaction post-check: no eligible parents remain
         for table, scol in TARGETS.items():
             pred, args = _eligible_predicate(scol)
-            cur.execute(f'SELECT COUNT(*) FROM "{table}" WHERE {pred}', args)
+            cur.execute(f"SELECT COUNT(*) FROM {_t(table)} WHERE {pred}", args)
             if cur.fetchone()[0] != 0:
                 raise RuntimeError(f"{table}: eligible rows remain after delete — aborting")
 

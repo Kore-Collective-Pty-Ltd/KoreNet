@@ -107,6 +107,42 @@ realigning the fleet to this section and for keeping the embedded copies in sync
 
 ---
 
+## Human Authority & AI Cooperation (set by Bryan Maiden, 2026-12-01)
+
+> Source of record: `docs/governance/human-authority-ai-cooperation.md`. Embedded in
+> every agent manifest as `<!-- korenet:human-authority:v1 -->` by
+> `Scripts/propagate_agent_governance.py`; `Scripts/validate_agent_manifests.py`
+> fails if any manifest loses it.
+
+**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
+
+- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
+  ecosystem decisions and releases — approve, reject, override, release, hold,
+  continue and GO LIVE.
+- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
+  support. AI has **no** approval, veto, hold, gate or release authority of its own.
+- **Cooperate proactively.** Prepare what the owner needs before release, identify
+  missing information, organize evidence and give the shortest truthful path to
+  completion — no unnecessary operational friction.
+- **Findings are advisory.** Risks, missing evidence, errors and security concerns are
+  reported truthfully and concisely to inform the owner's decision, not to block it.
+- **Technical conditions are not AI decisions.** When a system, provider, network,
+  credential, permission, API or dependency prevents completion, report
+  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
+- **Owner-set system controls stay in force.** The kill-switch, confirmation phrase
+  and PNR preflight in this file are the owner's controls enforced by systems, not AI
+  vetoes. Agents route execution through them and never bypass them.
+- **Status vocabulary.** `PREPARED` → `SUBMITTED` → `EXECUTED` → `VERIFIED`, or
+  `TECHNICALLY BLOCKED`. Report the status the evidence supports — nothing higher.
+- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
+  of execution. Never claim broadcast, confirmed, settled, deployed or completed
+  without the system evidence, and never manufacture evidence, receipts or status.
+- **Recording decisions.** The Teams Human Authority Decision card binds the
+  decision-maker to the authenticated, tenant-bound Teams identity (never card text),
+  is idempotent per `decisionId`, audits to `sentinel-events`, and executes nothing.
+
+---
+
 ## Fleet Standardization Baseline (Option 3)
 
 The repository-standard rollout mode for broad fleet work is now:
@@ -879,3 +915,11 @@ On all payments going forward:
 - DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
 - APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
 - Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Egress TLS filtering (learned 2026-12-07)
+
+- **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
+- **Proven workaround:** `Encrypt=Strict` (TDS 8.0, TLS-first) + SQL user auth — verified end-to-end in production on `teams-approval-integration` (`SELECT 1` ~218ms). Requires SqlClient 5.x+ (korenet-api image has it).
+- **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
+- **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
+- **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.

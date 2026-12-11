@@ -6,7 +6,7 @@
 > it does not set the objectives, because setting them is an owner decision and not an
 > engineering one.
 >
-> **Machine-readable source of record:** [Scripts/dr/rpo_rto_declaration.json](../../Scripts/dr/rpo_rto_declaration.json)
+> **Machine-readable source of record:** [retired/pg-scripts-dr/rpo_rto_declaration.json](../../retired/pg-scripts-dr/rpo_rto_declaration.json)
 > The narrative below explains that file. Where they disagree, the JSON governs, because
 > that is what the drill script reads.
 
@@ -95,7 +95,7 @@ For each store:
 
 Recording a decision: set `rpoMinutes` and `rtoMinutes`, set `status` to `DECLARED`, and
 set the document-level `ratifiedBy` and `ratifiedUtc` in
-`Scripts/dr/rpo_rto_declaration.json`. A value may not be populated while the status is
+`retired/pg-scripts-dr/rpo_rto_declaration.json`. A value may not be populated while the status is
 `OWNER_DECISION_REQUIRED`; `tests/test_dr_restore_drill.py` asserts this, so an invented
 number fails CI rather than becoming folklore.
 
@@ -103,7 +103,7 @@ number fails CI rather than becoming folklore.
 
 ## 3. Until the drill has run
 
-`Scripts/dr/restore_drill.py` will not emit a passing verdict without `--execute`, and will
+`retired/pg-scripts-dr/restore_drill.py` will not emit a passing verdict without `--execute`, and will
 not emit `MET` or `BREACHED` against an objective whose status is not `DECLARED`. It
 returns `UNDECLARED_CANNOT_ASSERT` instead. That is deliberate: without a target,
 "recovered" has no definition, and a drill that reports success against no target is

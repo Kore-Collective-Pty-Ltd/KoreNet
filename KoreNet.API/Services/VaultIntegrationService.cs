@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
+using KoreNet.API.Controllers;
 using KoreNet.API.Handlers;
 using KoreNet.API.Models;
 
@@ -38,36 +39,42 @@ namespace KoreNet.API.Services
             try
             {
                 var vaultKoreId = _koreIdService.GenerateVaultKoreId();
-                decimal initialBalance = 0m;
+                var effectiveVaultName = string.IsNullOrWhiteSpace(vaultName)
+                    ? $"{userId}-{currency}"
+                    : vaultName;
 
-                var result = await _vaultHandler.CreateInstitutionalVaultAsync(
-                    userId,
-                    (double)initialBalance,
-                    vaultName,
-                    "Global",
-                    (double)(initialBalance * 0.1m),
-                    new[] { userId },
-                    1,
-                    "production"
-                );
+                var (vaultId, alreadyExisted) = await _vaultHandler.CreateVaultAsync(
+                    new CreateVaultGenericRequest
+                    {
+                        VaultName = effectiveVaultName,
+                        Currency = currency,
+                        VaultType = "Operational",
+                        Capacity = 0,
+                        AuthorizedSigners = new[] { userId },
+                        EscrowEnabled = false,
+                        LedgerSyncEnabled = true,
+                        ProductionMode = true
+                    },
+                    userId);
 
                 await _auditTrail.LogAsync("VAULT_CREATED_FOR_USER", new
                 {
                     userId,
-                    vaultId = result.VaultId,
-                    vaultName,
+                    vaultId,
+                    vaultName = effectiveVaultName,
                     currency,
-                    initialBalance,
+                    initialBalance = 0m,
                     koreId = vaultKoreId,
+                    alreadyExisted,
                     timestamp = DateTime.UtcNow
                 });
 
                 return new VaultCreationResult
                 {
                     Success = true,
-                    VaultId = result.VaultId,
+                    VaultId = vaultId,
                     KoreId = vaultKoreId,
-                    InitialBalance = initialBalance,
+                    InitialBalance = 0m,
                     Currency = currency,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -81,136 +88,324 @@ namespace KoreNet.API.Services
 
         public async Task<bool> AssociateVaultWithUserAsync(string userId, string vaultId, CancellationToken ct = default)
         {
-            _logger.LogInformation("Associating vault {VaultId} with user {UserId}", vaultId, userId);
+            _logger.LogWarning("Vault-to-user association is not wired to a durable association store for vault {VaultId}", vaultId);
 
-            await _auditTrail.LogAsync("VAULT_USER_ASSOCIATION", new
+            await _auditTrail.LogAsync("VAULT_USER_ASSOCIATION_FAILED", new
             {
                 userId,
                 vaultId,
+                reason = "No durable vault-user association backend is wired",
                 timestamp = DateTime.UtcNow
             });
 
-            return true;
+            return false;
         }
 
-        public Task<VaultIntegrationResult> InitializeVaultAsync(string vaultId, VaultIntegrationConfig config)
+        public async Task<VaultIntegrationResult> InitializeVaultAsync(string vaultId, VaultIntegrationConfig config)
         {
             _logger.LogInformation("Initializing vault {VaultId}", vaultId);
-            return Task.FromResult(new VaultIntegrationResult { Success = true, VaultId = vaultId, Message = "Vault initialized" }); // Production: sync result wrapped
+
+            try
+            {
+                var balance = await _vaultHandler.GetBalanceAsync(vaultId);
+                return new VaultIntegrationResult
+                {
+                    Success = true,
+                    VaultId = vaultId,
+                    Message = "Vault exists and is readable",
+                    IntegrationDetails = new Dictionary<string, object> { ["balance"] = balance }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultIntegrationResult
+                {
+                    Success = false,
+                    VaultId = vaultId,
+                    Message = $"Vault initialization failed closed: {ex.Message}"
+                };
+            }
         }
 
-        public Task<VaultOperationResult> ExecuteVaultOperationAsync(string vaultId, VaultOperation operation)
+        public async Task<VaultOperationResult> ExecuteVaultOperationAsync(string vaultId, VaultOperation operation)
         {
-            _logger.LogInformation("Executing vault operation for {VaultId}", vaultId);
-            return Task.FromResult(new VaultOperationResult { Success = true, Message = "Operation executed", OperationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}" }); // Production: sync result wrapped
+            var operationId = $"OP-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            _logger.LogInformation("Executing vault operation {OperationType} for {VaultId}", operation.OperationType, vaultId);
+
+            if (!string.Equals(operation.OperationType, "GET_BALANCE", StringComparison.OrdinalIgnoreCase))
+            {
+                await _auditTrail.LogAsync("VAULT_OPERATION_REJECTED", new
+                {
+                    vaultId,
+                    operationId,
+                    operationType = operation.OperationType,
+                    reason = "Unsupported vault operation; fail closed",
+                    timestamp = DateTime.UtcNow
+                });
+
+                return new VaultOperationResult
+                {
+                    Success = false,
+                    Message = "Unsupported vault operation; fail closed",
+                    OperationId = operationId,
+                    VaultId = vaultId
+                };
+            }
+
+            try
+            {
+                var balance = await _vaultHandler.GetBalanceAsync(vaultId);
+                return new VaultOperationResult
+                {
+                    Success = true,
+                    Message = "Balance read from vault store",
+                    OperationId = operationId,
+                    VaultId = vaultId,
+                    Results = new Dictionary<string, object> { ["balance"] = balance }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultOperationResult
+                {
+                    Success = false,
+                    Message = $"Balance read failed: {ex.Message}",
+                    OperationId = operationId,
+                    VaultId = vaultId
+                };
+            }
         }
 
-        public Task<VaultMonitoringResult> MonitorVaultAsync(string vaultId)
+        public async Task<VaultMonitoringResult> MonitorVaultAsync(string vaultId)
         {
             _logger.LogInformation("Monitoring vault {VaultId}", vaultId);
-            return Task.FromResult(new VaultMonitoringResult { Healthy = true, VaultId = vaultId }); // Production: sync result wrapped
+
+            try
+            {
+                _ = await _vaultHandler.GetBalanceAsync(vaultId);
+                return new VaultMonitoringResult
+                {
+                    Healthy = true,
+                    VaultId = vaultId,
+                    SystemStatuses = new Dictionary<string, SystemStatus>
+                    {
+                        ["CoreLedger"] = new SystemStatus { Online = true, Status = "READABLE", LastCheck = DateTime.UtcNow }
+                    },
+                    Alerts = new List<string>()
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultMonitoringResult
+                {
+                    Healthy = false,
+                    VaultId = vaultId,
+                    Alerts = new List<string> { $"Vault balance read failed: {ex.Message}" }
+                };
+            }
         }
 
-        public Task<VaultValidationResult> ValidateVaultAsync(string vaultId)
+        public async Task<VaultValidationResult> ValidateVaultAsync(string vaultId)
         {
             _logger.LogInformation("Validating vault {VaultId}", vaultId);
-            return Task.FromResult(new VaultValidationResult { Valid = true, VaultId = vaultId, AchievedSecurityLevel = SecurityLevel.Enterprise }); // Production: sync result wrapped
+
+            try
+            {
+                var balance = await _vaultHandler.GetBalanceAsync(vaultId);
+                return new VaultValidationResult
+                {
+                    Valid = true,
+                    VaultId = vaultId,
+                    AchievedSecurityLevel = SecurityLevel.Basic,
+                    Checks = new List<ValidationCheck>
+                    {
+                        new() { CheckName = "VaultExists", Passed = true, Message = "Vault resolved in ledger" },
+                        new() { CheckName = "BalanceReadable", Passed = true, Message = $"Balance read succeeded ({balance})" }
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                return new VaultValidationResult
+                {
+                    Valid = false,
+                    VaultId = vaultId,
+                    AchievedSecurityLevel = SecurityLevel.Basic,
+                    Checks = new List<ValidationCheck>
+                    {
+                        new() { CheckName = "VaultExists", Passed = false, Message = ex.Message }
+                    }
+                };
+            }
         }
 
         public Task<VaultDeploymentResult> DeployVaultAsync(string vaultId, VaultDeploymentConfig config)
         {
-            _logger.LogInformation("Deploying vault {VaultId}", vaultId);
-            return Task.FromResult(new VaultDeploymentResult { Success = true, Message = "Vault deployed" }); // Production: sync result wrapped
+            _logger.LogWarning("Vault deployment requested for {VaultId} but no deployment backend is wired", vaultId);
+            return Task.FromResult(new VaultDeploymentResult
+            {
+                Success = false,
+                Message = "Vault deployment is not wired to a deployment backend; fail closed"
+            });
         }
 
         public Task<EscrowIntegrationResult> IntegrateWithEscrowAsync(string vaultId, string escrowContractId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with escrow {EscrowContractId}", vaultId, escrowContractId);
-            return Task.FromResult(new EscrowIntegrationResult { Success = true, EscrowContractId = escrowContractId }); // Production: sync result wrapped
+            _logger.LogWarning("Escrow integration requested for vault {VaultId} but no escrow backend is wired", vaultId);
+            return Task.FromResult(new EscrowIntegrationResult
+            {
+                Success = false,
+                EscrowContractId = escrowContractId
+            });
         }
 
         public Task<QuantumIntegrationResult> IntegrateWithQuantumAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with quantum security", vaultId);
-            return Task.FromResult(new QuantumIntegrationResult { Success = true, QuantumSecurityLevel = "Military", EncryptionAlgorithm = "NTRU-HRSS-701" }); // Production: sync result wrapped
+            _logger.LogWarning("Quantum integration requested for vault {VaultId} but no quantum backend is wired", vaultId);
+            return Task.FromResult(new QuantumIntegrationResult { Success = false });
         }
 
         public Task<SymbolicIntegrationResult> IntegrateWithSymbolicAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with symbolic system", vaultId);
-            return Task.FromResult(new SymbolicIntegrationResult { Success = true, SymbolicId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Symbolic integration requested for vault {VaultId} but no symbolic backend is wired", vaultId);
+            return Task.FromResult(new SymbolicIntegrationResult
+            {
+                Success = false,
+                SymbolicMappings = new Dictionary<string, string> { ["status"] = "not_wired" }
+            });
         }
 
         public Task<UniversalIntegrationResult> IntegrateWithUniversalAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with universal ledger", vaultId);
-            return Task.FromResult(new UniversalIntegrationResult { Success = true, ULLBroadcastId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", SettlementStatus = "Pending" }); // Production: sync result wrapped
+            _logger.LogWarning("Universal ledger integration requested for vault {VaultId} but no ULL writer is wired here", vaultId);
+            return Task.FromResult(new UniversalIntegrationResult
+            {
+                Success = false,
+                SettlementStatus = "NOT_WIRED"
+            });
         }
 
         public Task<OmniversalIntegrationResult> IntegrateWithOmniversalAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with omniversal system", vaultId);
-            return Task.FromResult(new OmniversalIntegrationResult { Success = true, IntegratedUniverses = new List<string> { "Universe-1" } }); // Production: sync result wrapped
+            _logger.LogWarning("Omniversal integration requested for vault {VaultId} but no omniversal backend is wired", vaultId);
+            return Task.FromResult(new OmniversalIntegrationResult
+            {
+                Success = false,
+                IntegratedUniverses = new List<string>()
+            });
         }
 
         public Task<GlobalIntegrationResult> IntegrateWithGlobalMeshAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with global mesh", vaultId);
-            return Task.FromResult(new GlobalIntegrationResult { Success = true, GlobalMeshNodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Global mesh integration requested for vault {VaultId} but no mesh backend is wired", vaultId);
+            return Task.FromResult(new GlobalIntegrationResult { Success = false });
         }
 
         public Task<PassportIntegrationResult> IntegrateWithPassportAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with passport system", vaultId);
-            return Task.FromResult(new PassportIntegrationResult { Success = true, PassportId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Passport integration requested for vault {VaultId} but no passport backend is wired", vaultId);
+            return Task.FromResult(new PassportIntegrationResult { Success = false });
         }
 
         public Task<RouterIntegrationResult> IntegrateWithRouterAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with router", vaultId);
-            return Task.FromResult(new RouterIntegrationResult { Success = true, RoutingPaths = new List<string> { "Path-1" } }); // Production: sync result wrapped
+            _logger.LogWarning("Router integration requested for vault {VaultId} but no router backend is wired", vaultId);
+            return Task.FromResult(new RouterIntegrationResult
+            {
+                Success = false,
+                RoutingPaths = new List<string>()
+            });
         }
 
         public Task<KoreNowIntegrationResult> IntegrateWithKoreNowAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with KoreNow", vaultId);
-            return Task.FromResult(new KoreNowIntegrationResult { Success = true, KoreNowAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("KoreNow integration requested for vault {VaultId} but no KoreNow backend is wired", vaultId);
+            return Task.FromResult(new KoreNowIntegrationResult { Success = false });
         }
 
         public Task<KoreNationIntegrationResult> IntegrateWithKoreNationAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with KoreNation", vaultId);
-            return Task.FromResult(new KoreNationIntegrationResult { Success = true, NationId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("KoreNation integration requested for vault {VaultId} but no KoreNation backend is wired", vaultId);
+            return Task.FromResult(new KoreNationIntegrationResult { Success = false });
         }
 
         public Task<ValeBridgeIntegrationResult> IntegrateWithValeBridgeAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with Vale Bridge", vaultId);
-            return Task.FromResult(new ValeBridgeIntegrationResult { Success = true, ValeBridgeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Vale Bridge integration requested for vault {VaultId} but no Vale Bridge backend is wired", vaultId);
+            return Task.FromResult(new ValeBridgeIntegrationResult
+            {
+                Success = false,
+                BankConnections = new List<string>()
+            });
         }
 
         public Task<WiseBridgeIntegrationResult> IntegrateWithWiseBridgeAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with Wise Bridge", vaultId);
-            return Task.FromResult(new WiseBridgeIntegrationResult { Success = true, WiseProfileId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Wise Bridge integration requested for vault {VaultId} but no Wise backend is wired", vaultId);
+            return Task.FromResult(new WiseBridgeIntegrationResult { Success = false });
         }
 
         public Task<StripeIntegrationResult> IntegrateWithStripeAsync(string vaultId)
         {
-            _logger.LogInformation("Integrating vault {VaultId} with Stripe", vaultId);
-            return Task.FromResult(new StripeIntegrationResult { Success = true, StripeAccountId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}" }); // Production: sync result wrapped
+            _logger.LogWarning("Stripe integration requested for vault {VaultId} but no Stripe backend is wired", vaultId);
+            return Task.FromResult(new StripeIntegrationResult { Success = false });
         }
 
-        public Task<ComprehensiveIntegrationResult> ExecuteComprehensiveIntegrationAsync(string vaultId)
+        public async Task<ComprehensiveIntegrationResult> ExecuteComprehensiveIntegrationAsync(string vaultId)
         {
             _logger.LogInformation("Executing comprehensive integration for vault {VaultId}", vaultId);
-            return Task.FromResult(new ComprehensiveIntegrationResult 
-            { 
-                Success = true, 
+
+            var integrationStatuses = new Dictionary<string, bool>();
+            var completed = new List<string>();
+            var failed = new List<string>();
+
+            async Task RecordAsync(string name, Task<bool> integration)
+            {
+                var success = await integration;
+                integrationStatuses[name] = success;
+                if (success) completed.Add(name); else failed.Add(name);
+            }
+
+            var validation = await ValidateVaultAsync(vaultId);
+            integrationStatuses[nameof(ValidateVaultAsync)] = validation.Valid;
+            if (validation.Valid) completed.Add(nameof(ValidateVaultAsync)); else failed.Add(nameof(ValidateVaultAsync));
+
+            async Task<bool> Quantum() => (await IntegrateWithQuantumAsync(vaultId)).Success;
+            async Task<bool> Symbolic() => (await IntegrateWithSymbolicAsync(vaultId)).Success;
+            async Task<bool> Universal() => (await IntegrateWithUniversalAsync(vaultId)).Success;
+            async Task<bool> Omniversal() => (await IntegrateWithOmniversalAsync(vaultId)).Success;
+            async Task<bool> GlobalMesh() => (await IntegrateWithGlobalMeshAsync(vaultId)).Success;
+            async Task<bool> Passport() => (await IntegrateWithPassportAsync(vaultId)).Success;
+            async Task<bool> Router() => (await IntegrateWithRouterAsync(vaultId)).Success;
+            async Task<bool> KoreNow() => (await IntegrateWithKoreNowAsync(vaultId)).Success;
+            async Task<bool> KoreNation() => (await IntegrateWithKoreNationAsync(vaultId)).Success;
+            async Task<bool> ValeBridge() => (await IntegrateWithValeBridgeAsync(vaultId)).Success;
+            async Task<bool> WiseBridge() => (await IntegrateWithWiseBridgeAsync(vaultId)).Success;
+            async Task<bool> Stripe() => (await IntegrateWithStripeAsync(vaultId)).Success;
+
+            await RecordAsync(nameof(IntegrateWithQuantumAsync), Quantum());
+            await RecordAsync(nameof(IntegrateWithSymbolicAsync), Symbolic());
+            await RecordAsync(nameof(IntegrateWithUniversalAsync), Universal());
+            await RecordAsync(nameof(IntegrateWithOmniversalAsync), Omniversal());
+            await RecordAsync(nameof(IntegrateWithGlobalMeshAsync), GlobalMesh());
+            await RecordAsync(nameof(IntegrateWithPassportAsync), Passport());
+            await RecordAsync(nameof(IntegrateWithRouterAsync), Router());
+            await RecordAsync(nameof(IntegrateWithKoreNowAsync), KoreNow());
+            await RecordAsync(nameof(IntegrateWithKoreNationAsync), KoreNation());
+            await RecordAsync(nameof(IntegrateWithValeBridgeAsync), ValeBridge());
+            await RecordAsync(nameof(IntegrateWithWiseBridgeAsync), WiseBridge());
+            await RecordAsync(nameof(IntegrateWithStripeAsync), Stripe());
+
+            return new ComprehensiveIntegrationResult
+            {
+                Success = failed.Count == 0,
                 VaultId = vaultId,
-                AchievedSecurityLevel = SecurityLevel.Military,
+                AchievedSecurityLevel = validation.AchievedSecurityLevel,
+                IntegrationStatuses = integrationStatuses,
+                CompletedIntegrations = completed,
+                FailedIntegrations = failed,
                 CompletedAt = DateTime.UtcNow
-            }); // Production: sync result wrapped
+            };
         }
     }
 

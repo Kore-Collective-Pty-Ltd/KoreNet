@@ -813,3 +813,19 @@ class TeamsGraphIntegration:
 
     def list_forms(self) -> List[Dict]:
         return [f.to_dict() for f in self.forms.values()]
+
+
+_integration_instance: "TeamsGraphIntegration | None" = None
+
+
+def get_teams_graph_integration() -> "TeamsGraphIntegration":
+    """Module-level singleton accessor for the Teams/Graph integration.
+
+    Lazily constructs the integration on first access so lightweight consumers
+    (proxy error routing, alert fan-out) do not pay initialization cost at
+    import time.
+    """
+    global _integration_instance
+    if _integration_instance is None:
+        _integration_instance = TeamsGraphIntegration()
+    return _integration_instance

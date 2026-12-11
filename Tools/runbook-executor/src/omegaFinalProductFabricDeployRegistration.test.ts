@@ -25,6 +25,8 @@ it('registers and packages the governed OmegaFinal product-fabric deployment', (
   expect(dockerfile).toContain('ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}');
   expect(workflow).toContain('--build-arg "SOURCE_SHA=${SOURCE_SHA}"');
   expect(spec).toContain(`confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: ${runbookId}"`);
-  expect(spec).toContain('dryRunByDefault: true');
+  expect(spec).toContain('dryRunByDefault: false');
+    expect(spec).toContain('amendedBy: owner-directive-2026-11-22');
+    expect(spec).toContain('executablePosture: live-production');
   expect(spec).toContain('createOnly: true');
 });

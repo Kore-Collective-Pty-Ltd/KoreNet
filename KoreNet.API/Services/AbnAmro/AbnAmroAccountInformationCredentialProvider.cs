@@ -416,7 +416,7 @@ public sealed class AbnAmroAccountInformationCredentialProvider
             });
         }
 
-        return new DefaultAzureCredential();
+        return global::Common.Fabric.Security.AzureCredentialFactory.Create();
     }
 
     private sealed record CacheEntry(

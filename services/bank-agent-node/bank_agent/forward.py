@@ -18,6 +18,7 @@ import random
 import re
 import time
 import uuid
+from decimal import Decimal
 from typing import Any, Dict, Optional
 
 import httpx
@@ -110,6 +111,16 @@ def _first_text(fields: Dict[str, Any], *keys: str) -> str:
         if value is not None and str(value).strip():
             return str(value).strip()
     return ""
+
+
+def _exact_decimal_amount(value: Any) -> Any:
+    if value is None or isinstance(value, (str, bool)):
+        return value
+    if isinstance(value, (int, float, Decimal)):
+        decimal_value = Decimal(str(value))
+        if decimal_value.is_finite():
+            return format(decimal_value, "f")
+    return value
 
 
 def _event_type(fields: Dict[str, Any]) -> str:
@@ -230,6 +241,7 @@ def build_statement_doc(
     amount = raw.get("amount") if isinstance(raw, dict) else None
     if amount is None:
         amount = canonical.get("amount") or entry.get("amount")
+    amount = _exact_decimal_amount(amount)
     account = (
         canonical.get("account")
         or (raw.get("account") if isinstance(raw, dict) else None)

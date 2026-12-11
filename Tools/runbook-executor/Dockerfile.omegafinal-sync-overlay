@@ -1,0 +1,22 @@
+# Overlay build for mcp/runbook-executor — OMEGAFINAL migration correctness.
+#
+# Layers onto the exact live prod image (digest-pinned), replacing ONLY the
+# stale baked OMEGAFINAL migration transform with the corrected version and
+# baking the hourly vault mirror-sync script. Every other artifact (dist/,
+# baked runbooks, evidence) is inherited unchanged from the known-good image.
+#
+# Corrected transform semantics (pack 82a1a0e388d502a2, 2026-12-02):
+#   - case-insensitive key resolution for PascalCase EF-Core tables
+#   - ShadowLedgerEntries mapped as a hash-chained journal, not debit/credit
+#   - ledger_accounts treated as account-master opening balances
+#   - custodian / ownership-evidence / institution bank-leg detection
+#
+# Build context: repo root.
+#   docker build -f Tools/runbook-executor/Dockerfile.omegafinal-sync-overlay -t korenetsacr.azurecr.io/mcp/runbook-executor:1.2.1-omegafinal-sync .
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:66ebaa389f855587c28eb20589f0573f3eec04bb99404a2bd1c9e2dcd51411e6
+USER root
+COPY Scripts/rb_korenet_omegafinal_migration_001.py /app/Scripts/rb_korenet_omegafinal_migration_001.py
+COPY Scripts/vault_mirror_sync.py /app/Scripts/vault_mirror_sync.py
+RUN chmod 0644 /app/Scripts/rb_korenet_omegafinal_migration_001.py /app/Scripts/vault_mirror_sync.py
+USER mcpuser

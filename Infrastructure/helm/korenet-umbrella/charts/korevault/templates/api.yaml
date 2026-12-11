@@ -19,6 +19,7 @@ spec:
   template:
     metadata:
       labels:
+        azure.workload.identity/use: "true"
         {{- include "korevault.labels" . | nindent 8 }}
         app.kubernetes.io/component: api
     spec:

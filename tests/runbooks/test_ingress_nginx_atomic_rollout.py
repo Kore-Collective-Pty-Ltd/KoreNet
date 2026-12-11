@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 from copy import deepcopy
@@ -478,3 +479,48 @@ def test_bootstrap_installs_ingress_grants_only_when_opted_in_and_verifies_subre
         s.get("run", "") for s in workflow["jobs"]["rollout"]["steps"] if s is not step
     )
     assert "rbac-ingress-atomic-verification.yaml" not in other_steps
+
+
+def test_enable_overlay_only_adds_flag_adapter_spec_and_receipt_on_live_baseline():
+    overlay = (
+        ROOT / "Tools/runbook-executor/runtime/IngressAtomicEnableOverlay.Dockerfile"
+    ).read_text()
+    froms = [line for line in overlay.splitlines() if line.startswith("FROM ")]
+    assert froms == [
+        "FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:"
+        "4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07"
+    ]
+    copies = sorted(
+        line.split()[1] for line in overlay.splitlines() if line.startswith("COPY ")
+    )
+    assert copies == [
+        "Receipts/ingress/20261202-ingress-atomic-candidate-verification.json",
+        "Scripts/rb_ingress_nginx_atomic_rollout_001.py",
+        "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml",
+    ]
+    assert "ENV RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT=true" in overlay
+    script = ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py"
+    assert hashlib.sha256(script.read_bytes()).hexdigest() in overlay
+    for gate in (
+        "approvalEnvelopeRequired",
+        "pnrPreflightRequired",
+        "durableNonceRequired",
+    ):
+        assert f"assert.equal(r.{gate},true)" in overlay
+
+
+def test_candidate_receipt_records_verified_candidate_without_claiming_acceptance():
+    receipt = json.loads(
+        (
+            ROOT
+            / "Receipts/ingress/20261202-ingress-atomic-candidate-verification.json"
+        ).read_text()
+    )
+    assert receipt["productionChanged"] is False
+    assert receipt["verdict"] == (
+        "CANDIDATE_VERIFIED_PRODUCTION_ACCEPTANCE_NOT_ESTABLISHED"
+    )
+    assert all(check["status"] == "PASS" for check in receipt["checks"].values())
+    image = receipt["candidate"]["image"]
+    assert RB.IMAGE.fullmatch(image)
+    assert RB.IMAGE_ID.fullmatch(receipt["production"]["podAttestedDigest"])

@@ -10948,7 +10948,32 @@
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
    "note": "Phased cutover via dc10CutoverCoordinator; per-phase PASS evidence binding; terminal on ambiguity."
+  },
+  {
+   "runbookId": "RB-CSRB-SMBC-JOINT-ESCROW-DELIVERY-001",
+   "title": "CSRB Imperial Japan SMBC Joint Escrow Delivery \u2014 ALLOC-212 and ALLOC-213",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute",
+    "correlationId"
+   ],
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/rb-csrb-smbc-joint-escrow-delivery-001.yaml",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Delivers two distinct Imperial Family in Japan / Koichi Tsuda SMBC joint-escrow holds (ALLOC-212 and ALLOC-213, USD 100T each) to the SMBC bank-agent-node subledger. No beneficiary payout, escrow release, external rail dispatch, or external SMBC core-credit assertion. Fixed by sealed v1.28; conflicting existing holds fail closed."
   }
  ],
- "count": 431
+ "count": 434
 }

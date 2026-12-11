@@ -67,7 +67,7 @@ for idx, item in enumerate(batch_results['results'], 1):
         "portal_access": {
             "portal_url": "https://cards.korenet.cloud",
             "username": card_data['metadata']['holderEmail'],
-            "initial_password": "KoreOne2024!",
+            "initial_password": "REDACTED_ROTATE",
             "password_change_required": True
         }
     }
