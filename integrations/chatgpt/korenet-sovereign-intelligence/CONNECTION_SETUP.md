@@ -1,17 +1,18 @@
-# Connection setup — 0.17.0
+# Connection setup — 0.20.4
 
-The Sovereign plugin now uses https://mcp-sovereign.korenet.cloud/mcp. All formerly edge-routed module aliases also use that gateway. The standalone sovereign-intelligence-oauth duplicate is removed, while OAuth remains on each gateway declaration.
+Use the KoreNet Sovereign Gateway App linked by .app.json. Its host settings now resolve under the readable gateway name. The unavailable predecessor App is no longer referenced.
 
-Gateway Entra app: b145aae8-d696-45db-b2f3-edb06cf75c32. Resource: https://mcp-sovereign.korenet.cloud. Scopes: https://mcp-sovereign.korenet.cloud/KoreNet.Read and https://mcp-sovereign.korenet.cloud/KoreNet.Write, with openid/profile. This configuration differs from the retired edge's app and user_impersonation scope. Client secret is entered only through supported secure host setup. Existing edge tokens/connection registrations must not be assumed valid for the gateway.
+MCP endpoint: https://mcp-sovereign.korenet.cloud/mcp
+Entra client: b145aae8-d696-45db-b2f3-edb06cf75c32
+Tenant: c44685be-fd01-4433-a3b6-c46d3e11b82c
+Authorization endpoint: https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize
+Token endpoint: https://mcp-sovereign.korenet.cloud/oauth/token
+Client setup: provided client ID; token endpoint authentication none; no client secret in ChatGPT.
+Callback: https://chatgpt.com/connector/oauth/6Uow2pAvDS6F
+KoreNet scopes: api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Read and api://b145aae8-d696-45db-b2f3-edb06cf75c32/KoreNet.Write. Request openid/profile/offline_access as well.
 
-The gateway metadata and health endpoints returned HTTP 200 in an earlier read-only check. The latest initialization attempts from this execution environment timed out. Successful user login and tools/list are not verified. Do not invoke the gateway's registration endpoint merely as a probe; the inspected implementation can return preprovisioned client credentials and modify redirect registrations.
+Do not select automatic dynamic registration or the legacy HTTPS scope aliases. Live metadata remains stale until the prepared gateway image is activated; the current host connection explicitly overrides those defaults. Do not call registration as a diagnostic: the legacy server implementation can expose credentials and change redirects.
 
-Node Desk, Payroll, Sovereign Bridge and MCP Hub remain explicit gateway module aliases because distinct public service endpoints for them were not verified. A label is not a separate route.
+The host reports a primary connected account and records the KoreNet scope grants. Check authenticated tool access separately. A package upload or a healthy HTTP endpoint proves neither execution nor backend federation.
 
-GO LIVE, runbook execution, sovereign signing, memory, presence, knowledge graph and GBCC now have their own source-configured HTTPS URLs. Their direct OAuth/bearer/mTLS requirements and reachability remain unverified. No auth:none setting, credential, certificate or fabricated scope is added for those services. Configure and authenticate each according to its actual service contract before invocation.
-
-Microsoft Work IQ keeps its own endpoint and advertised scope. No KoreNet credentials are copied to Microsoft.
-
-A native settings Connect button is managed by the host; declarations alone do not create one. Supported host registration and user sign-in remain required.
-
-The new master-sovereign-intelligence skill consolidates recovered Omega/Global General Benjii requirements and the current task. It is newly authored workflow guidance, not a recovered verbatim historical prompt. Agent/persona skills must use verified registry identifiers and correlated request/reply transport, not impersonation.
+All 13 MCP declarations and 50 skills are retained. Node Desk, Payroll, Sovereign Bridge and Hub remain gateway module aliases. Direct services and Work IQ keep their separate resource authentication. No universal token forwarding or access-control bypass is authorized.
