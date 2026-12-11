@@ -8,6 +8,12 @@ public class MonitoringService : IMonitoringService
     private readonly ILogger<MonitoringService> _logger;
     private readonly IConfiguration _configuration;
 
+    // Per-target timeouts. Health checks run in parallel via Task.WhenAll so a
+    // single dead host can never stall the endpoint; upstream polls are also
+    // issued concurrently and bounded by UpstreamTimeout.
+    private static readonly TimeSpan HealthCheckTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan UpstreamTimeout = TimeSpan.FromSeconds(8);
+
     private static readonly string[] MonitoredServiceNames = new[]
     {
         "InspectorGadget", "KoreRouter", "KoreOracle", "KoreID",
@@ -15,7 +21,7 @@ public class MonitoringService : IMonitoringService
         "KoreVault", "AccountsOrchestrator", "CryptoHostService",
         "Escrow", "LICK", "Sentinel", "KMA",
         "GlobalMesh", "KoreMesh", "CardPortal", "AdminPortal",
-        "Stripe", "Wise", "KoreChain", "Treasury", "Quest"
+        "Wise", "KoreChain", "Treasury", "Quest", "Watchdog"
     };
 
     public MonitoringService(
@@ -33,7 +39,23 @@ public class MonitoringService : IMonitoringService
         var monitoringId = $"MON-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
         _logger.LogInformation("System monitoring scan: {MonitoringId}", monitoringId);
 
-        var services = await CheckAllServicesHealthAsync();
+        // Fan out health checks AND upstream polls concurrently so total
+        // latency is bounded by the slowest single call, not the sum.
+        var servicesTask = CheckAllServicesHealthAsync();
+        var apoTask = request.IncludeAPO
+            ? GetAPOPipelineStatusAsync()
+            : Task.FromResult<APOPipelineStatus?>(null);
+        var lickTask = request.IncludeLICK
+            ? GetLICKStatusAsync()
+            : Task.FromResult<LICKMonitoringStatus?>(null);
+        var ledgerTask = request.IncludeLedger
+            ? GetLedgerStatusAsync()
+            : Task.FromResult<LedgerMonitoringStatus?>(null);
+        var uetrTask = request.IncludeUETR
+            ? GetUETRStatusAsync()
+            : Task.FromResult<UETRMonitoringStatus?>(null);
+
+        var services = await servicesTask;
 
         var filteredServices = request.ServiceFilter.Length > 0
             ? services.Where(s => request.ServiceFilter.Contains(s.ServiceName, StringComparer.OrdinalIgnoreCase)).ToList()
@@ -64,16 +86,16 @@ public class MonitoringService : IMonitoringService
         };
 
         if (request.IncludeAPO)
-            result.APOPipeline = await GetAPOPipelineStatusAsync();
+            result.APOPipeline = (await apoTask) ?? new APOPipelineStatus();
 
         if (request.IncludeLICK)
-            result.LICKStatus = await GetLICKStatusAsync();
+            result.LICKStatus = (await lickTask) ?? new LICKMonitoringStatus();
 
         if (request.IncludeLedger)
-            result.LedgerStatus = await GetLedgerStatusAsync();
+            result.LedgerStatus = (await ledgerTask) ?? new LedgerMonitoringStatus();
 
         if (request.IncludeUETR)
-            result.UETRStatus = await GetUETRStatusAsync();
+            result.UETRStatus = (await uetrTask) ?? new UETRMonitoringStatus();
 
         return result;
     }
@@ -102,7 +124,8 @@ public class MonitoringService : IMonitoringService
             var endpoint = GetServiceHealthEndpoint(serviceName);
             try
             {
-                var response = await _httpClient.GetAsync(endpoint);
+                using var timeoutCts = new CancellationTokenSource(HealthCheckTimeout);
+                var response = await _httpClient.GetAsync(endpoint, timeoutCts.Token);
                 sw.Stop();
 
                 return new ServiceHealthStatus
@@ -143,11 +166,12 @@ public class MonitoringService : IMonitoringService
         try
         {
             var endpoint = $"{baseUrl}/api/v1/ledger/apo-pipeline";
-            var response = await _httpClient.GetAsync(endpoint);
+            using var timeoutCts = new CancellationTokenSource(UpstreamTimeout);
+            var response = await _httpClient.GetAsync(endpoint, timeoutCts.Token);
 
             if (response.IsSuccessStatusCode)
             {
-                var pipelineData = await response.Content.ReadFromJsonAsync<APOPipelineStatus>();
+                var pipelineData = await response.Content.ReadFromJsonAsync<APOPipelineStatus>(timeoutCts.Token);
                 if (pipelineData != null)
                     return pipelineData;
             }
@@ -175,11 +199,12 @@ public class MonitoringService : IMonitoringService
         try
         {
             var endpoint = $"{baseUrl}/api/v1/ledger/monitoring";
-            var response = await _httpClient.GetAsync(endpoint);
+            using var timeoutCts = new CancellationTokenSource(UpstreamTimeout);
+            var response = await _httpClient.GetAsync(endpoint, timeoutCts.Token);
 
             if (response.IsSuccessStatusCode)
             {
-                var ledgerData = await response.Content.ReadFromJsonAsync<LedgerMonitoringStatus>();
+                var ledgerData = await response.Content.ReadFromJsonAsync<LedgerMonitoringStatus>(timeoutCts.Token);
                 if (ledgerData != null)
                     return ledgerData;
             }
@@ -199,11 +224,12 @@ public class MonitoringService : IMonitoringService
         try
         {
             var endpoint = $"{baseUrl}/api/v1/uetr/monitoring";
-            var response = await _httpClient.GetAsync(endpoint);
+            using var timeoutCts = new CancellationTokenSource(UpstreamTimeout);
+            var response = await _httpClient.GetAsync(endpoint, timeoutCts.Token);
 
             if (response.IsSuccessStatusCode)
             {
-                var uetrData = await response.Content.ReadFromJsonAsync<UETRMonitoringStatus>();
+                var uetrData = await response.Content.ReadFromJsonAsync<UETRMonitoringStatus>(timeoutCts.Token);
                 if (uetrData != null)
                     return uetrData;
             }
@@ -223,11 +249,12 @@ public class MonitoringService : IMonitoringService
         try
         {
             var endpoint = $"{baseUrl}/health/lick";
-            var response = await _httpClient.GetAsync(endpoint);
+            using var timeoutCts = new CancellationTokenSource(UpstreamTimeout);
+            var response = await _httpClient.GetAsync(endpoint, timeoutCts.Token);
 
             if (response.IsSuccessStatusCode)
             {
-                var lickData = await response.Content.ReadFromJsonAsync<LICKMonitoringStatus>();
+                var lickData = await response.Content.ReadFromJsonAsync<LICKMonitoringStatus>(timeoutCts.Token);
                 if (lickData != null)
                     return lickData;
             }

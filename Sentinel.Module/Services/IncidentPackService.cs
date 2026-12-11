@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -20,11 +20,11 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class IncidentPackService : IIncidentPackService
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<IncidentPackService> _logger;
 
     public IncidentPackService(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<IncidentPackService> logger)
     {
         _dbContext = dbContext;
@@ -44,7 +44,7 @@ public class IncidentPackService : IIncidentPackService
             "Generating incident pack for transaction {TransactionId}, tier {Tier}",
             transactionId, escalationTier);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .Include(t => t.StateTransitions)
             .Include(t => t.ExternalObservations)
             .Include(t => t.ExpectedEvidences)
@@ -63,7 +63,7 @@ public class IncidentPackService : IIncidentPackService
         var evidenceTableJson = await BuildEvidenceTableJsonAsync(transactionId, cancellationToken);
         var missingEvidenceJson = await BuildMissingEvidenceJsonAsync(transactionId, cancellationToken);
 
-        var missingEvidence = await _dbContext.ExpectedEvidences
+        var missingEvidence = await _dbContext.SentinelExpectedEvidences
             .Where(e => e.TransactionId == transactionId && e.Status == ExpectedEvidenceStatus.MISSED)
             .ToListAsync(cancellationToken);
 
@@ -121,7 +121,7 @@ public class IncidentPackService : IIncidentPackService
         pack.PdfContent = pdfContent;
         pack.PdfSizeBytes = pdfContent.Length;
 
-        _dbContext.IncidentPacks.Add(pack);
+        _dbContext.SentinelIncidentPacks.Add(pack);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(
@@ -150,7 +150,7 @@ public class IncidentPackService : IIncidentPackService
         IncidentPack incidentPack,
         CancellationToken cancellationToken = default)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == incidentPack.TransactionId, cancellationToken);
 
         var stateTimeline = JsonSerializer.Deserialize<List<StateTimelineEntry>>(
@@ -360,7 +360,7 @@ public class IncidentPackService : IIncidentPackService
         Guid packId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.IncidentPacks
+        return await _dbContext.SentinelIncidentPacks
             .FirstOrDefaultAsync(p => p.Id == packId, cancellationToken);
     }
 
@@ -369,7 +369,7 @@ public class IncidentPackService : IIncidentPackService
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        return await _dbContext.IncidentPacks
+        return await _dbContext.SentinelIncidentPacks
             .Where(p => p.TransactionId == transactionId)
             .OrderByDescending(p => p.GeneratedAt)
             .ToListAsync(cancellationToken);
@@ -390,7 +390,7 @@ public class IncidentPackService : IIncidentPackService
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        var transitions = await _dbContext.StateTransitions
+        var transitions = await _dbContext.SentinelStateTransitions
             .Where(t => t.TransactionId == transactionId)
             .OrderBy(t => t.TransitionedAt)
             .ToListAsync(cancellationToken);
@@ -411,7 +411,7 @@ public class IncidentPackService : IIncidentPackService
         Guid transactionId,
         CancellationToken cancellationToken = default)
     {
-        var expectedEvidences = await _dbContext.ExpectedEvidences
+        var expectedEvidences = await _dbContext.SentinelExpectedEvidences
             .Where(e => e.TransactionId == transactionId)
             .OrderBy(e => e.DueByUtc)
             .ToListAsync(cancellationToken);
@@ -433,7 +433,7 @@ public class IncidentPackService : IIncidentPackService
         CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var missedEvidences = await _dbContext.ExpectedEvidences
+        var missedEvidences = await _dbContext.SentinelExpectedEvidences
             .Where(e => e.TransactionId == transactionId && e.Status == ExpectedEvidenceStatus.MISSED)
             .OrderBy(e => e.DueByUtc)
             .ToListAsync(cancellationToken);

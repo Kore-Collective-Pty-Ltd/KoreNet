@@ -52,9 +52,10 @@ public sealed class FinalityCertificateService : IFinalityCertificateService
             throw new InvalidOperationException($"Evidence chain for {koreId} fails integrity verification");
 
         string Proof(TruthDimension d) => chain
-            .Where(e => e.Dimension == d && e.ObservedState == EvidenceObservation.Confirmed)
-            .Select(e => e.EvidenceHash ?? e.EvidenceId ?? "")
-            .FirstOrDefault() ?? "";
+            .Where(e => e.Dimension == d && e.ObservedState == EvidenceObservation.Confirmed && e.IsExternal)
+            .Select(e => e.EvidenceHash)
+            .FirstOrDefault(h => !string.IsNullOrWhiteSpace(h))
+            ?? throw new InvalidOperationException($"Missing external evidence hash for {d}; certificate refused.");
 
         var hashes = chain.Select(e => e.EvidenceHash ?? "").Where(h => h.Length > 0).ToArray();
         var cert = new FinalityCertificate

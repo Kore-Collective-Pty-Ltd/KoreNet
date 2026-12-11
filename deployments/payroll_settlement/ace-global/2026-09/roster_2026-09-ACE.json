@@ -1,0 +1,142 @@
+{
+  "all_employees": [
+    {
+      "beneficiaryId": "EMP-772411",
+      "destinationAccountHolder": "Erwin Mulder",
+      "amount": 664930.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL39RABO0340523867",
+      "destinationBankName": "Rabobank",
+      "destinationBranchCode": "",
+      "bic": "RABONL2U",
+      "email": "erwin.mulde@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-776165",
+      "destinationAccountHolder": "Jan Willem de Boer",
+      "amount": 314006.4,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL27RABO0353021660",
+      "destinationBankName": "Rabobank",
+      "destinationBranchCode": "",
+      "bic": "RABONL2U",
+      "email": "jan.willem.de.boer@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-673441",
+      "destinationAccountHolder": "Monique Mulder",
+      "amount": 349860.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL28RABO0145541649",
+      "destinationBankName": "Rabobank",
+      "destinationBranchCode": "",
+      "bic": "RABONL2U",
+      "email": "monique.mulder@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-732172",
+      "destinationAccountHolder": "Suzanne Juliet Felix",
+      "amount": 291270.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL05RABO0383162963",
+      "destinationBankName": "Rabobank",
+      "destinationBranchCode": "",
+      "bic": "RABONL2U",
+      "email": "suzanne.juliet.felix@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-951812",
+      "destinationAccountHolder": "Frans M.J. van Rijn",
+      "amount": 375322.5,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL30REVO4716904118",
+      "destinationBankName": "Revolut",
+      "destinationBranchCode": "",
+      "bic": "REVONL22",
+      "email": "frans.m.j.van.rijn@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-509702",
+      "destinationAccountHolder": "Antonia Maria van den Bedem (Lois)",
+      "amount": 151272.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "LT653250018079415582",
+      "destinationBankName": "Revolut",
+      "destinationBranchCode": "",
+      "bic": "REVOLT21",
+      "email": "antonia.maria.van.den.bedem.lois@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-557505",
+      "destinationAccountHolder": "Willem Jan Scheele",
+      "amount": 300760.5,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL11REVO7199925689",
+      "destinationBankName": "Revolut",
+      "destinationBranchCode": "",
+      "bic": "REVONL22",
+      "email": "willem.jan.scheele@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-160975",
+      "destinationAccountHolder": "Wouterus Wilhelmus Maria van den Bedem",
+      "amount": 293151.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "LT903250042508400696",
+      "destinationBankName": "Revolut",
+      "destinationBranchCode": "",
+      "bic": "REVOLT21",
+      "email": "wouterus.wilhelmus.maria.van.den.bedem@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-674114",
+      "destinationAccountHolder": "Max Macauley",
+      "amount": 167916.0,
+      "currency": "GBP",
+      "destinationAccountNumber": "GB94REVO00997099837671",
+      "destinationBankName": "Revolut",
+      "destinationBranchCode": "",
+      "bic": "REVOGB21",
+      "email": "max.macauley@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-846649",
+      "destinationAccountHolder": "Marcus van Nierop",
+      "amount": 62656.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "CH1900774010433799101",
+      "destinationBankName": "Graub\u00fcndner Kantonalbank",
+      "destinationBranchCode": "",
+      "bic": "GRKBCH2270A",
+      "email": "marcus.van.nierop@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-784656",
+      "destinationAccountHolder": "Richard Rudolf Ruijtenbeek",
+      "amount": 159225.5,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL74INGB0005527979",
+      "destinationBankName": "ING Bank",
+      "destinationBranchCode": "",
+      "bic": "INGBNL2AXXX",
+      "email": "richard.rudolf.ruijtenbeek@korenet.cloud"
+    },
+    {
+      "beneficiaryId": "EMP-996446",
+      "destinationAccountHolder": "Matthijs Tammes",
+      "amount": 312585.0,
+      "currency": "EUR",
+      "destinationAccountNumber": "NL69INGB0696558106",
+      "destinationBankName": "ING Bank",
+      "destinationBranchCode": "",
+      "bic": "INGBNL2A",
+      "email": "matthijs.tammes@korenet.cloud"
+    }
+  ],
+  "meta": {
+    "source": "ACE Global monthly payroll \u2014 continuing legs post 2026-08",
+    "payPeriod": "2026-09-ACE",
+    "employeeCount": 12,
+    "generatedAtUtc": "2026-11-29T07:59:34.163994+00:00"
+  }
+}

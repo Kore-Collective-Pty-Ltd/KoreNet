@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/fleet/agents")]
-    [AllowAnonymous]
+    [Authorize(Policy = "ServiceCaller")]
     public class FleetHeartbeatController : ControllerBase
     {
         private readonly IFleetRegistry _fleetRegistry;

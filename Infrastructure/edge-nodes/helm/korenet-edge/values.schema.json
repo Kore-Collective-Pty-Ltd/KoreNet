@@ -241,10 +241,12 @@
      ],
      "properties": {
       "sarbEnabled": {
-       "const": true
+       "type": "boolean",
+       "description": "true for ZA deployments (dataResidency=ZA); false for non-ZA programs (e.g. JP)"
       },
       "popiaEnabled": {
-       "const": true
+       "type": "boolean",
+       "description": "true for ZA deployments (dataResidency=ZA); false for non-ZA programs (e.g. JP)"
       }
      }
     },
@@ -424,6 +426,10 @@
     "serviceBusTopic": {
      "type": "string",
      "minLength": 1
+    },
+    "serviceBusSubscription": {
+     "type": "string",
+     "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$|^$"
     },
     "universalSettlementUrl": {
      "type": "string",

@@ -14,7 +14,7 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -53,13 +53,13 @@ public class EvidencePackResult
 public class EvidencePackGenerator : IEvidencePackGenerator
 {
     private readonly ILogger<EvidencePackGenerator> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISentinelConfigService _configService;
     private readonly IHttpClientFactory? _httpClientFactory;
 
     public EvidencePackGenerator(
         ILogger<EvidencePackGenerator> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISentinelConfigService configService,
         IHttpClientFactory? httpClientFactory = null)
     {
@@ -121,9 +121,9 @@ public class EvidencePackGenerator : IEvidencePackGenerator
                 CollectedBy = "SYSTEM"
             };
 
-            _dbContext.Evidence.Add(evidence);
+            _dbContext.SentinelInboundEvidence.Add(evidence);
 
-            var incident = await _dbContext.Incidents.FindAsync(incidentId);
+            var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
             if (incident != null)
             {
                 incident.EvidenceChainHeadHash = jsonHash;
@@ -168,7 +168,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     public async Task<EvidencePack> BuildEvidencePackAsync(long incidentId)
     {
-        var incident = await _dbContext.Incidents
+        var incident = await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -180,19 +180,31 @@ public class EvidencePackGenerator : IEvidencePackGenerator
             throw new InvalidOperationException($"Incident {incidentId} not found");
         }
 
-        var ledgerInferences = await _dbContext.LedgerInferences
+        var ledgerInferences = await _dbContext.SentinelBankLedgerInferences
             .Where(li => li.IncidentId == incidentId)
             .ToListAsync();
 
-        var narrativeChanges = await _dbContext.NarrativeChanges
+        var narrativeChanges = await _dbContext.SentinelNarrativeChanges
             .Where(nc => nc.IncidentId == incidentId)
             .ToListAsync();
+
+        // W6 settlement-truth reporting: project canonical evidence for this
+        // payment — incident settlement/ledger flags are inbound-signal claims,
+        // never promoted to beneficiary credit.
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+            new[] { incident.Uetr, incident.KoreId, incident.Trn });
 
         var pack = new EvidencePack
         {
             PackId = Guid.NewGuid().ToString(),
             IncidentId = incidentId,
             KoreId = incident.KoreId,
+            CanonicalEvidenceClass = truthReport.CanonicalEvidenceClass,
+            BeneficiaryCreditVerified = truthReport.BeneficiaryCredited,
+            EndToEndVerified = truthReport.EndToEndComplete,
+            SettlementTruthNote = truthReport.StoreAvailable
+                ? $"Canonical evidence class {truthReport.CanonicalEvidenceClass}; beneficiary credit verified: {(truthReport.BeneficiaryCredited ? "YES" : "NO")}; end-to-end verified: {(truthReport.EndToEndComplete ? "YES" : "NO")}. Incident settlement/ledger flags are inbound-signal claims, not verified beneficiary credit."
+                : "Canonical payment-truth store unavailable — settlement states are UNVERIFIED (fail-closed).",
             GeneratedAtUtc = DateTime.UtcNow,
             Timeline = BuildTimeline(incident),
             SlaClock = BuildSlaClock(incident),
@@ -213,7 +225,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     private async Task<byte[]> GenerateEvidencePackPdfBytesAsync(EvidencePack pack)
     {
-        var incident = await _dbContext.Incidents.FindAsync(pack.IncidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(pack.IncidentId);
         if (incident == null)
         {
             throw new InvalidOperationException($"Incident {pack.IncidentId} not found");
@@ -301,6 +313,8 @@ public class EvidencePackGenerator : IEvidencePackGenerator
                     c.Item().Text($"Beneficiary: {incident.BeneficiaryName ?? "N/A"}");
                     c.Item().Text($"Bank: {incident.BankBrand}");
                     c.Item().Text($"Status: {incident.Status}");
+                    // W6: canonical settlement-truth annotation.
+                    c.Item().Text($"Canonical evidence: {pack.CanonicalEvidenceClass} | Beneficiary credit: {(pack.BeneficiaryCreditVerified ? "VERIFIED" : "UNVERIFIED")} | End-to-end: {(pack.EndToEndVerified ? "VERIFIED" : "UNVERIFIED")}").FontSize(8);
                 });
             });
         });
@@ -622,7 +636,7 @@ public class EvidencePackGenerator : IEvidencePackGenerator
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 

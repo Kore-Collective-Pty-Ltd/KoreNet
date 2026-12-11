@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 KoreNet S2S IBAN Transfer Execution Script - GBP with Sender Details
 Executes approved IBAN transfers and generates MT103/pain.001 messages
@@ -209,11 +215,11 @@ def execute_transfer(transfer_file):
             "currency": transfer_data["currency"],
         },
         "complianceChecks": {
-            "ibanValidation": "PASSED",
-            "bicValidation": "PASSED",
-            "sepaEligibility": "ELIGIBLE",
-            "sanctionsScreening": "PASSED",
-            "amlCheck": "PASSED",
+            "ibanValidation": "UNVERIFIED",
+            "bicValidation": "UNVERIFIED",
+            "sepaEligibility": "NOT_ASSESSED",
+            "sanctionsScreening": "UNVERIFIED",
+            "amlCheck": "UNVERIFIED",
         },
         "senderDetails": {
             "senderBank": transfer_data.get("senderName", "N/A"),

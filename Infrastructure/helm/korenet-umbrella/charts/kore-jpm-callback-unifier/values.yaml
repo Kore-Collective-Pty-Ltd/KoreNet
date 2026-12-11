@@ -113,6 +113,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  # HMAC-SHA256 secret for POST /api/v1/callbacks ingress verification.
+  # Optional: when absent the verifier reports SecretUnavailable and ingress
+  # fails closed with 503 (never accept-and-drop). Provision key
+  # CALLBACK_SIGNING_SECRET (>=32 bytes) in the jpm-callback-secrets secret.
+  - name: Callbacks__SigningSecret
+    valueFrom:
+      secretKeyRef:
+        name: jpm-callback-secrets
+        key: CALLBACK_SIGNING_SECRET
+        optional: true
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS

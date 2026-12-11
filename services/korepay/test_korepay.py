@@ -17,6 +17,17 @@ CID = "test-correlation"
 DEBTOR = {"name": "Acme Ltd", "iban": "DE89370400440532013000", "bic": "DEUTDEFF"}
 CREDITOR = {"name": "Beta GmbH", "iban": "NL91ABNA0417164300", "bic": "ABNANL2A"}
 
+# A well-formed durable decision (payment-truth contract): accept_for_purpose
+# carries scope/rule/evidence/decider/nextAction.
+DECISION = {
+    "verdict": "accept_for_purpose",
+    "scope": "payment.settlement",
+    "rule": "runbook-evidenced",
+    "evidence": "SET-REF-EVIDENCE-1",
+    "decider": "runbook-executor",
+    "nextAction": "reconcile",
+}
+
 
 def eur(x: str) -> Money:
     return Money.of(x, "EUR")
@@ -72,7 +83,9 @@ def test_payment_full_lifecycle_propose_only():
     assert pi.state.value == "settlement_proposed"
     assert evt.runbook_id == "RB-PAY-SETTLE-001"
 
-    pi.mark_settled(settlement_reference="SET-1", correlation_id=CID)
+    pi.mark_settled(
+        settlement_reference="SET-1", decision=DECISION, correlation_id=CID
+    )
     assert pi.state.value == "settled"
 
 
@@ -131,7 +144,9 @@ def test_payment_return_only_after_settled():
     pi.validate(correlation_id=CID)
     pi.approve(approver="ops", correlation_id=CID)
     pi.propose_settlement(runbook_id="RB-PAY-SETTLE-001", correlation_id=CID)
-    pi.mark_settled(settlement_reference="SET-1", correlation_id=CID)
+    pi.mark_settled(
+        settlement_reference="SET-1", decision=DECISION, correlation_id=CID
+    )
     pi.return_payment(reason_code="AC04", reason="account closed", correlation_id=CID)
     assert pi.state.value == "returned"
     assert pi.reason_code == "AC04"
@@ -196,7 +211,9 @@ def test_batch_submission_is_gated():
     evt = b.propose_submission(runbook_id="RB-PAY-BATCH-SUBMIT-001", correlation_id=CID)
     assert b.state.value == "submission_proposed"
     assert evt.runbook_id == "RB-PAY-BATCH-SUBMIT-001"
-    b.mark_submitted(submission_reference="SUB-1", correlation_id=CID)
+    b.mark_submitted(
+        submission_reference="SUB-1", decision=DECISION, correlation_id=CID
+    )
     assert b.state.value == "submitted"
 
 

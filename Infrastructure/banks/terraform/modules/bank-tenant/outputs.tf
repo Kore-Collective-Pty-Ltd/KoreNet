@@ -2,14 +2,6 @@ output "institution_id" {
   value = var.bank.institution_id
 }
 
-output "pg_database_name" {
-  value = postgresql_database.bank.name
-}
-
-output "pg_role_name" {
-  value = postgresql_role.bank.name
-}
-
 output "kv_key_id" {
   value = azurerm_key_vault_key.bank_signing.id
 }

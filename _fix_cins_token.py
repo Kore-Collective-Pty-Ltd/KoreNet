@@ -1,4 +1,4 @@
-﻿import json, datetime
+import json, datetime
 
 # CINS country prefix mapping (ISO2 -> CINS letter)
 CINS_PREFIX = {

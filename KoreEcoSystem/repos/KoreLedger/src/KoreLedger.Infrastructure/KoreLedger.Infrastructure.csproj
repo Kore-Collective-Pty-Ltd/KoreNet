@@ -13,4 +13,8 @@
   <ItemGroup>
     <ProjectReference Include="../KoreLedger.Core/KoreLedger.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

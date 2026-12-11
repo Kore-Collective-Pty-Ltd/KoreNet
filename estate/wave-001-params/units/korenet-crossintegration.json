@@ -2,7 +2,7 @@
   "name": "KoreNet.CrossIntegration",
   "kind": "module",
   "registerPath": "KoreNet.CrossIntegration",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/integrations",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/integrations",
   "hasK8s": true,
   "manifestSha256": "5c3d47d57a5217643ba5923f1ca31bfa7987d824195e1049fa2b91fd9c1ef3b0",
   "imageRef": [

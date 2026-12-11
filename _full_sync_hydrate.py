@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Full Sync & Hydration Pipeline
 =======================================
@@ -100,7 +105,7 @@ def record(key, status, detail=None):
 def step_login():
     global TOKEN
     log("\n── STEP 1: Login ──────────────────────────────────────────")
-    code, data = post("auth/login", {"username": "admin", "password": "korenet-admin"})
+    code, data = post("auth/login", {"username": "admin", "password": "REDACTED_ROTATE"})
     if code == 200 and "access_token" in data:
         TOKEN = data["access_token"]
         record("login", "OK", f"token={TOKEN[:20]}...")

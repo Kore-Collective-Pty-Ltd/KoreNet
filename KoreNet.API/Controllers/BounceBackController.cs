@@ -84,6 +84,9 @@ namespace KoreNet.API.Controllers
     /// <c>GET /api/v1/bounce-back/audit/{uetr}</c>.
     /// </summary>
     [ApiController]
+    // TODO(owner): requires signature verification — currently anonymous.
+    // Class-level [AllowAnonymous] is deliberate: this is a bounce/callback replay
+    // receiver that performs its own LICK-header / Bearer validation in-code.
     [AllowAnonymous]
     [EnableRequestBodyBuffering]
     public sealed class BounceBackController : ControllerBase
@@ -178,9 +181,15 @@ namespace KoreNet.API.Controllers
         //     controller fails closed on LICK paths.
         private (bool Ok, string? Error) ValidateAuth()
         {
+            // Bearer path is accepted ONLY when the token was actually
+            // authenticated: JwtBearer middleware populates HttpContext.User for
+            // a valid token even on [AllowAnonymous] endpoints. A raw "Bearer x"
+            // header alone is NOT auth — unauthenticated bearers fall through to
+            // the LICK signature check (signature verification IS the auth here).
             var bearer = Request.Headers["Authorization"].FirstOrDefault();
             if (!string.IsNullOrEmpty(bearer) &&
-                bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) &&
+                User?.Identity?.IsAuthenticated == true)
             {
                 return (true, null);
             }
@@ -573,6 +582,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("/api/v1/bounce-back/audit/{uetr}")]
         public async Task<IActionResult> GetAudit(string uetr)
         {
+            var auth = ValidateAuth();
+            if (!auth.Ok)
+            {
+                _logger.LogWarning("[BOUNCE-BACK] 401 on audit read-back for uetr={Uetr}: {Error}", uetr, auth.Error);
+                return Unauthorized(new { error = "lick_auth_required", message = auth.Error });
+            }
+
             var key = $"bounceback:audit:{uetr}";
             var json = await _cache.GetStringAsync(key);
             if (json == null)

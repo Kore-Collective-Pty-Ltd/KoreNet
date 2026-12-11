@@ -16,6 +16,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.StateStreet")
@@ -38,8 +39,10 @@ SS_CHANNELS = {
 }
 
 
-class StateStreetConnector(InternationalConnector):
+class StateStreetConnector(H2HStatementMixin, InternationalConnector):
     """State Street Bank & Trust connector — Fedwire / ACH / CHIPS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "STATE_STREET"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(

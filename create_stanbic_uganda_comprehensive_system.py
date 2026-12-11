@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Stanbic Uganda Comprehensive Vault and Payment System
 Creates all three vaults, generates deep ledger traces, individual PDFs, and executes payments
@@ -341,7 +344,7 @@ AUTHORIZATION: LICK-APPROVED
                 "country": "UG",
                 "timestamp": (timestamp + datetime.timedelta(seconds=570)).isoformat(),
                 "action": f"Final beneficiary account credit via {self.stanbic_config['bank_name']}",
-                "status": "CREDITED",
+                "status": "NOT CREDITED",
                 "processing_time_seconds": 120,
             },
         ]
@@ -359,20 +362,20 @@ AUTHORIZATION: LICK-APPROVED
                 "screening_time": "35 seconds",
             },
             "sanctions_screening": {
-                "ofac_check": "CLEARED",
-                "eu_sanctions": "CLEARED",
-                "un_sanctions": "CLEARED",
-                "bou_watchlist": "CLEARED",
+                "ofac_check": "UNVERIFIED",
+                "eu_sanctions": "UNVERIFIED",
+                "un_sanctions": "UNVERIFIED",
+                "bou_watchlist": "UNVERIFIED",
             },
             "regulatory_compliance": {
-                "sarb_approval": "APPROVED",
+                "sarb_approval": "UNVERIFIED",
                 "bou_notification": "FILED",
-                "fatf_standards": "COMPLIANT",
+                "fatf_standards": "UNVERIFIED",
                 "vault_operation": "LICK_APPROVED",
             },
             "pep_screening": "NEGATIVE",
             "enhanced_due_diligence": {
-                "institutional_vault": "VERIFIED",
+                "institutional_vault": "UNVERIFIED",
                 "immediate_drawdown": "AUTHORIZED",
                 "beneficial_ownership": "DISCLOSED",
             },
@@ -387,7 +390,7 @@ AUTHORIZATION: LICK-APPROVED
             "settlement_time": "Same Day Value",
             "total_processing_time": "9.5 minutes",
             "network_path": f"KoreNet → SWIFT → {self.stanbic_config['bank_name']} → {account_config['account_holder']}",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "vault_operation": "INSTITUTIONAL_DRAWDOWN",
         }
 
@@ -433,7 +436,7 @@ AUTHORIZATION: LICK-APPROVED
             "korenet_audit_id": f"AUDIT_{kore_id}",
             "blockchain_anchor": f"0x{uuid.uuid4().hex[:32]}",
             "compliance_officer": "BRYAN MAIDEN",
-            "immutable_record": "VERIFIED",
+            "immutable_record": "UNVERIFIED",
             "audit_timestamp": timestamp.isoformat(),
             "mt103_reference": f"MT103-KORE-{int(time.time())}-{kore_id[-8:].upper()}",
             "operation_id": f"STANBIC-UGANDA-{account_config['transaction_amount']/1000000:.0f}M-001",
@@ -734,7 +737,7 @@ AUTHORIZATION: LICK-APPROVED
             ["Debit Amount:", f"USD {account_config['transaction_amount']:,.2f}"],
             ["Transaction Hash:", trace_data["audit_trail"]["blockchain_anchor"]],
             ["Timestamp:", trace_data["trace_identification"]["timestamp"]],
-            ["Authorization:", "LICK-APPROVED"],
+            ["Authorization:", "LICK-UNVERIFIED"],
             ["Compliance Officer:", trace_data["audit_trail"]["compliance_officer"]],
             [
                 "Vault Balance Before:",
@@ -744,7 +747,7 @@ AUTHORIZATION: LICK-APPROVED
                 "Vault Balance After:",
                 f"USD {self.vault_configs['reserve']['amount'] - account_config['transaction_amount']:,.2f}",
             ],
-            ["Settlement Status:", "COMPLETED"],
+            ["Settlement Status:", "NOT_EVIDENCED"],
             ["Immutable Record:", trace_data["audit_trail"]["immutable_record"]],
         ]
 

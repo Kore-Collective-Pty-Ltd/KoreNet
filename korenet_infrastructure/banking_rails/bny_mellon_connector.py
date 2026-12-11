@@ -16,6 +16,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.BNYMellon")
@@ -38,8 +39,10 @@ BNY_CHANNELS = {
 }
 
 
-class BNYMellonConnector(InternationalConnector):
+class BNYMellonConnector(H2HStatementMixin, InternationalConnector):
     """BNY Mellon connector — Fedwire / ACH / CHIPS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "BNY_MELLON"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.FEDWIRE) -> None:
         super().__init__(

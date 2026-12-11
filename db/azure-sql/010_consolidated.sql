@@ -5564,3 +5564,48 @@ CREATE TABLE [mlg_anomaly_hunt].[mlg_transactions] (
     [MetadataJson] nvarchar(max) NULL,
     CONSTRAINT [PK_mlg_transactions] PRIMARY KEY ([Id])
 );
+
+-- EscrowSettlements: korenet-api EF model (KoreNetApiConfigurations) requires
+-- schema 'korenet'; _model_korenet.sql carries the same table under 'fabric'.
+-- Added 2026-11-29 after production dispatch failed on missing table.
+IF OBJECT_ID(N'korenet.EscrowSettlements', 'U') IS NULL
+CREATE TABLE [korenet].[EscrowSettlements] (
+    [EscrowId] nvarchar(450) NOT NULL,
+    [Amount] decimal(38,10) NOT NULL,
+    [Currency] nvarchar(max) NOT NULL,
+    [Purpose] nvarchar(max) NOT NULL,
+    [BeneficiaryAccountName] nvarchar(max) NOT NULL,
+    [BeneficiaryAccountNumber] nvarchar(max) NOT NULL,
+    [BeneficiaryBankName] nvarchar(max) NOT NULL,
+    [BeneficiaryRoutingNumber] nvarchar(max) NOT NULL,
+    [EscrowContractHash] nvarchar(max) NOT NULL,
+    [TreasuryHoldId] nvarchar(max) NOT NULL,
+    [Uetr] nvarchar(450) NOT NULL,
+    [BankInstructionReference] nvarchar(450) NOT NULL,
+    [ClientPortalRef] nvarchar(max) NOT NULL,
+    [FinalStatus] nvarchar(450) NOT NULL,
+    [ErrorMessage] nvarchar(max) NOT NULL,
+    [InitiatedAt] datetime2 NOT NULL,
+    [CompletedAt] datetime2 NULL,
+    [VaultDebitSucceeded] bit NOT NULL,
+    [SwiftDispatchSucceeded] bit NOT NULL,
+    [BankCreditConfirmed] bit NOT NULL,
+    [TreasurySignerName] nvarchar(max) NOT NULL,
+    [TreasurySignature] nvarchar(max) NOT NULL,
+    [TreasurySignedAt] datetime2 NULL,
+    [LegalSignerName] nvarchar(max) NOT NULL,
+    [LegalSignature] nvarchar(max) NOT NULL,
+    [LegalSignedAt] datetime2 NULL,
+    [ComprehensivePdfPath] nvarchar(max) NOT NULL,
+    [CreatedAt] datetime2 NOT NULL,
+    [UpdatedAt] datetime2 NOT NULL,
+    CONSTRAINT [PK_EscrowSettlements] PRIMARY KEY ([EscrowId])
+);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_EscrowSettlements_Uetr' AND object_id=OBJECT_ID('korenet.EscrowSettlements'))
+    CREATE INDEX [IX_EscrowSettlements_Uetr] ON [korenet].[EscrowSettlements] ([Uetr]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_EscrowSettlements_BankInstructionReference' AND object_id=OBJECT_ID('korenet.EscrowSettlements'))
+    CREATE INDEX [IX_EscrowSettlements_BankInstructionReference] ON [korenet].[EscrowSettlements] ([BankInstructionReference]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_EscrowSettlements_InitiatedAt' AND object_id=OBJECT_ID('korenet.EscrowSettlements'))
+    CREATE INDEX [IX_EscrowSettlements_InitiatedAt] ON [korenet].[EscrowSettlements] ([InitiatedAt]);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name='IX_EscrowSettlements_FinalStatus' AND object_id=OBJECT_ID('korenet.EscrowSettlements'))
+    CREATE INDEX [IX_EscrowSettlements_FinalStatus] ON [korenet].[EscrowSettlements] ([FinalStatus]);

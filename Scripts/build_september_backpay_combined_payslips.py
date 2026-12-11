@@ -12,8 +12,9 @@ Scripts/generate_all_payroll_payslips.py from crm_payroll_employees):
 
 Outputs land under artifacts/payroll_payslips/2026-09-backpay-combined/ with a
 manifest.json carrying sha256 of every artefact. Read-only against CRM;
-employee details enrich the back-pay slip when KORENET_CRM_PG_CONNECTION_STRING
-(or CRM_DATABASE_URL) is set, otherwise manifest fields are used.
+employee details enrich the back-pay slip when KORENET_CRM_SQL_CONNECTION_STRING
+(or KORENET_SQL_CONNECTION_STRING; Azure SQL, crm schema) is set, otherwise
+manifest fields are used.
 """
 from __future__ import annotations
 
@@ -167,25 +168,36 @@ def cover_pdf(out: Path, entries: list[dict]) -> None:
 
 
 def crm_details() -> dict:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from _sql_env import connect as _sql_connect
+        from _sql_env import try_sql_connection_string as _sql_connstr_opt
+    except ImportError:
+        return {}
     raw = ""
-    for key in ("KORENET_CRM_PG_CONNECTION_STRING", "CRM_DATABASE_URL", "DATABASE_URL"):
+    for key in ("KORENET_CRM_SQL_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING",
+                "SQL_CONNECTION_STRING"):
         if os.environ.get(key, "").strip():
             raw = os.environ[key].strip()
             break
     if not raw:
+        raw = _sql_connstr_opt() or ""
+    if not raw:
         return {}
     try:
-        import psycopg2
-        with psycopg2.connect(raw) as conn:
+        conn = _sql_connect(raw, timeout=30)
+        try:
             conn.set_session(readonly=True)
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT employee_id, position, department, bank_name, account_number "
-                    "FROM public.crm_payroll_employees"
-                )
-                return {r[0]: {"position": r[1] or "", "department": r[2] or "",
-                               "bank_name": r[3] or "", "account_number": r[4] or ""}
-                        for r in cur.fetchall()}
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT employee_id, position, department, bank_name, account_number "
+                "FROM crm.crm_payroll_employees"
+            )
+            return {r[0]: {"position": r[1] or "", "department": r[2] or "",
+                           "bank_name": r[3] or "", "account_number": r[4] or ""}
+                    for r in cur.fetchall()}
+        finally:
+            conn.close()
     except Exception as exc:
         print(f"  WARN CRM enrichment unavailable: {exc}", file=sys.stderr)
         return {}

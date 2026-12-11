@@ -6,6 +6,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -33,7 +34,12 @@ spec:
               protocol: TCP
           env:
             {{- if .Values.env }}
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "AUTH_SESSION_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AzureServiceBus__ConnectionString" true "KORENET_JWT_SECRET" true "SERVICEBUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             # The umbrella template renders azure-servicebus-connection-string from
             # values, and it is currently stripped of its SharedAccessKey, so

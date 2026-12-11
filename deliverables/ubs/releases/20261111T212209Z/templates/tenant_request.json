@@ -1,0 +1,50 @@
+{
+  "eventType": "tenant.onboarding.request.documented",
+  "correlationId": "3ae39c29-4ca9-40ad-b5ea-049f1fbb1ac9",
+  "causationId": "ubs-welcome-pack",
+  "timestampUtc": "2026-11-11T21:22:12.682606+00:00",
+  "source": "ubs-offline-console",
+  "severity": "INFO",
+  "tenantLabel": "UBS Group AG",
+  "applicationId": "TENANT-UBS",
+  "bankSlug": "ubs",
+  "swiftCode": "UBSWCHZH",
+  "requestedOperator": {
+    "upn": "UBS@korenet.cloud",
+    "role": "tenant-operator",
+    "existenceVerified": false
+  },
+  "requestedStack": {
+    "rails": [
+      "realkore",
+      "h2h-sftp",
+      "h2h-api",
+      "swift-fin",
+      "uaefts-rtgs",
+      "aani-ipp",
+      "usettle-bridge"
+    ],
+    "currencies": [
+      "CHF",
+      "USD",
+      "EUR",
+      "GBP",
+      "SEK",
+      "JPY"
+    ],
+    "fundedBalance": null
+  },
+  "usettle": {
+    "membership": "FOUNDING_MEMBER",
+    "partnerScope": "SWISS_FOUNDING_PARTNER",
+    "corridor": "EUROPE",
+    "seatAccepted": false
+  },
+  "execute": false,
+  "provisioned": false,
+  "credentialDelivery": "SANDBOX_BUNDLE_IN_PACK + PRODUCTION_VIA_KEYVAULT",
+  "primaryDomain": "ubs.korenet.cloud",
+  "adminDomain": "ubsadmin.korenet.cloud",
+  "liveTenantId": null,
+  "operatorConsoleUrl": "https://ubs.korenet.cloud/onboarding"
+}

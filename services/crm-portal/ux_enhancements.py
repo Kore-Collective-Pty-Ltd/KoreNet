@@ -185,7 +185,11 @@ def register_ux(
     def _kore_ux_inject(resp: Response):  # pragma: no cover - exercised via HTTP
         try:
             ctype = (resp.content_type or "").lower()
-            if "text/html" not in ctype or resp.direct_passthrough:
+            if (
+                "text/html" not in ctype
+                or resp.direct_passthrough
+                or request.endpoint == "korenet_auth.login_page"
+            ):
                 return resp
             body = resp.get_data()
             if b"</body>" not in body or b"/static/kore-ux.js" in body:

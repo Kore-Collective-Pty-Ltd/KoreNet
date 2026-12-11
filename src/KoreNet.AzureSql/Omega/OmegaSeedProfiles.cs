@@ -1,5 +1,6 @@
 using System.Text.Json;
 using KoreNet.AzureSql.Entities.Omega;
+using KoreNet.OmegaEngine.EndState;
 
 namespace KoreNet.AzureSql.Omega;
 
@@ -219,6 +220,53 @@ public static class OmegaSeedProfiles
             RequiredTestSuites = "[]",
             RequiredAuditControls = "[]",
             CurrentStatus = p.InitialStatus,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        }).ToList();
+    }
+
+    /// <summary>
+    /// The canonical 77-entry capability catalogue
+    /// (<see cref="OmegaCapabilityCatalogue"/>) registered as capabilities so
+    /// the certification registry covers every probe-able requirement — the
+    /// twenty implemented profiles, the directive-numbered OMEGA-21..50
+    /// entries, the tier-20 functional requirements and the OMEGA-A01..A17
+    /// advanced register — not just the hand-seeded profiles above.
+    /// </summary>
+    /// <remarks>
+    /// Entries overlapping <see cref="Build"/> (OMEGA-01..OMEGA-20) are
+    /// skipped by the idempotent inserter, so the richer hand-seeded rows
+    /// always win. Status follows the same discovery standard as the
+    /// profiles: DISCOVERED where the catalogue records real repository
+    /// artefacts (<see cref="OmegaCatalogueEntry.DiscoveredImplementations"/>),
+    /// NOT_DISCOVERED otherwise. Capability dependencies map to
+    /// <see cref="OmegaCapability.ServiceDependencies"/>; the engine derives
+    /// anything further from evidence.
+    /// </remarks>
+    public static IReadOnlyList<OmegaCapability> BuildCatalogue()
+    {
+        return OmegaCapabilityCatalogue.All().Select(e => new OmegaCapability
+        {
+            CapabilityId = e.CatalogueId,
+            Name = e.Name,
+            Scope = OmegaScope.Omega,
+            CertificationScope = e.Scope,
+            Version = "0.0.0-unverified",
+            ImplementationOwner = "kore-engineering",
+            ImplementedBy = e.ImplementedBy ?? "kore-engineering",
+            SourceRepositories = JsonSerializer.Serialize(e.DiscoveredImplementations),
+            ServiceDependencies = JsonSerializer.Serialize(e.Dependencies),
+            InfrastructureDependencies = "[]",
+            ApiContracts = "[]",
+            EventContracts = "[]",
+            DatabaseDependencies = "[]",
+            SecurityRequirements = "[]",
+            OperationalRequirements = "[]",
+            RequiredTestSuites = "[]",
+            RequiredAuditControls = "[]",
+            CurrentStatus = e.DiscoveredImplementations.Count > 0
+                ? OmegaStatus.Discovered
+                : OmegaStatus.NotDiscovered,
             CreatedAt = DateTimeOffset.UtcNow,
             UpdatedAt = DateTimeOffset.UtcNow,
         }).ToList();

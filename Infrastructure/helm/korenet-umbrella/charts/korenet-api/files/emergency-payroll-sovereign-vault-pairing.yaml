@@ -272,15 +272,15 @@ vaults:
     nostro_ref: NOSTRO-TYME-ZAR-001
     liquidity_pool_id: POOL-CBZAZAJJ
 
-  - vault_id: LOYDZA2X_CORRIDOR
+  - vault_id: DISCZAJJ_CORRIDOR
     currency: ZAR
     role: settlement_corridor
     state: PENDING_ONBOARDING
     ssi_ref: KORE-DISCOVERY-SETTLEMENT-ZAR-001
-    swift_bic: LOYDZA2X
+    swift_bic: DISCZAJJ
     bank_name: Discovery Bank Limited
     nostro_ref: NOSTRO-DISC-ZAR-001
-    liquidity_pool_id: POOL-LOYDZA2X
+    liquidity_pool_id: POOL-DISCZAJJ
     stub_status: PENDING_ONBOARDING
 
   - vault_id: BIDVZAJJ_CORRIDOR
@@ -504,11 +504,11 @@ hubToCorridors:
     receiver_bic: CBZAZAJJ
   - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
-    to_vault_id: LOYDZA2X_CORRIDOR
+    to_vault_id: DISCZAJJ_CORRIDOR
     direction: HUB_TO_CORRIDOR
     settlement_mode: T+0
     sender_bic: FIRNZAJJ
-    receiver_bic: LOYDZA2X
+    receiver_bic: DISCZAJJ
   - pairing_id: EMERGENCY-PAYROLL-SOVEREIGN-VAULT-001
     from_vault_id: FNB_ZAR_NOMFC_PRIMARY
     to_vault_id: BIDVZAJJ_CORRIDOR

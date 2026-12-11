@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.SettlementTruth;
 using RailSync.Module.Entities;
 using RailSync.Module.Matching;
 using RailSync.Module.Reconciliation;
@@ -106,6 +107,32 @@ namespace RailSync.Module.Services
             CancellationToken cancellationToken = default)
         {
             var result = new ReversalProcessingResult();
+            string? reversalExecutionId = null;
+
+            // TRUTH CONTROL (PaymentDedupe): reversal-event processing dedupes
+            // on the external event id + instruction hash binding event type,
+            // source, UETR, amount, currency, reference and correlation — the
+            // same reversal event can never create duplicate reversal records
+            // across retries, concurrent callers, delayed callbacks or
+            // failover. Ambiguous outcomes are marked indeterminate and block
+            // resubmission until resolved with evidence.
+            var eventHash = RailSyncTruthGuards.InstructionHash(
+                $"railsync-reversal-event|{externalEvent.Source}|{externalEvent.EventType}|" +
+                $"{externalEvent.Uetr}|{externalEvent.Amount}|{externalEvent.Currency}|" +
+                $"{externalEvent.TransactionReference}|{externalEvent.CorrelationId}");
+            var eventGate = await RailSyncTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity($"REVERSEL-EVENT-{externalEvent.Id}", eventHash),
+                $"RAILSYNC-REV-EVENT-{Guid.NewGuid():N}", "RAILSYNC-MODULE", cancellationToken);
+            if (!eventGate.Granted)
+            {
+                _logger.LogWarning(
+                    "Reversal event {EventId} processing blocked by duplicate-execution guard: {Code} — {Detail}",
+                    externalEvent.Id, eventGate.Code, eventGate.Detail);
+                result.Success = false;
+                result.Error = $"Duplicate execution blocked: {eventGate.Code}";
+                return result;
+            }
+            reversalExecutionId = eventGate.ExecutionId!;
 
             try
             {
@@ -157,6 +184,9 @@ namespace RailSync.Module.Services
                         "Could not match reversal event {EventId} to original payment, break created: {BreakId}",
                         externalEvent.Id,
                         breakEntity.BreakId);
+
+                    await RailSyncTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                        reversalExecutionId, breakEntity.BreakId.ToString(), cancellationToken);
 
                     return result;
                 }
@@ -228,12 +258,24 @@ namespace RailSync.Module.Services
                     originalPayment.KoreId,
                     reversalType);
 
+                await RailSyncTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                    reversalExecutionId, reversal.ReversalId, cancellationToken);
+
                 return result;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing reversal event {EventId}", externalEvent.Id);
                 result.Error = ex.Message;
+                // TRUTH CONTROL: the catch swallows the exception — the
+                // outcome may be ambiguous (reversal record may have been
+                // persisted before the failure). Mark indeterminate so a
+                // resubmission is blocked until resolved with evidence.
+                if (reversalExecutionId is not null)
+                {
+                    await RailSyncTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                        reversalExecutionId, CancellationToken.None);
+                }
                 return result;
             }
         }
@@ -242,6 +284,26 @@ namespace RailSync.Module.Services
             CreateReversalRequest request,
             CancellationToken cancellationToken = default)
         {
+            // TRUTH CONTROL (PaymentDedupe): reversal creation dedupes on the
+            // original payment + reversal type + trigger event + instruction
+            // hash — the same reversal can never be recorded twice across
+            // retries, concurrent callers, delayed callbacks or failover,
+            // including direct callers that bypass ProcessReversalEventAsync.
+            var reversalIdentity =
+                $"REVERSAL|{request.OriginalPaymentId}|{request.ReversalType}|{request.TriggerEventId}";
+            var reversalHash = RailSyncTruthGuards.InstructionHash(
+                $"railsync-reversal|{request.OriginalAmount}|{request.Currency}|{request.Reason}|" +
+                $"{request.ReasonCode}|{request.ReversalUetr}|{request.ReversalReference}|{request.InitiatingParty}");
+            var reversalGate = await RailSyncTruthGuards.DuplicateExecutions.TryBeginAsync(
+                new PaymentExecutionIdentity(reversalIdentity, reversalHash),
+                $"RAILSYNC-REV-CREATE-{Guid.NewGuid():N}", "RAILSYNC-MODULE", cancellationToken);
+            if (!reversalGate.Granted)
+            {
+                throw new InvalidOperationException(
+                    $"[RAILSYNC] Duplicate reversal creation blocked: {reversalGate.Code} — {reversalGate.Detail}");
+            }
+            var reversalExecutionId = reversalGate.ExecutionId!;
+
             var now = DateTime.UtcNow;
 
             var reversal = new ReversalEntity
@@ -276,6 +338,9 @@ namespace RailSync.Module.Services
 
             await _reversalRepository.AddAsync(reversal, cancellationToken);
 
+            await RailSyncTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                reversalExecutionId, reversal.ReversalId, cancellationToken);
+
             _logger.LogInformation(
                 "Reversal created: {ReversalId} for payment {PaymentId}, type: {ReversalType}",
                 reversal.ReversalId,
@@ -296,6 +361,21 @@ namespace RailSync.Module.Services
             if (reversal == null)
             {
                 throw new InvalidOperationException($"Reversal not found: {reversalId}");
+            }
+
+            // TRUTH CONTROL: marking a reversal RECOVERED is a
+            // settlement-state claim — it requires a durable
+            // internal-outcome decision backed by the recovery evidence.
+            // Absent, conflicting or ambiguous authority fails closed.
+            var recoveryVerdict = await RailSyncTruthGuards.AuthorizeRecoveredClaimAsync(
+                reversal.ReversalId, recoveryEventId.ToString(), cancellationToken);
+            if (!recoveryVerdict.Allowed)
+            {
+                _logger.LogWarning(
+                    "Recovery confirmation denied for reversal {ReversalId} by settlement-truth guard: {Code} — {Detail}",
+                    reversal.ReversalId, recoveryVerdict.Code, recoveryVerdict.Detail);
+                throw new InvalidOperationException(
+                    $"[RAILSYNC] Recovery confirmation denied by settlement-truth guard: {recoveryVerdict.Code} — {recoveryVerdict.Detail}");
             }
 
             var now = DateTime.UtcNow;

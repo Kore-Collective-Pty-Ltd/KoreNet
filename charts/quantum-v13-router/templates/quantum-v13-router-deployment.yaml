@@ -9,9 +9,12 @@ metadata:
     korenet.io/version: "7.7.7"
     korenet.cloud/module-tag: "7.7.7"
     korenet.cloud/simulation: "true"
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.quantumV13Router.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
   {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.quantumV13Router.replicaCount }}
+  replicas: {{ max 2 (.Values.quantumV13Router.replicaCount | default 2) }}
   {{- end }}
   selector:
     matchLabels:

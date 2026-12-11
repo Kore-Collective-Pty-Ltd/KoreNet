@@ -1,0 +1,28 @@
+{
+  "packageName": "KoreNet_ALL_IN_ONE_777_UPDATE_CRM_KCM1_KCM2_CARD_CARDS_NCD_TREASURY_PAYROLL",
+  "version": "7.7.7-final-consolidated",
+  "environment": "production",
+  "directive": "GO LIVE",
+  "sitesAndDomains": [
+    "crm.korenet.cloud",
+    "kcm1.korenet.cloud",
+    "kcm2.korenet.cloud",
+    "card.korenet.cloud",
+    "NCD",
+    "Treasury",
+    "Payroll"
+  ],
+  "coverage": {
+    "auditedRequirements": 34,
+    "included": 30,
+    "evidencePending": 2,
+    "separateByDesign": 2,
+    "missing": 0
+  },
+  "state": "COMPLETE_PACKAGE_PENDING_AUTHORITATIVE_PRODUCTION_RECEIPTS",
+  "financialFinality": "externalFinalityVerified && ledgerPostingVerified && reconciliationVariance == 0.00",
+  "directPostgresMutationAllowed": false,
+  "safeApplyRequired": true,
+  "automaticEvidenceGateReevaluation": true,
+  "automaticGoNoGo": true
+}

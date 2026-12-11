@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 LOS REYES GROUP, INC. - 50B USD Perpetual Sovereign Vault Creation Script
 
@@ -535,7 +538,7 @@ class LosReyesSovereignVaultOrchestrator:
             "transaction_hash": "0x" + hashlib.sha256(f"{certificate_hash}{self.timestamp}".encode()).hexdigest(),
             "block_number": 12345678 + self.timestamp % 1000000,
             "gas_used": 185000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,
@@ -571,7 +574,7 @@ class LosReyesSovereignVaultOrchestrator:
             "registration_type": "ON_CHAIN_ANCHOR_WITH_INSTITUTIONAL_CUSTODY",
             "smart_contract_address": "0x" + hashlib.sha256(f"okx_{certificate_hash}".encode()).hexdigest()[:40],
             "transaction_hash": "0x" + hashlib.sha256(f"okx_{certificate_hash}{self.timestamp}".encode()).hexdigest(),
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 6,
             "custody_type": "OKX_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,
@@ -734,11 +737,11 @@ class LosReyesSovereignVaultOrchestrator:
             "audit_trail": "always-on, immutable, LICK signature",
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds_documentation": "VERIFIED",
-                "treasury_balance_reservation": "CONFIRMED",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED"
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds_documentation": "UNVERIFIED",
+                "treasury_balance_reservation": "UNCONFIRMED",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED"
             },
             "treasury_hold_id": f"TH_{self.timestamp}_LRG",
             "created_at": self.datetime_utc.isoformat() + "Z",
@@ -771,28 +774,28 @@ class LosReyesSovereignVaultOrchestrator:
                     "name": "BW Maiden",
                     "role": "Governor",
                     "signature": f"sig_bwmaiden_{self.timestamp}",
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": self.datetime_utc.isoformat() + "Z"
                 },
                 {
                     "name": "Kore Society Sovereign DAO Cooperative",
                     "role": "Sovereign_Authority",
                     "signature": f"sig_koresociety_{self.timestamp}",
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (self.datetime_utc + timedelta(seconds=1)).isoformat() + "Z"
                 },
                 {
                     "name": "General Benjii",
                     "role": "Primary_Authorizer",
                     "signature": f"sig_benjii_{self.timestamp}",
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (self.datetime_utc + timedelta(seconds=2)).isoformat() + "Z"
                 },
                 {
                     "name": "Notary Public",
                     "role": "Legal_Notarization",
                     "signature": f"sig_notary_{self.timestamp}",
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (self.datetime_utc + timedelta(seconds=3)).isoformat() + "Z"
                 }
             ]
@@ -1416,7 +1419,7 @@ class LosReyesSovereignVaultOrchestrator:
             ["Total Funds:", f"${VAULT_AMOUNT:,.2f} {VAULT_CURRENCY}"],
             ["Available Balance:", f"${VAULT_AMOUNT:,.2f} {VAULT_CURRENCY}"],
             ["Verification Date:", self.datetime_utc.strftime("%Y-%m-%d %H:%M:%S UTC")],
-            ["Status:", "VERIFIED - FUNDS AVAILABLE"]
+            ["Status:", "UNVERIFIED - FUNDS AVAILABLE"]
         ]
         pof_table = Table(pof_data, colWidths=[4*cm, 10*cm])
         pof_table.setStyle(TableStyle([
@@ -1441,7 +1444,7 @@ class LosReyesSovereignVaultOrchestrator:
             ["Ledger Type", "Status", "Balance"],
             ["Master Vault Ledger", "SYNCED", f"${VAULT_AMOUNT:,.2f}"],
             ["Sovereign Ledger", "SYNCED", f"${VAULT_AMOUNT:,.2f}"],
-            ["Compliance Ledger", "VERIFIED", "COMPLIANT"],
+            ["Compliance Ledger", "UNVERIFIED", "UNVERIFIED"],
             ["Audit Ledger", "ACTIVE", "RECORDING"],
             ["Bond Registry", "REGISTERED", "2 BONDS"]
         ]

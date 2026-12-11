@@ -8,8 +8,10 @@ coordination task board with **atomic claiming** and **load-aware routing**, and
 
 - **Coordination state only. No financial execution.** Tasks describe work; they
   never represent money movement.
-- Task claiming uses `SELECT ... FOR UPDATE SKIP LOCKED` so exactly one agent wins
-  under concurrency. Voting is idempotent per agent.
+- Task claiming is a single `UPDATE TOP (1) ... WITH (UPDLOCK, READPAST, ROWLOCK) ...
+  OUTPUT INSERTED.*` statement (Azure SQL equivalent of `FOR UPDATE SKIP LOCKED`), so
+  exactly one agent wins under concurrency. Voting is idempotent per agent
+  (`PRIMARY KEY (proposal_id, agent_id)`).
 - Fails closed on unknown agent, closed proposal, invalid choice, or unreachable DB.
 - Every mutation emits an event (`correlationId`/`causationId`/`timestampUtc`/`eventType`).
 
@@ -32,17 +34,20 @@ coordination task board with **atomic claiming** and **load-aware routing**, and
 
 | Env | Default | Purpose |
 |---|---|---|
-| `COORD_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
+| `SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | — | Azure SQL ADO.NET connection string (`Authentication=Active Directory Default` supported); `COORD_SQL_CONNECTION_STRING` overrides per service. In-cluster: secret `korenet-secrets` key `sql-connection-string` |
+| `SQL_SERVER` / `SQL_DATABASE` (+ optional `SQL_PORT`, `SQL_USER`) | — | Entra Workload Identity (token via `DefaultAzureCredential`) when no connection string is set |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `COORD_EVENT_TOPIC` | — | Optional topic for coordination events |
-| `COORD_SCHEMA` | `coord_mesh` | Storage schema |
+| `COORD_SCHEMA` | `brain_coord_mesh` | Storage schema (Azure SQL) |
 | `MCP_HTTP_ENABLED` | — | `true` for HTTP `/mcp`, else stdio |
 
 ## Provisioning & run
 
 ```sh
-psql "$COORD_PG_CONNECTION_STRING" -f sql/schema.sql
-npm install && npm run build
+# Schema: db/azure-sql/153_coordinator.sql (canonical; sql/schema.sql is an identical copy),
+# applied through the governed Azure SQL migration path, e.g.
+# sqlcmd -S <server>.database.windows.net -d <db> --authentication-method ActiveDirectoryDefault -i sql/schema.sql
+npm install && npm run build && npm test
 MCP_HTTP_ENABLED=true node dist/index.js
 ```
 

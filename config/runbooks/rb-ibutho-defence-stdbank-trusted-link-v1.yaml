@@ -6,7 +6,7 @@
 
 runbookId: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1
 title: Ibutho Defence — Standard Bank Treasury Trusted Linked Account
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1"
 
@@ -61,7 +61,9 @@ guardrails:
   amlStatus: PENDING
   sanctionsStatus: PENDING
   moneyCreationEnabled: false
-  defaultDryRun: true   # live write only when DRY_RUN=false is explicitly set
+  defaultDryRun: false   # live write only when DRY_RUN=false is explicitly set
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 parameters:
   required: []

@@ -32,6 +32,22 @@ def _new_case(dpd: int = 45, amount: str = "1000.00") -> str:
     return r.json()["caseId"]
 
 
+def _decision(scope: str) -> dict:
+    """Record a durable outcome decision; returns {"decision_id": ...}."""
+    r = client.post(
+        "/api/v1/outcome-decisions",
+        json={
+            "decision": "accept_for_purpose",
+            "scope": scope,
+            "rule_id": "test.rule",
+            "next_authorised_action": "test",
+            "evidence_ref": "test-evidence",
+        },
+    )
+    assert r.status_code == 200, r.text
+    return {"decision_id": r.json()["decision_id"]}
+
+
 # --------------------------------------------------------------------- health
 
 
@@ -59,7 +75,18 @@ def test_case_open_and_aging():
 def test_case_escalate_and_payment():
     cid = _new_case(dpd=0, amount="100.00")
     assert client.post(f"/api/v1/cases/{cid}/escalate").json()["stage"] == "REMINDER"
-    r = client.post(f"/api/v1/cases/{cid}/payment", json={"amount": _usd("100.00")})
+    # payment recording requires a server-recorded outcome decision
+    r = client.post(
+        f"/api/v1/cases/{cid}/payment", json={"amount": _usd("100.00")}
+    )
+    assert r.status_code == 422
+    r = client.post(
+        f"/api/v1/cases/{cid}/payment",
+        json={
+            "amount": _usd("100.00"),
+            "decision": _decision(f"korecollect:case:{cid}"),
+        },
+    )
     assert r.json()["state"] == "resolved"
 
 
@@ -67,7 +94,11 @@ def test_case_payment_over_outstanding_conflicts():
     cid = _new_case(dpd=10, amount="100.00")
     assert (
         client.post(
-            f"/api/v1/cases/{cid}/payment", json={"amount": _usd("200.00")}
+            f"/api/v1/cases/{cid}/payment",
+            json={
+                "amount": _usd("200.00"),
+                "decision": _decision(f"korecollect:case:{cid}"),
+            },
         ).status_code
         == 409
     )
@@ -81,15 +112,37 @@ def test_case_writeoff_gated():
     assert r.json()["gatedExecution"]["confirmationPhrase"] == (
         "CONFIRM RUNBOOK EXECUTION: RB-COLLECT-WRITEOFF-001"
     )
-    r = client.post(f"/api/v1/cases/{cid}/writeoff", json={"reference": "WO-1"})
+    decision_id = r.json()["decisionId"]
+    # write-off execution requires the recorded decision — a caller-minted
+    # id is refused; the decision recorded by propose-writeoff authorises it.
+    r = client.post(
+        f"/api/v1/cases/{cid}/writeoff",
+        json={
+            "reference": "WO-1",
+            "decision": {"decision_id": "caller-minted"},
+        },
+    )
+    assert r.status_code == 409
+    r = client.post(
+        f"/api/v1/cases/{cid}/writeoff",
+        json={
+            "reference": "WO-1",
+            "decision": {"decision_id": decision_id},
+        },
+    )
     assert r.json()["state"] == "written_off"
 
 
 def test_case_writeoff_before_proposal_conflicts():
     cid = _new_case(dpd=100)
+    # a valid recorded decision still cannot write off a non-proposed case
     assert (
         client.post(
-            f"/api/v1/cases/{cid}/writeoff", json={"reference": "WO-1"}
+            f"/api/v1/cases/{cid}/writeoff",
+            json={
+                "reference": "WO-1",
+                "decision": _decision(f"korecollect:case:{cid}"),
+            },
         ).status_code
         == 409
     )

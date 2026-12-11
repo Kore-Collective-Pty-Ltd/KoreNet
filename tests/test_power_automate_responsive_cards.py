@@ -5,14 +5,17 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import os
 import uuid
 
 import pytest
 import requests
 from fastapi.testclient import TestClient
 
-os.environ.setdefault("KORENET_AGENT_AUTH_KEY", "plugin-key")
+
+@pytest.fixture(autouse=True)
+def agent_auth_key(monkeypatch: pytest.MonkeyPatch):
+    """Pin the plugin credential independently of the host environment."""
+    monkeypatch.setenv("KORENET_AGENT_AUTH_KEY", "plugin-key")
 
 
 @pytest.fixture(scope="module")

@@ -409,8 +409,18 @@ def update(record):
 
 def test_sql_mutations_atomically_stage_change_notifications(database):
     _, query = database
+    # Each mutation must make its outbox notification visible on commit.
+    # Time-based ordering is ambiguous when SQL Server assigns equal timestamps.
+    def operations():
+        return query(
+            "SELECT JSON_VALUE(payload, '$.operation') FROM ncd_event_outbox "
+            "ORDER BY JSON_VALUE(payload, '$.operation')"
+        )
+
     assert store.insert_instrument(RECORD, position=0) == 1
+    assert operations() == [("INSERT",)]
     assert update(RECORD) == 1
+    assert operations() == [("INSERT",), ("UPDATE",)]
     changed = {**RECORD, "notes": "edited"}
     assert (
         store.delete_instrument(
@@ -422,10 +432,7 @@ def test_sql_mutations_atomically_stage_change_notifications(database):
         == 1
     )
     assert query("SELECT count(*) FROM ncd_instrument_registry") == [(0,)]
-    rows = query(
-        "SELECT JSON_VALUE(payload, '$.operation') FROM ncd_event_outbox ORDER BY created_at"
-    )
-    assert rows == [("INSERT",), ("UPDATE",), ("DELETE",)]
+    assert operations() == [("DELETE",), ("INSERT",), ("UPDATE",)]
 
 
 @pytest.mark.parametrize("operation", ["INSERT", "UPDATE", "DELETE"])

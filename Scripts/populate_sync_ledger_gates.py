@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Populate sync gate tables for all KoreNet services (green SYNCED state)."""
+"""Populate sync gate tables for all KoreNet services (fail-closed seed state).
+
+W21-MICRO truthNote: PostgreSQL is retired. pyodbc_connect /
+normalize_pg_* names are back-compat aliases in
+korenet_infrastructure.persistence.sync_ledger_schema resolving to the
+pyodbc/Azure-SQL path; seeds write UNVERIFIED/NULL (never-measured) state,
+not SYNCED. Connection string: KORENET_SQL_CONNECTION_STRING preferred,
+KORENET_PG_CONNECTION_STRING legacy fallback.
+"""
 from __future__ import annotations
 
 import json
@@ -16,7 +24,7 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
     SYNC_LEDGER_FULL_DDL,
     SYNC_LEDGER_UPGRADE,
     TRANSACTIONS_UETR_SEARCH_ALTER,
-    psycopg2_connect,
+    pyodbc_connect,
     seed_service_sync_gates_sql,
 )
 
@@ -50,12 +58,31 @@ AZ = os.environ.get(
 
 
 def _load_pg() -> str:
-    existing = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if existing:
-        return existing
-    for name in ("pg-connection-string", "KORENET-PG-CONNECTION-STRING"):
+    for env_name in ("KORENET_SQL_CONNECTION_STRING", "KORENET_PG_CONNECTION_STRING"):
+        existing = os.environ.get(env_name, "").strip()
+        if existing:
+            return existing
+    for name in (
+        "sql-connection-string",
+        "KORENET-SQL-CONNECTION-STRING",
+        "pg-connection-string",
+        "KORENET-PG-CONNECTION-STRING",
+    ):
         proc = subprocess.run(
-            [AZ, "keyvault", "secret", "show", "--vault-name", VAULT, "--name", name, "--query", "value", "-o", "tsv"],
+            [
+                AZ,
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                VAULT,
+                "--name",
+                name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
             capture_output=True,
             text=True,
             timeout=60,
@@ -66,20 +93,20 @@ def _load_pg() -> str:
 
 
 def populate(services: list[str] | None = None) -> dict:
-    import psycopg2
-
+    # pyodbc_connect is the schema module's pyodbc/Azure-SQL alias (PG retired).
     services = services or FLEET_SERVICES
     if CITIBANK_PACS008_SERVICE not in services:
         services = [CITIBANK_PACS008_SERVICE, *services]
 
     from korenet_infrastructure.persistence.sync_ledger_schema import (
-        normalize_pg_connection_string,
+        normalize_sql_connection_string,
         sync_ledger_database_name,
     )
 
-    pg = normalize_pg_connection_string(_load_pg())
-    os.environ["KORENET_PG_CONNECTION_STRING"] = pg
-    conn = psycopg2_connect(pg, database=sync_ledger_database_name())
+    pg = normalize_sql_connection_string(_load_pg())
+    os.environ["KORENET_SQL_CONNECTION_STRING"] = pg
+    os.environ["KORENET_PG_CONNECTION_STRING"] = pg  # legacy alias
+    conn = pyodbc_connect(pg, database=sync_ledger_database_name())
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)

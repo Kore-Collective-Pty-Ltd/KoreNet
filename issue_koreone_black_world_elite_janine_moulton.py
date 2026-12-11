@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreOne Black World Elite Visa Virtual Card Issuance - Janine Lynn Moulton
 Emergency Request by General Benjii
@@ -549,10 +553,10 @@ def issue_virtual_card(
 
     # Step 11: Settlement confirmation
     print("\nStep 11: Settlement confirmation...")
-    settlement_status = "SETTLED_T0"
+    settlement_status = "UNCONFIRMED"
     print(f"  Settlement Status: {settlement_status}")
-    print(f"  Escrow Released: YES")
-    print(f"  Funds Available: YES")
+    print(f"  Escrow Released: UNVERIFIED")
+    print(f"  Funds Available: UNVERIFIED")
 
     print(f"\n{'='*80}")
     print(f"CARD ISSUANCE COMPLETED SUCCESSFULLY")

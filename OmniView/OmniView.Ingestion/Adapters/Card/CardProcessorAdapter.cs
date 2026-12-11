@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using KoreNet.Common.Persistence;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
@@ -39,7 +39,7 @@ namespace OmniView.Ingestion.Adapters.Card
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.StatementDbConnection);
+                await using var connection = KoreDb.Create(_config.StatementDbConnection);
                 await connection.OpenAsync(ct);
                 var result = await connection.ExecuteScalarAsync<int>("SELECT 1", ct);
                 return result == 1;
@@ -126,7 +126,7 @@ namespace OmniView.Ingestion.Adapters.Card
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.StatementDbConnection);
+                await using var connection = KoreDb.Create(_config.StatementDbConnection);
                 await connection.OpenAsync(ct);
 
                 var sql = @"
@@ -218,7 +218,7 @@ namespace OmniView.Ingestion.Adapters.Card
 
             try
             {
-                await using var connection = new NpgsqlConnection(_config.StatementDbConnection);
+                await using var connection = KoreDb.Create(_config.StatementDbConnection);
                 await connection.OpenAsync(ct);
 
                 var sql = @"

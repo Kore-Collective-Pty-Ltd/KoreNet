@@ -28,13 +28,29 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly IHttpClientFactory _httpClientFactory;
 
-        // LICK HMAC keys for authentication - loaded from configuration or environment
-        private static readonly string[] LICK_HMAC_KEYS = new[]
+        // LICK HMAC keys for authentication - loaded ONLY from environment /
+        // configuration (Key Vault injected). W26 credential scrub: no literal
+        // fallbacks — an empty set means all LICK auth fails closed.
+        private static readonly string[] LICK_HMAC_KEYS = BuildLickHmacKeys();
+
+        private static string[] BuildLickHmacKeys()
         {
-            Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? "KoreNet-LICK-HMAC-Key-2025",
-            Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY") ?? "A1OlTzY5MKiGVM8FOYYHCZGk5QBzRTp7cDu5kZZ0Bbrr7AoFDHqBi2evfsmbla",
-            "GENERAL_BENJII_LICK_AUTH_2025"
-        };
+            var keys = new List<string>();
+            foreach (var name in new[]
+            {
+                "KORE_LICK_HMAC_KEY",
+                "UNIVERSAL_LICK_HMAC_KEY",
+                "GENERAL_BENJII_LICK_KEY",
+            })
+            {
+                var value = Environment.GetEnvironmentVariable(name);
+                if (!string.IsNullOrEmpty(value))
+                {
+                    keys.Add(value);
+                }
+            }
+            return keys.ToArray();
+        }
 
         public SwiftController(
             ISwiftMessageService swiftService,
@@ -786,8 +802,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

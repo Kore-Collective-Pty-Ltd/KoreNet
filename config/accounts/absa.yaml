@@ -17,7 +17,7 @@ accounts:
     glCode: "GL-ABSA-CR-001"
     status: "ACTIVE"
     koreId: "KORE-ABSA-TREASURY-ZAR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets:
       - "ULL"
       - "UBL"
@@ -29,8 +29,8 @@ accounts:
     overdraftLimit: 100000000
     minimumBalance: 25000
     dailyLimit: 3000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-SETTLEMENT-ZAR"
     accountName: "ABSA Settlement Account"
@@ -52,8 +52,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 3000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-NOSTRO-ZAR"
     accountName: "ABSA Nostro Account"
@@ -75,8 +75,8 @@ accounts:
     overdraftLimit: 100000000
     minimumBalance: 25000
     dailyLimit: 3000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-VOSTRO-ZAR"
     accountName: "ABSA Vostro Account"
@@ -98,8 +98,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 3000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-CORRESPONDENT-ZAR"
     accountName: "ABSA Correspondent Account"
@@ -121,8 +121,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 3000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-SUSPENSE-ZAR"
     accountName: "ABSA Suspense Account"
@@ -142,8 +142,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 750000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-ESCROW-ZAR"
     accountName: "ABSA Escrow Account"
@@ -163,8 +163,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 750000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-COLLATERAL-ZAR"
     accountName: "ABSA Collateral Account"
@@ -185,8 +185,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 750000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-FEE-ZAR"
     accountName: "ABSA Fee Collection Account"
@@ -206,8 +206,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 150000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-NOSTRO-USD"
     accountName: "ABSA Nostro USD Account"
@@ -229,8 +229,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 150000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-NOSTRO-EUR"
     accountName: "ABSA Nostro EUR Account"
@@ -252,8 +252,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 150000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "ABSA-NOSTRO-GBP"
     accountName: "ABSA Nostro GBP Account"
@@ -275,8 +275,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 150000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets:
   - "ULL"
@@ -287,7 +287,7 @@ ledgerSyncTargets:
   - "ComplianceLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

@@ -22,6 +22,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/bank-letterhead")]
 
+[Authorize]
+
 public class BankLetterheadController : ControllerBase
 
 {
@@ -282,9 +284,9 @@ public class BankLetterheadController : ControllerBase
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
@@ -490,7 +492,7 @@ public class BankLetterheadController : ControllerBase
 
                 return BadRequest(new { success = false, error = $"Unsupported bank code: {request.BankCode}" });
 
-            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "SPENDABLE", pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE", service = "BankLetterhead", validatedAt = DateTime.UtcNow.ToString("O") });
+            return Ok(new { success = true, accountNumber = request.AccountNumber.Length > 4 ? request.AccountNumber[..4] + "****" : "****", bankCode = request.BankCode, bank = validationResult.bank, swift = validationResult.swift, routing = validationResult.routing, country = validationResult.country, accountValid = true, apoState = "UNVERIFIED", pipeline = "UNVERIFIED", service = "BankLetterhead", validatedAt = DateTime.UtcNow.ToString("O") });
 
         }
 

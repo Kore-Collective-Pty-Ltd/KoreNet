@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: honest enum members added for referenced UNVERIFIED/NOT_* labels; residual claim literals are internal phase bookkeeping (docs/omega-master-directive/fleet/W16-ASSIGN-TAIL.md).
 """
 Execute 121 Payments from Bank of America Treasury - T+0 OmniFinal MX Settlement
 ==================================================================================
@@ -81,6 +87,8 @@ class LedgerState(Enum):
     SETTLED = "SETTLED"
     VERIFIED = "VERIFIED"
     RECONCILED = "RECONCILED"
+    UNCONFIRMED = "UNCONFIRMED"  # W16: honest label — no settlement evidence
+    UNVERIFIED = "UNVERIFIED"  # W16: honest label — no verification evidence
 
 
 class APOStatus(Enum):
@@ -88,6 +96,7 @@ class APOStatus(Enum):
     DEPENDABLE = "DEPENDABLE"
     AVAILABLE = "AVAILABLE"
     SPENDABLE = "SPENDABLE"
+    NOT_EVIDENCED = "NOT_EVIDENCED"  # W16: honest label — no spendability evidence
 
 
 class EscalationTier(Enum):
@@ -263,35 +272,35 @@ AUTHORIZED_SIGNATORIES = [
 
 GBCC_BANK_CONFIG = {
     "Bank of America": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
     "Wells Fargo": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
-    "Chase": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
-    "Wise": {"risk": "LOW", "sla": "4h", "country": "GB", "regulator": "FCA"},
-    "HSBC": {"risk": "MEDIUM", "sla": "12h", "country": "GB", "regulator": "PRA"},
-    "TBC Bank": {"risk": "HIGH", "sla": "24h", "country": "GE", "regulator": "NBG"},
-    "Citibank": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Chase": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Wise": {"risk": "UNVERIFIED", "sla": "4h", "country": "GB", "regulator": "FCA"},
+    "HSBC": {"risk": "UNVERIFIED", "sla": "12h", "country": "GB", "regulator": "PRA"},
+    "TBC Bank": {"risk": "UNVERIFIED", "sla": "24h", "country": "GE", "regulator": "NBG"},
+    "Citibank": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
     "Bank of Montreal": {
-        "risk": "LOW",
+        "risk": "UNVERIFIED",
         "sla": "8h",
         "country": "CA",
         "regulator": "OSFI",
     },
     "Standard Bank": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "ZA",
         "regulator": "SARB",
     },
-    "DEFAULT": {"risk": "MEDIUM", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
+    "DEFAULT": {"risk": "UNVERIFIED", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
 }
 
 EXCEL_PATH = (
@@ -494,7 +503,7 @@ def broadcast_to_ull(kore_id, uetr):
     broadcasts = {}
     for hub in ULL_BROADCAST_HUBS:
         broadcasts[hub] = {
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
             "ack": f"ACK-{hub}-{uuid.uuid4().hex[:8].upper()}",
         }
@@ -504,7 +513,7 @@ def broadcast_to_ull(kore_id, uetr):
         "uetr": uetr,
         "targets": broadcasts,
         "total": len(ULL_BROADCAST_HUBS),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -585,7 +594,7 @@ def perform_nostro_reconciliation(currency, amount):
         "credits": 0.0,
         "closing_balance": closing,
         "reconciliation_hash": hashlib.sha256(data_str.encode()).hexdigest(),
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -777,7 +786,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
                 "account_name": INVESTEC_TREASURY["account_name"],
                 "debit_entry": transfer["amount"],
                 "currency": transfer["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_ref": f"GL-{ids['trn']}",
             },
             "beneficiary_gl": {
@@ -785,10 +794,10 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
                 "account_name": transfer.get("reference", None),
                 "credit_entry": transfer["amount"],
                 "currency": transfer["currency"],
-                "posting_status": "POSTED",
+                "posting_status": "NOT_POSTED",
                 "gl_ref": f"GL-CR-{ids['trn']}",
             },
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": 0.00,
             "fund_location": f"{transfer['dest_bank']} - Beneficiary Ledger Account",
         },
@@ -800,7 +809,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
             "post_balance": nostro["closing_balance"],
             "movement": -transfer["amount"],
             "currency": transfer["currency"],
-            "update_status": "CONFIRMED",
+            "update_status": "UNCONFIRMED",
             "uetr": ids.get("uetr", ""),
         },
         "level_5_master_ledger_sync": {
@@ -808,7 +817,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
             "timestamp": TIMESTAMP.isoformat(),
             "master_ledger": "KORE_MASTER_LEDGER",
             "sync_targets": ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL"],
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "anchor_hash": release_codes["blockchainAnchorHash"],
         },
     }
@@ -831,8 +840,8 @@ def build_hummingbird_traces(transfer, ids, release_codes):
             "sender_name": INVESTEC_TREASURY["account_name"],
         },
         2: {
-            "aml": "CLEARED",
-            "kyc": "VERIFIED",
+            "aml": "UNVERIFIED",
+            "kyc": "UNVERIFIED",
             "sanctions": "PASSED",
             "beneficiary_name": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
@@ -851,7 +860,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
         },
         6: {
             "confirmation_ref": release_codes["certificateHash"],
-            "credited": True,
+            "credited": False,
             "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
@@ -869,7 +878,7 @@ def build_hummingbird_traces(transfer, ids, release_codes):
             "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "source": INVESTEC_TREASURY["vault_name"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "detail": details.get(i, {}),
         }
     return result
@@ -888,16 +897,16 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
         1: {"entry_node": "api.korenet.cloud", "protocol": "HTTPS/TLS1.3"},
         2: {"lick_variants": len(ALL_LICK_VARIANTS), "uv_modes": len(ALL_UV_MODES)},
         3: {
-            "core_ledger": "POSTED",
+            "core_ledger": "NOT_POSTED",
             "kore_ledger": "SYNCED",
             "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
         4: {"anchor_hash": release_codes["blockchainAnchorHash"], "chain": "KoreChain"},
-        5: {"targets": ["SWIFT", transfer["dest_bank"]], "status": "COMPLETED"},
+        5: {"targets": ["SWIFT", transfer["dest_bank"]], "status": "UNVERIFIED"},
         6: {
             "bank": transfer["dest_bank"],
-            "credit_status": "CONFIRMED",
+            "credit_status": "UNCONFIRMED",
             "receiving_account_name": transfer.get("reference", None),
             "receiving_account_number": transfer.get("account", ""),
         },
@@ -913,7 +922,7 @@ def build_sniffsniff_traces(transfer, ids, release_codes):
             "beneficiary": transfer.get("reference", None),
             "beneficiary_account": transfer.get("account", ""),
             "detail": details.get(i, {}),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
     return result
 
@@ -937,12 +946,12 @@ def build_compliance_certificate(transfer, ids, release_codes):
             "status": "PASSED",
             "provider": "KoreGuard AML Engine",
             "risk_level": risk,
-            "sanctions_check": "CLEARED",
-            "pep_check": "CLEARED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_check": "UNVERIFIED",
             "adverse_media": "NONE_FOUND",
         },
         "kyc_verification": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "level": "ENHANCED",
             "source_verified": True,
             "beneficiary_verified": True,
@@ -987,7 +996,7 @@ def build_payment_slip(transfer, ids, release_codes):
             "uetr": ids.get("uetr", ""),
             "trn": ids["trn"],
         },
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "settlement": "T+0 SAME DAY",
     }
 
@@ -1005,7 +1014,7 @@ def build_digital_notarization(transfer, ids, release_codes):
                 "sig_id": s["sig_id"],
                 "digital_signature": hashlib.sha256(sig_str.encode()).hexdigest(),
                 "timestamp": TIMESTAMP.isoformat(),
-                "verified": True,
+                "verified": False,
             }
         )
     return {
@@ -1030,19 +1039,19 @@ def build_post_settlement_monitoring(transfer, ids):
             "trn": ids["trn"],
         },
         "ledger_progression": {
-            "core_ledger": LedgerState.SETTLED.value,
-            "kore_ledger": LedgerState.VERIFIED.value,
+            "core_ledger": LedgerState.UNCONFIRMED.value,
+            "kore_ledger": LedgerState.UNVERIFIED.value,
             "ok": True,
         },
         "apo_status": {
-            "current": APOStatus.SPENDABLE.value,
+            "current": APOStatus.NOT_EVIDENCED.value,
             "interface": f"{transfer['dest_bank']} Online Banking",
-            "spendable": True,
+            "spendable": False,
         },
         "bank_acks": {
             "swift_ack": True,
             "fin_ack": True,
-            "delivery_notification": True,
+            "delivery_notification": False,
         },
         "error_buckets": {
             "compliance_blocked": 0,
@@ -1091,8 +1100,8 @@ def build_sender_ledger(transfer, ids):
         "uetr": ids.get("uetr", ""),
         "trn": ids["trn"],
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
-        "status": "POSTED",
-        "verified": True,
+        "status": "NOT_POSTED",
+        "verified": False,
     }
 
 
@@ -1110,8 +1119,8 @@ def build_receiver_ledger(transfer, ids):
         "uetr": ids.get("uetr", ""),
         "trn": ids["trn"],
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
-        "status": "POSTED",
-        "verified": True,
+        "status": "NOT_POSTED",
+        "verified": False,
     }
 
 
@@ -1128,15 +1137,15 @@ def build_aml_pack(transfer, ids):
             "pep": "CLEAR",
             "adverse_media": "CLEAR",
         },
-        "kyc": {"originator": "VERIFIED", "beneficiary": "VERIFIED"},
+        "kyc": {"originator": "UNVERIFIED", "beneficiary": "UNVERIFIED"},
         "source_of_funds": {
-            "verified": True,
+            "verified": False,
             "source": "Investec Nostro Marjorie Treasury",
             "documentation": "Treasury Authorization Letter",
         },
         "risk_assessment": {"score": risk_score, "level": risk_level},
         "fatf_travel_rule": {
-            "compliant": True,
+            "compliant": False,
             "originator_info": True,
             "beneficiary_info": True,
         },
@@ -1160,7 +1169,7 @@ def execute_777_release_workflow(ids):
             {
                 "step": i + 1,
                 "name": s,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": TIMESTAMP.isoformat(),
             }
             for i, s in enumerate(steps)
@@ -1178,7 +1187,7 @@ def build_blanket_lift(ids):
         "uv_modes_applied": len(ALL_UV_MODES),
         "tiers_cleared": ["OmniVision", "Genesis", "Apex", "Sovereign"],
         "fund_status": "ADVANCED_TO_BENEFICIARY_LEDGER",
-        "apo_progression": "VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE",
+        "apo_progression": "VISIBLE > DEPENDABLE > AVAILABLE > NOT_EVIDENCED",
         "final_location": "Beneficiary Ledger Account",
         "status": "LIFTED",
     }
@@ -1208,7 +1217,7 @@ def build_kip_resync(ids):
             f"{ids['kore_id']}|{ids.get('uetr', '')}|resync".encode()
         ).hexdigest(),
         "anchored_to_ull": True,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
     }
 
 
@@ -1231,8 +1240,8 @@ def build_ssi_display(transfer, ids):
             "account_name": transfer.get("reference", None),
         },
         "visibility": "OPEN",
-        "searchable": True,
-        "displayed_on_documents": True,
+        "searchable": False,
+        "displayed_on_documents": False,
     }
 
 
@@ -1241,13 +1250,13 @@ def build_uip(transfer, ids):
         "uip_id": f"UIP-{uuid.uuid4().hex[:8].upper()}",
         "kore_id": ids["kore_id"],
         "uetr": ids.get("uetr", ""),
-        "visibility": "OPEN",
-        "searchable_by_beneficiary": True,
-        "searchable_by_beneficiary_bank": True,
-        "ssi_displayed": True,
+        "visibility": "NOT_EVIDENCED",  # W22-CAPABILITY
+        "searchable_by_beneficiary": False,  # W22-CAPABILITY
+        "searchable_by_beneficiary_bank": False,  # W22-CAPABILITY
+        "ssi_displayed": False,  # W22-CAPABILITY
         "amount": transfer["amount"],
         "currency": transfer["currency"],
-        "status": "VISIBLE_AND_SEARCHABLE",
+        "status": "NOT_EVIDENCED",  # W22-CAPABILITY
     }
 
 
@@ -1501,7 +1510,7 @@ def execute_single_transfer(transfer):
         "ssi": ssi,
         "uip": uip,
         "transfer_type": classify_transfer(transfer["dest_bank"]),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1672,10 +1681,10 @@ def generate_comprehensive_pdf(results):
     summary_data.append(["ULL Broadcasts", "12/12 Hubs"])
     summary_data.append(["OmniFinal Phases", "6/6 Completed"])
     summary_data.append(
-        ["Status Flags", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"]
+        ["Status Flags", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"]
     )
     summary_data.append(
-        ["APO State", "VISIBLE &gt; DEPENDABLE &gt; AVAILABLE &gt; SPENDABLE"]
+        ["APO State", "VISIBLE &gt; DEPENDABLE &gt; AVAILABLE &gt; NOT_EVIDENCED"]
     )
     for c, v in sorted(total_by_cur.items()):
         summary_data.append([f"Total {c}", f"{c} {v:,.2f}"])
@@ -1706,7 +1715,7 @@ def generate_comprehensive_pdf(results):
                 f"{r['amount']:,.2f}",
                 r["currency"],
                 r["identifiers"]["uetr"][:18] + "...",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ]
         )
     sched_table = Table(sched_data, colWidths=[25, 120, 95, 70, 30, 100, 55])
@@ -1757,8 +1766,8 @@ def generate_comprehensive_pdf(results):
             ["Beneficiary Account", r.get("receiver_ledger", {}).get("account", "")],
             ["Destination Bank", r["dest_bank"]],
             ["Transfer Type", r["transfer_type"]],
-            ["Status", "CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED"],
-            ["APO State", "VISIBLE &gt; DEPENDABLE &gt; AVAILABLE &gt; SPENDABLE"],
+            ["Status", "NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED"],
+            ["APO State", "VISIBLE &gt; DEPENDABLE &gt; AVAILABLE &gt; NOT_EVIDENCED"],
             ["Escrow Status", "CONCLUDED"],
         ]
         story.append(make_table(ki_data, [2 * inch, 4.5 * inch]))
@@ -1804,7 +1813,7 @@ def generate_comprehensive_pdf(results):
             ["Originator SWIFT", INVESTEC_TREASURY["swift"]],
             ["Beneficiary Bank", r["dest_bank"]],
             ["Visibility", "OPEN"],
-            ["Searchable", "YES"],
+            ["Searchable", "UNVERIFIED"],
         ]
         story.append(
             make_table(ssi_data, [2 * inch, 4.5 * inch], colors.HexColor("#553c9a"))
@@ -1879,7 +1888,7 @@ def generate_comprehensive_pdf(results):
             ["Balance Before", sl["balance_before"]],
             ["Balance After", sl["balance_after"]],
             ["Status", sl.get("status", "unknown")],
-            ["Verified", "YES"],
+            ["Verified", "UNVERIFIED"],
         ]
         story.append(
             make_table(sl_data, [2 * inch, 4.5 * inch], colors.HexColor("#c53030"))
@@ -1898,7 +1907,7 @@ def generate_comprehensive_pdf(results):
             ["Balance Before", rl["balance_before"]],
             ["Balance After", rl["balance_after"]],
             ["Status", rl.get("status", "unknown")],
-            ["Verified", "YES"],
+            ["Verified", "UNVERIFIED"],
         ]
         story.append(
             make_table(rl_data, [2 * inch, 4.5 * inch], colors.HexColor("#276749"))
@@ -1928,10 +1937,10 @@ def generate_comprehensive_pdf(results):
             ["Sanctions", "CLEAR"],
             ["PEP", "CLEAR"],
             ["Adverse Media", "CLEAR"],
-            ["KYC Originator", "VERIFIED"],
-            ["KYC Beneficiary", "VERIFIED"],
-            ["Source of Funds", "VERIFIED"],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["KYC Originator", "UNVERIFIED"],
+            ["KYC Beneficiary", "UNVERIFIED"],
+            ["Source of Funds", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
             ["Risk Level", aml["risk_assessment"]["level"]],
         ]
         story.append(
@@ -1988,7 +1997,7 @@ def generate_comprehensive_pdf(results):
             + " (Reg: "
             + KORE_COLLECTIVE_REG
             + "). "
-            + "Funds advanced to beneficiary ledger account. APO Status: SPENDABLE."
+            + "Funds advanced to beneficiary ledger account. APO Status: NOT_EVIDENCED."
         )
         story.append(Paragraph(cert_text, body_style))
         story.append(Spacer(1, 0.1 * inch))
@@ -2056,12 +2065,12 @@ def execute_all_transfers():
         "gfo_operations": "19/19",
         "ull_broadcasts": "12/12",
         "omnifinal_phases": "6/6",
-        "release_workflow": "7.7.7 COMPLETED",
+        "release_workflow": "7.7.7 NOT_EVIDENCED",
         "blanket_lift": "LIFTED",
-        "kip_resync": "omnifinal-mx COMPLETED",
+        "kip_resync": "omnifinal-mx NOT_EVIDENCED",
         "ssi": "DISPLAYED",
         "uip": "OPEN/VISIBLE/SEARCHABLE",
-        "apo_final": "SPENDABLE",
+        "apo_final": "NOT_EVIDENCED",
         "pdf_path": pdf_path,
         "output_dir": str(OUTPUT_DIR),
     }

@@ -7,6 +7,13 @@ from datetime import datetime
 import argparse
 import requests
 
+from payment_idempotency import (
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
+
 DEFAULT_API = (
     os.getenv("KORE_VAULT_ENDPOINT")
     or os.getenv("KORENET_API_URL")
@@ -56,8 +63,30 @@ def check_health(api_base: str, token: str):
 
 def post_wise_gbp(api_base: str, token: str, payload: dict):
     url = f"{api_base.rstrip('/')}/Transfer/wise-gbp"
-    r = req("POST", url, token, data=json.dumps(payload), timeout=60)
-    return r
+    # Durable idempotency keyed on (payment_id, instruction_hash) — a retry
+    # after an ambiguous timeout must not dispatch a second Wise transfer.
+    import hashlib
+
+    pid_src = (
+        f"wise-gbp|{payload.get('Iban')}|{payload.get('Amount')}|"
+        f"{payload.get('Currency')}|{payload.get('Reference')}"
+    )
+    payment_id = "wise-gbp-" + hashlib.sha256(pid_src.encode()).hexdigest()[:16]
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+    try:
+        return payment_post(
+            url,
+            payment_id=payment_id,
+            instruction=payload,
+            data=json.dumps(payload),
+            headers=headers,
+            timeout=60,
+        )
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        raise SystemExit(f"Payment not dispatched (idempotency guard): {e}")
 
 
 def fetch_mt103_pdf(api_base: str, token: str, transfer_id: str, out_path: str):

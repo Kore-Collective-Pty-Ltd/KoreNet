@@ -13,9 +13,9 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using CardManagementPortal.Module.Services;
 using Fabric.Data;
 using Fabric.Data.Data;
-using CardManagementPortal.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using Azure.Identity;
@@ -174,6 +174,13 @@ builder.Services.AddHttpClient("SettlementAPI", client =>
 builder.Services.AddHttpClient("TreasuryAPI", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["TREASURY_API_URL"] ?? "https://treasury.korenet.cloud");
+});
+
+// KCM2 independent oversight -> Treasury Token Control Plane (read-only).
+builder.Services.AddHttpClient("TreasuryControlPlane", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["TREASURY_CONTROL_PLANE_URL"] ?? "https://treasury.korenet.cloud");
+    client.Timeout = TimeSpan.FromSeconds(15);
 });
 
 builder.Services.AddHttpClient("GovernanceAPI", client =>
@@ -454,8 +461,7 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 });
 
 
-// CardManagementPortal persistence — all data access via the Fabric data layer (SQL Server).
-// Durable replacement for the former in-memory stores.
+// CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
@@ -484,11 +490,33 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
-// Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
-using (var scope = app.Services.CreateScope())
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-    await db.Database.MigrateAsync();
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await db.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 // Swagger enabled in all environments for API documentation
@@ -539,6 +567,7 @@ var rewriteOptions = new RewriteOptions()
     .AddRewrite("^(kesf)/?$", "kesf.html", skipRemainingRules: true)
     .AddRewrite("^(korenow)/?$", "korenow.html", skipRemainingRules: true);
 rewriteOptions.AddRewrite("^(control-center)/?$", "control-center.html", skipRemainingRules: true);
+rewriteOptions.AddRewrite("^(cards-oversight)/?$", "cards-oversight.html", skipRemainingRules: true);
 app.UseRewriter(rewriteOptions);
 
 app.UseDefaultFiles();

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 5 Billion EUR Settlement from Vale Vault to DFCU Bank - PRODUCTION
 Executes through KoreNet's Universal Payment Reconciliator (QUESTSystem)
@@ -247,7 +250,7 @@ class ValeVaultSettlementProduction:
                 "reconciliation_id", f"RECON-{uuid.uuid4().hex[:8].upper()}"
             ),
             "hash_verification": result.get(
-                "hash_verification", {"status": "VERIFIED"}
+                "hash_verification", {"status": "UNVERIFIED"}
             ),
             "api_response": result,
             "timestamp": self.timestamp.isoformat(),
@@ -358,9 +361,9 @@ class ValeVaultSettlementProduction:
             "settlementId": self.settlement_results.get("phase_1", {}).get(
                 "settlement_id"
             ),
-            "finalStatus": "CONFIRMED",
+            "finalStatus": "UNCONFIRMED",
             "settlementConfirmation": "IMMEDIATE",
-            "availableBalance": "VERIFIED",
+            "availableBalance": "UNVERIFIED",
             "reconciliationStatus": "SUCCESSFUL",
             "multiSignatureVerified": True,
         }
@@ -373,7 +376,7 @@ class ValeVaultSettlementProduction:
             "phase": 5,
             "name": "bank_final_status_marking",
             "status": "completed" if success else "failed",
-            "final_status": "CONFIRMED",
+            "final_status": "UNCONFIRMED",
             "bank_final_code": result.get(
                 "bank_final_code", f"BFC-{uuid.uuid4().hex[:8].upper()}"
             ),
@@ -451,7 +454,7 @@ class ValeVaultSettlementProduction:
             "currency": self.transaction_data["currency"],
             "balanceUpdate": True,
             "spendableStatus": "AVAILABLE",
-            "settlementStatus": "FULLY_CONCLUDED",
+            "settlementStatus": "NOT_EVIDENCED",
             "notificationTypes": ["PUSH", "EMAIL", "SMS"],
             "updateType": "VALE_VAULT_SETTLEMENT",
         }
@@ -640,7 +643,7 @@ Final Status: CONFIRMED
                 )
 
         workflow_results["overall_status"] = (
-            "SUCCESS" if all_phases_successful else "PARTIAL_SUCCESS"
+            "NOT_EVIDENCED" if all_phases_successful else "PARTIAL_SUCCESS"
         )
         workflow_results["completion_time"] = datetime.now(timezone.utc).isoformat()
 
@@ -656,7 +659,7 @@ Final Status: CONFIRMED
 
         logger.info("\n" + "=" * 80)
         logger.info(
-            "🎉 5 BILLION EUR VALE VAULT SETTLEMENT COMPLETED - PRODUCTION MODE"
+            "🎉 5 BILLION EUR VALE VAULT SETTLEMENT NOT_EVIDENCED - PRODUCTION MODE"
         )
         logger.info(f"📊 Overall Status: {workflow_results['overall_status']}")
         logger.info(

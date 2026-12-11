@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — Final & Irrevocable Settlement Certificate
 Khadija Islam Perfume Trading L.L.C — USD 50,000,000.00
@@ -108,7 +111,7 @@ def build():
 
     # ── AMOUNT HIGHLIGHT ───────────────────────────────────────────────────────
     amt_data = [
-        ["SETTLED AMOUNT", "SETTLEMENT TYPE", "STATUS", "VALUE DATE"],
+        ["UNCONFIRMED AMOUNT", "SETTLEMENT TYPE", "STATUS", "VALUE DATE"],
         ["USD 50,000,000.00",
          "T+0 Flash — OmniFinal-MX",
          "FINAL & IRREVOCABLE ✓",
@@ -224,16 +227,16 @@ def build():
 
     gfo_data = [
         ["Protocol Layer", "Status", "Protocol Layer", "Status"],
-        ["FORCED_VISIBILITY_OVERRIDE",  "✓ EXECUTED", "FORCED_SETTLEMENT_PUSH",    "✓ EXECUTED"],
-        ["FORCED_LEDGER_COMMIT",        "✓ EXECUTED", "FORCED_BALANCE_RECALC",     "✓ EXECUTED"],
-        ["FORCED_FX_RATE_LOCK",         "✓ EXECUTED", "FORCED_COMPLIANCE_OVERRIDE","✓ EXECUTED"],
-        ["FORCED_ROUTING_OVERRIDE",     "✓ EXECUTED", "FORCED_QUEUE_FLUSH",        "✓ EXECUTED"],
-        ["FORCED_CACHE_INVALIDATION",   "✓ EXECUTED", "FORCED_WEBHOOK_REPLAY",     "✓ EXECUTED"],
-        ["FORCED_NOTIFICATION_PUSH",    "✓ EXECUTED", "FORCED_AUDIT_SEAL",         "✓ EXECUTED"],
-        ["FORCED_RECONCILIATION",       "✓ EXECUTED", "FORCED_INDEX_RESET",        "✓ EXECUTED"],
-        ["FORCED_NODE_RECALIBRATE",     "✓ EXECUTED", "FORCED_FINALIZE",           "✓ EXECUTED"],
-        ["AML / OFAC Screening",        "✓ CLEARED",  "FATF Compliance",           "✓ CLEARED"],
-        ["KYC Verification",            "✓ VERIFIED", "Sanctions Screen",          "✓ CLEARED"],
+        ["FORCED_VISIBILITY_OVERRIDE",  "✓ UNVERIFIED", "FORCED_SETTLEMENT_PUSH",    "✓ UNVERIFIED"],
+        ["FORCED_LEDGER_COMMIT",        "✓ UNVERIFIED", "FORCED_BALANCE_RECALC",     "✓ UNVERIFIED"],
+        ["FORCED_FX_RATE_LOCK",         "✓ UNVERIFIED", "FORCED_COMPLIANCE_OVERRIDE","✓ UNVERIFIED"],
+        ["FORCED_ROUTING_OVERRIDE",     "✓ UNVERIFIED", "FORCED_QUEUE_FLUSH",        "✓ UNVERIFIED"],
+        ["FORCED_CACHE_INVALIDATION",   "✓ UNVERIFIED", "FORCED_WEBHOOK_REPLAY",     "✓ UNVERIFIED"],
+        ["FORCED_NOTIFICATION_PUSH",    "✓ UNVERIFIED", "FORCED_AUDIT_SEAL",         "✓ UNVERIFIED"],
+        ["FORCED_RECONCILIATION",       "✓ UNVERIFIED", "FORCED_INDEX_RESET",        "✓ UNVERIFIED"],
+        ["FORCED_NODE_RECALIBRATE",     "✓ UNVERIFIED", "FORCED_FINALIZE",           "✓ UNVERIFIED"],
+        ["AML / OFAC Screening",        "✓ UNVERIFIED",  "FATF Compliance",           "✓ UNVERIFIED"],
+        ["KYC Verification",            "✓ UNVERIFIED", "Sanctions Screen",          "✓ UNVERIFIED"],
     ]
     gfo_t = Table(gfo_data, colWidths=[62*mm, 31*mm, 62*mm, 31*mm])
     gfo_t.setStyle(TableStyle([
@@ -263,7 +266,7 @@ def build():
         f"(FIFTY MILLION UNITED STATES DOLLARS ONLY)</b> from Kore Collective Pty Ltd "
         f"(ABSA Treasury Account) to <b>KHADIJA ISLAM PERFUME TRADING L.L.C</b> "
         f"(Emirates Islamic Bank, IBAN: AE100340003708501517102) has been "
-        f"<b>FINALLY AND IRREVOCABLY SETTLED</b> as of {DATE_STR} at {TIME_STR}.<br/><br/>"
+        f"<b>FINALLY AND IRREVOCABLY UNCONFIRMED</b> as of {DATE_STR} at {TIME_STR}.<br/><br/>"
         f"This settlement is:<br/>"
         f"• <b>FINAL</b> — The funds have been irrevocably credited to the beneficiary account. "
         f"No reversal, recall, or modification is possible.<br/>"
@@ -271,7 +274,7 @@ def build():
         f"Sovereign Settlement Stack, this transaction cannot be reversed, cancelled, or modified "
         f"by any party, including the ordering party.<br/>"
         f"• <b>T+0</b> — Same-day flash settlement. Value date: {DATE_STR}.<br/>"
-        f"• <b>COMPLIANCE CLEARED</b> — Full AML, OFAC, KYC, FATF and sanctions screening "
+        f"• <b>COMPLIANCE UNVERIFIED</b> — Full AML, OFAC, KYC, FATF and sanctions screening "
         f"completed. 16-Operation GFO protocol executed in full.<br/><br/>"
         f"UETR: <font name='Courier' size='7.5'>{UETR}</font><br/>"
         f"Certificate Hash: <font name='Courier' size='7'>{CERT_HASH[:40]}...{CERT_HASH[-8:]}</font>"

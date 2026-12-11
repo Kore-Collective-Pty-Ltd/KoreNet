@@ -1,7 +1,7 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7"
+  tag: "20261210-oraclefix1"
   pullPolicy: Always
 imagePullSecrets:
 - name: acr-secret
@@ -262,7 +262,7 @@ envFromSecrets:
 - secretName: sa-visibility-secrets
   keys:
   - name: SAPaymentVisibility__DatabaseConnectionString
-    key: pg-connection-string
+    key: sql-connection-string
   - name: SAPaymentVisibility__ServiceBusConnectionString
     key: sb-connection-string
   - name: SAPaymentVisibility__BlobStorageConnectionString

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Complete 20B Fund Deductions Analysis
 Find ALL deductions from the actual 20B fund (no date restrictions)
@@ -33,7 +36,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "User PDF: KoreNet_FNB_20B_Deduction_Proof_Under_10M_20250905_160755.pdf",
                 "swift_reference": "FNB_001_63143136",
                 "kore_id": "202507/973b7047-efbc",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "rollback_status": "NOT_ROLLED_BACK",
             },
             {
@@ -48,7 +51,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "User PDF: KoreNet_FNB_20B_Deduction_Proof_Under_10M_20250905_160755.pdf",
                 "swift_reference": "FNB_002_63013337",
                 "kore_id": "202507/665f6627-5393",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "rollback_status": "NOT_ROLLED_BACK",
             },
             {
@@ -63,7 +66,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "COMPREHENSIVE_PAYMENT_DOCUMENTATION_TODAY.md",
                 "swift_reference": "FNB-E-JOUBERT-5M",
                 "kore_id": "20250708/e-joubert-auto",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "rollback_status": "ROLLED_BACK",
             },
             {
@@ -78,7 +81,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "COMPREHENSIVE_PAYMENT_DOCUMENTATION_TODAY.md",
                 "swift_reference": "FNB-SIDDLE-NOORD-30M",
                 "kore_id": "20250708/siddle-noord-mt103",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "rollback_status": "ROLLED_BACK",
             },
             {
@@ -93,7 +96,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "COMPREHENSIVE_PAYMENT_DOCUMENTATION_TODAY.md",
                 "swift_reference": "FNB-BFJ-CONSULTING-1M",
                 "kore_id": "20250708/bfj-consulting-hash",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "rollback_status": "ACTIVE",
             },
             {
@@ -108,7 +111,7 @@ class Complete20BFundDeductionsAnalyzer:
                 "evidence_source": "SWIFT_MT103_Confirmation_5M_ZAR_Adv_R_Thulare_FNB.html",
                 "swift_reference": "FNB-ADV-R-THULARE-5M",
                 "kore_id": "20250708/adv-r-thulare-legal",
-                "status": "CONFIRMED",
+                "status": "UNCONFIRMED",
                 "rollback_status": "ROLLED_BACK",
             },
             {

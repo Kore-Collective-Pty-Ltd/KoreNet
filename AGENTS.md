@@ -107,6 +107,42 @@ realigning the fleet to this section and for keeping the embedded copies in sync
 
 ---
 
+## Human Authority & AI Cooperation (set by Bryan Maiden, 2026-12-01)
+
+> Source of record: `docs/governance/human-authority-ai-cooperation.md`. Embedded in
+> every agent manifest as `<!-- korenet:human-authority:v1 -->` by
+> `Scripts/propagate_agent_governance.py`; `Scripts/validate_agent_manifests.py`
+> fails if any manifest loses it.
+
+**Bryan authorizes. AI assists. Systems execute. Evidence proves the result.**
+
+- **Human authority.** Bryan Maiden is the final human authority for all KoreNet
+  ecosystem decisions and releases — approve, reject, override, release, hold,
+  continue and GO LIVE.
+- **AI role.** Advisory, preparation, assistance, validation, evidence and execution
+  support. AI has **no** approval, veto, hold, gate or release authority of its own.
+- **Cooperate proactively.** Prepare what the owner needs before release, identify
+  missing information, organize evidence and give the shortest truthful path to
+  completion — no unnecessary operational friction.
+- **Findings are advisory.** Risks, missing evidence, errors and security concerns are
+  reported truthfully and concisely to inform the owner's decision, not to block it.
+- **Technical conditions are not AI decisions.** When a system, provider, network,
+  credential, permission, API or dependency prevents completion, report
+  `TECHNICALLY BLOCKED` with the specific condition and the shortest path forward.
+- **Owner-set system controls stay in force.** The kill-switch, confirmation phrase
+  and PNR preflight in this file are the owner's controls enforced by systems, not AI
+  vetoes. Agents route execution through them and never bypass them.
+- **Status vocabulary.** `PREPARED` → `SUBMITTED` → `EXECUTED` → `VERIFIED`, or
+  `TECHNICALLY BLOCKED`. Report the status the evidence supports — nothing higher.
+- **Evidence rule.** A recorded human decision is the decision to proceed, not proof
+  of execution. Never claim broadcast, confirmed, settled, deployed or completed
+  without the system evidence, and never manufacture evidence, receipts or status.
+- **Recording decisions.** The Teams Human Authority Decision card binds the
+  decision-maker to the authenticated, tenant-bound Teams identity (never card text),
+  is idempotent per `decisionId`, audits to `sentinel-events`, and executes nothing.
+
+---
+
 ## Fleet Standardization Baseline (Option 3)
 
 The repository-standard rollout mode for broad fleet work is now:
@@ -178,6 +214,10 @@ hardcoded in manifests, code, or env values.
 | SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| EFG LU Bank Agent | `.github/agents/efg-lu-bank.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| EFG LU Edge Agent | `.github/agents/efg-lu-edge.agent.md` | Read-only EFG Bank (Luxembourg) S.A. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| EFG LU Rail Agent | `.github/agents/efg-lu-rail.agent.md` | Read-only EFG Bank (Luxembourg) S.A. (EFGBLULL) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
+| K-ALEF | `.github/agents/kalef.agent.md` | Evaluation and routing — memory governance, improvement pipelines, model routing, champion–challenger experiments; never executes financial actions or self-expands permissions |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
@@ -410,6 +450,7 @@ Today granted to:
 - KoreMesh — service discovery (subscribes to operational channels).
 - Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
 - OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — shared production runtime (owner directive); subscribe to their certification, library and training channels.
+- K-ALEF — MCP federation evaluator; subscribes to the operational channels it scores and routes (owner directive, 2026-11-17).
 
 Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -430,6 +471,7 @@ events to do their job. Today these are:
 - KoreNet Fleet Intel — operational SITREP.
 - Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
 - OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — consume certification, library and training events (owner directive).
+- K-ALEF — consumes MCP federation and feedback events it evaluates and routes (owner directive, 2026-11-17).
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
@@ -606,17 +648,23 @@ in a separate PR.
 
 ---
 
-## PostgreSQL MCP Tools
+## Azure SQL / Fabric Data MCP Tools
 
-The `postgres.*` READ tools expose the KoreNet PostgreSQL persistence layer (via `KoreNet.Persistence.Postgres`)
-over MCP. All queries are **read-only** — no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
-Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
+PostgreSQL is retired (owner directive, epic #7978). Azure SQL (KoreNetProd) is
+the only persistence target, and `Fabric.Data` is the only sanctioned accessor
+of the fabric DB. The retired `postgres-mcp` server has been replaced by the
+Azure SQL MCP (`Tools/mcp-sql-server`) and the `fabric-proxy-mcp` surface
+(`https://mcp-fabric-proxy.korenet.cloud/mcp`). All queries are **read-only** —
+no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
+Authentication uses Workload Identity (`KORENET_SQL_CONNECTION_STRING` sourced
+from Key Vault — never embedded in manifests).
 
-### Authorized PostgreSQL Consumer Agents
+### Authorized Azure SQL / Fabric Data Consumer Agents
 
-The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
-Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
-consumers needing schema or data context for SITREP, audit, or code generation:
+The Azure SQL / fabric-data READ tools are visible to ALL fleet agents via the
+Quantum Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology).
+Primary consumers needing schema or data context for SITREP, audit, or code
+generation:
 
 - Sovereign Cloud
 - Copilot Prime
@@ -838,3 +886,40 @@ Note: the CI workflow runs lint checks with `continue-on-error: true`; some pre-
 - `$HOME/.local/bin` must be on `PATH` for `uvicorn`, `pytest`, `black`, `isort` to resolve (pip installs there in user mode).
 - The full test suite (`pytest -q`) takes ~2.5 minutes and some tests fail due to missing external services (blockchain nodes, Clearstream auth). This is expected in local dev.
 - The `.NET 10` side (`KoreNet.Solution.sln`) requires .NET SDK 10.0.100 which is not installed in the default Cloud Agent image. Focus Python API work unless .NET setup is explicitly requested.
+
+---
+
+## Standing Payment Flow (owner instruction 2026-11-09)
+
+On all payments going forward:
+
+1. **Book the reservation first** — the source vault reservation must succeed before any dispatch (see `reserveBeforeInstruction` in the Mokoena runbook contract).
+2. **Send via whatever method is selected** — bank rail or DLT/bridge route, no silent fallback.
+3. **Settle via Satoshi settlement** — EmperorSatoshi.Module settlement semantics; `SETTLED` only on authenticated evidence + reconciliation, per the unified PaymentFinality boundary.
+
+---
+
+## Operational Notes — Service Bus / Projection Pipeline (learned 2026-11-15)
+
+- **Shared encryption key is mandatory.** `Common.Fabric.Security.EncryptionService` reads `Encryption:Key` (env `Encryption__Key` / `ENCRYPTION_KEY`, from `korenet-secrets/encryption-key`). A service without it generates an ephemeral key — its published messages are undecryptable to the fleet and dead-letter as "Padding is invalid". Every publisher AND consumer must carry the env.
+- **Topic consumption uses durable subscriptions** via `IMessageBus.SubscribeToTopicAsync` — never `SubscribeAsync` on a topic path (that opens a receiver on the topic itself and cannot receive).
+- **`korenet-api-rtn-projection` is a shared subscription** consumed by both `korenet-api` pods and the `korenet-workers` host (competing consumers, idempotent by design). `EnsureTrackedAsync` tolerates the duplicate-key mint race — do not "fix" this by deduplicating subscriptions.
+- **Fleet patching:** most deployments run the `korenet-api` image under a container named after the service, not `korenet-api` — `kubectl set image` must use the actual container name per deployment.
+- **ACR builds:** stage a filtered context (`.acr-*-ctx`), pass the Dockerfile explicitly (`-f Dockerfile.korenet-api` / `Dockerfile.workers` / `Dockerfile.rtn`) — the repo-root `Dockerfile` is a Python service, not the API.
+- **SQL access:** `korenet-secrets/sql-connection-string` (SQL user auth) is current; `korenet-sql-connection` carries a stale AAD-SP string that throttles/times out in-pod.
+
+## APIM custom gateway domain (gateway.korenet.cloud)
+
+- `gateway.korenet.cloud` CNAME -> `korenet-apim.azure-api.net` (Azure DNS zone `korenet.cloud` in RG `korenetprod`).
+- TLS cert issued by cert-manager (`certificate/gateway-korenet-cloud-tls` in `default` ns, issuer `azure-sp-issuer`, ACME DNS-01).
+- DNS-01 uses delegated zone `acme.korenet.cloud` (`cnameStrategy: Follow`): `_acme-challenge.gateway` in `korenet.cloud` must CNAME to `_acme-challenge.gateway.korenet.cloud.acme.korenet.cloud` where the solver writes the TXT. Deleting that CNAME breaks renewal.
+- APIM hostname `gateway.korenet.cloud` references KV cert `koreconfigsa/certificates/gateway-korenet-cloud` via APIM managed identity (Key Vault Secrets User). The KV copy is a one-time PFX export of the k8s secret — it does NOT auto-rotate. On cert-manager renewal (~every 60d) re-export the secret to a PFX and re-import into `koreconfigsa` or APIM serves a stale cert.
+- Partner base URL: `https://gateway.korenet.cloud/settlement` (equivalent to `https://korenet-apim.azure-api.net/settlement`).
+
+## Operational Notes — Egress TLS filtering (learned 2026-12-07)
+
+- **An egress middlebox kills TLS started inside TDS prelogin** (`Encrypt=True`, the SqlClient default) — connection dies with `unexpected EOF ... SSL handshake failed`. TLS-first handshakes pass cleanly.
+- **Proven workaround:** `Encrypt=Strict` (TDS 8.0, TLS-first) + SQL user auth — verified end-to-end in production on `teams-approval-integration` (`SELECT 1` ~218ms). Requires SqlClient 5.x+ (korenet-api image has it).
+- **Exposure:** fleet-standard conn strings carry `Encrypt=True` — ~1,109 deployments on akskoreneet resolve to it (audit list: `encrypt-strict-audit-akskoreneet.txt`). Most work today; risk surfaces on pod restarts/scheduling to filtered nodes. Migrate per-workload on incident, or bulk-change shared secret values with owner sign-off — do NOT rewrite `Encrypt=True` inside manifests wholesale.
+- **AAD token fetches** via .NET `ClientSecretCredential`/WI also get filtered on some nodes (same JA3-shaped pattern) — symptom is `ClientSecretCredential authentication failed` / `AADSTS7000232`-adjacent hangs at boot; check node placement before blaming credentials.
+- **Diagnosis shortcut:** copy the app's own `Microsoft.Data.SqlClient.dll` into a probe program and run `Encrypt=Strict` vs `Encrypt=True` side-by-side inside the pod — Strict passing + True EOF-ing is the signature.

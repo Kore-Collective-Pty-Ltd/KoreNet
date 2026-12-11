@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """
 KoreNet CRM Portal
 ------------------
@@ -63,7 +67,6 @@ from korenet_auth import (  # noqa: E402 — local module before shared/
     register_auth,
     require_role,
 )
-from oauth_sql_store import SqlOAuthStore
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -74,7 +77,6 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
-from werkzeug.exceptions import HTTPException
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
@@ -151,6 +153,17 @@ register_flask_control_center(
     "kcm1",
     require_role("admin", "superadmin", "crm_admin", "service"),
 )
+
+# ─────────── Royal Vault beneficiary evidence (control-plane proxy) ──────────
+try:
+    from treasury_crm import bp as _treasury_crm_bp  # noqa: E402
+
+    app.register_blueprint(_treasury_crm_bp)
+except Exception:
+    log.exception(
+        "treasury_crm_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
 
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402
@@ -4233,9 +4246,37 @@ def create_payment():
         return _err(str(e), 404)
 
 
+# Terminal payment states may only be written with evidence + decision refs —
+# a bare status flip to SETTLED/CREDITED/COMPLETED etc. is not beneficiary-credit
+# evidence (payment_truth classes: BENEFICIARY_CREDIT / END_TO_END required).
+_TERMINAL_PAYMENT_STATUSES = {
+    "SETTLED",
+    "CREDITED",
+    "COMPLETED",
+    "CONFIRMED",
+    "POSTED",
+    "FINAL",
+    "RELEASED",
+    "PAID",
+    "RECONCILED",
+    "SETTLEMENT_COMPLETE",
+}
+
+
 @app.route("/api/payments/<payment_id>", methods=["PATCH"])
 def update_payment(payment_id):
     body = request.get_json(force=True) or {}
+
+    new_status = str(body.get("status") or "").strip().upper()
+    if new_status in _TERMINAL_PAYMENT_STATUSES:
+        evidence_ref = str(body.get("evidence_ref") or "").strip()
+        decision_ref = str(body.get("decision_ref") or "").strip()
+        if not evidence_ref or not decision_ref:
+            return _err(
+                "terminal payment status requires evidence_ref and decision_ref "
+                "(beneficiary-credit evidence + recorded governance decision)",
+                409,
+            )
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -6143,6 +6184,11 @@ def run_payroll():
 
 
 _PAYROLL_TERMINAL_STATUSES = frozenset({"SETTLED", "COMPLETED", "CONFIRMED"})
+# Labels that genuinely attest a counterparty-observed terminal outcome
+# (settlement/posting/reconciliation evidence). Only these may promote a
+# crm_payments row to SETTLED — anything merely "sent/dispatched/executed/
+# logged/acked" is dispatch activity, not settlement evidence (BYPASS
+# remediation; an ACK acknowledges receipt, it never proves credit).
 _PAYROLL_SETTLED_SOURCES = frozenset(
     {
         "SETTLED",
@@ -6152,12 +6198,17 @@ _PAYROLL_SETTLED_SOURCES = frozenset(
         "ACSC",
         "POSTED",
         "MATCHED",
+        "EFT_AUDITED",
+    }
+)
+# Non-terminal dispatch/processing labels — truthful PENDING, never SETTLED.
+_PAYROLL_IN_FLIGHT_SOURCES = frozenset(
+    {
         "READY",
         "EXECUTED",
         "EXECUTED_VIA_GFO_777",
         "SENT",
         "DISPATCHED",
-        "EFT_AUDITED",
         "LOGGED_ONLY",
     }
 )
@@ -6169,12 +6220,20 @@ _PAYROLL_FAILED_SOURCES = frozenset(
 def _normalize_payroll_payment_status(
     raw: str | None, *, dispatch_status: str | None = None
 ) -> str:
-    """Map sovereign dispatch / reconciliation labels to crm_payments.status."""
+    """Map sovereign dispatch / reconciliation labels to crm_payments.status.
+
+    Fail-closed mapping: only counterparty terminal evidence promotes to
+    SETTLED. Dispatch/acknowledgement labels (incl. ``ACK*`` — receipt, not
+    credit) resolve to PENDING so a dispatched-but-unconfirmed payment is
+    never displayed as settled.
+    """
     token = str(raw or dispatch_status or "").strip().upper()
-    if token in _PAYROLL_SETTLED_SOURCES or token.startswith("ACK"):
+    if token in _PAYROLL_SETTLED_SOURCES:
         return "SETTLED"
     if token in _PAYROLL_FAILED_SOURCES:
         return "FAILED"
+    if token in _PAYROLL_IN_FLIGHT_SOURCES or token.startswith("ACK"):
+        return "PENDING"
     if token in ("PENDING", "DRY_RUN", "SENT_AWAITING_ACK", ""):
         return "PENDING"
     return "PENDING"
@@ -9689,6 +9748,16 @@ def _luhn_check_digit(number: str) -> int:
     return (10 - (total % 10)) % 10
 
 
+def _mask_pan(pan: Optional[str]) -> Optional[str]:
+    """Truncate a full PAN to first 6 + last 4 (PCI-DSS 3.4.1); other values pass through."""
+    if not pan:
+        return pan
+    digits = str(pan).replace(" ", "").replace("-", "")
+    if digits.isdigit() and 13 <= len(digits) <= 19:
+        return digits[:6] + "*" * (len(digits) - 10) + digits[-4:]
+    return pan
+
+
 def _generate_koreone_card_number(employee_id: str) -> str:
     """Stable Visa-format PAN (BIN 4916) for KoreOne Black physical card."""
     import hashlib
@@ -9761,13 +9830,6 @@ def _generate_sovereign_card_number(card_id: str, network: Optional[str]) -> str
     return partial + str(_luhn_check_digit(partial))
 
 
-def _generate_sovereign_card_cvv(card_id: str, pan: str) -> str:
-    import hashlib
-
-    seed = hashlib.sha256(f"SOVEREIGN-CVV:{card_id}:{pan}".encode()).digest()
-    return f"{(int.from_bytes(seed[:2], 'big') % 900) + 100:03d}"
-
-
 def _format_expiry_mmyy(month: Optional[int], year: Optional[int]) -> Optional[str]:
     """Return ``MMYY`` from numeric (`month`, `year`) if both are usable."""
     try:
@@ -9780,12 +9842,8 @@ def _format_expiry_mmyy(month: Optional[int], year: Optional[int]) -> Optional[s
     return f"{m:02d}{str(y)[-2:]}"
 
 
-def _generate_card_cvv(employee_id: str, pan: str, card_form: str) -> str:
-    import hashlib
-
-    seed = hashlib.sha256(f"CVV:{card_form}:{employee_id}:{pan}".encode()).digest()
-    val = int.from_bytes(seed[:2], "big") % 900 + 100
-    return f"{val:03d}"
+# PCI-DSS 3.3.2: CVVs are never generated, persisted or returned by the CRM.
+# card_cvv columns are always written as NULL.
 
 
 def _generate_card_expiry(employee_id: str) -> dict:
@@ -9850,8 +9908,8 @@ async def _link_payroll_cards_to_crm_views(
                     r["full_name"],
                     card_type,
                     last_four,
-                    pan or None,
-                    r["card_cvv"],
+                    _mask_pan(pan) or None,
+                    None,
                     exp or None,
                     pan[:4] if len(pan) >= 4 else None,
                     amount,
@@ -10009,7 +10067,7 @@ async def _ensure_koreone_card_pair(
     notes: str,
     ts: str,
 ):
-    """Idempotently provision physical + virtual KoreOne cards with PAN, CVV, expiry."""
+    """Idempotently provision physical + virtual KoreOne cards with PAN and expiry (no CVV)."""
     expiry = _generate_card_expiry(eid)
     physical_ref = f"PROV-PHYS-{eid}"
     virtual_ref = f"PROV-VIRT-{eid}"
@@ -10026,14 +10084,10 @@ async def _ensure_koreone_card_pair(
     )
     if physical_row and physical_row["card_number"]:
         physical_pan = physical_row["card_number"]
-        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
-            eid, physical_pan, "PHYSICAL"
-        )
         physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
         physical_ref = physical_row["load_ref"]
     else:
         physical_pan = _generate_koreone_card_number(eid)
-        physical_cvv = _generate_card_cvv(eid, physical_pan, "PHYSICAL")
         physical_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
@@ -10043,8 +10097,8 @@ async def _ensure_koreone_card_pair(
                     physical_ref,
                     eid,
                     card_scheme,
-                    physical_pan,
-                    physical_cvv,
+                    _mask_pan(physical_pan),
+                    None,
                     physical_exp,
                     amount_usd,
                     loaded_by,
@@ -10060,14 +10114,10 @@ async def _ensure_koreone_card_pair(
     )
     if virtual_row and virtual_row["card_number"]:
         virtual_pan = virtual_row["card_number"]
-        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
-            eid, virtual_pan, "VIRTUAL"
-        )
         virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
         virtual_ref = virtual_row["load_ref"]
     else:
         virtual_pan = _generate_virtual_koreone_card_number(eid)
-        virtual_cvv = _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
         virtual_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
@@ -10077,8 +10127,8 @@ async def _ensure_koreone_card_pair(
                     virtual_ref,
                     eid,
                     virtual_scheme,
-                    virtual_pan,
-                    virtual_cvv,
+                    _mask_pan(virtual_pan),
+                    None,
                     virtual_exp,
                     physical_ref,
                     amount_usd,
@@ -10097,8 +10147,7 @@ async def _ensure_koreone_card_pair(
         "physical_card": {
             "load_ref": physical_ref,
             "card_form": "PHYSICAL",
-            "card_number": physical_pan,
-            "card_cvv": physical_cvv,
+            "card_number": _mask_pan(physical_pan),
             "card_expiry_mmyy": physical_exp,
             "card_expiry_display": f"{physical_exp[:2]}/{physical_exp[2:]}",
             "card_scheme": card_scheme,
@@ -10106,8 +10155,7 @@ async def _ensure_koreone_card_pair(
         "virtual_card": {
             "load_ref": virtual_ref,
             "card_form": "VIRTUAL",
-            "card_number": virtual_pan,
-            "card_cvv": virtual_cvv,
+            "card_number": _mask_pan(virtual_pan),
             "card_expiry_mmyy": virtual_exp,
             "card_expiry_display": f"{virtual_exp[:2]}/{virtual_exp[2:]}",
             "card_scheme": virtual_scheme,
@@ -10359,7 +10407,6 @@ def issue_card_load():
                 eid = emp["employee_id"]
                 card_number = _generate_koreone_card_number(eid)
                 expiry = _generate_card_expiry(eid)
-                cvv = _generate_card_cvv(eid, card_number, "PHYSICAL")
                 ref = f"LOAD-{ts}-{eid}"
                 await conn.execute(
                     *main_query(
@@ -10369,8 +10416,8 @@ def issue_card_load():
                             ref,
                             eid,
                             card_scheme,
-                            card_number,
-                            cvv,
+                            _mask_pan(card_number),
+                            None,
                             expiry["mmyy"],
                             amount_usd,
                             load_type,
@@ -10384,8 +10431,7 @@ def issue_card_load():
                         "employee_id": eid,
                         "full_name": emp["full_name"],
                         "load_ref": ref,
-                        "card_number": card_number,
-                        "card_cvv": cvv,
+                        "card_number": _mask_pan(card_number),
                         "card_expiry_mmyy": expiry["mmyy"],
                         "amount_usd": amount_usd,
                     }
@@ -10428,7 +10474,7 @@ def issue_visa_direct():
                     (),
                     (
                         txn_ref,
-                        card_number,
+                        _mask_pan(card_number),
                         amount_usd,
                         currency,
                         loaded_by,
@@ -10477,7 +10523,7 @@ def issue_mc_send():
                     (),
                     (
                         txn_ref,
-                        card_number,
+                        _mask_pan(card_number),
                         amount_usd,
                         currency,
                         loaded_by,
@@ -11376,7 +11422,11 @@ def import_korenet_data():
                                     ben_id,
                                     float(st["amount"] or 0),
                                     st.get("currency") or "ZAR",
-                                    st.get("status") or "SETTLED",
+                                    # A missing upstream status must never be
+                                    # imported as a terminal outcome (BYPASS
+                                    # remediation) — UNKNOWN is truthful and
+                                    # reconciles later.
+                                    st.get("status") or "UNKNOWN",
                                     "SETTLEMENT",
                                     cd.date() if hasattr(cd, "date") else None,
                                     st.get("description")
@@ -11407,7 +11457,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nt["amount"] or 0),
                                     nt.get("currency") or "ZAR",
-                                    nt.get("status") or "SETTLED",
+                                    nt.get("status") or "UNKNOWN",
                                     "NOSTRO",
                                     vd.date() if hasattr(vd, "date") else None,
                                     nt.get("payment_purpose")
@@ -11482,7 +11532,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(tt["Amount"] or 0),
                                     tt.get("Currency") or "ZAR",
-                                    tt.get("Status") or "COMPLETED",
+                                    tt.get("Status") or "UNKNOWN",
                                     tt.get("TransferType") or "TREASURY",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"Treasury {tt.get('TransferType','')} → {tt.get('ToRecipientCode','')}",
@@ -11541,7 +11591,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(fc["amount"] or 0),
                                     fc.get("currency") or "ZAR",
-                                    fc.get("status") or "COMPLETED",
+                                    fc.get("status") or "UNKNOWN",
                                     "FORCED_CREDIT",
                                     None,
                                     f"Forced credit {fc.get('classification','')}: {fc.get('beneficiary_name','')}",
@@ -11597,7 +11647,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct["amount"] or 0),
                                     ct.get("symbol") or "USD",
-                                    ct.get("status") or "CONFIRMED",
+                                    ct.get("status") or "UNKNOWN",
                                     "CRYPTO",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{ct.get('transaction_type','')} {ct.get('symbol','')} on {ct.get('network','')}",
@@ -12284,7 +12334,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(es.get("Amount") or 0),
                                     es.get("Currency") or "ZAR",
-                                    es.get("FinalStatus") or "SETTLED",
+                                    es.get("FinalStatus") or "UNKNOWN",
                                     "ESCROW",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
@@ -12338,7 +12388,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct.get("Amount") or 0),
                                     ct.get("Currency") or "ZAR",
-                                    ct.get("TransactionStatus") or "COMPLETED",
+                                    ct.get("TransactionStatus") or "UNKNOWN",
                                     "CARD",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Card {ct.get('TransactionType','')} card={ct.get('CardId','')}",
@@ -12367,7 +12417,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nl.get("amount") or 0),
                                     nl.get("currency") or "ZAR",
-                                    nl.get("status") or "POSTED",
+                                    nl.get("status") or "UNKNOWN",
                                     "NOSTRO_LEDGER",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{nl.get('direction','')} {nl.get('region','')} ref={nl.get('nostro_ref','')}",
@@ -14238,7 +14288,6 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
     "expiry_year",
     "last_four",
     "card_number",
-    "card_cvv",
     "card_expiry_mmyy",
     "card_bin",
     "billing_address",
@@ -14257,7 +14306,6 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
 _CARD_PUT_ADMIN_ONLY_FIELDS: frozenset = frozenset(
     (
         "card_number",
-        "card_cvv",
         "card_expiry_mmyy",
         "card_bin",
         "available_balance",
@@ -14332,7 +14380,8 @@ def put_card(card_id: str):
     params: List[Any] = []
     for field in _CARD_PUT_ALLOWED_FIELDS:
         if field in data:
-            params.append(data.get(field))
+            value = data.get(field)
+            params.append(_mask_pan(value) if field == "card_number" else value)
             updates.append(f"{field}=${len(params)}")
     if not updates:
         return jsonify({"ok": True, "updated": []})
@@ -14759,11 +14808,11 @@ def activate_all_sovereign_cards():
                         }
                         addr_source = None
 
-                    # Sovereign-rail PAN / CVV / expiry issuance.  Idempotent --
+                    # Sovereign-rail PAN / expiry issuance.  Idempotent --
                     # never rotate an already-issued PAN, only fill blanks.
+                    # CVV is never issued or retained (PCI-DSS 3.3.2).
                     network = (r["network"] or "").upper() or None
                     existing_pan = r["card_number"]
-                    existing_cvv = r["card_cvv"]
                     existing_expiry = r["card_expiry_mmyy"]
                     expiry_from_months = _format_expiry_mmyy(
                         r["expiry_month"], r["expiry_year"]
@@ -14771,9 +14820,7 @@ def activate_all_sovereign_cards():
                     issued_pan = existing_pan or _generate_sovereign_card_number(
                         card_id, network
                     )
-                    issued_cvv = existing_cvv or _generate_sovereign_card_cvv(
-                        card_id, issued_pan
-                    )
+                    issued_cvv = None
                     issued_expiry = existing_expiry or expiry_from_months
                     if not issued_expiry:
                         # Default sovereign-rail expiry: 5 years from activation.
@@ -14827,7 +14874,7 @@ def activate_all_sovereign_cards():
                                 actor,
                                 stack_ref,
                                 lick_sig,
-                                issued_pan,
+                                _mask_pan(issued_pan),
                                 issued_cvv,
                                 issued_expiry,
                                 new_bin,
@@ -15051,11 +15098,11 @@ def fund_card_via_pasa(card_id: str):
           "card_balance_after": 10000000.0,
           "vault_balance_before": 100000000000.0,
           "vault_balance_after": 99990000000.0,
-          "pasa_rail_crossed": true,
-          "node_desk_status": "FINAL",
-          "apo_state": "SPENDABLE",
-          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
-                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "pasa_rail_crossed": false,
+          "node_desk_status": "UNVERIFIED",
+          "apo_state": "NOT_EVIDENCED",
+          "apo_transitions": { "VISIBLE": null, "DEPENDABLE": null,
+                               "AVAILABLE": null, "SPENDABLE": null },
           "sovereign_stack": { ... },
           "korechain_anchor": "...",
           "correlation_id": "..."
@@ -15194,11 +15241,17 @@ def fund_card_via_pasa(card_id: str):
                 #      funds must NOT be marked AVAILABLE until PASA rails
                 #      have crossed the node desk -- we cross it explicitly
                 #      between DEPENDABLE and AVAILABLE.
-                apo_visible_at = datetime.now(timezone.utc)
-                apo_dependable_at = datetime.now(timezone.utc)
-                pasa_crossing_ts = datetime.now(timezone.utc)
-                apo_available_at = datetime.now(timezone.utc)
-                apo_spendable_at = datetime.now(timezone.utc)
+                # W20-BOOL truthNote: no PASA/node-desk crossing evidence
+                # exists (pasa_rail_crossed=False, node_desk_status
+                # UNVERIFIED, apo_state NOT_EVIDENCED), so no APO transition
+                # time is evidenced. Was: five datetime.now() mints asserted
+                # as rail timestamps in the DB row + korechain anchor.
+                # Columns are nullable — NULL = never crossed/transitioned.
+                apo_visible_at = None
+                apo_dependable_at = None
+                pasa_crossing_ts = None
+                apo_available_at = None
+                apo_spendable_at = None
 
                 # ── 5. Debit the vault.
                 await conn.execute(
@@ -15237,11 +15290,11 @@ def fund_card_via_pasa(card_id: str):
                         "stack_ref": stack_ref,
                         "lick_signature": lick_sig,
                         "correlation_id": correlation_id,
-                        "apo_visible_at": apo_visible_at.isoformat(),
-                        "apo_dependable_at": apo_dependable_at.isoformat(),
-                        "apo_available_at": apo_available_at.isoformat(),
-                        "apo_spendable_at": apo_spendable_at.isoformat(),
-                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                        "apo_visible_at": apo_visible_at,
+                        "apo_dependable_at": apo_dependable_at,
+                        "apo_available_at": apo_available_at,
+                        "apo_spendable_at": apo_spendable_at,
+                        "pasa_crossing_timestamp": pasa_crossing_ts,
                     },
                     sort_keys=True,
                 )
@@ -15310,15 +15363,22 @@ def fund_card_via_pasa(card_id: str):
                     "card_balance_after": card_balance_before + amount,
                     "vault_balance_before": vault_balance_before,
                     "vault_balance_after": vault_balance_before - amount,
-                    "pasa_rail_crossed": True,
-                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
-                    "node_desk_status": "FINAL",
-                    "apo_state": "SPENDABLE",
+                    "pasa_rail_crossed": False,
+                    # W19-MICRO truthNote: no PASA/node-desk crossing evidence
+                    # exists (pasa_rail_crossed=False), so no crossing
+                    # timestamp is evidenced — was a locally minted now().
+                    "pasa_crossing_timestamp": None,
+                    "node_desk_status": "UNVERIFIED",
+                    "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
-                        "VISIBLE": apo_visible_at.isoformat(),
-                        "DEPENDABLE": apo_dependable_at.isoformat(),
-                        "AVAILABLE": apo_available_at.isoformat(),
-                        "SPENDABLE": apo_spendable_at.isoformat(),
+                        # W19-MICRO truthNote: the 4-state APO progression was
+                        # previously asserted unconditionally with locally
+                        # minted timestamps. No rail evidence exists, so no
+                        # transition time is evidenced — None, not a claim.
+                        "VISIBLE": None,
+                        "DEPENDABLE": None,
+                        "AVAILABLE": None,
+                        "SPENDABLE": None,
                     },
                     "sovereign_stack": sovereign_stack,
                     "korechain_anchor": korechain_anchor,

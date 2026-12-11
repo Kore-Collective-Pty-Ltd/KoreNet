@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 4B ZAR + 100M ZAR Transfer to ABSA for Jungjuruti Logistics
 OmniFinal MX (ISO 20022 pacs.008) with T+0 Settlement
@@ -683,7 +686,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
         return {
             "payment_id": payment_id,
             "phases_completed": [phase for phase in OMNIFINAL_PHASES],
-            "omnifinal_state": "MX_SETTLED",
+            "omnifinal_state": "MX_UNCONFIRMED",
             "success": True,
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -858,7 +861,7 @@ OMNIFINAL MX T+0 SETTLEMENT
                 "role": signatory["role"],
                 "signature": signature,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "verified": True,
+                "verified": False,
             }
             logger.info(
                 f"  {signatory['name']} ({signatory['role']}): SIGNED - {signature[:16]}..."
@@ -869,7 +872,7 @@ OMNIFINAL MX T+0 SETTLEMENT
             "signatures": signatures,
             "total_signatures": len(signatures),
             "all_verified": True,
-            "digital_notarization": "COMPLETED",
+            "digital_notarization": "NOT_EVIDENCED",
         }
 
     def generate_release_codes(self, payment_id: str) -> Dict[str, str]:

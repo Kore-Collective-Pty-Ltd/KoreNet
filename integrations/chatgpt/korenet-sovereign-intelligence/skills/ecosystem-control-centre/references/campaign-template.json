@@ -1,0 +1,21 @@
+{
+  "kind": "PREPARED_CAMPAIGN_PLAN_NOT_RUNTIME_API_PAYLOAD",
+  "version": "1.0.0",
+  "campaignId": null,
+  "status": "PLANNED",
+  "ownerIdentityRef": null,
+  "objective": null,
+  "missionRefs": [],
+  "dependencyEdges": [],
+  "successMetrics": [],
+  "baselineEvidenceRefs": [],
+  "approvalRefs": [],
+  "mqsgaAssessmentRefs": [],
+  "questRefs": [],
+  "reportingCadence": null,
+  "timezone": "Africa/Johannesburg",
+  "runtimeBinding": null,
+  "lastVerifiedCheckpoint": null,
+  "executionReceipts": [],
+  "verificationReceipts": []
+}
