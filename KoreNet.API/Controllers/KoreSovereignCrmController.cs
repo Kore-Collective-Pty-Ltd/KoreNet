@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/crm")]
-    [AllowAnonymous]
+    [Authorize]
     public class KoreSovereignCrmController : ControllerBase
     {
         private readonly ILogger<KoreSovereignCrmController> _logger;

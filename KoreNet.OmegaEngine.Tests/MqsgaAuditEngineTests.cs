@@ -80,6 +80,58 @@ public class MqsgaAuditEngineTests
     }
 
     [Fact]
+    public void Passing_gate_without_evidence_fails_controls_and_remains_sealed()
+    {
+        var gates = AllGates();
+        gates[3] = gates[3] with { EvidenceRefs = [] };
+        var report = Engine.RunAudit(
+            MqsgaAuditKind.PreDeployment, Subject, Auditor, gates, [], [], T0, T1);
+        report.AuditComplete.Should().BeTrue();
+        report.Outcome.Should().Be(MqsgaOutcome.ControlsFailed);
+        report.Gates[3].Verdict.Should().Be(GateVerdict.Fail);
+        Engine.VerifySeal(report).Should().BeTrue();
+        MqsgaAuditEngine.IsSatisfying(report).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Placeholder_evidence_is_not_valid_for_a_pass()
+    {
+        var gates = AllGates();
+        gates[0] = gates[0] with { EvidenceRefs = ["not-measured"] };
+        var report = Engine.RunAudit(
+            MqsgaAuditKind.PreDeployment, Subject, Auditor, gates, [], [], T0, T1);
+        report.Outcome.Should().Be(MqsgaOutcome.ControlsFailed);
+    }
+
+    [Fact]
+    public void Forged_outcome_cannot_reuse_the_original_audit_seal()
+    {
+        var gates = AllGates();
+        gates[3] = gates[3] with { Verdict = GateVerdict.Fail };
+        var report = Engine.RunAudit(
+            MqsgaAuditKind.PostDeployment, Subject, Auditor, gates, [], [], T0, T1);
+        Engine.VerifySeal(report).Should().BeTrue();
+
+        var forged = report with {
+            Outcome = MqsgaOutcome.ControlsVerified,
+            AuditComplete = true,
+        };
+        Engine.VerifySeal(forged).Should().BeFalse(
+            "changing the outcome cannot turn failed sealed gates into accepted controls");
+        MqsgaAuditEngine.IsSatisfying(forged).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Duplicate_gate_submissions_are_rejected()
+    {
+        var gates = AllGates();
+        gates.Add(gates[0]);
+        var act = () => Engine.RunAudit(
+            MqsgaAuditKind.OnDemand, Subject, Auditor, gates, [], [], T0, T1);
+        act.Should().Throw<InvalidOperationException>().WithMessage("*duplicate audit gates*");
+    }
+
+    [Fact]
     public void Unknown_gate_names_are_rejected()
     {
         var act = () => Engine.RunAudit(MqsgaAuditKind.OnDemand, Subject, Auditor,

@@ -2,7 +2,12 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/omega-engine
   pullPolicy: Always
-  tag: "0.1.0"
+  tag: "0.2.0-full-caps"
+  # Immutable provenance pin. When non-empty the deployment renders
+  # repository@digest and the mutable tag is IGNORED by the kubelet.
+  # Set via --set image.digest=sha256:<hex> at deploy time; never invent
+  # a digest — copy it from the ACR manifest of the verified build.
+  digest: ''
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -745,6 +750,18 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+scaleControl:
+  # Durable human scale-down instruction store (KoreNet.OmegaEngine.Host
+  # Program.cs binds Omega:ScaleControl:InstructionDirectory; default is
+  # <contentRoot>/config/scale-control/instructions). The ConfigMap below is
+  # generated OUT-OF-BAND from config/scale-control/instructions/*.json by
+  # config/scale-control/build-scale-control-configmap.py — same convention
+  # as the omega-dsm-manifests ConfigMap. Instruction artifacts are
+  # human-authored intent documents, never credentials: ConfigMap, not
+  # Secret. Mount is read-only; the store fails closed on a missing dir.
+  enabled: true
+  instructionDirectory: /app/config/scale-control/instructions
+  instructionsConfigMap: omega-scale-control-instructions
 autoscaling:
   enabled: false
   minReplicas: 1

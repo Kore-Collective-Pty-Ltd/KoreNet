@@ -44,7 +44,7 @@ bitcoin-node:
   config:
     network: "mainnet"
     rpcuser: "korenet"
-    rpcpassword: "korenet-btc-rpc-prod"
+    rpcpassword: "<redacted:rotate>"
     maxconnections: 125
     dbcache: 8192
 
@@ -98,13 +98,6 @@ resources:
       cpu: "2"
       memory: "4Gi"
 
-  postgresql:
-    requests:
-      cpu: "500m"
-      memory: "1Gi"
-    limits:
-      cpu: "1"
-      memory: "2Gi"
 
   redis:
     requests:

@@ -6,6 +6,7 @@ metadata:
     orchestration: military
     category: {{ .Values.category | default "general" }}
 spec:
+  revisionHistoryLimit: {{ .Values.revisionHistoryLimit | default 2 }}
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
@@ -14,6 +15,7 @@ spec:
   template:
     metadata:
       labels: {{ include "azureeventgrid-integration.selectorLabels" . | nindent 8 }}
+        azure.workload.identity/use: "true"
         orchestration: military
         personas: enabled
     spec:
@@ -29,7 +31,12 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
@@ -55,21 +62,6 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: SERVICEBUS_CONNECTION_STRING
-          - name: AZURE_TENANT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-tenant-id
-          - name: AZURE_CLIENT_ID
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: azure-client-id
-          - name: AZURE_CLIENT_SECRET
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: MicrosoftGraph__ClientSecret
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
@@ -90,16 +82,22 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: ConnectionStrings__PostgresConnection
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                name: korenet-sql-connection
+                key: KORENET_SQL_CONNECTION_STRING
+          - name: SentinelLedgerFinality__WorkersEnabled
+            value: "false"
+          - name: ConnectionStrings__FabricSqlDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
-          - name: POSTGRES_CONNECTION_STRING
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
+                key: database-connection-string
+          - name: KORE_DB_PROVIDER
+            value: sqlserver
+          - name: FABRIC_DB_PROVIDER
+            value: sqlserver
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

@@ -185,7 +185,16 @@ def test_sweep_full_lifecycle_propose_only():
     )
     assert sweep.state.value == "settlement_proposed"
     assert evt.runbook_id == "RB-TREASURY-SWEEP-001"
-    sweep.mark_settled(settlement_reference="SET-123", correlation_id=CID)
+    sweep.mark_settled(
+        settlement_reference="SET-123",
+        decision={
+            "decision_id": "KID-IOD-test",
+            "decision": "accept_for_purpose",
+            "scope": "treasury.sweep_settlement",
+            "decider": "runbook-executor",
+        },
+        correlation_id=CID,
+    )
     assert sweep.state.value == "settled"
 
 

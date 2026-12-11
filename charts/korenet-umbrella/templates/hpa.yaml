@@ -11,7 +11,8 @@ spec:
     apiVersion: apps/v1
     kind: Deployment
     name: {{ $name }}
-  minReplicas: {{ $svc.autoscaling.minReplicas | default ($.Values.global.services.defaults.autoscaling.minReplicas | default 2) }}
+  # HELM-SCALE: minReplicas clamped to the approved floor — never below 2, never 0.
+  minReplicas: {{ max 2 ($svc.autoscaling.minReplicas | default ($.Values.global.services.defaults.autoscaling.minReplicas | default 2)) }}
   maxReplicas: {{ $svc.autoscaling.maxReplicas | default ($.Values.global.services.defaults.autoscaling.maxReplicas | default 6) }}
   metrics:
     - type: Resource

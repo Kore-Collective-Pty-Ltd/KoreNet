@@ -18,6 +18,14 @@ from typing import Any, Dict, Optional
 
 import requests
 
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "Scripts"))
 
@@ -77,6 +85,9 @@ def _req(
     path: str,
     headers: Dict[str, str],
     body: Optional[Dict[str, Any]] = None,
+    *,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     url = f"{api_base.rstrip('/')}{path}"
     signed = dict(headers)
@@ -87,7 +98,26 @@ def _req(
         else:
             body_str = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
             signed = apply_lick_headers(signed, body_str)
-            resp = requests.post(url, headers=signed, data=body_str.encode("utf-8"), timeout=120)
+            if payment_id:
+                resp = payment_post(
+                    url,
+                    payment_id=payment_id,
+                    instruction=instruction or payload,
+                    data=body_str.encode("utf-8"),
+                    headers=signed,
+                    timeout=120,
+                )
+            else:
+                resp = requests.post(url, headers=signed, data=body_str.encode("utf-8"), timeout=120)
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+        return {
+            "path": path,
+            "method": method,
+            "ok": False,
+            "status_code": None,
+            "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+            "idempotent_block": True,
+        }
     except Exception as exc:
         return {"path": path, "method": method, "ok": False, "error": str(exc)}
     try:
@@ -145,6 +175,15 @@ def main() -> int:
 
     api_base, probe = ensure_api_reachable(resolve_api_base(), headers, auto_port_forward=True)
 
+    _pid = "fnb-bw-maiden-70m-courtesy-deposit"
+    _inst = {
+        "amount": AMOUNT,
+        "currency": CURRENCY,
+        "vaultId": VAULT_ID,
+        "account": ACCOUNT,
+        "linkedOdRef": LINKED_OD_REF,
+        "transferType": "COURTESY_DEPOSIT",
+    }
     transfer_body = {
         "fromVaultId": VAULT_ID,
         "toAccountNumber": ACCOUNT,
@@ -160,7 +199,7 @@ def main() -> int:
         "enableAutoApproval": True,
         "approvedExecution": True,
         "initiatedBy": "RB-FNB-BW-COURTESY-DEP-70M-ZAR",
-        "idempotencyKey": f"{RUNBOOK_ID}-{LINKED_OD_REF}",
+        "idempotencyKey": wire_idempotency_key(_pid, _inst),
         "auditTags": [RUNBOOK_ID, LINKED_OD_REF, SWIFT],
         "overdraftRef": LINKED_OD_REF,
     }
@@ -193,6 +232,8 @@ def main() -> int:
         "/api/transfer/vault-to-account",
         headers,
         transfer_body,
+        payment_id=_pid,
+        instruction=_inst,
     )
     report["eventbusAudit"] = _publish_audit(api_base, headers, correlation_id, report)
 

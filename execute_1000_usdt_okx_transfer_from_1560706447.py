@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 1000 USDT transfer from wallet 1560706447 to OKX exchange
 Production blockchain transfer using KoreNet infrastructure
@@ -164,7 +167,7 @@ def execute_usdt_to_okx_transfer():
                         print(f"✅ Transfer ID: {okx_transfer_id}")
                         print(f"✅ Transaction Hash: {tx_hash}")
                         print(f"✅ Amount: 1000.00 USDT")
-                        print(f"✅ Status: EXECUTED")
+                        print(f"✅ Status: UNVERIFIED")
                         print(f"✅ Source: Wallet {SOURCE_WALLET}")
                         print(f"✅ Destination: OKX Exchange Account")
                         print(f"✅ Network: TRC20 (Tron)")
@@ -225,11 +228,11 @@ def log_transfer_success(transfer_id, tx_hash, response_data):
             "amount": TRANSFER_AMOUNT,
             "currency": "USDT",
             "network": "TRC20",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         "authorization": {
             "signers": ["Bryan Wayne Maiden", "General Benjii"],
-            "approvalStatus": "APPROVED",
+            "approvalStatus": "UNVERIFIED",
             "executionMode": "PRODUCTION",
         },
         "apiResponse": response_data,
@@ -261,7 +264,7 @@ def main():
     print(f"=" * 70)
 
     if success:
-        print(f"🎉 SUCCESS: 1000 USDT transferred from {SOURCE_WALLET} to OKX!")
+        print(f"🎉 NOT_EVIDENCED: 1000 USDT transferred from {SOURCE_WALLET} to OKX!")
         print(f"✅ Transaction Hash: {tx_hash}")
         print(f"✅ Amount: 1000.00 USDT")
         print(f"✅ Network: TRC20 (Tron)")

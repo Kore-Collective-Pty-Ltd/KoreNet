@@ -45,9 +45,12 @@ classes:
     preferred: [whisper]
     account: koreoainew
   image:
-    preferred: [gpt-image-2, gpt-image-1, dall-e-3]
-    fallback: [sora-2, sora]
-    account: korehubservices
+    # dall-e-3 retired on Azure OpenAI; image generation repointed to the
+    # vantis-foundry account (verified deployments: gpt-image-2,
+    # gpt-image-1.5, FLUX.2-pro).
+    preferred: [gpt-image-2, gpt-image-1.5]
+    fallback: [FLUX.2-pro]
+    account: vantis-foundry
   embeddings:
     preferred: [text-embedding-3-large]
     account: koreoainew

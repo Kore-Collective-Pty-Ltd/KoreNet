@@ -33,10 +33,36 @@ class TopologyClient:
     def configured(self) -> bool:
         return self._settings.metrics_api_base_url is not None
 
+    def _bearer(self) -> Optional[str]:
+        if self._settings.metrics_api_bearer:
+            return self._settings.metrics_api_bearer
+        if self._settings.korenet_jwt_secret:
+            try:
+                import time
+
+                import jwt
+
+                now = int(time.time())
+                return jwt.encode(
+                    {
+                        "iss": self._settings.korenet_jwt_issuer,
+                        "aud": self._settings.korenet_jwt_audience,
+                        "sub": self._settings.korenet_jwt_subject,
+                        "iat": now,
+                        "exp": now + 300,
+                    },
+                    self._settings.korenet_jwt_secret,
+                    algorithm="HS256",
+                )
+            except Exception:
+                return None
+        return None
+
     def _headers(self) -> dict:
         headers = {"Accept": "application/json"}
-        if self._settings.metrics_api_bearer:
-            headers["Authorization"] = f"Bearer {self._settings.metrics_api_bearer}"
+        token = self._bearer()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         return headers
 
     async def fetch_snapshot(self, correlation_id: str) -> ResilienceSnapshot:
@@ -76,6 +102,8 @@ class TopologyClient:
                 "UPSTREAM_BAD_PAYLOAD", f"topology API returned non-JSON: {exc}"
             ) from exc
 
+        payload.pop("capturedAt", None)
+        payload.pop("correlationId", None)
         payload.setdefault("generated_at", datetime.now(timezone.utc).isoformat())
         try:
             return ResilienceSnapshot.model_validate(payload)

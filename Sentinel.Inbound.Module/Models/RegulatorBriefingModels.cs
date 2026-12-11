@@ -34,6 +34,26 @@ public class RegulatorBriefing
     [JsonPropertyName("currentStatus")]
     public string CurrentStatus { get; set; } = string.Empty;
 
+    /// <summary>
+    /// W6 settlement-truth reporting: highest canonical evidence class
+    /// recorded for this payment (TRANSPORT_ACK / RAIL_SETTLEMENT /
+    /// DESTINATION_POSTING / BENEFICIARY_CREDIT / END_TO_END), or
+    /// PENDING_EVIDENCE / UNVERIFIED. Signal-reported settlement/ledger
+    /// flags are caller claims — they are never promoted to canonical
+    /// beneficiary credit or end-to-end completion.
+    /// </summary>
+    [JsonPropertyName("canonicalEvidenceClass")]
+    public string CanonicalEvidenceClass { get; set; } = "PENDING_EVIDENCE";
+
+    [JsonPropertyName("beneficiaryCreditVerified")]
+    public bool BeneficiaryCreditVerified { get; set; }
+
+    [JsonPropertyName("endToEndVerified")]
+    public bool EndToEndVerified { get; set; }
+
+    [JsonPropertyName("settlementTruthNote")]
+    public string SettlementTruthNote { get; set; } = string.Empty;
+
     [JsonPropertyName("evidenceIntegrity")]
     public EvidenceIntegrity EvidenceIntegrity { get; set; } = new();
 }
@@ -262,6 +282,19 @@ public class EvidencePack
 
     [JsonPropertyName("chainHeadHash")]
     public string ChainHeadHash { get; set; } = string.Empty;
+
+    /// <summary>W6: highest canonical evidence class for this payment, or PENDING_EVIDENCE/UNVERIFIED.</summary>
+    [JsonPropertyName("canonicalEvidenceClass")]
+    public string CanonicalEvidenceClass { get; set; } = "PENDING_EVIDENCE";
+
+    [JsonPropertyName("beneficiaryCreditVerified")]
+    public bool BeneficiaryCreditVerified { get; set; }
+
+    [JsonPropertyName("endToEndVerified")]
+    public bool EndToEndVerified { get; set; }
+
+    [JsonPropertyName("settlementTruthNote")]
+    public string SettlementTruthNote { get; set; } = string.Empty;
 }
 
 public class SlaClockInfo

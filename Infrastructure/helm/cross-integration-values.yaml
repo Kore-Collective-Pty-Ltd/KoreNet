@@ -77,11 +77,11 @@ global:
       keyPath: /etc/certs/tls.key
   
   database:
-    # Azure PostgreSQL Flexible Server
-    postgresql:
-      enabled: false
-      host: korenetprog.postgres.database.azure.com
-      port: 5432
+    # Azure SQL (KoreNetProd)
+    azureSql:
+      enabled: true
+      host: korenet-sql-san-prod.database.windows.net
+      port: 1433
       sslMode: require
       # Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
   
@@ -130,11 +130,9 @@ sentinel:
     enabled: true
     workers: 4
 
-# Azure PostgreSQL Flexible Server - korenetprog.postgres.database.azure.com
-# No in-cluster PostgreSQL - using Azure managed service
-postgresql:
-  enabled: false
-  # Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
+# Azure SQL - korenet-sql-san-prod.database.windows.net (KoreNetProd)
+# No in-cluster PostgreSQL - Postgres retired; Azure SQL only
+# Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
 
 # Azure Cache for Redis - korenet-redis.redis.cache.windows.net
 # No in-cluster Redis - using Azure managed service

@@ -67,9 +67,34 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(
+    0,
+    str(Path(__file__).resolve().parent.parent / "services" / "shared"),
+)
 import korenet_cluster_keys as keys  # noqa: E402
 import korenet_mssql  # noqa: E402
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+import payment_truth as _pt  # noqa: E402
+# W7-FAB: (a) decisions must be DURABLE — record_script_decision appends the
+# KoreID-chained InternalOutcomeDecision to the durable JSONL decision log
+# (KORENET_SCRIPT_DECISION_LOG_PATH), not just in-process memory;
+# (b) rail/crypto dispatches get a durable (payment_id, instruction_hash)
+# idempotency claim BEFORE the POST so a retry after a timeout cannot
+# double-dispatch, and an ambiguous prior attempt fails closed.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_DECIDER = "script:rb_csrb_paired_wallet_funding_001"
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 RUNBOOK_ID = "RB-CSRB-PAIRED-WALLET-FUNDING-001"
 REQUESTED_ACTION = "FUND_CSRB_PAIRED_WALLETS"
@@ -162,6 +187,92 @@ FUNDED_CLASSES = {
 }
 SETTLED_STATUSES = {"FINAL_SETTLED", "SETTLED"}
 
+# Rail/crypto API statuses that assert settlement — these are RAIL_SETTLEMENT
+# evidence at most, NEVER beneficiary credit. They may advance a row only to
+# IN_TRANSIT_TO_PAIRED_WALLET (non-spendable); spendable/SETTLED writes are
+# refused without authenticated beneficiary-credit evidence.
+RAIL_SETTLED_STATUSES = SETTLED_STATUSES | {
+    "COMPLETED",
+    "CONFIRMED",
+    "SUCCESS",
+}
+
+
+def _record_decision(result, scope, decision, evidence_ref="", next_action=""):
+    """Append a durable KoreID-chained InternalOutcomeDecision to the run
+    result (W7-FAB: JSONL-durable via record_script_decision)."""
+    rec = record_script_decision(
+        scope=scope,
+        decision=decision,
+        rule_id="KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+        rule_version="1",
+        decider=_DECIDER,
+        next_authorised_action=next_action
+        or "attach authenticated BENEFICIARY_CREDIT evidence then re-run",
+        evidence_ref=evidence_ref,
+        service="rb_csrb_paired_wallet_funding_001",
+    )
+    entry = rec if rec is not None else {
+        "decision": decision,
+        "scope": scope,
+        "rule_id": "KORENET.VAULT_VS_BENEFICIARY_CREDIT",
+        "decider": _DECIDER,
+        "durable": False,
+        "note": "payment_truth unavailable — decision NOT recorded",
+    }
+    result.setdefault("decisions", []).append(entry)
+    return entry
+
+
+def _block_spendable_promotion(result, corr, evidence_ref=""):
+    """Fail-closed refusal of an internal/rail -> beneficiary-credit promotion."""
+    return _record_decision(
+        result,
+        f"beneficiary_credit_promotion:{corr}",
+        _pt.DECISION_FAIL_CLOSED,
+        evidence_ref=evidence_ref,
+        next_action="attach authenticated BENEFICIARY_CREDIT evidence "
+        "(counterparty statement) then re-run settlement",
+    )
+
+
+def _destination_amendments(parameters, corr, alloc):
+    """Authorised DestinationAmendment chain for a row (payment_truth model).
+
+    ``parameters.destinationAmendments`` may be a list of amendment dicts or a
+    mapping keyed by allocationId / correlationId / "*". Only amendments with
+    ``authorised``/``authorized`` true AND a non-empty authorisedBy are
+    effective — anything else is ignored (fail closed).
+    """
+    raw = parameters.get("destinationAmendments") or {}
+    items = []
+    if isinstance(raw, dict):
+        for key in (alloc, corr, "*"):
+            val = raw.get(key)
+            if val:
+                items = val if isinstance(val, list) else [val]
+                break
+    elif isinstance(raw, list):
+        items = raw
+    amendments = []
+    for a in items:
+        if not isinstance(a, dict):
+            continue
+        amendments.append(
+            _pt.DestinationAmendment(
+                destination=str(a.get("destination") or ""),
+                authorised=bool(a.get("authorised") or a.get("authorized")),
+                authorised_by=str(
+                    a.get("authorisedBy")
+                    or a.get("authorised_by")
+                    or a.get("authorizedBy")
+                    or ""
+                ),
+                ref=str(a.get("ref") or ""),
+            )
+        )
+    return amendments
+
 
 def _connect():
     """MSSQL-only write connection (Azure SQL, AAD token auth)."""
@@ -185,6 +296,100 @@ def _post(path: str, body: dict) -> dict:
         return {"http": e.code, "body": payload}
     except Exception as exc:
         return {"http": 0, "body": {"error": str(exc)[:300]}}
+
+
+def _dispatch_outcome(resp, ack_predicate=None):
+    """Map a rail/crypto dispatch response to a guard outcome.
+
+    ``acknowledged`` = transport accepted AND the caller's ack predicate (when
+    given) confirms a dispatch artefact (e.g. tx id). A business-level
+    REJECTED/FAILED/ERROR status or HTTP 4xx is a definitive ``rejected``
+    (safe to retry); anything else — timeout, HTTP 0/5xx, 2xx without the
+    expected artefact — is ``indeterminate`` and must NEVER be auto-resubmitted.
+    """
+    code = int(resp.get("http") or 0)
+    b = resp.get("body") if isinstance(resp.get("body"), dict) else {}
+    status = str(b.get("status") or "").upper()
+    if (
+        status in ("REJECTED", "FAILED", "ERROR")
+        or b.get("success") is False
+        or 400 <= code < 500
+    ):
+        return "rejected"
+    if 200 <= code < 300 and (ack_predicate is None or ack_predicate(b)):
+        return "acknowledged"
+    return "indeterminate"
+
+
+def _guarded_dispatch(path, body, payment_id, instruction, ack_predicate=None):
+    """Claim -> dispatch -> finish under the durable payment idempotency guard.
+
+    ``payment_id`` is stable per funding row+rail (``RUNBOOK_ID:corr:RAIL``);
+    the instruction hash covers the full dispatch body (incl. the deterministic
+    uuid5 UETR), so a replay of the same instruction is a DUPLICATE and a
+    mutated instruction is a PaymentConflict — both fail closed. A prior
+    ``indeterminate`` outcome (crash/timeout/5xx) also fails closed: the
+    original attempt must be reconciled, never auto-resubmitted.
+
+    Returns the ``_post`` result dict, or a synthetic ``{"_guard": ...}``
+    refusal dict when the guard blocks — callers MUST treat ``_guard`` as
+    skip-row, never dispatch.
+    """
+    channel = path.rsplit("/", 1)[-1] or "dispatch"
+    try:
+        claim = _get_payment_guard().claim(
+            payment_id, instruction, channel=channel)
+    except Exception as exc:
+        return {
+            "http": 0,
+            "_guard": "refused",
+            "body": {
+                "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "guardRefused": True,
+            },
+        }
+    if claim.status == "duplicate":
+        return {
+            "http": 0,
+            "_guard": "duplicate",
+            "body": {
+                "error": "IDEMPOTENCY_GUARD: identical instruction already "
+                         "dispatched and acknowledged — not resubmitted",
+                "guardRefused": True,
+                "guardStatus": "duplicate",
+            },
+        }
+    if claim.status == "indeterminate":
+        return {
+            "http": 0,
+            "_guard": "indeterminate",
+            "body": {
+                "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                         "attempt outcome unknown — reconcile the original "
+                         "dispatch, never auto-resubmit",
+                "guardRefused": True,
+                "guardStatus": "indeterminate",
+            },
+        }
+    resp = _post(path, body)
+    outcome = _dispatch_outcome(resp, ack_predicate)
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome,
+                                    detail=f"HTTP {resp.get('http')}")
+    except Exception:
+        pass
+    return resp
+
+
+def _guard_refused_entry(result, entry, alloc, resp):
+    """Record a guard refusal on the row entry; returns nothing."""
+    entry["outcome"] = "idempotencyGuardRefused"
+    entry["guardStatus"] = resp.get("_guard")
+    b = resp.get("body")
+    entry["guardDetail"] = (
+        str(b.get("error"))[:300] if isinstance(b, dict) else str(b)[:300]
+    )
+    result["leg2Funding"]["skipped"].append(alloc)
 
 
 def main() -> int:
@@ -214,7 +419,8 @@ def main() -> int:
         cur.execute(
             "SELECT id, vault_id, correlation_id, amount, currency, "
             "beneficiary_name, target_bank_name, target_bank_swift, "
-            "status, classification, is_spendable, settlement_reference "
+            "status, classification, is_spendable, settlement_reference, "
+            "beneficiary_account_number "
             "FROM fabric.vault_forced_credits "
             "WHERE correlation_id LIKE ? ORDER BY correlation_id",
             (f"{source_corr}:%",),
@@ -296,6 +502,7 @@ def main() -> int:
             cls,
             spendable,
             settle_ref,
+            ben_acct,
         ) = r
         alloc = corr.split(":")[-1]
         entry = {
@@ -315,23 +522,16 @@ def main() -> int:
             continue
 
         if cls == "IN_TRANSIT_TO_PAIRED_WALLET":
-            # settlement evidence is authoritative — post on evidence,
-            # never on the mere fact of dispatch
+            # settle_ref is a bank ack / rail payment id — RAIL_SETTLEMENT
+            # evidence at most, NEVER authenticated beneficiary credit.
+            # Fail closed (BYPASS H2): record the refused promotion and do
+            # NOT write SETTLED / VISIBLE_AND_SPENDABLE / is_spendable=1.
             if settle_ref:
-                with korenet_mssql.transaction(conn) as cur:
-                    cur.execute(
-                        "UPDATE fabric.vault_forced_credits "
-                        "SET status='SETTLED', "
-                        "    classification='VISIBLE_AND_SPENDABLE', "
-                        "    is_spendable=1, visibility_status='VISIBLE', "
-                        "    settled_at=SYSUTCDATETIME(), "
-                        "    updated_at=SYSUTCDATETIME() "
-                        "WHERE id=?",
-                        (row_id,),
-                    )
-                entry["outcome"] = "postedOnSettlementEvidence"
+                _block_spendable_promotion(result, corr, evidence_ref=settle_ref)
+                entry["outcome"] = "awaitingBeneficiaryCreditEvidence"
+                entry["blockedPromotion"] = True
                 entry["settlementReference"] = settle_ref
-                result["leg2Funding"]["dispatched"] += 1
+                result["leg2Funding"]["skipped"].append(alloc)
             else:
                 entry["outcome"] = "awaitingSettlementEvidence"
                 result["leg2Funding"]["skipped"].append(alloc)
@@ -350,17 +550,60 @@ def main() -> int:
 
         fallback_to_instruct = False
         if lane["mode"] == "crypto":
-            # bind the vault's bound deposit address to the ledger row, then
-            # deliver on-chain via the liquidity-bridge crypto transfer
-            to_addr = lane["destinationAccountId"]
-            with korenet_mssql.transaction(conn) as cur:
-                cur.execute(
-                    "UPDATE fabric.vault_forced_credits "
-                    "SET beneficiary_account_number=?, "
-                    "    updated_at=SYSUTCDATETIME() "
-                    "WHERE id=?",
-                    (to_addr, row_id),
+            # Beneficiary destination is immutable after authentication
+            # (BYPASS H2): the row's beneficiary_account_number may only be
+            # written when an AUTHORISED DestinationAmendment changes the
+            # effective destination; a mismatch without one fails closed.
+            amendments = _destination_amendments(parameters, corr, alloc)
+            effective_dest = lane["destinationAccountId"]
+            for a in amendments:
+                if a.effective and a.destination:
+                    effective_dest = a.destination
+            to_addr = effective_dest
+            current_acct = str(ben_acct or "").strip()
+            mutation_needed = bool(to_addr) and current_acct != to_addr
+            authorised_amendment = next(
+                (a for a in amendments if a.effective), None
+            )
+            if mutation_needed and authorised_amendment is None:
+                _record_decision(
+                    result,
+                    f"beneficiary_destination:{corr}",
+                    _pt.DECISION_FAIL_CLOSED,
+                    next_action="reject post-authentication beneficiary "
+                    "mutation or supply an authorised DestinationAmendment",
                 )
+                entry["outcome"] = "beneficiaryDestinationMutationRejected"
+                entry["blockedPromotion"] = True
+                entry["currentBeneficiaryAccount"] = current_acct
+                entry["laneDestinationAccount"] = lane["destinationAccountId"]
+                result["leg2Funding"]["failed"].append(
+                    {
+                        "allocationId": alloc,
+                        "error": "beneficiary_account_number mutation after "
+                        "authentication rejected (fail-closed)",
+                    }
+                )
+                result["rows"].append(entry)
+                continue
+            if mutation_needed:
+                _record_decision(
+                    result,
+                    f"beneficiary_destination_amendment:{corr}",
+                    _pt.DECISION_ACCEPT_FOR_PURPOSE,
+                    evidence_ref=authorised_amendment.ref
+                    or f"{RUNBOOK_ID}:{corr}",
+                    next_action="none - authorised destination amendment applied",
+                )
+                with korenet_mssql.transaction(conn) as cur:
+                    cur.execute(
+                        "UPDATE fabric.vault_forced_credits "
+                        "SET beneficiary_account_number=?, "
+                        "    updated_at=SYSUTCDATETIME() "
+                        "WHERE id=?",
+                        (to_addr, row_id),
+                    )
+            # deliver on-chain via the liquidity-bridge crypto transfer
             body = {
                 "sourceBridge": lane["sourceBridge"],
                 "fromVaultId": vault_id,
@@ -375,7 +618,27 @@ def main() -> int:
                 "reference": corr,
                 "uetr": uetr,
             }
-            resp = _post(lane["apiBase"] + lane["endpoint"], body)
+            # W7-FAB: durable idempotency claim before the on-chain dispatch.
+            # payment_id is stable per row+rail; the instruction hash covers
+            # the full body incl. the deterministic uuid5 UETR.
+            resp = _guarded_dispatch(
+                lane["apiBase"] + lane["endpoint"],
+                body,
+                payment_id=f"{RUNBOOK_ID}:{corr}:{lane['rail']}",
+                instruction=body,
+                ack_predicate=lambda b: bool(
+                    b.get("blockchainTxId")
+                    or b.get("txHash")
+                    or b.get("transactionHash")
+                    or b.get("hash")
+                    or b.get("transferId")
+                    or b.get("id")
+                ),
+            )
+            if resp.get("_guard"):
+                _guard_refused_entry(result, entry, alloc, resp)
+                result["rows"].append(entry)
+                continue
             b = resp["body"] if isinstance(resp["body"], dict) else {}
             status = str(b.get("status") or "").upper()
             tx = (
@@ -401,35 +664,30 @@ def main() -> int:
                 "response": b,
             }
             if ok and tx:
-                settled = status in SETTLED_STATUSES or status in (
-                    "COMPLETED",
-                    "CONFIRMED",
-                    "SUCCESS",
-                )
+                # A rail/crypto "settled" status is RAIL_SETTLEMENT evidence
+                # at most — never beneficiary credit. Fail closed (BYPASS H2):
+                # refuse the spendable promotion via a recorded decision and
+                # advance only to non-spendable IN_TRANSIT_TO_PAIRED_WALLET.
+                rail_claimed_settled = status in RAIL_SETTLED_STATUSES
+                if rail_claimed_settled:
+                    _block_spendable_promotion(result, corr, evidence_ref=str(tx))
                 with korenet_mssql.transaction(conn) as cur:
-                    if settled:
-                        cur.execute(
-                            "UPDATE fabric.vault_forced_credits "
-                            "SET status='SETTLED', "
-                            "    classification='VISIBLE_AND_SPENDABLE', "
-                            "    is_spendable=1, visibility_status='VISIBLE', "
-                            "    settlement_reference=?, uetr=?, "
-                            "    settled_at=SYSUTCDATETIME(), "
-                            "    updated_at=SYSUTCDATETIME() WHERE id=?",
-                            (str(tx)[:255], uetr, row_id),
-                        )
-                    else:
-                        cur.execute(
-                            "UPDATE fabric.vault_forced_credits "
-                            "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
-                            "    settlement_reference=?, uetr=?, "
-                            "    updated_at=SYSUTCDATETIME() "
-                            "WHERE id=?",
-                            (str(tx)[:255], uetr, row_id),
-                        )
+                    cur.execute(
+                        "UPDATE fabric.vault_forced_credits "
+                        "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
+                        "    settlement_reference=?, uetr=?, "
+                        "    updated_at=SYSUTCDATETIME() "
+                        "WHERE id=?",
+                        (str(tx)[:255], uetr, row_id),
+                    )
                 entry["outcome"] = (
-                    "postedOnSettlementEvidence" if settled else "dispatched"
+                    "dispatchedAwaitingBeneficiaryCredit"
+                    if rail_claimed_settled
+                    else "dispatched"
                 )
+                if rail_claimed_settled:
+                    entry["blockedPromotion"] = True
+                    entry["railStatus"] = status
                 entry["settlementReference"] = str(tx)
                 result["leg2Funding"]["dispatched"] += 1
             else:
@@ -464,7 +722,17 @@ def main() -> int:
                 "reference": corr,
                 "mandate_id": f"CSRB-{alloc}",
             }
-            resp = _post(lane["endpoint"], body)
+            # W7-FAB: durable idempotency claim before the SAMOS dispatch.
+            resp = _guarded_dispatch(
+                lane["endpoint"],
+                body,
+                payment_id=f"{RUNBOOK_ID}:{corr}:{lane['rail']}",
+                instruction=body,
+            )
+            if resp.get("_guard"):
+                _guard_refused_entry(result, entry, alloc, resp)
+                result["rows"].append(entry)
+                continue
             status = str(resp["body"].get("status") or "").upper()
             ok = (
                 resp["http"] in (200, 201, 202)
@@ -493,36 +761,34 @@ def main() -> int:
                 obs_uetr = str(
                     b.get("uetr") or b.get("Uetr") or rail_body.get("uetr") or uetr
                 )
-                settled = (
-                    status in SETTLED_STATUSES
-                    or str(rail_body.get("status") or "").upper() in SETTLED_STATUSES
-                )
+                # Rail-reported settlement is RAIL_SETTLEMENT evidence at
+                # most — never beneficiary credit. Fail closed (BYPASS H2):
+                # refuse the spendable promotion via a recorded decision and
+                # advance only to non-spendable IN_TRANSIT_TO_PAIRED_WALLET.
+                rail_claimed_settled = status in RAIL_SETTLED_STATUSES or str(
+                    rail_body.get("status") or ""
+                ).upper() in RAIL_SETTLED_STATUSES
+                if rail_claimed_settled:
+                    _block_spendable_promotion(
+                        result, corr, evidence_ref=str(ref)
+                    )
                 with korenet_mssql.transaction(conn) as cur:
-                    if settled:
-                        cur.execute(
-                            "UPDATE fabric.vault_forced_credits "
-                            "SET status='SETTLED', "
-                            "    classification='VISIBLE_AND_SPENDABLE', "
-                            "    is_spendable=1, "
-                            "    visibility_status='VISIBLE', "
-                            "    settlement_reference=?, uetr=?, "
-                            "    settled_at=SYSUTCDATETIME(), "
-                            "    updated_at=SYSUTCDATETIME() "
-                            "WHERE id=?",
-                            (str(ref)[:255], obs_uetr, row_id),
-                        )
-                    else:
-                        cur.execute(
-                            "UPDATE fabric.vault_forced_credits "
-                            "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
-                            "    settlement_reference=?, uetr=?, "
-                            "    updated_at=SYSUTCDATETIME() "
-                            "WHERE id=?",
-                            (str(ref)[:255], obs_uetr, row_id),
-                        )
+                    cur.execute(
+                        "UPDATE fabric.vault_forced_credits "
+                        "SET classification='IN_TRANSIT_TO_PAIRED_WALLET', "
+                        "    settlement_reference=?, uetr=?, "
+                        "    updated_at=SYSUTCDATETIME() "
+                        "WHERE id=?",
+                        (str(ref)[:255], obs_uetr, row_id),
+                    )
                 entry["outcome"] = (
-                    "postedOnSettlementEvidence" if settled else "dispatched"
+                    "dispatchedAwaitingBeneficiaryCredit"
+                    if rail_claimed_settled
+                    else "dispatched"
                 )
+                if rail_claimed_settled:
+                    entry["blockedPromotion"] = True
+                    entry["railStatus"] = status
                 entry["settlementReference"] = str(ref)
                 result["leg2Funding"]["dispatched"] += 1
             elif status == "REJECTED":

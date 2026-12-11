@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Branded Comprehensive PDF for 50K ZAR FNB Payment
 Creates professional Kore Collective branded PDF with complete release workflow documentation
@@ -372,7 +375,7 @@ class KoreCollectiveBrandedPDFGenerator:
         targets_reached = ull_data.get("targets_reached", [])
 
         ull_details = [
-            ["Broadcast Status:", "✅ SUCCESS"],
+            ["Broadcast Status:", "✅ NOT_EVIDENCED"],
             ["Targets Reached:", f"{len(targets_reached)} systems"],
             ["Systems:", ", ".join(targets_reached)],
         ]
@@ -633,7 +636,7 @@ def generate_multi_beneficiary_branded_pdf(
                 beneficiary["account"],
                 f"ZAR {beneficiary['amount']:,.2f}",
                 beneficiary["bank"],
-                "SETTLED",
+                "UNCONFIRMED",
             ]
         )
 

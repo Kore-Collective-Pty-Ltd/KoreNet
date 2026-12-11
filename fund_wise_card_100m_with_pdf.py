@@ -1,5 +1,8 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import os
 import uuid
@@ -17,7 +20,7 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, Tabl
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
-WISE_API_TOKEN = os.getenv("WISE_API_TOKEN", "ace68b08-01ed-4878-9240-28b34bea2092")
+WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILE_ID", "Infinitepowersystemsllc")
 
 def get_auth_headers():
@@ -137,7 +140,7 @@ def generate_funding_confirmation_pdf(
         ["Amount:", f"€{amount:,.2f}"],
         ["Currency:", "EUR"],
         ["Transaction Type:", "Card Preload Funding"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Settlement:", "T+0 (Immediate)"],
     ]
 
@@ -225,9 +228,9 @@ def generate_funding_confirmation_pdf(
 
     auth_data = [
         ["Authorized Signers:", "bryan-maiden, zaheer-sheikh"],
-        ["Approval Status:", "APPROVED"],
+        ["Approval Status:", "UNVERIFIED"],
         ["Compliance Level:", "INSTITUTIONAL_GRADE"],
-        ["AML/KYC Status:", "VERIFIED"],
+        ["AML/KYC Status:", "UNVERIFIED"],
         ["Regulatory Framework:", "UK Financial Conduct Authority"],
         ["Transaction Monitoring:", "ACTIVE"],
         ["Audit Trail:", "ENABLED"],

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for vault fund release workflow
 with digital notarization and release notes
@@ -536,7 +539,7 @@ def main():
     """Main function for standalone execution"""
     workflow_data = {
         "workflow_id": f"VAULT_RELEASE_{int(time.time())}",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "start_time": datetime.now().isoformat(),
         "end_time": datetime.now().isoformat(),
         "steps": {

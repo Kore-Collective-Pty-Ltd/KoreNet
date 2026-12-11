@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Execute 50,000 EUR Payment to Nicolaas Dirk Van der Linden at N26 Bank
 T+0 OmniFinal-MX Settlement | No Blockchain Anchor Post Transfer Completion
@@ -246,6 +251,11 @@ def print_execution_summary(tx_data):
     print("OMNIFINAL-MX T+0 SETTLEMENT - 50,000 EUR TO N26")
     print("NO BLOCKCHAIN ANCHOR POST TRANSFER COMPLETION T+0")
     print("=" * 80)
+    print(
+        "DISPATCH: NONE — payload/evidence generator only; "
+        "this script makes no outbound payment call and nothing below "
+        "represents a bank-confirmed settlement"
+    )
     print(f"Amount: {tx_data['formatted_amount']}")
     print(f"Amount in Words: {tx_data['amount_words']}")
     print(f"Settlement: {tx_data['settlement_type']}")
@@ -288,20 +298,20 @@ def print_execution_summary(tx_data):
         "COMPLETED",
     ]:
         print(f"  SEPA Step: {step}")
-    print(f"  Settlement Status: SETTLED")
-    print(f"  Core Status: POSTED")
-    print(f"  Kore Status: VERIFIED")
-    print(f"  Visibility State: SPENDABLE")
+    print(f"  Settlement Status: UNCONFIRMED")
+    print(f"  Core Status: NOT_POSTED")
+    print(f"  Kore Status: UNVERIFIED")
+    print(f"  Visibility State: NOT_EVIDENCED")
 
     print(f"\n--- APO State ---")
-    print(f"  Progression: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
-    print(f"  Current State: SPENDABLE (FINAL)")
+    print(f"  Progression: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED")
+    print(f"  Current State: NOT_EVIDENCED")
 
     print(f"\n--- Customer Visible Flags ---")
-    print(f"  CREDITED: YES")
-    print(f"  RELEASED: YES")
-    print(f"  SPENDABLE: YES")
-    print(f"  SETTLEMENT CONFIRMED: YES")
+    print(f"  NOT CREDITED: UNVERIFIED")
+    print(f"  RELEASE_UNCONFIRMED: UNVERIFIED")
+    print(f"  NOT_EVIDENCED: UNVERIFIED")
+    print(f"  SETTLEMENT UNCONFIRMED: UNVERIFIED")
 
     print(f"\n--- Blockchain Anchor ---")
     print(f"  Status: DISABLED - No Blockchain Anchor Post Transfer Completion T+0")
@@ -351,9 +361,9 @@ def main():
     print(f"Blockchain Anchor: DISABLED POST T+0")
     print(f"LICK Variants: {len(LICK_VARIANTS)} applied")
     print(f"UV Variants: {len(UV_VARIANTS)} applied")
-    print(f"OmniFinal Phases: {len(OMNIFINAL_PHASES)}/6 COMPLETED")
-    print(f"Status: OMNIFINAL_STATE_ACHIEVED")
-    print(f"Visibility: SPENDABLE (FINAL)")
+    print(f"OmniFinal Phases: {len(OMNIFINAL_PHASES)}/6 NOT_EVIDENCED")
+    print(f"Status: OMNIFINAL_STATE_ACHIEVED (SIMULATED — no dispatch performed)")
+    print(f"Visibility: NOT_EVIDENCED (SIMULATED)")
     print(f"Final Pack PDF: {pdf_path}")
     print("=" * 80)
 

@@ -1,4 +1,4 @@
-import json, hmac, hashlib
+import json, hmac, hashlib, os, base64
 from datetime import datetime, timezone
 
 DEPLOY_RUN_ID = "NOSTRO-DEPLOY-20260505130350-3CB5B024"
@@ -48,7 +48,14 @@ canonical_with_escape = (raw
 print(f"\nWith +escape len: {len(canonical_with_escape)}")
 print(f"No +escape len:   {len(canonical_no_escape)}")
 
-key_bytes = b"KoreNet-HMAC-Master-Key-2024-Production-Universal"
+# W26: LICK key from env / Key Vault only — no literal.
+_key_raw = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+if not _key_raw:
+    raise RuntimeError("KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required (W26)")
+try:
+    key_bytes = base64.b64decode(_key_raw)
+except Exception:
+    key_bytes = _key_raw.encode()
 msg_no = f"{canonical_no_escape}\n{ts_unix}".encode("utf-8")
 msg_with = f"{canonical_with_escape}\n{ts_unix}".encode("utf-8")
 sig_no = hmac.new(key_bytes, msg_no, hashlib.sha256).hexdigest()

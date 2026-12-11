@@ -1,5 +1,5 @@
 runbookId: RB-SA-FNB-SIDECAR-REMOVAL-001
-version: "1.0.0"
+version: "1.1.0"
 title: FNB Agent Node Unauthorized Sidecar Removal (aks-korenet-banks-southafricanorth)
 status: LOCAL_ACTIVATED_NOT_DEPLOYED
 risk: HIGH
@@ -26,7 +26,9 @@ governance:
   durableNonceRequired: true
   changeFreezeApplies: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 connection:
   implementation: Tools/runbook-executor/src/ncdSidecarRepairRunbook.ts
   credentialMode: Existing federated workload identity; no administrator credential requests

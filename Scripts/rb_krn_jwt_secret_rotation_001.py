@@ -50,8 +50,6 @@ CONSUMERS: List[Tuple[str, str]] = [
     ("korenet", "korenet-api"),
     ("korenet", "koreswiftnet"),
     ("korenet", "licksovereign"),
-    ("korenetprod", "koreswiftnet"),
-    ("korenetprod", "licksovereign"),
 ]
 
 ROLLOUT_TIMEOUT = "300s"
@@ -133,6 +131,15 @@ def patch_secret_b64(ns: str, value_b64: str) -> None:
     kubectl(["patch", "secret", SECRET_NAME, "-n", ns, "--type", "merge", "-p", patch])
 
 
+def missing_consumers() -> List[str]:
+    missing: List[str] = []
+    for ns, dep in CONSUMERS:
+        cp = kubectl(["get", "deploy", dep, "-n", ns, "-o", "name"], check=False)
+        if cp.returncode != 0:
+            missing.append(f"{ns}/{dep}")
+    return missing
+
+
 def snapshot() -> Dict[str, str]:
     snap: Dict[str, str] = {}
     for ns in NAMESPACES:
@@ -190,6 +197,25 @@ def rollback(snap: Dict[str, str]) -> None:
     log("ROLLBACK complete")
 
 
+def _runbook_params() -> dict:
+    raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}")
+    try:
+        params = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"FAIL-CLOSED: invalid KORENET_RUNBOOK_PARAMETERS: {exc}")
+    if not isinstance(params, dict):
+        raise SystemExit("FAIL-CLOSED: KORENET_RUNBOOK_PARAMETERS must be an object")
+    return params
+
+
+def _parse_bool(value, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in ("1", "true", "yes")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -199,20 +225,34 @@ def main() -> int:
     )
     args = ap.parse_args()
 
+    params = _runbook_params()
+    approved = _parse_bool(params.get("approvedExecution"))
+    dry_run = _parse_bool(params.get("dryRun"), default=not approved)
+    apply_mode = args.apply or (approved and not dry_run)
+
     pnr_preflight()
     snap = snapshot()
     if not snap:
         raise SystemExit(f"no {SECRET_NAME}/{SECRET_KEY} found in any of {NAMESPACES}")
 
-    if not args.apply:
+    if not apply_mode:
         log(
             "DRY-RUN: would rotate "
             + f"{SECRET_KEY} across {sorted(snap.keys())} then restart:"
         )
         for ns, dep in CONSUMERS:
             log(f"  restart {ns}/{dep}")
-        log("re-run under the runbook-executor with --apply to perform the rotation")
+        log(
+            "re-run under the runbook-executor with approvedExecution=true to perform the rotation"
+        )
         return 0
+
+    missing = missing_consumers()
+    if missing:
+        raise SystemExit(
+            "FAIL-CLOSED: consumer deployments missing; refusing rotation: "
+            + ", ".join(missing)
+        )
 
     new_b64 = generate_new_key_b64()
     try:

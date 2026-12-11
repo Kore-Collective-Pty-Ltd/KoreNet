@@ -2,8 +2,19 @@
 
 from __future__ import annotations
 
+import importlib.util
+from pathlib import Path
+
 import pytest
-from services.simulation_service.app.workers.cascade import _run_single_cascade, _build_adjacency
+
+# The service directory is ``services/simulation-service`` (hyphenated), so it is
+# not importable as ``services.simulation_service``; load the module by path.
+_CASCADE_PATH = Path(__file__).resolve().parents[2] / "services" / "simulation-service" / "app" / "workers" / "cascade.py"
+_spec = importlib.util.spec_from_file_location("essl_simulation_cascade", _CASCADE_PATH)
+_cascade = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_cascade)
+_run_single_cascade = _cascade._run_single_cascade
+_build_adjacency = _cascade._build_adjacency
 
 
 class TestBuildAdjacency:

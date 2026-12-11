@@ -37,22 +37,27 @@ public sealed class OmegaEvaluationRunner
         IReadOnlyList<OmegaCertificationEngine.FailedRequirement> FailedRequirements);
 
     /// <summary>
-    /// Idempotent registration of the twenty Omega profiles and the OMEGA
+    /// Idempotent registration of the Omega profiles, the ABIF connector
+    /// profiles, the canonical 77-entry capability catalogue and the OMEGA
     /// scorecard weight set (directive §3, §10). Inserts missing identities
     /// only — it never moves a status. The caller saves.
     /// </summary>
     public async Task<int> EnsureSeededAsync(string actor, CancellationToken ct)
     {
         var now = DateTimeOffset.UtcNow;
-        var existing = await _db.OmegaCapabilities
-            .Select(c => c.CapabilityId)
-            .ToListAsync(ct);
+        var existing = (await _db.OmegaCapabilities
+                .Select(c => c.CapabilityId)
+                .ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
 
         var added = 0;
         foreach (var profile in OmegaSeedProfiles.Build()
-                     .Concat(OmegaSeedProfiles.BuildAbif()))
+                     .Concat(OmegaSeedProfiles.BuildAbif())
+                     .Concat(OmegaSeedProfiles.BuildCatalogue()))
         {
-            if (existing.Contains(profile.CapabilityId, StringComparer.Ordinal))
+            // The catalogue overlaps the hand-seeded profiles on OMEGA-01..20;
+            // ids added earlier in this same pass must also be skipped.
+            if (!existing.Add(profile.CapabilityId))
             {
                 continue;
             }
@@ -242,21 +247,37 @@ public sealed class OmegaEvaluationRunner
         string correlationId,
         CancellationToken ct)
     {
+        var openRows = await _db.OmegaRemediationWorkItems
+            .Where(w => w.CapabilityPk == capability.CapabilityPk
+                        && w.Status != OmegaWorkItemStatus.Closed
+                        && w.Status != OmegaWorkItemStatus.Verified)
+            .ToListAsync(ct);
+
+        // Re-evaluation covers every dimension and gate each run, so a requirement
+        // absent from the failure set now passes — the remediation is verified by
+        // the engine itself rather than left OPEN forever after the gates moved on.
+        var failing = result.FailedRequirements
+            .Select(f => (f.DimensionOrGate, f.Component))
+            .ToHashSet();
+        foreach (var item in openRows)
+        {
+            if (!failing.Contains((item.FailureRef, item.Component)))
+            {
+                item.Status = OmegaWorkItemStatus.Verified;
+                item.UpdatedAt = now;
+                item.Detail = (item.Detail is null ? string.Empty : item.Detail + " | ")
+                              + $"auto-verified {now:u}: requirement passes on re-evaluation";
+            }
+        }
+
         if (result.FailedRequirements.Count == 0)
         {
             return;
         }
 
-        var open = await _db.OmegaRemediationWorkItems
-            .Where(w => w.CapabilityPk == capability.CapabilityPk
-                        && w.Status != OmegaWorkItemStatus.Closed
-                        && w.Status != OmegaWorkItemStatus.Verified)
-            .Select(w => new { w.FailureRef, w.Component })
-            .ToListAsync(ct);
-
         foreach (var failure in result.FailedRequirements)
         {
-            if (open.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
+            if (openRows.Any(w => w.FailureRef == failure.DimensionOrGate && w.Component == failure.Component))
             {
                 continue;
             }

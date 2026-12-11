@@ -154,27 +154,14 @@ def wait_for_workflow(
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github.github_json(
-        "GET",
-        f"/repos/{github.GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
+    archive_url = github.wait_for_run_artifact_url(
         token,
+        run_id,
+        f"omega-control-plane-image-build-receipt-{correlation_id}",
+        "OMEGA image-build receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    expected = f"omega-control-plane-image-build-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts or []
-            if isinstance(item, dict)
-            and item.get("name") == expected
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("OMEGA image-build receipt artifact is missing", 14)
     _, archive = github.github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
+        "GET", archive_url, token, expected_statuses=(200,)
     )
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
@@ -234,7 +221,9 @@ def validate_receipt(
 ) -> dict[str, Any]:
     if not isinstance(source_sha, str) or not COMMIT_RE.fullmatch(source_sha):
         raise RunbookError("Receipt source must be an exact lowercase commit SHA", 14)
-    if not isinstance(correlation_id, str) or not github.CORRELATION_RE.fullmatch(correlation_id):
+    if not isinstance(correlation_id, str) or not github.CORRELATION_RE.fullmatch(
+        correlation_id
+    ):
         raise RunbookError("Receipt correlation must be a UUID", 14)
     try:
         timestamp = datetime.fromisoformat(

@@ -3,6 +3,15 @@
 JPM Corporate Treasury 100B USD Account - CoreLedger View with LICK & UV
 Includes Account Number and Vault ID prominently
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- status/spendability/finality literals drawn into the
+# generated blackscreen image relabelled to honest floors. The image asserts
+# account states (ACTIVE|SPENDABLE, SYNCED/MERGED/RECONCILED, CONFIRMED) with
+# no ledger or rail evidence behind them.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import uuid
@@ -105,7 +114,7 @@ def generate_jpm_100b_blackscreen():
     y += 20
     draw.text((20, y), f"  Liquidity Pool:    $500,000,000,000.00 USD", fill=white, font=font_medium)
     y += 20
-    draw.text((20, y), f"  Status:            ACTIVE | SPENDABLE", fill=green, font=font_medium)
+    draw.text((20, y), f"  Status:            UNVERIFIED | SPENDABLE NOT_EVIDENCED", fill=green, font=font_medium)
     y += 26
     
     # LICK Authentication section
@@ -131,7 +140,7 @@ def generate_jpm_100b_blackscreen():
     y += 20
     draw.text((20, y), f"  Timestamp:         {timestamp_ms}", fill=white, font=font_medium)
     y += 20
-    draw.text((20, y), f"  Validated:         TRUE", fill=green, font=font_medium)
+    draw.text((20, y), f"  Validated:         UNVERIFIED", fill=green, font=font_medium)
     y += 26
     
     # UV (Universal Visibility) section
@@ -141,7 +150,7 @@ def generate_jpm_100b_blackscreen():
     y += 26
     
     uv_event_id = f"UV-{uuid.uuid4().hex[:8].upper()}"
-    draw.text((20, y), f"  UV Status:         ENABLED", fill=green, font=font_medium)
+    draw.text((20, y), f"  UV Status:         NOT_EVIDENCED", fill=green, font=font_medium)
     y += 20
     draw.text((20, y), f"  UV Level:          OMEGA", fill=green, font=font_medium)
     y += 20
@@ -149,15 +158,15 @@ def generate_jpm_100b_blackscreen():
     y += 20
     draw.text((20, y), f"  Omnivision:        OMEGA | Force Visible: ALL SYSTEMS", fill=green, font=font_medium)
     y += 20
-    draw.text((20, y), f"  Sovereign:         INFINITY+++ | APO: SPENDABLE", fill=green, font=font_medium)
+    draw.text((20, y), f"  Sovereign:         INFINITY+++ | APO: NOT_EVIDENCED", fill=green, font=font_medium)
     y += 26
     
     # Ledger sync status
     draw.text((20, y), "-" * 78, fill=green, font=font_medium)
     y += 22
-    draw.text((20, y), f"  CoreLedger:        [SYNCED] [MERGED] [RECONCILED]", fill=green, font=font_medium)
+    draw.text((20, y), f"  CoreLedger:        [UNVERIFIED] [NOT_EVIDENCED]", fill=green, font=font_medium)
     y += 20
-    draw.text((20, y), f"  KoreLedger:        [SYNCED] [MERGED] [RECONCILED]", fill=green, font=font_medium)
+    draw.text((20, y), f"  KoreLedger:        [UNVERIFIED] [NOT_EVIDENCED]", fill=green, font=font_medium)
     y += 25
     
     draw.text((20, y), "=" * 78, fill=green, font=font_medium)

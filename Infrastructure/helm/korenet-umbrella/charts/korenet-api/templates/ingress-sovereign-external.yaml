@@ -23,15 +23,14 @@ metadata:
     {{- include "korenet-api.sovereignExternalIngressAnnotations" . | nindent 4 }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
-  {{- if .Values.ingress.tls }}
+  {{- with (.Values.ingress | default dict).tls }}
   tls:
-    {{- range .Values.ingress.tls }}
+    {{- /* Only the first entry applies to api hosts; later entries carry other host sets. */}}
     - hosts:
         {{- range $apiHosts }}
         - {{ . | quote }}
         {{- end }}
-      secretName: {{ .secretName | default "wildcardcloudcert-fullchain" }}
-    {{- end }}
+      secretName: {{ (first .).secretName | default "wildcardcloudcert-fullchain" }}
   {{- end }}
   rules:
     {{- range $apiHosts }}

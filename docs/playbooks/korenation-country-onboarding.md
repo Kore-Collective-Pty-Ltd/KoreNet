@@ -247,8 +247,13 @@ Each module: self-registers, exposes metrics, has kill-switch + rollback, emits 
 
 ## 14. Go-Live Gates
 
-1. All verification checks pass or manually approved
-2. Government approval chain complete
+1. All verification checks pass or manually approved *(mandatory: manual
+   approval on a failed check is an explicit risk-acceptance decision —
+   role: GovOps lead; resume automation: never for the approval itself;
+   the verification checks remain fully automated)*
+2. Government approval chain complete *(mandatory: external sovereign
+   counterparty authority — role: government counterpart signatories;
+   resume automation: none)*
 3. RBAC roles provisioned and validated
 4. Credentials issued and tested
 5. Monitoring active

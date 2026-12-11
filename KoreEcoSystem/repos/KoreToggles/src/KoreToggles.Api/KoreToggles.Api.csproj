@@ -15,4 +15,8 @@
     <ProjectReference Include="../KoreToggles.Core/KoreToggles.Core.csproj" />
     <ProjectReference Include="../KoreToggles.Infrastructure/KoreToggles.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

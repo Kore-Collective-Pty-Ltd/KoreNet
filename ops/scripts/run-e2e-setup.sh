@@ -14,7 +14,7 @@ KV_SECRETS="${KV_SECRETS:-koreconfigsa}"      # SENTINEL_BEARER lives here as SE
 KV_CERTS="${KV_CERTS:-korenet-kv}"            # mTLS PFX lives here as korenet-client-mtls
 
 PFX_NAME="${PFX_NAME:-korenet-client-mtls}"
-PFX_PASS="${PFX_PASS:-B0zzwell}"
+PFX_PASS="${PFX_PASS:?PFX_PASS must be set from Key Vault}"
 CN="${CN:-korenet-client}"
 SAN="${SAN:-api.korenet.cloud,sentinel.korenet.cloud}"
 

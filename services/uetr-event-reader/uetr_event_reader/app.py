@@ -99,17 +99,41 @@ class UetrEventObserver:
             }
 
 
+def _subscription_peekable(conn_str: str, topic: str, subscription: str) -> bool:
+    from azure.servicebus import ServiceBusClient
+
+    with ServiceBusClient.from_connection_string(conn_str) as client:
+        with client.get_subscription_receiver(topic, subscription) as receiver:
+            receiver.peek_messages(max_message_count=1)
+    return True
+
+
 def _subscription_exists(topic: str, subscription: str) -> bool:
     """Ask Service Bus whether ``topic/subscription`` exists (fails closed)."""
     conn_str = os.environ.get("SERVICE_BUS_CONNECTION_STRING")
     if not conn_str:
         return False
     try:
+        from azure.core.exceptions import ClientAuthenticationError
         from azure.servicebus.management import ServiceBusAdministrationClient
 
-        with ServiceBusAdministrationClient.from_connection_string(conn_str) as admin:
-            admin.get_subscription(topic, subscription)
-        return True
+        try:
+            with ServiceBusAdministrationClient.from_connection_string(
+                conn_str
+            ) as admin:
+                admin.get_subscription(topic, subscription)
+            return True
+        except ClientAuthenticationError as auth_err:
+            logger.warning(
+                "uetr-event-reader management read denied for %s/%s (%s); "
+                "verifying subscription by peek (Listen-only credential)",
+                topic,
+                subscription,
+                type(auth_err).__name__,
+            )
+            # Listen-only credentials can't read management data; a peek on
+            # the subscription proves it exists without consuming anything.
+            return _subscription_peekable(conn_str, topic, subscription)
     except Exception as err:  # noqa: BLE001 - any failure means not verified
         logger.error(
             "uetr-event-reader subscription check failed %s/%s: %s",

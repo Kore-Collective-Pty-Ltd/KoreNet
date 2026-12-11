@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sys
+import uuid
 
 from fastapi.testclient import TestClient
 
@@ -16,15 +17,53 @@ client = TestClient(app)
 DEBTOR = {"name": "Acme Ltd", "iban": "DE89370400440532013000", "bic": "DEUTDEFF"}
 CREDITOR = {"name": "Beta GmbH", "iban": "NL91ABNA0417164300", "bic": "ABNANL2A"}
 
+# Well-formed durable decision (payment-truth contract).
+DECISION = {
+    "verdict": "accept_for_purpose",
+    "scope": "payment.settlement",
+    "rule": "runbook-evidenced",
+    "evidence": "SET-REF-EVIDENCE-1",
+    "decider": "runbook-executor",
+    "nextAction": "reconcile",
+}
+
+
+def _recorded_decision(**overrides):
+    """Record a durable outcome decision server-side; return its reference.
+
+    mark_settled/mark_submitted reject caller-minted decisions — the caller
+    must present ``{"decision_id": ...}`` of a decision recorded via
+    POST /api/v1/outcome-decisions.
+    """
+    body = {
+        "decision": "accept_for_purpose",
+        "scope": "payment.settlement",
+        "rule_id": "runbook-evidenced",
+        "decider": "runbook-executor",
+        "next_authorised_action": "reconcile",
+        "evidence_ref": "SET-REF-EVIDENCE-1",
+    }
+    body.update(overrides)
+    r = client.post("/api/v1/outcome-decisions", json=body)
+    assert r.status_code == 200, r.text
+    return {"decision_id": r.json()["decision_id"]}
+
 
 def _eur(x: str) -> dict:
     return {"amount": x, "currency": "EUR"}
 
 
 def _new_payment(amount: str = "100.00") -> str:
+    # Unique end_to_end_id per instruction — identical instruction payloads
+    # dedup to one payment by contract (payment id + instruction hash).
     r = client.post(
         "/api/v1/payments",
-        json={"debtor": DEBTOR, "creditor": CREDITOR, "amount": _eur(amount)},
+        json={
+            "debtor": DEBTOR,
+            "creditor": CREDITOR,
+            "amount": _eur(amount),
+            "end_to_end_id": f"E2E-{uuid.uuid4()}",
+        },
     )
     assert r.status_code == 200, r.text
     return r.json()["instructionId"]
@@ -83,7 +122,8 @@ def test_payment_settlement_flow_gated():
         "CONFIRM RUNBOOK EXECUTION: RB-PAY-SETTLE-001"
     )
     r = client.post(
-        f"/api/v1/payments/{pid}/settled", json={"settlement_reference": "SET-1"}
+        f"/api/v1/payments/{pid}/settled",
+        json={"settlement_reference": "SET-1", "decision": _recorded_decision()},
     )
     assert r.json()["state"] == "settled"
 
@@ -103,7 +143,10 @@ def test_payment_return_flow():
     client.post(f"/api/v1/payments/{pid}/validate")
     client.post(f"/api/v1/payments/{pid}/approve", json={"approver": "ops"})
     client.post(f"/api/v1/payments/{pid}/propose-settlement")
-    client.post(f"/api/v1/payments/{pid}/settled", json={"settlement_reference": "S1"})
+    client.post(
+        f"/api/v1/payments/{pid}/settled",
+        json={"settlement_reference": "S1", "decision": _recorded_decision()},
+    )
     r = client.post(f"/api/v1/payments/{pid}/return", json={"reason_code": "AC04"})
     assert r.json()["state"] == "returned"
     assert r.json()["reasonCode"] == "AC04"
@@ -136,6 +179,83 @@ def test_payment_not_found():
     assert client.get("/api/v1/payments/nope").status_code == 404
 
 
+# ------------------------------------------------------- payment-truth (PY-ADOPT)
+
+
+def test_initiate_idempotent_replay_returns_original():
+    body = {
+        "debtor": DEBTOR,
+        "creditor": CREDITOR,
+        "amount": _eur("9.00"),
+        "end_to_end_id": "E2E-DUP-1",
+    }
+    r1 = client.post("/api/v1/payments", json=body)
+    r2 = client.post("/api/v1/payments", json=body)
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r1.json()["instructionId"] == r2.json()["instructionId"]
+    assert r2.json()["duplicate"] is True
+
+
+def test_initiate_same_key_different_payload_conflicts():
+    client.post(
+        "/api/v1/payments",
+        json={
+            "debtor": DEBTOR,
+            "creditor": CREDITOR,
+            "amount": _eur("9.00"),
+            "end_to_end_id": "E2E-DUP-2",
+        },
+    )
+    r = client.post(
+        "/api/v1/payments",
+        json={
+            "debtor": DEBTOR,
+            "creditor": CREDITOR,
+            "amount": _eur("10.00"),
+            "end_to_end_id": "E2E-DUP-2",
+        },
+    )
+    assert r.status_code == 409
+
+
+def test_settled_requires_durable_decision():
+    pid = _new_payment(amount="7.00")
+    client.post(f"/api/v1/payments/{pid}/validate")
+    client.post(f"/api/v1/payments/{pid}/approve", json={"approver": "ops"})
+    client.post(f"/api/v1/payments/{pid}/propose-settlement")
+    # No decision at all -> 422 (field required)
+    r = client.post(
+        f"/api/v1/payments/{pid}/settled", json={"settlement_reference": "S-1"}
+    )
+    assert r.status_code == 422
+    # Ambiguous decision -> 409 fail-closed
+    r = client.post(
+        f"/api/v1/payments/{pid}/settled",
+        json={
+            "settlement_reference": "S-1",
+            "decision": {"verdict": "accept_for_purpose"},
+        },
+    )
+    assert r.status_code == 409
+    # fail_closed verdict -> refused, reconciliation continues
+    r = client.post(
+        f"/api/v1/payments/{pid}/settled",
+        json={
+            "settlement_reference": "S-1",
+            "decision": {"verdict": "fail_closed", "rule": "ambiguous evidence"},
+        },
+    )
+    assert r.status_code == 409
+    # Valid accept_for_purpose decision -> settled, credit fact NOT_EVIDENCED
+    r = client.post(
+        f"/api/v1/payments/{pid}/settled",
+        json={"settlement_reference": "S-1", "decision": _recorded_decision()},
+    )
+    assert r.json()["state"] == "settled"
+    assert r.json()["outcomeFacts"]["credit"]["status"] == "EVIDENCED"
+    assert r.json()["settlementDecision"]["decider"] == "runbook-executor"
+
+
 # --------------------------------------------------------------------- batches
 
 
@@ -157,7 +277,11 @@ def test_batch_lifecycle_gated():
     r = client.post(f"/api/v1/batches/{bid}/propose-submission")
     assert r.json()["gatedExecution"]["runbookId"] == "RB-PAY-BATCH-SUBMIT-001"
     r = client.post(
-        f"/api/v1/batches/{bid}/submitted", json={"submission_reference": "SUB-1"}
+        f"/api/v1/batches/{bid}/submitted",
+        json={
+            "submission_reference": "SUB-1",
+            "decision": _recorded_decision(scope="payment.batch_submission"),
+        },
     )
     assert r.json()["state"] == "submitted"
 

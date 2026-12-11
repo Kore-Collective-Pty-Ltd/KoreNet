@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Regional Bank Account Summary — One-Pager Generator
 ====================================================
@@ -536,7 +539,7 @@ def _compose_story(region_key, region, st, scale, stamp_paths, corr):
             Paragraph(
                 f"Integrity sha256:{_sig(payload)[:48]}… · "
                 f"Notarization sha256:{_sig(payload, 'NOTARIZE')[:40]}… · "
-                "LICK ×21 VERIFIED · UV ×16 VERIFIED · mTLS 1.3 · QU.E.S.T-v1.0.0",
+                "LICK ×21 UNVERIFIED · UV ×16 UNVERIFIED · mTLS 1.3 · QU.E.S.T-v1.0.0",
                 st["Note"]),
             Spacer(1, 2),
             Paragraph(

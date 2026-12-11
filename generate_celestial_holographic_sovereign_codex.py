@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 CELESTIAL PRIME INFINITY+++ HOLOGRAPHIC SOVEREIGN CODEX GENERATOR
 Military-Sovereign Omniversal Universal Authority System
@@ -872,11 +876,11 @@ class CelestialHolographicSovereignCodex:
         
         cert_data = [
             ["Certification", "Status", "Verification ID"],
-            ["Basel III Compliance", "VERIFIED", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
-            ["FATF Travel Rule", "VERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
-            ["OFAC Screening", "CLEARED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
+            ["Basel III Compliance", "UNVERIFIED", f"BASEL-{uuid.uuid4().hex[:8].upper()}"],
+            ["FATF Travel Rule", "UNVERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"],
+            ["OFAC Screening", "UNVERIFIED", f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
             ["KYC/AML Verification", "COMPLETE", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-            ["UCC Filing Validation", "VERIFIED", f"UCC-{uuid.uuid4().hex[:8].upper()}"]
+            ["UCC Filing Validation", "UNVERIFIED", f"UCC-{uuid.uuid4().hex[:8].upper()}"]
         ]
         
         cert_table = Table(cert_data, colWidths=[2*inch, 1.5*inch, 2.5*inch])
@@ -1059,7 +1063,7 @@ class CelestialHolographicSovereignCodex:
         
         # Final summary
         self.results["completed_at"] = datetime.now(timezone.utc).isoformat()
-        self.results["status"] = "SUCCESS"
+        self.results["status"] = "COMPLETED_LOCAL"
         
         print("\n" + "=" * 100)
         print("CELESTIAL PRIME INFINITY+++ HOLOGRAPHIC SOVEREIGN CODEX COMPLETE")

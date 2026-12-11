@@ -125,7 +125,7 @@
     "requester can never approve own proposal"
   ],
   "dependencies": {
-    "services": ["payment-confirmation-fabric", "continental-bridge"],
+    "services": ["payment-confirmation-ledger-bridge", "continental-bridge"],
     "messaging": ["azure-servicebus (optional)"],
     "secrets": ["KORENET_JWT_PUBLIC_KEY", "ARENA_LICK_KEY", "ARENA_SQL_DSN", "SERVICE_BUS_FQDN"]
   }

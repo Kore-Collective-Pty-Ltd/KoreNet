@@ -90,7 +90,7 @@ namespace KoreNet.API.Services
             SwiftCorrespondentTransferRequest request,
             CancellationToken ct = default)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             var result = new SwiftCorrespondentTransferResult
             {
                 RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",

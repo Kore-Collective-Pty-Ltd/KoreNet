@@ -1,14 +1,16 @@
 runbookId: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001
-version: "0.1.0"
-status: SOURCE_IMPLEMENTED
-registrationStatus: SOURCE_REGISTERED_NOT_LIVE_VERIFIED
-disabledForExecution: true
+version: "0.3.0"
+status: ACTIVE
+registrationStatus: LIVE_REGISTERED_ENABLED
+disabledForExecution: false
 title: Fixed-target shared ingress atomic configuration controller rollout
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001"
 contract:
   imageOnly: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   durableNonceRequired: true
@@ -54,7 +56,7 @@ rollback:
   verifyAllOwnedReadyPodDigests: true
   reportRecoveryFailureExplicitly: true
 limitations:
-  - Source-only adapter is not an executable live registration or permission grant.
+  - Enabled only on executor images built from Tools/runbook-executor/runtime/IngressAtomicEnableOverlay.Dockerfile; a later executor rollout without the flag disables it again.
   - Shared executor must publish failures and rollback outcomes to EventBus and Teams.
   - Replica health and sampled logs do not establish complete NGINX configuration acceptance.
   - Require separate correlated route verification before claiming the incident resolved.
@@ -62,11 +64,24 @@ limitations:
 enablementPrerequisites:
   - reviewed shared-ingress blast radius and rollback evidence
   - approved executor registration and packaging
-  - existing least-privilege access reviewed; this artifact grants no permissions
+  - exact RBAC source manifest reviewed and provisioned through the approved platform path
   - exact operator confirmation and fresh trusted envelope for final payload
 permissionReview:
-  proposal: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml
+  manifest: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.yaml
   notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
-  status: PROPOSED_NOT_APPLIED
+  provisioningPath: .github/workflows/runbook-executor-bootstrap-rollout.yml#installReviewedIngressVerificationGrants
+  status: PROVISIONED_LIVE_VERIFIED
+  provisioningEvidence:
+    workflowRunId: 46821161849
+    sourceSha: 57bc9bbfab0240e1ce9acaf151dcd31a8a5704bd
+    verifiedAtUtc: "2026-12-02T06:10:00Z"
+    correlationId: 7c3e2a91-4b6f-4d8e-9a15-2f0c8e6b4d73
+  coversAllPreflightRights: true
   selfGrantAllowed: false
   podProxyScopeReviewRequired: true
+enablement:
+  executorImage: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:66ebaa389f855587c28eb20589f0573f3eec04bb99404a2bd1c9e2dcd51411e6
+  executorBaseImage: korenetsacr.azurecr.io/mcp/runbook-executor@sha256:4f9f6e21bd7f9bfcd66e74e4bc6eb43f60d7f500c3699458b68e23358c9cba07
+  rolloutWorkflowRunId: 47027825347
+  verifiedReadyPodsOnImage: 6
+  candidateReceiptSha256: e2b032a7ad2d66f4053eea72200437eee09dddccebfce36f42a62a9b60453636
